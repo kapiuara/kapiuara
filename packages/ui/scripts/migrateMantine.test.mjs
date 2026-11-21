@@ -270,6 +270,90 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.report[0].message).toMatch(/Table/);
   });
 
+  /*
+   * EL CASO QUE ROMPIÓ EL PILOTO DE `portal`, y que ningún test cubría: la raíz Y un miembro
+   * huérfano en el MISMO archivo.
+   *
+   * `TablaResponsive.test.jsx` tiene un helper con `<Table><Table.Tbody>{filas}</Table.Tbody></Table>`
+   * y, en expresiones HERMANAS del mismo archivo, las filas: `<Table.Tr><Table.Td>…`. El huérfano se
+   * reportaba y hacía `continue` antes de entrar a `groupMembers`, así que la raíz se evaluaba sin
+   * saber que existía, se aceptaba y migraba sola.
+   *
+   * El resultado COMPILA y revienta al renderizar —`KapiSheetBody` con un `Table.Tr` de Mantine
+   * adentro: «Table component was not found in the tree»—, y el codemod informaba 0 errores. Rompió
+   * 4 tests de `portal` que estaban verdes.
+   *
+   * Y no se puede saber a qué raíz pertenece un huérfano, porque viaja por props. Así que uno solo
+   * envenena TODAS las raíces de su familia en ese archivo, no sólo la que lo contendría.
+   */
+  it("un miembro huérfano bloquea también la raíz que SÍ está en el archivo", () => {
+    const src = `${T}const filas = <Table.Tr><Table.Td>x</Table.Td></Table.Tr>;\nconst t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+    expect(r.report.some((e) => /a la vista/.test(e.message))).toBe(true);
+  });
+
+  /*
+   * EL SEGUNDO DEFECTO QUE ENCONTRÓ EL PILOTO DE `portal`, y es más profundo que el del huérfano.
+   *
+   * `Esqueleto.test.jsx` tenía la familia COMPLETA y limpia —`<Table><Table.Tbody><FilasEsqueleto/>`—
+   * así que migró entera y con razón, según todo lo que el codemod podía ver. Pero `FilasEsqueleto`
+   * vive en otro archivo y emite `Table.Tr` de Mantine. Un codemod por archivo no puede saber qué
+   * emite un componente opaco, y el resultado COMPILA y revienta al renderizar.
+   *
+   * La guarda no puede ser «ninguna tabla con un componente adentro», que bloquearía casi todas: una
+   * celda con `<MiChip/>` es contenido y es segura. Lo que no se puede verificar es un componente
+   * propio EN EL LUGAR DE UN MIEMBRO: hijo directo de `Tbody`, donde va un `Table.Tr`.
+   */
+  it("un componente propio en el lugar de un miembro bloquea la familia", () => {
+    const src = `${T}const t = <Table><Table.Tbody><FilasEsqueleto columnas={4} /></Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+    expect(r.report.some((e) => /no puede ver/.test(e.message))).toBe(true);
+  });
+
+  it("una expresión en el lugar de un miembro que no deja ver ningún miembro, también", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+  });
+
+  /*
+   * LAS DOS DE ABAJO SON EL LÍMITE DE LA GUARDA, y son las que importan: sin ellas, el arreglo se
+   * pasa de ancho y deja de migrar las tablas de verdad, que es peor que el defecto.
+   */
+  it("un `.map` que SÍ deja ver sus filas migra: es el patrón dominante", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody>{rows.map((x) => <Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>)}</Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.text).toContain("<KapiSheetRow");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("un elemento nativo en el slot no bloquea: KapiSheetBody dibuja un <tbody> y el <tr> sigue siendo válido", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody><tr><td>a</td></tr></Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("un componente propio DENTRO de una celda es contenido, y no bloquea nada", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody><Table.Tr><Table.Td><MiChip estado="ok" /></Table.Td></Table.Tr></Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetCell>");
+    expect(r.text).toContain("<MiChip");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
   it("Table.ScrollContainer queda y se reporta como sin cubrir", () => {
     const r = migrateMantine(
       `${T}<Table.ScrollContainer minWidth={500}><Table><Table.Tbody /></Table></Table.ScrollContainer>;\n`,

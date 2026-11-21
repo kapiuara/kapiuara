@@ -649,11 +649,31 @@ const REGISTRY = {
     Title: { translate: textFamily("Title", "KapiTitle") },
     Anchor: { translate: textFamily("Anchor", "KapiAnchor") },
     Box: { translate: boxTranslator },
-    Table: { translate: tableRootTranslator, family: "mantine-table", role: "root" },
-    "Table.Thead": { translate: sectionTranslator("KapiSheetHead"), family: "mantine-table", role: "member" },
-    "Table.Tbody": { translate: sectionTranslator("KapiSheetBody"), family: "mantine-table", role: "member" },
-    "Table.Tfoot": { translate: sectionTranslator("KapiSheetFoot"), family: "mantine-table", role: "member" },
-    "Table.Tr": { translate: sectionTranslator("KapiSheetRow"), family: "mantine-table", role: "member" },
+    Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
+    "Table.Thead": {
+      translate: sectionTranslator("KapiSheetHead"),
+      family: "mantine-table",
+      role: "member",
+      slot: true
+    },
+    "Table.Tbody": {
+      translate: sectionTranslator("KapiSheetBody"),
+      family: "mantine-table",
+      role: "member",
+      slot: true
+    },
+    "Table.Tfoot": {
+      translate: sectionTranslator("KapiSheetFoot"),
+      family: "mantine-table",
+      role: "member",
+      slot: true
+    },
+    "Table.Tr": {
+      translate: sectionTranslator("KapiSheetRow"),
+      family: "mantine-table",
+      role: "member",
+      slot: true
+    },
     "Table.Th": {
       translate: cellTranslator("KapiSheetHeaderCell", { scope: true }),
       family: "mantine-table",
@@ -667,7 +687,7 @@ const REGISTRY = {
     "Table.Caption": { translate: tableCaption, family: "mantine-table", role: "member" }
   },
   [REACTSTRAP]: {
-    Row: { translate: rowTranslator, family: "reactstrap-grid", role: "root" },
+    Row: { translate: rowTranslator, family: "reactstrap-grid", role: "root", slot: true },
     Col: { translate: colTranslator, family: "reactstrap-grid", role: "member" }
   }
 };
@@ -890,6 +910,23 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
     return undefined;
   };
   const groupMembers = new Map();
+  /*
+   * Familias que tienen algún miembro HUÉRFANO en este archivo.
+   *
+   * Un huérfano no se puede atribuir a una raíz: viaja por props. El caso real es un helper con
+   * `<Table><Table.Tbody>{filas}</Table.Tbody></Table>` y las `filas` armadas en una expresión
+   * hermana del mismo archivo. Léxicamente el huérfano no está dentro de ninguna raíz, pero en
+   * runtime termina adentro de una.
+   *
+   * Si la raíz migra y él no, el resultado COMPILA y revienta al renderizar: un `Table.Tr` de
+   * Mantine dentro de un `KapiSheetBody` no encuentra el contexto de `Table` («Table component was
+   * not found in the tree»). Por eso un huérfano envenena TODAS las raíces de su familia en el
+   * archivo: cuál lo recibe es justo lo que no se puede determinar.
+   *
+   * Lo encontró el piloto de `portal`: la raíz migraba, el huérfano quedaba, y el codemod informaba
+   * 0 errores mientras 4 tests que estaban verdes se caían.
+   */
+  const familiasHuerfanas = new Set();
   for (const info of ordered) {
     if (!info.reg || !info.reg.family || info.reg.role !== "member") continue;
     const root = rootOf(info);
@@ -901,16 +938,88 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
         message: `<${info.tag.path}> sin su ${info.reg.family === "mantine-table" ? "<Table>" : "<Row>"} a la vista en este archivo: no se puede migrar sólo una parte`,
         suggestion: "Migra el componente que contiene la raíz junto con éste, o hazlo a mano."
       });
+      familiasHuerfanas.add(info.reg.family);
       continue;
     }
     if (!groupMembers.has(root)) groupMembers.set(root, []);
     groupMembers.get(root).push(info);
   }
+
+  /*
+   * Un SLOT DE MIEMBRO con algo que este codemod no puede ver.
+   *
+   * `slot: true` marca a los elementos cuyos hijos son MIEMBROS y no contenido: dentro de un
+   * `<Table.Tbody>` va un `Table.Tr`, no texto. Si ahí hay un componente propio, puede estar
+   * emitiendo el miembro desde otro archivo —y entonces migrar la raíz lo deja sin su contexto: un
+   * `Table.Tr` de Mantine dentro de un `KapiSheetBody` tira «Table component was not found in the
+   * tree». El resultado COMPILA, así que no lo frena nada.
+   *
+   * Lo encontró el piloto de `portal`: `<Table><Table.Tbody><FilasEsqueleto/>` migró entera y con
+   * razón según todo lo que el codemod veía, y rompió un test que estaba verde.
+   *
+   * LA GUARDA ES ANGOSTA A PROPÓSITO, porque la ancha es peor que el defecto:
+   *
+   * - Un componente propio DENTRO de una celda es contenido: no bloquea. Si bloqueara, casi ninguna
+   *   tabla real migraría.
+   * - Un elemento nativo (`<tr>`) tampoco: `KapiSheetBody` dibuja un `<tbody>` y el `<tr>` sigue
+   *   siendo válido. Sólo los componentes (mayúscula) pueden emitir un miembro ajeno.
+   * - `{rows.map((x) => <Table.Tr/>)}` SÍ migra: los miembros se ven, el recorrido los encuentra y
+   *   viajan con la familia. Es el patrón dominante y romperlo sería inaceptable.
+   * - Lo que no se puede verificar es una expresión que no deja ver NINGÚN miembro (`{filas}`): ahí
+   *   el contenido viene de otro lado.
+   */
+  const contieneMiembro = (nodo, familia) => {
+    let hay = false;
+    const ver = (n) => {
+      if (hay) return;
+      if (infos.get(n)?.reg?.family === familia) {
+        hay = true;
+        return;
+      }
+      ts.forEachChild(n, ver);
+    };
+    ts.forEachChild(nodo, ver);
+    return hay;
+  };
+  const esLiteralInocuo = (expr) =>
+    expr === undefined ||
+    expr.kind === ts.SyntaxKind.NullKeyword ||
+    expr.kind === ts.SyntaxKind.TrueKeyword ||
+    expr.kind === ts.SyntaxKind.FalseKeyword ||
+    ts.isStringLiteral(expr) ||
+    ts.isNumericLiteral(expr) ||
+    (ts.isIdentifier(expr) && expr.text === "undefined");
+  for (const info of ordered) {
+    if (!info.reg?.slot || !info.reg.family || !ts.isJsxElement(info.node)) continue;
+    for (const hijo of info.node.children) {
+      let opaco;
+      if (ts.isJsxElement(hijo) || ts.isJsxSelfClosingElement(hijo)) {
+        if (infos.get(hijo)?.reg?.family === info.reg.family) continue;
+        const nombre = (ts.isJsxElement(hijo) ? hijo.openingElement : hijo).tagName.getText(sf);
+        // Sólo los componentes pueden emitir un miembro ajeno; un elemento nativo no.
+        if (!/^[A-Z]/.test(nombre)) continue;
+        opaco = `<${nombre} />`;
+      } else if (ts.isJsxExpression(hijo)) {
+        if (esLiteralInocuo(hijo.expression)) continue;
+        if (contieneMiembro(hijo, info.reg.family)) continue;
+        opaco = `{${hijo.expression.getText(sf).slice(0, 24)}}`;
+      } else continue;
+      info.blockers.push({
+        node: hijo,
+        prop: undefined,
+        message: `en el lugar de un miembro de <${info.tag.path}> hay algo que este codemod no puede ver (\`${opaco}\`): si eso emite un <${info.reg.family === "mantine-table" ? "Table.Tr" : "Col"}>, migrar la familia lo deja sin su contexto`,
+        suggestion:
+          "Migra a mano la familia junto con lo que dibuja sus partes, o pasá las partes ya migradas."
+      });
+    }
+  }
   for (const info of ordered) {
     if (!info.reg) continue;
     if (info.reg.family && info.reg.role === "root") {
       const members = groupMembers.get(info) ?? [];
-      const bad = info.blockers.length > 0 || members.some((m) => m.blockers.length > 0);
+      // Un huérfano de la familia en este archivo alcanza: ver `familiasHuerfanas`.
+      const huerfana = familiasHuerfanas.has(info.reg.family);
+      const bad = huerfana || info.blockers.length > 0 || members.some((m) => m.blockers.length > 0);
       info.accepted = !bad;
       for (const m of members) m.accepted = !bad;
       if (bad) {
@@ -921,7 +1030,9 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
           group: true,
           ...at,
           component: info.tag.path,
-          message: `Se dejaron sin tocar ${untouched} elementos de la familia (<${info.tag.path}> y los de adentro): se migra entera o no se migra.`,
+          message: huerfana
+            ? `Se dejaron sin tocar ${untouched} elementos de la familia (<${info.tag.path}> y los de adentro): hay partes de la familia sueltas en este archivo y no se sabe de qué raíz son.`
+            : `Se dejaron sin tocar ${untouched} elementos de la familia (<${info.tag.path}> y los de adentro): se migra entera o no se migra.`,
           suggestion: "Resuelve los avisos de arriba y vuelve a correr el codemod."
         });
       }
