@@ -925,6 +925,13 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
    *
    * Lo encontró el piloto de `portal`: la raíz migraba, el huérfano quedaba, y el codemod informaba
    * 0 errores mientras 4 tests que estaban verdes se caían.
+   *
+   * VALE TAMBIÉN PARA REACTSTRAP, y ahí la razón es distinta de la del `slot`. De `slot` se sacó a
+   * `Row` porque bloqueaba por un QUIZÁS: un componente propio en el slot *podría* emitir un `Col`,
+   * y como `Col` no lee contexto de nadie, no había crash que justificara recortar cobertura. Un
+   * huérfano no es un quizás: ES un `Col`, y un `Col` sin migrar adentro de un `KapiGrid` pierde su
+   * span y la fila se dibuja mal. No revienta como Mantine, pero rompe callado, que es peor de
+   * encontrar. Certeza contra sospecha: por eso una regla aplica a las dos familias y la otra no.
    */
   const familiasHuerfanas = new Set();
   for (const info of ordered) {
@@ -1035,7 +1042,20 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
       return [];
     return null;
   };
-  const nombreDe = (el) => (ts.isJsxElement(el) ? el.openingElement : el).tagName.getText(sf);
+  const tagDe = (el) => (ts.isJsxElement(el) ? el.openingElement : el).tagName;
+  const nombreDe = (el) => tagDe(el).getText(sf);
+  /**
+   * ¿Es un COMPONENTE, o un elemento nativo?
+   *
+   * Se decide sobre el AST y no sobre el texto, porque la regla de JSX no es «empieza en
+   * mayúscula»: sólo el **identificador suelto en minúscula** es un elemento nativo. `<ui.Fila/>`
+   * es un member expression, o sea un componente, y puede emitir un `Table.Tr` igual que cualquier
+   * otro. Con la comparación sobre el texto se colaba.
+   */
+  const esComponente = (el) => {
+    const tag = tagDe(el);
+    return !ts.isIdentifier(tag) || /^[A-Z]/.test(tag.text);
+  };
 
   for (const info of ordered) {
     if (!info.reg?.slot || !info.reg.family || !ts.isJsxElement(info.node)) continue;
@@ -1047,9 +1067,7 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
         opaco = `{${(expr?.getText(sf) ?? "?").slice(0, 24)}}`;
       } else {
         // Sólo un COMPONENTE puede emitir un miembro ajeno; un elemento nativo dibuja lo que dice.
-        const ajeno = entregas.find(
-          (e) => infos.get(e)?.reg?.family !== info.reg.family && /^[A-Z]/.test(nombreDe(e))
-        );
+        const ajeno = entregas.find((e) => infos.get(e)?.reg?.family !== info.reg.family && esComponente(e));
         if (ajeno === undefined) continue;
         opaco = `<${nombreDe(ajeno)} />`;
       }
