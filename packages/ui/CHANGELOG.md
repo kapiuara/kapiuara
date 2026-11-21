@@ -48,6 +48,9 @@ medidos (12 en un solo front). `<KapiInput type="password" reveal />`.
   teclado y quiere revisar lo que tipeó se quedaría sin forma de hacerlo.
 - Anuncia su estado con `aria-pressed` y cambia de nombre (`show` / `hide`, nuevas claves del
   locale `input`).
+- **Deshabilitar el campo la tapa.** El ojo se esconde cuando está deshabilitado, y sin esto el
+  estado quedaba puesto: un formulario que se deshabilita mientras envía dejaba la contraseña en
+  claro y SIN control para taparla. Al volver a habilitarse tampoco reaparece sola.
 - Convive con `clearable`, `label`, `help` e `invalid`. La contraseña arranca **siempre** tapada y la
   elección no se guarda: que un campo recuerde estar a la vista es una fuga esperando.
 - Y `num` de `KapiInput` aclara en su JSDoc que es **sólo la forma** (angosto y centrado), no el
