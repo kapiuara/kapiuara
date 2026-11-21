@@ -88,8 +88,6 @@ caras: `data-slot="<componente>-<parte>"` (estilable desde CSS puro), la prop `c
   `KapiModalClassNames`, `KapiTableClassNames`, `KapiSelectClassNames`, `KapiShellClassNames`,
   `KapiRailClassNames`, `KapiPageHeaderClassNames`. Demo: «Personalizar por partes».
 
-> > > > > > > 850fb41
-
 ### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
 
 `KapiGrid` sólo tenía `cols`, `min` y `responsive`: ni span, ni offset, ni order, ni valores por
