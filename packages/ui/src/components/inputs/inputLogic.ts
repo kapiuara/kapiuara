@@ -64,3 +64,22 @@ export const inputBoxClasses = ({
   ]
     .filter(Boolean)
     .join(" ");
+
+/**
+ * El `type` que hay que forzar en el campo, o `undefined` para dejar el que pasó el consumidor.
+ *
+ * Vive acá y no dentro del componente para poder PROBAR el caso del `disabled`: es lo único que
+ * evita un frame con la contraseña en claro cuando el campo se deshabilita, porque React pinta y
+ * DESPUÉS corre el efecto que resetea el estado. Dentro del componente eso no se puede afirmar
+ * —`act()` vacía los efectos antes de que un test mire el render intermedio—, así que la decisión
+ * sale a una función pura y el test la fija.
+ */
+export const tipoDeCampo = ({
+  reveal,
+  revealed,
+  disabled
+}: {
+  reveal?: boolean | undefined;
+  revealed: boolean;
+  disabled?: boolean | undefined;
+}): "text" | undefined => (reveal && revealed && !disabled ? "text" : undefined);

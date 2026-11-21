@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
+import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
 
 describe("hasAdornments", () => {
   it("sin adornos no hay envoltorio", () => {
@@ -61,5 +61,28 @@ describe("inputBoxClasses", () => {
     expect(inputBoxClasses({ size: "lg", status: "ok" })).toBe(
       "kapi-inputbox kapi-inputbox--lg kapi-inputbox--ok"
     );
+  });
+});
+
+/*
+ * EL TIPO EFECTIVO DEL CAMPO, como lógica pura, para poder probarlo.
+ *
+ * El `!disabled` es lo único que evita un frame con la contraseña en claro al deshabilitarse:
+ * React pinta y DESPUÉS corre el efecto que resetea el estado. Dentro del componente eso no se
+ * puede afirmar —`act()` vacía los efectos antes de que un test mire—, así que la decisión sale a
+ * una función y acá sí se prueba. Antes era una línea sostenida por un comentario.
+ */
+describe("tipoDeCampo", () => {
+  it("sólo muestra la contraseña con `reveal`, revelada y habilitada", () => {
+    expect(tipoDeCampo({ reveal: true, revealed: true, disabled: false })).toBe("text");
+  });
+
+  it("deshabilitado la tapa aunque el estado diga que está revelada", () => {
+    expect(tipoDeCampo({ reveal: true, revealed: true, disabled: true })).toBeUndefined();
+  });
+
+  it("sin `reveal` o sin revelar, no toca el tipo", () => {
+    expect(tipoDeCampo({ reveal: false, revealed: true, disabled: false })).toBeUndefined();
+    expect(tipoDeCampo({ reveal: true, revealed: false, disabled: false })).toBeUndefined();
   });
 });
