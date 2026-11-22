@@ -413,6 +413,41 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
         **O sea que el orden de esta tarea cambia:** el ojito de `PasswordInput` solo vale 12 de los
         29, y `Indicator`/`ColorInput`/`FileInput`/los gráficos —que estaban en la lista— no aparecen
         ni una vez en `portal`. Priorizar por lo medido, no por la lista original.
+      - **AUDITADA CONTRA EL CÓDIGO el 2026-11-22, y de los siete medidos CINCO YA EXISTÍAN.** La
+        lista de arriba estaba vieja: se buscó cada símbolo antes de escribir una línea.
+
+        | Medido en `portal` | Estado real |
+        | --- | --- |
+        | `PasswordInput` 12 (el ojito) | **existe**: `reveal` en `KapiInput`, con `kapi-inputbox__reveal` y su propio `KapiInput.reveal.test.tsx` |
+        | `ThemeIcon` 6 | **existe con otro nombre**: `KapiIconTile` (`icon`, `tone`, `soft`, `size`) |
+        | `Collapse` 3 | **existe**: `KapiCollapse`, exportado |
+        | `CopyButton` 3 | **existe**: `KapiCopyButton`, exportado |
+        | `PinInput` 1 | **existe**: `KapiPinInput`, exportado |
+        | `Burger` 1 | lo cubre el `kapi-paneltoggle` de `KapiShell` |
+        | `Stepper` 3 | **el único hueco real**, y no era el que decía el relevamiento |
+
+      - **El hueco de `Stepper` no era que faltara un componente: `KapiSteps` existía y era de solo
+        lectura.** Su JSDoc decía «No navega», así que la queja «`KapiWizard` es un flujo, no un
+        indicador clickeable» tenía razón en la mitad: el indicador existía, lo que no se podía era
+        apretarlo. Se resolvió con `onSelect(id)` **opcional** —sin la prop el markup no cambia, y
+        hay un test de control que lo fija— más `disabled` por paso.
+      - **Y al implementarlo apareció un defecto que sólo existe envuelto en un botón.** Las tres
+        partes de un paso (label, estado oculto, descripción) se fusionan en **un** nombre
+        accesible, y el algoritmo **recorta cada nodo y concatena sin separador**: medido, el botón
+        se llamaba `«Iniciado(Completado)Mesa de entradas»`. Agregar un espacio adentro del span no
+        sirve, porque es exactamente lo que se recorta. Se compone con `aria-labelledby`, que une
+        los nombres de los elementos referenciados **con un espacio**.
+      - **Dos cosas más que cazó el gate y no yo.** `tsc`: `onSelect` **choca con un atributo
+        nativo** (React declara un `onSelect` para el evento `select` del DOM), así que sin omitirlo
+        del tipo el parámetro llegaba como `string | SyntheticEvent`; está en la convención del
+        repo y lo encontró el typecheck. Y el gate de huella visual puso `pnpm check` en rojo al
+        toque de cambiar el CSS de `src/`, que es justo para lo que existe.
+      - **Un test de tipos que escribí era VACUO y lo probé mutando.** El `@ts-expect-error` sobre
+        `onSelect={(id: "ajeno") => …}` se satisface igual con `Id` pelado que con `NoInfer<Id>`:
+        el parámetro de un callback está en posición contravariante y no se suma como candidato de
+        inferencia. Se reemplazó por el que sí distingue —que el id es la unión de `steps` y no un
+        evento del DOM—, verificado mutando el `Omit`: da 5 errores. El `NoInfer` queda por
+        consistencia, no porque algo lo pruebe.
 - [ ] **T11 (S1) Puente de formularios.** `@mantine/form` se usa con 147 `getInputProps` sólo en
       sistema_ticket. El `onChange` de Kapi difiere por control (valor en `KapiSelect`/
       `KapiDatePicker`, evento en `KapiInput`/`KapiTextarea`/`KapiSwitch`), así que el spread **no
@@ -982,7 +1017,7 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   que es T2. Lo que el gate de tokens NO cubre es un color hardcodeado en el CSS de un componente
   ni el resultado renderizado: eso es lo que agrega `a11y.spec.ts`.
 
-- L8 (2026-11-22) **Se partió el commit de las cinco piezas y la revisión encontró lo que la
+- L11 (2026-11-22) **Se partió el commit de las cinco piezas y la revisión encontró lo que la
   mutación no.** El commit `ddce72c` tenía 2.368 líneas y el proveedor de revisión lo rechazaba
   como terminal (`lens_context_budget_exceeded`): el Myers de `KapiDiff`, el único algoritmo denso
   escrito a mano del lote, iba a entrar a `main` sin mirada externa. Quedó partido en **seis
@@ -1001,3 +1036,33 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   baselines: **un gate que sólo corre en un lugar deja de correr cuando ese lugar se apaga.**
   Mergeado: #197 en `8478d6c` y #198 en `223fea7`, con `pnpm check` 5078, visual 444, build,
   `check:package` sobre el tarball y `build:demo` corridos **a mano**, porque el CI no puede.
+- L12 (2026-11-22) **Auditar antes de implementar ahorró seis de siete componentes.** (Esta
+  entrada nació como `L9` y chocó: el log tenía `L8` y `L9` duplicadas, una por el merge dañado de
+  L8 y otra por mí, las dos por el mismo gesto de agregar al final sin mirar. Las del 2026-11-22
+  se renumeraron a `L11` y `L12`. Nada verifica la numeración de un log a mano, igual que nada
+  verifica un checkbox.) Al tomar T10
+  por lo medido —29 call sites sin equivalente en `portal`—, se buscó cada símbolo en el código
+  antes de escribir una línea: **cinco de los siete ya existían**, dos de ellos con otro nombre
+  (`ThemeIcon` → `KapiIconTile`) y uno con su test ya puesto (el `reveal` de `KapiInput`). El
+  relevamiento no estaba mal medido, estaba **viejo**. Implementar la lista tal como estaba habría
+  duplicado cinco componentes públicos, y la duplicación de un componente público no se nota en
+  ningún gate: `publicApi.test.ts` fija nombres, y dos nombres distintos para lo mismo pasan los
+  dos.
+  - El único hueco real era `Stepper`, y tampoco era el que decía el relevamiento: `KapiSteps`
+    existía y era de solo lectura a propósito («No navega», decía su JSDoc). Se resolvió con
+    `onSelect` **opcional** más `disabled` por paso, con un test de control que fija que sin la
+    prop el markup no cambia — es lo que permite agregar interactividad a un componente ya
+    publicado sin tocar a nadie que lo use.
+  - **Tres defectos los encontraron los gates y no yo**, y vale anotar cuál cazó cada uno. `tsc`:
+    `onSelect` choca con el `onSelect` nativo de `OlHTMLAttributes` y sin omitirlo el parámetro
+    llega como `string | SyntheticEvent`. El gate de huella visual: rojo al instante de tocar el
+    CSS de `src/`. Y una sonda a mano, no un gate: el nombre accesible del botón salía
+    `«Iniciado(Completado)Mesa de entradas»`, porque el algoritmo recorta cada nodo y concatena
+    sin separador — un espacio adentro del span es justo lo que se recorta, y la forma correcta de
+    componer un nombre de varias partes es `aria-labelledby`.
+  - **Y un test de tipos mío era vacuo.** El `@ts-expect-error` que creía probar el `NoInfer<Id>`
+    de `onSelect` se satisface igual con `Id` pelado: un parámetro de callback está en posición
+    contravariante y no se suma como candidato de inferencia. Probado mutando. El patrón ya se
+    repitió tres veces en este repo (el techo del diff, el gate de `/logic`, esto): **un guard sin
+    su mutante es decorativo**, y el único modo de saberlo es romperlo a propósito.
+

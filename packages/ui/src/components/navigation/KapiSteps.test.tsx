@@ -70,3 +70,110 @@ describe("KapiSteps (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiSteps seleccionable (DOM)", () => {
+  it("SIN onSelect no hay ningún botón: el camino de solo lectura no cambia", () => {
+    // Control del resto del bloque. `KapiSteps` nació de solo lectura y sigue siéndolo por
+    // defecto: si esto se rompe, el componente se volvió interactivo para todos los que ya lo
+    // usan, y eso se vería como un cambio de markup y de foco que nadie pidió.
+    renderKapi(<KapiSteps steps={circuit} current="revision" aria-label="Circuito" />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("con onSelect cada paso es un botón y al apretarlo avisa con su id", async () => {
+    const vistos: string[] = [];
+    const { user } = renderKapi(
+      <KapiSteps
+        steps={circuit}
+        current="revision"
+        onSelect={(id) => vistos.push(id)}
+        aria-label="Circuito"
+      />
+    );
+    const botones = screen.getAllByRole("button");
+    expect(botones).toHaveLength(4);
+    await user.click(screen.getByRole("button", { name: /A la firma/ }));
+    await user.click(screen.getByRole("button", { name: /Iniciado/ }));
+    expect(vistos).toEqual(["firma", "inicio"]);
+  });
+
+  it("el nombre accesible del botón lleva el label Y el estado", () => {
+    renderKapi(<KapiSteps steps={circuit} current="revision" onSelect={() => {}} />);
+    // El estado viaja en el texto oculto; si el botón no lo envuelve, la persona que usa un
+    // lector de pantalla oye "En revisión" sin saber que es el paso en curso.
+    expect(screen.getByRole("button", { name: "En revisión (En curso)" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Iniciado (Completado) Mesa de entradas" })
+    ).toBeInTheDocument();
+  });
+
+  it("el número del marcador NO entra al nombre accesible", () => {
+    // El `textContent` del botón SÍ trae el "2" del marcador; el nombre accesible no, por dos
+    // razones independientes: el marcador lleva `aria-hidden` y además no está en la lista de
+    // `aria-labelledby`. Vale fijarlo: si alguien vuelve a derivar el nombre del contenido, el
+    // paso se anunciaría "2En revisión(En curso)" —medido, incluso sin el dígito el algoritmo
+    // concatena sin separar—.
+    renderKapi(<KapiSteps steps={circuit} current="revision" onSelect={() => {}} />);
+    const boton = screen.getByRole("button", { name: "En revisión (En curso)" });
+    expect(boton.textContent).toContain("2");
+  });
+
+  it("se activa con teclado: Enter y Espacio, y se llega con Tab", async () => {
+    const vistos: string[] = [];
+    const { user } = renderKapi(
+      <KapiSteps steps={circuit} current="inicio" onSelect={(id) => vistos.push(id)} />
+    );
+    await user.tab();
+    expect(screen.getByRole("button", { name: /Iniciado/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.tab();
+    await user.keyboard(" ");
+    expect(vistos).toEqual(["inicio", "revision"]);
+  });
+
+  it("un paso con disabled no se puede apretar ni recibe el foco, y los demás siguen andando", async () => {
+    const vistos: string[] = [];
+    const pasos = [
+      { id: "a", label: "Uno" },
+      { id: "b", label: "Dos", disabled: true },
+      { id: "c", label: "Tres" }
+    ];
+    const { user } = renderKapi(<KapiSteps steps={pasos} current="a" onSelect={(id) => vistos.push(id)} />);
+    const dos = screen.getByRole("button", { name: /Dos/ });
+    expect(dos).toBeDisabled();
+    await user.click(dos);
+    expect(vistos).toEqual([]);
+    // El teclado lo saltea solo porque es un <button disabled>, no por lógica propia.
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("button", { name: /Tres/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(vistos).toEqual(["c"]);
+  });
+
+  it("aria-current sigue en el <li>, no en el botón, y sigue habiendo uno solo", () => {
+    renderKapi(<KapiSteps steps={circuit} current="firma" onSelect={() => {}} />);
+    const items = screen.getAllByRole("listitem");
+    expect(items[2]).toHaveAttribute("aria-current", "step");
+    expect(items.filter((li) => li.hasAttribute("aria-current"))).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /A la firma/ })).not.toHaveAttribute("aria-current");
+  });
+
+  it("no tiene violaciones de axe con onSelect, en las dos orientaciones y con un paso deshabilitado", async () => {
+    const pasos = [...circuit.slice(0, 3), { id: "cierre", label: "Cerrado", disabled: true }];
+    const { container, rerender } = renderKapi(
+      <KapiSteps steps={pasos} current="firma" onSelect={() => {}} aria-label="Circuito" />
+    );
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(
+      <KapiSteps
+        steps={pasos}
+        current="firma"
+        onSelect={() => {}}
+        orientation="horizontal"
+        aria-label="Circuito"
+      />
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
