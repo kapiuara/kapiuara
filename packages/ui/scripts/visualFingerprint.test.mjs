@@ -5,12 +5,11 @@
  * de la decisión pura (que la huella sea estable y sensible a lo que tiene que serlo) y el gate en
  * sí, que compara la huella de ahora contra la sellada.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { env } from "node:process";
 import {
   currentFingerprint,
   FINGERPRINT_FILE,
@@ -23,7 +22,6 @@ import {
 
 const UI_DIR = join(import.meta.dirname, "..");
 const TOKENS = tokensCssPath(UI_DIR);
-const SELLO = join(UI_DIR, FINGERPRINT_FILE);
 
 describe("isVisualInput", () => {
   it("entra el CSS de src y todo el demo", () => {
@@ -50,8 +48,9 @@ describe("isVisualInput", () => {
   });
 
   it("del demo entra también el `.ts`, no sólo `.css` y `.tsx`", () => {
-    // 26 archivos del demo son `.ts` y varios deciden qué se dibuja. Filtrar por extensión y
-    // documentar "todo el demo" era dejar el agujero adentro del gate que lo tapa.
+    // Varios `.ts` del demo deciden qué se dibuja. Filtrar por extensión y documentar "todo el
+    // demo" era dejar el agujero adentro del gate que lo tapa. (El conteo medido está una sola
+    // vez, en la cabecera de `visualFingerprint.mjs`.)
     expect(isVisualInput("demo/toneFamilies.ts")).toBe(true);
     expect(isVisualInput("demo/views/resolveTokenColors.ts")).toBe(true);
   });
@@ -170,6 +169,22 @@ describe("sin git el gate reclama, no adivina", () => {
     // Es la rama de la que dependen CLAUDE.md y `run.sh` para fallar fuerte en vez de sellar
     // leyendo el disco, que era el defecto anterior. Sin test, nadie se entera si se rompe.
     const fuera = mkdtempSync(join(tmpdir(), "kapi-sin-git-"));
+    /* La premisa del test se verifica en vez de asumirse: si el temporal cayera DENTRO de un repo
+       (un TMPDIR adentro de uno) o si `GIT_DIR`/`GIT_WORK_TREE` estuvieran puestos, `git ls-files`
+       saldría bien con una lista vacía, no lanzaría nada, y este test fallaría por el entorno sin
+       decir por qué. Así falla nombrando su propia premisa. */
+    const dentroDeUnRepo = (() => {
+      try {
+        execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
+          cwd: fuera,
+          stdio: ["ignore", "ignore", "ignore"]
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    expect(dentroDeUnRepo, `${fuera} quedó dentro de un repositorio git: este test necesita que no`).toBe(false);
     expect(() => currentFingerprint(fuera, TOKENS)).toThrowError(/necesita `git` y un repositorio/);
     // Y el motivo de git va EN el mensaje: un texto fijo mentiría cuando git está y se niega.
     let mensaje = "";
@@ -206,55 +221,49 @@ describe("las baselines no quedaron viejas", () => {
 });
 
 /*
- * La compuerta de `visual/run.sh`: el sello se escribe SÓLO si Playwright terminó bien.
+ * La compuerta del sello: `visual/seal.sh`, cargada y llamada igual que lo hace `visual/run.sh`.
  *
- * VIVE EN ESTE ARCHIVO A PROPÓSITO, y no en uno propio. Para no ser vacuo, el test escribe un
- * CENTINELA en el sello REAL del repo, y el gate de más arriba LEE ese mismo archivo. Vitest corre
- * los archivos en paralelo y los tests de un archivo en serie: separados, la escritura del
- * centinela podía caer dentro de la lectura del gate y poner rojo un test que no tiene nada que
- * ver, de forma intermitente y sólo bajo carga. Juntos, eso no puede pasar por construcción.
+ * La primera versión de esto corría `run.sh` ENTERO con un `docker` falso. Dos defectos, los dos
+ * serios: el prólogo del script borra `playwright-report/` y `test-results/` antes de llegar a
+ * docker, así que cada `pnpm check` de rutina borraba el último reporte visual de quien lo corriera
+ * —un test que vuelve destructivo un comando de rutina es peor que el agujero que tapa—; y para no
+ * ser vacuo escribía un centinela en el sello REAL, que otro proceso de vitest en el mismo
+ * checkout (watch + check) podía leer, una carrera que el orden dentro del archivo no cierra.
+ *
+ * Con la compuerta en su propio archivo se prueba la lógica REAL —la misma que usa `run.sh`, no una
+ * copia— en un directorio temporal, sin docker, sin borrar nada y sin tocar el repo. Y se prueban
+ * las DOS ramas: antes sólo estaba la de la corrida fallida, así que un `cp` que nunca copiara
+ * habría pasado igual.
  */
+const seal = join(UI_DIR, "visual", "seal.sh");
 
-
-/** Un `docker` de mentira que sale con el código pedido, al frente del PATH. */
-const dockerFalso = (codigo) => {
-  const dir = mkdtempSync(join(tmpdir(), "kapi-docker-"));
-  const falso = join(dir, "docker");
-  writeFileSync(falso, `#!/bin/sh\nexit ${codigo}\n`);
-  chmodSync(falso, 0o755);
-  return dir;
-};
-
-const correr = (codigoDeDocker) => {
-  const dir = dockerFalso(codigoDeDocker);
+/** Llama a `kapi_sellar_si_paso` como lo hace `run.sh`. Devuelve el código y si copió. */
+const sellar = (codigo) => {
+  const dir = mkdtempSync(join(tmpdir(), "kapi-seal-"));
+  const origen = join(dir, "calculado");
+  const destino = join(dir, "destino");
+  writeFileSync(origen, "HUELLA-NUEVA");
+  writeFileSync(destino, "HUELLA-VIEJA");
+  let salida = 0;
   try {
-    execFileSync("sh", ["visual/run.sh"], {
-      cwd: UI_DIR,
-      env: { ...env, PATH: `${dir}:${env.PATH ?? ""}` },
-      stdio: ["ignore", "ignore", "ignore"]
+    execFileSync("sh", ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, destino], {
+      stdio: ["ignore", "ignore", "pipe"]
     });
-    return 0;
   } catch (error) {
-    return error.status ?? -1;
+    salida = error.status ?? -1;
   }
+  return { salida, destino: readFileSync(destino, "utf8") };
 };
 
-let original;
-afterEach(() => {
-  // Red de seguridad: si el test fallara dejando el sello tocado, se repone.
-  if (original !== undefined) writeFileSync(SELLO, original);
-});
+describe("visual/seal.sh: la compuerta del sello", () => {
+  it("con la corrida en rojo NO sella, y propaga el código", () => {
+    // Si esto se rompe, se certifican corridas FALLIDAS en silencio, que es el modo de falla que
+    // todo este gate existe para impedir.
+    expect(sellar(17)).toEqual({ salida: 17, destino: "HUELLA-VIEJA" });
+  });
 
-describe("visual/run.sh: la compuerta del sello", () => {
-  it("con Playwright en rojo NO escribe el sello, y propaga el código de salida", () => {
-    original = readFileSync(SELLO, "utf8");
-    // El centinela es lo que hace que esto no sea vacuo: no se parece a ninguna huella real, así
-    // que sobrevive SOLO si el script no escribió.
-    const centinela = '{ "sha256": "CENTINELA-NO-ESCRIBIR", "files": 0 }\n';
-    writeFileSync(SELLO, centinela);
-    const salida = correr(17);
-    // El código del contenedor llega afuera: sin eso, una corrida fallida parecería exitosa.
-    expect(salida).toBe(17);
-    expect(readFileSync(SELLO, "utf8")).toBe(centinela);
+  it("con la corrida en verde SÍ sella", () => {
+    // La otra rama, que antes no se probaba: un `cp` que nunca copiara pasaba el test negativo.
+    expect(sellar(0)).toEqual({ salida: 0, destino: "HUELLA-NUEVA" });
   });
 });

@@ -59,6 +59,8 @@ if [ -d /ms-playwright ]; then
 fi
 
 UI_DIR=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=visual/seal.sh
+. "$UI_DIR/visual/seal.sh"
 REPO=$(cd "$UI_DIR/../.." && pwd)
 STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapi-visual/pnpm-store"
 mkdir -p "$STORE"
@@ -112,11 +114,6 @@ docker run --rm --ipc=host --init \
 # verde certifica que las que hay siguen valiendo. `docker_status` se llama distinto del `status` de
 # adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
 #
-# Estas tres líneas son la propiedad de seguridad del gate —sellar SÓLO si la corrida pasó— y las
-# cubre `scripts/visualFingerprint.test.mjs`, que corre ESTE script con un `docker` falso que sale en rojo y
-# verifica que el sello no se escriba. Un `cp` incondicional certificaría corridas fallidas en
-# silencio; con el mutante puesto, ese test se pone rojo.
-if [ "$docker_status" -eq 0 ]; then
-  cp "$SEAL" "$UI_DIR/visual/.fingerprint"
-fi
-exit $docker_status
+# La compuerta —sellar SÓLO si la corrida pasó— vive en `visual/seal.sh`, que es lo que prueba
+# `scripts/visualFingerprint.test.mjs`: las dos ramas, sin docker y sin tocar el sello del repo.
+kapi_sellar_si_paso "$docker_status" "$SEAL" "$UI_DIR/visual/.fingerprint" || exit $docker_status

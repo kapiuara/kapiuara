@@ -104,7 +104,11 @@ const trackedFiles = (uiDir) => {
   return salida
     .split("\0")
     .filter(Boolean)
-    // Un submódulo o worktree anidado sale como UNA entrada de directorio; `isFile` lo descarta.
+    /* `isFile` hace DOS cosas, no una: descarta el submódulo o worktree anidado, que git emite
+       como una entrada de directorio, y además descarta un archivo versionado que fue BORRADO del
+       árbol de trabajo. Lo segundo es una tercera asimetría entre git y el disco —el sello se
+       achica sin avisar—, y se acepta por el mismo motivo que las otras dos: al commitear el
+       borrado, la huella cambia y el gate reclama en rojo. */
     .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true);
 };
 
@@ -201,7 +205,8 @@ if (argv[2] === "--write") {
   const uiDir = join(import.meta.dirname, "..");
   const destino = argv[3] ?? join(uiDir, FINGERPRINT_FILE);
   const { sha256, files } = writeFingerprint(uiDir, tokensCssPath(uiDir), destino);
-  // El destino REAL, no `FINGERPRINT_FILE`: `run.sh` pasa un temporal y el mensaje nombraba un
-  // archivo que no se había escrito.
+  /* El destino REAL, no `FINGERPRINT_FILE`: con el tercer argumento el mensaje nombraba un archivo
+     que no se había escrito. Ojo: `run.sh` manda este stdout a /dev/null, así que esto es para
+     quien corra el script A MANO, no parte de lo que se ve en una corrida normal. */
   stdout.write(`${destino} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
 }
