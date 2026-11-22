@@ -4,6 +4,10 @@
 #   pnpm --filter @kapiuara/ui test:visual          compara contra las baselines
 #   pnpm --filter @kapiuara/ui test:visual:update   regenera las baselines
 #
+# Las DOS formas, cuando Playwright termina bien, sellan `visual/.fingerprint` con la huella del
+# CSS y del demo que se acaban de fotografiar. De eso vive el gate de `scripts/visualFingerprint`,
+# que es lo que impide que una baseline quede vieja en silencio (pasó: ver ese archivo).
+#
 # No acepta otros argumentos. Fuera del contenedor levanta la imagen con Docker (con tu uid,
 # así que no deja archivos de root): copia el repo sin node_modules ni builds a un directorio
 # del contenedor, instala las deps Linux ahí y se vuelve a llamar adentro. Devuelve al repo
@@ -55,11 +59,24 @@ if [ -d /ms-playwright ]; then
 fi
 
 UI_DIR=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=visual/seal.sh
+. "$UI_DIR/visual/seal.sh"
 REPO=$(cd "$UI_DIR/../.." && pwd)
 STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapi-visual/pnpm-store"
 mkdir -p "$STORE"
 rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 
+# La huella se calcula ANTES de levantar el contenedor. Playwright fotografía una COPIA del repo
+# tomada al arrancar y la corrida dura minutos: sellar después, desde el árbol del host, certificaría
+# como fotografiado un CSS editado mientras corría — justo la obsolescencia silenciosa que el gate
+# viene a evitar. Se guarda en un temporal y se mueve a su lugar sólo si Playwright terminó bien.
+# El `set -eu` de arriba cubre este paso: si el sellado falla (sin git, fuera de un repo), el script
+# corta acá y NO levanta el contenedor, en vez de fotografiar y después copiar un sello vacío.
+SEAL=$(mktemp)
+trap 'rm -f "$SEAL"' EXIT
+node "$UI_DIR/scripts/visualFingerprint.mjs" --write "$SEAL" >/dev/null
+
+docker_status=0
 docker run --rm --ipc=host --init \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp/home -e CI="${CI:-}" -e UPDATE="$UPDATE" -e KAPI_VISUAL_WORKERS="${KAPI_VISUAL_WORKERS:-}" \
@@ -91,4 +108,16 @@ docker run --rm --ipc=host --init \
       fi
     fi
     exit $status
-  '
+  ' || docker_status=$?
+
+# Se sella en las dos formas: con --update porque las fotos son nuevas, y sin él porque una corrida
+# verde certifica que las que hay siguen valiendo. `docker_status` se llama distinto del `status` de
+# adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
+#
+# La compuerta —sellar SÓLO si la corrida pasó— vive en `visual/seal.sh`, que es lo que prueba
+# `scripts/visualFingerprint.test.mjs`: las tres ramas, sin docker y sin tocar el sello del repo.
+#
+# `exit $?` y NO `exit $docker_status`: si la corrida pasó pero el `cp` falló, el código que
+# interesa es el del `cp`. Con `$docker_status` ahí, una corrida verde con el sello sin escribir
+# salía 0 y nadie se enteraba.
+kapi_sellar_si_paso "$docker_status" "$SEAL" "$UI_DIR/visual/.fingerprint" || exit $?
