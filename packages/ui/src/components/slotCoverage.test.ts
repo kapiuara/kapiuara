@@ -306,6 +306,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     root: null,
     hit: "kapi-highlight__hit"
   },
+  toc: {
+    root: null,
+    heading: "kapi-toc__heading",
+    list: "kapi-toc__list",
+    item: "kapi-toc__item",
+    link: "kapi-toc__link"
+  },
   card: {
     root: "kapi-card",
     header: "kapi-panelcard__head",

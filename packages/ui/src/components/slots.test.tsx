@@ -9,6 +9,7 @@ import { KapiPageHeader } from "./layout/KapiPageHeader";
 import { KapiCodeBlock } from "./display/KapiCodeBlock";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
+import { KapiToc } from "./navigation/KapiToc";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
 import { KapiRail } from "./layout/KapiRail";
@@ -84,6 +85,15 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   highlight: (m) => ({
     renders: [{ ui: <KapiHighlight text="un trámite" query="trámite" classNames={m} /> }]
+  }),
+  toc: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiToc heading="En esta página" items={[{ id: "a", label: "Uno" }]} activeId="a" classNames={m} />
+        )
+      }
+    ]
   }),
   card: (m) => ({
     renders: [

@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (148)
+  // Componentes, contextos y constantes con prefijo Kapi (149)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -163,6 +163,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTimeline",
   "KapiTitle",
   "KapiToastContainer",
+  "KapiToc",
   "KapiTooltip",
   "KapiTour",
   "KapiTree",
@@ -206,7 +207,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (73)
+  // Textos y valores por defecto (74)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -271,6 +272,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_TAG_INPUT_LABELS",
   "DEFAULT_TAG_LABELS",
   "DEFAULT_TOAST_LABELS",
+  "DEFAULT_TOC_LABELS",
   "DEFAULT_TREE_LABELS",
   "DEFAULT_TYPING_INDICATOR_LABELS",
   "DEFAULT_UNSAVED_BAR_LABELS",
@@ -310,10 +312,11 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (229)
+  // Helpers y lógica pura (232)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
+  "activeTocId",
   "addRecentEntry",
   "alertRole",
   "annotationClasses",
@@ -417,6 +420,7 @@ const PUBLIC_RUNTIME_API = [
   "inputGroupAddonClasses",
   "inputGroupClasses",
   "isActivationKey",
+  "isAtBottom",
   "isFilterActive",
   "isOutsidePopover",
   "isPropsFormFieldEmpty",
@@ -535,6 +539,7 @@ const PUBLIC_RUNTIME_API = [
   "typingText",
   "unsavedGuardHandler",
   "visibleColumnsOf",
+  "visibleTocItems",
   "withLabels",
   "directionOf",
   "logicalArrowKey",
@@ -597,7 +602,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (518)
+  // Tipos y componentes con prefijo Kapi (522)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1055,6 +1060,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTitleProps",
   "KapiCustomTones",
   "KapiFamilyTone",
+  "KapiTocItem",
+  "KapiTocLabels",
+  "KapiTocPosition",
+  "KapiTocProps",
   "KapiTone",
   "KapiToneColors",
   "KapiToneFamilies",

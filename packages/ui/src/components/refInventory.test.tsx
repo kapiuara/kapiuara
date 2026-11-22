@@ -145,6 +145,7 @@ const {
   KapiTimeline,
   KapiTitle,
   KapiToastContainer,
+  KapiToc,
   KapiTooltip,
   KapiTour,
   KapiTree,
@@ -348,6 +349,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV",
     lands: "id"
   },
+  KapiToc: { render: (r) => <KapiToc {...P} items={[{ id: "a", label: "A" }]} ref={r} />, tag: "NAV" },
   KapiTooltip: {
     render: (r) => (
       <KapiTooltip {...P} ref={r} label="Ayuda">

@@ -22,6 +22,7 @@ import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
 import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
 import type { KapiDiffLabels } from "../display/KapiDiff";
+import type { KapiTocLabels } from "../navigation/KapiToc";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
@@ -127,6 +128,7 @@ export interface KapiLabelRegistry {
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;
   select: KapiSelectLabels;
+  toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;
   sparkline: KapiSparklineLabels;
   splitModal: KapiSplitModalLabels;
