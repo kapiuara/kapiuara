@@ -1,0 +1,51 @@
+.kapi {
+  .kapi-codeblock {
+    margin: 0;
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-code-bg, var(--kapi-muted-bg));
+    overflow: hidden;
+  }
+  .kapi-codeblock__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-2);
+    padding: var(--kapi-space-1) var(--kapi-space-2) var(--kapi-space-1) var(--kapi-space-3);
+    border-bottom: 1px solid var(--kapi-border);
+    background: var(--kapi-card);
+  }
+  .kapi-codeblock__title {
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-muted);
+    font-family: var(--kapi-font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-codeblock__pre {
+    display: flex;
+    margin: 0;
+    padding: var(--kapi-space-3);
+    overflow-x: auto;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-codeblock__nums {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    text-align: end;
+    color: var(--kapi-muted-2);
+    user-select: none;
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-caption);
+    line-height: 1.6;
+  }
+  .kapi-codeblock__code {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-caption);
+    line-height: 1.6;
+    white-space: pre;
+    color: var(--kapi-ink);
+  }
+}

@@ -30,6 +30,7 @@
  */
 
 import { CARD_SLOTS } from "./layout/cardSlots";
+import { CODE_BLOCK_SLOTS } from "./display/codeBlockSlots";
 import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
 import { MODAL_SLOTS } from "./overlays/modalSlots";
 import { TABLE_SLOTS } from "./data/tableSlots";
@@ -41,6 +42,7 @@ import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
   card: CARD_SLOTS.parts,
+  codeBlock: CODE_BLOCK_SLOTS.parts,
   highlight: HIGHLIGHT_SLOTS.parts,
   modal: MODAL_SLOTS.parts,
   table: TABLE_SLOTS.parts,

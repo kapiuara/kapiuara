@@ -9,6 +9,10 @@ dependencias nuevas: la regla de cero deps de runtime vale también acá.
   lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como expresión
   regular**: en una caja de búsqueda se escribe `(` todo el tiempo, y armar un `RegExp` con eso o
   tira `SyntaxError` o matchea otra cosa.
+- **`KapiCodeBlock`** — bloque de código con botón de copiar. **Lo que se copia es `code`, no lo
+  que se ve**: si la app inyecta su resaltado por `children`, el portapapeles recibe igual el texto
+  limpio. El resaltado lo pone la app a propósito —un highlighter adentro sería una dependencia—.
+  Y el botón confirma sólo si copió de verdad, porque usa `KapiCopyButton`.
 
 ### Familias de tono donde el color es de cada ítem
 

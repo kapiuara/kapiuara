@@ -115,3 +115,5 @@ export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTit
 export { KapiHighlight } from "./KapiHighlight";
 export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
 export { splitByQuery } from "./highlightLogic";
+export { KapiCodeBlock, DEFAULT_CODE_BLOCK_LABELS } from "./KapiCodeBlock";
+export type { KapiCodeBlockLabels, KapiCodeBlockProps } from "./KapiCodeBlock";
