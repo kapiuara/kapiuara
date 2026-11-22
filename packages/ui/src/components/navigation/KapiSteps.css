@@ -1,4 +1,4 @@
-/* KapiSteps: pasos de un circuito, de solo lectura. Columna por defecto; fila que se parte en líneas
+/* KapiSteps: pasos de un circuito. Columna por defecto; fila que se parte en líneas
    (nunca desborda en móvil). La línea que une un paso con el siguiente es el ::after de su cabeza. */
 .kapi .kapi-steps {
   --kapi-steps-dot: 26px;
@@ -106,6 +106,42 @@
   white-space: nowrap;
 }
 
+/* Con `onSelect` cada paso se envuelve en un botón. El botón NO se agrega al layout: TOMA el del
+   `.kapi-steps__item`, que era el contenedor flex de la cabeza y el cuerpo. Si sólo se le hiciera
+   un reset, la cabeza y el cuerpo quedarían apilados y la línea que los une se cortaría. */
+.kapi .kapi-steps__btn {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  display: flex;
+  gap: var(--kapi-space-5);
+  min-width: 0;
+  flex: 1;
+  border-radius: var(--kapi-radius-sm);
+  cursor: pointer;
+}
+.kapi .kapi-steps__btn:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi .kapi-steps__btn:hover:not(:disabled) .kapi-steps__label {
+  text-decoration: underline;
+}
+/* Deshabilitado se atenúa, y hace falta: sin esto un paso al que no se puede saltar se ve
+   EXACTAMENTE igual que uno al que sí —los dos son `upcoming`— y la persona aprieta al pepe.
+   Se vio en la captura de la regresión antes de que existiera esta regla.
+   `opacity` + `not-allowed` es lo que ya usa `KapiCommandPalette.css`, y esos componentes pasan
+   el gate de contraste: WCAG 1.4.3 exime a los controles inactivos. */
+.kapi .kapi-steps__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Horizontal: cada paso es una columna (cabeza arriba, texto abajo) y la línea corre a la derecha. */
 .kapi .kapi-steps--horizontal {
   flex-direction: row;
@@ -129,4 +165,9 @@
 }
 .kapi .kapi-steps--horizontal .kapi-steps__body {
   padding: 0 var(--kapi-space-4) 0 0;
+}
+.kapi .kapi-steps--horizontal .kapi-steps__btn {
+  flex-direction: column;
+  gap: var(--kapi-space-3);
+  align-self: stretch;
 }

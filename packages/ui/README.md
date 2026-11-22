@@ -341,7 +341,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
 - **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
-- **`KapiSteps`** — Pasos de un circuito, de solo lectura (p.
+- **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
 - **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom…
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router.
@@ -1776,11 +1776,34 @@ lista. Los datos y el "leído" son de la app; la campana solo avisa.
 
 ## Pasos de un circuito
 
-`KapiSteps` muestra el avance de un circuito de solo lectura (por ejemplo, los estados de un trámite). Para un
-formulario por pasos usa `KapiWizard`. Con `current`, los pasos anteriores quedan completos y los siguientes
-pendientes; un `status` explícito (`complete` · `current` · `upcoming` · `error`) siempre gana. El paso actual lleva
-`aria-current="step"` y cada estado se anuncia con un texto oculto (clave de textos `steps`). En horizontal se
-acomoda en varias líneas si no entra.
+`KapiSteps` muestra el avance de un circuito (por ejemplo, los estados de un trámite). Es el **indicador**: para un
+formulario por pasos —que dibuja el contenido de cada uno y controla el avance— usa `KapiWizard`. Con `current`, los
+pasos anteriores quedan completos y los siguientes pendientes; un `status` explícito (`complete` · `current` ·
+`upcoming` · `error`) siempre gana. El paso actual lleva `aria-current="step"` y cada estado se anuncia con un texto
+oculto (clave de textos `steps`). En horizontal se acomoda en varias líneas si no entra.
+
+**De solo lectura por defecto.** Con `onSelect(id)` cada paso pasa a ser un `<button>` y la persona puede saltar;
+sin la prop, el markup no cambia. Un paso con `disabled` queda sin apretar, y como es un `<button disabled>` de
+verdad el teclado lo saltea solo.
+
+```tsx
+<KapiSteps
+  aria-label="Circuito del trámite"
+  current={paso}
+  onSelect={setPaso}
+  steps={[
+    { id: "iniciado", label: "Iniciado" },
+    { id: "revision", label: "En revisión" },
+    { id: "archivado", label: "Archivado", disabled: true }
+  ]}
+/>
+```
+
+Dos cosas de accesibilidad que conviene saber, porque no se deducen. El nombre que anuncia un lector de pantalla se
+compone con `aria-labelledby` sobre el label, el estado oculto y la descripción: derivarlo del contenido del botón
+los pega sin separador (medido: `«Iniciado(Completado)Mesa de entradas»`, porque el algoritmo recorta cada nodo
+antes de concatenar). Y `onSelect` **omite** el `onSelect` nativo del `<ol>` —React declara uno para el evento
+`select` del DOM—, así que el parámetro del handler es el id del paso y no un evento.
 
 ```tsx
 <KapiSteps

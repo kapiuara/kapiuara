@@ -1,5 +1,37 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado
+
+- **`KapiSteps` acepta `onSelect(id)`, y un paso acepta `disabled`.** Hasta ahora el circuito era
+  de solo lectura: se veía el estado de un trámite y no se podía saltar a un paso. Medido en
+  `portal`, el `Stepper` de Mantine quedaba sin equivalente en 3 call sites, y `KapiWizard` no
+  servía porque es el **flujo** —dibuja el contenido de cada paso y controla el avance—, no el
+  indicador.
+- **Sin `onSelect` el markup no cambia**, y hay un test de control que lo fija: el componente
+  sigue siendo de solo lectura por defecto, así que ningún consumidor actual ve un cambio de
+  foco, de markup ni de estilo. Con la prop, cada paso se envuelve en un `<button>` que **toma**
+  el layout flex del `<li>` en vez de agregarse encima.
+- `disabled` en un paso lo deja sin apretar. Es un `<button disabled>` de verdad, así que el
+  teclado lo saltea sin lógica propia.
+
+### Corregido
+
+- **El nombre accesible de un paso apretable se componía pegado.** Al envolver el contenido en un
+  botón, las tres partes (label, estado oculto, descripción) se fusionan en **un** nombre, y el
+  algoritmo **recorta cada nodo y los concatena sin separador**: medido, el botón se llamaba
+  `«Iniciado(Completado)Mesa de entradas»`. Agregar un espacio adentro del span no arregla nada,
+  porque es justo lo que se recorta. Se compone con `aria-labelledby`, que une los nombres de los
+  elementos referenciados **con un espacio**.
+
+### Cambiado
+
+- `KapiStepsProps` omite el `onSelect` nativo de `OlHTMLAttributes`. React ya declara uno para el
+  evento `select` del DOM y sin omitirlo el parámetro del handler llegaba como
+  `string | SyntheticEvent`, imposible de usar sin castear. Un evento `select` sobre un `<ol>` no
+  significa nada, así que no se pierde nada; queda anotado porque es un cambio del tipo.
+
 ## 0.17.0
 
 ### `@kapiuara/ui/logic`: la librería sin React

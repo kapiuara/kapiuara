@@ -17,12 +17,15 @@ const ORDEN = CIRCUITO.map((s) => s.id);
 
 export const StepsDemo = () => {
   const [actual, setActual] = useState<Estado>("revision");
+  // Estado propio para la tarjeta clickeable: así apretar un paso no mueve la de los botones, y
+  // la captura de la regresión visual arranca siempre igual.
+  const [saltado, setSaltado] = useState<Estado>("firma");
   const i = ORDEN.indexOf(actual);
 
   return (
     <DemoPage
       title="Pasos (circuito)"
-      subtitle="KapiSteps: progreso de solo lectura de un circuito (p. ej. los estados de un trámite). Para un formulario por pasos, KapiWizard."
+      subtitle="KapiSteps: el circuito de un trámite. De solo lectura por defecto; con onSelect cada paso es un botón. Para un formulario por pasos, KapiWizard."
     >
       <DemoCard title="Vertical (default) con current">
         <KapiSteps steps={CIRCUITO} current={actual} aria-label="Circuito del trámite" />
@@ -38,6 +41,21 @@ export const StepsDemo = () => {
             Avanzar
           </KapiButton>
         </div>
+      </DemoCard>
+
+      <DemoCard title="Con onSelect: cada paso es un botón">
+        <KapiSteps
+          steps={CIRCUITO.map((s) => (s.id === "archivado" ? { ...s, disabled: true } : s))}
+          current={saltado}
+          onSelect={setSaltado}
+          orientation="horizontal"
+          aria-label="Circuito al que se puede saltar"
+        />
+        <p className="kapi-muted">
+          «Archivado» va con <code className="kapi-code">disabled</code>: es un{" "}
+          <code className="kapi-code">&lt;button disabled&gt;</code>, así que el teclado lo saltea solo. El
+          nombre que anuncia un lector de pantalla incluye el estado del paso.
+        </p>
       </DemoCard>
 
       <DemoCard title="Horizontal (se parte en líneas si no entra)">
