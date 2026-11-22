@@ -183,9 +183,15 @@ export const origenDeCadaExport = (barriles, resolver) => {
         if (linea !== undefined) continue;
         /* Un `a as b` se indexa por `b`, el nombre PÚBLICO, guardando `a` para poder reexportarlo.
            Indexando por el de adentro, el nombre no está en la lista pública y se descarta en
-           silencio: `countdownBreakdown` y `describeCountdown` (`breakdown as …`, `describe as …`
-           en `components/feedback/index.ts`) faltaban en `/logic` por esto. Lo encontró el review
-           nativo; los dos son públicos y no usan React. */
+           silencio. Lo encontró el review nativo mirando
+           `breakdown as countdownBreakdown` y `describe as describeCountdown`
+           (`components/feedback/index.ts`).
+
+           OJO, porque acá antes decía otra cosa y era falso: esos DOS siguen fuera de `/logic`, y
+           está bien que lo estén, porque su JSDoc los marca `@deprecated`. No los excluye este
+           índice sino el filtro de deprecados. El comentario anterior afirmaba que faltaban por
+           este bug, y un revisor razonó desde esa afirmación y reportó un gate roto que no estaba
+           roto. Un comentario que miente cuesta igual que un test que miente. */
         const partes = nombre.trim().split(/\s+as\s+/);
         const limpio = partes[partes.length - 1];
         const interno = partes[0];
@@ -263,7 +269,16 @@ export const conjuntoEsperado = (archivos, raiz, publicos) => {
 export const conjuntoDelArchivo = (texto) => {
   const out = new Map();
   for (const [, lista, id] of texto.matchAll(/export\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
-    const nombres = [...lista.matchAll(/[A-Za-z_$][\w$]*/g)].map(([n]) => n).sort();
+    /* `a as b` es UNA unidad. Tomando identificadores sueltos, la palabra clave `as` entra como
+       nombre y la ida y vuelta nunca coincide: medido, `{ corto as KapiLargo, otro }` volvía como
+       ["KapiLargo","as","corto","otro"]. El gate de frescura quedaría roto para siempre el día que
+       exista un alias no deprecado, pidiendo regenerar sin que eso lo arregle. Lo encontró el
+       review nativo, y era el agujero de MI propio arreglo del alias. */
+    const nombres = [
+      ...lista.matchAll(/[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?/g)
+    ]
+      .map(([n]) => n.replace(/\s+/g, " "))
+      .sort();
     out.set(id, nombres);
   }
   return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));

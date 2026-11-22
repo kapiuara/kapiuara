@@ -14,6 +14,7 @@ import {
   conjuntoDelArchivo,
   conjuntoEsperado,
   exportsDe,
+  textoDelBarril,
   deprecadoEnLaFuente,
   importaReact,
   leerFuente,
@@ -137,6 +138,28 @@ describe("origenDeCadaExport, lo que el review encontró", () => {
   it("un `//` no marca deprecado: no es un JSDoc", () => {
     const m = origenDeCadaExport({ "i.ts": 'export {\n  // @deprecated en un comentario de línea\n  a\n} from "./x";' }, resolver);
     expect(m.has("a")).toBe(true);
+  });
+});
+
+describe("textoDelBarril y conjuntoDelArchivo son ida y vuelta", () => {
+  it("un `a as b` sobrevive el viaje completo", () => {
+    /* Sin esto el gate de frescura quedaba roto para siempre con el primer alias no deprecado:
+       `conjuntoDelArchivo` tomaba la palabra clave `as` como un nombre más. No había ningún test
+       de la vuelta, y la forma `a as b` la introdujo el arreglo del alias. */
+    const conjunto = new Map([["./x", ["corto as KapiLargo", "otro"]]]);
+    const vuelta = conjuntoDelArchivo(textoDelBarril(conjunto));
+    expect(Object.fromEntries(vuelta)).toEqual({ "./x": ["corto as KapiLargo", "otro"] });
+  });
+
+  it("y el barril real vuelve igual que el conjunto del que salió", () => {
+    const publicos = new Set(
+      [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(
+        ([, n]) => n
+      )
+    );
+    const esperado = conjuntoEsperado(leerFuente(walk, SRC), SRC, publicos);
+    const vuelta = conjuntoDelArchivo(textoDelBarril(esperado));
+    expect(Object.fromEntries(vuelta)).toEqual(Object.fromEntries(esperado));
   });
 });
 
