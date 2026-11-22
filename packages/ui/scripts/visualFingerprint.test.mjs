@@ -5,10 +5,12 @@
  * de la decisión pura (que la huella sea estable y sensible a lo que tiene que serlo) y el gate en
  * sí, que compara la huella de ahora contra la sellada.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { join } from "node:path";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { env } from "node:process";
 import {
   currentFingerprint,
   FINGERPRINT_FILE,
@@ -21,6 +23,7 @@ import {
 
 const UI_DIR = join(import.meta.dirname, "..");
 const TOKENS = tokensCssPath(UI_DIR);
+const SELLO = join(UI_DIR, FINGERPRINT_FILE);
 
 describe("isVisualInput", () => {
   it("entra el CSS de src y todo el demo", () => {
@@ -199,5 +202,59 @@ describe("las baselines no quedaron viejas", () => {
     ].join("\n");
     expect(sellada, `no hay sello en visual/.fingerprint.\n${comoArreglarlo}`).not.toBeNull();
     expect(sellada.sha256, comoArreglarlo).toBe(ahora.sha256);
+  });
+});
+
+/*
+ * La compuerta de `visual/run.sh`: el sello se escribe SÓLO si Playwright terminó bien.
+ *
+ * VIVE EN ESTE ARCHIVO A PROPÓSITO, y no en uno propio. Para no ser vacuo, el test escribe un
+ * CENTINELA en el sello REAL del repo, y el gate de más arriba LEE ese mismo archivo. Vitest corre
+ * los archivos en paralelo y los tests de un archivo en serie: separados, la escritura del
+ * centinela podía caer dentro de la lectura del gate y poner rojo un test que no tiene nada que
+ * ver, de forma intermitente y sólo bajo carga. Juntos, eso no puede pasar por construcción.
+ */
+
+
+/** Un `docker` de mentira que sale con el código pedido, al frente del PATH. */
+const dockerFalso = (codigo) => {
+  const dir = mkdtempSync(join(tmpdir(), "kapi-docker-"));
+  const falso = join(dir, "docker");
+  writeFileSync(falso, `#!/bin/sh\nexit ${codigo}\n`);
+  chmodSync(falso, 0o755);
+  return dir;
+};
+
+const correr = (codigoDeDocker) => {
+  const dir = dockerFalso(codigoDeDocker);
+  try {
+    execFileSync("sh", ["visual/run.sh"], {
+      cwd: UI_DIR,
+      env: { ...env, PATH: `${dir}:${env.PATH ?? ""}` },
+      stdio: ["ignore", "ignore", "ignore"]
+    });
+    return 0;
+  } catch (error) {
+    return error.status ?? -1;
+  }
+};
+
+let original;
+afterEach(() => {
+  // Red de seguridad: si el test fallara dejando el sello tocado, se repone.
+  if (original !== undefined) writeFileSync(SELLO, original);
+});
+
+describe("visual/run.sh: la compuerta del sello", () => {
+  it("con Playwright en rojo NO escribe el sello, y propaga el código de salida", () => {
+    original = readFileSync(SELLO, "utf8");
+    // El centinela es lo que hace que esto no sea vacuo: no se parece a ninguna huella real, así
+    // que sobrevive SOLO si el script no escribió.
+    const centinela = '{ "sha256": "CENTINELA-NO-ESCRIBIR", "files": 0 }\n';
+    writeFileSync(SELLO, centinela);
+    const salida = correr(17);
+    // El código del contenedor llega afuera: sin eso, una corrida fallida parecería exitosa.
+    expect(salida).toBe(17);
+    expect(readFileSync(SELLO, "utf8")).toBe(centinela);
   });
 });

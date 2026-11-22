@@ -113,7 +113,7 @@ docker run --rm --ipc=host --init \
 # adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
 #
 # Estas tres líneas son la propiedad de seguridad del gate —sellar SÓLO si la corrida pasó— y las
-# cubre `scripts/sealGate.test.mjs`, que corre ESTE script con un `docker` falso que sale en rojo y
+# cubre `scripts/visualFingerprint.test.mjs`, que corre ESTE script con un `docker` falso que sale en rojo y
 # verifica que el sello no se escriba. Un `cp` incondicional certificaría corridas fallidas en
 # silencio; con el mutante puesto, ese test se pone rojo.
 if [ "$docker_status" -eq 0 ]; then
