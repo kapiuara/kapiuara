@@ -19,6 +19,13 @@ dependencias nuevas: la regla de cero deps de runtime vale también acá.
   que se ve**: si la app inyecta su resaltado por `children`, el portapapeles recibe igual el texto
   limpio. El resaltado lo pone la app a propósito —un highlighter adentro sería una dependencia—.
   Y el botón confirma sólo si copió de verdad, porque usa `KapiCopyButton`.
+- **`KapiPropsForm`** — formulario generado desde un esquema: el diálogo de "insertar bloque", la
+  configuración de un plugin, cualquier formulario que no se conoce al compilar. El esquema puede
+  cambiar en vivo y los valores se acomodan solos (`reconcilePropsFormValues`): sin eso, cambiar de
+  bloque manda campos del anterior. Un número sin elegir es `null` y no `0`, porque "sin elegir" y
+  "eligió el cero" son cosas distintas. `required` **marca, no valida**: quién decide si se puede
+  guardar es la app, con `missingPropsFormFields`.
+
 
 ### Familias de tono donde el color es de cada ítem
 

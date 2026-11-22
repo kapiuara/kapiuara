@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (147)
+  // Componentes, contextos y constantes con prefijo Kapi (148)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -123,6 +123,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiPopover",
   "KapiProgress",
   "KapiPinInput",
+  "KapiPropsForm",
   "KapiRadio",
   "KapiRail",
   "KapiRailAccount",
@@ -309,7 +310,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (225)
+  // Helpers y lógica pura (229)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -409,6 +410,7 @@ const PUBLIC_RUNTIME_API = [
   "iconTileClasses",
   "iconTileRadiusPx",
   "iconTileSizePx",
+  "initialPropsFormValues",
   "initialsFrom",
   "inputBoxClasses",
   "inputClasses",
@@ -417,6 +419,7 @@ const PUBLIC_RUNTIME_API = [
   "isActivationKey",
   "isFilterActive",
   "isOutsidePopover",
+  "isPropsFormFieldEmpty",
   "isSubmitShortcut",
   "isTruncated",
   "isValidCuit",
@@ -427,6 +430,7 @@ const PUBLIC_RUNTIME_API = [
   "localizedCalendarLabels",
   "matchesQuery",
   "maxScroll",
+  "missingPropsFormFields",
   "mixColors",
   "monthTitle",
   "navBadgeA11yText",
@@ -459,6 +463,7 @@ const PUBLIC_RUNTIME_API = [
   "ratingClasses",
   "readOnline",
   "readableForeground",
+  "reconcilePropsFormValues",
   "rectCenter",
   "relativeLuminance",
   "remainingMs",
@@ -592,7 +597,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (514)
+  // Tipos y componentes con prefijo Kapi (518)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -696,6 +701,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFabPanelApi",
   "KapiHighlightProps",
   "KapiHighlightSegment",
+  "KapiPropsFormField",
+  "KapiPropsFormProps",
+  "KapiPropsFormValue",
+  "KapiPropsFormValues",
   "KapiTableAction",
   "KapiTableActionHandler",
   "KapiTableActionItem",

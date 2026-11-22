@@ -278,7 +278,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (27)
+### Campos (28)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
 - **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde.
@@ -300,6 +300,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — Campo numérico con botones − / +. Lo que se escribe queda libre mientras tiene el foco y se confirma (acotado a los límites) al salir o con Enter; los botones y las flechas saltan al instante.
 - **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
+- **`KapiPropsForm`** — Formulario generado desde un esquema que puede cambiar en vivo (el diálogo de «insertar bloque», la configuración de un plugin). Los valores se acomodan solos al esquema nuevo. `required` **marca, no valida**.
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Star rating.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
