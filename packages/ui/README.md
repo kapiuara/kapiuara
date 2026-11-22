@@ -456,6 +456,56 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
 - **`KapiPortalRootProvider`** — Fija la raíz de portales de los overlays sin ancla de su subárbol (iframes y shadow DOM).
 
+## Lo que se usa SIN componentes
+
+La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada
+proyecto y que no cambian con el tiempo. Se importan del mismo paquete y no arrastran nada del DS.
+
+Esta lista existe porque estaban publicados y nadie lo sabía: quedaban sueltos entre más de
+doscientos nombres de un inventario que se lee como catálogo de componentes.
+
+### Identidad y documentos
+
+- **`isValidCuit(raw)`** / **`cuitCheckDigit(first10)`** — validación real del CUIT con su dígito
+  verificador. La regla no cambió nunca y cada front la reescribe.
+- **`formatCuit(raw)`** / **`formatDni(raw)`** — formato mientras se escribe.
+
+### Dinero y números
+
+- **`parseCurrency(text)`** / **`formatCurrency(value)`** — el ida y vuelta entre lo que se tipea y
+  el número.
+- **`formatCount(n, locale)`** — separadores de miles del locale, con el criterio del DS (desde
+  cinco cifras).
+
+### Fechas y archivos
+
+- **`formatRelativeTime(date, now?)`** / **`formatDate(date)`** / **`isoDateTime(date)`** — el `now?`
+  existe para que los tests y las capturas sean deterministas.
+- **`formatFileSize(bytes)`** — tamaño legible.
+
+### Datos asíncronos
+
+- **`useAsyncResource(fetcher, deps, options?)`** — carga con `AbortSignal` donde **sólo el pedido
+  vigente escribe**. Si cambiás de id y la respuesta vieja llega después que la nueva, un
+  `useEffect` a mano deja el dato equivocado; acá no.
+- **`useAsyncTasks()`** — varias tareas en vuelo por clave, cada una con su señal.
+
+### Color y contraste
+
+- **`contrastRatio(a, b)`** / **`checkThemeContrast(tokens, opts?)`** / **`checkToneFamilyContrast()`**
+  — miden WCAG sobre un mapa de tokens ya resuelto, sin abrir un navegador. Sirven en la suite de
+  la app, no sólo en la de la librería: `checkThemeContrast({ ...tokensDark, "--kapi-bg": "<el tuyo>" })`
+  mide contra el fondo del host.
+
+### Entorno del DOM
+
+- **`onViewportChange(fn, opts?)`** — un solo juego de listeners de scroll/resize por ventana, con
+  un recálculo por frame. Es lo que evita cuarenta observers en una página con cuarenta títulos.
+
+Los helpers del documento dueño (`docOf`, `winOf`, `computedStyleOf`) **no se exportan a propósito**:
+son la plomería que los componentes usan para andar dentro de un iframe o un shadow root, y
+exponerlos invitaría a reimplementar por fuera lo que el DS ya hace por dentro.
+
 ## Referencia de props
 
 El playground trae una vista **Fundamentos → Referencia de props** (`#/fundamentos/props/KapiButton`): elige un

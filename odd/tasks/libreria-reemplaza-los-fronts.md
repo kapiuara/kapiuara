@@ -513,9 +513,22 @@ usuario.
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
       pegado del portapapeles y progreso por archivo.
-- [ ] **T22 `useAsyncResource(fetcher, deps)`.** Con `AbortSignal`, estados loading/error/data y
-      reintento. No existe; `KapiSelect.loadOptions` es lo más cercano y no verifiqué si expone la
-      señal. Los 11 fronts lo reimplementan cada uno.
+- [x] **T22 `useAsyncResource(fetcher, deps)`.** CERRADA (2026-11-22). Y el relevamiento decía
+      "no existe", que era cierto para el hook y **falso para el motor**: `useAsyncLoader` ya
+      resolvía lo difícil —señal por pedido, sólo el vigente escribe, aborto al cambiar de clave,
+      al deshabilitar y al desmontar— pero es INTERNO y su forma es de búsqueda (`query`, `delay`,
+      `enabled`), no de "cargá esto cuando cambie este id".
+      - Así que esto NO es un motor nuevo: es una API delgada sobre el mismo. Dos implementaciones
+        de la misma carrera serían dos lugares donde arreglar el mismo bug.
+      - **La clave sale de un contador que sube cuando las dependencias cambian por `Object.is`**,
+        no de serializarlas. `JSON.stringify` pierde un `Date` y un `Map`, da iguales a dos objetos
+        distintos con los mismos campos —y entonces un cambio real no dispara la carga— y tira una
+        excepción con una referencia circular, adentro de un hook.
+      - Al mutar, un hallazgo que conviene saber: el motor **aborta por partida doble** (en
+        `start()` y en el cleanup al cambiar de clave). Cada mutante por separado deja el otro
+        camino en pie y el test sigue verde; hay que sacar los dos para verlo caer. No es un test
+        vacuo, es redundancia del motor.
+
 - [ ] **T23 Doc de integración con router y cliente OpenAPI.** Un ejemplo en el README con
       react-router 7: render slot para `Link`, `activeId` + `onSelect(id)`, y las dos trampas
       operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
