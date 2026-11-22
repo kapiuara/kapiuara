@@ -19,6 +19,10 @@
        El modo --clickable lo pisa más abajo con `pointer`. */
     cursor: help;
   }
+  /* Con una familia propia de la app el color llega por `--kapi-tone` (ver KapiBadge). */
+  .kapi-annotation--family {
+    --kapi-annotation-color: var(--kapi-tone);
+  }
   .kapi-annotation--primary {
     --kapi-annotation-color: var(--kapi-primary);
   }

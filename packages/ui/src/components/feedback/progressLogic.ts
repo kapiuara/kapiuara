@@ -1,3 +1,4 @@
+import { isFamilyTone, type KapiFamilyTone } from "../tone";
 export type KapiProgressTone = "primary" | "success" | "warning" | "danger";
 
 /** Lleva `value` al rango 0–100. NaN/undefined/Infinity-negativo -> 0; +Infinity -> 100. */
@@ -22,7 +23,7 @@ export const progressClasses = ({
   variant = "bar",
   className = ""
 }: {
-  tone?: KapiProgressTone | undefined;
+  tone?: KapiProgressTone | KapiFamilyTone | undefined;
   size?: "sm" | "md" | "lg" | undefined;
   variant?: "bar" | "circle" | undefined;
   className?: string | undefined;
@@ -30,7 +31,10 @@ export const progressClasses = ({
   [
     "kapi-progress",
     variant === "circle" && "kapi-progress--circle",
-    `kapi-progress--${tone}`,
+    // Una familia propia de la app NO es un tono de la librería: va por `kapi-progress--family` y sus
+    // variables locales. Sin esto emitía `kapi-progress--<nombre>`, que no existe en ningún CSS: la familia
+    // se aceptaba y no pintaba nada.
+    isFamilyTone(tone) ? "kapi-progress--family" : `kapi-progress--${tone}`,
     size !== "md" && `kapi-progress--${size}`,
     className
   ]

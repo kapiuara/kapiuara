@@ -241,6 +241,10 @@
     gap: var(--kapi-space-3);
     min-width: 0;
   }
+  /* Con una familia propia de la app el color llega por `--kapi-tone` (ver KapiBadge). */
+  .kapi-progress--family {
+    --kapi-progress-color: var(--kapi-tone);
+  }
   .kapi-progress--success {
     --kapi-progress-color: var(--kapi-success);
   }
