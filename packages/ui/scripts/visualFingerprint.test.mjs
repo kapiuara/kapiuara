@@ -17,6 +17,7 @@ import {
   fingerprintOf,
   isVisualInput,
   readFingerprint,
+  sinVariablesDeHook,
   tokensCssPath,
   writeFingerprint
 } from "./visualFingerprint.mjs";
@@ -44,8 +45,21 @@ describe("isVisualInput", () => {
     // `demo/` y no por el filtro: una regresión en el filtro habría pasado sin que nadie se entere.
     expect(isVisualInput("demo/views/screens/tramites/tramites.test.tsx")).toBe(false);
     expect(isVisualInput("demo/views/algo.spec.ts")).toBe(false);
-    // Y afuera de los dos directorios tampoco entra, por el otro motivo.
-    expect(isVisualInput("visual/catalog.spec.ts")).toBe(false);
+  });
+
+  it("entra el arnés visual: decide qué se fotografía y cómo", () => {
+    // Cambiar `openRoute` o el viewport cambia TODAS las fotos sin tocar una línea de CSS.
+    expect(isVisualInput("visual/openRoute.ts")).toBe(true);
+    expect(isVisualInput("visual/mobileRoutes.ts")).toBe(true);
+    expect(isVisualInput("playwright.config.ts")).toBe(true);
+    // Los `.spec.ts` SÍ, porque son los que definen las capturas...
+    expect(isVisualInput("visual/catalog.spec.ts")).toBe(true);
+    // ...pero los tests de vitest sobre las listas de rutas no cambian ninguna foto.
+    expect(isVisualInput("visual/mobileRoutes.test.ts")).toBe(false);
+  });
+
+  it("un `.spec.` de `src` o `demo` sigue afuera: ahí no se fotografía nada", () => {
+    expect(isVisualInput("demo/views/algo.spec.ts")).toBe(false);
   });
 
   it("del demo entra también el `.ts`, no sólo `.css` y `.tsx`", () => {
@@ -198,13 +212,10 @@ describe("sin git el gate reclama, no adivina", () => {
        decir por qué. Así falla nombrando su propia premisa. */
     const dentroDeUnRepo = (() => {
       try {
-        /* Con el MISMO entorno limpio que usa el módulo: heredarlo acá dejaba la comprobación de
-           premisa con el defecto que la premisa nombra, así que podía decir "estoy fuera de un
-           repo" por una `GIT_DIR` heredada y no por la ruta. */
-        const sinHook = { ...env };
-        delete sinHook.GIT_DIR;
-        delete sinHook.GIT_WORK_TREE;
-        delete sinHook.GIT_INDEX_FILE;
+        /* Con el MISMO helper que usa el módulo, no con una copia: heredar el entorno dejaba la
+           comprobación de premisa con el defecto que la premisa nombra, y copiar la lista la
+           dejaría vieja si mañana se suma otra variable. */
+        const sinHook = sinVariablesDeHook(env);
         execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
           cwd: fuera,
           env: sinHook,
