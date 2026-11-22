@@ -459,10 +459,30 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ## Lo que se usa SIN componentes
 
 La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada
-proyecto y que no cambian con el tiempo. Se importan del mismo paquete y no arrastran nada del DS.
+proyecto y que no cambian con el tiempo.
 
 Esta lista existe porque estaban publicados y nadie lo sabía: quedaban sueltos entre más de
 doscientos nombres de un inventario que se lee como catálogo de componentes.
+
+### `@kapiuara/ui/logic`: sin React en el medio
+
+```ts
+import { isValidCuit, formatCurrency, diffLines } from "@kapiuara/ui/logic";
+```
+
+Esta entrada **no necesita React ni ninguna otra dependencia**. Sirve en un script de Node, en un
+backend, en un worker o en la suite de tests de una app que no es de React. Son **90 exports en 41 módulos** —la parte
+pública, sin React y sin alias deprecados— y el árbol completo de lo que alcanza no tiene un solo
+paquete externo.
+
+No es una promesa de la documentación: `src/logic.ts` se **genera** desde el grafo de imports
+(`node scripts/gen-logic-entry.mjs`) y hay dos gates. Uno sobre el fuente, en `pnpm check`, que
+exige que ningún módulo exportado llegue a React por ningún camino y que el archivo esté al día con
+el grafo. Otro sobre lo **emitido**, en el build, porque entre el fuente y `dist` está el bundler y
+lo que el consumidor importa es `dist`.
+
+Lo que necesita React —todo lo que empieza con `use` y todo componente— sale del paquete normal
+(`@kapiuara/ui`), y es la misma función: no hay dos copias.
 
 ### Identidad y documentos
 
@@ -484,6 +504,8 @@ doscientos nombres de un inventario que se lee como catálogo de componentes.
 - **`formatFileSize(bytes)`** — tamaño legible.
 
 ### Datos asíncronos
+
+Estos dos son hooks, así que salen de `@kapiuara/ui`, no de `/logic`.
 
 - **`useAsyncResource(fetcher, deps, options?)`** — carga con `AbortSignal` donde **sólo el pedido
   vigente escribe**. Si cambiás de id y la respuesta vieja llega después que la nueva, un
