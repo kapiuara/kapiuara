@@ -31,6 +31,7 @@ dependencias nuevas: la regla de cero deps de runtime vale también acá.
   "eligió el cero" son cosas distintas. `required` **marca, no valida**: quién decide si se puede
   guardar es la app, con `missingPropsFormFields`.
 
+Se componen juntas en el demo, en Fundamentos · "Documentación".
 
 ### Familias de tono donde el color es de cada ítem
 
