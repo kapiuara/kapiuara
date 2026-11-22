@@ -282,6 +282,27 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+  /* Familias propias de la app. Van acá y no en la base (`kapi.css`, donde viven los cuatro tonos
+     de la librería) porque son un estilo NUEVO de un componente, y la base tiene techo en bytes.
+     El nombre de la familia nunca aparece en el selector: el valor de `data-*` es fijo (`family`)
+     y los colores llegan por los slots locales que `KapiSegmented` pone inline. */
+  .kapi-seg__btn[data-tone="family"] {
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn[data-tone="family"] .kapi-seg__n {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn.is-on[data-color="family"] {
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn.is-on[data-color="family"] .kapi-seg__n {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-seg__indicator[data-color="family"] {
+    background: var(--kapi-tone-bg);
+  }
   .kapi-seg--readonly .kapi-seg__btn {
     cursor: default;
   }

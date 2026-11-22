@@ -9,6 +9,11 @@ import { KapiRoot } from "./layout/KapiRoot";
 import { KapiText } from "./display/KapiText";
 import { KapiTitle } from "./display/KapiTitle";
 import { KapiNavBadge } from "./navigation/KapiNavBadge";
+import { KapiAvatar } from "./display/KapiAvatar";
+import { KapiConfirm } from "./overlays/KapiConfirm";
+import { KapiMenuButton } from "./overlays/KapiMenuButton";
+import { KapiSegmented } from "./inputs/KapiSegmented";
+import { KapiTimeline } from "./display/KapiTimeline";
 
 // Así declara una app sus familias. Se hace por el barril, que es lo que importa el consumidor
 // (`declare module "@kapiuara/ui"`): si la ampliación no atravesara el re-export, esta línea fallaría.
@@ -63,9 +68,42 @@ describe("tipos de las familias de tono", () => {
     void (<KapiText tone="nope" />);
   });
 
+  it("un tono POR ÍTEM también acepta familias, y no sólo el primer ítem", () => {
+    void (<KapiAvatar name="Ana" tone="ucuBlue" />);
+    void (
+      <KapiTimeline
+        items={[
+          { text: "a", tone: "ucuBlue" },
+          { text: "b", tone: "ember" },
+          { text: "c", tone: "muted" }
+        ]}
+      />
+    );
+    void (
+      <KapiSegmented aria-label="x" items={[{ id: "a", label: "A", tone: "ucuBlue", activeTone: "ember" }]} />
+    );
+  });
+
   it("un componente que todavía no acepta familias sigue rechazándolas, no las ignora", () => {
     // @ts-expect-error -- `KapiNavBadge` queda con el `KapiTone` cerrado: no compila, no se dibuja a ciegas
     void (<KapiNavBadge tone="ucuBlue" />);
+  });
+
+  it("un `tone` que NO es un color sigue rechazando familias, y es a propósito", () => {
+    /* Estos tres no son una exclusión temporal: el valor elige un comportamiento, no una paleta.
+       `KapiConfirm` mapea cada tono a un ícono y al texto por defecto del botón de confirmar
+       (`Sí` / `Eliminar` / `Continuar`), y una familia no trae ninguno de los dos. Un ítem de
+       menú sólo distingue la acción destructiva (`is-danger`), que es semántica, no color de
+       marca. Si alguna vez entran, entran con una respuesta a eso, no ampliando el tipo. */
+    // @ts-expect-error -- `KapiConfirm`: el tono elige ícono y texto del botón, no sólo color
+    void (<KapiConfirm open tone="ucuBlue" onClose={() => undefined} onConfirm={() => undefined} />);
+    void (
+      <KapiMenuButton
+        label="x"
+        // @ts-expect-error -- un ítem de menú sólo marca la acción destructiva
+        items={[{ id: "a", label: "A", tone: "ucuBlue" }]}
+      />
+    );
   });
 
   it("`toneFamilies` pide `{ color }` o `{ light, dark }`, no cualquier objeto", () => {

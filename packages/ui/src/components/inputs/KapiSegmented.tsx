@@ -4,14 +4,15 @@ import "./inputsExtra.css";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { KapiTooltip } from "../overlays/KapiTooltip";
-import { nextRadioIndex } from "./segmentedLogic";
+import { nextRadioIndex, segmentedToneAttr } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
 import { useDuplicateValueWarning, useMutedControlWarning } from "./misuseWarnings";
 import { assignRef, fieldControlProps, resolveReadOnly } from "./fieldLogic";
-import { resolveTone, type KapiTone } from "../tone";
+import { resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
+import { useToneLookResolver } from "../../hooks/useToneFamilies";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
@@ -20,6 +21,8 @@ export type KapiSegmentedVariant = "text" | "icon" | "both";
 export type KapiSegmentedSize = "sm" | "md";
 /** Tonos de un ítem de `KapiSegmented` (subconjunto de `KapiTone`). */
 export type KapiSegmentedTone = Extract<KapiTone, "success" | "warning" | "danger" | "info">;
+/** Tono de un ítem: uno del subconjunto, o una familia propia de la app (`toneFamilies`). */
+export type KapiSegmentedToneName = KapiSegmentedTone | KapiFamilyTone;
 /** @deprecated Usar `KapiSegmentedTone`. */
 export type KapiSegmentedColor = KapiSegmentedTone;
 
@@ -35,24 +38,24 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
    */
   count?: number | undefined;
   /** Tono del ítem cuando está activo (en vez del primario); sin activar no se ve. */
-  activeTone?: KapiSegmentedTone | undefined;
+  activeTone?: KapiSegmentedToneName | undefined;
   /** Nombre anterior de `activeTone`, deprecado. @deprecated Usar `activeTone` (mismos valores). */
-  color?: KapiSegmentedTone | undefined;
+  color?: KapiSegmentedToneName | undefined;
   /**
    * Estado permanente del ítem: tiñe el label y el contador **siempre**, sin tocar el fondo, para que una
    * opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Si además está activa, el
    * tratamiento de `activeTone` gana.
    */
-  tone?: KapiSegmentedTone | undefined;
+  tone?: KapiSegmentedToneName | undefined;
   /** Opción no elegible: se ve atenuada y el teclado la saltea. */
   disabled?: boolean | undefined;
 };
 
 /** Tono del ítem activo: `activeTone`, o el deprecado `color`. */
 const activeToneOf = (item: {
-  activeTone?: KapiSegmentedTone | undefined;
-  color?: KapiSegmentedTone | undefined;
-}): KapiSegmentedTone | undefined => resolveTone(item.activeTone, item.color, undefined);
+  activeTone?: KapiSegmentedToneName | undefined;
+  color?: KapiSegmentedToneName | undefined;
+}): KapiSegmentedToneName | undefined => resolveTone(item.activeTone, item.color, undefined);
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
 export type KapiSegmentedProps<Id extends string | number = string> = Omit<
@@ -173,6 +176,11 @@ export const KapiSegmented = <Id extends string | number = string>({
     disabled
   });
   const activeItem = items.find((i) => i.id === value);
+  /* El tono es POR ÍTEM, así que `useToneLook` —que es un hook— no sirve dentro del `map`. El
+     resolver se pide una vez acá y se usa por botón, y una vez más para el indicador, que es un
+     hermano de los botones y necesita los slots del ítem activo en su propio `style`. */
+  const lookOf = useToneLookResolver<KapiSegmentedToneName>("KapiSegmented");
+  const indicatorLook = lookOf(activeItem ? activeToneOf(activeItem) : undefined);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,
     deps: [items, variant],
@@ -223,12 +231,19 @@ export const KapiSegmented = <Id extends string | number = string>({
       <span
         ref={indicatorRef}
         className="kapi-seg__indicator"
-        data-color={activeItem ? activeToneOf(activeItem) : undefined}
+        data-color={segmentedToneAttr(indicatorLook.tone, indicatorLook.style !== undefined)}
+        style={indicatorLook.style}
         aria-hidden="true"
       />
       {items.map((it, idx) => {
         const on = value === it.id;
         const tabbable = idx === tabbableIndex;
+        /* Dos tonos por ítem: `tone` tiñe siempre, `activeTone` sólo cuando está elegido y gana.
+           Los dos pueden ser una familia, y las dos escribirían los MISMOS slots locales, así que
+           el que manda es el que se ve: el activo si lo está, el permanente si no. */
+        const toneLook = lookOf(it.tone);
+        const activeLook = lookOf(activeToneOf(it));
+        const itemStyle = (on && activeLook.style) || toneLook.style;
         const btn = (
           <button
             key={it.id}
@@ -238,8 +253,9 @@ export const KapiSegmented = <Id extends string | number = string>({
             tabIndex={tabbable ? 0 : -1}
             aria-label={variant === "icon" ? it.label : undefined}
             className={`kapi-seg__btn${on ? " is-on" : ""}`}
-            data-color={on ? activeToneOf(it) : undefined}
-            data-tone={it.tone}
+            data-color={on ? segmentedToneAttr(activeLook.tone, activeLook.style !== undefined) : undefined}
+            data-tone={segmentedToneAttr(toneLook.tone, toneLook.style !== undefined)}
+            style={itemStyle}
             disabled={isDisabled(idx) || undefined}
             onClick={() => {
               if (!readOnly) setValue(it.id);

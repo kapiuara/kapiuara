@@ -155,6 +155,11 @@
     background: var(--kapi-danger-bg);
     color: var(--kapi-danger);
   }
+  /* Una familia propia de la app: el avatar lee los slots locales que puso el componente. */
+  .kapi-avatar--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
 }
 
 /* ---------- KapiStat (sobre .kapi-statcard de kapi.css) ---------- */
@@ -234,6 +239,10 @@
   }
   .kapi-timeline__dot--muted {
     background: var(--kapi-muted-2);
+  }
+  /* Una familia propia de la app: el punto lee el slot local que el componente puso inline. */
+  .kapi-timeline__dot--family {
+    background: var(--kapi-tone);
   }
 }
 
