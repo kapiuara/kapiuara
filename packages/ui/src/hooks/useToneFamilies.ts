@@ -54,7 +54,17 @@ export const useToneFamilyProblemWarning = (problems: readonly KapiToneFamilyPro
   }, [problems]);
 };
 
-/** Un aviso por nombre y por componente, disparado en un efecto (no durante el render). Interno. */
+/**
+ * Un aviso por nombre y por componente, disparado en un efecto (no durante el render). Interno.
+ *
+ * El resolver se llama DURANTE el render y acá se anota el nombre en un ref; el efecto lo vacía
+ * después. Tiene un costo conocido y acotado: si React descarta un render (modo concurrente,
+ * StrictMode), el nombre anotado en ese render igual se avisa, aunque nunca se haya pintado. Se
+ * acepta porque lo único que cambia es una línea de consola en desarrollo, el nombre avisado SÍ es
+ * uno que la app pasó de verdad, y la alternativa —detectar dentro del efecto— obliga a duplicar
+ * la resolución. A cambio, el dedup ahora es por NOMBRE y por vida del componente, no por cambio
+ * de `tone`, que es lo que hace que una lista de 200 ítems con el mismo typo avise una sola vez.
+ */
 const useUnregisteredWarning = (component: string) => {
   const warned = useRef(new Set<string>());
   const pending = useRef<string[]>([]);

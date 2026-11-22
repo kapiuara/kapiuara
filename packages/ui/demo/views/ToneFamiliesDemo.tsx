@@ -2,15 +2,20 @@ import type { CSSProperties } from "react";
 import {
   checkToneFamilyContrast,
   defineToneFamilies,
+  KapiAccessCard,
   KapiAlert,
+  KapiAvatarGroup,
   KapiBadge,
   KapiButton,
   KapiCard,
   KapiCluster,
+  KapiSegmented,
   KapiStack,
   KapiText,
+  KapiTimeline,
   KapiTitle
 } from "@kapiuara/ui";
+import { Building2 } from "lucide-react";
 import { parseColor } from "../../src/hooks/colorLogic";
 import { baseSurfaces } from "../../src/hooks/themeDeriveLogic";
 import { resolveToneFamilies } from "../../src/hooks/toneFamilyLogic";
@@ -79,6 +84,40 @@ const SchemePreview = ({ scheme }: { scheme: "light" | "dark" }) => {
               </KapiTitle>
             </KapiStack>
           ))}
+          {/* Un tono POR ÍTEM: cada punto, opción y persona lleva SU familia, no la del primero. */}
+          <KapiTimeline
+            items={[
+              { text: "Ingresó", date: "10:02", tone: "ocean" },
+              { text: "En curso", date: "11:40", tone: "ember" },
+              { text: "Cerrado", date: "16:15", tone: "muted" }
+            ]}
+          />
+          <KapiSegmented
+            aria-label="Estado del trámite"
+            defaultValue="curso"
+            items={[
+              { id: "nuevos", label: "Nuevos", tone: "ocean", count: 12 },
+              { id: "curso", label: "En curso", activeTone: "ember" },
+              { id: "todos", label: "Todos" }
+            ]}
+          />
+          <KapiAvatarGroup
+            max={3}
+            items={[
+              { name: "Ana Pérez", tone: "ocean" },
+              { name: "Beto Díaz", tone: "ember" },
+              { name: "Caro Ruiz" },
+              { name: "Dani Mota" },
+              { name: "Eva Sosa" }
+            ]}
+          />
+          <KapiAccessCard
+            icon={<Building2 />}
+            title="Gestión"
+            description="Cada sistema con su color de marca."
+            tone="ocean"
+            href="#/estructura/tono-familias"
+          />
         </KapiStack>
       </div>
     </ToneFamilyNamesContext.Provider>
