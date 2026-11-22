@@ -3,10 +3,36 @@
  * runtime vale también para esto, y un diff de líneas entra en cien líneas de código.
  *
  * Por qué Myers y no "la subsecuencia común más larga con programación dinámica": la tabla de PD
- * es O(n·m) en MEMORIA, así que dos archivos de 5.000 líneas piden 25 millones de celdas. Myers es
- * O(n+m) de memoria por paso y O((n+m)·D) de tiempo, con D = cantidad de diferencias; en el caso
- * que importa —dos versiones parecidas de un documento— D es chico y es casi lineal.
+ * es O(n·m) en MEMORIA SIEMPRE, así que dos archivos de 5.000 líneas piden 25 millones de celdas
+ * aunque sean casi iguales. Myers tarda O((n+m)·D), con D = cantidad de diferencias, y en el caso
+ * que importa —dos versiones parecidas de un documento— D es chico y sale casi lineal.
+ *
+ * LO QUE CUESTA DE VERDAD, y NO es O(n+m): para poder decir QUÉ cambió y no sólo cuánto, hay que
+ * guardar el frente de ondas de cada paso (`trace`), y el frente del paso `d` tiene hasta `2d+1`
+ * entradas. El total es O(D²). Medido acá, con dos textos sin NADA en común:
+ *
+ *     D=500   ->    34 ms,  15 MB        D=1000  ->   123 ms,  45 MB
+ *     D=2000  ->   440 ms, 180 MB        D=3000  ->   882 ms, 422 MB
+ *     D=4000  ->  1554 ms, 595 MB
+ *
+ * O sea que en el PEOR caso usa MÁS memoria que la tabla que dice evitar, y encima corre sincrónico
+ * adentro del render. Dos páginas de 5.000 líneas sin relación (D≈10.000) extrapolan a ~10 s y
+ * ~3,7 GB: la pestaña no se pone lenta, se muere. El encabezado de este archivo decía "O(n+m) de
+ * memoria por paso", que es cierto por paso y falso en total, y de ahí salía la comparación mal.
+ *
+ * Por eso hay un techo. Pasadas `LIMITE_DIFERENCIAS` diferencias se devuelve el diff trivial —todo
+ * quitado y después todo agregado—, que es un diff CORRECTO (de él se reconstruyen los dos textos)
+ * aunque no sea el mínimo. Con más de mil líneas distintas no hay nada que leer en un diff mínimo,
+ * así que se elige contestar rápido y bien antes que colgar la pestaña buscando lo lindo.
  */
+
+/**
+ * Techo de diferencias antes de rendirse y devolver el diff trivial.
+ *
+ * Elegido con la medición del encabezado: a D=1000 son 123 ms y 45 MB, que es lo último que se
+ * puede gastar sincrónico adentro de un render sin que se note. A D=2000 ya son 440 ms y 180 MB.
+ */
+const LIMITE_DIFERENCIAS = 1000;
 
 /** Qué le pasó a una línea entre `before` y `after`. */
 export type KapiDiffKind = "equal" | "add" | "remove";
@@ -58,7 +84,9 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
   const v = new Map<number, number>([[1, 0]]);
   const trace: Map<number, number>[] = [];
 
-  for (let d = 0; d <= max; d++) {
+  const limite = Math.min(max, LIMITE_DIFERENCIAS);
+
+  for (let d = 0; d <= limite; d++) {
     trace.push(new Map(v));
     for (let k = -d; k <= d; k += 2) {
       // Bajar (consumir de `b`) cuando no hay camino a la izquierda o el de arriba llegó más lejos.
@@ -75,8 +103,10 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
       if (x >= n && y >= m) return reconstruir(trace, a, b, d);
     }
   }
-  /* c8 ignore next -- inalcanzable: a `d = n + m` siempre se llegó al final */
-  return [];
+  /* Se pasó del techo: los textos tienen más de `LIMITE_DIFERENCIAS` líneas distintas. El diff
+     trivial es correcto —reconstruye los dos lados— y cuesta O(n+m). Cuando `max` es menor que el
+     techo esta línea es inalcanzable, porque a `d = n + m` siempre se llegó al final. */
+  return [...Array.from({ length: n }, (): KapiDiffKind => "remove"), ...Array.from({ length: m }, (): KapiDiffKind => "add")];
 };
 
 /** Camina el trace hacia atrás y devuelve las operaciones en orden. */

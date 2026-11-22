@@ -42,10 +42,14 @@ dependencias nuevas: la regla de cero deps de runtime vale también acá.
 
 - **`KapiDiff`** — diferencias entre dos textos, lado a lado o unificadas. El motor es un **Myers
   propio** (`diffLines`, `diffHunks`, `diffRows`, exportadas). Por qué Myers y no la tabla de
-  programación dinámica: la tabla es O(n·m) en MEMORIA, o sea 25 millones de celdas para dos
-  archivos de 5.000 líneas; Myers es O(n+m) por paso y casi lineal cuando los textos se parecen,
-  que es el caso que importa. Muestra 3 líneas de contexto por defecto y resume el resto
-  (`context={Infinity}` muestra todo).
+  programación dinámica: la tabla es O(n·m) en MEMORIA SIEMPRE, o sea 25 millones de celdas para
+  dos archivos de 5.000 líneas aunque sean casi iguales; Myers tarda O((n+m)·D) con D = cantidad
+  de diferencias, y con dos versiones parecidas de un documento sale casi lineal. Lo que **no** es
+  lineal es la memoria del camino: guardar el frente de ondas de cada paso cuesta O(D²) —medido,
+  595 MB y 1,5 s con 4.000 diferencias—, así que pasadas **1.000 diferencias** devuelve el diff
+  trivial, que es correcto aunque no mínimo, en vez de colgar la pestaña. Muestra 3 líneas de
+  contexto por defecto y resume el resto, al principio Y al final (`context={Infinity}` muestra
+  todo).
 - **`KapiToc`** — índice de la página con seguimiento del scroll. **Un solo juego de listeners**
   vía `onViewportChange`, no un `IntersectionObserver` por título: con cuarenta títulos serían
   cuarenta observers y además habría que desempatar a mano. Los tres bordes que se sienten rotos
