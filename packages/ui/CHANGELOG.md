@@ -1,5 +1,31 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: `theme` en `KapiRoot` y `KapiShell` — la app puede imponer el esquema
+
+Hasta ahora el tema lo decidía la raíz sola, con `localStorage` (`kapi:theme`) y
+`prefers-color-scheme`, y no había forma de imponérselo desde afuera. Una app host que ya tiene su
+propio modo oscuro arrancaba desincronizada, y eso **no es cosmético**: medido en Chromium sobre una
+pantalla real de un front de Mantine, con el host en oscuro y la raíz en claro el texto quedaba en
+**2,87:1** sobre el fondo del host —por debajo del 4,5:1 de WCAG AA— contra 15,58:1 de la tinta
+propia del host. Con el tema sincronizado, **7,00:1**.
+
+- `<KapiRoot theme="dark">` / `<KapiShell theme="dark">`, y `useKapiThemeState({ theme })` si armás
+  tu propia raíz. Acepta `"light"` o `"dark"`.
+- **Gana sobre lo guardado y sobre el sistema, y NO se guarda**, igual que `density`: es un ajuste de
+  la app, no una preferencia de la persona. `preference` sigue siendo la que ella eligió, así que una
+  app que fuerza el tema no le pisa la elección que hizo en otra del mismo origen.
+- Sin la prop no cambia nada: la raíz sigue decidiendo como siempre.
+- Sin tipos ni exports nuevos (`KapiTheme` ya era público).
+- El README suma «Convivir con una app que ya tiene su diseño», con las dos cosas que toca envolver
+  una app existente —la tipografía, que se corrige con `brandTheme.font`, y el tema— y el dato de que
+  importar el CSS de la librería no le mueve **ni un píxel** al host.
+- Y «Verificar que se lee bien sobre tu fondo»: `checkThemeContrast` ya permite medir la tinta de la
+  librería contra la superficie de la app host, pasándole ese color en lugar del propio. No hace falta
+  nada nuevo; lo que faltaba era decirlo. Con el tema desincronizado devuelve 21 pares por debajo de
+  4,5:1, el peor en 1,43:1.
+
 ## 0.16.0
 
 ### Arreglado: tamaño de destino de los chips del calendario de eventos (WCAG 2.5.8)

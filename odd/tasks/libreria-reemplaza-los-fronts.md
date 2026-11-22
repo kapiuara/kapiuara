@@ -428,18 +428,34 @@ par no es la aprobación directa del usuario**, así que quedan en el plan con s
 las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
 usuario.
 
-- [ ] **T28 (S1 S4) `KapiRoot` tiene que poder recibir el tema, y el gate tiene que mirar el fondo
-      del host.** Abierta por T13, con el contraste medido. Dos partes:
-      1. **Una prop `theme` controlada en `KapiRoot`/`KapiShell`.** Hoy el tema es interno
-         (`localStorage` + `prefers-color-scheme`) y no hay forma de imponérselo desde afuera, así
-         que **toda app host que ya tenga su propio modo oscuro arranca desincronizada**, y eso es
-         una falla de contraste, no un detalle. El puente a mano existe y funciona
-         (`PuenteDeTemaKapi` en el piloto), pero escribirlo en cada front es la clase de paso que se
-         olvida: la librería tiene que aceptar `theme` igual que acepta `density`.
-      2. **Un gate que mida texto de Kapi sobre el fondo del host**, que es el hueco que dejó pasar
-         esto con cuatro gates verdes. `checkThemeContrast` ya existe y es público; lo que falta es
-         una entrada que reciba la superficie del host en vez de la de Kapi.
-      Ruta: **delegada**.
+- [x] **T28 (S1 S4) La raíz acepta el tema del host; lo del contraste YA SE PODÍA.** Abierta por
+      T13 y cerrada el 2026-11-21. De las dos partes, una era un hueco real y la otra era mía.
+      1. **`theme` en `KapiRoot` y `KapiShell`** — HECHO. El tema lo decidía la raíz sola
+         (`localStorage` + `prefers-color-scheme`) y no había prop para imponérselo: una app host
+         con su propio modo oscuro arrancaba desincronizada, y eso medía **2,87:1** contra el 4,5:1
+         de WCAG AA. Ahora gana sobre lo guardado y sobre el sistema, y **no se guarda**, igual que
+         `density`: `preference` sigue siendo la elección de la persona, así que una app que fuerza
+         el tema no le pisa lo que eligió en otra del mismo origen. Sin tipos ni exports nuevos.
+      2. ~~**Un gate que mida contra el fondo del host.**~~ **NO HACÍA FALTA ESCRIBIR NADA.**
+         `checkThemeContrast` recibe un mapa de tokens YA RESUELTO y mide pares sobre él, así que
+         alcanza con pasarle el color del host en lugar del propio:
+         `checkThemeContrast({ ...tokensDark, "--kapi-bg": "<el tuyo>" })`. Probado con el fondo real
+         que medí en Chromium: devuelve **21 pares por debajo de 4,5:1, el peor en 1,43:1**, y lo
+         dice sin abrir un navegador. Lo que faltaba era decirlo, no construirlo: quedó como receta
+         en el README, para la suite de la app consumidora y no para la nuestra —el fondo del host
+         sólo lo conoce el host.
+
+      **Y una corrección mía, del mismo tipo.** En T13 escribí que la fuente del host no se podía
+      imponer y que el único camino era un `!important`. **Es falso.** El JSDoc de `themeRootStyle`
+      ya lo decía —«Fuente: default < `brand.font` < la que eligió la persona < `customTheme.font`»—
+      y `deriveTheme` emite `--kapi-font` desde `colors.font`. O sea que `brandTheme={{ font: … }}`
+      siempre funcionó; verificado en `portal`, donde se reemplazó el `!important` por eso.
+
+      **Las tres veces el patrón fue el mismo**: la librería ya tenía la puerta y el README no la
+      mostraba para este caso. El hueco de la adopción no es de capacidad, es de documentación — y
+      por eso lo que se agregó es una sección entera, «Convivir con una app que ya tiene su diseño»,
+      con los números medidos al lado de cada cosa.
+
 - [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
       pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
       `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
@@ -824,6 +840,28 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
   `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
   después de usarse una vez.
+- L10 (2026-11-21) **La revisión le encontró dos bugs al arreglo del defecto (b), y el patrón se
+  repite: un contrato escrito y no probado.** La primera guarda preguntaba «¿hay ALGÚN miembro
+  visible en esta expresión?» y, si lo había, dejaba pasar la expresión entera. Verificado
+  corriéndolo: `{cargando ? <FilasEsqueleto/> : filas.map((x) => <Table.Tr/>)}` —el patrón de carga
+  más común— **MIGRABA**, con el componente opaco adentro, o sea exactamente el crash que la guarda
+  venía a cerrar. Un wrapper de fila dentro de un `.map` se escapaba igual.
+
+  La pregunta correcta no es si hay un miembro, es si **todo lo que la expresión puede ENTREGAR al
+  slot se puede verificar**: las dos ramas de un ternario, el cuerpo del callback de un `.map`, los
+  elementos de un array, el lado derecho de un `&&`. Eso además unificó los dos caminos, que
+  trataban distinto al mismo contenido seguro.
+
+  Y bloqueaba de más, que en un codemod cuesta tanto como el defecto: un `<tr>` nativo dentro de un
+  `.map` se frenaba aunque como hijo directo pasara, y `slot: true` estaba puesto en el `Row` de
+  reactstrap **por simetría, sin motivo** — la guarda existe porque `Table.Tr` de Mantine lee un
+  contexto de React, y `Col` no lee contexto de nadie.
+
+  **Es la tercera vez en esta sesión que el mismo error se repite**: un comentario afirma un
+  contrato («exactamente siete», «la familia se migra entera», «hay un miembro visible así que es
+  seguro») y ningún test lo prueba. Las tres veces lo encontró una mirada de afuera, no la relectura
+  propia. Si algo de esta sesión merece quedar como regla: **un contrato que se escribe en un
+  comentario se prueba en el mismo commit, o no se escribe.**
 - L9 (2026-11-21) **El piloto de `portal` encontró dos defectos del codemod, y ninguno salía de
   leer código.** La suite de `portal` estaba en 354/354; con el codemod original quedó en 4 rotos,
   todos con el mismo síntoma de runtime —«Table component was not found in the tree»— y el codemod
