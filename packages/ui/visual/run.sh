@@ -4,6 +4,10 @@
 #   pnpm --filter @kapiuara/ui test:visual          compara contra las baselines
 #   pnpm --filter @kapiuara/ui test:visual:update   regenera las baselines
 #
+# Las DOS formas, cuando Playwright termina bien, sellan `visual/.fingerprint` con la huella del
+# CSS y del demo que se acaban de fotografiar. De eso vive el gate de `scripts/visualFingerprint`,
+# que es lo que impide que una baseline quede vieja en silencio (pasó: ver ese archivo).
+#
 # No acepta otros argumentos. Fuera del contenedor levanta la imagen con Docker (con tu uid,
 # así que no deja archivos de root): copia el repo sin node_modules ni builds a un directorio
 # del contenedor, instala las deps Linux ahí y se vuelve a llamar adentro. Devuelve al repo
@@ -60,6 +64,7 @@ STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapi-visual/pnpm-store"
 mkdir -p "$STORE"
 rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 
+status=0
 docker run --rm --ipc=host --init \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp/home -e CI="${CI:-}" -e UPDATE="$UPDATE" -e KAPI_VISUAL_WORKERS="${KAPI_VISUAL_WORKERS:-}" \
@@ -91,4 +96,12 @@ docker run --rm --ipc=host --init \
       fi
     fi
     exit $status
-  '
+  ' || status=$?
+
+# Sellar SOLO si Playwright terminó bien, y afuera del contenedor: adentro se trabaja sobre una
+# copia en /tmp y el sello tiene que quedar en el repo. Se sella en las dos formas: con --update
+# porque las fotos son nuevas, y sin él porque una corrida verde certifica que las que hay valen.
+if [ "$status" -eq 0 ]; then
+  node "$UI_DIR/scripts/visualFingerprint.mjs" --write
+fi
+exit $status
