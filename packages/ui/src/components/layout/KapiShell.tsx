@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiDensity } from "../../hooks/densityLogic";
+import type { KapiTheme } from "../../hooks/useKapiTheme";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
@@ -80,6 +81,13 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
    */
   density?: KapiDensity | undefined;
+  /**
+   * Tema que impone la APP: `"light"` o `"dark"`. Gana sobre lo guardado y sobre el sistema.
+   *
+   * Para una app host que ya tiene su propio modo oscuro: sin esto la raíz decide sola y las dos
+   * quedan desincronizadas. No se guarda, igual que `density`. Ver `KapiRootProps.theme`.
+   */
+  theme?: KapiTheme | undefined;
 };
 
 /**
@@ -123,12 +131,21 @@ export const KapiShell = ({
   brandTheme,
   toneFamilies,
   density,
+  theme,
   style,
   ref,
   ...rest
 }: KapiShellProps) => {
   // Tema, `dir` y raíz de portales: lo mismo que `KapiRoot` (la raíz sin marco de app).
-  const root = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
+  const root = useKapiRootWiring({
+    storageNamespace,
+    brandTheme,
+    toneFamilies,
+    density,
+    theme,
+    style,
+    ref
+  });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({

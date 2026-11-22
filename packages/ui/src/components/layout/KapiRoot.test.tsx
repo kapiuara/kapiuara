@@ -20,6 +20,59 @@ afterEach(() => localStorage.clear());
 
 const ThemeLabel = () => <span data-testid="theme">{useKapiTheme().theme}</span>;
 
+/*
+ * EL TEMA LO PUEDE IMPONER LA APP.
+ *
+ * Una app host con su propio modo oscuro no tenía forma de decírselo a la raíz: ésta decidía sola
+ * con `localStorage` y `prefers-color-scheme`. Medido en un front real, con el host en oscuro y la
+ * raíz en claro el texto quedaba en 2,87:1 sobre el fondo del host —por debajo del 4,5:1 de WCAG
+ * AA— contra 15,58:1 de la tinta propia del host. Con el tema sincronizado, 7,00:1.
+ */
+describe("tema impuesto por la app", () => {
+  it("`theme` gana sobre lo guardado, y lo escribe en `data-theme`", () => {
+    localStorage.setItem("kapi:theme", "light");
+    const { container } = render(
+      <KapiRoot theme="dark">
+        <ThemeLabel />
+      </KapiRoot>
+    );
+    expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+    expect(container.querySelector(".kapi")).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("sin `theme` la raíz sigue decidiendo con lo guardado: no cambia nada", () => {
+    localStorage.setItem("kapi:theme", "dark");
+    const { container } = render(
+      <KapiRoot>
+        <ThemeLabel />
+      </KapiRoot>
+    );
+    expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+    expect(container.querySelector(".kapi")).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("sigue al host cuando cambia, que es para lo que existe", () => {
+    const { container, rerender } = render(
+      <KapiRoot theme="light">
+        <ThemeLabel />
+      </KapiRoot>
+    );
+    expect(container.querySelector(".kapi")).toHaveAttribute("data-theme", "light");
+    rerender(
+      <KapiRoot theme="dark">
+        <ThemeLabel />
+      </KapiRoot>
+    );
+    expect(container.querySelector(".kapi")).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("vale igual en `KapiShell`, que es la raíz de una app entera", () => {
+    localStorage.setItem("kapi:theme", "light");
+    const { container } = render(<KapiShell theme="dark">contenido</KapiShell>);
+    expect(container.querySelector(".kapi")).toHaveAttribute("data-theme", "dark");
+  });
+});
+
 /** Un modal que se abre con un clic, como en una app: el caso de un overlay sin ancla. */
 const ModalOnClick = () => {
   const [open, setOpen] = useState(false);
