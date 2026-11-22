@@ -1,5 +1,7 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
 ### `@kapiuara/ui/logic`: la librería sin React
 
 - **Entrada nueva**: `import { isValidCuit } from "@kapiuara/ui/logic"`. **90 exports en 41
@@ -150,8 +152,6 @@ Se componen juntas en el demo, en Fundamentos · "Documentación".
   posición real del control.
 - Quedan 11 componentes con `tone` que todavía no las aceptan; cada uno arma su clase por su cuenta,
   así que no hay un atajo compartido.
-
-## No publicado
 
 ### Agregado: `KapiCollapse` — plegar contenido sin cabecera propia
 
