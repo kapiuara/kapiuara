@@ -97,7 +97,7 @@ La condición de `:1044` suma `|| toolbar !== undefined`, para que una tabla con
 
 ## Tareas
 
-- [ ] **T1 — `loading` en `KapiButton`.** La prop (`loading?: boolean`, JSDoc con `@default`),
+- [x] **T1 — `loading` en `KapiButton`.** La prop (`loading?: boolean`, JSDoc con `@default`),
       que: pone `disabled` nativo (sin pisar un `disabled` que ya venga del consumidor: cargando
       **o** deshabilitado), pone `aria-busy`, suma la clase `is-loading` vía `buttonClasses`
       (que es pura y está fijada en `publicApi.test.ts:260`, así que su test de unidad
@@ -106,39 +106,39 @@ La condición de `:1044` suma `|| toolbar !== undefined`, para que una tabla con
       llevando `.kapi-spinner`** porque el gate de movimiento de `kapi.css` trata esa clase como
       loop de carga y no la congela (lo dice el comentario de `KapiConfirm.css`).
 
-- [ ] **T2 — CSS.** `.kapi-btn.is-loading` con `position: relative`, el contenido en
+- [x] **T2 — CSS.** `.kapi-btn.is-loading` con `position: relative`, el contenido en
       `opacity: 0` y el spinner absoluto centrado, dimensionado en `em` y con `currentColor`
       (como ya hace `KapiConfirm.css:24-33`). **`.kapi-btn` no se toca**: hoy no tiene
       `position` ni `min-width` y agregarle `position: relative` cambiaría el ancla de cualquier
       descendiente absoluto de cualquier botón del paquete.
 
-- [ ] **T3 — Absorber las dos copias.** `KapiConfirm.tsx:112-122` y
+- [x] **T3 — Absorber las dos copias.** `KapiConfirm.tsx:112-122` y
       `KapiCanvasForm.tsx:102-111` pasan a `loading={…}` en vez de armar `disabled` + `aria-busy`
       + `icon` a mano. La clase `.kapi-confirm__spinner` y su regla de `KapiConfirm.css:24-33`
       quedan sin uso: **borrarlas** (son de ese componente, no del design system; distinto del
       caso de `.kapi-persp*`). Verificar que `KapiConfirm` no pierda el `disabled` que ya tenía
       por otra razón.
 
-- [ ] **T4 — `toolbar` en `KapiTable`.** `toolbar?: ReactNode | undefined` con JSDoc, renderizada
+- [x] **T4 — `toolbar` en `KapiTable`.** `toolbar?: ReactNode | undefined` con JSDoc, renderizada
       dentro de `.kapi-tabletools` después del filtro y antes del chip de CSV, y la condición de
       `:1044` extendida. El tipo no es nuevo (`ReactNode`), así que `publicApi.test.ts` **no**
       cambia por esta tarea; confirmarlo en vez de asumirlo.
 
-- [ ] **T5 — Tests.** `KapiButton.test.tsx`: cargando no dispara `onClick`, está `aria-busy`,
+- [x] **T5 — Tests.** `KapiButton.test.tsx`: cargando no dispara `onClick`, está `aria-busy`,
       conserva su nombre accesible (`getByRole("button", { name: … })` **con** `loading`), el
       spinner es `aria-hidden`, `loading` y `disabled` juntos no se pelean, y `await axe`.
       `KapiButton.test.ts`: el caso de `is-loading` en `buttonClasses`.
       `KapiTable.test.tsx`: el `toolbar` se dibuja, se dibuja **aunque no haya** filtro ni CSV ni
       columnas, y `await axe`. Más un caso en el test de `KapiConfirm` si ya cubre su `loading`.
 
-- [ ] **T6 — Demo.** `ButtonsDemo.tsx:43-53` ("Íconos y estados") suma un botón cargando al lado
+- [x] **T6 — Demo.** `ButtonsDemo.tsx:43-53` ("Íconos y estados") suma un botón cargando al lado
       del deshabilitado — con y sin ícono, para que la captura muestre que **ninguno de los dos
       cambia de ancho**. `TableToolsDemo.tsx` suma un `toolbar` con un botón que pase a
       `loading` al apretarlo. Determinista: sin `Date.now()` ni azar en lo que se dibuja; si el
       botón vuelve solo con un `setTimeout`, el estado inicial de la captura tiene que ser
       estable.
 
-- [ ] **T7 — Doc y baselines.** CHANGELOG bajo `0.7.0`: `loading` y `toolbar` en "Agregado", y
+- [x] **T7 — Doc y baselines.** CHANGELOG bajo `0.7.0`: `loading` y `toolbar` en "Agregado", y
       el cambio visual de `KapiConfirm`/`KapiCanvasForm` en "Cambiado" (el texto deja de leerse
       mientras carga). README donde corresponda. Después `test:visual:update` en Docker.
 
@@ -187,6 +187,26 @@ Estimado ~270-330 líneas autoradas (altas + bajas, sin PNG). Por debajo de las 
 Creado 2026-10-27. Rama `feat/toolbar-y-boton-cargando` desde `main` en `e53daf6`.
 Mapa del chrome de la tabla y de `KapiButton` por explorador delegado (disparador: 4+ archivos).
 Ruta: **delegada** — T1-T7 tocan 2+ archivos no triviales (disparador de escritura).
+
+**CERRADO, y las casillas estaban mintiendo (auditado el 2026-11-22).** Las siete tareas se
+entregaron en la `0.7.0` y nadie volvió a marcar el documento: quedó con 7 abiertas y 0 cerradas
+describiendo trabajo que ya estaba en el registro de npm. Se auditó cada una contra el código, no
+contra el checkbox, y se marcaron con esta evidencia:
+
+| Tarea | Evidencia |
+| --- | --- |
+| T1 `loading` en `KapiButton` | `e6ac842` · `KapiButton.tsx:61` (`loading?: boolean \| undefined`), `:88`, `:105` (`is-loading`) |
+| T2 CSS | `342f1c4` · la regla vive en `src/styles/kapi.css`, no en el CSS co-locado |
+| T3 absorber las dos copias | `KapiConfirm.tsx:76` declara `loading` y `:101` lo consume; la copia a mano no está |
+| T4 `toolbar` en `KapiTable` | `23fc68e` · `KapiTable.tsx:211`. Y creció más allá del alcance: `9e6acba` + `:691` le dan **forma de función** (`toolbar(tableContext())`), y `4d9282c` arregló que un `toolbar` `null`/`false` no abra la zona |
+| T5 tests | 6 casos en `KapiButton.test.tsx:37-96`, incluido el que el alcance pedía explícitamente: un `type="submit"` con `loading` no envía con Enter, **con su test de control** al lado |
+| T6 demo | `ButtonsDemo.tsx:54,57` — cargando con y sin ícono, que era el punto (que no salte el ancho) |
+| T7 doc | CHANGELOG `0.7.0`: `loading` y `toolbar` en «Agregado», `KapiConfirm`/`KapiCanvasForm` en «Cambiado». La forma de función se documentó después, en `0.13.0` |
+
+**La lección es del documento, no del código.** Un `- [ ]` no es evidencia de nada: sobrevive a la
+entrega porque marcarlo es un paso aparte que nada verifica. Las tres fuentes que no mienten son el
+código, el commit y el registro; el checkbox es la única que hay que mantener a mano, y por eso es
+la que se desincroniza. Antes de tomar una tarea de un documento viejo, buscá el símbolo.
 
 ## Fuera de este lote, anotado
 

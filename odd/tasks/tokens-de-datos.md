@@ -94,6 +94,16 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
       El async de S9 no agregó nada: el gráfico recibe filas ya cargadas y el estado de carga se
       expresa con `KapiSkeleton` y `aria-busy`, que ya existen.
 - [ ] **T6 · El resto de las formas** (línea/área, puntos, sparkline, heatmap). Linked: S1.
+      **Tres de las cuatro ya están (auditado el 2026-11-22); queda sólo PUNTOS.**
+      - **línea/área — HECHO.** `KapiLineChart` (`24d51dc`), con `area?: boolean` y `areaPath` en
+        `lineChartLogic.ts`: el área no es otro componente, es una prop del mismo.
+      - **sparkline — HECHO.** `KapiSparkline` (`daa6c47`), con `sparklineLogic.ts` y sus tests.
+      - **heatmap — HECHO.** `KapiHeatmap` (`a82c6d4`), con `heatmapLogic.ts` y sus tests.
+      - **puntos — FALTA.** No hay dispersión: los `puntos` de `KapiLineChart.tsx:113` son los
+        marcadores **sobre la línea** (`linePoints`), no una forma propia, y `KapiLineChart` no
+        tiene modo sólo-puntos. Un gráfico de dispersión necesita además dos ejes numéricos, y
+        todas las formas de hoy llevan un eje categórico (`categories: readonly string[]`): es
+        una forma nueva, no una prop.
 
 ## Log
 

@@ -177,7 +177,7 @@ verdad (no comparten archivos ni baselines) y cada una entra sola:
       Ruta: **delegada a un writer** (gatillo: 2+ archivos no triviales).
       Checks: `pnpm check` + medición del menú en Chromium + `test:visual`.
 
-- [ ] **T4 · `collapsedMode="none"` en `KapiContextSlot`.** Reportado por el usuario con una
+- [x] **T4 · `collapsedMode="none"` en `KapiContextSlot`.** Reportado por el usuario con una
       captura: con el panel plegado quedan **dos gestos para lo mismo pegados** —el botón propio
       del consumidor («Mostrar resumen», que `RightPanelDemo` ya dibuja porque controla `open`) y
       la tira de 44px del componente con su `«`—. Hoy `collapsedMode` es `"hidden" | "mini"`
@@ -189,6 +189,11 @@ verdad (no comparten archivos ni baselines) y cada una entra sola:
       `CHANGELOG.md` evita que dos writers se pisen).
       Checks: `pnpm check` + medición en Chromium del plegado con `none`, del drawer móvil y de
       que `"hidden"` no haya cambiado + `test:visual`.
+
+      **HECHA, auditado el 2026-11-22.** Entró en `8a57c29` («KapiContextSlot redimensionable y
+      con collapsedMode none»): `KapiContextSlot.tsx:63` declara
+      `collapsedMode?: KapiPanelCollapsedMode | "none"` y `:228-229` lo resuelve con `resolveMini`
+      y `resolveGone`. La casilla quedó sin marcar.
 
 ## Evidencia
 
