@@ -604,7 +604,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (523)
+  // Tipos y componentes con prefijo Kapi (527)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -617,6 +617,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAlertDialogOptions",
   "KapiAlertDialogTone",
   "KapiAlertDialogVariant",
+  "KapiAlertClassNames",
   "KapiAlertLabels",
   "KapiAlertOptions",
   "KapiAlertProps",
@@ -636,6 +637,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAutocompleteRenderContext",
   "KapiAvatarColor",
   "KapiAvatarTone",
+  "KapiAvatarGroupClassNames",
   "KapiAvatarGroupItem",
   "KapiAvatarGroupProps",
   "KapiAvatarProps",
@@ -758,6 +760,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiContextSlotLabels",
   "KapiContextSlotProps",
   "KapiCountdownBucket",
+  "KapiCountdownClassNames",
   "KapiCountdownLabels",
   "KapiCountdownProps",
   "KapiCountdownTarget",
@@ -791,6 +794,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDropdownDrop",
   "KapiDropdownOption",
   "KapiDropdownProps",
+  "KapiEmptyClassNames",
   "KapiEmptyProps",
   "KapiFabAction",
   "KapiFabLabels",

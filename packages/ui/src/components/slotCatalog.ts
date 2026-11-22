@@ -40,6 +40,10 @@ import { SELECT_SLOTS } from "./inputs/selectSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
 import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
+import { ALERT_SLOTS } from "./feedback/alertSlots";
+import { COUNTDOWN_SLOTS } from "./feedback/countdownSlots";
+import { EMPTY_SLOTS } from "./feedback/emptySlots";
+import { AVATAR_GROUP_SLOTS } from "./display/avatarGroupSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -53,7 +57,11 @@ export const KAPI_SLOTS = {
   select: SELECT_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,
-  pageheader: PAGEHEADER_SLOTS.parts
+  pageheader: PAGEHEADER_SLOTS.parts,
+  alert: ALERT_SLOTS.parts,
+  countdown: COUNTDOWN_SLOTS.parts,
+  empty: EMPTY_SLOTS.parts,
+  avatarGroup: AVATAR_GROUP_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

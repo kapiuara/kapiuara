@@ -78,9 +78,7 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-accordion",
   "kapi-acct",
   "kapi-actcol",
-  "kapi-alert",
   "kapi-annotation",
-  "kapi-avatargroup",
   "kapi-badge",
   "kapi-barchart",
   "kapi-bell",
@@ -98,7 +96,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-comment",
   "kapi-composer",
   "kapi-confirm",
-  "kapi-countdown",
   "kapi-cpanel",
   "kapi-ctxitem",
   "kapi-ctxlist",
@@ -110,7 +107,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-dl",
   "kapi-dp",
   "kapi-dropdown",
-  "kapi-empty",
   "kapi-evcal",
   "kapi-expandcol",
   "kapi-fab-act",
@@ -179,7 +175,9 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   kapisel__sr: "texto sólo para lectores de pantalla",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
-  "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo"
+  "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
+  "kapi-avatargroup__more":
+    'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
 
 /**
@@ -388,6 +386,32 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     subtitle: "kapi-pageheader__subtitle",
     meta: "kapi-pageheader__meta",
     actions: "kapi-pageheader__actions"
+  },
+  alert: {
+    root: "kapi-alert",
+    icon: "kapi-alert__ico",
+    body: "kapi-alert__body",
+    title: "kapi-alert__title",
+    message: "kapi-alert__msg",
+    close: "kapi-alert__close"
+  },
+  countdown: {
+    root: "kapi-countdown",
+    prefix: "kapi-countdown__prefix",
+    time: "kapi-countdown__time"
+  },
+  empty: {
+    root: "kapi-empty",
+    icon: "kapi-empty__icon",
+    title: "kapi-empty__title",
+    description: "kapi-empty__desc",
+    action: "kapi-empty__action"
+  },
+  avatarGroup: {
+    root: "kapi-avatargroup",
+    item: "kapi-avatargroup__item",
+    // Sin clase propia: `.kapi-avatargroup__more` no existe en ningún CSS (ver `avatarGroupSlots.ts`).
+    more: null
   }
 };
 
