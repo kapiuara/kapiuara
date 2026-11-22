@@ -151,6 +151,21 @@ describe("textoDelBarril y conjuntoDelArchivo son ida y vuelta", () => {
     expect(Object.fromEntries(vuelta)).toEqual({ "./x": ["corto as KapiLargo", "otro"] });
   });
 
+  it("la derivación COMPLETA emite la forma `a as b`, y vuelve igual", () => {
+    /* Los otros dos tests de la vuelta usan un Map hecho a mano y `origenDeCadaExport` por
+       separado, así que el camino entero —barril con alias -> conjuntoEsperado -> texto -> vuelta—
+       no estaba fijado por nada. Hoy en el repo no hay ningún alias NO deprecado, así que este es
+       el único lugar donde ese caso se ejercita. Lo encontró el review nativo. */
+    const archivos = {
+      "/s/index.ts": 'export { corto as KapiLargo } from "./mod";',
+      "/s/mod.ts": "export const corto = () => 1;"
+    };
+    const esperado = conjuntoEsperado(archivos, "/s", new Set(["KapiLargo"]));
+    expect(Object.fromEntries(esperado)).toEqual({ "./mod": ["corto as KapiLargo"] });
+    const vuelta = conjuntoDelArchivo(textoDelBarril(esperado));
+    expect(Object.fromEntries(vuelta)).toEqual(Object.fromEntries(esperado));
+  });
+
   it("y el barril real vuelve igual que el conjunto del que salió", () => {
     const publicos = new Set(
       [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(
