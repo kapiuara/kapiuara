@@ -171,10 +171,15 @@ describe("el entorno de un hook de git no rompe la huella", () => {
        resuelve contra el paquete `ui` en vez de la raíz del repo. Medido antes del arreglo: el
        gate lanzaba «necesita git y un repositorio» con git y el repo ahí mismo — otro mensaje que
        miente. El módulo limpia esas variables antes de invocar a git. */
+    /* Se compara contra la huella calculada con el entorno LIMPIO, y NO contra el sello del
+       disco: atarlo al sello hacía que este test fallara cada vez que las baselines están
+       legítimamente viejas —el estado normal después de tocar CSS— culpando al entorno de git.
+       Un diagnóstico equivocado es peor que no tener el test. */
+    const limpia = currentFingerprint(UI_DIR, TOKENS).sha256;
     const antes = env.GIT_DIR;
     env.GIT_DIR = ".git";
     try {
-      expect(currentFingerprint(UI_DIR, TOKENS).sha256).toBe(readFingerprint(UI_DIR).sha256);
+      expect(currentFingerprint(UI_DIR, TOKENS).sha256).toBe(limpia);
     } finally {
       if (antes === undefined) delete env.GIT_DIR;
       else env.GIT_DIR = antes;
@@ -193,8 +198,16 @@ describe("sin git el gate reclama, no adivina", () => {
        decir por qué. Así falla nombrando su propia premisa. */
     const dentroDeUnRepo = (() => {
       try {
+        /* Con el MISMO entorno limpio que usa el módulo: heredarlo acá dejaba la comprobación de
+           premisa con el defecto que la premisa nombra, así que podía decir "estoy fuera de un
+           repo" por una `GIT_DIR` heredada y no por la ruta. */
+        const sinHook = { ...env };
+        delete sinHook.GIT_DIR;
+        delete sinHook.GIT_WORK_TREE;
+        delete sinHook.GIT_INDEX_FILE;
         execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
           cwd: fuera,
+          env: sinHook,
           stdio: ["ignore", "ignore", "ignore"]
         });
         return true;
