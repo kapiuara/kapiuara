@@ -1,11 +1,12 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
-import { resolveTone, type KapiTone } from "../tone";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import { isFamilyTone, resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
 import "./display.css";
 
 export type KapiAvatarSize = "sm" | "md" | "lg" | number;
-/** Tono de un avatar: `auto` (según el nombre) o un `KapiTone`. */
-export type KapiAvatarTone = "auto" | KapiTone;
+/** Tono de un avatar: `auto` (según el nombre), un `KapiTone` o una familia propia de la app. */
+export type KapiAvatarTone = "auto" | KapiTone | KapiFamilyTone;
 /** @deprecated Usar `KapiAvatarTone`. */
 export type KapiAvatarColor = KapiAvatarTone;
 
@@ -40,15 +41,18 @@ export const AVATAR_ROLES: ReadonlyArray<KapiTone> = [
 export const avatarClasses = ({
   size = "md",
   role,
+  family = false,
   className = ""
 }: {
   size?: KapiAvatarSize | undefined;
   role: KapiTone;
+  /** El color sale de una familia de la app: va por `--family`, que lee los slots locales. */
+  family?: boolean | undefined;
   className?: string | undefined;
 }): string =>
   [
     "kapi-avatar",
-    `kapi-avatar--${role}`,
+    family ? "kapi-avatar--family" : `kapi-avatar--${role}`,
     typeof size === "string" && size !== "md" && `kapi-avatar--${size}`,
     className
   ]
@@ -69,19 +73,27 @@ export function KapiAvatar({
   ...rest
 }: KapiAvatarProps) {
   const picked = resolveTone(tone, color, "auto");
+  /* `auto` es un nombre reservado, así que nunca es una familia; se saca antes para que el resolver
+     no lo reclame. Una familia sin registrar vuelve `undefined` y el avatar cae en `auto`, que es
+     su default: el color sale del nombre, no queda transparente. */
+  const look = useToneLook("KapiAvatar", isFamilyTone(picked) ? picked : undefined);
+  const resolved = isFamilyTone(picked) ? (look.tone ?? "auto") : picked;
   const role =
-    picked === "auto" ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral") : picked;
+    resolved === "auto" || isFamilyTone(resolved)
+      ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral")
+      : resolved;
   /* `role="img"` saca el texto del árbol de accesibilidad: sin rótulo, las iniciales se ven pero
      no se leen y axe lo marca como imagen sin alternativa (`role-img-alt`, seria). El mejor rótulo
      es el nombre completo; si no hay, las iniciales que se muestran; y si no hay nada que decir, el
      avatar no se declara imagen y su texto se lee como texto. */
   const label = name || initials || "";
   const px = typeof size === "number" ? size : undefined;
-  const sizeStyle: CSSProperties | undefined =
+  const ownStyle: CSSProperties | undefined =
     px === undefined ? style : { width: px, height: px, fontSize: Math.round(px * 0.38), ...style };
+  const sizeStyle = look.style ? { ...look.style, ...ownStyle } : ownStyle;
   return (
     <span
-      className={avatarClasses({ size, role, className })}
+      className={avatarClasses({ size, role, family: look.style !== undefined, className })}
       style={sizeStyle}
       role={src || !label ? undefined : "img"}
       aria-label={src || !label ? undefined : label}
