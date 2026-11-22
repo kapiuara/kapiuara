@@ -56,5 +56,7 @@ describe("KapiDiff", () => {
     const despues = antes.replace("l15", "CAMBIADA");
     renderKapi(<KapiDiff before={antes} after={despues} context={2} />);
     expect(screen.getByText("13 líneas sin cambios")).toBeInTheDocument();
+    // Y las del FINAL también: sin este aviso la vista parece terminar en el último cambio.
+    expect(screen.getByText("12 líneas sin cambios")).toBeInTheDocument();
   });
 });

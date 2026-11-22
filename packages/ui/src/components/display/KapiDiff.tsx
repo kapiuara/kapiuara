@@ -179,6 +179,11 @@ export function KapiDiff({
                       <Celda line={row.right} lado="despues" tx={tx} classNames={classNames} />
                     </div>
                   ))}
+              {hunk.skippedAfter > 0 && (
+                <p {...slot(DIFF_SLOTS, "skip", classNames)}>
+                  {tx.skipped.replace("{n}", String(hunk.skippedAfter))}
+                </p>
+              )}
             </div>
           ))}
         </div>

@@ -29,6 +29,12 @@ export type KapiDiffHunk = {
   lines: KapiDiffLine[];
   /** Cuántas líneas iguales quedaron ocultas ANTES de este tramo. 0 en el primero si no se cortó. */
   skipped: number;
+  /**
+   * Cuántas líneas iguales quedaron ocultas DESPUÉS de este tramo. Sólo el último puede traerlo
+   * distinto de 0: sin esto, las ocultas del final se contaban y se tiraban, y la vista parecía
+   * terminar en el último cambio.
+   */
+  skippedAfter: number;
 };
 
 /*
@@ -191,13 +197,17 @@ export const diffHunks = (lines: readonly KapiDiffLine[], context = 3): KapiDiff
       actual.push(lines[idx] as KapiDiffLine);
     } else {
       if (actual.length > 0) {
-        hunks.push({ lines: actual, skipped: ocultasAntes });
+        hunks.push({ lines: actual, skipped: ocultasAntes, skippedAfter: 0 });
         actual = [];
       }
       corridaOculta++;
     }
   }
-  if (actual.length > 0) hunks.push({ lines: actual, skipped: ocultasAntes });
+  if (actual.length > 0) hunks.push({ lines: actual, skipped: ocultasAntes, skippedAfter: 0 });
+  // La corrida que quedó colgando al salir del bucle son las ocultas del FINAL, y van en el
+  // último tramo. Antes se contaban y se perdían acá.
+  const ultimo = hunks[hunks.length - 1];
+  if (ultimo !== undefined) ultimo.skippedAfter = corridaOculta;
   return hunks;
 };
 
