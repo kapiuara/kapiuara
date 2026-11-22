@@ -44,8 +44,7 @@ describe("KapiDiff", () => {
     const numeros = (columna: number) =>
       [...container.querySelectorAll(".kapi-diff__row")].map(
         (row) =>
-          row.querySelectorAll(".kapi-diff__cell")[columna]?.querySelector(".kapi-diff__num")
-            ?.textContent
+          row.querySelectorAll(".kapi-diff__cell")[columna]?.querySelector(".kapi-diff__num")?.textContent
       );
     expect(numeros(0)).toEqual(["1", undefined, "2"]);
     expect(numeros(1)).toEqual(["1", "2", "3"]);
