@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.17.0
 
 ### `@kapiuara/ui/logic`: la librería sin React
 
