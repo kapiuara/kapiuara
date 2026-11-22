@@ -19,6 +19,7 @@ import type { KapiSearchChipLabels } from "../inputs/KapiSearchChip";
 import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
+import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
@@ -112,6 +113,7 @@ export interface KapiLabelRegistry {
   modal: KapiModalLabels;
   notificationBell: KapiNotificationBellLabels;
   numberStepper: KapiNumberStepperLabels;
+  pinInput: KapiPinInputLabels;
   offcanvas: KapiOffcanvasLabels;
   offlineBanner: KapiOfflineBannerLabels;
   pagination: KapiPaginationLabels;

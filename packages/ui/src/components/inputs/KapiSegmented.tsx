@@ -84,6 +84,12 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo el grupo (lo envuelve en un `KapiField`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
   fieldClassName?: string | undefined;
   /** Deshabilita el grupo entero (cada opción también acepta `disabled`). */
@@ -119,6 +125,7 @@ export const KapiSegmented = <Id extends string | number = string>({
   required,
   label,
   help,
+  error,
   fieldClassName,
   disabled = false,
   readOnly: readOnlyProp,
@@ -129,7 +136,16 @@ export const KapiSegmented = <Id extends string | number = string>({
   ...rest
 }: KapiSegmentedProps<Id>) => {
   const formatLocale = useKapiFormatLocale();
-  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    error,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const isDisabled = (index: number) => disabled || items[index]?.disabled === true;
   const a11y = fieldControlProps(own.field, {

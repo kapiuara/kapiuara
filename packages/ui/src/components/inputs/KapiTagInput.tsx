@@ -95,6 +95,12 @@ export type KapiTagInputProps = Omit<
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo el control (lo envuelve en un `KapiField`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al contenedor. */
   fieldClassName?: string | undefined;
   /**
@@ -162,6 +168,7 @@ export function KapiTagInput({
   required,
   label,
   help,
+  error: errorProp,
   fieldClassName,
   readOnly: readOnlyProp,
   "aria-label": ariaLabel,
@@ -175,7 +182,16 @@ export function KapiTagInput({
   ...rest
 }: KapiTagInputProps) {
   const tx = useLabels("tagInput", DEFAULT_TAG_INPUT_LABELS, labels);
-  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    error: errorProp,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const errorId = useId();

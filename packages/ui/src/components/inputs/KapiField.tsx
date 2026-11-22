@@ -11,10 +11,11 @@ import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
 import {
   fieldContextValue,
   fieldIds,
-  resolveValidation,
+  resolveFieldMessage,
   type KapiFieldContextValue,
   type KapiFieldStatus
 } from "./fieldLogic";
+import { present } from "./inputLogic";
 
 /**
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
@@ -34,6 +35,14 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   required?: boolean | undefined;
   /** Texto de ayuda / error bajo el control. */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y marca el campo inválido: se pinta en
+   * rojo, con ícono y `role="alert"`. Es lo que entregan las librerías de formularios (un mensaje, no
+   * un booleano), así que evita escribir `invalid={Boolean(e)} help={e ?? "pista"}` en cada campo y
+   * que las dos props se desincronicen dejando un campo rojo sin motivo visible. Un error que React no
+   * pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
   helpId?: string | undefined;
   /**
@@ -74,7 +83,8 @@ export const KapiField = ({
   label,
   htmlFor,
   required = false,
-  help,
+  help: helpProp,
+  error,
   helpId: helpIdProp,
   invalid: invalidProp,
   status: statusProp,
@@ -84,9 +94,9 @@ export const KapiField = ({
   ...rest
 }: KapiFieldProps) => {
   const autoId = useId();
-  const hasHelp = Boolean(help);
+  const { message: help, status } = resolveFieldMessage(error, helpProp, invalidProp, statusProp);
+  const hasHelp = present(help);
   const { controlId, labelId, helpId } = fieldIds({ htmlFor, autoId, helpId: helpIdProp, hasHelp });
-  const { status } = resolveValidation(invalidProp, statusProp);
   const hasLabel = label != null;
   const ctx = useMemo<KapiFieldContextValue>(
     () =>

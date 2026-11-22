@@ -22,6 +22,8 @@ const LOGIC_WITH_DOM = [
   "src/hooks/downloadLogic.test.ts",
   "src/hooks/onlineStatusLogic.test.ts",
   "src/components/inputs/fieldLogic.test.ts",
+  // Prueba que el portapapeles salga de la ventana DUEÑA del elemento: necesita una ventana real.
+  "src/components/inputs/copyLogic.test.ts",
   "src/components/feedback/tourLogic.test.ts"
 ];
 

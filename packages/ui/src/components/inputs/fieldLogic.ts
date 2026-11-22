@@ -1,4 +1,5 @@
-import type { AriaAttributes, Ref } from "react";
+import type { AriaAttributes, ReactNode, Ref } from "react";
+import { present } from "./inputLogic";
 
 /**
  * Estado de validación de un campo. `ok` (borde verde) y `pending` (validación asíncrona en curso:
@@ -166,6 +167,31 @@ export const resolveValidation = (
   if (invalid === false) return { invalid: false, status: status === "err" ? undefined : status };
   return { invalid: status ? status === "err" : undefined, status };
 };
+
+/**
+ * Único lugar donde se decide QUÉ mensaje se muestra bajo el control y si el campo es inválido.
+ *
+ * `help` es la pista; `error` es el motivo por el que el campo está mal. Cuando hay error, el error
+ * es el mensaje y el campo queda inválido: se pinta en rojo, con ícono y `role="alert"`.
+ *
+ * Existe porque sin ella el consumidor escribe dos props que tienen que coincidir
+ * (`invalid={Boolean(e)} help={e ?? "pista"}`), y si se desincronizan queda un campo rojo SIN motivo
+ * visible —un `aria-invalid` sin mensaje— sin que nada falle. Toda librería de formularios entrega un
+ * MENSAJE y no un booleano, así que esa traducción caía en cada campo de cada pantalla.
+ *
+ * `invalid={false}` NO apaga un error que se está mostrando: dejaría el mensaje en gris y sin alerta,
+ * que es el agujero que esta prop cierra. Un error que React no pinta (`true`, `""`, `null`) no marca
+ * nada, y eso lo decide `present`, no una regla nueva.
+ */
+export const resolveFieldMessage = (
+  error: ReactNode,
+  help: ReactNode,
+  invalid: boolean | undefined,
+  status: KapiFieldStatus | undefined
+): { message: ReactNode; invalid: boolean | undefined; status: KapiFieldStatus | undefined } =>
+  present(error)
+    ? { message: error, ...resolveValidation(true, status) }
+    : { message: help, ...resolveValidation(invalid, status) };
 
 /** Clase del contenedor del campo: `fieldClassName` es la canónica; `wrapperClassName` (deprecada), el respaldo. */
 export const resolveFieldClassName = (

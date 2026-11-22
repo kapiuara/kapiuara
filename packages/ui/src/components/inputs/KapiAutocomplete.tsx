@@ -15,7 +15,7 @@ import {
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { useOwnField } from "./ownField";
-import { assignRef, fieldControlProps, joinIds, resolveReadOnly, resolveValidation } from "./fieldLogic";
+import { assignRef, fieldControlProps, joinIds, resolveReadOnly, resolveFieldMessage } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
@@ -97,6 +97,12 @@ type KapiAutocompleteBaseProps<T> = {
   required?: boolean | undefined;
   /** Texto de ayuda o error bajo el campo. */
   help?: ReactNode;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al input. */
   fieldClassName?: string | undefined;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
@@ -185,6 +191,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     label,
     required,
     help,
+    error,
     fieldClassName,
     className,
     readOnly: readOnlyProp,
@@ -204,11 +211,12 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const delay = loadDelay ?? debounceMs ?? 250;
 
   const [value, onChange] = useControllableState(valueProp, defaultValue ?? "", onChangeProp);
-  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   const own = useOwnField({
     id,
     label,
     help,
+    error,
     required,
     invalid: invalidProp,
     status: statusProp,
