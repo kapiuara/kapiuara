@@ -464,22 +464,46 @@ usuario.
       matches de `pinch`/`drag`/`pan` en el módulo, es un thumbnail que viaja a un visor portaleado
       con cuatro estados— y `useWheelZoom` es sólo rueda. `KapiPhotoView` pasa a compartir el motor.
       Sirve además al contenedor de diagramas de la wiki: **es un motor, no dos.**
-- [ ] **T16 `KapiPropsForm` — promover `propsDocLogic` a superficie pública.** **Verificado:** vive
-      en `demo/views/propsDocLogic.ts` con su test y tiene **cero referencias en `src/`**, así que
-      hoy no se exporta. Recibe un esquema de props tipadas (string, number, boolean, select, icon,
-      con label, hint, default y options) y genera el formulario controlado. Es el diálogo de
-      inserción de bloques de la wiki y cualquier pantalla de configuración dinámica.
-- [ ] **T17 `KapiToc` (scrollspy).** No hay scrollspy en ningún lugar de `src`. `items`,
-      `activeId`/`onActiveIdChange` (controlable, así manda el router), `offset` para el header
-      sticky, `maxLevel`, `labels`. Con `onViewportChange`, no un observer por ítem.
-- [ ] **T18 `KapiCodeBlock` + `KapiHighlight`.** El bloque con botón copiar y **el resaltado
-      inyectado por la app** (`render` o tokens ya resaltados): un highlighter adentro rompe la
-      regla de cero dependencias de runtime. `KapiHighlight` (`text`, `query`, `caseSensitive`) es
-      chico y puro, y resuelve los snippets de resultados de búsqueda. **No confundir con
-      `KapiAnnotation`**, que es un marcador de término con hover/foco.
-- [ ] **T19 `KapiDiff`.** `before`, `after`, `view`/`defaultView`/`onViewChange`
-      (`"split" | "unified"`), `context`, `labels`. `diffLogic.ts` puro con un Myers propio: sin
-      dependencias. Hoy no existe nada de diff.
+- [x] **T16 `KapiPropsForm`.** CERRADA (2026-11-22). **No fue promover `propsDocLogic`**, y el
+      relevamiento lo decía sin verlo: ese archivo está atado a `PropDoc`/`ComponentDoc`, los docs
+      de TypeScript del demo, y sirve para el playground de ESTA librería. Lo que pedía la wiki —el
+      diálogo de insertar bloques— es un formulario que toma un **esquema declarado**, que puede
+      venir del servidor y cambiar en vivo. Eso se construyó: `propsFormLogic.ts` puro
+      (`initialPropsFormValues`, `missingPropsFormFields`, `reconcilePropsFormValues`,
+      `isPropsFormFieldEmpty`) y `KapiPropsForm` encima.
+      - **Dos decisiones que los tests fijan por mutación**: un número sin elegir es `null` y NO
+        `0` —"sin elegir" y "eligió el cero" son cosas distintas, y confundirlas manda un cero que
+        nadie escribió—; y `false` NO cuenta como vacío para `required`, porque una casilla en «no»
+        tiene valor. Exigir una casilla tildada es otra cosa (un consentimiento) y se declara
+        aparte.
+      - `required` **marca, no valida**: la librería sigue sin motor de validación. Quién decide si
+        se puede guardar es la app, con `missingPropsFormFields`.
+- [x] **T17 `KapiToc` (scrollspy).** CERRADA (2026-11-22). `items`, `activeId`/`onActiveIdChange`,
+      `offset`, `maxLevel`, `heading`, `labels`. Con `onViewportChange` y no un observer por ítem,
+      como pedía la tarea.
+      - **Los tres bordes están en la lógica pura y cada uno tiene su mutante**: arriba de todo
+        gana el primero (un índice sin nada marcado se ve roto), al fondo gana el último aunque no
+        haya llegado al tope (si no, los últimos títulos de un documento corto no se activan
+        nunca), y un scroll EXACTO sobre un título lo marca a él —que es lo que pasa al hacer clic
+        en el propio índice, y con un `<` marcaría el que se acaba de dejar—.
+- [x] **T18 `KapiCodeBlock` + `KapiHighlight`.** CERRADA (2026-11-22). El resaltado lo inyecta la
+      app por `children`, como decía la tarea: un highlighter adentro rompe la regla de cero
+      dependencias. **Lo que se COPIA sale de `code`**, así que el resaltado nunca ensucia el
+      portapapeles, y el botón confirma sólo si copió de verdad (usa `KapiCopyButton`).
+      - `KapiHighlight` compara la consulta **literalmente, nunca como regex**, y ese es el motivo
+        de que sea una función y no un `split` inline: en una caja de búsqueda se escribe `(` todo
+        el tiempo. Mutado a `RegExp`: el test cae.
+- [x] **T19 `KapiDiff`.** CERRADA (2026-11-22). `before`, `after`, `view`/`defaultView`/
+      `onViewChange`, `context`, `labels`, con `diffLogic.ts` puro y un Myers propio, sin
+      dependencias, como pedía la tarea.
+      - **Lo que lo sostiene no son los ejemplos sino dos invariantes**: del diff se reconstruyen
+        los dos textos originales carácter por carácter, y lo mismo sobre **200 pares generados al
+        azar**. Ese segundo cazó la mutación más sutil —invertir la condición de bajar de Myers—,
+        que pasa todos los ejemplos fáciles. Un diff que pierde una línea es el defecto clásico de
+        esta clase de código.
+      - Por qué Myers y no la tabla de programación dinámica: la tabla es O(n·m) en MEMORIA, o sea
+        25 millones de celdas para dos archivos de 5.000 líneas.
+
 - [ ] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
       `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
       teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
