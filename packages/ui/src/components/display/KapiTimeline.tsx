@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { useToneLookResolver } from "../../hooks/useToneFamilies";
 import {
   isTimelineTone,
@@ -43,7 +43,7 @@ export function KapiTimeline({ items, className, ...rest }: KapiTimelineProps) {
                   isTimelineTone(it.tone) ? it.tone : undefined,
                   look?.style !== undefined
                 )}
-                style={look?.style as CSSProperties | undefined}
+                style={look?.style}
               />
               {showConnector(i, items.length) && <span className="kapi-tl-line" />}
             </div>

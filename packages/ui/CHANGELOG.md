@@ -12,8 +12,8 @@
   usa por ítem. Cada punto, opción o persona lleva **su** familia, no la del primero, y un nombre
   sin registrar avisa **una vez por nombre**, no una por ítem.
 - **Ensanchamiento de tipos** (no es un renombre, así que la política de alias no lo cubre):
-  `KapiAccessCardTone` y el `tone` de `KapiNavBadge`, `KapiAvatar`, `KapiAvatarGroup`,
-  `KapiTimelineItem` y `KapiSegmentedItem` ahora incluyen `KapiFamilyTone`. Pasar valores sigue
+  `KapiAccessCardTone`, `KapiAvatarTone` (lo usan `KapiAvatar` y los ítems de
+  `KapiAvatarGroup`) y el `tone` de `KapiNavBadge`, `KapiTimelineItem` y `KapiSegmentedItem` ahora incluyen `KapiFamilyTone`. Pasar valores sigue
   igual; un `switch` exhaustivo sobre esos tipos en el consumidor deja de serlo.
 - **`auto` pasa a ser un nombre reservado**: es el color por nombre de `KapiAvatar`, así que una
   familia llamada `auto` nunca se podría leer ahí. Registrarla ahora se rechaza con el motivo, en

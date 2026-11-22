@@ -517,7 +517,7 @@ usuario.
         protegido **sólo** cuando alguien lo declara. Vale ampliar el gate antes del lote grande, o
         por lo menos dejar la limitación escrita donde se vea.
 - [x] **T27 (S4) Cablear las familias de tono en los 29 componentes que faltan.** CERRADA
-      (2026-11-22). Van **18** de los 34 que aceptan `tone`: `KapiBadge`, `KapiButton`, `KapiAlert`,
+      (2026-11-21). Van **18** de los 34 que aceptan `tone`: `KapiBadge`, `KapiButton`, `KapiAlert`,
       `KapiText`, `KapiTitle`, `KapiTag`, `KapiIconTile`, `KapiStat`, `KapiProgress`,
       `KapiAnnotation`, `KapiSlider`, `KapiSparkline`, `KapiAvatar`, `KapiAvatarGroup`,
       `KapiTimeline`, `KapiSegmented`, `KapiAccessCard` y `KapiNavBadge`.
@@ -533,8 +533,9 @@ usuario.
         el propio componente (`isTimelineTone`), porque es sólo de ahí. Sin el filtro, un valor
         correcto cae al default y llena la consola de avisos.
       - **El ensanchamiento de tipos que avisaba la tarea pasó, y está en el CHANGELOG**:
-        `KapiAccessCardTone` y el `tone` de `KapiNavBadge`, `KapiAvatar`, `KapiTimelineItem` y
-        `KapiSegmentedItem` ahora incluyen `KapiFamilyTone`. Rompe un `switch` exhaustivo sobre esos
+        `KapiAccessCardTone`, `KapiAvatarTone` (lo usan `KapiAvatar` y los ítems de
+        `KapiAvatarGroup`) y el `tone` de `KapiNavBadge`, `KapiTimelineItem` y `KapiSegmentedItem`
+        ahora incluyen `KapiFamilyTone`. Rompe un `switch` exhaustivo sobre esos
         tipos en el consumidor; pasar valores no cambia.
       - **Los que NO entran, y no es trabajo pendiente**: `KapiConfirm` mapea cada tono a un ícono y
         al texto por defecto del botón (`Sí` / `Eliminar` / `Continuar`), y una familia no trae

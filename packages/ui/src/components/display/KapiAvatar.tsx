@@ -74,14 +74,17 @@ export function KapiAvatar({
 }: KapiAvatarProps) {
   const picked = resolveTone(tone, color, "auto");
   /* `auto` es un nombre reservado, así que nunca es una familia; se saca antes para que el resolver
-     no lo reclame. Una familia sin registrar vuelve `undefined` y el avatar cae en `auto`, que es
-     su default: el color sale del nombre, no queda transparente. */
-  const look = useToneLook("KapiAvatar", isFamilyTone(picked) ? picked : undefined);
-  const resolved = isFamilyTone(picked) ? (look.tone ?? "auto") : picked;
+     no lo reclame. */
+  const family = isFamilyTone(picked);
+  const look = useToneLook("KapiAvatar", family ? picked : undefined);
+  /* El rol se calcula aunque haya familia, y no es una rama muerta: con una familia REGISTRADA no
+     se usa (la clase pasa a ser `--family` y el color sale de los slots), pero una SIN registrar
+     vuelve `undefined` del resolver y el avatar tiene que caer en su default, que es `auto` —el
+     color sacado del nombre—, no quedar transparente. */
   const role =
-    resolved === "auto" || isFamilyTone(resolved)
+    family || picked === "auto"
       ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral")
-      : resolved;
+      : picked;
   /* `role="img"` saca el texto del árbol de accesibilidad: sin rótulo, las iniciales se ven pero
      no se leen y axe lo marca como imagen sin alternativa (`role-img-alt`, seria). El mejor rótulo
      es el nombre completo; si no hay, las iniciales que se muestran; y si no hay nada que decir, el
