@@ -1,4 +1,6 @@
 import { type CSSProperties, type HTMLAttributes, type Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -33,7 +35,7 @@ export type KapiSparklineProps = Omit<HTMLAttributes<HTMLSpanElement>, "children
    * Usa un color de estado en vez de la paleta. Es para cuando la línea **significa** algo —una
    * métrica que empeoró—, no para distinguirla de otra: para eso está `slot`.
    */
-  tone?: "success" | "warning" | "danger" | "info" | undefined;
+  tone?: "success" | "warning" | "danger" | "info" | KapiFamilyTone | undefined;
   /** Rellena el área bajo la línea. @default false */
   area?: boolean | undefined;
   /** Marca el último punto, que es donde se lee «dónde quedó». @default true */
@@ -73,7 +75,14 @@ export function KapiSparkline({
   // `slot` es 1-based en la prop pública y 0-based en `chartVars`, como en el resto de la familia:
   // la conversión pasa por un solo lugar en vez de repetir la plantilla del token.
   const paleta = chartVars({ slot: Math.max(1, Math.floor(slot)) - 1 }) as Record<string, string>;
-  const color = tone ? `var(--kapi-${tone})` : (paleta["--kapi-chart-slot"] as string);
+  // Con una familia propia el color sale de `--kapi-tone`, no de `var(--kapi-<nombre>)`, que no
+  // existe: antes el trazo se quedaba sin color en vez de tomar el de la marca.
+  const family = useToneLook("KapiSparkline", tone);
+  const color = isFamilyTone(tone)
+    ? "var(--kapi-tone)"
+    : tone
+      ? `var(--kapi-${tone})`
+      : (paleta["--kapi-chart-slot"] as string);
 
   return (
     <span
@@ -82,7 +91,7 @@ export function KapiSparkline({
       className={["kapi-sparkline", className].filter(Boolean).join(" ")}
       role="img"
       aria-label={rest["aria-label"] ?? sparklineLabel(values, text, formatDataValue)}
-      style={{ "--kapi-chart-slot": color, ...rest.style } as CSSProperties}
+      style={{ ...family.style, "--kapi-chart-slot": color, ...rest.style } as CSSProperties}
     >
       <svg
         className="kapi-sparkline__svg"

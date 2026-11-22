@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
 import {
   circleDash,
   clampPercent,
@@ -46,8 +47,10 @@ export function KapiProgress({
   className,
   ...rest
 }: KapiProgressProps) {
+  // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
+  const family = useToneLook("KapiProgress", tone);
   const pct = clampPercent(value);
-  const classes = progressClasses({ tone, size, variant, className });
+  const classes = progressClasses({ tone: family.tone, size, variant, className });
   const aria = {
     role: "progressbar",
     "aria-valuemin": 0,
@@ -62,7 +65,7 @@ export function KapiProgress({
     const r = (box - stroke) / 2;
     const { circumference, offset } = circleDash(pct, r);
     return (
-      <div {...rest} className={classes}>
+      <div {...rest} className={classes} style={{ ...family.style, ...rest.style }}>
         <div className="kapi-progress__ring" style={{ width: box, height: box }} {...aria}>
           <svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} aria-hidden>
             <circle className="kapi-progress__track" cx={box / 2} cy={box / 2} r={r} strokeWidth={stroke} />
@@ -85,7 +88,7 @@ export function KapiProgress({
   }
 
   return (
-    <div {...rest} className={classes}>
+    <div {...rest} className={classes} style={{ ...family.style, ...rest.style }}>
       {(label || showValue) && (
         <div className="kapi-progress__head">
           {label && <span className="kapi-progress__label">{label}</span>}

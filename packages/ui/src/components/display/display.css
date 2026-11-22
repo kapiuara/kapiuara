@@ -168,6 +168,11 @@
     min-width: 0;
     flex: 1;
   }
+  /* Tarjeta de métrica con una familia propia: sólo tiñe el número, igual que los tonos. */
+  .kapi-statcard--family .kapi-statcard__v {
+    color: var(--kapi-tone);
+  }
+
   .kapi-statcard--primary .kapi-statcard__v {
     color: var(--kapi-primary-ink);
   }
@@ -340,6 +345,13 @@
     outline-offset: 1px;
     opacity: 1;
   }
+  /* Etiqueta con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge). */
+  .kapi-tag--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: var(--kapi-tone-border);
+  }
+
   .kapi-tag--neutral {
     background: var(--kapi-neutral-bg);
     color: var(--kapi-neutral);
@@ -388,6 +400,17 @@
     background: var(--kapi-neutral);
     color: var(--kapi-neutral-fg);
   }
+  /* Mosaico con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge).
+     Es el componente que más se usa para mostrar la identidad de cada sistema. */
+  .kapi-icontile--family {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-icontile--soft.kapi-icontile--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
+
   .kapi-icontile--primary {
     background: var(--kapi-primary);
     color: var(--kapi-primary-fg);

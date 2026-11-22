@@ -22,6 +22,7 @@ import "./KapiAnnotation.css";
 import { usePlacement } from "../../hooks/usePlacement";
 import { joinIds } from "../inputs/fieldLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useToneLook } from "../../hooks/useToneFamilies";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, handlers de mouse…) van al término resaltado (el `<span>`/`<button>`
@@ -81,7 +82,9 @@ export function KapiAnnotation({
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const { element, tabIndex, mode } = annotationRole(onClick, popover, info);
-  const classes = annotationClasses({ underline, tone, clickable: !!onClick, className });
+  // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
+  const family = useToneLook("KapiAnnotation", tone);
+  const classes = annotationClasses({ underline, tone: family.tone, clickable: !!onClick, className });
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -141,6 +144,8 @@ export function KapiAnnotation({
 
   const common = {
     ...rest,
+    // El `style` del consumidor va DESPUÉS del de la familia: gana.
+    style: family.style ? { ...family.style, ...rest.style } : rest.style,
     ref: termRefs as never,
     className: classes,
     onKeyDown,

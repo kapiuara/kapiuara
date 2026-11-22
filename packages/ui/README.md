@@ -298,7 +298,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
 - **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
-- **`KapiNumberStepper`** — (sin descripción)
+- **`KapiNumberStepper`** — Campo numérico con botones − / +. Lo que se escribe queda libre mientras tiene el foco y se confirma (acotado a los límites) al salir o con Enter; los botones y las flechas saltan al instante.
 - **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Star rating.
@@ -362,7 +362,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiOverlayPortal`** — Portal fino hacia el nodo `.kapi`.
 - **`KapiPhotoView`** — Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece.
 - **`KapiPopover`** — Popover anclado: se portalea a la raíz `.kapi` (o al `<dialog>` abierto), se posiciona con `usePlacement` (motor `placePopover`…
-- **`KapiShapeSheet`** — (sin descripción)
+- **`KapiShapeSheet`** — «Container transform»: el FAB circular se TRANSFORMA en panel (tamaño, radio y color). Diálogo no modal, en el flujo de la página; cierra con el botón, con click fuera y con Escape, y el foco vuelve al FAB.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
@@ -378,7 +378,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
-- **`KapiContextSlot`** — (sin descripción)
+- **`KapiContextSlot`** — Panel contextual plegable, OPCIONAL en el shell: en escritorio colapsa su ancho y en celular pasa a hoja. Funciona con o sin rail.
 - **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
 - **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical. Con `dashed`, la línea puntea: sirve para separar grupos DENTRO de una tarjeta, donde la sólida ya separa las tarjetas entre sí.
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
@@ -2444,7 +2444,8 @@ declare module "@kapiuara/ui" {
   **Esto es al revés que en `brandTheme`**, donde una mitad ausente no aplica nada: ahí se definen las superficies
   de toda la app (`bg`, `card`, `ink`) y adivinarlas sale mal, acá es un solo acento y adaptarlo conserva el
   significado. La asimetría está explicada entera arriba, en `brandTheme`.
-- **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`. Los demás componentes con
+- **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText`, `KapiTitle`, `KapiTag`,
+  `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation` y `KapiSlider`. Los demás componentes con
   `tone` siguen con `KapiTone` cerrado y **rechazan** un nombre propio al compilar (se van sumando).
 - **Un nombre sin registrar no falla en silencio**: el componente se dibuja con su color por defecto y avisa por
   `console.warn` en desarrollo, igual que una familia mal declarada (nombre reservado, color que no parsea).
