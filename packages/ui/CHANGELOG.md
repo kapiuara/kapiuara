@@ -1,5 +1,21 @@
 # Changelog — @kapiuara/ui
 
+### `useAsyncResource`: cargar un dato sin carreras
+
+- **`useAsyncResource(fetcher, deps, options?)`** — `AbortSignal` por pedido, estados
+  `data`/`error`/`loading`, `reload()`, `enabled` y `keepPreviousData`.
+- **Lo único que importa de verdad acá**: si cambiás de id y la respuesta del id VIEJO llega
+  después que la del nuevo, un `useEffect` escrito a mano deja el dato equivocado en pantalla. Ese
+  caso tiene su test, que fuerza ese orden exacto; mutando la protección, cae.
+- **No es un motor nuevo.** Por debajo es el mismo `useAsyncLoader` que usan `KapiSelect`,
+  `KapiAutocomplete` y `KapiFacetedSearch`. Dos implementaciones de la misma carrera serían dos
+  lugares donde arreglar el mismo bug.
+- Las dependencias se comparan por **identidad** (`Object.is`), igual que `useEffect`, y NO
+  serializando: un `Date`, un `Map` o una referencia circular no sobreviven a `JSON.stringify`, y
+  dos objetos distintos con los mismos campos darían la misma cadena, con lo que un cambio real no
+  dispararía la carga. `fetcher` no participa de las dependencias, así que puede ir inline sin
+  `useCallback`.
+
 ### Cinco piezas para documentación y contenido
 
 Las que faltaban para que el front de una wiki se arme con la librería. Las cinco sin

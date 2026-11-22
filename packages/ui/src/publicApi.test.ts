@@ -172,7 +172,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (33)
+  // Hooks (34)
+  "useAsyncResource",
   "useDragScroll",
   "useFieldErrors",
   "useGlobalRightClick",
@@ -312,7 +313,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (232)
+  // Helpers y lógica pura (233)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -366,6 +367,7 @@ const PUBLIC_RUNTIME_API = [
   "datasetSelectedLabel",
   "datePatternFor",
   "defineToneFamilies",
+  "depsChanged",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
@@ -602,7 +604,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (522)
+  // Tipos y componentes con prefijo Kapi (523)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -628,6 +630,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAnnotationRole",
   "KapiAnnotationTone",
   "KapiAnnotationUnderline",
+  "KapiAsyncResourceContext",
   "KapiAutocompleteLabels",
   "KapiAutocompleteProps",
   "KapiAutocompleteRenderContext",
@@ -1126,7 +1129,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSlotName",
   "KapiTableClassNames",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (16)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (18)
+  "UseAsyncResourceOptions",
+  "UseAsyncResourceResult",
   "UseDragScrollOptions",
   "UseFieldErrorsFieldProps",
   "UseFieldErrorsResult",
