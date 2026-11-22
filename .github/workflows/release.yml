@@ -21,6 +21,19 @@ on:
       - "tokens-v*"
       - "access-v*"
 
+  # Segundo disparador, y no es comodidad: el tag es de UN SOLO USO. Si la corrida que dispara
+  # muere sin llegar a publicar —pasó: con las Actions sin cuota los jobs mueren en 3 segundos sin
+  # asignar runner—, el tag queda puesto y no vuelve a disparar nada, así que recuperar el release
+  # obligaba a borrar el tag y empujarlo de nuevo. Con esto se corre contra el tag que ya existe.
+  # Los dos guards de abajo son los mismos para los dos caminos, así que un despacho con el tag
+  # equivocado falla igual de cerrado.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag a publicar, con la forma <paquete>-vX.Y.Z (ej: ui-v0.17.0)"
+        required: true
+        type: string
+
 # Sólo lectura del repo: lo único que este workflow escribe está en npm, con NPM_TOKEN.
 permissions:
   contents: read
@@ -30,7 +43,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Por tag se saca de `github.ref_name`; por despacho, del input. El `||` da lo mismo en los
+      # dos caminos porque `inputs.tag` viene vacío cuando el disparador es un push de tag.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
 
       # La versión de pnpm sale de "packageManager" en el package.json raíz.
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
@@ -48,9 +65,17 @@ jobs:
       # el publish, así que no hay forma de que un paso mire un paquete y otro paso mire otro.
       - name: Leer el paquete y la versión del tag
         id: target
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          pkg="${GITHUB_REF_NAME%%-v*}"
-          version="${GITHUB_REF_NAME#*-v}"
+          # La forma se valida ANTES de partir: por despacho el tag lo escribe una persona a mano,
+          # y un `v0.17.0` sin paquete partiría en pedazos que después nombran cualquier cosa.
+          if ! printf '%s' "$TAG" | grep -qE '^[a-z0-9-]+-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$TAG' no tiene la forma <paquete>-vX.Y.Z"
+            exit 1
+          fi
+          pkg="${TAG%%-v*}"
+          version="${TAG#*-v}"
           if [ ! -f "packages/$pkg/package.json" ]; then
             echo "::error::el tag nombra el paquete '$pkg' y no existe packages/$pkg/package.json"
             exit 1
@@ -95,6 +120,18 @@ jobs:
       # visual no corre acá (necesita la imagen de Playwright y ya corrió en `ci.yml` sobre este
       # mismo commit al pasar por main); lo que se taggea es un commit de main, no una rama suelta.
       - run: pnpm check
+
+      # Y el artefacto, no sólo el fuente. Esto corría SÓLO en `ci.yml`, apoyado en que el commit
+      # taggeado ya pasó por main y por lo tanto por el CI. Esa suposición se rompió: con las
+      # Actions sin cuota, `ci.yml` no corrió sobre nada durante días y dos defectos de empaquetado
+      # —un techo de bytes pasado y `@kapiuara/ui/logic` sin resolver con `moduleResolution: node`—
+      # llegaron hasta acá en verde. Un release que confía en que otro workflow verificó, no
+      # verifica. El build es necesario porque `check:package` empaqueta lo que hay en `dist`.
+      - run: pnpm build
+      - name: Verificar el paquete sobre su tarball
+        env:
+          PKG: ${{ steps.target.outputs.pkg }}
+        run: pnpm --filter "@kapiuara/$PKG" check:package
 
       # `pnpm publish` desde el directorio del paquete, NO `pnpm --filter … publish`: la forma
       # filtrada SALTEA en silencio un paquete cuya versión ya existe ("There are no new packages
