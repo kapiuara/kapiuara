@@ -8,8 +8,9 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { platform } from "node:process";
 import {
   currentFingerprint,
   FINGERPRINT_FILE,
@@ -238,12 +239,13 @@ describe("las baselines no quedaron viejas", () => {
 const seal = join(UI_DIR, "visual", "seal.sh");
 
 /** Llama a `kapi_sellar_si_paso` como lo hace `run.sh`. Devuelve el código y si copió. */
-const sellar = (codigo) => {
+const sellar = (codigo, { destinoDeSoloLectura = false } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), "kapi-seal-"));
   const origen = join(dir, "calculado");
   const destino = join(dir, "destino");
   writeFileSync(origen, "HUELLA-NUEVA");
   writeFileSync(destino, "HUELLA-VIEJA");
+  if (destinoDeSoloLectura) chmodSync(destino, 0o400);
   let salida = 0;
   try {
     execFileSync("sh", ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, destino], {
@@ -252,10 +254,16 @@ const sellar = (codigo) => {
   } catch (error) {
     salida = error.status ?? -1;
   }
-  return { salida, destino: readFileSync(destino, "utf8") };
+  const leido = readFileSync(destino, "utf8");
+  if (destinoDeSoloLectura) chmodSync(destino, 0o600);
+  return { salida, destino: leido };
 };
 
-describe("visual/seal.sh: la compuerta del sello", () => {
+/* `sh` no está en un Windows pelado, y con `autocrlf` el propio `seal.sh` llegaría con CRLF, que
+   `sh` no parsea. `run.sh` tampoco corre ahí (necesita docker y un shell POSIX), así que estos tres
+   se saltean en vez de poner el gate en rojo por el sistema operativo — que es exactamente lo que
+   el resto de este archivo se ocupa de evitar. */
+describe.skipIf(platform === "win32")("visual/seal.sh: la compuerta del sello", () => {
   it("con la corrida en rojo NO sella, y propaga el código", () => {
     // Si esto se rompe, se certifican corridas FALLIDAS en silencio, que es el modo de falla que
     // todo este gate existe para impedir.
@@ -265,5 +273,15 @@ describe("visual/seal.sh: la compuerta del sello", () => {
   it("con la corrida en verde SÍ sella", () => {
     // La otra rama, que antes no se probaba: un `cp` que nunca copiara pasaba el test negativo.
     expect(sellar(0)).toEqual({ salida: 0, destino: "HUELLA-NUEVA" });
+  });
+
+  it("si la corrida pasó pero el `cp` falla, NO devuelve verde", () => {
+    /* La versión anterior devolvía siempre el código de Playwright, así que un destino de sólo
+       lectura o un disco lleno dejaban el sello sin escribir y `test:visual` informaba ÉXITO: un
+       fallo silencioso adentro del gate que existe para evitar fallos silenciosos. Reproducido a
+       mano antes de arreglarlo: la función devolvía 0 con el `cp` en «Permiso denegado». */
+    const resultado = sellar(0, { destinoDeSoloLectura: true });
+    expect(resultado.salida).not.toBe(0);
+    expect(resultado.destino).toBe("HUELLA-VIEJA");
   });
 });

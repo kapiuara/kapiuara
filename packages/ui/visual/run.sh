@@ -115,5 +115,9 @@ docker run --rm --ipc=host --init \
 # adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
 #
 # La compuerta —sellar SÓLO si la corrida pasó— vive en `visual/seal.sh`, que es lo que prueba
-# `scripts/visualFingerprint.test.mjs`: las dos ramas, sin docker y sin tocar el sello del repo.
-kapi_sellar_si_paso "$docker_status" "$SEAL" "$UI_DIR/visual/.fingerprint" || exit $docker_status
+# `scripts/visualFingerprint.test.mjs`: las tres ramas, sin docker y sin tocar el sello del repo.
+#
+# `exit $?` y NO `exit $docker_status`: si la corrida pasó pero el `cp` falló, el código que
+# interesa es el del `cp`. Con `$docker_status` ahí, una corrida verde con el sello sin escribir
+# salía 0 y nadie se enteraba.
+kapi_sellar_si_paso "$docker_status" "$SEAL" "$UI_DIR/visual/.fingerprint" || exit $?
