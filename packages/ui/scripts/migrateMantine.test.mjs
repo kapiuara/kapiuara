@@ -270,6 +270,197 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.report[0].message).toMatch(/Table/);
   });
 
+  /*
+   * EL CASO QUE ROMPIÓ EL PILOTO DE `portal`, y que ningún test cubría: la raíz Y un miembro
+   * huérfano en el MISMO archivo.
+   *
+   * `TablaResponsive.test.jsx` tiene un helper con `<Table><Table.Tbody>{filas}</Table.Tbody></Table>`
+   * y, en expresiones HERMANAS del mismo archivo, las filas: `<Table.Tr><Table.Td>…`. El huérfano se
+   * reportaba y hacía `continue` antes de entrar a `groupMembers`, así que la raíz se evaluaba sin
+   * saber que existía, se aceptaba y migraba sola.
+   *
+   * El resultado COMPILA y revienta al renderizar —`KapiSheetBody` con un `Table.Tr` de Mantine
+   * adentro: «Table component was not found in the tree»—, y el codemod informaba 0 errores. Rompió
+   * 4 tests de `portal` que estaban verdes.
+   *
+   * Y no se puede saber a qué raíz pertenece un huérfano, porque viaja por props. Así que uno solo
+   * envenena TODAS las raíces de su familia en ese archivo, no sólo la que lo contendría.
+   */
+  it("un miembro huérfano bloquea también la raíz que SÍ está en el archivo", () => {
+    const src = `${T}const filas = <Table.Tr><Table.Td>x</Table.Td></Table.Tr>;\nconst t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+    expect(r.report.some((e) => /a la vista/.test(e.message))).toBe(true);
+  });
+
+  /*
+   * EL SEGUNDO DEFECTO QUE ENCONTRÓ EL PILOTO DE `portal`, y es más profundo que el del huérfano.
+   *
+   * `Esqueleto.test.jsx` tenía la familia COMPLETA y limpia —`<Table><Table.Tbody><FilasEsqueleto/>`—
+   * así que migró entera y con razón, según todo lo que el codemod podía ver. Pero `FilasEsqueleto`
+   * vive en otro archivo y emite `Table.Tr` de Mantine. Un codemod por archivo no puede saber qué
+   * emite un componente opaco, y el resultado COMPILA y revienta al renderizar.
+   *
+   * La guarda no puede ser «ninguna tabla con un componente adentro», que bloquearía casi todas: una
+   * celda con `<MiChip/>` es contenido y es segura. Lo que no se puede verificar es un componente
+   * propio EN EL LUGAR DE UN MIEMBRO: hijo directo de `Tbody`, donde va un `Table.Tr`.
+   */
+  it("un componente propio en el lugar de un miembro bloquea la familia", () => {
+    const src = `${T}const t = <Table><Table.Tbody><FilasEsqueleto columnas={4} /></Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+    expect(r.report.some((e) => /no puede ver/.test(e.message))).toBe(true);
+  });
+
+  it("una expresión en el lugar de un miembro que no deja ver ningún miembro, también", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+  });
+
+  /*
+   * LAS DOS DE ABAJO SON EL LÍMITE DE LA GUARDA, y son las que importan: sin ellas, el arreglo se
+   * pasa de ancho y deja de migrar las tablas de verdad, que es peor que el defecto.
+   */
+  it("un `.map` que SÍ deja ver sus filas migra: es el patrón dominante", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody>{rows.map((x) => <Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>)}</Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.text).toContain("<KapiSheetRow");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("un elemento nativo en el slot no bloquea: KapiSheetBody dibuja un <tbody> y el <tr> sigue siendo válido", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody><tr><td>a</td></tr></Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("un componente propio DENTRO de una celda es contenido, y no bloquea nada", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody><Table.Tr><Table.Td><MiChip estado="ok" /></Table.Td></Table.Tr></Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetCell>");
+    expect(r.text).toContain("<MiChip");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  /*
+   * LOS DOS AGUJEROS QUE LA REVISIÓN LE ENCONTRÓ A LA PRIMERA GUARDA, verificados corriéndola.
+   *
+   * La pregunta estaba mal planteada. Preguntaba «¿hay ALGÚN miembro visible en esta expresión?» y,
+   * si lo había, dejaba pasar la expresión ENTERA. Así que un componente opaco AL LADO de un
+   * miembro visible se colaba —que es el patrón de carga más común— y la familia migraba con él
+   * adentro: el mismo «Table component was not found in the tree» que esta guarda venía a cerrar.
+   *
+   * La pregunta correcta es «¿todo lo que esta expresión puede ENTREGAR al slot es verificable?».
+   */
+  it("un opaco al lado de un miembro visible no se cuela: el ternario de carga", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{cargando ? <FilasEsqueleto /> : filas.map((x) => <Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>)}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+  });
+
+  it("un componente que envuelve la fila dentro de un `.map` tampoco", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{filas.map((x) => <MiFila key={x}><Table.Td>{x}</Table.Td></MiFila>)}</Table.Tbody></Table>;\n`;
+    expect(migrateMantine(src, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
+  /*
+   * Y LOS DOS QUE BLOQUEABA DE MÁS. Una guarda que caza de más frena migraciones que andaban, y en
+   * un codemod eso es tan caro como el defecto.
+   */
+  it("un elemento nativo dentro de un `.map` migra, igual que como hijo directo", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody>{filas.map((x) => <tr key={x}><td>{x}</td></tr>)}</Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("el grupo avisa que hay partes sueltas cuando el bloqueo es por un huérfano", () => {
+    const src = `${T}const filas = <Table.Tr><Table.Td>x</Table.Td></Table.Tr>;\nconst t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.report.some((e) => e.group && /partes de la familia sueltas/.test(e.message))).toBe(true);
+  });
+
+  /*
+   * `<ui.Fila/>` ES UN COMPONENTE aunque empiece en minúscula.
+   *
+   * La guarda decidía con `/^[A-Z]/` sobre el TEXTO del tag, y JSX no funciona así: sólo el
+   * identificador suelto en minúscula es un elemento nativo. `<ui.Fila/>` es un member expression,
+   * o sea un componente, y puede emitir un `Table.Tr` igual que `<FilasEsqueleto/>`. Verificado:
+   * migraba.
+   */
+  it("un tag con punto en minúscula es un componente, no un elemento nativo", () => {
+    const directo = `${T}const t = <Table><Table.Tbody><ui.Fila /></Table.Tbody></Table>;\n`;
+    expect(migrateMantine(directo, { filename: "t.jsx" }).converted).toBe(0);
+    const enMap = `${T}const t = <Table><Table.Tbody>{f.map((x) => <ui.Fila key={x} />)}</Table.Tbody></Table>;\n`;
+    expect(migrateMantine(enMap, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
+  /*
+   * LAS RAMAS DE `entregasDe`, UNA POR UNA. Andaban todas, pero ninguna tenía test, que es
+   * exactamente lo que L10 dice que no hay que dejar pasar: lo que no está probado se rompe sin que
+   * nadie se entere. Estas son pines de regresión, no arreglos.
+   */
+  it("cada posición de resultado se mira: `&&`, `||`, `??`, fragmento y array", () => {
+    const bloquea = (cuerpo) =>
+      migrateMantine(`${T}const t = <Table><Table.Tbody>${cuerpo}</Table.Tbody></Table>;\n`, {
+        filename: "t.jsx"
+      }).converted === 0;
+    expect(bloquea("{hay && <Opaco />}")).toBe(true);
+    expect(bloquea("{a || <Opaco />}")).toBe(true);
+    expect(bloquea("{a ?? <Opaco />}")).toBe(true);
+    expect(bloquea("{[<Opaco key='a' />]}")).toBe(true);
+    expect(bloquea("<><Opaco /></>")).toBe(true);
+    // Y las mismas formas con un miembro de verdad NO bloquean.
+    expect(bloquea("{hay && <Table.Tr><Table.Td>x</Table.Td></Table.Tr>}")).toBe(false);
+    expect(bloquea("<><Table.Tr><Table.Td>x</Table.Td></Table.Tr></>")).toBe(false);
+  });
+
+  it("`flatMap` y un callback con cuerpo de bloque se leen igual que un `.map` corto", () => {
+    const migra = (cuerpo) =>
+      migrateMantine(`${T}const t = <Table><Table.Tbody>${cuerpo}</Table.Tbody></Table>;\n`, {
+        filename: "t.jsx"
+      }).text.includes("<KapiSheetBody>");
+    const FILA = "<Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>";
+    expect(migra(`{f.flatMap((x) => ${FILA})}`)).toBe(true);
+    expect(migra(`{f.map((x) => { return ${FILA}; })}`)).toBe(true);
+    // Un `return` opaco en el cuerpo de bloque sí bloquea.
+    expect(migra("{f.map((x) => { return <Opaco key={x} />; })}")).toBe(false);
+  });
+
+  /*
+   * Un closure DE ADENTRO del callback no entrega a este slot.
+   *
+   * El comentario del código lo decía y nada lo probaba: sacar esa guarda no ponía ningún test en
+   * rojo. Sin ella, el `<Opaco/>` que devuelve un helper interno —que termina dentro de una celda,
+   * no en el lugar de una fila— contaría como entrega y bloquearía la familia de gusto.
+   */
+  it("un closure dentro del callback no cuenta como entrega al slot", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{f.map((x) => { const pinta = () => { return <Opaco />; }; return <Table.Tr key={x}><Table.Td>{pinta()}</Table.Td></Table.Tr>; })}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("el slot de un <Table.Tr> también se mira, no sólo el del <Table.Tbody>", () => {
+    const src = `${T}const t = <Table><Table.Tbody><Table.Tr><MiCelda /></Table.Tr></Table.Tbody></Table>;\n`;
+    expect(migrateMantine(src, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
   it("Table.ScrollContainer queda y se reporta como sin cubrir", () => {
     const r = migrateMantine(
       `${T}<Table.ScrollContainer minWidth={500}><Table><Table.Tbody /></Table></Table.ScrollContainer>;\n`,
@@ -292,6 +483,38 @@ describe("Table.* → KapiSheet*", () => {
 describe("reactstrap Row / Col → KapiGrid / KapiCol", () => {
   const H = 'import { Row, Col, Card } from "reactstrap";\n';
   const g = (body) => migrateMantine(H + body, { filename: "g.js" });
+
+  /*
+   * LA GUARDA DE SLOT NO APLICA A REACTSTRAP, y declararla acá fue un error de simetría.
+   *
+   * Existe por UN motivo: `Table.Tr` de Mantine lee un contexto de React que pone `<Table>`, así
+   * que un miembro de Mantine dentro de una raíz migrada revienta al renderizar. `Col` de
+   * reactstrap no lee contexto de nadie —son clases de Bootstrap—, así que ahí no hay crash que
+   * evitar, y bloquear le recortaba cobertura a entradas que ya migraban.
+   */
+  /*
+   * El HUÉRFANO sí bloquea a reactstrap, y no se contradice con el test de abajo.
+   *
+   * El `slot` bloquea por un quizás (un componente *podría* emitir un `Col`) y de ahí se sacó a
+   * `Row`. El huérfano es una certeza: ES un `Col`, y uno sin migrar adentro de un `KapiGrid`
+   * pierde su span y la fila se dibuja mal. No revienta como Mantine; rompe callado.
+   */
+  it("un Col huérfano en el archivo sí bloquea al Row: es una certeza, no una sospecha", () => {
+    const r = g('const suelta = <Col md="6">x</Col>;\nconst fila = <Row><Col md="6">y</Col></Row>;\n');
+    expect(r.converted).toBe(0);
+    expect(r.report.some((e) => /a la vista/.test(e.message))).toBe(true);
+  });
+
+  it("un componente propio dentro de un Row no bloquea la familia: Col no usa contexto", () => {
+    const r = g("<Row><MiColumna /></Row>;\n");
+    expect(r.text).toContain("<KapiGrid columns={12}");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("una expresión opaca dentro de un Row tampoco", () => {
+    const r = g("<Row>{columnas}</Row>;\n");
+    expect(r.text).toContain("<KapiGrid columns={12}");
+  });
 
   it("Row → grilla de 12 columnas medida contra la ventana; Col → span por breakpoint con NÚMEROS", () => {
     const r = g('<Row className="mb-2"><Col xs="12" md="6" lg={4}>a</Col><Col sm="6">b</Col></Row>;\n');
