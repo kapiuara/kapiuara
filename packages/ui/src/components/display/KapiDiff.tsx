@@ -72,13 +72,21 @@ export type KapiDiffProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "o
   classNames?: KapiClassNames<"diff"> | undefined;
 };
 
-/** Una celda con su número de línea. `null` dibuja el hueco del lado que no tiene línea. */
+/**
+ * Una celda con su número de línea. `null` dibuja el hueco del lado que no tiene línea.
+ *
+ * `lado` NO es decorativo: en la vista lado a lado una línea igual es el MISMO objeto en las dos
+ * columnas (`diffRows` la comparte a propósito), así que sin esto las dos mostrarían el número de
+ * `before` y la columna derecha mentiría en cuanto hay un agregado más arriba.
+ */
 const Celda = ({
   line,
+  lado,
   tx,
   classNames
 }: {
   line: KapiDiffLine | null;
+  lado: "antes" | "despues";
   tx: KapiDiffLabels;
   classNames: KapiClassNames<"diff"> | undefined;
 }) => {
@@ -87,7 +95,7 @@ const Celda = ({
   return (
     <div {...slot(DIFF_SLOTS, "cell", classNames, `kapi-diff__cell--${line.kind}`)}>
       <span {...slot(DIFF_SLOTS, "number", classNames)} aria-hidden>
-        {line.before ?? line.after}
+        {lado === "despues" ? (line.after ?? line.before) : (line.before ?? line.after)}
       </span>
       {/* El signo es visual; lo que un lector anuncia es la palabra, porque «más» y «menos»
           sueltos no dicen nada. */}
@@ -162,13 +170,13 @@ export function KapiDiff({
               {vista === "unified"
                 ? hunk.lines.map((line, i) => (
                     <div key={i} {...slot(DIFF_SLOTS, "row", classNames)}>
-                      <Celda line={line} tx={tx} classNames={classNames} />
+                      <Celda line={line} lado="antes" tx={tx} classNames={classNames} />
                     </div>
                   ))
                 : diffRows(hunk.lines).map((row, i) => (
                     <div key={i} {...slot(DIFF_SLOTS, "row", classNames)}>
-                      <Celda line={row.left} tx={tx} classNames={classNames} />
-                      <Celda line={row.right} tx={tx} classNames={classNames} />
+                      <Celda line={row.left} lado="antes" tx={tx} classNames={classNames} />
+                      <Celda line={row.right} lado="despues" tx={tx} classNames={classNames} />
                     </div>
                   ))}
             </div>

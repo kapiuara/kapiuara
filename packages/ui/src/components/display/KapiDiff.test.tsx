@@ -34,6 +34,23 @@ describe("KapiDiff", () => {
     expect(onViewChange).toHaveBeenCalledWith("unified");
   });
 
+  it("en lado a lado, cada columna numera con SU lado", () => {
+    /* Una línea igual es el MISMO objeto en las dos columnas: `diffRows` la comparte a propósito.
+       Si la celda no sabe de qué lado dibuja, las dos muestran el número de `before`, y con un
+       agregado arriba la derecha miente: `dos` sale numerada 2 cuando en el texto nuevo es la 3. */
+    const { container } = renderKapi(
+      <KapiDiff before={"uno\ndos"} after={"uno\nX\ndos"} context={Infinity} />
+    );
+    const numeros = (columna: number) =>
+      [...container.querySelectorAll(".kapi-diff__row")].map(
+        (row) =>
+          row.querySelectorAll(".kapi-diff__cell")[columna]?.querySelector(".kapi-diff__num")
+            ?.textContent
+      );
+    expect(numeros(0)).toEqual(["1", undefined, "2"]);
+    expect(numeros(1)).toEqual(["1", "2", "3"]);
+  });
+
   it("resume las líneas iguales lejanas en vez de mostrar el documento entero", () => {
     const antes = Array.from({ length: 30 }, (_, i) => `l${i}`).join("\n");
     const despues = antes.replace("l15", "CAMBIADA");
