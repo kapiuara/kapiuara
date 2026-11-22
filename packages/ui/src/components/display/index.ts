@@ -117,3 +117,14 @@ export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
 export { splitByQuery } from "./highlightLogic";
 export { KapiCodeBlock, DEFAULT_CODE_BLOCK_LABELS } from "./KapiCodeBlock";
 export type { KapiCodeBlockLabels, KapiCodeBlockProps } from "./KapiCodeBlock";
+export { KapiDiff, DEFAULT_DIFF_LABELS } from "./KapiDiff";
+export type {
+  KapiDiffHunk,
+  KapiDiffKind,
+  KapiDiffLabels,
+  KapiDiffLine,
+  KapiDiffProps,
+  KapiDiffRow,
+  KapiDiffView
+} from "./KapiDiff";
+export { diffHunks, diffLines, diffRows } from "./diffLogic";

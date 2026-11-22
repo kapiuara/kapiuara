@@ -61,6 +61,7 @@ const {
   KapiDatePicker,
   KapiDateRangePicker,
   KapiDescriptionList,
+  KapiDiff,
   KapiDivider,
   KapiDniInput,
   KapiDropdown,
@@ -770,6 +771,7 @@ const entries: Record<string, Entry> = {
   KapiCardBody: { render: (r) => <KapiCardBody {...P} ref={r} />, tag: "DIV" },
   KapiCardFooter: { render: (r) => <KapiCardFooter {...P} ref={r} />, tag: "DIV" },
   KapiCardHeader: { render: (r) => <KapiCardHeader {...P} ref={r} title="T" />, tag: "DIV" },
+  KapiDiff: { render: (r) => <KapiDiff {...P} before="a" after="b" ref={r} />, tag: "DIV" },
   KapiDivider: { render: (r) => <KapiDivider {...P} ref={r} />, tag: "DIV" },
   KapiAccountMenu: {
     render: (r) => (

@@ -289,6 +289,19 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     numbers: "kapi-codeblock__nums",
     code: "kapi-codeblock__code"
   },
+  diff: {
+    root: "kapi-diff",
+    bar: "kapi-diff__bar",
+    empty: "kapi-diff__empty",
+    body: "kapi-diff__body",
+    hunk: null,
+    skip: "kapi-diff__skip",
+    row: "kapi-diff__row",
+    cell: "kapi-diff__cell",
+    number: "kapi-diff__num",
+    sign: "kapi-diff__sign",
+    text: "kapi-diff__text"
+  },
   highlight: {
     root: null,
     hit: "kapi-highlight__hit"

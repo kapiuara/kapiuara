@@ -5,6 +5,12 @@
 Las que faltaban para que el front de una wiki se arme con la librería. Las cinco sin
 dependencias nuevas: la regla de cero deps de runtime vale también acá.
 
+- **`KapiDiff`** — diferencias entre dos textos, lado a lado o unificadas. El motor es un **Myers
+  propio** (`diffLines`, `diffHunks`, `diffRows`, exportadas). Por qué Myers y no la tabla de
+  programación dinámica: la tabla es O(n·m) en MEMORIA, o sea 25 millones de celdas para dos
+  archivos de 5.000 líneas; Myers es O(n+m) por paso y casi lineal cuando los textos se parecen,
+  que es el caso que importa. Muestra 3 líneas de contexto por defecto y resume el resto
+  (`context={Infinity}` muestra todo).
 - **`KapiHighlight`** — resalta las apariciones de una consulta con `<mark>`, que es lo que un
   lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como expresión
   regular**: en una caja de búsqueda se escribe `(` todo el tiempo, y armar un `RegExp` con eso o
