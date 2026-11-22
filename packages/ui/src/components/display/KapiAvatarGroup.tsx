@@ -4,6 +4,12 @@ import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupL
 import "./display.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { AVATAR_GROUP_SLOTS } from "./avatarGroupSlots";
+
+/** Partes de `KapiAvatarGroup` que acepta `classNames` (`root`, `item`, `more`). */
+export type KapiAvatarGroupClassNames = KapiClassNames<"avatarGroup">;
 
 /** Textos de `KapiAvatarGroup`; se pisan con `labels` o el `KapiLocaleProvider`. */
 export type KapiAvatarGroupLabels = {
@@ -28,7 +34,14 @@ export type KapiAvatarGroupItem = {
   color?: KapiAvatarTone | undefined;
 };
 
-export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+/**
+ * `role` se omite porque el componente lo fija: la raíz es siempre `role="group"`. Antes el
+ * `{...rest}` iba ÚLTIMO y un `role` del consumidor ganaba; ahora va primero —como pide la
+ * convención de passthrough, para que rol, ARIA y handlers propios no se pisen— así que un
+ * `role` pasado se descartaría EN SILENCIO. Omitirlo lo convierte en un error de compilación,
+ * que es lo que ya hace `KapiAlert` con el suyo.
+ */
+export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del grupo. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Personas a mostrar, en orden; las que pasan de `max` se resumen en "+N". */
@@ -39,6 +52,8 @@ export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   size?: KapiAvatarSize | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
   labels?: KapiLabelsOverride<KapiAvatarGroupLabels> | undefined;
+  /** Clases por parte (`root`, `item`, `more`). Se suman a las propias. */
+  classNames?: KapiAvatarGroupClassNames | undefined;
 };
 
 const SIZE_PX = { sm: 28, md: 36, lg: 48 } as const;
@@ -50,6 +65,7 @@ export function KapiAvatarGroup({
   size = "md",
   labels,
   className,
+  classNames,
   style,
   ...rest
 }: KapiAvatarGroupProps) {
@@ -67,15 +83,15 @@ export function KapiAvatarGroup({
     .join(", ");
   return (
     <div
-      className={["kapi-avatargroup", className].filter(Boolean).join(" ")}
+      {...rest}
+      {...slot(AVATAR_GROUP_SLOTS, "root", classNames, className)}
       style={groupStyle}
       role="group"
-      {...rest}
     >
       {visible.map((item, i) => (
         <KapiAvatar
           key={`${item.name ?? item.initials ?? ""}-${i}`}
-          className="kapi-avatargroup__item"
+          {...slot(AVATAR_GROUP_SLOTS, "item", classNames)}
           title={item.name}
           size={size}
           {...item}
@@ -83,7 +99,24 @@ export function KapiAvatarGroup({
       ))}
       {overflow > 0 && (
         <KapiAvatar
-          className="kapi-avatargroup__item kapi-avatargroup__more"
+          /*
+           * El "+N" es un ítem Y es el "more": lleva las dos clases. La de `item` se toma de la
+           * TABLA y no se escribe literal, porque `slotCoverage.test.ts` rechaza que un `.tsx`
+           * escriba a mano la clase de una parte declarada —quedaría sin `data-slot` ni
+           * `classNames`—. Se suma también el `classNames.item` del consumidor, para que quien
+           * pinte los ítems alcance también a éste.
+           */
+          {...slot(
+            AVATAR_GROUP_SLOTS,
+            "more",
+            classNames,
+            AVATAR_GROUP_SLOTS.parts.item,
+            // Vestigial y a propósito: no la estiliza nada, pero se sigue emitiendo por si alguna
+            // app la apunta desde afuera. Como la parte declara `null`, escribirla acá no choca
+            // con la regla de no escribir a mano la clase de una parte declarada.
+            "kapi-avatargroup__more",
+            classNames?.item
+          )}
           tone="neutral"
           size={size}
           initials={overflowLabel(overflow)}

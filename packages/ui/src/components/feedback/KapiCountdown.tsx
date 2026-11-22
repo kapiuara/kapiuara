@@ -17,6 +17,12 @@ import {
 } from "./countdownLogic";
 import "./feedback.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { COUNTDOWN_SLOTS } from "./countdownSlots";
+
+/** Partes de `KapiCountdown` que acepta `classNames` (`root`, `prefix`, `time`). */
+export type KapiCountdownClassNames = KapiClassNames<"countdown">;
 
 /** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label (from `detail`) are owned. */
 export type KapiCountdownProps = Omit<
@@ -25,6 +31,8 @@ export type KapiCountdownProps = Omit<
 > & {
   /** Ref al `<span>` raíz de la cuenta regresiva. */
   ref?: Ref<HTMLSpanElement> | undefined;
+  /** Clases por parte (`root`, `prefix`, `time`). Se suman a las propias. */
+  classNames?: KapiCountdownClassNames | undefined;
   /** Deadline: Date, ISO string or epoch milliseconds. */
   to: KapiCountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
@@ -58,6 +66,7 @@ export function KapiCountdown({
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   badgeTone,
   className,
+  classNames,
   ...rest
 }: KapiCountdownProps) {
   const [now, setNow] = useState(() => Date.now());
@@ -88,14 +97,14 @@ export function KapiCountdown({
         tone={tone}
         variant={badgeVariant ?? badgeTone ?? "subtle"}
         size={size}
-        className={["kapi-countdown", className].filter(Boolean).join(" ")}
+        {...slot(COUNTDOWN_SLOTS, "root", classNames, className)}
         data-state={bucket}
         role="timer"
         aria-label={title}
         suppressHydrationWarning
       >
-        {showPrefix && <span className="kapi-countdown__prefix">{prefix}</span>}
-        <span className="kapi-countdown__time">{chipText(ms, copy)}</span>
+        {showPrefix && <span {...slot(COUNTDOWN_SLOTS, "prefix", classNames)}>{prefix}</span>}
+        <span {...slot(COUNTDOWN_SLOTS, "time", classNames)}>{chipText(ms, copy)}</span>
       </KapiBadge>
     </KapiTooltip>
   );

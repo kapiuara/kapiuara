@@ -1,5 +1,11 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { EMPTY_SLOTS } from "./emptySlots";
 import "./feedback.css";
+
+/** Partes de `KapiEmpty` que acepta `classNames` (`root`, `icon`, `title`, `description`, `action`). */
+export type KapiEmptyClassNames = KapiClassNames<"empty">;
 
 export type KapiEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   /** Ref al `<div>` raíz del estado vacío. */
@@ -12,20 +18,30 @@ export type KapiEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   description?: ReactNode;
   /** Acción principal (típicamente un `KapiButton`). */
   action?: ReactNode;
+  /** Clases por parte (`root`, `icon`, `title`, `description`, `action`). Se suman a las propias. */
+  classNames?: KapiEmptyClassNames | undefined;
 };
 
 /** Estado vacío: ícono, título, descripción y acción opcionales, centrados. */
-export function KapiEmpty({ icon, title, description, action, className, ...rest }: KapiEmptyProps) {
+export function KapiEmpty({
+  icon,
+  title,
+  description,
+  action,
+  className,
+  classNames,
+  ...rest
+}: KapiEmptyProps) {
   return (
-    <div className={["kapi-empty", className].filter(Boolean).join(" ")} {...rest}>
+    <div {...rest} {...slot(EMPTY_SLOTS, "root", classNames, className)}>
       {icon != null && (
-        <div className="kapi-empty__icon" aria-hidden>
+        <div {...slot(EMPTY_SLOTS, "icon", classNames)} aria-hidden>
           {icon}
         </div>
       )}
-      <div className="kapi-empty__title">{title}</div>
-      {description != null && <div className="kapi-empty__desc">{description}</div>}
-      {action != null && <div className="kapi-empty__action">{action}</div>}
+      <div {...slot(EMPTY_SLOTS, "title", classNames)}>{title}</div>
+      {description != null && <div {...slot(EMPTY_SLOTS, "description", classNames)}>{description}</div>}
+      {action != null && <div {...slot(EMPTY_SLOTS, "action", classNames)}>{action}</div>}
     </div>
   );
 }
