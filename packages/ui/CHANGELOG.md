@@ -15,6 +15,16 @@
   el layout flex del `<li>` en vez de agregarse encima.
 - `disabled` en un paso lo deja sin apretar. Es un `<button disabled>` de verdad, así que el
   teclado lo saltea sin lógica propia.
+- **Override por partes en `KapiAlert`, `KapiEmpty`, `KapiCountdown` y `KapiAvatarGroup`.** Los
+  cuatro aceptan `classNames` y emiten `data-slot` estable en cada parte, con sus tipos
+  `KapiAlertClassNames`, `KapiEmptyClassNames`, `KapiCountdownClassNames` y
+  `KapiAvatarGroupClassNames`. Ninguna clase interna cambió: las partes sólo se declaran.
+  - `alert`: `root` · `icon` · `body` · `title` · `message` · `close`
+  - `empty`: `root` · `icon` · `title` · `description` · `action`
+  - `countdown`: `root` · `prefix` · `time`
+  - `avatarGroup`: `root` · `item` · `more`
+- El catálogo pasa de 11 a 15 componentes y la lista de bloques pendientes baja de 91 a 87. Esa
+  lista **sólo puede achicarse**: el gate falla también si una entrada vieja dejó de ser cierta.
 
 ### Corregido
 
@@ -31,6 +41,19 @@
   evento `select` del DOM y sin omitirlo el parámetro del handler llegaba como
   `string | SyntheticEvent`, imposible de usar sin castear. Un evento `select` sobre un `<ol>` no
   significa nada, así que no se pierde nada; queda anotado porque es un cambio del tipo.
+- **`KapiAvatarGroupProps` omite `role`.** La raíz siempre fue `role="group"`, pero el `{...rest}`
+  iba último y un `role` del consumidor lo pisaba. Al pasar el spread adelante —la convención de
+  passthrough del repo, para que rol, ARIA y handlers propios no se pisen— ese `role` se
+  descartaría en silencio; omitirlo del tipo lo vuelve un error de compilación. Mismo trato que
+  `KapiAlert`, que ya omitía el suyo.
+
+### Notas
+
+- `avatarGroup.more` se declara **sin clase propia** (`null`). Lo encontró el gate al exigir que
+  cada clase del catálogo exista en algún CSS: `.kapi-avatargroup__more` no aparece en **ningún**
+  CSS del paquete, el "+N" se distingue por el `tone="neutral"` de su avatar. La clase se sigue
+  emitiendo por si alguna app la apunta desde afuera, y la parte queda direccionable por
+  `data-slot="avatar-group-more"` y por `classNames.more`.
 
 ## 0.17.0
 

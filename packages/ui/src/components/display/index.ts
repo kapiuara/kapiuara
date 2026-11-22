@@ -60,7 +60,12 @@ export {
 } from "./iconTileLogic";
 export type { KapiIconTileSize, KapiIconTileTone } from "./iconTileLogic";
 export { DEFAULT_AVATAR_GROUP_LABELS, KapiAvatarGroup } from "./KapiAvatarGroup";
-export type { KapiAvatarGroupItem, KapiAvatarGroupLabels, KapiAvatarGroupProps } from "./KapiAvatarGroup";
+export type {
+  KapiAvatarGroupClassNames,
+  KapiAvatarGroupItem,
+  KapiAvatarGroupLabels,
+  KapiAvatarGroupProps
+} from "./KapiAvatarGroup";
 export {
   /** @deprecated Interno; usa `KapiAvatarGroup` en su lugar. Se quita en 1.0. */
   splitAvatarGroup,
