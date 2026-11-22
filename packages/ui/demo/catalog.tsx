@@ -26,6 +26,7 @@ const PlaygroundDemo = view(() => import("./views/PlaygroundDemo"), "PlaygroundD
 const ContextMenuDemo = view(() => import("./views/ContextMenuDemo"), "ContextMenuDemo");
 const LayoutDemo = view(() => import("./views/LayoutDemo"), "LayoutDemo");
 const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
+const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
 const DialogsDemo = view(() => import("./views/DialogsDemo"), "DialogsDemo");
 const SplitModalDemo = view(() => import("./views/SplitModalDemo"), "SplitModalDemo");
@@ -131,6 +132,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <TextCursorInput {...ICON} />,
     sections: [
       { id: "campos", label: "Inputs", render: () => <InputsDemo /> },
+      { id: "validacion", label: "Errores de campo", render: () => <FieldErrorDemo /> },
       { id: "grupo", label: "Grupo de inputs", render: () => <InputGroupDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },

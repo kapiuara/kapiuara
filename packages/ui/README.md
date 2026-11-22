@@ -299,6 +299,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — (sin descripción)
+- **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Star rating.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
@@ -2569,6 +2570,24 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   `aria-*` propios > prop > `KapiField`. `invalid` pone `aria-invalid` en el enfocable y, en los que tienen
   borde de error (inputs de texto, stepper, `KapiTagInput`, `KapiInputGroup`), lo pinta en rojo.
   `KapiFileUpload` no lleva `required`: `aria-required` no es válido en su zona `role="button"`.
+- **`error` es el motivo, `help` es la pista.** Un error reemplaza a la pista y marca el campo inválido
+  (rojo, ícono y `role="alert"`), en `KapiField` y en los doce controles que se envuelven solos. Existe
+  porque toda librería de formularios entrega un **mensaje**, no un booleano: sin `error` había que
+  escribir `invalid={Boolean(e)} help={e ?? "pista"}` en cada campo, y si las dos props se
+  desincronizaban quedaba un campo rojo **sin motivo visible** —un `aria-invalid` sin mensaje— sin que
+  nada fallara. No es un motor de validación: el DS sigue sin validar nada, sólo presenta el resultado.
+
+  ```tsx
+  <KapiInput label="Nombre" help="Hasta 50 caracteres" error={errors.nombre} />
+  ```
+
+  Gana sobre `invalid` y `status`: un `invalid={false}` NO apaga un error que se está mostrando, porque
+  dejaría el mensaje en gris y sin alerta, que es justo el agujero que la prop cierra. Un error que React
+  no pinta (`true`, `""`, `null`) no marca nada, así que `error={errors.nombre}` con el campo válido se
+  comporta igual que antes. `KapiCheckbox`, `KapiRadio` y `KapiSwitch` no la llevan, por el mismo motivo
+  por el que no llevan `help`: su texto va al lado, dentro de su propio `<label>`; dentro de un
+  `KapiField error` igual quedan inválidos, por contexto.
+
 - `status` queda solo para los estados que no son error: `ok` (borde y ayuda en verde) y `pending`
   (validación asíncrona en curso: ocupado, no inválido). `status="err"` sigue andando pero está
   deprecado: es un alias de `invalid`, que gana si vienen los dos.

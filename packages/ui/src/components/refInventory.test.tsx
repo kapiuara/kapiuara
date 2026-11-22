@@ -88,6 +88,7 @@ const {
   KapiNavBadge,
   KapiNotificationBell,
   KapiNumberStepper,
+  KapiPinInput,
   KapiOffcanvas,
   KapiOfflineBanner,
   KapiPageHeader,
@@ -292,6 +293,14 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiNumberStepper {...P} ref={r} aria-label="N" value={1} onChange={noop} />,
     tag: "INPUT",
     lands: "id"
+  },
+  KapiPinInput: {
+    // El `ref` va a la PRIMERA caja: es la que enfoca el campo.
+    render: (r) => <KapiPinInput {...P} ref={r} aria-label="P" />,
+    tag: "INPUT",
+    // El `id` nombra al GRUPO (es lo que la etiqueta nombra); el `ref` va a la primera caja, que es
+    // lo enfocable. Por eso no es `lands: "id"`: son dos elementos distintos a propósito.
+    lands: { selector: ".kapi-pin__box" }
   },
   KapiTagInput: {
     render: (r) => <KapiTagInput {...P} ref={r} aria-label="T" value={[]} onChange={noop} />,
