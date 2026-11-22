@@ -178,12 +178,20 @@ export const diffHunks = (lines: readonly KapiDiffLine[], context = 3): KapiDiff
   if (lines.length === 0) return [];
   const ctx = ventana(context);
   const interesa = new Set<number>();
-  lines.forEach((l, idx) => {
-    if (l.kind === "equal") return;
-    const desde = Math.max(0, idx - ctx);
+  /* Barrido con cursor, no «por cada cambio marco todo su entorno»: los cambios vienen en orden
+     creciente y cada uno marca un rango contiguo, así que todo lo que está por debajo del cursor
+     ya está marcado y no hace falta volver a pisarlo. Sin el cursor, con el `context={Infinity}`
+     que la documentación recomienda, CADA cambio marcaba el documento entero: O(cambios × n), unos
+     25 millones de inserciones para reescribir un documento de 5.000 líneas, y encima en el camino
+     del render. Con el cursor cada índice se marca una sola vez: O(n + cambios). */
+  let cursor = 0;
+  for (let idx = 0; idx < lines.length; idx++) {
+    if (lines[idx]?.kind === "equal") continue;
+    const desde = Math.max(cursor, idx - ctx);
     const hasta = Math.min(lines.length - 1, idx + ctx);
     for (let x = desde; x <= hasta; x++) interesa.add(x);
-  });
+    cursor = Math.max(cursor, hasta + 1);
+  }
   if (interesa.size === 0) return [];
 
   const hunks: KapiDiffHunk[] = [];

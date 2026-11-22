@@ -180,6 +180,54 @@ describe("diffHunks", () => {
   });
 });
 
+describe("diffHunks: la ventana, contra su definición", () => {
+  /* El armado de la ventana pasó de «por cada cambio marco todo su entorno» a un barrido con
+     cursor. No cambia el resultado —por eso este test no tiene un RED—, así que en vez de
+     comparar contra otra implementación, que se desactualiza, se fija la propiedad que DEFINE la
+     ventana: una línea se muestra si y sólo si está a `context` o menos de algún cambio. Y que no
+     se pierda ni se duplique ninguna línea en el reparto entre mostradas y ocultas. */
+  const casos: [number, number][] = [
+    [0, 0],
+    [1, 0],
+    [2, 1],
+    [3, 3],
+    [40, 0],
+    [40, 2],
+    [40, 7],
+    [40, Infinity]
+  ];
+  for (const [largoTexto, context] of casos) {
+    it(`${largoTexto} líneas con context=${context}`, () => {
+      let semilla = 7919 + largoTexto;
+      const azar = () => {
+        semilla = (semilla * 1103515245 + 12345) % 2147483648;
+        return semilla / 2147483648;
+      };
+      const base = Array.from({ length: largoTexto }, (_, i) => `l${i}`);
+      const otro = base.map((l) => (azar() > 0.85 ? `${l}-X` : l));
+      const lines = diffLines(base.join("\n"), otro.join("\n"));
+      const hunks = diffHunks(lines, context);
+
+      const mostradas = new Set(hunks.flatMap((h) => h.lines).map((l) => lines.indexOf(l)));
+      for (let i = 0; i < lines.length; i++) {
+        const cerca = lines.some(
+          (l, j) => l.kind !== "equal" && Math.abs(i - j) <= context
+        );
+        expect(mostradas.has(i), `índice ${i}`).toBe(cerca);
+      }
+      // El reparto sólo existe si hay tramos: sin ningún cambio no se dibuja nada y no hay nada
+      // que repartir. (Con textos cortos el azar puede no cambiar ninguna línea.)
+      if (hunks.length === 0) {
+        expect(mostradas.size).toBe(0);
+      } else {
+        const ocultas =
+          hunks.reduce((n, h) => n + h.skipped, 0) + (hunks.at(-1)?.skippedAfter ?? 0);
+        expect(mostradas.size + ocultas).toBe(lines.length);
+      }
+    });
+  }
+});
+
 describe("diffRows", () => {
   it("empareja lo quitado con lo agregado en vez de dejar huecos", () => {
     const rows = diffRows(diffLines("a\nviejo\nc", "a\nnuevo\nc"));
