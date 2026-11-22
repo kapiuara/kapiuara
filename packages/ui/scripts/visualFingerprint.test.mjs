@@ -7,8 +7,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import {
   currentFingerprint,
+  FINGERPRINT_FILE,
   fingerprintOf,
   isVisualInput,
   readFingerprint
@@ -34,6 +37,22 @@ describe("isVisualInput", () => {
     expect(isVisualInput("demo/views/screens/tramites/tramites.test.tsx")).toBe(false);
     expect(isVisualInput("visual/catalog.spec.ts")).toBe(false);
   });
+
+  it("del demo entra también el `.ts`, no sólo `.css` y `.tsx`", () => {
+    // 26 archivos del demo son `.ts` y varios deciden qué se dibuja. Filtrar por extensión y
+    // documentar "todo el demo" era dejar el agujero adentro del gate que lo tapa.
+    expect(isVisualInput("demo/toneFamilies.ts")).toBe(true);
+    expect(isVisualInput("demo/views/resolveTokenColors.ts")).toBe(true);
+  });
+
+  it("NO entran las declaraciones de tipos, que no dibujan nada", () => {
+    expect(isVisualInput("demo/propsDoc.d.ts")).toBe(false);
+  });
+
+  it("decide igual con separadores de Windows", () => {
+    expect(isVisualInput("src\\components\\display\\display.css")).toBe(true);
+    expect(isVisualInput("demo\\views\\Algo.test.tsx")).toBe(false);
+  });
 });
 
 describe("fingerprintOf", () => {
@@ -54,6 +73,23 @@ describe("fingerprintOf", () => {
     expect(fingerprintOf([a])).not.toBe(fingerprintOf([{ ...a, path: "src/z.css" }]));
   });
 
+  it("la MISMA huella con separadores de Windows y de Linux", () => {
+    /* El filo que tenía: ordenaba por la ruta CRUDA y normalizaba recién al escribir. `/` es 0x2F
+       y `\` es 0x5C, y los dígitos caen en el medio, así que un directorio `a` junto a un archivo
+       `a2.css` salía en un orden en Linux y en otro en Windows. Medido con el bug puesto: dos
+       huellas para el mismo árbol. Normalizar los finales de línea y no el separador era arreglar
+       la mitad. */
+    const linux = [
+      { path: "a/b.css", text: "x" },
+      { path: "a2.css", text: "y" }
+    ];
+    const windows = [
+      { path: "a\\b.css", text: "x" },
+      { path: "a2.css", text: "y" }
+    ];
+    expect(fingerprintOf(linux)).toBe(fingerprintOf(windows));
+  });
+
   it("CRLF y LF dan la MISMA huella", () => {
     // Si no, la misma rama daría dos huellas según el sistema operativo y el gate fallaría por el
     // checkout y no por el código.
@@ -64,6 +100,27 @@ describe("fingerprintOf", () => {
 
   it("un archivo vacío de más igual cambia la huella", () => {
     expect(fingerprintOf([a])).not.toBe(fingerprintOf([a, { path: "src/c.css", text: "" }]));
+  });
+});
+
+describe("readFingerprint", () => {
+  const sello = (contenido) => {
+    const dir = mkdtempSync(join(tmpdir(), "kapi-fp-"));
+    mkdirSync(join(dir, "visual"));
+    if (contenido !== null) writeFileSync(join(dir, FINGERPRINT_FILE), contenido);
+    return dir;
+  };
+
+  it("sin sello devuelve null, que para el gate es lo mismo que uno viejo", () => {
+    expect(readFingerprint(sello(null))).toBeNull();
+  });
+
+  it("un sello ilegible devuelve null en vez de explotar", () => {
+    expect(readFingerprint(sello("{ esto no es json"))).toBeNull();
+  });
+
+  it("un sello sin `sha256` devuelve null, no un objeto a medias", () => {
+    expect(readFingerprint(sello('{ "files": 189 }'))).toBeNull();
   });
 });
 

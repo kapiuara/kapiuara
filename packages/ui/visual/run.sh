@@ -64,7 +64,15 @@ STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapi-visual/pnpm-store"
 mkdir -p "$STORE"
 rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 
-status=0
+# La huella se calcula ANTES de levantar el contenedor. Playwright fotografía una COPIA del repo
+# tomada al arrancar y la corrida dura minutos: sellar después, desde el árbol del host, certificaría
+# como fotografiado un CSS editado mientras corría — justo la obsolescencia silenciosa que el gate
+# viene a evitar. Se guarda en un temporal y se mueve a su lugar sólo si Playwright terminó bien.
+SEAL=$(mktemp)
+trap 'rm -f "$SEAL"' EXIT
+node "$UI_DIR/scripts/visualFingerprint.mjs" --write "$SEAL" >/dev/null
+
+docker_status=0
 docker run --rm --ipc=host --init \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp/home -e CI="${CI:-}" -e UPDATE="$UPDATE" -e KAPI_VISUAL_WORKERS="${KAPI_VISUAL_WORKERS:-}" \
@@ -96,12 +104,12 @@ docker run --rm --ipc=host --init \
       fi
     fi
     exit $status
-  ' || status=$?
+  ' || docker_status=$?
 
-# Sellar SOLO si Playwright terminó bien, y afuera del contenedor: adentro se trabaja sobre una
-# copia en /tmp y el sello tiene que quedar en el repo. Se sella en las dos formas: con --update
-# porque las fotos son nuevas, y sin él porque una corrida verde certifica que las que hay valen.
-if [ "$status" -eq 0 ]; then
-  node "$UI_DIR/scripts/visualFingerprint.mjs" --write
+# Se sella en las dos formas: con --update porque las fotos son nuevas, y sin él porque una corrida
+# verde certifica que las que hay siguen valiendo. `docker_status` se llama distinto del `status` de
+# adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
+if [ "$docker_status" -eq 0 ]; then
+  cp "$SEAL" "$UI_DIR/visual/.fingerprint"
 fi
-exit $status
+exit $docker_status
