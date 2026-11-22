@@ -1,5 +1,24 @@
 # Changelog — @kapiuara/ui
 
+### `@kapiuara/ui/logic`: la librería sin React
+
+- **Entrada nueva**: `import { isValidCuit } from "@kapiuara/ui/logic"`. **90 exports en 41
+  módulos**, y el árbol de lo que alcanzan no tiene un solo paquete externo: anda en un script de
+  Node, un backend, un worker o la suite de una app que no es de React.
+- **Qué resolvía**: el dígito verificador del CUIT, el formato de moneda, el diff, el contraste
+  WCAG son reglas que no cambian con el tiempo, pero usarlas obligaba a importar el barrel entero y
+  con él React. Salía demasiado caro, así que cada front las reescribía.
+- **El conjunto se DERIVA del grafo de imports** y `src/logic.ts` se genera
+  (`node scripts/gen-logic-entry.mjs`). Escrito a mano se desincroniza en el primer
+  `import { useState }` que alguien agregue a un archivo de lógica, y entonces rompe en el
+  consumidor —con un error de módulo que no dice nada de esto— y no acá.
+- **Dos gates, en dos niveles.** Sobre el fuente (`pnpm check`): ningún módulo exportado llega a
+  React por ningún camino, y el archivo está al día con el grafo. Sobre lo **emitido** (el build):
+  el mismo recorrido sobre `dist/logic.js`, porque entre el fuente y `dist` está el bundler y lo que
+  el consumidor importa es `dist`. Verificado mutando: React directo y React a dos saltos, los dos
+  en rojo.
+- Nada se duplica: `/logic` reexporta las MISMAS funciones que `@kapiuara/ui`.
+
 ### `useAsyncResource`: cargar un dato sin carreras
 
 - **`useAsyncResource(fetcher, deps, options?)`** — `AbortSignal` por pedido, estados

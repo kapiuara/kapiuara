@@ -19,6 +19,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./logic": {
+      "types": "./dist/logic.d.ts",
+      "import": "./dist/logic.js"
+    },
     "./styles.css": "./dist/kapi.css",
     "./styles.layered.css": "./dist/kapi.layered.css",
     "./base.css": "./dist/css/base.css",
