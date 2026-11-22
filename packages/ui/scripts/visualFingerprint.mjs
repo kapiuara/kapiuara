@@ -26,13 +26,15 @@
  * medir DESPUÉS de ensanchar el alcance al `.ts` del demo, y da igual: los commits que tocan un
  * `.ts` del demo ya tocaban CSS o algún `.tsx`.
  *
- * DOS ASIMETRÍAS, las dos conocidas y las dos fallan en ROJO (nunca en verde, que sería el fallo
+ * TRES ASIMETRÍAS, las tres conocidas y las tres fallan en ROJO (nunca en verde, que sería el fallo
  * grave). La huella se calcula sobre los archivos que git TIENE, pero el contenedor fotografía una
  * copia del árbol entero, archivos sin versionar incluidos; y el contenido de cada archivo se lee
  * del árbol de trabajo, no del commit. O sea que un `.css` nuevo sin agregar cambia las fotos sin
  * entrar al sello, y al commitearlo el gate se pone rojo una vez aunque las fotos estén bien; y
  * sellar con ediciones sin commitear deja un sello que un clon limpio no reproduce. En los dos
- * casos el gate RECLAMA y se corre `test:visual` de nuevo. Se prefiere así: el modo de falla que
+ * casos el gate RECLAMA y se corre `test:visual` de nuevo. (La tercera está al lado del filtro
+ * `isFile`: un archivo versionado pero BORRADO del árbol sale del sello sin aviso.) Se prefiere
+ * así: el modo de falla que
  * este gate existe para evitar es el silencioso, no el ruidoso.
  *
  * LÍMITE HONESTO: los `.tsx` de `src/` quedan AFUERA. Un cambio de markup mueve píxeles y esto no
@@ -161,9 +163,22 @@ export const readVisualInputs = (uiDir, tokensCss) => {
   for (const rel of trackedFiles(uiDir)) {
     if (isVisualInput(rel)) entries.push({ path: rel, text: readFileSync(join(uiDir, rel), "utf8") });
   }
-  // Los tokens viven en otro paquete y `kapi.css` los inlinea en el build: un color que cambia ahí
-  // cambia TODA captura, así que entra con una ruta estable que no depende de dónde esté el repo.
-  entries.push({ path: TOKENS_LABEL, text: readFileSync(tokensCss, "utf8") });
+  /* Los tokens viven en otro paquete y `kapi.css` los inlinea en el build: un color que cambia ahí
+     cambia TODA captura. Se lee del disco y NO de `git ls-files`, a diferencia del resto, porque
+     está fuera del árbol que esa lista cubre; es fuente versionada, no un artefacto de build. Si el
+     archivo se moviera, el `readFileSync` tiraría un ENOENT crudo en medio de `pnpm check`, así que
+     el error dice qué pasó. */
+  let tokens;
+  try {
+    tokens = readFileSync(tokensCss, "utf8");
+  } catch (error) {
+    throw new Error(
+      `El gate de baselines no encontró el CSS de tokens en ${tokensCss}. Es fuente versionada de ` +
+        "@kapiuara/tokens y entra en la huella porque un color de ahí cambia todas las capturas.",
+      { cause: error }
+    );
+  }
+  entries.push({ path: TOKENS_LABEL, text: tokens });
   return entries;
 };
 
