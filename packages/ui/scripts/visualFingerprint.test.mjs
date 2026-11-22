@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { platform } from "node:process";
 import {
@@ -233,30 +233,32 @@ describe("las baselines no quedaron viejas", () => {
  *
  * Con la compuerta en su propio archivo se prueba la lógica REAL —la misma que usa `run.sh`, no una
  * copia— en un directorio temporal, sin docker, sin borrar nada y sin tocar el repo. Y se prueban
- * las DOS ramas: antes sólo estaba la de la corrida fallida, así que un `cp` que nunca copiara
+ * las TRES ramas: antes sólo estaba la de la corrida fallida, así que un `cp` que nunca copiara
  * habría pasado igual.
  */
 const seal = join(UI_DIR, "visual", "seal.sh");
 
 /** Llama a `kapi_sellar_si_paso` como lo hace `run.sh`. Devuelve el código y si copió. */
-const sellar = (codigo, { destinoDeSoloLectura = false } = {}) => {
+const sellar = (codigo, { destinoImposible = false } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), "kapi-seal-"));
   const origen = join(dir, "calculado");
-  const destino = join(dir, "destino");
   writeFileSync(origen, "HUELLA-NUEVA");
+  const destino = join(dir, "destino");
   writeFileSync(destino, "HUELLA-VIEJA");
-  if (destinoDeSoloLectura) chmodSync(destino, 0o400);
+  /* Para hacer fallar el `cp` se usa un DIRECTORIO PADRE QUE NO EXISTE, y no un destino de sólo
+     lectura: root ignora los bits de permiso, y los contenedores de CI suelen correr como uid 0.
+     Con 0400 el `cp` habría tenido éxito ahí y el test habría fallado por el entorno, que es el
+     defecto que este archivo se pasa evitando. Un padre inexistente falla para todo el mundo. */
+  const usado = destinoImposible ? join(dir, "no-existe", "destino") : destino;
   let salida = 0;
   try {
-    execFileSync("sh", ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, destino], {
+    execFileSync("sh", ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, usado], {
       stdio: ["ignore", "ignore", "pipe"]
     });
   } catch (error) {
     salida = error.status ?? -1;
   }
-  const leido = readFileSync(destino, "utf8");
-  if (destinoDeSoloLectura) chmodSync(destino, 0o600);
-  return { salida, destino: leido };
+  return { salida, destino: readFileSync(destino, "utf8") };
 };
 
 /* `sh` no está en un Windows pelado, y con `autocrlf` el propio `seal.sh` llegaría con CRLF, que
@@ -280,7 +282,7 @@ describe.skipIf(platform === "win32")("visual/seal.sh: la compuerta del sello", 
        lectura o un disco lleno dejaban el sello sin escribir y `test:visual` informaba ÉXITO: un
        fallo silencioso adentro del gate que existe para evitar fallos silenciosos. Reproducido a
        mano antes de arreglarlo: la función devolvía 0 con el `cp` en «Permiso denegado». */
-    const resultado = sellar(0, { destinoDeSoloLectura: true });
+    const resultado = sellar(0, { destinoImposible: true });
     expect(resultado.salida).not.toBe(0);
     expect(resultado.destino).toBe("HUELLA-VIEJA");
   });
