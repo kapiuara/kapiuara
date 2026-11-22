@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/tokens
 
-## No publicado
+## 0.3.0
 
 ### Cambiado
 
@@ -9,6 +9,15 @@
 
 ### Agregado
 
+- **Paleta de datos** para gráficos (149 → 163; con override oscuro, 83 → 95): `--kapi-series-1` a
+  `--kapi-series-8` para categorías, `--kapi-seq-1` a `--kapi-seq-5` para una escala continua, y
+  `--kapi-chart-surface` para el fondo. `--kapi-series-1` es `var(--kapi-primary)`, así que la
+  primera serie sigue al tema; `--kapi-chart-surface` es `var(--kapi-card)` y por eso no necesita
+  override oscuro. Los otros siete colores están elegidos para seguir distinguiéndose con
+  daltonismo, y eso **lo verifica un gate**, no la buena voluntad: `checkSeriesPalette` en
+  `@kapiuara/ui` mide la separación sobre la PEOR de protanopía y deutanopía —no sobre el
+  promedio—, más croma mínimo, banda de luminosidad por tema y colores repetidos;
+  `checkSequentialRamp` exige que la rampa no vuelva atrás ni tenga dos pasos que se lean como uno.
 - `--kapi-shadow-footer` (163 → 164; con override oscuro, 95 → 96): la sombra hacia arriba de una
   barra de acciones al pie, pareja de `--kapi-shadow-header`. La usa el pie de `KapiModal size="full"`.
 
