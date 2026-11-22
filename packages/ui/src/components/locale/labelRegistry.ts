@@ -20,6 +20,7 @@ import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
+import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
 import type { KapiTagInputLabels } from "../inputs/KapiTagInput";
 import type { KapiContextSlotLabels } from "../layout/KapiContextSlot";
@@ -102,6 +103,7 @@ export interface KapiLabelRegistry {
   fileViewer: KapiFileViewerLabels;
   filterChips: KapiFilterChipsLabels;
   heatmap: KapiHeatmapLabels;
+  copyButton: KapiCopyButtonLabels;
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;
   link: KapiLinkLabels;

@@ -282,6 +282,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
 - **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde.
+- **`KapiCopyButton`** — Copia un valor al portapapeles y **confirma sólo si copió de verdad**: el portapapeles pide contexto seguro y permiso, así que puede no existir o rechazar, y un botón que dice «Copiado» pase lo que pase deja a la persona creyendo que tiene el valor. Avisa el resultado real con `onCopy(ok)`.
 - **`KapiCalendar`** — Calendario de un mes, siempre visible.
 - **`KapiCheckbox`** — Checkbox (`.kapi-check`).
 - **`KapiCheckCard`** — Selección tipo caja (`.kapi-checkcard`): checkbox o radio dentro de una tarjeta clickeable.
@@ -295,7 +296,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
 - **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
-- **`KapiInput`** — Campo de texto (`.kapi-input`).
+- **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — (sin descripción)
 - **`KapiRadio`** — Radio (`.kapi-check`).
@@ -377,7 +378,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — (sin descripción)
-- **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
+- **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
+- **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical. Con `dashed`, la línea puntea: sirve para separar grupos DENTRO de una tarjeta, donde la sólida ya separa las tarjetas entre sí.
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
@@ -677,7 +679,9 @@ const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del com
   hacer nada el menú y las tablas del host pasan a la fuente de Kapi. Se corrige con `brandTheme.font`, que es la
   puerta prevista. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
   que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
-- **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Sin eso cada una
+- **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Con
+  `theme` puesto, el interruptor de tema pasa a ser de la app: un `setTheme()` de un componente de
+  adentro guarda la preferencia pero no mueve nada, así que un botón propio parecería roto. Sin eso cada una
   decide por su lado —la librería con `localStorage` y `prefers-color-scheme`— y quedan desincronizadas: el host
   en oscuro y los componentes de Kapi en claro. **No es cosmético:** medido en Chromium sobre una pantalla real,
   el texto quedaba en **2,87:1** sobre el fondo oscuro del host, por debajo del 4,5:1 de WCAG AA, mientras la

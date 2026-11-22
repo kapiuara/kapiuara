@@ -195,6 +195,11 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    *
    * NO SE GUARDA, igual que `density`: es un ajuste de la app, no una preferencia de la persona, y
    * `preference` sigue siendo la que ella eligió. Sin esta prop nada cambia.
+   *
+   * Y OJO CON LOS INTERRUPTORES DE TEMA DE ADENTRO: con `theme` puesto, un `setTheme()` de un
+   * componente del subárbol guarda la preferencia pero no mueve nada, porque lo que se ve es esta
+   * prop. Un botón de tema propio parecería roto. Si la app impone el tema, el interruptor es suyo:
+   * escondelo o hacelo cambiar el valor que le pasás acá.
    */
   theme?: KapiTheme | undefined;
 };

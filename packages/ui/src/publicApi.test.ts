@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (141)
+  // Componentes, contextos y constantes con prefijo Kapi (143)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -51,6 +51,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiChecklist",
   "KapiCheckbox",
   "KapiCluster",
+  "KapiCollapse",
+  "KapiCopyButton",
   "KapiCol",
   "KapiCollapsiblePanel",
   "KapiCollapsiblePanelStripItem",
@@ -199,8 +201,10 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (68)
+  // Textos y valores por defecto (70)
   "DEFAULT_ACCOUNT_MENU_LABELS",
+  "COPY_FEEDBACK_MS",
+  "DEFAULT_COPY_BUTTON_LABELS",
   "DEFAULT_ALERT_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -577,7 +581,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (497)
+  // Tipos y componentes con prefijo Kapi (500)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -682,6 +686,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiClusterJustify",
   "KapiClusterProps",
   "KapiColOrder",
+  "KapiCollapseProps",
+  "KapiCopyButtonLabels",
+  "KapiCopyButtonProps",
   "KapiColProps",
   "KapiCollapsiblePanelLabels",
   "KapiCollapsiblePanelProps",
