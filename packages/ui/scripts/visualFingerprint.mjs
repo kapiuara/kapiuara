@@ -26,16 +26,17 @@
  * medir DESPUÉS de ensanchar el alcance al `.ts` del demo, y da igual: los commits que tocan un
  * `.ts` del demo ya tocaban CSS o algún `.tsx`.
  *
- * TRES ASIMETRÍAS, las tres conocidas y las tres fallan en ROJO (nunca en verde, que sería el fallo
- * grave). La huella se calcula sobre los archivos que git TIENE, pero el contenedor fotografía una
- * copia del árbol entero, archivos sin versionar incluidos; y el contenido de cada archivo se lee
- * del árbol de trabajo, no del commit. O sea que un `.css` nuevo sin agregar cambia las fotos sin
- * entrar al sello, y al commitearlo el gate se pone rojo una vez aunque las fotos estén bien; y
- * sellar con ediciones sin commitear deja un sello que un clon limpio no reproduce. En los dos
- * casos el gate RECLAMA y se corre `test:visual` de nuevo. (La tercera está al lado del filtro
- * `isFile`: un archivo versionado pero BORRADO del árbol sale del sello sin aviso.) Se prefiere
- * así: el modo de falla que
- * este gate existe para evitar es el silencioso, no el ruidoso.
+ * TRES ASIMETRÍAS entre lo que se sella y lo que se fotografía. Las tres se conocen, las tres
+ * fallan en ROJO —nunca en verde, que sería el fallo grave— y en las tres se corre `test:visual`
+ * de nuevo:
+ *   1. La huella cubre lo que git TIENE; el contenedor fotografía el árbol entero, archivos sin
+ *      versionar incluidos. Un `.css` nuevo sin agregar cambia las fotos sin entrar al sello, y al
+ *      commitearlo el gate reclama una vez aunque las fotos estén bien.
+ *   2. El contenido de cada archivo se lee del árbol de trabajo, no del commit. Sellar con
+ *      ediciones sin commitear deja un sello que un clon limpio no reproduce.
+ *   3. Un archivo versionado pero BORRADO del árbol sale del sello sin aviso, por el filtro
+ *      `isFile` de más abajo.
+ * Se prefiere así: el modo de falla que este gate existe para evitar es el silencioso.
  *
  * LÍMITE HONESTO: los `.tsx` de `src/` quedan AFUERA. Un cambio de markup mueve píxeles y esto no
  * lo va a avisar. Se dejan afuera porque tocan en el 42% de los commits —el doble— y porque esos
