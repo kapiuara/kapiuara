@@ -172,6 +172,22 @@ describe("familias de tono: los componentes las dibujan", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("KapiAccessCard: una familia SIN registrar cae al primario, no a una card sin color", () => {
+    // El otro lado de la promesa: la clase `--family` sin sus variables deja el recuadro del ícono
+    // transparente, así que el fallback tiene que ser el primario de la librería y sin slots.
+    const { container } = renderKapi(
+      <KapiRoot toneFamilies={families}>
+        <KapiAccessCard icon={<span />} title="Typo" tone={"ucuBlu" as never} href="#a" />
+      </KapiRoot>
+    );
+    const card = container.querySelector<HTMLElement>(".kapi-accesscard") as HTMLElement;
+    expect(card.className).toContain("kapi-accesscard--primary");
+    expect(card.className).not.toContain("--family");
+    expect(card.getAttribute("style")).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("KapiAccessCard");
+  });
+
   it("KapiNavBadge: el aviso de la navegación con el color de la app, y el texto accesible intacto", async () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={families}>
