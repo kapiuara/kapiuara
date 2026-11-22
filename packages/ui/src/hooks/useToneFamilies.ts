@@ -1,8 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import {
-  RESERVED_TONE_NAMES,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties
+} from "react";
+import {
   resolveToneFamilies,
-  toneFamilyStyle,
+  resolveToneLook,
   type KapiToneFamilies,
   type KapiToneFamilyProblem
 } from "./toneFamilyLogic";
@@ -47,6 +54,57 @@ export const useToneFamilyProblemWarning = (problems: readonly KapiToneFamilyPro
   }, [problems]);
 };
 
+/** Un aviso por nombre y por componente, disparado en un efecto (no durante el render). Interno. */
+const useUnregisteredWarning = (component: string) => {
+  const warned = useRef(new Set<string>());
+  const pending = useRef<string[]>([]);
+  useEffect(() => {
+    if (pending.current.length === 0) return;
+    const names = pending.current;
+    pending.current = [];
+    if (process.env.NODE_ENV === "production") return;
+    for (const name of names) {
+      if (warned.current.has(name)) continue;
+      warned.current.add(name);
+      console.warn(
+        `${component}: tone="${name}" no es un tono de la librería ni una familia registrada ` +
+          "(`toneFamilies` en KapiRoot / KapiShell). Se dibuja con el color por defecto del componente."
+      );
+    }
+  });
+  return useCallback((name: string | null) => {
+    if (name !== null) pending.current.push(name);
+  }, []);
+};
+
+/** Lo que devuelve el resolver: el tono a dibujar y, si es una familia, sus slots locales. */
+export type KapiToneLookResult<T extends string> = {
+  tone: T | undefined;
+  style: CSSProperties | undefined;
+};
+
+/**
+ * Resolver de tonos para un componente cuyo tono es **por ítem** (los puntos de `KapiTimeline`, las
+ * opciones de `KapiSegmented`, los avatares de `KapiAvatarGroup`). `useToneLook` resuelve uno solo
+ * y es un hook, así que no se puede llamar dentro de un `map`: esto se llama una vez arriba y
+ * devuelve una función pura que se usa por ítem. Mismas reglas que `useToneLook`, mismo aviso de
+ * desarrollo (una vez por nombre). Interno.
+ */
+export const useToneLookResolver = <T extends string>(
+  component: string
+): ((tone: T | undefined) => KapiToneLookResult<T>) => {
+  const names = useContext(ToneFamilyNamesContext);
+  const warn = useUnregisteredWarning(component);
+  return useCallback(
+    (tone: T | undefined) => {
+      const look = resolveToneLook(names, tone);
+      warn(look.unregistered);
+      return { tone: look.tone, style: look.style as CSSProperties | undefined };
+    },
+    [names, warn]
+  );
+};
+
 /**
  * Resuelve el `tone` de un componente. Un valor de la librería (o una forma como `solid`) pasa tal
  * cual y no lleva estilo. Una familia registrada vuelve con los cuatro slots locales en `style`.
@@ -57,25 +115,9 @@ export const useToneFamilyProblemWarning = (problems: readonly KapiToneFamilyPro
 export const useToneLook = <T extends string>(
   component: string,
   tone: T | undefined
-): { tone: T | undefined; style: CSSProperties | undefined } => {
-  const names = useContext(ToneFamilyNamesContext);
-  const custom = tone !== undefined && !RESERVED_TONE_NAMES.has(tone);
-  const registered = custom && names.has(tone);
-  const warned = useRef<string | null>(null);
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
-    if (!custom || registered || warned.current === tone) return;
-    warned.current = tone;
-    console.warn(
-      `${component}: tone="${tone}" no es un tono de la librería ni una familia registrada ` +
-        "(`toneFamilies` en KapiRoot / KapiShell). Se dibuja con el color por defecto del componente."
-    );
-  }, [component, tone, custom, registered]);
-  return useMemo(
-    () => ({
-      tone: custom && !registered ? undefined : tone,
-      style: registered ? (toneFamilyStyle(tone) as CSSProperties) : undefined
-    }),
-    [tone, custom, registered]
-  );
+): KapiToneLookResult<T> => {
+  // `resolve` es estable mientras no cambien las familias registradas, así que el objeto (y con él
+  // el `style` inline) sobrevive al re-render: un objeto nuevo por render volvería a pintar.
+  const resolve = useToneLookResolver<T>(component);
+  return useMemo(() => resolve(tone), [resolve, tone]);
 };
