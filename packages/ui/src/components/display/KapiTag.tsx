@@ -1,6 +1,8 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { X } from "lucide-react";
 import { tagClasses, type KapiTagSize, type KapiTagTone } from "./tagLogic";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import type { KapiFamilyTone } from "../tone";
 import "./display.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -8,8 +10,8 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 export type KapiTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Ref al `<span>` del tag. */
   ref?: Ref<HTMLSpanElement> | undefined;
-  /** Rol semántico (color). */
-  tone?: KapiTagTone | undefined;
+  /** Rol semántico (color), o una familia propia de la app declarada en `toneFamilies`. */
+  tone?: KapiTagTone | KapiFamilyTone | undefined;
   /** Tamaño: `sm` · `md`. */
   size?: KapiTagSize | undefined;
   /** Ícono decorativo a la izquierda del texto. */
@@ -40,12 +42,20 @@ export function KapiTag({
   removeLabel,
   labels,
   className,
+  style,
   children,
   ...rest
 }: KapiTagProps) {
   const tx = useLabels("tag", DEFAULT_TAG_LABELS, labels);
+  // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
+  const family = useToneLook("KapiTag", tone);
   return (
-    <span className={tagClasses({ tone, size, removable: !!onRemove, className })} {...rest}>
+    <span
+      className={tagClasses({ tone: family.tone, size, removable: !!onRemove, className })}
+      // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
+      style={family.style ? { ...family.style, ...style } : style}
+      {...rest}
+    >
       {icon != null && (
         <span className="kapi-tag__icon" aria-hidden>
           {icon}

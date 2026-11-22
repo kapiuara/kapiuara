@@ -256,6 +256,7 @@ export const selectClasses = ({
   readOnly,
   multi,
   chip,
+  invalid,
   className
 }: {
   size?: KapiSelectSize | undefined;
@@ -264,6 +265,8 @@ export const selectClasses = ({
   readOnly?: boolean | undefined;
   multi?: boolean | undefined;
   chip?: boolean | undefined;
+  /** Pinta la caja en rojo, como ya hacían el input, el textarea y el stepper. */
+  invalid?: boolean | undefined;
   className?: string | undefined;
 }): string =>
   [
@@ -273,6 +276,7 @@ export const selectClasses = ({
     disabled && "kapisel--disabled",
     readOnly && "kapisel--readonly",
     multi && "kapisel--multi",
+    invalid && "kapisel--err",
     className
   ]
     .filter(Boolean)
@@ -405,6 +409,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
+  // El borde rojo de la caja sale de la MISMA resolución que el `aria-invalid` del combobox.
+  // OJO: acá NO hay una variable `status`; escribir `status === "err"` compila contra el
+  // `window.status` global del DOM y es siempre falso. Pasó, y no lo avisó nadie más que el test.
+  const esInvalido = invalid ?? field?.invalid ?? false;
   // Sin `aria-label` ni `KapiField`, el rótulo visible del chip nombra al control.
   const ariaLabel = ariaLabelProp ?? (chip && !field ? chipLabel : undefined);
   const autoId = useId();
@@ -799,6 +807,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           readOnly,
           multi: multiple,
           chip,
+          invalid: esInvalido,
           className
         })
       )}

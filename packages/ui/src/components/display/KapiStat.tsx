@@ -1,6 +1,8 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { KapiIconTile, type KapiIconTileSize, type KapiIconTileTone } from "./KapiIconTile";
 import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./display.css";
 
 export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -13,7 +15,7 @@ export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Línea secundaria bajo el valor (variación, período…). */
   note?: ReactNode;
   /** Color del valor/nota según el significado (success = bien, danger = alerta…). */
-  tone?: KapiStatTone | undefined;
+  tone?: KapiStatTone | KapiFamilyTone | undefined;
   /** Ícono (lucide) en un `KapiIconTile` a la izquierda del contenido. Decorativo. */
   icon?: ReactNode;
   /** Tono del tile. Por defecto sigue a `tone` (y `primary` si `tone` es neutral). */
@@ -35,9 +37,20 @@ export function KapiStat({
   iconSoft = false,
   iconSize = "sm",
   className,
+  style,
   ...rest
 }: KapiStatProps) {
+  // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
+  const family = useToneLook("KapiStat", tone);
   const hasIcon = icon != null;
+  /*
+   * El tono del tile de adentro, en UNA decisión.
+   *
+   * Con una familia propia y sin `iconTone`, el tile hereda la familia (el mosaico es lo que lleva
+   * el color de la marca). Si no, manda `statIconTone`, que sólo entiende tonos de la librería, así
+   * que una familia nunca llega hasta ahí.
+   */
+  const tonoDelTile = isFamilyTone(tone) ? (iconTone ?? tone) : statIconTone(tone, iconTone);
   const content = (
     <>
       <div className="kapi-ct">{label}</div>
@@ -46,10 +59,15 @@ export function KapiStat({
     </>
   );
   return (
-    <div className={statClasses({ tone, hasIcon, className })} {...rest}>
+    <div
+      className={statClasses({ tone: family.tone, hasIcon, className })}
+      // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
+      style={family.style ? { ...family.style, ...style } : style}
+      {...rest}
+    >
       {hasIcon ? (
         <>
-          <KapiIconTile icon={icon} tone={statIconTone(tone, iconTone)} soft={iconSoft} size={iconSize} />
+          <KapiIconTile icon={icon} tone={tonoDelTile} soft={iconSoft} size={iconSize} />
           <div className="kapi-statcard__body">{content}</div>
         </>
       ) : (
