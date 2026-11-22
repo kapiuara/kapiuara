@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { platform } from "node:process";
+import { env, platform } from "node:process";
 import {
   currentFingerprint,
   FINGERPRINT_FILE,
@@ -162,6 +162,23 @@ describe("writeFingerprint", () => {
     const copia = join(mkdtempSync(join(tmpdir(), "kapi-fp-t-")), "tokens.css");
     writeFileSync(copia, readFileSync(TOKENS, "utf8"));
     expect(currentFingerprint(UI_DIR, copia).sha256).toBe(currentFingerprint(UI_DIR, TOKENS).sha256);
+  });
+});
+
+describe("el entorno de un hook de git no rompe la huella", () => {
+  it("un `GIT_DIR` relativo heredado no cambia el resultado", () => {
+    /* Dentro de un hook, git exporta `GIT_DIR`, muchas veces como `.git` relativo, y eso se
+       resuelve contra el paquete `ui` en vez de la raíz del repo. Medido antes del arreglo: el
+       gate lanzaba «necesita git y un repositorio» con git y el repo ahí mismo — otro mensaje que
+       miente. El módulo limpia esas variables antes de invocar a git. */
+    const antes = env.GIT_DIR;
+    env.GIT_DIR = ".git";
+    try {
+      expect(currentFingerprint(UI_DIR, TOKENS).sha256).toBe(readFingerprint(UI_DIR).sha256);
+    } finally {
+      if (antes === undefined) delete env.GIT_DIR;
+      else env.GIT_DIR = antes;
+    }
   });
 });
 
