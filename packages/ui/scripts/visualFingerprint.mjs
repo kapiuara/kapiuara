@@ -51,6 +51,15 @@ import { argv, stdout } from "node:process";
 export const FINGERPRINT_FILE = join("visual", ".fingerprint");
 
 /**
+ * Cómo se ANOTA el CSS de tokens en la huella: fijo, sin importar dónde esté el repo en el disco.
+ * Si se anotara la ruta real, mover el repo de carpeta cambiaría la huella sin cambiar el código.
+ */
+export const TOKENS_LABEL = "../tokens/tokens.css";
+
+/** Dónde ESTÁ el CSS de tokens, relativo al paquete. Una sola fuente para el CLI y los tests. */
+export const tokensCssPath = (uiDir) => join(uiDir, "..", "tokens", "tokens.css");
+
+/**
  * Separador a `/`, siempre: una ruta es la misma cosa en los dos sistemas operativos.
  *
  * Convierte LAS DOS barras, no la del sistema que corre. Usar `sep` parecía lo correcto y no lo
@@ -74,15 +83,22 @@ const trackedFiles = (uiDir) => {
     salida = execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], {
       cwd: uiDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"]
+      stdio: ["ignore", "pipe", "pipe"]
     });
-  } catch {
+  } catch (error) {
     /* Sin git no se puede saber qué está versionado, y este gate NO adivina leyendo el disco: eso
        era justo el defecto anterior. Pasa en un tarball del fuente, en una imagen de CI sin git, y
-       dentro del contenedor de Playwright, que copia el repo con `--exclude=./.git`. */
+       dentro del contenedor de Playwright, que copia el repo con `--exclude=./.git`.
+       El stderr de git VA EN EL MENSAJE: un texto fijo que diga "falta git" miente cuando git está
+       y se niega a correr, que es un caso real y frecuente —`detected dubious ownership`, cuando
+       el checkout es de otro uid y git pide `safe.directory`—. Ahí el que lee necesita el motivo
+       de git, no el nuestro. */
+    const deGit = String(error?.stderr ?? "").trim();
     throw new Error(
       "El gate de baselines necesita `git` y un repositorio: la huella se calcula sobre los " +
-        "archivos versionados, no sobre lo que haya en el disco. Corré `pnpm check` desde un clon."
+        "archivos versionados, no sobre lo que haya en el disco." +
+        (deGit ? `\n\ngit dijo:\n${deGit}` : "\n\n(git no dejó mensaje: puede no estar instalado.)"),
+      { cause: error }
     );
   }
   return salida
@@ -143,7 +159,7 @@ export const readVisualInputs = (uiDir, tokensCss) => {
   }
   // Los tokens viven en otro paquete y `kapi.css` los inlinea en el build: un color que cambia ahí
   // cambia TODA captura, así que entra con una ruta estable que no depende de dónde esté el repo.
-  entries.push({ path: "../tokens/tokens.css", text: readFileSync(tokensCss, "utf8") });
+  entries.push({ path: TOKENS_LABEL, text: readFileSync(tokensCss, "utf8") });
   return entries;
 };
 
@@ -184,6 +200,6 @@ export const writeFingerprint = (uiDir, tokensCss, destino = join(uiDir, FINGERP
 if (argv[2] === "--write") {
   const uiDir = join(import.meta.dirname, "..");
   const destino = argv[3] ?? join(uiDir, FINGERPRINT_FILE);
-  const { sha256, files } = writeFingerprint(uiDir, join(uiDir, "..", "tokens", "tokens.css"), destino);
+  const { sha256, files } = writeFingerprint(uiDir, tokensCssPath(uiDir), destino);
   stdout.write(`${FINGERPRINT_FILE} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
 }

@@ -15,11 +15,12 @@ import {
   fingerprintOf,
   isVisualInput,
   readFingerprint,
+  tokensCssPath,
   writeFingerprint
 } from "./visualFingerprint.mjs";
 
 const UI_DIR = join(import.meta.dirname, "..");
-const TOKENS = join(UI_DIR, "..", "tokens", "tokens.css");
+const TOKENS = tokensCssPath(UI_DIR);
 
 describe("isVisualInput", () => {
   it("entra el CSS de src y todo el demo", () => {
@@ -152,7 +153,9 @@ describe("writeFingerprint", () => {
 
   it("la ruta de los tokens se anota fija, no según dónde esté el repo", () => {
     // Si se anotara la ruta recibida, la huella cambiaría al mover el repo de lugar en el disco.
-    const copia = join(tmpdir(), "kapi-tokens-copia.css");
+    // El archivo va en un `mkdtemp` propio, como el resto: un nombre fijo en el tmp compartido se
+    // pisa entre corridas paralelas y, en una máquina multiusuario, puede ser un symlink de otro.
+    const copia = join(mkdtempSync(join(tmpdir(), "kapi-fp-t-")), "tokens.css");
     writeFileSync(copia, readFileSync(TOKENS, "utf8"));
     expect(currentFingerprint(UI_DIR, copia).sha256).toBe(currentFingerprint(UI_DIR, TOKENS).sha256);
   });
