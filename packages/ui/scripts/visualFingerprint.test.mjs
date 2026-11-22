@@ -30,8 +30,9 @@ describe("isVisualInput", () => {
   });
 
   it("NO entra `src/**/*.tsx`, y es la decisión documentada", () => {
-    // Toca en el 42% de los commits —el doble que el CSS— y esos cambios sí tienen otra cobertura.
-    // Si alguna vez entra, que sea con el número medido de nuevo, no por parecer más completo.
+    // Tocan bastante más seguido que el CSS y sí tienen otra cobertura; los porcentajes medidos
+    // están en la cabecera de `visualFingerprint.mjs`, que es su única copia. Si alguna vez entran,
+    // que sea con el número medido de nuevo, no por parecer más completo.
     expect(isVisualInput("src/components/display/KapiBadge.tsx")).toBe(false);
   });
 
@@ -158,6 +159,23 @@ describe("writeFingerprint", () => {
     const copia = join(mkdtempSync(join(tmpdir(), "kapi-fp-t-")), "tokens.css");
     writeFileSync(copia, readFileSync(TOKENS, "utf8"));
     expect(currentFingerprint(UI_DIR, copia).sha256).toBe(currentFingerprint(UI_DIR, TOKENS).sha256);
+  });
+});
+
+describe("sin git el gate reclama, no adivina", () => {
+  it("fuera de un repositorio falla con un mensaje que lo explica y con lo que dijo git", () => {
+    // Es la rama de la que dependen CLAUDE.md y `run.sh` para fallar fuerte en vez de sellar
+    // leyendo el disco, que era el defecto anterior. Sin test, nadie se entera si se rompe.
+    const fuera = mkdtempSync(join(tmpdir(), "kapi-sin-git-"));
+    expect(() => currentFingerprint(fuera, TOKENS)).toThrowError(/necesita `git` y un repositorio/);
+    // Y el motivo de git va EN el mensaje: un texto fijo mentiría cuando git está y se niega.
+    let mensaje = "";
+    try {
+      currentFingerprint(fuera, TOKENS);
+    } catch (error) {
+      mensaje = String(error.message);
+    }
+    expect(mensaje).toMatch(/git dijo:|git no dejó mensaje/);
   });
 });
 

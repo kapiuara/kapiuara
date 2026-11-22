@@ -137,7 +137,7 @@ export const fingerprintOf = (entries) => {
   // bug puesto, el mismo árbol daba dos huellas. Normalizar los finales de línea y no el separador
   // era arreglar la mitad del problema.
   const normalizadas = entries.map((e) => ({ ...e, path: posix(e.path) }));
-  for (const { path, text } of normalizadas.sort((a, b) => (a.path < b.path ? -1 : 1))) {
+  for (const { path, text } of normalizadas.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
     hash.update(path);
     hash.update("\0");
     // `\r\n?`, no sólo `\r\n`: un CR solo es raro pero rompe la misma promesa de determinismo.
@@ -201,5 +201,7 @@ if (argv[2] === "--write") {
   const uiDir = join(import.meta.dirname, "..");
   const destino = argv[3] ?? join(uiDir, FINGERPRINT_FILE);
   const { sha256, files } = writeFingerprint(uiDir, tokensCssPath(uiDir), destino);
-  stdout.write(`${FINGERPRINT_FILE} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
+  // El destino REAL, no `FINGERPRINT_FILE`: `run.sh` pasa un temporal y el mensaje nombraba un
+  // archivo que no se había escrito.
+  stdout.write(`${destino} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
 }

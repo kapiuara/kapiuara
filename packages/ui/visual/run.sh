@@ -112,11 +112,10 @@ docker run --rm --ipc=host --init \
 # verde certifica que las que hay siguen valiendo. `docker_status` se llama distinto del `status` de
 # adentro del contenedor a propósito: son shells distintos y sólo se tocan por el código de salida.
 #
-# LÍMITE HONESTO: estas tres líneas son la propiedad de seguridad del gate —sellar SÓLO si la
-# corrida pasó— y NO las cubre ningún test automático. Los de `scripts/visualFingerprint.test.mjs`
-# prueban la huella y el destino del sello, no esta compuerta. Un `cp` que quedara incondicional
-# certificaría corridas fallidas en silencio, que es exactamente lo que el gate viene a impedir. Si
-# tocás este bloque, probalo a mano con una corrida que falle.
+# Estas tres líneas son la propiedad de seguridad del gate —sellar SÓLO si la corrida pasó— y las
+# cubre `scripts/sealGate.test.mjs`, que corre ESTE script con un `docker` falso que sale en rojo y
+# verifica que el sello no se escriba. Un `cp` incondicional certificaría corridas fallidas en
+# silencio; con el mutante puesto, ese test se pone rojo.
 if [ "$docker_status" -eq 0 ]; then
   cp "$SEAL" "$UI_DIR/visual/.fingerprint"
 fi
