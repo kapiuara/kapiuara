@@ -501,8 +501,30 @@ usuario.
         azar**. Ese segundo cazó la mutación más sutil —invertir la condición de bajar de Myers—,
         que pasa todos los ejemplos fáciles. Un diff que pierde una línea es el defecto clásico de
         esta clase de código.
-      - Por qué Myers y no la tabla de programación dinámica: la tabla es O(n·m) en MEMORIA, o sea
-        25 millones de celdas para dos archivos de 5.000 líneas.
+      - Por qué Myers y no la tabla de programación dinámica: la tabla es O(n·m) en MEMORIA
+        SIEMPRE, o sea 25 millones de celdas para dos archivos de 5.000 líneas aunque sean casi
+        iguales.
+      - **Lo que la revisión encontró, y los invariantes no.** El commit original tenía 2.368
+        líneas y por eso NO se podía revisar (`lens_context_budget_exceeded`). Partido, `KapiDiff`
+        solo entra (791 líneas) y la revisión devolvió **15 hallazgos**, seis de ellos defectos
+        reales que ningún test miraba:
+        - **la columna derecha mentía el número de línea** en la vista lado a lado: `diffRows`
+          comparte el mismo objeto en las dos columnas y la celda usaba siempre el de `before`;
+        - un **CRLF** marcaba el archivo entero como cambiado;
+        - un `context` negativo o `NaN` hacía decir **«No hay diferencias»** con dos textos
+          distintos;
+        - las líneas ocultas **después** del último tramo se contaban y se tiraban;
+        - la ventana de contexto era **O(cambios × n)** con el `context={Infinity}` documentado;
+        - **la memoria del propio Myers es O(D²), no O(n+m)**: guardar el frente de ondas de cada
+          paso cuesta, medido, 595 MB y 1,5 s con D=4000. Dos páginas de 5.000 líneas sin relación
+          extrapolan a ~10 s y ~3,7 GB **adentro del render**. Ahora hay techo en 1.000
+          diferencias, con degradación al diff trivial, que es correcto aunque no mínimo.
+        Y el test que decía probar minimalidad exigía `cambios <= n + m`, una cota que **cualquier**
+        diff cumple; ahora compara contra la distancia de edición real.
+      - **La lección, sin adorno:** los dos invariantes eran buenos y no alcanzaban. Fijaban que el
+        diff reconstruye los textos; no decían nada de los números dibujados, de las entradas fuera
+        de dominio, ni del costo. Un invariante fuerte da la sensación de cobertura que una mirada
+        de afuera desarma.
 
 - [ ] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
       `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
@@ -959,3 +981,23 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   wiki, **(a), (b) y (c) ya estaban hechas**; la única real es (d), el consejo falso del README,
   que es T2. Lo que el gate de tokens NO cubre es un color hardcodeado en el CSS de un componente
   ni el resultado renderizado: eso es lo que agrega `a11y.spec.ts`.
+
+- L8 (2026-11-22) **Se partió el commit de las cinco piezas y la revisión encontró lo que la
+  mutación no.** El commit `ddce72c` tenía 2.368 líneas y el proveedor de revisión lo rechazaba
+  como terminal (`lens_context_budget_exceeded`): el Myers de `KapiDiff`, el único algoritmo denso
+  escrito a mano del lote, iba a entrar a `main` sin mirada externa. Quedó partido en **seis
+  commits** —uno por componente con sus tests, su barrel, su línea del README y sus gates, más uno
+  de integración con el demo y las baselines—, con el árbol final **byte-idéntico** al original.
+  Con `KapiDiff` solo (791 líneas) la revisión entra: **15 hallazgos**, seis defectos reales
+  (detalle en T19) arreglados en `1c285dd`, `9fa165d`, `98047a1`, `6e2e85c`, `e0f75a7` y `2930f54`.
+  El primer test del techo que se escribió **era vacuo** —con dos textos sin nada en común el diff
+  mínimo ya es el trivial— y lo dijo un mutante, no una lectura.
+  **Y dos gates del CI estaban en rojo hacía días sin que nadie lo viera**, porque las Actions
+  están sin cuota desde el 21/11 (todas las corridas de todas las ramas, `main` incluida, mueren
+  en 3 s sin asignar runner) y `check:package` **no** está en `pnpm check`: el techo de bytes gzip
+  pasado por las cinco piezas (`ba56cbf`, medido en tres puntos: los arreglos del Myers suman cero)
+  y `@kapiuara/ui/logic` sin resolver con `moduleResolution: node` (`ceb2137`, `attw` daba
+  `node10 💀`; lo arregla `typesVersions`). El modo de falla es el mismo que motivó el sello de las
+  baselines: **un gate que sólo corre en un lugar deja de correr cuando ese lugar se apaga.**
+  Mergeado: #197 en `8478d6c` y #198 en `223fea7`, con `pnpm check` 5078, visual 444, build,
+  `check:package` sobre el tarball y `build:demo` corridos **a mano**, porque el CI no puede.
