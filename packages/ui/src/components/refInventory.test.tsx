@@ -40,6 +40,7 @@ const {
   KapiCheckCard,
   KapiChecklist,
   KapiCluster,
+  KapiCodeBlock,
   KapiCol,
   KapiCollapse,
   KapiCopyButton,
@@ -60,6 +61,7 @@ const {
   KapiDatePicker,
   KapiDateRangePicker,
   KapiDescriptionList,
+  KapiDiff,
   KapiDivider,
   KapiDniInput,
   KapiDropdown,
@@ -75,6 +77,7 @@ const {
   KapiFilterChips,
   KapiGrid,
   KapiHeatmap,
+  KapiHighlight,
   KapiIconButton,
   KapiIconTile,
   KapiInput,
@@ -103,6 +106,7 @@ const {
   KapiPhotoView,
   KapiPopover,
   KapiProgress,
+  KapiPropsForm,
   KapiRadio,
   KapiRail,
   KapiRailAccount,
@@ -141,6 +145,7 @@ const {
   KapiTimeline,
   KapiTitle,
   KapiToastContainer,
+  KapiToc,
   KapiTooltip,
   KapiTour,
   KapiTree,
@@ -201,6 +206,7 @@ const entries: Record<string, Entry> = {
     ),
     tag: "BUTTON"
   },
+  KapiHighlight: { render: (r) => <KapiHighlight {...P} text="x" ref={r} />, tag: "SPAN" },
   KapiIconButton: { render: (r) => <KapiIconButton {...P} ref={r} aria-label="Más" />, tag: "BUTTON" },
   KapiInput: { render: (r) => <KapiInput {...P} ref={r} aria-label="A" />, tag: "INPUT", lands: "id" },
   KapiInputGroup: {
@@ -220,6 +226,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiCheckbox: { render: (r) => <KapiCheckbox {...P} ref={r} label="Acepto" />, tag: "INPUT", lands: "id" },
+  KapiPropsForm: { render: (r) => <KapiPropsForm {...P} fields={[]} ref={r} />, tag: "DIV" },
   KapiRadio: { render: (r) => <KapiRadio {...P} ref={r} label="Uno" />, tag: "INPUT", lands: "id" },
   KapiSwitch: { render: (r) => <KapiSwitch {...P} ref={r} aria-label="Activo" />, tag: "INPUT", lands: "id" },
   KapiChecklist: {
@@ -342,6 +349,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV",
     lands: "id"
   },
+  KapiToc: { render: (r) => <KapiToc {...P} items={[{ id: "a", label: "A" }]} ref={r} />, tag: "NAV" },
   KapiTooltip: {
     render: (r) => (
       <KapiTooltip {...P} ref={r} label="Ayuda">
@@ -767,6 +775,7 @@ const entries: Record<string, Entry> = {
   KapiCardBody: { render: (r) => <KapiCardBody {...P} ref={r} />, tag: "DIV" },
   KapiCardFooter: { render: (r) => <KapiCardFooter {...P} ref={r} />, tag: "DIV" },
   KapiCardHeader: { render: (r) => <KapiCardHeader {...P} ref={r} title="T" />, tag: "DIV" },
+  KapiDiff: { render: (r) => <KapiDiff {...P} before="a" after="b" ref={r} />, tag: "DIV" },
   KapiDivider: { render: (r) => <KapiDivider {...P} ref={r} />, tag: "DIV" },
   KapiAccountMenu: {
     render: (r) => (
@@ -786,6 +795,7 @@ const entries: Record<string, Entry> = {
   },
   KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
   KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
+  KapiCodeBlock: { render: (r) => <KapiCodeBlock {...P} code="x" ref={r} />, tag: "FIGURE" },
   KapiCol: { render: (r) => <KapiCol {...P} ref={r} />, tag: "DIV" },
   KapiCollapse: { render: (r) => <KapiCollapse {...P} ref={r} />, tag: "DIV" },
   KapiCopyButton: { render: (r) => <KapiCopyButton {...P} value="x" ref={r} />, tag: "BUTTON" },

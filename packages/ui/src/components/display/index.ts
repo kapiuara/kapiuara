@@ -112,3 +112,19 @@ export type { KapiTitleProps } from "./KapiTitle";
 export { KapiAnchor } from "./KapiAnchor";
 export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
 export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTitleLevel } from "./textLogic";
+export { KapiHighlight } from "./KapiHighlight";
+export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
+export { splitByQuery } from "./highlightLogic";
+export { KapiCodeBlock, DEFAULT_CODE_BLOCK_LABELS } from "./KapiCodeBlock";
+export type { KapiCodeBlockLabels, KapiCodeBlockProps } from "./KapiCodeBlock";
+export { KapiDiff, DEFAULT_DIFF_LABELS } from "./KapiDiff";
+export type {
+  KapiDiffHunk,
+  KapiDiffKind,
+  KapiDiffLabels,
+  KapiDiffLine,
+  KapiDiffProps,
+  KapiDiffRow,
+  KapiDiffView
+} from "./KapiDiff";
+export { diffHunks, diffLines, diffRows } from "./diffLogic";

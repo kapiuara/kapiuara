@@ -1,0 +1,84 @@
+.kapi {
+  .kapi-diff {
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    overflow: hidden;
+    background: var(--kapi-card);
+  }
+  .kapi-diff__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-3);
+    padding: var(--kapi-space-2) var(--kapi-space-3);
+    border-bottom: 1px solid var(--kapi-border);
+  }
+  .kapi-diff__empty {
+    margin: 0;
+    padding: var(--kapi-space-5);
+    text-align: center;
+  }
+  .kapi-diff__body {
+    overflow-x: auto;
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-caption);
+    line-height: 1.7;
+  }
+  .kapi-diff__skip {
+    margin: 0;
+    padding: var(--kapi-space-1) var(--kapi-space-3);
+    background: var(--kapi-muted-bg);
+    color: var(--kapi-muted);
+    border-block: 1px solid var(--kapi-border);
+    font-size: var(--kapi-fs-3xs);
+  }
+  /* La vista es del CUERPO, no de cada fila: antes el modificador iba por fila y repetía en el
+     DOM una decisión que se toma una sola vez arriba. */
+  .kapi-diff__body--split .kapi-diff__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .kapi-diff__body--split .kapi-diff__row > .kapi-diff__cell:first-child {
+    border-inline-end: 1px solid var(--kapi-border);
+  }
+  .kapi-diff__cell {
+    display: flex;
+    align-items: baseline;
+    gap: var(--kapi-space-2);
+    padding-inline: var(--kapi-space-2);
+    min-width: 0;
+  }
+  .kapi-diff__cell--none {
+    background: var(--kapi-muted-bg);
+  }
+  .kapi-diff__cell--add {
+    background: var(--kapi-success-bg);
+  }
+  .kapi-diff__cell--remove {
+    background: var(--kapi-danger-bg);
+  }
+  .kapi-diff__num {
+    flex: none;
+    min-width: 3ch;
+    text-align: end;
+    color: var(--kapi-muted-2);
+    user-select: none;
+  }
+  .kapi-diff__sign {
+    flex: none;
+    width: 1ch;
+    user-select: none;
+    color: var(--kapi-muted);
+  }
+  .kapi-diff__cell--add .kapi-diff__sign {
+    color: var(--kapi-success);
+  }
+  .kapi-diff__cell--remove .kapi-diff__sign {
+    color: var(--kapi-danger);
+  }
+  .kapi-diff__text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--kapi-ink);
+  }
+}

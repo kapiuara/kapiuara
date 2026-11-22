@@ -1,0 +1,43 @@
+.kapi {
+  .kapi-toc__heading {
+    margin: 0 0 var(--kapi-space-2);
+    font-size: var(--kapi-fs-caption);
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+  .kapi-toc__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 1.5px solid var(--kapi-border);
+  }
+  .kapi-toc__link {
+    display: block;
+    padding: var(--kapi-space-1) var(--kapi-space-3);
+    margin-inline-start: -1.5px;
+    border-inline-start: 1.5px solid transparent;
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-caption);
+    text-decoration: none;
+    transition: color var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-toc__link:hover {
+    color: var(--kapi-ink);
+  }
+  .kapi-toc__link.is-on {
+    color: var(--kapi-primary-ink);
+    border-inline-start-color: var(--kapi-primary);
+    font-weight: 600;
+  }
+  .kapi-toc__link:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-toc__item[data-level="3"] .kapi-toc__link {
+    padding-inline-start: var(--kapi-space-6);
+  }
+  .kapi-toc__item[data-level="4"] .kapi-toc__link {
+    padding-inline-start: var(--kapi-space-9);
+  }
+}

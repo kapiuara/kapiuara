@@ -278,7 +278,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (27)
+### Campos (28)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
 - **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde.
@@ -300,6 +300,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — Campo numérico con botones − / +. Lo que se escribe queda libre mientras tiene el foco y se confirma (acotado a los límites) al salir o con Enter; los botones y las flechas saltan al instante.
 - **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
+- **`KapiPropsForm`** — Formulario generado desde un esquema que puede cambiar en vivo (el diálogo de «insertar bloque», la configuración de un plugin). Los valores se acomodan solos al esquema nuevo. `required` **marca, no valida**.
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Star rating.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
@@ -329,7 +330,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
 
-### Navegación (14)
+### Navegación (15)
 
 - **`KapiAccordion`** — Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras.
 - **`KapiBreadcrumb`** — Migas de pan: `Inicio · Personas · Ana Pérez`.
@@ -343,6 +344,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSteps`** — Pasos de un circuito, de solo lectura (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
 - **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom…
+- **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
 - **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
 
@@ -399,19 +401,22 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (18)
+### Contenido (21)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
 - **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
+- **`KapiCodeBlock`** — Bloque de código con botón de copiar. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
+- **`KapiDiff`** — Diferencias entre dos textos, lado a lado o unificadas, con un **Myers propio** y sin dependencias. Muestra 3 líneas de contexto y resume el resto; `context={Infinity}` muestra todo.
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
+- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
@@ -450,6 +455,78 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### portalRoot.tsx (1)
 
 - **`KapiPortalRootProvider`** — Fija la raíz de portales de los overlays sin ancla de su subárbol (iframes y shadow DOM).
+
+## Lo que se usa SIN componentes
+
+La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada
+proyecto y que no cambian con el tiempo.
+
+Esta lista existe porque estaban publicados y nadie lo sabía: quedaban sueltos entre más de
+doscientos nombres de un inventario que se lee como catálogo de componentes.
+
+### `@kapiuara/ui/logic`: sin React en el medio
+
+```ts
+import { isValidCuit, formatCurrency, diffLines } from "@kapiuara/ui/logic";
+```
+
+Esta entrada **no necesita React ni ninguna otra dependencia**. Sirve en un script de Node, en un
+backend, en un worker o en la suite de tests de una app que no es de React. Son **90 exports en 41 módulos** —la parte
+pública, sin React y sin alias deprecados— y el árbol completo de lo que alcanza no tiene un solo
+paquete externo.
+
+No es una promesa de la documentación: `src/logic.ts` se **genera** desde el grafo de imports
+(`node scripts/gen-logic-entry.mjs`) y hay dos gates. Uno sobre el fuente, en `pnpm check`, que
+exige que ningún módulo exportado llegue a React por ningún camino y que el archivo esté al día con
+el grafo. Otro sobre lo **emitido**, en el build, porque entre el fuente y `dist` está el bundler y
+lo que el consumidor importa es `dist`.
+
+Lo que necesita React —todo lo que empieza con `use` y todo componente— sale del paquete normal
+(`@kapiuara/ui`), y es la misma función: no hay dos copias.
+
+### Identidad y documentos
+
+- **`isValidCuit(raw)`** / **`cuitCheckDigit(first10)`** — validación real del CUIT con su dígito
+  verificador. La regla no cambió nunca y cada front la reescribe.
+- **`formatCuit(raw)`** / **`formatDni(raw)`** — formato mientras se escribe.
+
+### Dinero y números
+
+- **`parseCurrency(text)`** / **`formatCurrency(value)`** — el ida y vuelta entre lo que se tipea y
+  el número.
+- **`formatCount(n, locale)`** — separadores de miles del locale, con el criterio del DS (desde
+  cinco cifras).
+
+### Fechas y archivos
+
+- **`formatRelativeTime(date, now?)`** / **`formatDate(date)`** / **`isoDateTime(date)`** — el `now?`
+  existe para que los tests y las capturas sean deterministas.
+- **`formatFileSize(bytes)`** — tamaño legible.
+
+### Datos asíncronos
+
+Estos dos son hooks, así que salen de `@kapiuara/ui`, no de `/logic`.
+
+- **`useAsyncResource(fetcher, deps, options?)`** — carga con `AbortSignal` donde **sólo el pedido
+  vigente escribe**. Si cambiás de id y la respuesta vieja llega después que la nueva, un
+  `useEffect` a mano deja el dato equivocado; acá no.
+- **`useAsyncTasks()`** — varias tareas en vuelo por clave, cada una con su señal.
+
+### Color y contraste
+
+- **`contrastRatio(a, b)`** / **`checkThemeContrast(tokens, opts?)`** / **`checkToneFamilyContrast()`**
+  — miden WCAG sobre un mapa de tokens ya resuelto, sin abrir un navegador. Sirven en la suite de
+  la app, no sólo en la de la librería: `checkThemeContrast({ ...tokensDark, "--kapi-bg": "<el tuyo>" })`
+  mide contra el fondo del host.
+
+### Entorno del DOM
+
+- **`onViewportChange(fn, opts?)`** — un solo juego de listeners de scroll/resize por ventana, con
+  un recálculo por frame. Es lo que evita cuarenta observers en una página con cuarenta títulos.
+
+Los helpers del documento dueño (`docOf`, `winOf`, `computedStyleOf`) **no se exportan a propósito**:
+son la plomería que los componentes usan para andar dentro de un iframe o un shadow root, y
+exponerlos invitaría a reimplementar por fuera lo que el DS ya hace por dentro.
 
 ## Referencia de props
 

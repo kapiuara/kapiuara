@@ -20,6 +20,9 @@ import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
+import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
+import type { KapiDiffLabels } from "../display/KapiDiff";
+import type { KapiTocLabels } from "../navigation/KapiToc";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
@@ -107,6 +110,8 @@ export interface KapiLabelRegistry {
   copyButton: KapiCopyButtonLabels;
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;
+  codeBlock: KapiCodeBlockLabels;
+  diff: KapiDiffLabels;
   link: KapiLinkLabels;
   loading: KapiLoadingLabels;
   messageBubble: KapiMessageBubbleLabels;
@@ -123,6 +128,7 @@ export interface KapiLabelRegistry {
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;
   select: KapiSelectLabels;
+  toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;
   sparkline: KapiSparklineLabels;
   splitModal: KapiSplitModalLabels;

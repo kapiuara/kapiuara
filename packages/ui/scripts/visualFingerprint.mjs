@@ -18,11 +18,18 @@
  * Qué entra, y por qué sólo eso:
  *   - el CSS de `src/` y el de `tokens`: es LO ÚNICO que ningún otro test puede ver, porque jsdom
  *     no aplica CSS. Acá vivía el defecto que lo motivó.
+ *   - EL ARNÉS (`visual/*.ts` sin los tests de vitest, y `playwright.config.ts`): decide QUÉ ruta
+ *     se abre, CÓMO se la deja determinista y con qué viewport y umbral se compara. Cambiarlo
+ *     cambia las fotos sin tocar una línea de CSS. Medido: toca en el 2% de los commits, y en 0 de
+ *     40 tocó SIN tocar también CSS o demo, así que entra gratis.
+ *   - EL LOCKFILE: una versión distinta de vite o react en el build del demo cambia lo que se
+ *     dibuja, y es lo último que a alguien se le ocurre re-fotografiar. También 2%.
  *   - TODO el fuente del demo (`.css`, `.ts`, `.tsx`): es literalmente lo que se fotografía. Al
  *     principio eran sólo `.css` y `.tsx`, y eso dejaba 26 archivos `.ts` afuera (ÚNICO lugar
  *     donde se escribe ese conteo) —`toneFamilies.ts`,
  *     `resolveTokenColors.ts`, las listas de rutas— que deciden qué se dibuja.
- * Medido sobre los últimos 40 commits sin merges: dispara en el 22% (9 de 40), y en esa misma
+ * Medido el 2026-11-22 sobre los 40 commits sin merges anteriores a 43c09de0fa6e (repetible con
+ * `git log --no-merges -40`): dispara en el 22% (9 de 40), y en esa misma
  * ventana sólo 7 regeneraron baselines. La diferencia son los que se escaparon. El 22% se volvió a
  * medir DESPUÉS de ensanchar el alcance al `.ts` del demo, y da igual: los commits que tocan un
  * `.ts` del demo ya tocaban CSS o algún `.tsx`.
@@ -60,6 +67,30 @@ export const FINGERPRINT_FILE = join("visual", ".fingerprint");
  */
 export const TOKENS_LABEL = "../tokens/tokens.css";
 
+/** Cómo se anota el lockfile: fijo, por el mismo motivo que `TOKENS_LABEL`. */
+export const LOCKFILE_LABEL = "../../pnpm-lock.yaml";
+
+/**
+ * El entorno sin las variables que git exporta DENTRO de un hook. Exportada para que el test use
+ * ESTA y no una copia: si mañana se suma otra variable, el test la hereda en vez de quedar viejo.
+ *
+ * `GIT_DIR` suele valer `.git` —relativo—, y entonces se resuelve contra el paquete `ui` en vez de
+ * la raíz del repo. Ojo con `GIT_INDEX_FILE`: en un pre-commit de un commit PARCIAL apunta al
+ * índice temporal con lo que se está commiteando, así que borrarla hace que `ls-files` lea el
+ * índice principal. Se acepta: la diferencia es qué archivos entran al sello en esa corrida, y el
+ * gate reclama después si no coinciden, que es su modo de falla previsto.
+ */
+export const sinVariablesDeHook = (entorno) => {
+  const limpio = { ...entorno };
+  delete limpio.GIT_DIR;
+  delete limpio.GIT_WORK_TREE;
+  delete limpio.GIT_INDEX_FILE;
+  return limpio;
+};
+
+/** Dónde está el lockfile, relativo al paquete. */
+export const lockfilePath = (uiDir) => join(uiDir, "..", "..", "pnpm-lock.yaml");
+
 /** Dónde ESTÁ el CSS de tokens, relativo al paquete. Una sola fuente para el CLI y los tests. */
 export const tokensCssPath = (uiDir) => join(uiDir, "..", "tokens", "tokens.css");
 
@@ -84,16 +115,10 @@ const posix = (path) => path.split(/[\\/]/).join("/");
 const trackedFiles = (uiDir) => {
   let salida;
   try {
-    /* El entorno se limpia de las variables que git exporta DENTRO de un hook. `GIT_DIR` suele
-       valer `.git` —relativo—, y entonces se resuelve contra el paquete `ui` en vez de la raíz del
-       repo: medido, el gate tiraba «necesita git y un repositorio» con git y el repo ahí mismo.
-       `GIT_WORK_TREE` y `GIT_INDEX_FILE` tienen el mismo filo. Sin ellas, `git ls-files` descubre
-       el repo desde `cwd`, que es lo que este gate quiere. */
-    const sinHook = { ...env };
-    delete sinHook.GIT_DIR;
-    delete sinHook.GIT_WORK_TREE;
-    delete sinHook.GIT_INDEX_FILE;
-    salida = execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], {
+    // Medido: con `GIT_DIR=.git` heredada, el gate tiraba «necesita git y un repositorio» con git
+    // instalado y el repo ahí mismo. El porqué de cada variable, en `sinVariablesDeHook`.
+    const sinHook = sinVariablesDeHook(env);
+    salida = execFileSync("git", ["ls-files", "-z", "--", "src", "demo", "visual", "playwright.config.ts"], {
       cwd: uiDir,
       encoding: "utf8",
       env: sinHook,
@@ -118,18 +143,22 @@ const trackedFiles = (uiDir) => {
   return salida
     .split("\0")
     .filter(Boolean)
-    /* `isFile` hace DOS cosas, no una: descarta el submódulo o worktree anidado, que git emite
-       como una entrada de directorio, y además descarta un archivo versionado que fue BORRADO del
-       árbol de trabajo. Lo segundo es una tercera asimetría entre git y el disco —el sello se
-       achica sin avisar—, y se acepta por el mismo motivo que las otras dos: al commitear el
-       borrado, la huella cambia y el gate reclama en rojo. */
+    // `isFile` hace DOS cosas: descarta el submódulo o worktree anidado, que git emite como una
+    // entrada de directorio, y descarta un archivo versionado pero BORRADO del árbol. Lo segundo
+    // es la asimetría 3 de la cabecera.
     .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true);
 };
 
 /** `true` si ese archivo puede cambiar lo que muestra una captura. Puro: decide por la ruta. */
 export const isVisualInput = (relPath) => {
   const p = posix(relPath);
-  if (p.includes(".test.") || p.includes(".spec.") || p.endsWith(".d.ts")) return false;
+  if (p.includes(".test.") || p.endsWith(".d.ts")) return false;
+  /* El arnés: `visual/*.ts`, los `.spec.ts` INCLUIDOS —son los que definen qué se fotografía— y la
+     config de Playwright, que fija viewport y umbral. Los `.test.ts` de ahí son tests de vitest
+     sobre las listas de rutas y no cambian ninguna foto, por eso se filtran arriba. */
+  if (p === "playwright.config.ts") return true;
+  if (p.startsWith("visual/") && p.endsWith(".ts")) return true;
+  if (p.includes(".spec.")) return false;
   if (p.startsWith("src/") && p.endsWith(".css")) return true;
   // Del demo entra TODO el fuente, no sólo `.css` y `.tsx`: varios de sus `.ts` deciden qué se
   // dibuja (`toneFamilies.ts`, `resolveTokenColors.ts`, las listas de rutas); el conteo medido
@@ -192,6 +221,8 @@ export const readVisualInputs = (uiDir, tokensCss) => {
     );
   }
   entries.push({ path: TOKENS_LABEL, text: tokens });
+  // El lockfile vive en la raíz del monorepo, fuera del árbol que `git ls-files` cubre acá.
+  entries.push({ path: LOCKFILE_LABEL, text: readFileSync(lockfilePath(uiDir), "utf8") });
   return entries;
 };
 

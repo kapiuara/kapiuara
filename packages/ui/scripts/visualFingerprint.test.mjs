@@ -17,6 +17,7 @@ import {
   fingerprintOf,
   isVisualInput,
   readFingerprint,
+  sinVariablesDeHook,
   tokensCssPath,
   writeFingerprint
 } from "./visualFingerprint.mjs";
@@ -44,8 +45,21 @@ describe("isVisualInput", () => {
     // `demo/` y no por el filtro: una regresión en el filtro habría pasado sin que nadie se entere.
     expect(isVisualInput("demo/views/screens/tramites/tramites.test.tsx")).toBe(false);
     expect(isVisualInput("demo/views/algo.spec.ts")).toBe(false);
-    // Y afuera de los dos directorios tampoco entra, por el otro motivo.
-    expect(isVisualInput("visual/catalog.spec.ts")).toBe(false);
+  });
+
+  it("entra el arnés visual: decide qué se fotografía y cómo", () => {
+    // Cambiar `openRoute` o el viewport cambia TODAS las fotos sin tocar una línea de CSS.
+    expect(isVisualInput("visual/openRoute.ts")).toBe(true);
+    expect(isVisualInput("visual/mobileRoutes.ts")).toBe(true);
+    expect(isVisualInput("playwright.config.ts")).toBe(true);
+    // Los `.spec.ts` SÍ, porque son los que definen las capturas...
+    expect(isVisualInput("visual/catalog.spec.ts")).toBe(true);
+    // ...pero los tests de vitest sobre las listas de rutas no cambian ninguna foto.
+    expect(isVisualInput("visual/mobileRoutes.test.ts")).toBe(false);
+  });
+
+  it("un `.spec.` de `src` o `demo` sigue afuera: ahí no se fotografía nada", () => {
+    expect(isVisualInput("demo/views/algo.spec.ts")).toBe(false);
   });
 
   it("del demo entra también el `.ts`, no sólo `.css` y `.tsx`", () => {
@@ -171,10 +185,15 @@ describe("el entorno de un hook de git no rompe la huella", () => {
        resuelve contra el paquete `ui` en vez de la raíz del repo. Medido antes del arreglo: el
        gate lanzaba «necesita git y un repositorio» con git y el repo ahí mismo — otro mensaje que
        miente. El módulo limpia esas variables antes de invocar a git. */
+    /* Se compara contra la huella calculada con el entorno LIMPIO, y NO contra el sello del
+       disco: atarlo al sello hacía que este test fallara cada vez que las baselines están
+       legítimamente viejas —el estado normal después de tocar CSS— culpando al entorno de git.
+       Un diagnóstico equivocado es peor que no tener el test. */
+    const limpia = currentFingerprint(UI_DIR, TOKENS).sha256;
     const antes = env.GIT_DIR;
     env.GIT_DIR = ".git";
     try {
-      expect(currentFingerprint(UI_DIR, TOKENS).sha256).toBe(readFingerprint(UI_DIR).sha256);
+      expect(currentFingerprint(UI_DIR, TOKENS).sha256).toBe(limpia);
     } finally {
       if (antes === undefined) delete env.GIT_DIR;
       else env.GIT_DIR = antes;
@@ -193,8 +212,13 @@ describe("sin git el gate reclama, no adivina", () => {
        decir por qué. Así falla nombrando su propia premisa. */
     const dentroDeUnRepo = (() => {
       try {
+        /* Con el MISMO helper que usa el módulo, no con una copia: heredar el entorno dejaba la
+           comprobación de premisa con el defecto que la premisa nombra, y copiar la lista la
+           dejaría vieja si mañana se suma otra variable. */
+        const sinHook = sinVariablesDeHook(env);
         execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
           cwd: fuera,
+          env: sinHook,
           stdio: ["ignore", "ignore", "ignore"]
         });
         return true;

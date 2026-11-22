@@ -66,6 +66,13 @@ export type { UseWheelZoomOptions } from "./useWheelZoom";
 
 export { useAsyncTasks } from "./useAsyncTasks";
 export type { KapiAsyncTask, UseAsyncTasksResult } from "./useAsyncTasks";
+export { useAsyncResource } from "./useAsyncResource";
+export type {
+  KapiAsyncResourceContext,
+  UseAsyncResourceOptions,
+  UseAsyncResourceResult
+} from "./useAsyncResource";
+export { depsChanged } from "./asyncResourceLogic";
 export { useRangeSelect } from "./useRangeSelect";
 export { useBottomBarInset } from "./useBottomBarInset";
 export {

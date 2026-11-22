@@ -1,5 +1,77 @@
 # Changelog — @kapiuara/ui
 
+### `@kapiuara/ui/logic`: la librería sin React
+
+- **Entrada nueva**: `import { isValidCuit } from "@kapiuara/ui/logic"`. **90 exports en 41
+  módulos**, y el árbol de lo que alcanzan no tiene un solo paquete externo: anda en un script de
+  Node, un backend, un worker o la suite de una app que no es de React.
+- **Qué resolvía**: el dígito verificador del CUIT, el formato de moneda, el diff, el contraste
+  WCAG son reglas que no cambian con el tiempo, pero usarlas obligaba a importar el barrel entero y
+  con él React. Salía demasiado caro, así que cada front las reescribía.
+- **El conjunto se DERIVA del grafo de imports** y `src/logic.ts` se genera
+  (`node scripts/gen-logic-entry.mjs`). Escrito a mano se desincroniza en el primer
+  `import { useState }` que alguien agregue a un archivo de lógica, y entonces rompe en el
+  consumidor —con un error de módulo que no dice nada de esto— y no acá.
+- **Dos gates, en dos niveles.** Sobre el fuente (`pnpm check`): ningún módulo exportado llega a
+  React por ningún camino, y el archivo está al día con el grafo. Sobre lo **emitido** (el build):
+  el mismo recorrido sobre `dist/logic.js`, porque entre el fuente y `dist` está el bundler y lo que
+  el consumidor importa es `dist`. Verificado mutando: React directo y React a dos saltos, los dos
+  en rojo.
+- Nada se duplica: `/logic` reexporta las MISMAS funciones que `@kapiuara/ui`.
+
+### `useAsyncResource`: cargar un dato sin carreras
+
+- **`useAsyncResource(fetcher, deps, options?)`** — `AbortSignal` por pedido, estados
+  `data`/`error`/`loading`, `reload()`, `enabled` y `keepPreviousData`.
+- **Lo único que importa de verdad acá**: si cambiás de id y la respuesta del id VIEJO llega
+  después que la del nuevo, un `useEffect` escrito a mano deja el dato equivocado en pantalla. Ese
+  caso tiene su test, que fuerza ese orden exacto; mutando la protección, cae.
+- **No es un motor nuevo.** Por debajo es el mismo `useAsyncLoader` que usan `KapiSelect`,
+  `KapiAutocomplete` y `KapiFacetedSearch`. Dos implementaciones de la misma carrera serían dos
+  lugares donde arreglar el mismo bug.
+- Las dependencias se comparan por **identidad** (`Object.is`), igual que `useEffect`, y NO
+  serializando: un `Date`, un `Map` o una referencia circular no sobreviven a `JSON.stringify`, y
+  dos objetos distintos con los mismos campos darían la misma cadena, con lo que un cambio real no
+  dispararía la carga. `fetcher` no participa de las dependencias, así que puede ir inline sin
+  `useCallback`.
+
+### Cinco piezas para documentación y contenido
+
+Las que faltaban para que el front de una wiki se arme con la librería. Las cinco sin
+dependencias nuevas: la regla de cero deps de runtime vale también acá.
+
+- **`KapiDiff`** — diferencias entre dos textos, lado a lado o unificadas. El motor es un **Myers
+  propio** (`diffLines`, `diffHunks`, `diffRows`, exportadas). Por qué Myers y no la tabla de
+  programación dinámica: la tabla es O(n·m) en MEMORIA SIEMPRE, o sea 25 millones de celdas para
+  dos archivos de 5.000 líneas aunque sean casi iguales; Myers tarda O((n+m)·D) con D = cantidad
+  de diferencias, y con dos versiones parecidas de un documento sale casi lineal. Lo que **no** es
+  lineal es la memoria del camino: guardar el frente de ondas de cada paso cuesta O(D²) —medido,
+  595 MB y 1,5 s con 4.000 diferencias—, así que pasadas **1.000 diferencias** devuelve el diff
+  trivial, que es correcto aunque no mínimo, en vez de colgar la pestaña. Muestra 3 líneas de
+  contexto por defecto y resume el resto, al principio Y al final (`context={Infinity}` muestra
+  todo).
+- **`KapiToc`** — índice de la página con seguimiento del scroll. **Un solo juego de listeners**
+  vía `onViewportChange`, no un `IntersectionObserver` por título: con cuarenta títulos serían
+  cuarenta observers y además habría que desempatar a mano. Los tres bordes que se sienten rotos
+  cuando faltan están en la lógica pura: arriba gana el primero, al fondo gana el último aunque no
+  haya llegado al tope, y un scroll exacto sobre un título lo marca a él y no al anterior.
+- **`KapiHighlight`** — resalta las apariciones de una consulta con `<mark>`, que es lo que un
+  lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como expresión
+  regular**: en una caja de búsqueda se escribe `(` todo el tiempo, y armar un `RegExp` con eso o
+  tira `SyntaxError` o matchea otra cosa.
+- **`KapiCodeBlock`** — bloque de código con botón de copiar. **Lo que se copia es `code`, no lo
+  que se ve**: si la app inyecta su resaltado por `children`, el portapapeles recibe igual el texto
+  limpio. El resaltado lo pone la app a propósito —un highlighter adentro sería una dependencia—.
+  Y el botón confirma sólo si copió de verdad, porque usa `KapiCopyButton`.
+- **`KapiPropsForm`** — formulario generado desde un esquema: el diálogo de "insertar bloque", la
+  configuración de un plugin, cualquier formulario que no se conoce al compilar. El esquema puede
+  cambiar en vivo y los valores se acomodan solos (`reconcilePropsFormValues`): sin eso, cambiar de
+  bloque manda campos del anterior. Un número sin elegir es `null` y no `0`, porque "sin elegir" y
+  "eligió el cero" son cosas distintas. `required` **marca, no valida**: quién decide si se puede
+  guardar es la app, con `missingPropsFormFields`.
+
+Se componen juntas en el demo, en Fundamentos · "Documentación".
+
 ### Familias de tono donde el color es de cada ítem
 
 - **Seis componentes más aceptan una familia propia de la app** en `tone`: `KapiTimeline` (por
