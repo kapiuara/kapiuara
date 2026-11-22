@@ -19,7 +19,8 @@
  *   - el CSS de `src/` y el de `tokens`: es LO ÚNICO que ningún otro test puede ver, porque jsdom
  *     no aplica CSS. Acá vivía el defecto que lo motivó.
  *   - TODO el fuente del demo (`.css`, `.ts`, `.tsx`): es literalmente lo que se fotografía. Al
- *     principio eran sólo `.css` y `.tsx`, y eso dejaba 26 archivos afuera —`toneFamilies.ts`,
+ *     principio eran sólo `.css` y `.tsx`, y eso dejaba 26 archivos `.ts` afuera (ÚNICO lugar
+ *     donde se escribe ese conteo) —`toneFamilies.ts`,
  *     `resolveTokenColors.ts`, las listas de rutas— que deciden qué se dibuja.
  * Medido sobre los últimos 40 commits sin merges: dispara en el 22% (9 de 40), y en esa misma
  * ventana sólo 7 regeneraron baselines. La diferencia son los que se escaparon. El 22% se volvió a
@@ -48,7 +49,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { argv, stdout } from "node:process";
+import { argv, env, stdout } from "node:process";
 
 /** Nombre del archivo sellado, dentro de `visual/`. */
 export const FINGERPRINT_FILE = join("visual", ".fingerprint");
@@ -83,9 +84,19 @@ const posix = (path) => path.split(/[\\/]/).join("/");
 const trackedFiles = (uiDir) => {
   let salida;
   try {
+    /* El entorno se limpia de las variables que git exporta DENTRO de un hook. `GIT_DIR` suele
+       valer `.git` —relativo—, y entonces se resuelve contra el paquete `ui` en vez de la raíz del
+       repo: medido, el gate tiraba «necesita git y un repositorio» con git y el repo ahí mismo.
+       `GIT_WORK_TREE` y `GIT_INDEX_FILE` tienen el mismo filo. Sin ellas, `git ls-files` descubre
+       el repo desde `cwd`, que es lo que este gate quiere. */
+    const sinHook = { ...env };
+    delete sinHook.GIT_DIR;
+    delete sinHook.GIT_WORK_TREE;
+    delete sinHook.GIT_INDEX_FILE;
     salida = execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], {
       cwd: uiDir,
       encoding: "utf8",
+      env: sinHook,
       stdio: ["ignore", "pipe", "pipe"]
     });
   } catch (error) {
@@ -120,9 +131,10 @@ export const isVisualInput = (relPath) => {
   const p = posix(relPath);
   if (p.includes(".test.") || p.includes(".spec.") || p.endsWith(".d.ts")) return false;
   if (p.startsWith("src/") && p.endsWith(".css")) return true;
-  // Del demo entra TODO el fuente, no sólo `.css` y `.tsx`: 26 de sus archivos son `.ts` y varios
-  // deciden qué se dibuja (`toneFamilies.ts`, `resolveTokenColors.ts`, las listas de rutas). Decir
-  // "todo el demo" y filtrar por extensión era dejar el agujero adentro del gate que lo tapa.
+  // Del demo entra TODO el fuente, no sólo `.css` y `.tsx`: varios de sus `.ts` deciden qué se
+  // dibuja (`toneFamilies.ts`, `resolveTokenColors.ts`, las listas de rutas); el conteo medido
+  // está en la cabecera. Decir "todo el demo" y filtrar por extensión era dejar el agujero adentro
+  // del gate que lo tapa.
   if (p.startsWith("demo/") && /\.(css|tsx?)$/.test(p)) return true;
   return false;
 };
