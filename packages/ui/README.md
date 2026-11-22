@@ -399,7 +399,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (18)
+### Contenido (19)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
@@ -412,6 +412,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
+- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).

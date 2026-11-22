@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+### Cinco piezas para documentación y contenido
+
+Las que faltaban para que el front de una wiki se arme con la librería. Las cinco sin
+dependencias nuevas: la regla de cero deps de runtime vale también acá.
+
+- **`KapiHighlight`** — resalta las apariciones de una consulta con `<mark>`, que es lo que un
+  lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como expresión
+  regular**: en una caja de búsqueda se escribe `(` todo el tiempo, y armar un `RegExp` con eso o
+  tira `SyntaxError` o matchea otra cosa.
+
 ### Familias de tono donde el color es de cada ítem
 
 - **Seis componentes más aceptan una familia propia de la app** en `tone`: `KapiTimeline` (por

@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (144)
+  // Componentes, contextos y constantes con prefijo Kapi (145)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -88,6 +88,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiGrid",
   "KapiEventCalendar",
   "KapiHeatmap",
+  "KapiHighlight",
   "KapiIconButton",
   "KapiIconTile",
   "KapiInput",
@@ -304,7 +305,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (221)
+  // Helpers y lógica pura (222)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -481,6 +482,7 @@ const PUBLIC_RUNTIME_API = [
   "sparklineMax",
   "sparklineTrend",
   "splitAvatarGroup",
+  "splitByQuery",
   "statClasses",
   "stepperClasses",
   "stepsClasses",
@@ -583,7 +585,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (503)
+  // Tipos y componentes con prefijo Kapi (505)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -676,6 +678,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiChecklistProps",
   "KapiAsyncTask",
   "KapiFabPanelApi",
+  "KapiHighlightProps",
+  "KapiHighlightSegment",
   "KapiTableAction",
   "KapiTableActionHandler",
   "KapiTableActionItem",

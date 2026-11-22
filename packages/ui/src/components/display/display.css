@@ -477,3 +477,13 @@
     margin-inline-start: calc(var(--kapi-avatargroup-overlap, var(--kapi-space-4)) * -1);
   }
 }
+
+/* ---------- KapiHighlight ---------- */
+.kapi {
+  .kapi-highlight__hit {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-ink);
+    border-radius: var(--kapi-radius-xs);
+    padding-inline: 1px;
+  }
+}

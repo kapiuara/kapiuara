@@ -112,3 +112,6 @@ export type { KapiTitleProps } from "./KapiTitle";
 export { KapiAnchor } from "./KapiAnchor";
 export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
 export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTitleLevel } from "./textLogic";
+export { KapiHighlight } from "./KapiHighlight";
+export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
+export { splitByQuery } from "./highlightLogic";
