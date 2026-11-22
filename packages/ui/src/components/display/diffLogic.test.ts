@@ -115,6 +115,38 @@ describe("diffLines", () => {
   });
 });
 
+describe("el techo de diferencias", () => {
+  it("con más diferencias que el techo devuelve el diff trivial, no cuelga la pestaña", () => {
+    /* El `trace` de Myers guarda el frente de ondas de CADA paso, así que la memoria es O(D²) y no
+       lineal: medido, D=4000 son 1554 ms y 595 MB, y dos páginas de 5.000 líneas sin relación
+       extrapolan a ~10 s y ~3,7 GB adentro del render. Pasado el techo se contesta el diff trivial,
+       que NO es mínimo pero sí correcto: de él se reconstruyen los dos textos. */
+    /* Los dos textos comparten 50 líneas A PROPÓSITO: con dos textos sin nada en común el diff
+       mínimo YA ES el trivial, y el test no distinguiría una cosa de la otra. Con las comunes, el
+       techo se nota: pasado el techo no sobrevive ni una línea igual. */
+    const comun = Array.from({ length: 50 }, (_, i) => `igual ${i}`);
+    const a = [...comun, ...Array.from({ length: 600 }, (_, i) => `A linea ${i}`)];
+    const b = [...comun, ...Array.from({ length: 600 }, (_, i) => `B linea ${i}`)];
+    const d = diffLines(a.join("\n"), b.join("\n"));
+    expect(d.some((l) => l.kind === "equal")).toBe(false);
+    expect(d.filter((l) => l.kind === "remove").map((l) => l.text)).toEqual(a);
+    expect(d.filter((l) => l.kind === "add").map((l) => l.text)).toEqual(b);
+    // El invariante que importa sigue valiendo aunque el camino no sea el mínimo.
+    const r = reconstruir(d);
+    expect(r.before).toEqual(a);
+    expect(r.after).toEqual(b);
+  });
+
+  it("justo por debajo del techo sigue buscando el camino mínimo", () => {
+    // 400 líneas distintas de cada lado son D=800, por debajo de 1000: no se rinde.
+    const comun = Array.from({ length: 50 }, (_, i) => `igual ${i}`);
+    const a = [...comun, ...Array.from({ length: 400 }, (_, i) => `A ${i}`)];
+    const b = [...comun, ...Array.from({ length: 400 }, (_, i) => `B ${i}`)];
+    const d = diffLines(a.join("\n"), b.join("\n"));
+    expect(d.filter((l) => l.kind === "equal")).toHaveLength(50);
+  });
+});
+
 describe("diffHunks", () => {
   const largo = (n: number, prefijo = "l") =>
     Array.from({ length: n }, (_, i) => `${prefijo}${i}`).join("\n");
