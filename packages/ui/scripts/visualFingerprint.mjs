@@ -28,30 +28,49 @@
  * recorren clic a clic. El CSS no tiene nada de eso. Un gate que molesta en uno de cada dos
  * commits se termina salteando, y un gate salteado es peor que ninguno.
  */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { argv, stdout } from "node:process";
 
 /** Nombre del archivo sellado, dentro de `visual/`. */
 export const FINGERPRINT_FILE = join("visual", ".fingerprint");
 
-const walk = (dir) => {
-  let out = [];
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (name === "node_modules" || name === "__screenshots__") continue;
-    out = out.concat(statSync(full).isDirectory() ? walk(full) : [full]);
-  }
-  return out;
-};
+/**
+ * Separador a `/`, siempre: una ruta es la misma cosa en los dos sistemas operativos.
+ *
+ * Convierte LAS DOS barras, no la del sistema que corre. Usar `sep` parecía lo correcto y no lo
+ * era: en Linux `sep` es `/`, así que una ruta con barras invertidas pasaba intacta y el gate
+ * decidía distinto según dónde corriera, que es justo lo que esto viene a impedir.
+ */
+const posix = (path) => path.split(/[\\/]/).join("/");
+
+/**
+ * Los archivos que git TIENE, no los que hay en el disco.
+ *
+ * Leer el disco hacía que la huella dependiera del checkout: un `.css` suelto sin commitear entraba
+ * en el sello local y después, en un clon limpio, la huella daba distinta y el gate se ponía rojo
+ * para todos sin que el código hubiera cambiado. Y al revés: un archivo dejado afuera del commit
+ * podía hacer pasar un sello viejo en una sola máquina. Se pide la lista a git, que es la misma en
+ * todas partes. Incluye lo stageado, que es lo correcto: es lo que va a quedar commiteado.
+ */
+const trackedFiles = (uiDir) =>
+  execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], { cwd: uiDir, encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean)
+    // Un submódulo o worktree anidado sale como UNA entrada de directorio; `isFile` lo descarta.
+    .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true);
 
 /** `true` si ese archivo puede cambiar lo que muestra una captura. Puro: decide por la ruta. */
 export const isVisualInput = (relPath) => {
-  const p = relPath.split(sep).join("/");
-  if (p.includes(".test.") || p.includes(".spec.")) return false;
+  const p = posix(relPath);
+  if (p.includes(".test.") || p.includes(".spec.") || p.endsWith(".d.ts")) return false;
   if (p.startsWith("src/") && p.endsWith(".css")) return true;
-  if (p.startsWith("demo/") && (p.endsWith(".css") || p.endsWith(".tsx"))) return true;
+  // Del demo entra TODO el fuente, no sólo `.css` y `.tsx`: 26 de sus archivos son `.ts` y varios
+  // deciden qué se dibuja (`toneFamilies.ts`, `resolveTokenColors.ts`, las listas de rutas). Decir
+  // "todo el demo" y filtrar por extensión era dejar el agujero adentro del gate que lo tapa.
+  if (p.startsWith("demo/") && /\.(css|tsx?)$/.test(p)) return true;
   return false;
 };
 
@@ -65,8 +84,15 @@ export const isVisualInput = (relPath) => {
  */
 export const fingerprintOf = (entries) => {
   const hash = createHash("sha256");
-  for (const { path, text } of [...entries].sort((a, b) => (a.path < b.path ? -1 : 1))) {
-    hash.update(path.split(sep).join("/"));
+  // Se normaliza el separador ANTES de ordenar, no al escribir. Ordenar por la ruta cruda y
+  // normalizar después dejaba el orden a merced del sistema operativo: `/` es 0x2F y `\` es 0x5C,
+  // y los dígitos y las mayúsculas caen en el medio, así que un directorio `a` junto a un archivo
+  // `a2.css` sale en un orden en Linux y en otro en Windows, y la huella difiere. Medido: con el
+  // bug puesto, el mismo árbol daba dos huellas. Normalizar los finales de línea y no el separador
+  // era arreglar la mitad del problema.
+  const normalizadas = entries.map((e) => ({ ...e, path: posix(e.path) }));
+  for (const { path, text } of normalizadas.sort((a, b) => (a.path < b.path ? -1 : 1))) {
+    hash.update(path);
     hash.update("\0");
     hash.update(text.replace(/\r\n/g, "\n"));
     hash.update("\0");
@@ -74,14 +100,15 @@ export const fingerprintOf = (entries) => {
   return hash.digest("hex");
 };
 
-/** Los archivos que entran en la huella, leídos del disco, con su ruta relativa a `uiDir`. */
+/**
+ * Los archivos que entran en la huella, con su ruta relativa a `uiDir`. La de `tokensCss` se anota
+ * SIEMPRE como `../tokens/tokens.css`, sin importar qué ruta se pase: es otro paquete y la huella
+ * no puede depender de dónde esté el repo en el disco.
+ */
 export const readVisualInputs = (uiDir, tokensCss) => {
   const entries = [];
-  for (const dir of ["src", "demo"]) {
-    for (const full of walk(join(uiDir, dir))) {
-      const rel = relative(uiDir, full);
-      if (isVisualInput(rel)) entries.push({ path: rel, text: readFileSync(full, "utf8") });
-    }
+  for (const rel of trackedFiles(uiDir)) {
+    if (isVisualInput(rel)) entries.push({ path: rel, text: readFileSync(join(uiDir, rel), "utf8") });
   }
   // Los tokens viven en otro paquete y `kapi.css` los inlinea en el build: un color que cambia ahí
   // cambia TODA captura, así que entra con una ruta estable que no depende de dónde esté el repo.
@@ -105,12 +132,19 @@ export const readFingerprint = (uiDir) => {
   }
 };
 
-/** Sella la huella de ahora. Lo llama `visual/run.sh` cuando Playwright terminó bien. */
-export const writeFingerprint = (uiDir, tokensCss) => {
+/**
+ * Sella la huella de ahora en `destino` (por defecto, el archivo del repo).
+ *
+ * `visual/run.sh` la calcula ANTES de levantar el contenedor y la escribe en un temporal, porque
+ * Playwright fotografía una COPIA del repo tomada al arrancar y la corrida dura minutos: sellar
+ * después, desde el árbol del host, certificaría como fotografiado un CSS que se editó mientras
+ * corría. El sello se mueve a su lugar sólo si Playwright terminó bien.
+ */
+export const writeFingerprint = (uiDir, tokensCss, destino = join(uiDir, FINGERPRINT_FILE)) => {
   const current = currentFingerprint(uiDir, tokensCss);
   // Sin fecha a propósito: un sello con hora cambia en cada corrida y ensucia el diff sin decir
   // nada. Lo único que importa es si el código que se fotografió es el mismo.
-  writeFileSync(join(uiDir, FINGERPRINT_FILE), `${JSON.stringify(current, null, 2)}\n`);
+  writeFileSync(destino, `${JSON.stringify(current, null, 2)}\n`);
   return current;
 };
 
@@ -118,6 +152,7 @@ export const writeFingerprint = (uiDir, tokensCss) => {
    de `new URL`, y los globals de Node IMPORTADOS de `node:process`, nunca tomados del global. */
 if (argv[2] === "--write") {
   const uiDir = join(import.meta.dirname, "..");
-  const { sha256, files } = writeFingerprint(uiDir, join(uiDir, "..", "tokens", "tokens.css"));
-  stdout.write(`visual/.fingerprint sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
+  const destino = argv[3] ?? join(uiDir, FINGERPRINT_FILE);
+  const { sha256, files } = writeFingerprint(uiDir, join(uiDir, "..", "tokens", "tokens.css"), destino);
+  stdout.write(`${FINGERPRINT_FILE} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
 }
