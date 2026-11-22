@@ -152,6 +152,25 @@ describe("diffHunks", () => {
     expect(diffHunks(d, -1)).toEqual(diffHunks(d, 0));
   });
 
+  it("avisa también de las líneas ocultas DESPUÉS del último tramo", () => {
+    /* El aviso existía sólo ANTES de cada tramo, así que las ocultas del final se contaban y se
+       tiraban: la vista parecía terminar en el último cambio. Los docs dicen que «resume el
+       resto», y el resto incluye el final. */
+    const antes = largo(30);
+    const despues = antes.replace("l2\n", "X\n");
+    const hunks = diffHunks(diffLines(antes, despues), 2);
+    expect(hunks).toHaveLength(1);
+    expect(hunks[0]?.skipped).toBe(0);
+    expect(hunks[0]?.skippedAfter).toBe(25);
+  });
+
+  it("si no quedó nada oculto al final, no hay aviso que dibujar", () => {
+    const antes = largo(6);
+    const despues = antes.replace("l5", "X");
+    const hunks = diffHunks(diffLines(antes, despues), 3);
+    expect(hunks.at(-1)?.skippedAfter).toBe(0);
+  });
+
   it("con `context: Infinity` devuelve un solo tramo con todo", () => {
     const d = diffLines(largo(20), largo(20).replace("l10", "X"));
     const hunks = diffHunks(d, Infinity);
