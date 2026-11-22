@@ -17,6 +17,10 @@ import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
 import { KapiSelect } from "./inputs/KapiSelect";
 import { KapiTable } from "./data/KapiTable";
+import { KapiAlert } from "./feedback/KapiAlert";
+import { KapiCountdown } from "./feedback/KapiCountdown";
+import { KapiEmpty } from "./feedback/KapiEmpty";
+import { KapiAvatarGroup } from "./display/KapiAvatarGroup";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
 import { slotName } from "./slotsLogic";
 
@@ -61,6 +65,51 @@ type Fixture = {
 };
 
 const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
+  alert: (m) => ({
+    // `onClose` dibuja el botón de cerrar; sin él esa parte no existe.
+    renders: [
+      {
+        ui: (
+          <KapiAlert title="Atención" onClose={() => {}} classNames={m}>
+            Revisá los datos
+          </KapiAlert>
+        )
+      }
+    ]
+  }),
+  avatarGroup: (m) => ({
+    // Más ítems que `max`, que es lo único que dibuja el "+N".
+    renders: [
+      {
+        ui: (
+          <KapiAvatarGroup
+            max={2}
+            items={[{ name: "Ana" }, { name: "Beto" }, { name: "Cris" }, { name: "Dani" }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  countdown: (m) => ({
+    // Fecha lejana y fija: con el plazo vencido el componente esconde el prefijo.
+    renders: [{ ui: <KapiCountdown to="2099-01-01T00:00:00.000Z" prefix="Cierra en" classNames={m} /> }]
+  }),
+  empty: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiEmpty
+            icon={<span>•</span>}
+            title="Sin resultados"
+            description="Probá con otro filtro"
+            action={<button type="button">Limpiar</button>}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
   codeBlock: (m) => ({
     renders: [{ ui: <KapiCodeBlock code={"a\nb"} title="archivo.ts" lineNumbers classNames={m} /> }]
   }),

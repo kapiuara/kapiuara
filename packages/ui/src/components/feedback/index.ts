@@ -7,6 +7,7 @@ export {
 } from "./KapiAlert";
 export type {
   KapiAlertLabels,
+  KapiAlertClassNames,
   KapiAlertProps,
   KapiAlertRole,
   KapiAlertTone,
@@ -62,9 +63,9 @@ export {
 } from "./progressLogic";
 export type { KapiProgressTone } from "./progressLogic";
 export { KapiEmpty } from "./KapiEmpty";
-export type { KapiEmptyProps } from "./KapiEmpty";
+export type { KapiEmptyClassNames, KapiEmptyProps } from "./KapiEmpty";
 export { KapiCountdown } from "./KapiCountdown";
-export type { KapiCountdownProps } from "./KapiCountdown";
+export type { KapiCountdownClassNames, KapiCountdownProps } from "./KapiCountdown";
 export { KapiUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./KapiUnsavedBar";
 export type { KapiUnsavedBarProps, KapiUnsavedBarLabels } from "./KapiUnsavedBar";
 export { KapiBulkBar, DEFAULT_BULK_BAR_LABELS } from "./KapiBulkBar";

@@ -3,11 +3,16 @@ import type { KapiCloseReason } from "../closeReason";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
-import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiButton } from "../inputs/KapiButton";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { ALERT_SLOTS } from "./alertSlots";
 import "./feedback.css";
+
+/** Partes de `KapiAlert` que acepta `classNames` (`root`, `icon`, `body`, `title`, `message`, `close`). */
+export type KapiAlertClassNames = KapiClassNames<"alert">;
 
 export type KapiAlertLabels = {
   /** Nombre accesible del botón de cierre (con `onClose`). */
@@ -25,6 +30,8 @@ export type KapiAlertVariant = KapiAlertTone;
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
   /** Ref al `<div>` raíz del aviso. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `icon`, `body`, `title`, `message`, `close`). Se suman a las propias. */
+  classNames?: KapiAlertClassNames | undefined;
   /**
    * Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. Una familia propia
    * de la app (`toneFamilies`) pinta el color y usa el ícono y el anuncio de `info`.
@@ -87,6 +94,7 @@ export const KapiAlert = ({
   onClose,
   labels,
   className,
+  classNames,
   role,
   style,
   ...rest
@@ -102,28 +110,34 @@ export const KapiAlert = ({
     <div
       {...rest}
       style={family.style ? { ...family.style, ...style } : style}
-      className={joinClasses(
-        "kapi-alert",
+      {...slot(
+        ALERT_SLOTS,
+        "root",
+        classNames,
         family.style ? "kapi-alert--family" : `kapi-alert--${tone}`,
         className
       )}
       role={alertRole(tone, role)}
     >
       {icon === undefined ? (
-        <Icon className="kapi-alert__ico" size={19} strokeWidth={2} color={color} />
+        <Icon {...slot(ALERT_SLOTS, "icon", classNames)} size={19} strokeWidth={2} color={color} />
       ) : icon === false || icon === null ? null : (
-        <span className="kapi-alert__ico kapi-alert__ico--custom" style={{ color }} aria-hidden="true">
+        <span
+          {...slot(ALERT_SLOTS, "icon", classNames, "kapi-alert__ico--custom")}
+          style={{ color }}
+          aria-hidden="true"
+        >
           {icon}
         </span>
       )}
-      <div className="kapi-alert__body">
-        {title && <div className="kapi-alert__title">{title}</div>}
-        {children && <div className="kapi-alert__msg">{children}</div>}
+      <div {...slot(ALERT_SLOTS, "body", classNames)}>
+        {title && <div {...slot(ALERT_SLOTS, "title", classNames)}>{title}</div>}
+        {children && <div {...slot(ALERT_SLOTS, "message", classNames)}>{children}</div>}
       </div>
       {action}
       {onClose && (
         <KapiButton
-          className="kapi-alert__close"
+          {...slot(ALERT_SLOTS, "close", classNames)}
           variant="ghost"
           size="sm"
           iconOnly

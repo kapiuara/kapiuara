@@ -600,6 +600,23 @@ usuario.
       - Es **trabajo mecánico y visible**, no una promesa: la lista es explícita y el gate exige que
         lo que está en ella siga siendo cierto, así que **sólo puede encoger** — una entrada vieja
         también pone el gate en rojo. Se puede hacer por lotes y cada lote se ve en el diff.
+      - **LOTE 1 HECHO (2026-11-22): `alert`, `empty`, `countdown`, `avatarGroup`.** La lista baja
+        de 91 a **87** y el catálogo sube de 11 a **15** componentes. 14 partes declaradas, ninguna
+        clase interna cambiada. Gate 5106 + 50 + 31 y build.
+        - **Y «mecánico» resultó ser mentira a medias, en el buen sentido: el gate enseña.** Al
+          declarar `avatarGroup`, la regla que exige que **cada clase del catálogo exista en algún
+          CSS** destapó que `.kapi-avatargroup__more` **no aparece en ningún CSS del paquete**: el
+          "+N" se distingue por el `tone="neutral"` de su avatar y esa clase no hace nada. Quedó
+          declarada sin clase propia (`null`), la clase vestigial se sigue emitiendo por si alguna
+          app la apunta desde afuera, y el motivo quedó escrito en `NOT_A_SLOT`.
+        - La otra: el "+N" lleva **dos** clases, y la regla 3 prohíbe que un `.tsx` escriba a mano
+          la clase de una parte declarada —quedaría sin `data-slot` ni `classNames`—. La de `item`
+          se toma de la tabla (`AVATAR_GROUP_SLOTS.parts.item`), no literal.
+        - **Convertir un bloque son ~6 puntos de contacto**, no uno: la tabla `<comp>Slots.ts`, el
+          tipo `Kapi<X>ClassNames`, la prop, los `slot()` del `.tsx`, el alta en `slotCatalog.ts` y
+          la baja de `PENDING_BLOCKS` — más la fixture de DOM en `slots.test.tsx`, el export del
+          barril, el nombre en `publicApi.test.ts` **y el conteo del comentario de ese archivo**,
+          que el gate exige actualizar en el mismo commit. Los 87 que quedan no son 87 ediciones.
       - Tres cosas que NO son mecánicas y conviene atacar aparte: `KapiOffcanvas` y `KapiSplitModal`
         reusan las clases `kapi-modal__*` y `KapiRailAccount` las del rail (están en
         `SHARED_UNCONVERTED`, así que un renombre no las rompe en silencio, pero convertirlas exige
