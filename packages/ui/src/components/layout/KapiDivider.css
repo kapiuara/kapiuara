@@ -19,6 +19,31 @@
     font-weight: 700;
     color: var(--kapi-muted);
   }
+
+  /*
+   * Punteado: se CAMBIA el fondo por un borde, no se le suma.
+   *
+   * `.kapi-divider` dibuja con `background` y `height: 1px`. Un `border-top: dashed` encima deja
+   * las dos líneas —la sólida del fondo y la punteada del borde— y se ve una raya doble y pesada.
+   * Por eso van los tres juntos: sin fondo, sin alto, y el borde hace la línea.
+   */
+  .kapi-divider--dashed {
+    height: 0;
+    background: none;
+    border-top: 1px dashed var(--kapi-divider);
+  }
+  .kapi-divider--dashed.kapi-divider--vertical {
+    width: 0;
+    /*
+     * `height: auto` SE REPONE acá, y no sobra: `--dashed` pone `height: 0` para que el borde sea
+     * la única línea, y viene DESPUÉS de `--vertical` en este archivo con la misma especificidad,
+     * así que le gana y el separador vertical punteado quedaba invisible.
+     */
+    height: auto;
+    border-top: 0;
+    /* Lógica, no física: en RTL la línea va del otro lado sola. */
+    border-inline-start: 1px dashed var(--kapi-divider);
+  }
 }
 
 /* Hijo directo del contenido de la cáscara: conserva su grosor cuando la página desborda (sin
