@@ -13,6 +13,7 @@ import { join } from "node:path";
 import {
   conjuntoDelArchivo,
   conjuntoEsperado,
+  exportsDe,
   deprecadoEnLaFuente,
   importaReact,
   leerFuente,
@@ -84,20 +85,68 @@ describe("origenDeCadaExport", () => {
     };
     const origen = origenDeCadaExport(barriles, resolver);
     expect(origen.has("viejo")).toBe(false);
-    expect(origen.get("nuevo")).toBe("./x");
-    expect(origen.get("PANEL_MAX")).toBe("./x");
+    expect(origen.get("nuevo")?.ruta).toBe("./x");
+    expect(origen.get("PANEL_MAX")?.ruta).toBe("./x");
   });
 
   it("un `export type` no entra: no existe en runtime", () => {
     const barriles = { "index.ts": 'export type { KapiCosa } from "./x";\nexport { f } from "./x";' };
     const origen = origenDeCadaExport(barriles, resolver);
     expect(origen.has("KapiCosa")).toBe(false);
-    expect(origen.get("f")).toBe("./x");
+    expect(origen.get("f")?.ruta).toBe("./x");
   });
 
-  it("un `a as b` se queda con el nombre de ADENTRO del módulo", () => {
-    const barriles = { "index.ts": 'export { corto as KapiLargo } from "./x";' };
-    expect(origenDeCadaExport(barriles, resolver).get("corto")).toBe("./x");
+  it("un `a as b` se indexa por el nombre de AFUERA, que es el público", () => {
+    /* Este test afirmaba lo contrario, y estaba fijando el bug como si fuera la regla: indexado por
+       el nombre de adentro, el público no está en la lista fijada y el export se descarta en
+       silencio. Un test puede consagrar un defecto; éste lo hizo hasta que el review lo miró. */
+    const m = origenDeCadaExport({ "index.ts": 'export { corto as KapiLargo } from "./x";' }, resolver);
+    expect(m.has("corto")).toBe(false);
+    expect(m.get("KapiLargo")).toEqual({ ruta: "./x", interno: "corto" });
+  });
+});
+
+describe("origenDeCadaExport, lo que el review encontró", () => {
+  const resolver = (_d, id) => id;
+
+  it("indexa un `a as b` por el nombre PÚBLICO, guardando el de adentro", () => {
+    // Indexando por el de adentro, el nombre no está en la lista pública y se descarta en silencio.
+    const m = origenDeCadaExport({ "i.ts": 'export { breakdown as countdownBreakdown } from "./x";' }, resolver);
+    expect(m.get("countdownBreakdown")).toEqual({ ruta: "./x", interno: "breakdown" });
+  });
+
+  it("una llave dentro de un JSDoc no se come el bloque entero", () => {
+    // Con `[^}]*` el patrón fallaba y se perdían TODOS los nombres de ese bloque, sin aviso.
+    const m = origenDeCadaExport(
+      { "i.ts": 'export {\n  a,\n  /** usa { algo } */\n  b\n} from "./x";' },
+      resolver
+    );
+    expect([...m.keys()].sort()).toEqual(["a", "b"]);
+  });
+
+  it("las palabras de un comentario `//` NO son exports", () => {
+    /* Medido en `components/feedback/index.ts`: entregaba 82 nombres, de los que 53 eran palabras
+       de comentarios de línea. Una que coincida con un nombre público lo mapea al módulo que no es. */
+    const m = origenDeCadaExport(
+      { "i.ts": 'export {\n  // `describe` choca con el runner de tests\n  a\n} from "./x";' },
+      resolver
+    );
+    expect([...m.keys()]).toEqual(["a"]);
+  });
+
+  it("un `//` no marca deprecado: no es un JSDoc", () => {
+    const m = origenDeCadaExport({ "i.ts": 'export {\n  // @deprecated en un comentario de línea\n  a\n} from "./x";' }, resolver);
+    expect(m.has("a")).toBe(true);
+  });
+});
+
+describe("exportsDe, formas de declaración", () => {
+  it("ve `async function`, `let`, `var` y `function*`", () => {
+    // Con sólo `const|function|class` el nombre se descartaba en silencio.
+    expect(exportsDe("export async function f() {}")).toEqual(["f"]);
+    expect(exportsDe("export let a = 1;")).toEqual(["a"]);
+    expect(exportsDe("export var b = 1;")).toEqual(["b"]);
+    expect(exportsDe("export function* g() {}")).toEqual(["g"]);
   });
 });
 

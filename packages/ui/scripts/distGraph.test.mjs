@@ -20,14 +20,38 @@ describe("alcanceDe", () => {
   });
 
   it("un ciclo no lo cuelga", () => {
-    const { leer, resolver } = falso({ "entrada": 'from "./a";', "./a": 'from "entrada";' });
-    expect(alcanceDe("entrada", leer, resolver).modulos.size).toBe(2);
+    /* Las DOS rutas arrancan con punto. La versión anterior de este test ponía la vuelta como
+       `from "entrada"`, sin punto, así que se clasificaba como paquete EXTERNO y no como arista:
+       no había ciclo y el test pasaba igual con la guarda de `visto` sacada. Lo encontró el review
+       nativo; sin él seguía ahí, verde, diciendo que cubría justo lo que no cubría. */
+    const { leer, resolver } = falso({
+      "./entrada": 'from "./a";',
+      "./a": 'from "./entrada";'
+    });
+    const r = alcanceDe("./entrada", leer, resolver);
+    expect([...r.modulos].sort()).toEqual(["./a", "./entrada"]);
+    // Y la vuelta NO es un paquete externo: es una arista del grafo.
+    expect([...r.externos]).toEqual([]);
   });
 
   it("un módulo que no existe se saltea en vez de explotar", () => {
     // Pasa de verdad: un `.css` emitido aparte, o un import que el bundler reescribió.
     const { leer, resolver } = falso({ "entrada": 'from "./falta";' });
     expect(alcanceDe("entrada", leer, resolver).modulos.size).toBe(1);
+  });
+});
+
+describe("alcanceDe, formas de import que no son `from`", () => {
+  it("sigue un `import \"./x\"` DE EFECTO, que no tiene `from`", () => {
+    /* Era un agujero del gate: con el patrón sólo-`from`, un módulo con `import "react"` de efecto
+       pasaba en VERDE y la promesa de `/logic` rompía en el consumidor. Lo encontró el review. */
+    const { leer, resolver } = falso({ "e": 'import "./x";', "./x": 'import "react";' });
+    expect(porQueNoEsPura(alcanceDe("e", leer, resolver))).toBe("importa react");
+  });
+
+  it("ve un `import()` dinámico", () => {
+    const { leer, resolver } = falso({ "e": 'const m = await import("react");' });
+    expect(porQueNoEsPura(alcanceDe("e", leer, resolver))).toBe("importa react");
   });
 });
 

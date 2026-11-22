@@ -12,8 +12,8 @@ const walk = (dir) =>
   });
 
 const archivos = leerFuente(walk, SRC);
-//  queda fuera de  (filtra los tests), así que se lee aparte: es
-// la lista fijada de la superficie pública y acá es la fuente de qué nombres pueden salir.
+// `publicApi.test.ts` queda fuera de `leerFuente` (que filtra los tests), así que se lee aparte:
+// es la lista fijada de la superficie pública y acá es la fuente de qué nombres pueden salir.
 const publicos = new Set(
   [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(([, n]) => n)
 );
