@@ -22,7 +22,8 @@
  *     principio eran sólo `.css` y `.tsx`, y eso dejaba 26 archivos `.ts` afuera (ÚNICO lugar
  *     donde se escribe ese conteo) —`toneFamilies.ts`,
  *     `resolveTokenColors.ts`, las listas de rutas— que deciden qué se dibuja.
- * Medido sobre los últimos 40 commits sin merges: dispara en el 22% (9 de 40), y en esa misma
+ * Medido el 2026-11-22 sobre los 40 commits sin merges anteriores a 43c09de0fa6e (repetible con
+ * `git log --no-merges -40`): dispara en el 22% (9 de 40), y en esa misma
  * ventana sólo 7 regeneraron baselines. La diferencia son los que se escaparon. El 22% se volvió a
  * medir DESPUÉS de ensanchar el alcance al `.ts` del demo, y da igual: los commits que tocan un
  * `.ts` del demo ya tocaban CSS o algún `.tsx`.
