@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (146)
+  // Componentes, contextos y constantes con prefijo Kapi (147)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -74,6 +74,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiDateRangePicker",
   "KapiDescriptionList",
   "KapiDialogHost",
+  "KapiDiff",
   "KapiDivider",
   "KapiDniInput",
   "KapiDropdown",
@@ -204,7 +205,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (72)
+  // Textos y valores por defecto (73)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -229,6 +230,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_DATE_PATTERN",
   "DEFAULT_DATE_RANGE_LABELS",
   "DEFAULT_DIALOG_LABELS",
+  "DEFAULT_DIFF_LABELS",
   "DEFAULT_FAB_LABELS",
   "DEFAULT_FACETED_SEARCH_LABELS",
   "DEFAULT_FILE_UPLOAD_LABELS",
@@ -307,7 +309,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (222)
+  // Helpers y lógica pura (225)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -363,6 +365,9 @@ const PUBLIC_RUNTIME_API = [
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
+  "diffHunks",
+  "diffLines",
+  "diffRows",
   "dividerClasses",
   "downloadBlob",
   "effectiveColumnWidth",
@@ -587,7 +592,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (507)
+  // Tipos y componentes con prefijo Kapi (514)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -681,6 +686,13 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAsyncTask",
   "KapiCodeBlockLabels",
   "KapiCodeBlockProps",
+  "KapiDiffHunk",
+  "KapiDiffKind",
+  "KapiDiffLabels",
+  "KapiDiffLine",
+  "KapiDiffProps",
+  "KapiDiffRow",
+  "KapiDiffView",
   "KapiFabPanelApi",
   "KapiHighlightProps",
   "KapiHighlightSegment",

@@ -399,7 +399,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (20)
+### Contenido (21)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
@@ -410,6 +410,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
+- **`KapiDiff`** — Diferencias entre dos textos, lado a lado o unificadas, con un **Myers propio** y sin dependencias. Muestra 3 líneas de contexto y resume el resto; `context={Infinity}` muestra todo.
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.

@@ -7,6 +7,7 @@ import { setMediaMatches } from "../test/matchMedia";
 import { renderKapi } from "../test/renderKapi";
 import { KapiPageHeader } from "./layout/KapiPageHeader";
 import { KapiCodeBlock } from "./display/KapiCodeBlock";
+import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
@@ -61,6 +62,25 @@ type Fixture = {
 const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   codeBlock: (m) => ({
     renders: [{ ui: <KapiCodeBlock code={"a\nb"} title="archivo.ts" lineNumbers classNames={m} /> }]
+  }),
+  diff: (m) => ({
+    renders: [
+      // Dos renders: el primero trae el cuerpo con sus tramos, el segundo el aviso de "sin
+      // diferencias", que es la única parte que no aparece cuando sí las hay.
+      {
+        ui: (
+          <KapiDiff
+            // El cambio va DESPUÉS de un tramo largo igual: así hay líneas ocultas antes y
+            // aparece el aviso `skip`, que con el cambio al principio nunca se dibuja.
+            before={Array.from({ length: 12 }, (_, i) => `x${i}`).join("\n") + "\nviejo"}
+            after={Array.from({ length: 12 }, (_, i) => `x${i}`).join("\n") + "\nnuevo"}
+            context={1}
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiDiff before="igual" after="igual" classNames={m} /> }
+    ]
   }),
   highlight: (m) => ({
     renders: [{ ui: <KapiHighlight text="un trámite" query="trámite" classNames={m} /> }]
