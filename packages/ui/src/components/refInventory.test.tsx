@@ -75,6 +75,7 @@ const {
   KapiFilterChips,
   KapiGrid,
   KapiHeatmap,
+  KapiHighlight,
   KapiIconButton,
   KapiIconTile,
   KapiInput,
@@ -201,6 +202,7 @@ const entries: Record<string, Entry> = {
     ),
     tag: "BUTTON"
   },
+  KapiHighlight: { render: (r) => <KapiHighlight {...P} text="x" ref={r} />, tag: "SPAN" },
   KapiIconButton: { render: (r) => <KapiIconButton {...P} ref={r} aria-label="Más" />, tag: "BUTTON" },
   KapiInput: { render: (r) => <KapiInput {...P} ref={r} aria-label="A" />, tag: "INPUT", lands: "id" },
   KapiInputGroup: {
