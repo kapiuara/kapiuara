@@ -60,6 +60,15 @@ describe("diffLines", () => {
     expect(d.filter((l) => l.kind === "add")).toHaveLength(0);
   });
 
+  it("un CRLF no hace que TODAS las líneas sean distintas", () => {
+    /* Partir sólo por `\n` deja un retorno de carro pegado al final de cada línea, así que
+       comparar la versión de Windows con la de Unix marca el archivo entero como cambiado, y el
+       retorno además viaja adentro del texto dibujado. */
+    const d = diffLines("a\r\nb", "a\nb");
+    expect(d.every((l) => l.kind === "equal")).toBe(true);
+    expect(d.map((l) => l.text)).toEqual(["a", "b"]);
+  });
+
   it("INVARIANTE: del diff se reconstruyen los dos textos originales", () => {
     // Es la propiedad que un Myers mal escrito rompe: pasa los ejemplos y pierde una línea.
     const casos: [string, string][] = [
@@ -130,6 +139,17 @@ describe("diffHunks", () => {
   it("sin cambios no hay tramos: no se dibuja nada", () => {
     expect(diffHunks(diffLines("a\nb", "a\nb"), 3)).toEqual([]);
     expect(diffHunks([], 3)).toEqual([]);
+  });
+
+  it("un `context` inválido NO puede contestar «no hay diferencias»", () => {
+    /* Con un negativo el rango quedaba dado vuelta (`desde` > `hasta`), no se marcaba ninguna
+       línea y el `[]` resultante lo dibuja el componente como «No hay diferencias.»: una
+       respuesta MAL, no una respuesta vacía. Un valor fuera de dominio se acota, no miente. */
+    const d = diffLines("a\nb", "a\nX");
+    for (const ctx of [-1, -5, Number.NaN, -Infinity]) {
+      expect(diffHunks(d, ctx).length, `context ${ctx}`).toBeGreaterThan(0);
+    }
+    expect(diffHunks(d, -1)).toEqual(diffHunks(d, 0));
   });
 
   it("con `context: Infinity` devuelve un solo tramo con todo", () => {

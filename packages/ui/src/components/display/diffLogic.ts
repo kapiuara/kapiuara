@@ -31,7 +31,12 @@ export type KapiDiffHunk = {
   skipped: number;
 };
 
-const lineas = (texto: string): string[] => (texto === "" ? [] : texto.split("\n"));
+/*
+ * Parte por `\n` Y por `\r\n`: partir sólo por `\n` deja el retorno de carro pegado al final de
+ * cada línea, con lo que comparar la versión de Windows de un documento con la de Unix marca el
+ * archivo ENTERO como cambiado, y el retorno además viaja adentro del texto que se dibuja.
+ */
+const lineas = (texto: string): string[] => (texto === "" ? [] : texto.split(/\r?\n/));
 
 /**
  * El camino de Myers entre dos listas, como la secuencia de operaciones.
@@ -145,6 +150,16 @@ export const diffLines = (before: string, after: string): KapiDiffLine[] => {
 };
 
 /**
+ * Acota `context` al dominio que tiene sentido.
+ *
+ * Un negativo o un `NaN` daban vuelta el rango (`desde` > `hasta`), no marcaban NINGUNA línea y el
+ * `[]` resultante lo dibuja el componente como «No hay diferencias.»: una respuesta MAL, no una
+ * respuesta vacía. Un valor fuera de dominio se acota; no se convierte en una mentira.
+ */
+const ventana = (context: number): number =>
+  context === Infinity ? Infinity : Number.isFinite(context) ? Math.max(0, Math.trunc(context)) : 0;
+
+/**
  * Corta el resultado en tramos, dejando `context` líneas iguales alrededor de cada cambio.
  *
  * Sin esto, comparar dos versiones de un documento largo muestra el documento entero con tres
@@ -155,11 +170,12 @@ export const diffLines = (before: string, after: string): KapiDiffLine[] => {
  */
 export const diffHunks = (lines: readonly KapiDiffLine[], context = 3): KapiDiffHunk[] => {
   if (lines.length === 0) return [];
+  const ctx = ventana(context);
   const interesa = new Set<number>();
   lines.forEach((l, idx) => {
     if (l.kind === "equal") return;
-    const desde = Math.max(0, idx - context);
-    const hasta = Math.min(lines.length - 1, idx + context);
+    const desde = Math.max(0, idx - ctx);
+    const hasta = Math.min(lines.length - 1, idx + ctx);
     for (let x = desde; x <= hasta; x++) interesa.add(x);
   });
   if (interesa.size === 0) return [];
