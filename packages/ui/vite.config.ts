@@ -11,7 +11,9 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: "src/index.ts",
+      // Dos entradas: el barrel de siempre y `@kapiuara/ui/logic`, la parte que no necesita React.
+      // `src/logic.ts` se GENERA (`node scripts/gen-logic-entry.mjs`) y lo verifica su test.
+      entry: ["src/index.ts", "src/logic.ts"],
       formats: ["es"],
       cssFileName: "kapi"
     },
