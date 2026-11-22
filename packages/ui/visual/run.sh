@@ -68,6 +68,8 @@ rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 # tomada al arrancar y la corrida dura minutos: sellar después, desde el árbol del host, certificaría
 # como fotografiado un CSS editado mientras corría — justo la obsolescencia silenciosa que el gate
 # viene a evitar. Se guarda en un temporal y se mueve a su lugar sólo si Playwright terminó bien.
+# El `set -eu` de arriba cubre este paso: si el sellado falla (sin git, fuera de un repo), el script
+# corta acá y NO levanta el contenedor, en vez de fotografiar y después copiar un sello vacío.
 SEAL=$(mktemp)
 trap 'rm -f "$SEAL"' EXIT
 node "$UI_DIR/scripts/visualFingerprint.mjs" --write "$SEAL" >/dev/null

@@ -18,9 +18,22 @@
  * Qué entra, y por qué sólo eso:
  *   - el CSS de `src/` y el de `tokens`: es LO ÚNICO que ningún otro test puede ver, porque jsdom
  *     no aplica CSS. Acá vivía el defecto que lo motivó.
- *   - el demo (`.tsx` y `.css`): es literalmente lo que se fotografía.
- * Medido sobre los últimos 40 commits sin merges: esto dispara en el 22% (9 de 40), y en esa misma
- * ventana sólo 7 regeneraron baselines. La diferencia son los que se escaparon.
+ *   - TODO el fuente del demo (`.css`, `.ts`, `.tsx`): es literalmente lo que se fotografía. Al
+ *     principio eran sólo `.css` y `.tsx`, y eso dejaba 26 archivos afuera —`toneFamilies.ts`,
+ *     `resolveTokenColors.ts`, las listas de rutas— que deciden qué se dibuja.
+ * Medido sobre los últimos 40 commits sin merges: dispara en el 22% (9 de 40), y en esa misma
+ * ventana sólo 7 regeneraron baselines. La diferencia son los que se escaparon. El 22% se volvió a
+ * medir DESPUÉS de ensanchar el alcance al `.ts` del demo, y da igual: los commits que tocan un
+ * `.ts` del demo ya tocaban CSS o algún `.tsx`.
+ *
+ * DOS ASIMETRÍAS, las dos conocidas y las dos fallan en ROJO (nunca en verde, que sería el fallo
+ * grave). La huella se calcula sobre los archivos que git TIENE, pero el contenedor fotografía una
+ * copia del árbol entero, archivos sin versionar incluidos; y el contenido de cada archivo se lee
+ * del árbol de trabajo, no del commit. O sea que un `.css` nuevo sin agregar cambia las fotos sin
+ * entrar al sello, y al commitearlo el gate se pone rojo una vez aunque las fotos estén bien; y
+ * sellar con ediciones sin commitear deja un sello que un clon limpio no reproduce. En los dos
+ * casos el gate RECLAMA y se corre `test:visual` de nuevo. Se prefiere así: el modo de falla que
+ * este gate existe para evitar es el silencioso, no el ruidoso.
  *
  * LÍMITE HONESTO: los `.tsx` de `src/` quedan AFUERA. Un cambio de markup mueve píxeles y esto no
  * lo va a avisar. Se dejan afuera porque tocan en el 42% de los commits —el doble— y porque esos
@@ -55,12 +68,29 @@ const posix = (path) => path.split(/[\\/]/).join("/");
  * podía hacer pasar un sello viejo en una sola máquina. Se pide la lista a git, que es la misma en
  * todas partes. Incluye lo stageado, que es lo correcto: es lo que va a quedar commiteado.
  */
-const trackedFiles = (uiDir) =>
-  execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], { cwd: uiDir, encoding: "utf8" })
+const trackedFiles = (uiDir) => {
+  let salida;
+  try {
+    salida = execFileSync("git", ["ls-files", "-z", "--", "src", "demo"], {
+      cwd: uiDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+  } catch {
+    /* Sin git no se puede saber qué está versionado, y este gate NO adivina leyendo el disco: eso
+       era justo el defecto anterior. Pasa en un tarball del fuente, en una imagen de CI sin git, y
+       dentro del contenedor de Playwright, que copia el repo con `--exclude=./.git`. */
+    throw new Error(
+      "El gate de baselines necesita `git` y un repositorio: la huella se calcula sobre los " +
+        "archivos versionados, no sobre lo que haya en el disco. Corré `pnpm check` desde un clon."
+    );
+  }
+  return salida
     .split("\0")
     .filter(Boolean)
     // Un submódulo o worktree anidado sale como UNA entrada de directorio; `isFile` lo descarta.
     .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true);
+};
 
 /** `true` si ese archivo puede cambiar lo que muestra una captura. Puro: decide por la ruta. */
 export const isVisualInput = (relPath) => {
@@ -94,7 +124,8 @@ export const fingerprintOf = (entries) => {
   for (const { path, text } of normalizadas.sort((a, b) => (a.path < b.path ? -1 : 1))) {
     hash.update(path);
     hash.update("\0");
-    hash.update(text.replace(/\r\n/g, "\n"));
+    // `\r\n?`, no sólo `\r\n`: un CR solo es raro pero rompe la misma promesa de determinismo.
+    hash.update(text.replace(/\r\n?/g, "\n"));
     hash.update("\0");
   }
   return hash.digest("hex");
