@@ -140,6 +140,24 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("una familia SIN registrar cae al color por nombre, no a un avatar transparente", () => {
+    // Es la promesa del fallback, y no estaba probada: el resolver devuelve `undefined` y el
+    // avatar tiene que volver a `auto`, que es su default. Con la misma persona, el color tiene
+    // que ser el MISMO que sin tono, porque los dos salen del nombre.
+    const { container } = renderKapi(
+      <KapiRoot toneFamilies={families}>
+        <KapiAvatar name="Ana Pérez" tone={"ucuBlu" as never} />
+        <KapiAvatar name="Ana Pérez" />
+      </KapiRoot>
+    );
+    const [conTypo, sinTono] = [...container.querySelectorAll<HTMLElement>(".kapi-avatar")];
+    expect(conTypo?.className).not.toContain("kapi-avatar--family");
+    expect(conTypo?.className).toBe(sinTono?.className);
+    expect(conTypo?.getAttribute("style")).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("KapiAvatar");
+  });
+
   it("el tamaño en px del avatar convive con los slots de la familia", () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={families}>

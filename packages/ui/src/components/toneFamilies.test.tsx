@@ -9,6 +9,8 @@ import { KapiButton } from "./inputs/KapiButton";
 import { KapiRoot } from "./layout/KapiRoot";
 import { KapiText } from "./display/KapiText";
 import { KapiTitle } from "./display/KapiTitle";
+import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiNavBadge } from "./navigation/KapiNavBadge";
 
 // `ucuBlue` y `ember` se declaran en `tone.types.test.tsx` (la ampliación de `KapiCustomTones`).
 const families = defineToneFamilies({
@@ -147,6 +149,57 @@ describe("familias de tono: los componentes las dibujan", () => {
     expect(screen.getByText("Clamp").style.getPropertyValue("--kapi-text-lines")).toBe("2");
     expect(screen.getByText("Clamp").style.getPropertyValue("--kapi-tone")).not.toBe("");
     expect(screen.getByRole("heading", { name: "Título" }).className).toContain("kapi-text--tone-family");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("KapiAccessCard: el recuadro del ícono toma el color de marca del sistema que abre", async () => {
+    // Es el caso que pedía esto: una grilla de accesos donde cada sistema lleva SU color.
+    const { container } = renderKapi(
+      <KapiRoot toneFamilies={families}>
+        <KapiAccessCard icon={<span />} title="Gestión" tone="ucuBlue" href="#a" />
+        <KapiAccessCard icon={<span />} title="Trámites" tone="ember" href="#b" />
+        <KapiAccessCard icon={<span />} title="Sin marca" href="#c" />
+      </KapiRoot>
+    );
+    const cards = [...container.querySelectorAll<HTMLElement>(".kapi-accesscard")];
+    expect(cards[0]?.className).toContain("kapi-accesscard--family");
+    expect(cards[0]?.style.getPropertyValue("--kapi-tone")).toBe("var(--kapi-family-ucuBlue)");
+    expect(cards[1]?.style.getPropertyValue("--kapi-tone-bg")).toBe("var(--kapi-family-ember-bg)");
+    // Sin tono sigue siendo el primario de la librería, sin slots inline.
+    expect(cards[2]?.className).toContain("kapi-accesscard--primary");
+    expect(cards[2]?.getAttribute("style")).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("KapiAccessCard: una familia SIN registrar cae al primario, no a una card sin color", () => {
+    // El otro lado de la promesa: la clase `--family` sin sus variables deja el recuadro del ícono
+    // transparente, así que el fallback tiene que ser el primario de la librería y sin slots.
+    const { container } = renderKapi(
+      <KapiRoot toneFamilies={families}>
+        <KapiAccessCard icon={<span />} title="Typo" tone={"ucuBlu" as never} href="#a" />
+      </KapiRoot>
+    );
+    const card = container.querySelector<HTMLElement>(".kapi-accesscard") as HTMLElement;
+    expect(card.className).toContain("kapi-accesscard--primary");
+    expect(card.className).not.toContain("--family");
+    expect(card.getAttribute("style")).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("KapiAccessCard");
+  });
+
+  it("KapiNavBadge: el aviso de la navegación con el color de la app, y el texto accesible intacto", async () => {
+    const { container } = renderKapi(
+      <KapiRoot toneFamilies={families}>
+        <KapiNavBadge value={3} tone="ucuBlue" label="3 trámites nuevos" />
+      </KapiRoot>
+    );
+    const visible = container.querySelector<HTMLElement>(".kapi-badge") as HTMLElement;
+    expect(visible.className).toContain("kapi-badge--family");
+    expect(visible.style.getPropertyValue("--kapi-tone")).toBe("var(--kapi-family-ucuBlue)");
+    // Lo visible es `aria-hidden` y el texto va aparte: la familia no toca eso.
+    expect(screen.getByText("3 trámites nuevos")).toBeInTheDocument();
+    expect(warn).not.toHaveBeenCalled();
     expect(await axe(container)).toHaveNoViolations();
   });
 

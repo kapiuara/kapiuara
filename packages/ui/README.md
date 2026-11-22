@@ -2445,11 +2445,25 @@ declare module "@kapiuara/ui" {
   de toda la app (`bg`, `card`, `ink`) y adivinarlas sale mal, acá es un solo acento y adaptarlo conserva el
   significado. La asimetría está explicada entera arriba, en `brandTheme`.
 - **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText`, `KapiTitle`, `KapiTag`,
-  `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation` y `KapiSlider`. Los demás componentes con
-  `tone` siguen con `KapiTone` cerrado y **rechazan** un nombre propio al compilar (se van sumando).
+  `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation`, `KapiSlider`, `KapiSparkline`,
+  `KapiAvatar`, `KapiAvatarGroup`, `KapiTimeline`, `KapiSegmented`, `KapiAccessCard` y
+  `KapiNavBadge`. Los demás componentes con `tone` lo **rechazan** al compilar.
+- **Dónde NO valen, y no es una tarea pendiente**: hay tres `tone` que no son un color, sino un
+  comportamiento, así que una familia no tiene qué contestar. `KapiConfirm` mapea cada tono a un
+  **ícono** y al **texto por defecto** del botón de confirmar (`Sí` / `Eliminar` / `Continuar`);
+  un ítem de menú sólo distingue la **acción destructiva** (`is-danger`), que es semántica y no
+  color de marca; y el `tone` de `KapiChatDivider` es un alias deprecado de `variant` (`day` /
+  `unread`), que separa, no pinta. Lo fija `toneFamilies.types.test.tsx` con el motivo al lado.
+- **Un tono por ítem** (`KapiTimeline`, `KapiSegmented`, `KapiAvatarGroup`): el color no sale de una prop
+  del componente sino de cada elemento de la lista, y el resolver es un hook, que no se puede llamar dentro
+  de un `map`. Esos componentes piden el resolver **una vez** y lo usan por ítem, así que cada punto, opción
+  o persona lleva **su** familia, no la del primero. Lo demás es igual: una familia sin registrar cae al
+  default del componente y avisa **una vez por nombre**, no una vez por ítem.
 - **Un nombre sin registrar no falla en silencio**: el componente se dibuja con su color por defecto y avisa por
   `console.warn` en desarrollo, igual que una familia mal declarada (nombre reservado, color que no parsea).
-- **Nombres**: letras y dígitos, sin guion; no pueden ser un tono, `error` ni una forma (`solid`, `outline`…).
+- **Nombres**: letras y dígitos, sin guion; no pueden ser un tono, `error`, una forma (`solid`, `outline`…)
+  ni `auto` (el color por nombre de `KapiAvatar`): donde la palabra ya significa otra cosa, la familia nunca
+  se podría leer, así que se rechaza al registrarla con el motivo en vez de funcionar a medias.
 - **Es global a propósito** (ampliación de módulo, como el `DefaultTheme` de styled-components): el conjunto de
   familias es de la app, no de cada llamada. Declara `toneFamilies` fuera del componente o con `useMemo`.
 - **Contraste**: `checkToneFamilyContrast(toneFamilies)` mide las dos mitades con `checkThemeContrast` y
