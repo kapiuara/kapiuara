@@ -15,7 +15,13 @@
 import { readFileSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 
-const DESDE = /from\s*["']([^"']+)["']/g;
+/*
+ * Todas las formas que traen un módulo, no sólo `from`. Un `import "./x"` DE EFECTO no tiene
+ * `from`, así que con el patrón anterior era invisible: un módulo con `import "react"` pasaba el
+ * gate en verde y la promesa de `/logic` rompía en el consumidor. Lo encontró el review nativo.
+ * Cubre `from "x"`, `import "x"` e `import("x")` dinámico.
+ */
+const DESDE = /(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g;
 const ES_REACT = /^react(-dom)?($|\/)/;
 
 /**
@@ -91,10 +97,17 @@ export const deprecadoEnLaFuente = (texto, nombre) => {
   return previo !== null && /@deprecated/.test(previo[1]);
 };
 
-/** Los `export const`/`function`/`class` de un módulo. */
+/**
+ * Los nombres que un módulo declara y exporta.
+ *
+ * Cubre `const`, `let`, `var`, `function`, `function*`, `class` y el `async function`. Con sólo
+ * `const|function|class`, un `export async function` o un `export let` eran invisibles y el nombre
+ * se descartaba en silencio. Hoy no hay ninguno en `src/`, así que era latente, pero el modo de
+ * falla era el silencioso. Lo encontró el review nativo.
+ */
 export const exportsDe = (texto) => [
   ...new Set(
-    [...texto.matchAll(/^export\s+(?:const|function|class)\s+([A-Za-z_$][\w$]*)/gm)].map(
+    [...texto.matchAll(/^export\s+(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm)].map(
       ([, n]) => n
     )
   )
@@ -110,12 +123,43 @@ export const exportsDe = (texto) => [
  * falla en ningún test y aparece en producción.
  */
 export const origenDeCadaExport = (barriles, resolver) => {
-  const BLOQUE = /export\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']/g;
+  /*
+   * Los bloques se ESCANEAN, no se matchean con `[^}]*`: una llave dentro de un JSDoc del bloque
+   * hacía fallar el patrón y se perdían TODOS los nombres de ese bloque, en silencio. Medido: un
+   * `/** usa { algo } *\/` dejaba el bloque entero en cero. Lo encontró el review nativo.
+   */
+  const bloquesDe = (texto) => {
+    const out = [];
+    const INICIO = /export\s*\{/g;
+    for (const m of texto.matchAll(INICIO)) {
+      let i = m.index + m[0].length;
+      let nivel = 1;
+      let enBloque = false;
+      let enLinea = false;
+      while (i < texto.length && nivel > 0) {
+        const dos = texto.slice(i, i + 2);
+        if (enBloque) {
+          if (dos === "*/") { enBloque = false; i += 2; continue; }
+        } else if (enLinea) {
+          if (texto[i] === "\n") enLinea = false;
+        } else if (dos === "/*") { enBloque = true; i += 2; continue; }
+        else if (dos === "//") { enLinea = true; i += 2; continue; }
+        else if (texto[i] === "{") nivel += 1;
+        else if (texto[i] === "}") nivel -= 1;
+        i += 1;
+      }
+      if (nivel !== 0) continue;
+      const lista = texto.slice(m.index + m[0].length, i - 1);
+      const cola = /^\s*from\s*["']([^"']+)["']/.exec(texto.slice(i));
+      if (cola !== null) out.push([lista, cola[1]]);
+    }
+    return out;
+  };
   const out = new Map();
   for (const [ruta, texto] of Object.entries(barriles)) {
     // Sin los `export type`: un tipo no existe en runtime y no puede salir por `/logic`.
     const limpio = texto.replace(/export\s+type\s*\{[^}]*\}\s*from\s*["'][^"']+["'];?/g, "");
-    for (const [, lista, id] of limpio.matchAll(BLOQUE)) {
+    for (const [lista, id] of bloquesDe(limpio)) {
       const destino = resolver(ruta, id);
       if (!destino) continue;
       /* Se recorre la lista en ORDEN, alternando comentarios e identificadores: un comentario
@@ -124,19 +168,32 @@ export const origenDeCadaExport = (barriles, resolver) => {
          termina pegado al nombre equivocado. Pasó: descartó 109 exports buenos y dejó pasar tres
          deprecados. */
       let comentario = "";
-      for (const [, bloque, nombre] of lista.matchAll(
-        /(\/\*[\s\S]*?\*\/)|([A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?)/g
+      /* Se reconocen las TRES formas: bloque `/* *\/`, línea `//` e identificador. Reconociendo
+         sólo el bloque, las palabras de un comentario `//` entran como nombres de export: medido,
+         este barril entregaba `describe` y `countdownLogic` como exports. Una palabra que coincida
+         con un nombre público lo mapea al módulo equivocado, que es el defecto del que ya salieron
+         `formatCount` y compañía. Un `//` tampoco es un JSDoc: no marca deprecado. */
+      for (const [, bloque, linea, nombre] of lista.matchAll(
+        /(\/\*[\s\S]*?\*\/)|(\/\/[^\n]*)|([A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?)/g
       )) {
         if (bloque !== undefined) {
           comentario = bloque;
           continue;
         }
-        const limpio = nombre.trim().split(/\s+as\s+/)[0];
+        if (linea !== undefined) continue;
+        /* Un `a as b` se indexa por `b`, el nombre PÚBLICO, guardando `a` para poder reexportarlo.
+           Indexando por el de adentro, el nombre no está en la lista pública y se descarta en
+           silencio: `countdownBreakdown` y `describeCountdown` (`breakdown as …`, `describe as …`
+           en `components/feedback/index.ts`) faltaban en `/logic` por esto. Lo encontró el review
+           nativo; los dos son públicos y no usan React. */
+        const partes = nombre.trim().split(/\s+as\s+/);
+        const limpio = partes[partes.length - 1];
+        const interno = partes[0];
         /* Un alias `@deprecated` NO entra. `/logic` es una entrada NUEVA, y meter en ella nombres
            ya marcados para irse en 1.0 es publicar deuda recién estrenada: el consumidor que la
            adopta hoy escribe código a migrar antes de la 1.0, con el nombre canónico ahí al lado.
            Siguen saliendo por `@kapiuara/ui`, donde ya existían. */
-        if (!/@deprecated/.test(comentario)) out.set(limpio, destino);
+        if (!/@deprecated/.test(comentario)) out.set(limpio, { ruta: destino, interno });
         comentario = "";
       }
     }
@@ -181,12 +238,23 @@ export const conjuntoEsperado = (archivos, raiz, publicos) => {
   );
   const sinReact = new Set(modulosSinReact(archivos));
   const out = new Map();
-  for (const [nombre, ruta] of origenDeCadaExport(barriles, resolver)) {
+  const visto = new Map();
+  for (const [nombre, { ruta, interno }] of origenDeCadaExport(barriles, resolver)) {
     if (!publicos.has(nombre) || !sinReact.has(ruta)) continue;
-    if (!exportsDe(archivos[ruta]).includes(nombre)) continue;
-    if (deprecadoEnLaFuente(archivos[ruta], nombre)) continue;
+    if (!exportsDe(archivos[ruta]).includes(interno)) continue;
+    if (deprecadoEnLaFuente(archivos[ruta], interno)) continue;
+    /* Dos orígenes para el mismo nombre público se gritan, no se resuelven: el mapa se quedaba con
+       el último en silencio, y eso entrega una función distinta de la que da el barrel. Hoy no
+       pasa en ningún nombre (medido), así que es una red, no un arreglo. */
+    if (visto.has(nombre) && visto.get(nombre) !== ruta) {
+      throw new Error(
+        `«${nombre}» sale de dos módulos distintos (${visto.get(nombre)} y ${ruta}); elegí uno en el barril`
+      );
+    }
+    visto.set(nombre, ruta);
     const rel = "./" + relative(raiz, ruta).replace(/\\/g, "/").replace(/\.tsx?$/, "");
-    out.set(rel, [...(out.get(rel) ?? []), nombre]);
+    const salida = interno === nombre ? nombre : `${interno} as ${nombre}`;
+    out.set(rel, [...(out.get(rel) ?? []), salida]);
   }
   return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([r, n]) => [r, [...n].sort()]));
 };

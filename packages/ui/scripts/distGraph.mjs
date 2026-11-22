@@ -6,7 +6,13 @@
  * `external` mal puesto pueden meter React en la cadena de `dist/logic.js` sin tocar una línea de
  * `src`. El consumidor importa `dist`, así que la promesa se verifica ahí.
  */
-const DESDE = /from\s*["']([^"']+)["']/g;
+/*
+ * Todas las formas que traen un módulo, no sólo `from`. Un `import "./x"` DE EFECTO no tiene
+ * `from`, así que con el patrón anterior era invisible: un módulo con `import "react"` pasaba el
+ * gate en verde y la promesa de `/logic` rompía en el consumidor. Lo encontró el review nativo.
+ * Cubre `from "x"`, `import "x"` e `import("x")` dinámico.
+ */
+const DESDE = /(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g;
 const ES_REACT = /^react(-dom)?($|\/)/;
 
 /**
