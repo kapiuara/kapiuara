@@ -1,4 +1,5 @@
 import "./KapiSteps.css";
+import { useId } from "react";
 import type { OlHTMLAttributes, ReactNode, Ref } from "react";
 import { Check, X } from "lucide-react";
 import { joinClasses } from "../rootProps";
@@ -24,6 +25,12 @@ export type KapiStep<Id extends string = string> = {
   description?: ReactNode | undefined;
   /** Estado explícito; gana sobre el derivado de `current`. */
   status?: KapiStepStatus | undefined;
+  /**
+   * Con `onSelect`, deja el paso sin apretar: es un `<button disabled>`, así que el teclado lo
+   * saltea solo. Sin `onSelect` no hace nada. Sirve para un paso al que todavía no se puede saltar.
+   * @default false
+   */
+  disabled?: boolean | undefined;
 };
 
 /** Texto oculto que anuncia el estado de cada paso a lectores de pantalla. */
@@ -39,10 +46,15 @@ export const DEFAULT_STEPS_LABELS: KapiStepsLabels = {
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<ol>`. `Id` se infiere de `steps`,
  * sin escribir el argumento de tipo.
+ *
+ * `onSelect` se omite del tipo nativo porque choca: React ya declara un `onSelect` para el evento
+ * `select` del DOM, y sin omitirlo el parámetro de nuestro handler llega como
+ * `string | SyntheticEvent` y el consumidor no puede usar el id sin castear. Un evento `select`
+ * sobre un `<ol>` no significa nada, así que no se pierde nada.
  */
 export type KapiStepsProps<Id extends string = string> = Omit<
   OlHTMLAttributes<HTMLOListElement>,
-  "children"
+  "children" | "onSelect"
 > & {
   /** Pasos del circuito, en orden. */
   steps: readonly KapiStep<Id>[];
@@ -54,6 +66,12 @@ export type KapiStepsProps<Id extends string = string> = Omit<
   size?: KapiStepsSize | undefined;
   /** Textos de estado para lectores de pantalla (clave `steps`). */
   labels?: KapiLabelsOverride<KapiStepsLabels> | undefined;
+  /**
+   * Avisa con el id del paso apretado. **Pasarla vuelve cada paso un `<button>`**; sin ella el
+   * componente queda de solo lectura y su markup no cambia. `NoInfer` para que un literal suelto
+   * acá no ancle `Id`: los ids salen de `steps`.
+   */
+  onSelect?: ((id: NoInfer<Id>) => void) | undefined;
   /** Ref al `<ol>`. */
   ref?: Ref<HTMLOListElement> | undefined;
 };
@@ -61,9 +79,13 @@ export type KapiStepsProps<Id extends string = string> = Omit<
 const ICON = { size: 14, strokeWidth: 3, "aria-hidden": true } as const;
 
 /**
- * Pasos de un circuito, de solo lectura (p. ej. los estados de un trámite). No navega: para un
- * formulario por pasos usar `KapiWizard`. Es un `<ol>` con `aria-current="step"` en el paso actual y
- * el estado de cada paso como texto oculto.
+ * Pasos de un circuito (p. ej. los estados de un trámite). Es un `<ol>` con `aria-current="step"`
+ * en el paso actual y el estado de cada paso como texto oculto.
+ *
+ * **De solo lectura por defecto, e interactivo sólo con `onSelect`**, que envuelve cada paso en un
+ * `<button>`. Es el indicador, no el flujo: un formulario por pasos —que dibuja el contenido de
+ * cada uno y controla el avance— sigue siendo `KapiWizard`. Acá los pasos se muestran y, si el
+ * consumidor quiere, se saltan.
  */
 export function KapiSteps<Id extends string = string>({
   steps,
@@ -71,33 +93,78 @@ export function KapiSteps<Id extends string = string>({
   orientation = "vertical",
   size = "md",
   labels,
+  onSelect,
   className,
   ref,
   ...rest
 }: KapiStepsProps<Id>) {
   const tx = useLabels("steps", DEFAULT_STEPS_LABELS, labels);
+  const uid = useId();
   const { statuses, currentIndex } = resolveSteps(steps, current);
 
   return (
     <ol {...rest} ref={ref} className={joinClasses(stepsClasses(orientation, size), className)}>
       {steps.map((step, i) => {
         const status = statuses[i] ?? "upcoming";
-        return (
-          <li
-            key={step.id}
-            className={`kapi-steps__item is-${status}`}
-            aria-current={i === currentIndex ? "step" : undefined}
-          >
+        const labelId = `${uid}-${i}-l`;
+        const srId = `${uid}-${i}-s`;
+        const descId = `${uid}-${i}-d`;
+        // El contenido es el MISMO en los dos caminos: el botón lo envuelve, no lo reemplaza.
+        // Así el nombre accesible del botón sale del label, del estado oculto y de la descripción,
+        // y el marcador queda afuera porque es `aria-hidden`.
+        const contenido = (
+          <>
             <span className="kapi-steps__head">
               <span className="kapi-steps__marker" aria-hidden="true">
                 {status === "complete" ? <Check {...ICON} /> : status === "error" ? <X {...ICON} /> : i + 1}
               </span>
             </span>
             <span className="kapi-steps__body">
-              <span className="kapi-steps__label">{step.label}</span>
-              <span className="kapi-steps__sr"> ({tx[status]})</span>
-              {step.description != null && <span className="kapi-steps__desc">{step.description}</span>}
+              <span id={labelId} className="kapi-steps__label">
+                {step.label}
+              </span>
+              <span id={srId} className="kapi-steps__sr">
+                {" "}
+                ({tx[status]})
+              </span>
+              {step.description != null && (
+                <span id={descId} className="kapi-steps__desc">
+                  {step.description}
+                </span>
+              )}
             </span>
+          </>
+        );
+        return (
+          <li
+            key={step.id}
+            className={`kapi-steps__item is-${status}`}
+            // Va en el `<li>` y no en el botón: el paso actual lo es dentro de la lista, y moverlo
+            // al botón lo ataría a que el paso sea apretable.
+            aria-current={i === currentIndex ? "step" : undefined}
+          >
+            {onSelect ? (
+              <button
+                type="button"
+                className="kapi-steps__btn"
+                disabled={step.disabled}
+                /*
+                 * El nombre se compone con `aria-labelledby`, NO dejando que el botón lo derive de
+                 * su contenido. Medido: derivándolo, el algoritmo recorta cada nodo y los concatena
+                 * SIN separador, y el botón se llama «Iniciado(Completado)Mesa de entradas» —un
+                 * espacio agregado adentro del span no arregla nada, porque es justo lo que se
+                 * recorta. Con una lista de ids, en cambio, el algoritmo une los nombres de los
+                 * elementos referenciados con un espacio. El marcador sigue afuera por su
+                 * `aria-hidden`, y así además queda fuera por no estar referenciado.
+                 */
+                aria-labelledby={`${labelId} ${srId}${step.description != null ? ` ${descId}` : ""}`}
+                onClick={() => onSelect(step.id)}
+              >
+                {contenido}
+              </button>
+            ) : (
+              contenido
+            )}
           </li>
         );
       })}
