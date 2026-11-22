@@ -5,6 +5,7 @@ import {
   defineToneFamilies,
   RESERVED_TONE_NAMES,
   resolveToneFamilies,
+  resolveToneLook,
   toneFamilyStyle
 } from "./toneFamilyLogic";
 
@@ -136,7 +137,8 @@ describe("resolveToneFamilies", () => {
       "solid",
       "outline",
       "tonal",
-      "ghost"
+      "ghost",
+      "auto"
     ]) {
       expect(RESERVED_TONE_NAMES.has(name), name).toBe(true);
     }
@@ -216,5 +218,54 @@ describe("checkToneFamilyContrast", () => {
 
   it("ignora las familias inválidas: de eso se ocupa `resolveToneFamilies`", () => {
     expect(checkToneFamilyContrast({ primary: ucuBlue, roto: { color: "azulito" } } as never)).toEqual([]);
+  });
+});
+
+describe("resolveToneLook", () => {
+  const names: ReadonlySet<string> = new Set(["ucuBlue"]);
+
+  it("deja pasar un tono de la librería sin estilo y sin reclamar", () => {
+    expect(resolveToneLook(names, "danger")).toEqual({
+      tone: "danger",
+      style: undefined,
+      unregistered: null
+    });
+  });
+
+  it("deja pasar `undefined` (el default del componente) sin reclamar", () => {
+    expect(resolveToneLook(names, undefined)).toEqual({
+      tone: undefined,
+      style: undefined,
+      unregistered: null
+    });
+  });
+
+  it("devuelve los cuatro slots locales de una familia registrada", () => {
+    const look = resolveToneLook(names, "ucuBlue");
+    expect(look.tone).toBe("ucuBlue");
+    expect(look.unregistered).toBeNull();
+    expect(look.style).toEqual(toneFamilyStyle("ucuBlue"));
+  });
+
+  it("una familia SIN registrar cae al default y se nombra, en vez de quedar sin color", () => {
+    // `var(--kapi-family-ucuBleu)` no existe: el color se resolvería a nada y el elemento quedaría
+    // transparente. Por eso vuelve `undefined` (el default del componente) y nombra al culpable.
+    expect(resolveToneLook(names, "ucuBleu")).toEqual({
+      tone: undefined,
+      style: undefined,
+      unregistered: "ucuBleu"
+    });
+  });
+
+  it("una palabra reservada NUNCA es una familia, ni siquiera si la app registró ese nombre", () => {
+    // `tone="solid"` es una FORMA en KapiBadge y `tone="auto"` el color automático de KapiAvatar:
+    // leerlos como familia los rompería. Por eso `RESERVED_TONE_NAMES` gana sobre el registro.
+    const confundidas: ReadonlySet<string> = new Set(["solid", "auto"]);
+    expect(resolveToneLook(confundidas, "solid").style).toBeUndefined();
+    expect(resolveToneLook(confundidas, "auto")).toEqual({
+      tone: "auto",
+      style: undefined,
+      unregistered: null
+    });
   });
 });
