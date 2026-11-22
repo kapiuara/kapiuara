@@ -71,6 +71,17 @@ export type KapiDiffHunk = {
 const lineas = (texto: string): string[] => (texto === "" ? [] : texto.split(/\r?\n/));
 
 /**
+ * Si en la diagonal `k` del paso `d` el camino viene de ARRIBA (consumir de `b`) y no de la
+ * izquierda.
+ *
+ * Tiene que ser la MISMA decisión en la ida y en la vuelta. Estaba escrita dos veces a mano, y si
+ * se editaba una sola copia la reconstrucción dejaba de seguir el camino que se había encontrado,
+ * sin que ningún test lo dijera.
+ */
+const bajaDesde = (v: ReadonlyMap<number, number>, k: number, d: number): boolean =>
+  k === -d || (k !== d && (v.get(k - 1) ?? 0) < (v.get(k + 1) ?? 0));
+
+/**
  * El camino de Myers entre dos listas, como la secuencia de operaciones.
  *
  * `trace` guarda una copia del frente de ondas por cada `d`, y al final se camina hacia atrás para
@@ -89,8 +100,7 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
   for (let d = 0; d <= limite; d++) {
     trace.push(new Map(v));
     for (let k = -d; k <= d; k += 2) {
-      // Bajar (consumir de `b`) cuando no hay camino a la izquierda o el de arriba llegó más lejos.
-      const bajar = k === -d || (k !== d && (v.get(k - 1) ?? 0) < (v.get(k + 1) ?? 0));
+      const bajar = bajaDesde(v, k, d);
       let x = bajar ? (v.get(k + 1) ?? 0) : (v.get(k - 1) ?? 0) + 1;
       let y = x - k;
       // La diagonal: todas las líneas iguales seguidas salen gratis, y es de donde Myers saca su
@@ -100,7 +110,7 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
         y++;
       }
       v.set(k, x);
-      if (x >= n && y >= m) return reconstruir(trace, a, b, d);
+      if (x >= n && y >= m) return reconstruir(trace, n, m, d);
     }
   }
   /* Se pasó del techo: los textos tienen más de `LIMITE_DIFERENCIAS` líneas distintas. El diff
@@ -112,17 +122,17 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
 /** Camina el trace hacia atrás y devuelve las operaciones en orden. */
 const reconstruir = (
   trace: readonly Map<number, number>[],
-  a: readonly string[],
-  b: readonly string[],
+  n: number,
+  m: number,
   d0: number
 ): KapiDiffKind[] => {
   const ops: KapiDiffKind[] = [];
-  let x = a.length;
-  let y = b.length;
+  let x = n;
+  let y = m;
   for (let d = d0; d > 0; d--) {
     const v = trace[d] as Map<number, number>;
     const k = x - y;
-    const bajar = k === -d || (k !== d && (v.get(k - 1) ?? 0) < (v.get(k + 1) ?? 0));
+    const bajar = bajaDesde(v, k, d);
     const kAnterior = bajar ? k + 1 : k - 1;
     const xAnterior = v.get(kAnterior) ?? 0;
     const yAnterior = xAnterior - kAnterior;

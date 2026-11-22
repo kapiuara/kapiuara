@@ -13,6 +13,28 @@ const reconstruir = (lines: readonly KapiDiffLine[]) => ({
   after: lines.filter((l) => l.kind !== "remove").map((l) => l.text)
 });
 
+/**
+ * La distancia de edición por líneas (sólo agregar y quitar), con la tabla de programación
+ * dinámica: la referencia LENTA y obvia contra la que se mide si Myers encontró el mínimo.
+ *
+ * Es justo la tabla O(n·m) que el motor existe para no usar; acá se la puede pagar porque los
+ * textos del test son de doce líneas.
+ */
+const distanciaMinima = (a: readonly string[], b: readonly string[]): number => {
+  let previo = new Array<number>(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    const actual = new Array<number>(b.length + 1).fill(0);
+    for (let j = 1; j <= b.length; j++) {
+      actual[j] =
+        a[i - 1] === b[j - 1]
+          ? (previo[j - 1] as number) + 1
+          : Math.max(previo[j] as number, actual[j - 1] as number);
+    }
+    previo = actual;
+  }
+  return a.length + b.length - 2 * (previo[b.length] as number);
+};
+
 describe("diffLines", () => {
   it("dos textos iguales no tienen ningún cambio", () => {
     expect(diffLines("a\nb", "a\nb").every((l) => l.kind === "equal")).toBe(true);
@@ -81,12 +103,12 @@ describe("diffLines", () => {
     ];
     for (const [antes, despues] of casos) {
       const r = reconstruir(diffLines(antes, despues));
-      expect(r.before.join("\n")).toBe(antes === "" ? "" : antes);
-      expect(r.after.join("\n")).toBe(despues === "" ? "" : despues);
+      expect(r.before.join("\n")).toBe(antes);
+      expect(r.after.join("\n")).toBe(despues);
     }
   });
 
-  it("INVARIANTE sobre 200 pares al azar: reconstruye y no se pasa del mínimo", () => {
+  it("INVARIANTE sobre 200 pares al azar: reconstruye y da EXACTAMENTE el mínimo", () => {
     /* La prueba que caza lo que los ejemplos no: se generan pares parecidos y se exige que el
        diff reconstruya los dos lados Y que no emita más cambios que el peor caso posible. */
     let semilla = 20261122;
@@ -107,9 +129,14 @@ describe("diffLines", () => {
       const r = reconstruir(d);
       expect(r.before.join("\n"), `before de ${JSON.stringify(antes)}`).toBe(antes);
       expect(r.after.join("\n"), `after de ${JSON.stringify(despues)}`).toBe(despues);
+      /* Antes acá se exigía `cambios <= base.length + otro.length`, que es una cota que CUALQUIER
+         diff cumple —incluso uno que marque todo quitado y todo agregado—, así que el título
+         prometía una prueba de minimalidad que el test no hacía. Ahora se compara contra la
+         distancia de edición real: Myers tiene que dar EXACTAMENTE el mínimo, no «como máximo
+         el peor caso». */
       const cambios = d.filter((l) => l.kind !== "equal").length;
-      expect(cambios, `cambios de ${JSON.stringify([antes, despues])}`).toBeLessThanOrEqual(
-        base.length + otro.length
+      expect(cambios, `cambios de ${JSON.stringify([antes, despues])}`).toBe(
+        distanciaMinima(base, otro)
       );
     }
   });
