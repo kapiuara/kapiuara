@@ -135,9 +135,7 @@ describe("diffLines", () => {
          distancia de edición real: Myers tiene que dar EXACTAMENTE el mínimo, no «como máximo
          el peor caso». */
       const cambios = d.filter((l) => l.kind !== "equal").length;
-      expect(cambios, `cambios de ${JSON.stringify([antes, despues])}`).toBe(
-        distanciaMinima(base, otro)
-      );
+      expect(cambios, `cambios de ${JSON.stringify([antes, despues])}`).toBe(distanciaMinima(base, otro));
     }
   });
 });
@@ -269,9 +267,7 @@ describe("diffHunks: la ventana, contra su definición", () => {
 
       const mostradas = new Set(hunks.flatMap((h) => h.lines).map((l) => lines.indexOf(l)));
       for (let i = 0; i < lines.length; i++) {
-        const cerca = lines.some(
-          (l, j) => l.kind !== "equal" && Math.abs(i - j) <= context
-        );
+        const cerca = lines.some((l, j) => l.kind !== "equal" && Math.abs(i - j) <= context);
         expect(mostradas.has(i), `índice ${i}`).toBe(cerca);
       }
       // El reparto sólo existe si hay tramos: sin ningún cambio no se dibuja nada y no hay nada
@@ -279,8 +275,7 @@ describe("diffHunks: la ventana, contra su definición", () => {
       if (hunks.length === 0) {
         expect(mostradas.size).toBe(0);
       } else {
-        const ocultas =
-          hunks.reduce((n, h) => n + h.skipped, 0) + (hunks.at(-1)?.skippedAfter ?? 0);
+        const ocultas = hunks.reduce((n, h) => n + h.skipped, 0) + (hunks.at(-1)?.skippedAfter ?? 0);
         expect(mostradas.size + ocultas).toBe(lines.length);
       }
     });

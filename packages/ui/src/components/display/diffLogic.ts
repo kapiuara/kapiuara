@@ -116,7 +116,10 @@ const caminoDeMyers = (a: readonly string[], b: readonly string[]): KapiDiffKind
   /* Se pasó del techo: los textos tienen más de `LIMITE_DIFERENCIAS` líneas distintas. El diff
      trivial es correcto —reconstruye los dos lados— y cuesta O(n+m). Cuando `max` es menor que el
      techo esta línea es inalcanzable, porque a `d = n + m` siempre se llegó al final. */
-  return [...Array.from({ length: n }, (): KapiDiffKind => "remove"), ...Array.from({ length: m }, (): KapiDiffKind => "add")];
+  return [
+    ...Array.from({ length: n }, (): KapiDiffKind => "remove"),
+    ...Array.from({ length: m }, (): KapiDiffKind => "add")
+  ];
 };
 
 /** Camina el trace hacia atrás y devuelve las operaciones en orden. */
