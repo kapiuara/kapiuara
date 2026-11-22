@@ -280,6 +280,15 @@ describe("override por partes: cobertura", () => {
  * como alias `@deprecated` hasta 1.0 y no se borra de acá.
  */
 const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
+  codeBlock: {
+    root: "kapi-codeblock",
+    bar: "kapi-codeblock__bar",
+    title: "kapi-codeblock__title",
+    copy: null,
+    pre: "kapi-codeblock__pre",
+    numbers: "kapi-codeblock__nums",
+    code: "kapi-codeblock__code"
+  },
   highlight: {
     root: null,
     hit: "kapi-highlight__hit"
