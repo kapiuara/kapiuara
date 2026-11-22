@@ -106,6 +106,7 @@ const {
   KapiPhotoView,
   KapiPopover,
   KapiProgress,
+  KapiPropsForm,
   KapiRadio,
   KapiRail,
   KapiRailAccount,
@@ -224,6 +225,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiCheckbox: { render: (r) => <KapiCheckbox {...P} ref={r} label="Acepto" />, tag: "INPUT", lands: "id" },
+  KapiPropsForm: { render: (r) => <KapiPropsForm {...P} fields={[]} ref={r} />, tag: "DIV" },
   KapiRadio: { render: (r) => <KapiRadio {...P} ref={r} label="Uno" />, tag: "INPUT", lands: "id" },
   KapiSwitch: { render: (r) => <KapiSwitch {...P} ref={r} aria-label="Activo" />, tag: "INPUT", lands: "id" },
   KapiChecklist: {

@@ -215,3 +215,16 @@ export type {
   KapiFacetMenuItem,
   KapiFacetOperator
 } from "./facetedSearchLogic";
+export { KapiPropsForm } from "./KapiPropsForm";
+export type {
+  KapiPropsFormField,
+  KapiPropsFormProps,
+  KapiPropsFormValue,
+  KapiPropsFormValues
+} from "./KapiPropsForm";
+export {
+  initialPropsFormValues,
+  isPropsFormFieldEmpty,
+  missingPropsFormFields,
+  reconcilePropsFormValues
+} from "./propsFormLogic";
