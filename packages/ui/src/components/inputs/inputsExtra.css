@@ -22,6 +22,10 @@
     gap: var(--kapi-space-4);
     width: 100%;
   }
+  /* Con una familia propia de la app el color llega por `--kapi-tone` (ver KapiBadge). */
+  .kapi-slider--family {
+    --kapi-slider-tone: var(--kapi-tone);
+  }
   .kapi-slider--success {
     --kapi-slider-tone: var(--kapi-success);
   }

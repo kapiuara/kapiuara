@@ -32,6 +32,7 @@ import {
 } from "./datePickerLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { useOwnField } from "./ownField";
+import { joinClasses } from "../rootProps";
 import { resolveChipLabel } from "./selectLogic";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -203,6 +204,8 @@ export const KapiDatePicker = ({
   const hint = placeholder ?? placeholderFor(mode, pattern.placeholder);
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
+  // El borde rojo sale de la MISMA resolución que el `aria-invalid`: una sola regla, no dos.
+  const a11y = fieldControlProps(field, { id: inputId, invalid, required });
 
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
@@ -310,9 +313,9 @@ export const KapiDatePicker = ({
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id: inputId, invalid, required })}
+          {...a11y}
           {...(chip ? { size: chipFieldSize(hint) } : {})}
-          className="kapi-input kapi-dp__input"
+          className={joinClasses("kapi-input", "kapi-dp__input", a11y["aria-invalid"] && "kapi-input--err")}
           value={text}
           placeholder={hint}
           disabled={disabled}
