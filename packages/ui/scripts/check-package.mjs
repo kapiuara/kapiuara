@@ -73,10 +73,21 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * alguien lo decida. Subirlos es una decisión y se escribe acá, con la medición nueva, como hace
  * `BASE_MAX_BYTES`.
  *
+ * Medido 2026-11-22, y acá el gate hizo su trabajo: `kapi.css` 34.898 y `index.js` 9.695, los dos
+ * PASADOS. Lo que creció son las cinco piezas de documentación —`KapiCodeBlock`, `KapiDiff` y
+ * `KapiToc` traen hoja propia, y las cinco suman unos veinte nombres al barrel—: +624 bytes de CSS
+ * y +414 de barrel sobre la base de la cadena, que medía 34.274 y 9.281 y pasaba. Es una familia
+ * entera, que es exactamente el caso que este techo existe para que alguien decida en vez de que
+ * entre solo. Se decide que sí: cinco componentes por 1 kB gzip entre los dos archivos.
+ *
+ * Nadie lo vio antes porque las Actions están sin cuota desde el 21/11 y `check:package` NO está
+ * en `pnpm check` —corre sólo en el CI—, así que la rama venía en rojo en este gate desde que
+ * entraron las piezas. Mismo modo de falla que motivó el sello de las baselines.
+ *
  * Va sobre gzip y no sobre el crudo porque es lo que paga el consumidor: `kapi.css` pesa 224 kB en
  * disco y 32 por el cable.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 34_500, "dist/index.js": 9_400 };
+const TECHOS_GZIP = { "dist/kapi.css": 37_000, "dist/index.js": 10_300 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
