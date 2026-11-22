@@ -163,6 +163,27 @@ describe("textoDelBarril y conjuntoDelArchivo son ida y vuelta", () => {
   });
 });
 
+describe("dos orígenes para un nombre se GRITAN", () => {
+  it("tira error nombrando los dos módulos", () => {
+    /* La guarda anterior vivía en `conjuntoEsperado`, iterando un Map indexado por nombre: el
+       duplicado ya había colapsado quedándose con el último, así que no podía dispararse nunca.
+       Era código muerto presentado como red. Este test falla si vuelve a serlo. */
+    const b = {
+      "a/index.ts": 'export { f } from "./uno";',
+      "b/index.ts": 'export { f } from "./dos";'
+    };
+    expect(() => origenDeCadaExport(b, (_d, id) => id)).toThrow(/dos módulos distintos/);
+  });
+
+  it("el mismo nombre desde el MISMO módulo no es un choque", () => {
+    const b = {
+      "a/index.ts": 'export { f } from "./uno";',
+      "b/index.ts": 'export { f } from "./uno";'
+    };
+    expect(() => origenDeCadaExport(b, (_d, id) => id)).not.toThrow();
+  });
+});
+
 describe("exportsDe, formas de declaración", () => {
   it("ve `async function`, `let`, `var` y `function*`", () => {
     // Con sólo `const|function|class` el nombre se descartaba en silencio.

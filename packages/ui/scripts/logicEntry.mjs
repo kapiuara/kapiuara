@@ -13,15 +13,9 @@
  * el consumidor, no acá. Derivarla deja que un test lo verifique en las dos direcciones.
  */
 import { readFileSync } from "node:fs";
+import { idsImportados } from "./importScan.mjs";
 import { join, dirname, relative } from "node:path";
 
-/*
- * Todas las formas que traen un módulo, no sólo `from`. Un `import "./x"` DE EFECTO no tiene
- * `from`, así que con el patrón anterior era invisible: un módulo con `import "react"` pasaba el
- * gate en verde y la promesa de `/logic` rompía en el consumidor. Lo encontró el review nativo.
- * Cubre `from "x"`, `import "x"` e `import("x")` dinámico.
- */
-const DESDE = /(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g;
 const ES_REACT = /^react(-dom)?($|\/)/;
 
 /**
@@ -33,7 +27,7 @@ const ES_REACT = /^react(-dom)?($|\/)/;
  */
 const vecinosDe = (archivo, texto, conocidos) => {
   const out = [];
-  for (const [, id] of texto.matchAll(DESDE)) {
+  for (const id of idsImportados(texto)) {
     if (!id.startsWith(".")) continue;
     const base = join(dirname(archivo), id);
     for (const ext of [".ts", ".tsx", "/index.ts"]) {
@@ -47,8 +41,7 @@ const vecinosDe = (archivo, texto, conocidos) => {
 };
 
 /** `true` si el módulo importa react o react-dom directamente. */
-export const importaReact = (texto) =>
-  [...texto.matchAll(DESDE)].some(([, id]) => ES_REACT.test(id));
+export const importaReact = (texto) => idsImportados(texto).some((id) => ES_REACT.test(id));
 
 /**
  * Los módulos que NO llegan a React por ningún camino, dado un mapa `ruta -> contenido`.
@@ -199,7 +192,19 @@ export const origenDeCadaExport = (barriles, resolver) => {
            ya marcados para irse en 1.0 es publicar deuda recién estrenada: el consumidor que la
            adopta hoy escribe código a migrar antes de la 1.0, con el nombre canónico ahí al lado.
            Siguen saliendo por `@kapiuara/ui`, donde ya existían. */
-        if (!/@deprecated/.test(comentario)) out.set(limpio, { ruta: destino, interno });
+        if (!/@deprecated/.test(comentario)) {
+          /* El choque se grita ACÁ, que es donde pasa. La guarda anterior estaba en
+             `conjuntoEsperado`, iterando este Map: indexado por nombre, el duplicado ya había
+             colapsado quedándose con el último, así que esa guarda NO PODÍA dispararse nunca. Era
+             código muerto que yo había presentado como una red. Lo encontró el review nativo. */
+          const previo = out.get(limpio);
+          if (previo !== undefined && previo.ruta !== destino) {
+            throw new Error(
+              `«${limpio}» sale de dos módulos distintos (${previo.ruta} y ${destino}); elegí uno en el barril`
+            );
+          }
+          out.set(limpio, { ruta: destino, interno });
+        }
         comentario = "";
       }
     }
@@ -244,20 +249,10 @@ export const conjuntoEsperado = (archivos, raiz, publicos) => {
   );
   const sinReact = new Set(modulosSinReact(archivos));
   const out = new Map();
-  const visto = new Map();
   for (const [nombre, { ruta, interno }] of origenDeCadaExport(barriles, resolver)) {
     if (!publicos.has(nombre) || !sinReact.has(ruta)) continue;
     if (!exportsDe(archivos[ruta]).includes(interno)) continue;
     if (deprecadoEnLaFuente(archivos[ruta], interno)) continue;
-    /* Dos orígenes para el mismo nombre público se gritan, no se resuelven: el mapa se quedaba con
-       el último en silencio, y eso entrega una función distinta de la que da el barrel. Hoy no
-       pasa en ningún nombre (medido), así que es una red, no un arreglo. */
-    if (visto.has(nombre) && visto.get(nombre) !== ruta) {
-      throw new Error(
-        `«${nombre}» sale de dos módulos distintos (${visto.get(nombre)} y ${ruta}); elegí uno en el barril`
-      );
-    }
-    visto.set(nombre, ruta);
     const rel = "./" + relative(raiz, ruta).replace(/\\/g, "/").replace(/\.tsx?$/, "");
     const salida = interno === nombre ? nombre : `${interno} as ${nombre}`;
     out.set(rel, [...(out.get(rel) ?? []), salida]);
