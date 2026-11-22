@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+### Familias de tono donde el color es de cada ítem
+
+- **Seis componentes más aceptan una familia propia de la app** en `tone`: `KapiTimeline` (por
+  punto), `KapiSegmented` (por opción, en `tone` y en `activeTone`), `KapiAvatar` y
+  `KapiAvatarGroup` (por persona), `KapiAccessCard` y `KapiNavBadge`. Con los que ya iban son
+  **18**, y la lista del README ya no se mantiene a mano: la fija un gate contra el código.
+- **Qué lo destrabó**: estos componentes no tienen UN tono, tienen uno por ítem de una lista, y el
+  resolver era un hook, que no se puede llamar dentro de un `map`. Ahora la decisión es pura
+  (`resolveToneLook`) y el hook sólo la envuelve, así un componente pide el resolver una vez y lo
+  usa por ítem. Cada punto, opción o persona lleva **su** familia, no la del primero, y un nombre
+  sin registrar avisa **una vez por nombre**, no una por ítem.
+- **Ensanchamiento de tipos** (no es un renombre, así que la política de alias no lo cubre):
+  `KapiAccessCardTone` y el `tone` de `KapiNavBadge`, `KapiAvatar`, `KapiAvatarGroup`,
+  `KapiTimelineItem` y `KapiSegmentedItem` ahora incluyen `KapiFamilyTone`. Pasar valores sigue
+  igual; un `switch` exhaustivo sobre esos tipos en el consumidor deja de serlo.
+- **`auto` pasa a ser un nombre reservado**: es el color por nombre de `KapiAvatar`, así que una
+  familia llamada `auto` nunca se podría leer ahí. Registrarla ahora se rechaza con el motivo, en
+  vez de funcionar a medias. Si una app tenía una familia `auto`, hay que renombrarla.
+- **Tres `tone` que NO aceptan familias, y es definitivo**: `KapiConfirm` (el tono elige ícono y
+  texto del botón de confirmar, no sólo color), los ítems de menú (`is-danger` es la acción
+  destructiva, no un color de marca) y `KapiChatDivider` (su `tone` es un alias deprecado de
+  `variant`: `day` / `unread`). Queda fijado por tipos, con el motivo al lado.
+
 ### `error` en los campos: el mensaje, no el booleano
 
 - **`error?: ReactNode`** en `KapiField` y en los doce controles que se envuelven solos (`KapiInput`,

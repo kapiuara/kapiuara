@@ -13,12 +13,17 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useToneLook } from "../../hooks/useToneFamilies";
 
 /** `className`/`style`/`id` van al enlace o al botón de la card. */
 type CommonProps = KapiRootProps & {
   /** Ícono (lucide-react) dentro del recuadro de color. */
   icon: ReactNode;
-  /** Rol semántico que define el color del recuadro del ícono. */
+  /**
+   * Rol semántico que define el color del recuadro del ícono, o una familia propia de la app
+   * (`toneFamilies`): es lo que deja que la card de cada sistema lleve SU color de marca.
+   * @default "primary"
+   */
   tone?: KapiAccessCardTone | undefined;
   /** Título de la card (nombre del sistema o sección). */
   title: ReactNode;
@@ -70,7 +75,13 @@ export const KapiAccessCard = ({
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   // Un callback ref sirve para los dos elementos posibles (`<a>` o `<div role="button">`).
   const rootRef = useMergedRefs<HTMLElement>(ref);
-  const classes = accessCardClasses({ tone, className });
+  // Una familia sin registrar vuelve `undefined` y la card cae en su primario, no sin color.
+  const look = useToneLook("KapiAccessCard", tone);
+  const classes = accessCardClasses({ tone: look.tone, className });
+  /* La clase `--family` sola no pinta nada: los colores llegan por los slots locales. Van en los
+     DOS elementos posibles (`<a>` y `<div role="button">`), que es por donde se escapó la primera
+     versión: la clase estaba y la card quedaba sin color. */
+  const rootStyle = look.style ? { ...look.style, ...style } : style;
   const body = (
     <>
       <span className="kapi-accesscard__icon" aria-hidden="true">
@@ -93,7 +104,7 @@ export const KapiAccessCard = ({
       <a
         ref={rootRef}
         className={classes}
-        style={style}
+        style={rootStyle}
         id={id}
         href={href}
         {...linkAttrs({ external, newTab })}
@@ -115,7 +126,7 @@ export const KapiAccessCard = ({
     <div
       ref={rootRef}
       className={classes}
-      style={style}
+      style={rootStyle}
       id={id}
       role="button"
       tabIndex={0}

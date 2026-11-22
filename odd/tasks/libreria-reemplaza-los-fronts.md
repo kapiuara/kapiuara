@@ -516,22 +516,34 @@ usuario.
         (`kapi*__elemento`). Un componente con partes de clase plana, como `kapi-table-shell`, queda
         protegido **sólo** cuando alguien lo declara. Vale ampliar el gate antes del lote grande, o
         por lo menos dejar la limitación escrita donde se vea.
-- [ ] **T27 (S4) Cablear las familias de tono en los 29 componentes que faltan.** Abierta por T9,
-      que dejó el mecanismo andando en **5 de 34** componentes que aceptan `tone` (medido): van
-      `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`.
-      - **El modo de fallo actual es el bueno:** los otros 29 (`KapiNavBadge`, `KapiStat`,
-        `KapiAvatar`…) siguen con `KapiTone` cerrado y **rechazan un nombre propio al compilar**, con
-        un test de tipos que lo fija para `KapiNavBadge`. O sea que nadie se come un tono que no se
-        pinta. Pero es un hueco real: un front que define `ucuBlue` no lo puede usar en un contador
-        de la navegación ni en una estadística, que es justo donde se quiere ver la marca.
-      - Cada componente cableado fija cuatro slots locales (`--kapi-tone*`) inline, así una sola
-        regla CSS por componente dibuja todas las familias y **ningún nombre de familia aparece en
-        una hoja de estilos**. El patrón ya está, así que esto también es por lotes.
-      - **Ojo al ensanchar tipos:** al cablear, el alias del tono del componente pasa a ser
-        `KapiToneName` (ya pasó con `KapiTextTone` y `KapiButtonTone`). Para quien pasa valores es
-        inofensivo, pero **rompe un `switch` exhaustivo** sobre ese tipo en el código del consumidor.
-        Es un ensanchamiento, no un renombre, así que la política de alias deprecado no lo cubre:
-        va al CHANGELOG nombrando el tipo.
+- [x] **T27 (S4) Cablear las familias de tono en los 29 componentes que faltan.** CERRADA
+      (2026-11-22). Van **18** de los 34 que aceptan `tone`: `KapiBadge`, `KapiButton`, `KapiAlert`,
+      `KapiText`, `KapiTitle`, `KapiTag`, `KapiIconTile`, `KapiStat`, `KapiProgress`,
+      `KapiAnnotation`, `KapiSlider`, `KapiSparkline`, `KapiAvatar`, `KapiAvatarGroup`,
+      `KapiTimeline`, `KapiSegmented`, `KapiAccessCard` y `KapiNavBadge`.
+      - **Lo que destrabó los últimos**: tres componentes no tienen UN tono, tienen uno **por ítem**
+        (`KapiTimeline`, `KapiSegmented`, `KapiAvatarGroup`), y `useToneLook` es un hook, que no se
+        puede llamar dentro de un `map`. La decisión se extrajo a una función pura (`resolveToneLook`
+        en `toneFamilyLogic.ts`) y el hook pasó a envolverla; `useToneLookResolver` la expone para
+        pedirla UNA vez y usarla por ítem. `KapiAvatarGroup` salió gratis: delega en `KapiAvatar`,
+        que es un componente y sí puede llamar al hook.
+      - **Dos trampas encontradas al hacerlo**, las dos iguales: una palabra que en ese componente
+        significa otra cosa y no estaba en `RESERVED_TONE_NAMES`. `auto` en `KapiAvatar` se sumó a
+        los nombres reservados (vale para toda la librería); `muted` en `KapiTimeline` se filtra en
+        el propio componente (`isTimelineTone`), porque es sólo de ahí. Sin el filtro, un valor
+        correcto cae al default y llena la consola de avisos.
+      - **El ensanchamiento de tipos que avisaba la tarea pasó, y está en el CHANGELOG**:
+        `KapiAccessCardTone` y el `tone` de `KapiNavBadge`, `KapiAvatar`, `KapiTimelineItem` y
+        `KapiSegmentedItem` ahora incluyen `KapiFamilyTone`. Rompe un `switch` exhaustivo sobre esos
+        tipos en el consumidor; pasar valores no cambia.
+      - **Los que NO entran, y no es trabajo pendiente**: `KapiConfirm` mapea cada tono a un ícono y
+        al texto por defecto del botón (`Sí` / `Eliminar` / `Continuar`), y una familia no trae
+        ninguno de los dos; un ítem de menú sólo distingue la acción destructiva (`is-danger`), que
+        es semántica y no color de marca; y el `tone` de `KapiChatDivider` es un alias deprecado de
+        `variant` (`day` / `unread`), que separa y no pinta. Lo fija `toneFamilies.types.test.tsx`
+        con el motivo al lado, así nadie reabre esto en marzo.
+      - El test de tipos que usaba `KapiNavBadge` como ejemplo de "todavía no acepta familias" se
+        reemplazó: ahora prueba que los tonos por ítem SÍ las aceptan, y que los tres de arriba no.
 - [ ] **T24 Documentar la migración de `lucide-react`.** **Decidido** (respuesta del usuario
       relevada por `wiki-92` el 2026-11-20): **no se amplía el rango del peer**; cada front
       actualiza `lucide-react` cuando adopte la librería. Queda sólo documentar la migración:
