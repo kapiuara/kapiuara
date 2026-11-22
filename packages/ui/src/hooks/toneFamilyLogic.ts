@@ -54,8 +54,11 @@ export type KapiToneFamilies = Readonly<Record<string, KapiToneFamily>>;
 export const defineToneFamilies = <const F extends KapiToneFamilies>(families: F): F => families;
 
 /**
- * Names a family cannot take: the six tones, the deprecated alias `error`, and the appearance
- * words (`tone="solid"` is a SHAPE in `KapiBadge`, so a family called `solid` could never be read).
+ * Names a family cannot take: the six tones, the deprecated alias `error`, the appearance words
+ * (`tone="solid"` is a SHAPE in `KapiBadge`) and `auto` (`tone="auto"` is `KapiAvatar`'s colour
+ * picked from the name). A family with one of these names could never be read where the word
+ * already means something else, so the word wins over the registry and the family is rejected at
+ * registration with a reason, instead of half working.
  */
 export const RESERVED_TONE_NAMES: ReadonlySet<string> = new Set([
   "neutral",
@@ -69,7 +72,8 @@ export const RESERVED_TONE_NAMES: ReadonlySet<string> = new Set([
   "solid",
   "outline",
   "tonal",
-  "ghost"
+  "ghost",
+  "auto"
 ]);
 
 /**
@@ -264,6 +268,38 @@ export const toneFamilyStyle = (name: string): Record<string, string> => ({
   "--kapi-tone-fg": `var(${TONE_FAMILY_PREFIX}${name}-fg)`,
   "--kapi-tone-border": `var(${TONE_FAMILY_PREFIX}${name}-border)`
 });
+
+/** What a `tone` draws: the value a component should use, and the inline slots a family needs. */
+export type KapiToneLook<T extends string> = {
+  /** The tone the component draws with: the given one, or `undefined` for an unregistered family. */
+  tone: T | undefined;
+  /** The four local slots, set inline, when the tone is a registered family. */
+  style: Record<string, string> | undefined;
+  /** The name of a family that is NOT registered, so the caller can warn once. */
+  unregistered: string | null;
+};
+
+/**
+ * What a `tone` draws, given the family names a root has registered. Pure on purpose: `useToneLook`
+ * resolves ONE tone and is a hook, so it cannot be called inside the `map` of a component whose
+ * tone is PER ITEM (a timeline's dots, a segmented control's options). Those components read the
+ * names once, at the top, and call this for each item.
+ *
+ * A built-in tone (or an appearance word like `solid`) passes through and carries no style. A
+ * registered family comes back with its four slots. One that is NOT registered comes back as
+ * `undefined` — the component's default — and names itself in `unregistered`, because
+ * `var(--kapi-family-x)` would resolve to nothing and leave the element with no colour at all.
+ */
+export const resolveToneLook = <T extends string>(
+  names: ReadonlySet<string>,
+  tone: T | undefined
+): KapiToneLook<T> => {
+  if (tone === undefined || RESERVED_TONE_NAMES.has(tone)) {
+    return { tone, style: undefined, unregistered: null };
+  }
+  if (names.has(tone)) return { tone, style: toneFamilyStyle(tone), unregistered: null };
+  return { tone: undefined, style: undefined, unregistered: tone };
+};
 
 /** One text-on-background pair of a family that falls below the threshold. */
 export type KapiToneFamilyContrastFailure = {
