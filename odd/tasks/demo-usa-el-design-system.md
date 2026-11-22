@@ -43,7 +43,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
 
 ## Tareas
 
-- [ ] **T1 — El panel de Portal muestra íconos y avisos.**
+- [x] **T1 — El panel de Portal muestra íconos y avisos.**
       `KapiPanelItem` ya acepta `icon`, `badge`, `badgeTone` y `badgeLabel`
       (`src/components/layout/KapiPanelParts.tsx:37-52`). `PortalPanel.tsx:24-31` pasa
       solo `trailing={<KapiBadge/>}`, que **no se dibuja en modo mini**
@@ -54,7 +54,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       Sin `icon`, `MiniNavItem` cae a la inicial de la etiqueta
       (`src/components/navigation/MiniNavItem.tsx:61-66`).
 
-- [ ] **T2 — Las tabs son `KapiTabs`.**
+- [x] **T2 — Las tabs son `KapiTabs`.**
       `PersonaDetailView.tsx:437-450` y `PersonasListView.tsx:200-215` (`.kapi-persp`)
       pasan a usar el componente. `KapiTabs` acepta
       `tabs: {id, label, icon?, count?}[]` + `value` + `onChange`, y el `count` cubre
@@ -64,7 +64,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       para el conmutador de conjunto de Personas, elegir entre `KapiTabs` y
       `KapiSegmented` y **decir en el reporte cuál se eligió y por qué**.
 
-- [ ] **T3 — El panel de carrera no anima al cambiar de persona.**
+- [x] **T3 — El panel de carrera no anima al cambiar de persona.**
       `PersonaDetailView.tsx:496-498` monta `<Content key={d.persona.id}>`, así que
       cambiar de persona remonta todo. `.scr-carrera` y `.scr-carrera-strip`
       (`screens.css:429-436`, `:494-503`) tienen `animation: kapi-slide-in` de entrada,
@@ -73,7 +73,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       El remount por `key` es **intencional** (resetea `tab`, `panelCollapsed`, `selOpen`):
       no se quita. Lo que se va es la animación de entrada de ese panel.
 
-- [ ] **T4 — El chat ocupa el alto y el composer queda abajo.**
+- [x] **T4 — El chat ocupa el alto y el composer queda abajo.**
       `.chatscr` (`chat.css:3-5`) solo tiene `min-width: 0`; le falta el
       `flex: 1; min-height: 0` que sí tiene `.scr` (`screens.css:4-11`).
       `.chatscr__box` (`:10-18`) no se estira, y `.chatscr__thread` (`:20-22`) tiene
@@ -82,7 +82,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
     min-height: 0` y su zona de scroll es `flex: 1; min-height: 0`
       (`src/components/chat/chat.css:149-161`). Solo necesita un padre que le dé alto.
 
-- [ ] **T5 — Baselines visuales.** Ruta: inline (Docker).
+- [x] **T5 — Baselines visuales.** Ruta: inline (Docker).
 
 ## Restricciones
 
@@ -134,6 +134,18 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
 entran en `@kapiuara/ui` 0.8.0.
 
 ## Progreso
+
+**CERRADO, auditado el 2026-11-22: las cinco estaban hechas y el documento no se marcó.** Se
+verificó cada una contra el código, no contra la casilla.
+
+| Tarea | Evidencia |
+| --- | --- |
+| T1 panel de Portal con íconos y avisos | `PortalPanel.tsx:34` declara `collapsedMode="mini"`, y `:24-26` pasa `icon`, `badge`, `badgeLabel` y `badgeTone` — el patrón de Trámites que la tarea pedía copiar |
+| T2 las tabs son `KapiTabs` | `PersonaDetailView.tsx` usa `KapiTabs`; `PersonasListView.tsx` eligió **`KapiSegmented`** para el conmutador de conjunto, que era justo la decisión que la tarea dejaba abierta. `kapi-persp` quedó en **0 usos** en las dos |
+| T3 el panel no anima al cambiar de persona | Resuelto **en la causa**: `screens.css` tiene hoy **cero** declaraciones `animation:` y `PersonaDetailView` ya no remonta con `<Content key={…}>`. El panel además se renombró (`CarreraPanel` ya no existe; su sucesor es `EspecialidadPanel`) |
+| T4 el chat ocupa el alto | `chat/chat.css:5-6` le da a `.chatscr` el `flex: 1; min-height: 0` que le faltaba, `.chatscr__box` quedó `flex: 1` y `.chatscr__thread` perdió su `clamp(320px, 54vh, 600px)` |
+| T5 baselines | 24 baselines vivas de esas pantallas, y `test:visual` dio **444 pasadas** el 2026-11-22 sin mover un píxel |
+
 
 Creado 2026-10-27. Rama `fix/demo-usa-el-design-system` desde `main` en `f8a82e9`.
 Diagnóstico por explorador delegado sobre los 8 puntos reportados.
