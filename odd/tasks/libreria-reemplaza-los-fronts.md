@@ -404,6 +404,15 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       inline, gráfico de torta/dona/radial, y los hooks `useDisclosure` / `useDebouncedValue` /
       `useElementSize`. ~150 usos repartidos. Se puede cortar en varios commits.
       Ruta: **delegada**.
+      - **MEDIDO en `portal` (2026-11-21, T13).** De las 833 call sites de Mantine que quedan tras
+        el codemod, **sólo 29 (3,5%) no tienen equivalente uno a uno**, y son estas siete:
+        `PasswordInput` 12 (`KapiInput type="password"` anda, pero **sin el ojito de revelar**),
+        `ThemeIcon` 6, `Collapse` 3 (`KapiCollapsiblePanel` trae cabecera propia: no hay colapsable
+        desnudo), `Stepper` 3 (`KapiWizard` es un flujo, no un indicador de pasos clickeable),
+        `CopyButton` 3, `Burger` 1 (el toggle lo trae `KapiShell`) y `PinInput` 1.
+        **O sea que el orden de esta tarea cambia:** el ojito de `PasswordInput` solo vale 12 de los
+        29, y `Indicator`/`ColorInput`/`FileInput`/los gráficos —que estaban en la lista— no aparecen
+        ni una vez en `portal`. Priorizar por lo medido, no por la lista original.
 - [ ] **T11 (S1) Puente de formularios.** `@mantine/form` se usa con 147 `getInputProps` sólo en
       sistema_ticket. El `onChange` de Kapi difiere por control (valor en `KapiSelect`/
       `KapiDatePicker`, evento en `KapiInput`/`KapiTextarea`/`KapiSwitch`), así que el spread **no
@@ -419,6 +428,18 @@ par no es la aprobación directa del usuario**, así que quedan en el plan con s
 las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
 usuario.
 
+- [ ] **T28 (S1 S4) `KapiRoot` tiene que poder recibir el tema, y el gate tiene que mirar el fondo
+      del host.** Abierta por T13, con el contraste medido. Dos partes:
+      1. **Una prop `theme` controlada en `KapiRoot`/`KapiShell`.** Hoy el tema es interno
+         (`localStorage` + `prefers-color-scheme`) y no hay forma de imponérselo desde afuera, así
+         que **toda app host que ya tenga su propio modo oscuro arranca desincronizada**, y eso es
+         una falla de contraste, no un detalle. El puente a mano existe y funciona
+         (`PuenteDeTemaKapi` en el piloto), pero escribirlo en cada front es la clase de paso que se
+         olvida: la librería tiene que aceptar `theme` igual que acepta `density`.
+      2. **Un gate que mida texto de Kapi sobre el fondo del host**, que es el hueco que dejó pasar
+         esto con cuatro gates verdes. `checkThemeContrast` ya existe y es público; lo que falta es
+         una entrada que reciba la superficie del host en vez de la de Kapi.
+      Ruta: **delegada**.
 - [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
       pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
       `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
@@ -521,14 +542,135 @@ usuario.
         Lo que **no** cambia: el repo sigue privado en GitHub, que es una cosa distinta de la
         licencia del paquete.
 
-- [x] **T14 (D3) El codemod.** Commit `d6f65f0`, mergeado en `830df21`. `pnpm migrate-mantine`, lógica pura en
+- [x] **T14 (D3) El codemod.** Commit `d6f65f0`, mergeado en `830df21`. **Dos defectos corregidos
+      el 2026-11-21 tras el piloto de T13** (ver L9): (a) un miembro huérfano de una familia no
+      impedía que la raíz del mismo archivo migrara sola, y (b) un componente propio en el lugar de
+      un miembro migraba la familia aunque ese componente emitiera el miembro desde otro archivo.
+      Los dos producían código que COMPILA y revienta al renderizar, con 0 errores reportados. `pnpm migrate-mantine`, lógica pura en
       `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
       el mapeo verificado en D3 y **reporta** lo que no puede traducir con archivo, línea y
       sugerencia. Va **antes** del piloto: sin esto T13 mide el costo de migrar a mano, que no es el
       costo que vamos a pagar. Ruta: **delegada**.
-- [ ] **T13 (S1 S3) Piloto medido.** Migrar **un** front chico de punta a punta y publicar el costo
-      real: `portal` (el más chico de los Mantine, sin paleta propia ni `postcss-preset-mantine`) o
-      `arrendatariosfront` (27 archivos `.jsx`). Sin esto, todo lo de arriba es teoría.
+- [~] **T13 (S1 S3) Piloto medido sobre `portal`.** EN CURSO, con la medición hecha y publicada
+      abajo. El usuario eligió `portal` el 2026-11-21 («nada es mío hacelo vos … hace piloto de
+      portal a ver y comparemos»). Rama `feat/piloto-kapiuara` en `ucu/portal`.
+
+      **El front.** `portal/frontend`: 172 archivos, 16.477 líneas, **JavaScript sin TypeScript**,
+      React 19.3, Vite 8.3, 51 archivos de test / 354 tests (verdes antes de empezar). Mantine 9.7
+      (core, dates, form, hooks, modals, notifications) + `lucide-react`.
+
+      **La superficie a migrar, medida.** 51 identificadores de `@mantine/core` y **914 call sites en
+      73 archivos** (patrón `<Name\b`, el que el CLAUDE.md exige porque `<Name[ />]` pierde el JSX
+      multilínea). Los seis bloques grandes: `Table.*` 271, `Text` 93, `Button` 67, `Group` 66,
+      `TextInput` 61, `Stack` 60.
+
+      **Lo que hace el codemod hoy: 81 de 914 (8,9%)**, 33 archivos, 63 avisos, y la suite de
+      `portal` queda en 354/354 — o sea behavior-preserving, verificado corriéndola.
+
+      **Y el techo real es 272 de 914 (29,8%), condicionado por UNA prop.** `verticalSpacing`
+      aparece 15 veces y, por la regla de atomicidad (la familia `Table` se migra entera o no se
+      migra), aborta 15 familias enteras. Medido sacándola de una copia: el codemod salta de 81 a
+      **272 elementos traducidos**. Una sola prop sin equivalente condiciona **191 call sites**.
+      `portal` usa sólo tres props de `<Table>`: `verticalSpacing` (15), `highlightOnHover` (14) y
+      `striped` (5); las dos últimas ya tienen equivalente. Y los valores de `verticalSpacing` son
+      `"sm"` (14) y `"xs"` (1), o sea una densidad — que en Kapi es una decisión de raíz
+      (`density`), no una prop por tabla. **Es una decisión de diseño con 191 call sites colgando,
+      no un bug del codemod.**
+
+      **El piloto encontró DOS defectos del codemod, los dos arreglados** (ver T14 y el log L9).
+      Ninguno salía de leer el código: salieron de correr la suite de `portal`, que pasó de 354
+      verdes a 4 rotos con el codemod original, con 0 errores reportados.
+
+      **Costos de adopción que no son call sites, y que nadie había contado:**
+
+      1. **`lucide-react` forzado de 1.55.0 a 1.77.0.** `@kapiuara/ui@0.16.0` pide
+         `lucide-react ^1.57.0` como peer y `portal` tenía 1.55.0, así que adoptar la librería
+         arrastra 22 minors de un paquete de 1.600 íconos. Es lo que T24 tiene que documentar.
+      2. **`minimumReleaseAge` bloquea nuestra propia release por 24 h.** Con pnpm 12 y la política
+         puesta, `@kapiuara/ui@0.16.0` (publicada hacía 1008 min) no se instala sin una exención de
+         scope. O sea: **cada front que adopte la librería necesita su `pnpm-workspace.yaml` con
+         `minimumReleaseAgeExclude: ["@kapiuara/*"]`**, o esperar un día por cada versión. Ya pasó
+         en `ucugestion-v2` y volvió a pasar acá: es parte del costo, no un accidente.
+      3. **`portal/frontend` no declaraba `packageManager`**, así que nada obligaba pnpm 12 (el del
+         PATH es 11.1.2). Declarado en el piloto.
+      4. `portal` tenía ya 2 errores de lint en `public/tema-inicial.js`, ajenos al piloto.
+
+      **EL HALLAZGO QUE REENCUADRA EL PLAN: la cobertura de componentes NO es el problema.** Tras
+      el codemod quedan **833 call sites** (914 menos las 81 que migró; verificado contando sobre
+      `HEAD~1` y `HEAD`). Clasificadas una por una contra los 488 exports de la librería:
+
+      | | call sites | |
+      |---|---|---|
+      | equivalente **directo** | **804** | **96,5%** |
+      | equivalente **parcial** | 17 | 2,0% |
+      | **sin** equivalente | 12 | 1,4% |
+
+      Las 29 que no son uno a uno están en siete componentes, y el detalle está en T10. Esto
+      confirma con números lo que L1 había dicho de palabra: **el obstáculo no es la cobertura, es
+      el volumen de traducción.** 804 call sites que el codemod no automatiza y que la librería sí
+      sabe dibujar.
+
+      **Y lo que SÍ bloquea una pantalla real.** `Aplicaciones.jsx` (39 call sites, con test, sin
+      `@mantine/form`) fue el candidato para medir el costo a mano, y **no se puede migrar uno a
+      uno**: necesita `Collapse` (1) y `Stepper` (3). O sea que 4 call sites de 39 obligan a sumar
+      dos componentes o a rediseñar la pantalla. Esa es la forma real del costo: no un porcentaje
+      parejo, sino un puñado de huecos que caen justo en pantallas enteras. Medir el costo por call
+      site a mano queda pendiente y hay que hacerlo en una pantalla que mapee entera.
+
+      **Validación cruzada de la guarda nueva:** `Aplicaciones.jsx` dibuja sus filas con
+      `<FilasEsqueleto/>`, que es exactamente el patrón que la guarda del defecto (b) bloquea. Su
+      familia `<Table>` queda sin migrar, y eso es lo correcto.
+
+      ### Y recién al MIRARLO en un navegador apareció lo importante
+
+      Hasta acá todo estaba medido contando código. Se levantó el front en `localhost:5173` y se
+      abrió Chrome (`channel: chrome`, 1366×800) sobre las rutas públicas, que son las que tienen
+      contenido migrado sin pedir sesión. Tres estados, cada uno medido con píxeles y con estilos
+      computados, no a ojo.
+
+      1. **Como lo dejó el codemod, los 81 elementos migrados NO TENÍAN CSS.** Nadie importa
+         `@kapiuara/ui/styles.css` y no hay raíz `.kapi`, así que `hojaKapi: false` y
+         `raizKapi: false`. **Y la página se veía perfecta**, porque `KapiText` dibuja un `<p>`
+         pelado que hereda la tipografía del host. La migración era invisible, los 354 tests
+         verdes, y nada lo marcaba. Un consumidor podría dar por migrada una pantalla que no está
+         usando una sola línea del design system.
+      2. **Importar el CSS no le hace NADA al host.** Medido con PIL contra la captura anterior:
+         **0 píxeles** de diferencia en dos pantallas y 18 con delta 2 en la tercera (antialiasing,
+         por el propio criterio del repo). Valida empíricamente la decisión de no usar `@layer`: el
+         CSS de la librería convive con el de Mantine sin sangrar.
+      3. **`KapiRoot` es lo que hace que los tokens existan**, porque viven bajo `.kapi`. Recién
+         ahí el párrafo migrado pasó de `16px / rgb(14,27,44)` (heredado) a `14px / rgb(95,92,126)`.
+         Y **no se come el layout**: `kapi--embed` devuelve `display:block; width:auto; height:auto;
+         overflow:visible`, así que el cambio quedó acotado al bbox de la tarjeta (8,76% de píxeles
+         en una pantalla, 7,08% en la otra, 0% donde no hay nada migrado).
+
+      ### EL DEFECTO: dos sistemas de tema sin puente, y falla WCAG
+
+      | | claro | oscuro |
+      |---|---|---|
+      | `data-mantine-color-scheme` | light | **dark** |
+      | `data-theme` de la raíz `.kapi` | light | **light** ← no sigue |
+      | color del texto migrado | `rgb(95,92,126)` | **`rgb(95,92,126)`** ← no cambia |
+
+      El host se va a oscuro y la librería se queda en claro. Medido sobre el fondo real del host:
+
+      ```
+      texto migrado sobre fondo claro  del host:   5,71:1   PASA
+      texto migrado sobre fondo oscuro del host:   2,87:1   FALLA (WCAG AA = 4,5)
+         (la tinta propia del host en oscuro da   15,58:1)
+      ```
+
+      **Es una regresión de accesibilidad causada por migrar, y ningún gate la ve:** los tests del
+      front corren en jsdom, que no aplica CSS; `visual/a11y.spec.ts` corre sobre el demo de la
+      librería; y `themeContrastLogic.test.ts` mide los tokens de Kapi contra las superficies de
+      Kapi. **Nadie mide texto de Kapi sobre el fondo de una app host**, que es exactamente la
+      situación de los once fronts.
+
+      La causa es precisa: **`KapiRoot` no acepta una prop de tema.** Decide solo con
+      `localStorage` (`kapi:theme`) y `prefers-color-scheme`, y la única vía para imponérselo es
+      `setTheme` desde adentro del árbol. En el piloto se escribió `PuenteDeTemaKapi`, que mira
+      `useComputedColorScheme()` de Mantine y llama a `setTheme`: **2,87:1 → 7,00:1**. Es un paso
+      de adopción obligatorio que no está documentado en ningún lado. Abre T28.
 
 ## RELEASE CERRADO — `@kapiuara/ui@0.16.0` publicada y verificada (2026-11-20)
 
@@ -644,8 +786,8 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
    ejecutado (ver T25). El permiso de la UCU ya no depende de una persona.
 2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
    147 llamadas se reescriben?
-3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
-   más chico)? Son stacks distintos y miden costos distintos.
+3. ~~**El piloto de T13.**~~ **RESUELTO: `portal`**, elegido por el usuario el 2026-11-21. En
+   curso en la rama `feat/piloto-kapiuara` de `ucu/portal`; la medición está en T13.
 4. **caja_front.** Está fuera de alcance hasta que suba a React 19. Confirmar que se acepta.
 
 ## Log
@@ -682,6 +824,30 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
   `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
   después de usarse una vez.
+- L9 (2026-11-21) **El piloto de `portal` encontró dos defectos del codemod, y ninguno salía de
+  leer código.** La suite de `portal` estaba en 354/354; con el codemod original quedó en 4 rotos,
+  todos con el mismo síntoma de runtime —«Table component was not found in the tree»— y el codemod
+  informando **0 errores**.
+  - **(a) El huérfano no envenenaba a su raíz.** En el paso 3, un miembro sin raíz léxica se llevaba
+    su bloqueo y hacía `continue` ANTES de entrar a `groupMembers`, así que la raíz del mismo archivo
+    se evaluaba sin saber que existía y migraba sola. El caso real es un helper con
+    `<Table><Table.Tbody>{filas}</Table.Tbody></Table>` y las `filas` armadas en una expresión
+    hermana. Un huérfano no se puede atribuir a una raíz —viaja por props—, así que ahora envenena
+    todas las raíces de su familia en el archivo.
+  - **(b) Un componente propio en el lugar de un miembro.** `<Table><Table.Tbody><FilasEsqueleto/>`
+    migró entera y **con razón según todo lo que el codemod podía ver**: la familia estaba completa y
+    limpia. Pero `FilasEsqueleto` vive en otro archivo y emite `Table.Tr` de Mantine. Un codemod por
+    archivo no puede saber qué emite un componente opaco. La guarda nueva es angosta a propósito,
+    porque la ancha es peor que el defecto: bloquea sólo un COMPONENTE (mayúscula) en un slot donde
+    va un miembro; un componente dentro de una celda es contenido y no bloquea, un elemento nativo
+    (`<tr>`) tampoco, y `{rows.map((x) => <Table.Tr/>)}` sigue migrando porque los miembros se ven.
+    Esos tres límites tienen test propio: sin ellos el arreglo deja de migrar las tablas de verdad.
+  - **La lección.** El codemod tenía 67 tests y ninguno cubría «la raíz y un huérfano en el mismo
+    archivo» ni «un componente en el slot de un miembro». Las dos formas son lo que escribe el código
+    real y ninguna estaba en el laboratorio. Correr el codemod contra un front de verdad fue más
+    informativo que los 67 tests, que es exactamente lo que T13 existía para averiguar.
+  - Costo de los arreglos: el codemod pasó de traducir 90 elementos (4 tests rotos) a **81** (354/354
+    verdes). Nueve traducciones menos, a cambio de que lo que traduce ande.
 - L8 (2026-11-21) **El merge de la 0.16.0 también dañó este documento, y nada lo frenaba.** Mismo
   modo de fallo que el marcador de conflicto del CHANGELOG y mismo merge: **T5 y T6 quedaban dos
   veces** —una `[x]` con su commit y otra `[ ]` con el texto de planificación original— y **T7
