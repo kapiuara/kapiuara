@@ -42,6 +42,20 @@
 - `copyText` pasó a tener test propio: ese camino no lo cubría nadie y una mutación que borrara el
   argumento no ponía nada en rojo.
 
+### Una familia de color propia anda en 11 componentes, no en 5
+
+- **`KapiTag`, `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation` y `KapiSlider`** aceptan
+  ahora un nombre de `toneFamilies`, igual que el badge y el botón.
+- **Lo que hacían antes era peor que rechazarla.** Emitían `kapi-<bloque>--<nombre>`, una clase que
+  no existe en ningún CSS: la familia se **aceptaba** y no pintaba nada. Un sistema configuraba su
+  color de marca, no veía error ni warning, y la etiqueta salía gris.
+- Un nombre sin registrar sigue avisando por `console.warn` y se dibuja con el color por defecto.
+- El `style` del consumidor gana sobre el de la familia **en la misma variable**. En `KapiSlider` el
+  orden es familia < consumidor < posición: el color se puede pisar, el porcentaje no, porque es la
+  posición real del control.
+- Quedan 11 componentes con `tone` que todavía no las aceptan; cada uno arma su clase por su cuenta,
+  así que no hay un atajo compartido.
+
 ## No publicado
 
 ### Agregado: `KapiCollapse` — plegar contenido sin cabecera propia

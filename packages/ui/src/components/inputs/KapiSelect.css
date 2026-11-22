@@ -37,6 +37,17 @@
     --kapisel-pad: 14px;
   }
   .kapisel:focus-within,
+  /* Con error la caja va en rojo, igual que el input, el textarea y el stepper: un formulario con
+     errores se marca entero, porque el ojo va al borde antes que al mensaje.
+
+     VA DESPUÉS DE `.kapisel`, Y NO ANTES. Las dos reglas tienen la misma especificidad, así que
+     gana la última: puesta arriba, el `border` de `.kapisel` la pisaba y la clase quedaba sin
+     efecto. El test de clases pasaba igual —jsdom no aplica CSS— y lo cazó la captura. */
+  .kapisel--err,
+  .kapisel--err:hover {
+    border-color: var(--kapi-danger);
+  }
+
   .kapisel--open {
     border-color: var(--kapi-primary);
     box-shadow: var(--kapi-select-ring);

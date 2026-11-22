@@ -1,4 +1,4 @@
-import type { KapiTone } from "../tone";
+import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
 
 export type KapiIconTileTone = KapiTone;
 export type KapiIconTileSize = "sm" | "md" | "lg" | number;
@@ -18,10 +18,18 @@ export const iconTileClasses = ({
   soft = false,
   className = ""
 }: {
-  tone?: KapiIconTileTone | undefined;
+  tone?: KapiIconTileTone | KapiFamilyTone | undefined;
   soft?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
-  ["kapi-icontile", `kapi-icontile--${tone}`, soft && "kapi-icontile--soft", className]
+  [
+    "kapi-icontile",
+    // Una familia propia de la app NO es un tono de la librería: va por su clase `--family` y sus
+    // variables locales. Sin esto emitía `kapi-icontile--<nombre>`, que no existe en ningún CSS: la
+    // familia se aceptaba y no pintaba nada.
+    isFamilyTone(tone) ? "kapi-icontile--family" : `kapi-icontile--${tone}`,
+    soft && "kapi-icontile--soft",
+    className
+  ]
     .filter(Boolean)
     .join(" ");

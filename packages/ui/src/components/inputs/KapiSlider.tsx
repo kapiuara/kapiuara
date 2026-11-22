@@ -1,4 +1,6 @@
 import { type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 import { useOwnField } from "./ownField";
@@ -24,7 +26,7 @@ export type KapiSliderProps = Omit<
   /** Paso entre valores. */
   step?: number | undefined;
   /** Color of the filled track and the thumb. */
-  tone?: KapiSliderTone | undefined;
+  tone?: KapiSliderTone | KapiFamilyTone | undefined;
   /**
    * Etiqueta arriba del slider, en la misma fila que `showValue` (por eso no es el `<label>` de un
    * `KapiField`: el valor va a su derecha). Lo nombra con `for`.
@@ -67,14 +69,16 @@ export const sliderClasses = ({
   readOnly = false,
   className = ""
 }: {
-  tone?: KapiSliderTone | undefined;
+  tone?: KapiSliderTone | KapiFamilyTone | undefined;
   disabled?: boolean | undefined;
   readOnly?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
     "kapi-slider",
-    tone !== "primary" && `kapi-slider--${tone}`,
+    // Una familia propia de la app va por `kapi-slider--family` y sus variables locales: sin esto
+    // emitía `kapi-slider--<nombre>`, que no existe en ningún CSS y no pintaba nada.
+    isFamilyTone(tone) ? "kapi-slider--family" : tone !== "primary" && `kapi-slider--${tone}`,
     disabled && "kapi-slider--disabled",
     readOnly && "kapi-slider--readonly",
     className
@@ -134,6 +138,7 @@ export const KapiSlider = ({
   });
   const inputId = a11y.id ?? autoId;
   const current = clampToStep(value, { min, max, step });
+  const family = useToneLook("KapiSlider", tone);
   const style = { "--kapi-slider-pct": `${percentOf(current, min, max)}%` } as CSSProperties;
   const hasHead = label != null || showValue;
   const valueText = formatValue ? formatValue(current) : undefined;
@@ -141,7 +146,7 @@ export const KapiSlider = ({
   return own.wrap(
     <div
       className={sliderClasses({
-        tone,
+        tone: family.tone,
         disabled,
         readOnly,
         className: resolveFieldClassName(fieldClassName, wrapperClassName)
@@ -172,7 +177,9 @@ export const KapiSlider = ({
         aria-valuetext={valueText}
         aria-readonly={readOnly || undefined}
         disabled={disabled}
-        style={{ ...styleProp, ...style }}
+        // Orden: familia < consumidor < posición. El color de la familia se puede pisar; el
+        // porcentaje no, porque es la posición real del control y no una decoración.
+        style={{ ...family.style, ...styleProp, ...style }}
         // Solo lectura: el rango nativo no tiene `readonly`; el valor controlado vuelve a su lugar.
         onChange={(e) => {
           if (!readOnly) setValue(clampToStep(Number(e.target.value), { min, max, step }));

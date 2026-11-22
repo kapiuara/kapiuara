@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isFamilyTone, type KapiFamilyTone } from "../tone";
 
 export type KapiAnnotationUnderline = "dotted" | "solid" | "none";
 export type KapiAnnotationTone = "primary" | "info" | "warning" | "neutral";
@@ -11,13 +12,16 @@ export const annotationClasses = ({
   className = ""
 }: {
   underline?: KapiAnnotationUnderline | undefined;
-  tone?: KapiAnnotationTone | undefined;
+  tone?: KapiAnnotationTone | KapiFamilyTone | undefined;
   clickable?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
     "kapi-annotation",
-    `kapi-annotation--${tone}`,
+    // Una familia propia de la app NO es un tono de la librería: va por `kapi-annotation--family` y sus
+    // variables locales. Sin esto emitía `kapi-annotation--<nombre>`, que no existe en ningún CSS: la familia
+    // se aceptaba y no pintaba nada.
+    isFamilyTone(tone) ? "kapi-annotation--family" : `kapi-annotation--${tone}`,
     `kapi-annotation--${underline}`,
     clickable && "kapi-annotation--clickable",
     className
