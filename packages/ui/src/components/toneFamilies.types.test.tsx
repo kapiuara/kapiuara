@@ -69,6 +69,7 @@ describe("tipos de las familias de tono", () => {
   });
 
   it("un tono POR ÍTEM también acepta familias, y no sólo el primer ítem", () => {
+    void (<KapiNavBadge tone="ucuBlue" />);
     void (<KapiAvatar name="Ana" tone="ucuBlue" />);
     void (
       <KapiTimeline
@@ -82,11 +83,6 @@ describe("tipos de las familias de tono", () => {
     void (
       <KapiSegmented aria-label="x" items={[{ id: "a", label: "A", tone: "ucuBlue", activeTone: "ember" }]} />
     );
-  });
-
-  it("un componente que todavía no acepta familias sigue rechazándolas, no las ignora", () => {
-    // @ts-expect-error -- `KapiNavBadge` queda con el `KapiTone` cerrado: no compila, no se dibuja a ciegas
-    void (<KapiNavBadge tone="ucuBlue" />);
   });
 
   it("un `tone` que NO es un color sigue rechazando familias, y es a propósito", () => {

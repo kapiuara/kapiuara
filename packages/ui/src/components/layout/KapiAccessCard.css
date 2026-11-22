@@ -47,6 +47,12 @@
     --ac-fg: var(--kapi-info);
     --ac-bg: var(--kapi-info-bg);
   }
+  /* Una familia propia de la app: la card de cada sistema con SU color, desde los slots locales
+     que el componente pone inline. El nombre de la familia nunca aparece en el selector. */
+  .kapi-accesscard--family {
+    --ac-fg: var(--kapi-tone);
+    --ac-bg: var(--kapi-tone-bg);
+  }
   .kapi-accesscard__icon {
     width: 48px;
     height: 48px;

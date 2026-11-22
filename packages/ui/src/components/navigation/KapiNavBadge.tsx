@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from "react";
 import { badgeClasses } from "../display/KapiBadge";
-import type { KapiTone } from "../tone";
+import type { KapiToneName } from "../tone";
+import { useToneLook } from "../../hooks/useToneFamilies";
 import { joinClasses } from "../rootProps";
 import { navBadgeA11yText, navBadgeView, type KapiNavBadgeValue } from "./navBadgeLogic";
 import "./KapiNavBadge.css";
@@ -8,8 +9,11 @@ import "./KapiNavBadge.css";
 export type KapiNavBadgeProps = {
   /** Contador o `"dot"` (aviso sin número). Sin valor o 0 no dibuja nada. */
   value?: KapiNavBadgeValue | undefined;
-  /** Color por rol, igual que `KapiBadge` (`danger` para vencidos, `warning` para por vencer…). @default "primary" */
-  tone?: KapiTone | undefined;
+  /**
+   * Color por rol, igual que `KapiBadge` (`danger` para vencidos, `warning` para por vencer…), o
+   * una familia propia de la app (`toneFamilies`). @default "primary"
+   */
+  tone?: KapiToneName | undefined;
   /** Texto accesible (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   label?: string | undefined;
   /** `inline`: al final de un ítem de lista. `corner`: burbuja sobre la esquina del ícono (rail). @default "inline" */
@@ -44,6 +48,8 @@ export const KapiNavBadge = ({
   style,
   ref
 }: KapiNavBadgeProps) => {
+  // Antes del `return null`: es un hook y no puede quedar detrás de una salida temprana.
+  const look = useToneLook("KapiNavBadge", tone);
   const view = navBadgeView(value, { max, showZero });
   if (view === null) return null;
   const a11y = announce ? navBadgeA11yText(value, label, { showZero }) : null;
@@ -52,10 +58,10 @@ export const KapiNavBadge = ({
     <>
       <span
         ref={ref}
-        style={style}
+        style={look.style ? { ...look.style, ...style } : style}
         className={joinClasses(
           badgeClasses({
-            tone,
+            tone: look.tone,
             variant: placement === "corner" || dot ? "solid" : "subtle",
             size: "sm"
           }),
