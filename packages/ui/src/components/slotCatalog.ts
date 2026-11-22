@@ -33,6 +33,7 @@ import { CARD_SLOTS } from "./layout/cardSlots";
 import { CODE_BLOCK_SLOTS } from "./display/codeBlockSlots";
 import { DIFF_SLOTS } from "./display/diffSlots";
 import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
+import { TOC_SLOTS } from "./navigation/tocSlots";
 import { MODAL_SLOTS } from "./overlays/modalSlots";
 import { TABLE_SLOTS } from "./data/tableSlots";
 import { SELECT_SLOTS } from "./inputs/selectSlots";
@@ -46,6 +47,7 @@ export const KAPI_SLOTS = {
   codeBlock: CODE_BLOCK_SLOTS.parts,
   diff: DIFF_SLOTS.parts,
   highlight: HIGHLIGHT_SLOTS.parts,
+  toc: TOC_SLOTS.parts,
   modal: MODAL_SLOTS.parts,
   table: TABLE_SLOTS.parts,
   select: SELECT_SLOTS.parts,

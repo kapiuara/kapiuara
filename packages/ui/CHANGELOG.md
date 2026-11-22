@@ -11,6 +11,11 @@ dependencias nuevas: la regla de cero deps de runtime vale también acá.
   archivos de 5.000 líneas; Myers es O(n+m) por paso y casi lineal cuando los textos se parecen,
   que es el caso que importa. Muestra 3 líneas de contexto por defecto y resume el resto
   (`context={Infinity}` muestra todo).
+- **`KapiToc`** — índice de la página con seguimiento del scroll. **Un solo juego de listeners**
+  vía `onViewportChange`, no un `IntersectionObserver` por título: con cuarenta títulos serían
+  cuarenta observers y además habría que desempatar a mano. Los tres bordes que se sienten rotos
+  cuando faltan están en la lógica pura: arriba gana el primero, al fondo gana el último aunque no
+  haya llegado al tope, y un scroll exacto sobre un título lo marca a él y no al anterior.
 - **`KapiHighlight`** — resalta las apariciones de una consulta con `<mark>`, que es lo que un
   lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como expresión
   regular**: en una caja de búsqueda se escribe `(` todo el tiempo, y armar un `RegExp` con eso o
