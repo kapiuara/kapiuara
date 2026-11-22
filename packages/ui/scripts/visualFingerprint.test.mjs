@@ -7,14 +7,15 @@
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
   currentFingerprint,
   FINGERPRINT_FILE,
   fingerprintOf,
   isVisualInput,
-  readFingerprint
+  readFingerprint,
+  writeFingerprint
 } from "./visualFingerprint.mjs";
 
 const UI_DIR = join(import.meta.dirname, "..");
@@ -34,7 +35,12 @@ describe("isVisualInput", () => {
   });
 
   it("NO entran los tests, que no se fotografían", () => {
+    // Las dos rutas van DENTRO de `demo/`, que es lo que ejerce el filtro de tests. La versión
+    // anterior probaba `visual/catalog.spec.ts`, que daba false por estar fuera de `src/` y
+    // `demo/` y no por el filtro: una regresión en el filtro habría pasado sin que nadie se entere.
     expect(isVisualInput("demo/views/screens/tramites/tramites.test.tsx")).toBe(false);
+    expect(isVisualInput("demo/views/algo.spec.ts")).toBe(false);
+    // Y afuera de los dos directorios tampoco entra, por el otro motivo.
     expect(isVisualInput("visual/catalog.spec.ts")).toBe(false);
   });
 
@@ -90,6 +96,12 @@ describe("fingerprintOf", () => {
     expect(fingerprintOf(linux)).toBe(fingerprintOf(windows));
   });
 
+  it("un CR solo cuenta igual que un salto de línea", () => {
+    expect(fingerprintOf([{ path: "src/a.css", text: ".a{\r}" }])).toBe(
+      fingerprintOf([{ path: "src/a.css", text: ".a{\n}" }])
+    );
+  });
+
   it("CRLF y LF dan la MISMA huella", () => {
     // Si no, la misma rama daría dos huellas según el sistema operativo y el gate fallaría por el
     // checkout y no por el código.
@@ -121,6 +133,28 @@ describe("readFingerprint", () => {
 
   it("un sello sin `sha256` devuelve null, no un objeto a medias", () => {
     expect(readFingerprint(sello('{ "files": 189 }'))).toBeNull();
+  });
+});
+
+describe("writeFingerprint", () => {
+  it("lo que escribe se vuelve a leer igual, y el destino se puede elegir", () => {
+    // `visual/run.sh` usa el tercer argumento para sellar en un temporal ANTES de levantar el
+    // contenedor; si ese camino se rompe, el sello se escribiría en el repo con la corrida sin
+    // terminar. Acá se ejerce derecho, no de rebote a través del gate.
+    const dir = mkdtempSync(join(tmpdir(), "kapi-fp-w-"));
+    const destino = join(dir, "sello.json");
+    const escrito = writeFingerprint(UI_DIR, TOKENS, destino);
+    const leido = JSON.parse(readFileSync(destino, "utf8"));
+    expect(leido.sha256).toBe(escrito.sha256);
+    expect(leido.files).toBe(escrito.files);
+    expect(escrito.sha256).toBe(currentFingerprint(UI_DIR, TOKENS).sha256);
+  });
+
+  it("la ruta de los tokens se anota fija, no según dónde esté el repo", () => {
+    // Si se anotara la ruta recibida, la huella cambiaría al mover el repo de lugar en el disco.
+    const copia = join(tmpdir(), "kapi-tokens-copia.css");
+    writeFileSync(copia, readFileSync(TOKENS, "utf8"));
+    expect(currentFingerprint(UI_DIR, copia).sha256).toBe(currentFingerprint(UI_DIR, TOKENS).sha256);
   });
 });
 
