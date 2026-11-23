@@ -32,8 +32,12 @@ visual en Docker.
       CSS de `src/`. Falta la corrida de Docker, bloqueada por carga de la máquina (ver L8).
 - [x] T3 (S2) Auditoría de señales de diseño genérico de IA, medida con evidencia. Medición delegada
       a un explorador de sólo lectura; el juicio, propio. Resultado en L6 y L7.
-- [ ] T4 (S4) Release 0.18.0.
-- [ ] T5 (S5) Subir los cuatro fronts y compilar cada uno.
+- [~] T4 (S4) Release 0.18.0. Armado y verificado hasta el borde del push: versión en 0.18.0,
+      CHANGELOG cerrado, commit `766072e`, y el tarball pasa `publint --strict` + `attw` (verde en
+      node10, node16 desde CJS y desde ESM, y bundler, en las tres entradas). **Bloqueado**: falta
+      credencial, ver L10. No se mergeó ni se taggeó.
+- [~] T5 (S5) Los cuatro fronts, verificados contra el tarball local sin commitear el bump (0.18.0 no
+      está publicado). Resultados en L11. Los cuatro quedaron restaurados y verificados por checksum.
 
 ## Log
 
@@ -133,3 +137,52 @@ visual en Docker.
   Decisión: en portal se hace el bump y se verifica, y **no se commitea**. Partir un lockfile con dos
   juegos de cambios o arrastrar una migración a medias en un commit ajeno no es una decisión de quien
   ejecuta. Los otros tres fronts se commitean normal.
+- L10 (2026-11-23) **El release está bloqueado por credenciales, y los DOS caminos están cerrados.**
+  Medido, no supuesto: `gh api repos/kapiuara/kapiuara` devuelve 404 (privado y sin acceso) y
+  `git fetch origin --dry-run` devuelve `remote: Write access to repository not granted` con 403,
+  aunque `gh auth status` diga que la sesión es válida — o sea que el PAT autentica pero no tiene
+  concedido este repo. Y `~/.npmrc` existe con **cero** `_authToken`, así que tampoco hay credencial
+  de npm local. Por Actions hace falta push (bloqueado); a mano hace falta un token de npm (no hay).
+  Encaja con el pendiente de seguridad que ya estaba anotado en `adopcion-pendientes.md` §7, revocar
+  los PATs y el token de npm. No se intenta ningún rodeo: el publish es irreversible y la credencial
+  la pone el dueño. Tampoco se mergeó a `main`: el repo documenta que acá **todo entra por PR**, y sin
+  push no hay PR, así que mergear local saltearía el flujo en vez de adelantarlo.
+- L11 (2026-11-23) Los cuatro fronts verificados contra el tarball local de 0.18.0, cada uno con su
+  **baseline medido primero** (sin baseline un fallo no es atribuible). Método: `pnpm add <tarball>`,
+  correr, y restaurar; en `portal` el restore se hizo desde un respaldo con checksum y NO con
+  `git checkout`, porque su lockfile ya tenía el cambio ajeno de `@pnpm/exe` y un checkout lo habría
+  borrado. Checksum de control verificado igual antes y después.
+
+  | Front | Desde | Resultado en 0.18.0 |
+  |---|---|---|
+  | `kapiuara-site` | 0.10.0 | typecheck forzado + 15 tests + build: **verde** (salto de 8 minors) |
+  | `ucu/DEMO-ucugestion` | 0.11.0 | **4 errores de tipo**, todos de `keyField` |
+  | `ucu/ucugestion-v2` | 0.15.3 | typecheck forzado + 89 tests + build: **verde** |
+  | `ucu/portal/frontend` | 0.16.0 | build **verde**; tests 3 rojos → 2, **cero nuevos** |
+
+  Dos cosas que sólo aparecen midiendo:
+  - **`portal` ya estaba rojo antes del bump** (3 tests, por la migración de `Perfil.jsx` en curso) y
+    con 0.18.0 queda en 2: el que se arregla es `Perfil.test.jsx > sin contraseña actual no envía
+    nada`, que fallaba con `Unable to find an element with the text: Ingresá tu contraseña actual`.
+    Era el cableado del `error`, que es justo lo que cierra `bindField`. Los 2 que quedan
+    (`UsuarioDetalle.test.jsx`) ya fallaban en 0.16.0 y no tienen que ver con el bump.
+  - **Los 4 errores de `DEMO-ucugestion` son dos cosas distintas, y una es un acierto del tipo.**
+    El estrechamiento de `keyField` a `KapiTableKeyField<T>` entró en **0.12.0**, documentado ("el
+    peor caso pasa de «la fila entera» a lo que un id puede ser"), y este front está en 0.11.0, así
+    que nunca lo absorbió. Los dos fronts de prod ya están pasados de 0.12.0 y ya convivieron con él.
+    - *Acierto:* `Herramientas.tsx:1082` pasa `keyField="id"` sobre `type Trabajo = { id: string |
+      number | null; … }`. **Todas** sus propiedades son `| null`, así que ninguna extiende
+      `string | number` y el tipo colapsa a `never`. Un `id` que puede ser `null` como clave de fila
+      es exactamente el defecto que el estrechamiento existe para cazar, y que el repo ya documenta
+      (filas sin valor en `keyField`: un clic selecciona todas). Se arregla en el consumidor.
+    - *Límite real:* `PanelComplementarios.tsx:121` y `partes.tsx:216` son **wrappers genéricos**
+      (`<T,>` con `clave: keyof T & string`). Dentro de un `T` sin resolver, TypeScript no puede
+      evaluar el condicional, así que ni `keyof T & string` ni un literal son asignables. Es código
+      válido que el tipo rechaza, y es el patrón container/presentational. No se toca acá: es un
+      cambio de contrato publicado con un trade-off real (seguridad de tipos contra wrappers
+      genéricos), de la misma familia que la decisión de los `readonly` en `adopcion-pendientes.md`
+      §2.2, que terminó revirtiéndose por romper código que sólo leía. Queda para que lo decida el
+      dueño.
+  - Falso bloqueo descartado: `ucugestion-v2` declara `minimumReleaseAge: 1440` (no instalar un
+    paquete publicado hace menos de un día), pero `@kapiuara/*` está excluido a propósito, así que el
+    release no arrastra 24 h de espera.
