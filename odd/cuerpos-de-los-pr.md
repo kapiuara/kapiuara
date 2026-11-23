@@ -202,13 +202,23 @@ cd kapiuara && pnpm install && pnpm check
 Para destrabar el release de verdad hace falta un PAT de grano fino con vencimiento **≤ 366 días**,
 acceso a `kapiuara/kapiuara` y permisos *Contents* y *Pull requests* en **read and write**. Con eso:
 
+Ojo con el nombre del remoto: al clonar del espejo, **`origin` ES el espejo**, así que un
+`git remote add origin …` falla con «remote origin already exists». El repo real va aparte:
+
 ```bash
+git remote rename origin respaldo
 git remote add origin https://github.com/kapiuara/kapiuara.git
-git push origin feat/cierre-01-bindfield   # y las demás, en el orden de arriba
+git push origin feat/cierre-01-bindfield
+git push origin feat/cierre-02-spinner-hooks
+git push origin feat/cierre-03-tooltip
+git push origin feat/cierre-04-shortcuts-timeline-upload
+git push origin feat/cierre-06-viewport
+git push origin feat/cierre-libreria-front
 ```
 
-Y cuando la cadena esté mergeada en `main`: `git tag ui-v0.18.0 && git push origin ui-v0.18.0`.
-El tag es lo único que dispara el release; el workflow hace el resto.
+Los PR se abren en ese mismo orden, cada uno contra el anterior (el detalle, arriba). Cuando la
+cadena esté mergeada en `main`: `git tag ui-v0.18.0 && git push origin ui-v0.18.0`. El tag es lo
+único que dispara el release; el workflow hace el resto.
 
 La rama `feat/0-19-marca-y-keyfield` es para **después** de la 0.18.0: cambia el color de marca y
 mueve 215 baselines, así que no viaja con un release de correcciones.
