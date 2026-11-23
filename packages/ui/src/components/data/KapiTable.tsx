@@ -406,9 +406,24 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * salida explícita del consumidor: la usa un wrapper genérico, donde el tipo de `keyField` no se
    * puede evaluar, y una fila cuyo id es opcional o `null`.
    */
+  /*
+   * `getRowKey` se lee por ref para que `claveDe` sea ESTABLE de verdad. Memoizarlo contra la
+   * identidad de la prop no alcanza: el consumidor casi siempre escribe una flecha inline
+   * (`getRowKey={(r) => r.id}`), que cambia en cada render, y entonces los memos de la selección
+   * —que ahora dependen de `claveDe`— recalculaban en cada render, clic de fila incluido, con
+   * `presetMatches` costando filas × condiciones. Lo que SÍ cambia la función es que la prop
+   * aparezca o desaparezca, y eso es lo que entra en las dependencias.
+   *
+   * El precio: si el consumidor cambia cómo deriva la clave dejando las mismas filas, los ids
+   * siguen hasta el próximo recálculo. Es el lado correcto del canje, porque una clave que cambia
+   * para la misma fila ya es un defecto del consumidor: rompe la selección y las keys de React.
+   */
+  const getRowKeyRef = useRef(getRowKey);
+  getRowKeyRef.current = getRowKey;
+  const hayGetRowKey = getRowKey !== undefined;
   const claveDe = useCallback(
-    (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey)),
-    [getRowKey, keyField]
+    (row: T): KapiTableKey => (hayGetRowKey ? getRowKeyRef.current!(row) : (row[keyField] as KapiTableKey)),
+    [hayGetRowKey, keyField]
   );
 
   const {
