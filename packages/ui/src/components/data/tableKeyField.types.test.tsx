@@ -89,3 +89,61 @@ describe("KapiTableKeyField", () => {
     expectTypeOf(claveImposible).toBeFunction();
   });
 });
+
+/*
+ * La salida de escape: un WRAPPER GENÉRICO.
+ *
+ * Es lo primero que hace cualquier app con un design system —fijar sus defaults una vez y envolver—
+ * y con `keyField` no se podía: su tipo es un condicional sobre `T`, y con un `T` sin resolver
+ * TypeScript no puede evaluarlo y rechaza hasta un `keyof T & string`. El componente quedaba
+ * inenvolvible, que para una librería es un problema de uso, no de tipos.
+ *
+ * `getRowKey` no depende de ningún condicional, así que atraviesa el wrapper. Si esto dejara de
+ * compilar, la librería volvió a ser inenvolvible.
+ */
+export const TablaDeLaApp = <T,>({
+  rows: filas,
+  columns,
+  getRowKey
+}: {
+  rows: T[];
+  columns: KapiTableColumn<T>[];
+  getRowKey: (row: T, index: number) => string | number;
+}) => <KapiTable<T> columns={columns} rows={filas} getRowKey={getRowKey} />;
+
+/*
+ * Y la contraparte, que es la prueba de que la salida hacía falta: el MISMO wrapper con `keyField`
+ * no compila. Si este `@ts-expect-error` se volviera innecesario, es que `keyField` ya atraviesa un
+ * `T` sin resolver y `getRowKey` dejó de ser necesario para este caso.
+ */
+export const WrapperConKeyField = <T,>({
+  rows: filas,
+  columns,
+  keyField
+}: {
+  rows: T[];
+  columns: KapiTableColumn<T>[];
+  keyField: keyof T & string;
+}) => (
+  <KapiTable<T>
+    columns={columns}
+    rows={filas}
+    // @ts-expect-error con `T` sin resolver, el condicional de `KapiTableKeyField<T>` no se evalúa
+    keyField={keyField}
+  />
+);
+
+/** Y se usa como cualquier otro componente, con la fila concreta. */
+export const usoDelWrapper = () => <TablaDeLaApp rows={rows} columns={cols} getRowKey={(f) => f.idmesa} />;
+
+describe("getRowKey", () => {
+  it("acepta una fila cuyo id es opcional, donde `keyField` colapsa a `never`", () => {
+    // Con todas las propiedades opcionales, `KapiTableKeyField<T>` da `never` —y está bien, porque
+    // una clave vacía rompe la selección, la expansión y las keys de React—. Pero el consumidor sí
+    // sabe derivar una clave estable, y eso es lo que esta prop le deja decir.
+    type Borrador = { id?: number; texto?: string };
+    expectTypeOf<KapiTableKeyField<Borrador>>().toEqualTypeOf<never>();
+    const clave = (b: Borrador, i: number) => b.id ?? `sin-id-${i}`;
+    expectTypeOf(clave).toExtend<(row: Borrador, index: number) => string | number>();
+  });
+});

@@ -1,5 +1,34 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Cambiado
+
+- **El color de marca pasa de 238,7° a 252°** (`#5457e0` → `#6c4fdf` en claro, `#8487f2` → `#967ff2`
+  en oscuro). **Cambia la cara de todo lo que use la librería**, así que es lo único de peso de esta
+  versión. El tono viejo era el mismo decimal que el `indigo-500` de Tailwind, pero el motivo del
+  cambio no es parecerse a algo: 238,7° dejaba al primario FUERA de su propia familia —los neutros
+  (bg 253,3°, ink 251,1°) y las 68 sombras violetas viven en 245–253°— y a sólo 32° de
+  `--kapi-info` (206,8°), el par más cercano de la paleta y el que más se cruza en pantalla. A 252°
+  queda en el centro de su familia y la separación con `info` sube a 45°. La luz se resolvió para
+  que el contraste quede igual que antes (5,50 blanco sobre el primario, 4,96 sobre el fondo); en
+  oscuro manda otra restricción, la banda de L OKLab de la paleta de series, así que ahí se igualó
+  la L del valor anterior y el contraste queda en 5,31. La rampa secuencial (`--kapi-seq-*`) se
+  rotó al mismo tono, porque tenía el primario escrito literal. 215 baselines regeneradas, con el
+  gate de contraste de axe en verde sobre todas las rutas y los dos temas.
+
+### Agregado
+
+- **`getRowKey` en `KapiTable` y `KapiDataTable`**, la salida de escape de `keyField`. `keyField` se
+  tipa con un condicional sobre `T`, así que un **wrapper genérico** —lo primero que hace cualquier
+  app para fijar sus defaults— no podía pasarlo: con `T` sin resolver TypeScript rechaza hasta un
+  `keyof T & string`, y el componente quedaba inenvolvible. `getRowKey: (row, index) => string |
+  number` no depende de ningún condicional, atraviesa el wrapper, y además cubre el caso de una fila
+  cuyo id es opcional o `null`, donde `keyField` colapsa a `never` (con razón: una clave vacía mezcla
+  la selección, la expansión y las keys de React). Gana sobre `keyField` cuando están los dos. **La
+  salida es de tipos, no de seguridad:** el aviso de desarrollo por claves repetidas o vacías mide
+  las claves que la tabla usa de verdad, vengan de donde vengan.
+
 ## 0.18.0
 
 ### Agregado

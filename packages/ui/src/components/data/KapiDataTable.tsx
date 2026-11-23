@@ -44,7 +44,13 @@ import {
 import { useRowKeyWarning } from "./useRowKeyWarning";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
-import type { KapiTableColumn, KapiTableKeyField, KapiTableRowHooks } from "./tableTypes";
+import type {
+  KapiTableColumn,
+  KapiTableGetRowKey,
+  KapiTableKey,
+  KapiTableKeyField,
+  KapiTableRowHooks
+} from "./tableTypes";
 import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
 import { winOf } from "../../hooks/ownerDocument";
@@ -59,6 +65,14 @@ export type KapiDataTableProps<
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
   keyField?: K | undefined;
+  /**
+   * Calcula la clave de cada fila, en vez de leerla de una propiedad. Gana sobre `keyField`.
+   *
+   * Es la salida para un wrapper genérico —donde `T` no está resuelto y el tipo de `keyField` no se
+   * puede evaluar— y para una fila cuyo id es opcional o `null`. El aviso de claves repetidas o
+   * vacías sigue midiendo las que salen de acá.
+   */
+  getRowKey?: KapiTableGetRowKey<T> | undefined;
   /** Elemento raíz (la caja que envuelve la tabla). */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Alto máximo del área con scroll. Se ignora con `fill`. */
@@ -108,6 +122,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   columns,
   rows,
   keyField = "id" as K,
+  getRowKey,
   ref,
   maxHeight = "58vh",
   fill = false,
@@ -133,7 +148,16 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   id
 }: KapiDataTableProps<T, K>) {
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
-  useRowKeyWarning("KapiDataTable", rows, keyField);
+  /* La clave de una fila sale de UN solo lugar; `getRowKey` gana sobre `keyField`. */
+  const claveDe = (row: T, index: number): KapiTableKey =>
+    getRowKey ? getRowKey(row, index) : (row[keyField] as KapiTableKey);
+
+  useRowKeyWarning(
+    "KapiDataTable",
+    rows,
+    claveDe,
+    getRowKey ? "getRowKey" : `keyField ("${String(keyField)}")`
+  );
   const locale = useKapiLocale();
 
   const [activeSort, commitSort] = useControllableState<KapiTableSortState | null>(
@@ -279,7 +303,10 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             {!loading && shownRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading &&
               shownRows.map((r, index) => (
-                <tr key={r[keyField] as Key} {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}>
+                <tr
+                  key={claveDe(r, index) as Key}
+                  {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}
+                >
                   {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy))}
                   {hasActions && (
                     <td className={actColClass(layout)}>

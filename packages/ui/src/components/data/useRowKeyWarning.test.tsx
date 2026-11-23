@@ -13,10 +13,16 @@ const columns = [{ key: "name" as const, label: "Nombre" }];
 
 describe("rowKeyProblem", () => {
   it("detecta filas sin clave y claves repetidas; con claves propias no hay problema", () => {
-    expect(rowKeyProblem(people, "dni")).toBeNull();
-    expect(rowKeyProblem(people as unknown as { id?: string }[], "id")).toBe("missing");
-    expect(rowKeyProblem([...people, { dni: "1", name: "Otra" }], "dni")).toBe("duplicate");
-    expect(rowKeyProblem([], "dni")).toBeNull();
+    expect(rowKeyProblem(people, (r) => r.dni)).toBeNull();
+    expect(rowKeyProblem(people as unknown as { id?: string }[], (r) => r.id)).toBe("missing");
+    expect(rowKeyProblem([...people, { dni: "1", name: "Otra" }], (r) => r.dni)).toBe("duplicate");
+    expect(rowKeyProblem([], (r: Person) => r.dni)).toBeNull();
+  });
+
+  it("mide la clave que la tabla USA, así que un `getRowKey` repetido también se caza", () => {
+    // La salida de escape es de tipos, no de seguridad: calcular la clave no exime de que sea única.
+    expect(rowKeyProblem(people, () => "misma")).toBe("duplicate");
+    expect(rowKeyProblem(people, (_, i) => `fila-${i}`)).toBeNull();
   });
 });
 
