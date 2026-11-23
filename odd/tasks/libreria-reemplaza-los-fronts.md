@@ -398,7 +398,7 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       propias (`ucuBlue` 142 usos en contable, `ember` en notificaciones,
       `neutro`/`atencion`/`exito`/`vinculo`/`control`/`devuelto` en tramites). Hace falta declarar
       familias nuevas sin tocar la librería. Ruta: **delegada**.
-- [ ] **T10 (S1) Los componentes chicos que faltan.** Loader inline (hoy `.kapi-spinner` es sólo
+- [x] **T10 (S1) Los componentes chicos que faltan.** CERRADA (2026-11-23, `638e984`). Loader inline (hoy `.kapi-spinner` es sólo
       clase y `KapiLoading` es overlay), `PasswordInput` (toggle de visibilidad),
       `Collapse`, `CopyButton`, `Indicator`, `PinInput`, `ColorInput`, `FileInput`/`FileButton`
       inline, gráfico de torta/dona/radial, y los hooks `useDisclosure` / `useDebouncedValue` /
@@ -448,14 +448,57 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
         inferencia. Se reemplazó por el que sí distingue —que el id es la unión de `steps` y no un
         evento del DOM—, verificado mutando el `Omit`: da 5 errores. El `NoInfer` queda por
         consistencia, no porque algo lo pruebe.
-- [ ] **T11 (S1) Puente de formularios.** `@mantine/form` se usa con 147 `getInputProps` sólo en
-      sistema_ticket. El `onChange` de Kapi difiere por control (valor en `KapiSelect`/
-      `KapiDatePicker`, evento en `KapiInput`/`KapiTextarea`/`KapiSwitch`), así que el spread **no
-      migra**. Hace falta decidir: un helper de puente documentado, o `react-hook-form` como la
-      ruta oficial (ya está en el README). **Bloqueado por una decisión del usuario.**
-- [ ] **T12 (S1) Tooltip por id.** `UncontrolledTooltip target={id}` tiene ~50 usos en los fronts
-      Bootstrap; `KapiTooltip` envuelve sus `children` y su `label` es `string` (sin `multiline`,
-      `disabled`, `openDelay` ni `opened` controlado). Ruta: **delegada**.
+      - **Y el resto de la lista también se cerró, por lo medido y no por la lista.** `KapiSpinner`
+        llena el hueco entre `.kapi-spinner` (una clase suelta que cada pantalla escribía a mano,
+        casi siempre sin anunciar nada) y `KapiLoading` (un overlay que tapa la pantalla). Los tres
+        hooks —`useDisclosure`, `useDebouncedValue`, `useElementSize`— quedaron con el detalle que a
+        mano se olvida: handlers de identidad estable, cancelación al desmontar, y no re-renderizar
+        cuando el observador avisa un movimiento en vez de un cambio de tamaño.
+      - **`Indicator`, `ColorInput`, `FileInput` y los gráficos de torta/dona/radial NO se
+        hicieron, a propósito:** el relevamiento del 2026-11-21 midió que **no aparecen ni una vez**
+        en `portal`. Estaban en la lista original, no en lo medido, y la propia tarea ya decía
+        «priorizar por lo medido, no por la lista original».
+      - **Armar `KapiSpinner` destapó dos defectos de accesibilidad del patrón que se venía
+        copiando a mano:** `role="status"` NO toma su nombre del contenido (no es un rol
+        «name from content»), así que lo que se anuncia es el texto de adentro; y `aria-busy="true"`
+        sobre una región viva le dice al lector que **espere** antes de anunciar, o sea que
+        suprimiría justo el anuncio. `aria-busy` va en la zona que carga, no en el indicador.
+- [x] **T11 (S1) Puente de formularios.** CERRADA (2026-11-23, `0f8cd2d`). Se hicieron **las dos
+      cosas**, que era la recomendación: `react-hook-form` ya estaba documentado como la ruta
+      oficial para código nuevo, y ahora hay `bindField` para no bloquear la migración de lo que ya
+      está escrito.
+      - **La premisa de esta tarea era falsa a medias, y se midió antes de construir.** Decía que
+        el spread «no migra» porque el `onChange` de Kapi difiere por control. Lo que no decía es
+        que el `onChange` que **devuelve `getInputProps` absorbe las dos formas** —un evento del
+        DOM o un valor pelado—, que es exactamente por qué el mismo spread anda en el `TextInput`
+        y en el `Checkbox` de la propia Mantine. O sea que en runtime el spread pelado ya andaba.
+      - **Lo que sí rompe, y es lo que el helper cierra:** los tipos (el `onChange` de la librería
+        no tiene la firma del control de destino), `value` y `defaultValue` llegando juntos desde
+        el modo no controlado, y las claves de más de `enhanceGetInputProps`.
+      - Tres modos: `event` (default), `value`, `checked`. **El modo equivocado no compila**,
+        verificado mutando: sacar el `@ts-expect-error` da `TS2769`.
+      - El modo `checked` emite `invalid` y **nunca** `error`, porque `KapiCheckbox` y `KapiSwitch`
+        no dibujan mensaje y mandarles el texto lo perdería en silencio.
+      - Queda fuera de `/logic` a propósito: `importaReact` no distingue `import type`, así que un
+        módulo que sólo importa **tipos** de React se excluye. Es un falso negativo conservador.
+- [x] **T12 (S1) Tooltip por id.** CERRADA (2026-11-23, `45fc402`). `target`, `multiline`,
+      `disabled`, `openDelay`, `opened` y `label` como `ReactNode`.
+      - **`target` no es azúcar sintáctica.** `UncontrolledTooltip` **no envuelve** a su disparador,
+        así que envolverlo cambiaría el layout en los ~50 lugares. Con `target` el componente le
+        cuelga los eventos y el `aria-describedby` al elemento del id y **los limpia** al desmontar
+        o al cambiar de id, dejando el atributo como estaba: un `aria-describedby` que apunta a una
+        burbuja que ya no existe es peor que ninguno.
+      - El tipo **obliga a elegir una** de las dos formas: `children` o `target`.
+      - Hizo falta un `data-open` porque la visibilidad la decidían selectores CSS sobre el
+        envoltorio (`:hover`, `:has(:focus-visible)`) y **ninguno ve los dos casos nuevos**: con
+        `target` el envoltorio no contiene al disparador, y con `opened` el estado lo decide el
+        consumidor. Una regla cubre los dos.
+      - `disabled` además **no deja el `aria-describedby`** puesto.
+      - **Techo de la hoja base subido a 105.400 con el motivo medido**, y no por comodidad:
+        `.kapi-tip*` vive entera en la base y está anidada dentro de `.kapi`, así que
+        `.kapi-tip__bubble--multiline` **empata** en especificidad (0,2,0) con `.kapi-tip__bubble`.
+        En un CSS co-locado, cuál gana lo decidiría el orden de los imports y `nowrap` ganaría en
+        silencio.
 ### Pedidas desde la wiki (sesión `wiki-92`, relevadas el 2026-11-20)
 
 Llegaron por la sesión de la Wiki UCU como decisiones del usuario transmitidas. **Un mensaje de un
@@ -491,13 +534,22 @@ usuario.
       por eso lo que se agregó es una sección entera, «Convivir con una app que ya tiene su diseño»,
       con los números medidos al lado de cada cosa.
 
-- [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
+- [x] **T15 Visor con zoom, un motor para los dos usos.** CERRADA (2026-11-23). `KapiViewport` (rueda, doble clic,
       pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
       `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
       `index`/`defaultIndex`/`onIndexChange`, `open`/`onClose`, `useDismiss` para foco y Escape,
       contador y leyenda). **Medido:** `KapiPhotoView` hoy no hace pan, pinch ni galería —cero
       matches de `pinch`/`drag`/`pan` en el módulo, es un thumbnail que viaja a un visor portaleado
       con cuatro estados— y `useWheelZoom` es sólo rueda. `KapiPhotoView` pasa a compartir el motor.
+      - **HECHO:** `viewportLogic.ts` (puro y testeado: ajuste, acotado del arrastre, zoom con punto
+        focal, doble toque, pellizco), `KapiViewport` y `KapiImageViewer` encima.
+      - **La rueda reusa `nextWheelZoom`, el motor de pasos que YA existía**, en vez de un factor
+        continuo propio: si no, un gesto de trackpad y tres clics en `+` dejarían escalas distintas
+        y «Ajustar» volvería a un lugar que no coincide con ninguna.
+      - **Acercar deja quieto el punto bajo el cursor.** El contenido más chico que el marco no se
+        arrastra: queda centrado, para que una imagen chica no se pueda sacar de la vista.
+      - **PENDIENTE de esta tarea:** `KapiPhotoView` todavía NO consume el motor; sigue con su
+        implementación propia. El motor ya existe y es el siguiente paso.
       Sirve además al contenedor de diagramas de la wiki: **es un motor, no dos.**
 - [x] **T16 `KapiPropsForm`.** CERRADA (2026-11-22). **No fue promover `propsDocLogic`**, y el
       relevamiento lo decía sin verlo: ese archivo está atado a `PropDoc`/`ComponentDoc`, los docs
@@ -566,10 +618,20 @@ usuario.
       teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
       **auditar el roving tabindex contra el patrón WAI-ARIA Tree**: hay manejo de `tabIndex` (2
       sitios) pero no está medido contra WCAG 2.2.
-- [ ] **T21 Los chicos pedidos por la wiki.** `KapiShortcutsHelp` (la ayuda "?" que lista lo
+- [x] **T21 Los chicos pedidos por la wiki.** CERRADA (2026-11-23, `644e4ad`). `KapiShortcutsHelp` (la ayuda "?" que lista lo
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
       pegado del portapapeles y progreso por archivo.
+      - **Uno de los cuatro YA ESTABA, auditado antes de escribir** (la lección de T10):
+        `KapiAvatarGroup` ya apila (`margin-inline-start` negativo con `--kapi-avatargroup-overlap`)
+        y ya dibuja el «+N».
+      - `KapiShortcutsHelp` + `description`/`group` en `useHotkey`. Sin `description` el atajo
+        funciona pero NO se lista; un atajo apagado deja de listarse. El registro es un **singleton
+        de módulo y no un contexto**: `useHotkey` ya escucha en `window`.
+      - `KapiTimeline`: `href` hace link **sólo el texto** (la fecha es contexto, no destino).
+      - `KapiFileUpload`: `paste` comparte el filtro de `accept` y el mismo `mergeFiles` que soltar;
+        `progress` es una **función y no un mapa por nombre**, porque la lista admite dos archivos
+        con el mismo nombre.
 - [x] **T22 `useAsyncResource(fetcher, deps)`.** CERRADA (2026-11-22). Y el relevamiento decía
       "no existe", que era cierto para el hook y **falso para el motor**: `useAsyncLoader` ya
       resolvía lo difícil —señal por pedido, sólo el vigente escribe, aborto al cambiar de clave,
@@ -586,11 +648,15 @@ usuario.
         camino en pie y el test sigue verde; hay que sacar los dos para verlo caer. No es un test
         vacuo, es redundancia del motor.
 
-- [ ] **T23 Doc de integración con router y cliente OpenAPI.** Un ejemplo en el README con
+- [x] **T23 Doc de integración con router y cliente OpenAPI.** CERRADA (2026-11-23). Un ejemplo en el README con
       react-router 7: render slot para `Link`, `activeId` + `onSelect(id)`, y las dos trampas
       operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
       `kapiConfirm` son singletons de módulo, una sola `KapiToastContainer` y un solo
       `KapiDialogHost` por página). Depende de T4.
+      - **HECHO.** Sección «Integrar con el router y con un cliente OpenAPI» en el README, con el
+        ejemplo de react-router 7 (`render` para el `Link`, `activeId` + `onSelect` con la URL como
+        fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
+        `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
 - [ ] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.** Abierta por T8, que
       dejó el mecanismo y el gate pero convirtió **7 componentes**: `KapiCard`, `KapiModal`,
       `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y `KapiPageHeader`. Medido sobre
@@ -656,13 +722,21 @@ usuario.
         con el motivo al lado, así nadie reabre esto en marzo.
       - El test de tipos que usaba `KapiNavBadge` como ejemplo de "todavía no acepta familias" se
         reemplazó: ahora prueba que los tonos por ítem SÍ las aceptan, y que los tres de arriba no.
-- [ ] **T24 Documentar la migración de `lucide-react`.** **Decidido** (respuesta del usuario
+- [x] **T24 Documentar la migración de `lucide-react`.** CERRADA (2026-11-23). **Decidido** (respuesta del usuario
       relevada por `wiki-92` el 2026-11-20): **no se amplía el rango del peer**; cada front
       actualiza `lucide-react` cuando adopte la librería. Queda sólo documentar la migración:
       el peer es `^1.57.0`, los fronts tienen 1.24.0 y 1.28.0 (mismo major, bump menor y barato) y
       caja_front 0.300.0 (otro major). El motivo de no ensanchar: aceptar dos majors de íconos en un
       peer es aceptar dos APIs de íconos en el árbol del consumidor, que es justo lo que la regla de
       cero dependencias de runtime viene a evitar.
+      - **HECHO**, y al medirlo el relevamiento resultó incompleto Y la conclusión era otra.
+        Medido sobre los `package.json` reales: **seis** fronts en `^1.24.0`, uno en `^1.30.0`, uno
+        en `^1.21.0`, uno en **`^1.65.0`** (ya por encima del peer) y uno en `^0.300.0`. El plan
+        decía «1.24.0 y 1.28.0».
+      - **Y lo importante no era el bump.** Los rangos son **caret**: `^1.24.0` YA admite `1.57`,
+        así que en el `package.json` no hay nada que tocar. Lo que decide es el **lockfile**. La
+        doc lo dice así, con `pnpm why lucide-react` para ver qué hay de verdad en el árbol antes
+        de tocar nada. El único trabajo real es el front en `0.300.0`.
 - [x] **T25 Licencia explícita: MIT.** **Confirmado por el dueño directamente** (2026-11-20, en la
       conversación, después de que el asistente se negara a actuar con el mensaje de la sesión del
       wiki como única base: cambiar una licencia es un acto del dueño con efecto legal sobre

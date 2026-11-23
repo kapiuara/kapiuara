@@ -10,6 +10,8 @@ import type { KapiPaginationLabels } from "../data/KapiPagination";
 import type { KapiAlertLabels } from "../feedback/KapiAlert";
 import type { KapiSpinnerLabels } from "../feedback/KapiSpinner";
 import type { KapiShortcutsHelpLabels } from "../overlays/KapiShortcutsHelp";
+import type { KapiViewportLabels } from "../overlays/KapiViewport";
+import type { KapiImageViewerLabels } from "../overlays/KapiImageViewer";
 import type { KapiBulkBarLabels } from "../feedback/KapiBulkBar";
 import type { KapiUnsavedBarLabels } from "../feedback/KapiUnsavedBar";
 import type { KapiOfflineBannerLabels } from "../feedback/KapiOfflineBanner";
@@ -84,6 +86,8 @@ export interface KapiLabelRegistry {
   alert: KapiAlertLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;
+  viewport: KapiViewportLabels;
+  imageViewer: KapiImageViewerLabels;
   autocomplete: KapiAutocompleteLabels;
   avatarGroup: KapiAvatarGroupLabels;
   breadcrumb: KapiBreadcrumbLabels;

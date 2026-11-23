@@ -1,0 +1,99 @@
+/* Visor con zoom y arrastre. La geometría es física a propósito: el contenido se transforma con
+   `translate` + `scale` en píxeles de pantalla, que no tienen lado lógico. */
+.kapi {
+  .kapi-viewport {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--kapi-surface-2);
+    border-radius: var(--kapi-radius-sm);
+    /* El gesto de pellizco y el arrastre los maneja el componente: sin esto el navegador se queda
+       con el touch y el contenido no se mueve. */
+    touch-action: none;
+    user-select: none;
+  }
+  .kapi-viewport.is-pannable .kapi-viewport__stage {
+    cursor: grab;
+  }
+  .kapi-viewport.is-pannable .kapi-viewport__stage:active {
+    cursor: grabbing;
+  }
+  .kapi-viewport__stage {
+    transform-origin: center center;
+    flex: none;
+    will-change: transform;
+  }
+  .kapi-viewport__controls {
+    position: absolute;
+    inset-block-end: var(--kapi-space-5);
+    inset-inline-end: var(--kapi-space-5);
+    display: flex;
+    gap: var(--kapi-space-2);
+    padding: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-tip);
+  }
+
+  /* ---------- KapiImageViewer ---------- */
+  .kapi-imgviewer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--kapi-z-modal);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--kapi-scrim-strong, var(--kapi-scrim));
+  }
+  .kapi-imgviewer__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    padding: var(--kapi-space-4) var(--kapi-space-6);
+    color: var(--kapi-on-primary);
+  }
+  .kapi-imgviewer__title {
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .kapi-imgviewer__count {
+    font-weight: 700;
+    font-size: var(--kapi-fs-xs);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+  .kapi-imgviewer__stage {
+    background: none;
+    min-height: 0;
+  }
+  .kapi-imgviewer__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .kapi-imgviewer__caption {
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    color: var(--kapi-on-primary);
+    font-size: var(--kapi-fs-xs);
+    text-align: center;
+  }
+  .kapi-imgviewer__prev,
+  .kapi-imgviewer__next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .kapi-imgviewer__prev {
+    inset-inline-start: var(--kapi-space-5);
+  }
+  .kapi-imgviewer__next {
+    inset-inline-end: var(--kapi-space-5);
+  }
+}

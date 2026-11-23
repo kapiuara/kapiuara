@@ -79,6 +79,17 @@ export { PANEL_GROUP_COUNT_MAX } from "./components/navigation/panelGroupLogic";
 export { tabId } from "./components/navigation/tabsLogic";
 export { activeTocId, isAtBottom, visibleTocItems } from "./components/navigation/tocLogic";
 export { placePopover } from "./components/overlays/popoverLogic";
+export {
+  VIEWPORT_IDENTITY,
+  clampViewport,
+  doubleTapScale,
+  fitScale,
+  fitViewport,
+  panBounds,
+  pinchCenter,
+  pinchDistance,
+  zoomAt
+} from "./components/overlays/viewportLogic";
 export { KAPI_SLOTS } from "./components/slotCatalog";
 export { depsChanged } from "./hooks/asyncResourceLogic";
 export {

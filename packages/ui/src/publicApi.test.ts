@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (152)
+  // Componentes, contextos y constantes con prefijo Kapi (154)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -93,6 +93,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiHighlight",
   "KapiIconButton",
   "KapiIconTile",
+  "KapiImageViewer",
   "KapiInput",
   "KapiInputGroup",
   "KapiLineChart",
@@ -173,6 +174,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTruncate",
   "KapiTypingIndicator",
   "KapiUnsavedBar",
+  "KapiViewport",
   "KapiWizard",
 
   // Hooks (37)
@@ -214,7 +216,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (76)
+  // Textos y valores por defecto (78)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -251,6 +253,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_LINK_LABELS",
   "DEFAULT_CHAT_LIST_LABELS",
   "DEFAULT_CHAT_THREAD_LABELS",
+  "DEFAULT_IMAGE_VIEWER_LABELS",
   "DEFAULT_MESSAGE_BUBBLE_LABELS",
   "DEFAULT_MODAL_LABELS",
   "DEFAULT_NOTIFICATION_BELL_LABELS",
@@ -289,10 +292,11 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_WIZARD_LABELS",
   "DEFAULT_AVATAR_GROUP_LABELS",
   "DEFAULT_LOADING_LABELS",
+  "DEFAULT_VIEWPORT_LABELS",
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (20)
+  // Constantes (21)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
@@ -312,6 +316,7 @@ const PUBLIC_RUNTIME_API = [
   "TOAST_ACTION_DURATION",
   "TOAST_DEFAULT_DURATION",
   "TOUR_STORAGE_KEY",
+  "VIEWPORT_IDENTITY",
   "VIEWPORT_INSET_BOTTOM_VAR",
 
   // API imperativa (6)
@@ -322,7 +327,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (242)
+  // Helpers y lógica pura (250)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -363,6 +368,7 @@ const PUBLIC_RUNTIME_API = [
   "colorIndexFrom",
   "compareSortValues",
   "computePagination",
+  "clampViewport",
   "contrastRatio",
   "countdownBreakdown",
   "createDialogStore",
@@ -390,6 +396,7 @@ const PUBLIC_RUNTIME_API = [
   "facetKeyAction",
   "facetMenuItems",
   "facetOperators",
+  "doubleTapScale",
   "fieldClasses",
   "fieldControlProps",
   "fileItemKind",
@@ -409,6 +416,8 @@ const PUBLIC_RUNTIME_API = [
   "formatDate",
   "formatDayLabel",
   "formatDni",
+  "fitScale",
+  "fitViewport",
   "formatDuration",
   "formatFileSize",
   "formatHex",
@@ -479,12 +488,15 @@ const PUBLIC_RUNTIME_API = [
   "prefersReducedMotion",
   "progressClasses",
   "rafThrottle",
+  "panBounds",
   "ratingClasses",
   "readOnline",
   "readableForeground",
   "reconcilePropsFormValues",
   "rectCenter",
   "relativeLuminance",
+  "pinchCenter",
+  "pinchDistance",
   "remainingMs",
   "removeRecentEntry",
   "resizeColumn",
@@ -564,6 +576,7 @@ const PUBLIC_RUNTIME_API = [
   "directionOf",
   "logicalArrowKey",
   "resolveFormatLocale",
+  "zoomAt",
   "weekStartForLocale"
 ];
 
@@ -622,7 +635,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (544)
+  // Tipos y componentes con prefijo Kapi (552)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -860,6 +873,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiEventCalendarView",
   "KapiHeatmapLabels",
   "KapiHeatmapProps",
+  "KapiImageViewerItem",
+  "KapiImageViewerLabels",
+  "KapiImageViewerProps",
   "KapiIconButtonProps",
   "KapiIconTileProps",
   "KapiIconTileSize",
@@ -1162,6 +1178,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiModalClassNames",
   "KapiPageHeaderClassNames",
   "KapiRailClassNames",
+  "KapiViewportLabels",
+  "KapiViewportLimits",
+  "KapiViewportProps",
+  "KapiViewportSize",
+  "KapiViewportState",
   "KapiSelectClassNames",
   "KapiShellClassNames",
   "KapiSlotComponent",

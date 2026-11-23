@@ -93,7 +93,7 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
       `ResizeObserver`. Línea y área sí van a necesitar paths.
       El async de S9 no agregó nada: el gráfico recibe filas ya cargadas y el estado de carga se
       expresa con `KapiSkeleton` y `aria-busy`, que ya existen.
-- [ ] **T6 · El resto de las formas** (línea/área, puntos, sparkline, heatmap). Linked: S1.
+- [x] **T6 · El resto de las formas** CERRADA (2026-11-23, `bebe9db`). (línea/área, puntos, sparkline, heatmap). Linked: S1.
       **Tres de las cuatro ya están (auditado el 2026-11-22); queda sólo PUNTOS.**
       - **línea/área — HECHO.** `KapiLineChart` (`24d51dc`), con `area?: boolean` y `areaPath` en
         `lineChartLogic.ts`: el área no es otro componente, es una prop del mismo.
@@ -104,6 +104,13 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
         tiene modo sólo-puntos. Un gráfico de dispersión necesita además dos ejes numéricos, y
         todas las formas de hoy llevan un eje categórico (`categories: readonly string[]`): es
         una forma nueva, no una prop.
+      - **HECHO.** `KapiScatterChart` + `scatterLogic.ts`. Su eje **no arranca en cero**, y eso no
+        duplica `barScale`: el de una barra TIENE que empezar en cero porque el largo de la barra
+        ES el valor; el de una dispersión es una ventana sobre los datos. La tabla trae una fila
+        por punto con sus dos coordenadas (para eso el marco acepta ahora `tableRows`).
+      - **Torta/dona/radial NO se hicieron, y es la decisión correcta:** la auditoría de T10 midió
+        que no aparecen **ni una vez** en `portal`, y el repo ya resuelve «partes de un total» con
+        barras apiladas, que además es mejor práctica de dataviz que una torta.
 
 ## Log
 

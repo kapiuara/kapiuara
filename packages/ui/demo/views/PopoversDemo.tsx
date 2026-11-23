@@ -7,6 +7,7 @@ import type { KapiPopoverAlign, KapiPopoverSide } from "../../src/components/ove
 import { KapiPhotoView } from "../../src/components/overlays/KapiPhotoView";
 import { KapiShapeSheet } from "../../src/components/overlays/KapiShapeSheet";
 import { KapiTooltip } from "../../src/components/overlays/KapiTooltip";
+import { KapiViewport } from "../../src/components/overlays/KapiViewport";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -145,6 +146,47 @@ export const PopoversDemo = () => {
           <code className="kapi-code">&lt;span&gt;</code> nuevo: el tooltip le cuelga los eventos y el{" "}
           <code className="kapi-code">aria-describedby</code>, y los limpia al desmontarse. Es la forma que
           necesita <code className="kapi-code">UncontrolledTooltip target={"{id}"}</code> al migrar.
+        </p>
+      </DemoCard>
+
+      <DemoCard title="Visor con zoom (KapiViewport)">
+        <KapiViewport
+          contentWidth={320}
+          contentHeight={180}
+          defaultState={{ scale: 1, x: 0, y: 0 }}
+          aria-label="Plano de ejemplo"
+          style={{ height: 200 }}
+        >
+          <svg width={320} height={180} viewBox="0 0 320 180" role="img" aria-label="Plano de ejemplo">
+            <rect width="320" height="180" fill="var(--kapi-card)" />
+            <rect
+              x="24"
+              y="24"
+              width="120"
+              height="80"
+              fill="none"
+              stroke="var(--kapi-primary)"
+              strokeWidth="2"
+            />
+            <rect
+              x="170"
+              y="48"
+              width="120"
+              height="100"
+              fill="none"
+              stroke="var(--kapi-info)"
+              strokeWidth="2"
+            />
+            <text x="30" y="140" fontSize="13" fill="var(--kapi-ink-2)">
+              Planta baja
+            </text>
+          </svg>
+        </KapiViewport>
+        <p className="kapi-muted">
+          Rueda, doble clic, arrastre y pellizco. La rueda usa <b>los mismos pasos</b> que los botones{" "}
+          <code className="kapi-code">+</code>/<code className="kapi-code">−</code>: si no, un gesto de
+          trackpad y tres clics dejarían escalas distintas y «Ajustar» volvería a un lugar que no coincide con
+          ninguna. Acercar deja quieto el punto bajo el cursor.
         </p>
       </DemoCard>
 
