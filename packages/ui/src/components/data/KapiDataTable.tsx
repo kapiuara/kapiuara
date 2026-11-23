@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -151,7 +152,10 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
 }: KapiDataTableProps<T, K>) {
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
   /* La clave de una fila sale de UN solo lugar; `getRowKey` gana sobre `keyField`. */
-  const claveDe = (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey));
+  const claveDe = useCallback(
+    (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey)),
+    [getRowKey, keyField]
+  );
 
   useRowKeyWarning(
     "KapiDataTable",

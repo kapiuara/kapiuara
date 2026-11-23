@@ -29,7 +29,6 @@ const NO_IDS: ReadonlyArray<never> = [];
 type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
   /** Filas que la tabla muestra (ya filtradas y ordenadas). */
   rows: ReadonlyArray<T>;
-  keyField: K;
   /** Cómo sale la clave de una fila: `getRowKey` del consumidor, o la propiedad `keyField`. */
   claveDe: (row: T) => unknown;
   selectable: boolean;
@@ -47,7 +46,6 @@ type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
 
 export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
   rows,
-  keyField,
   claveDe,
   selectable,
   selectedIds,
@@ -81,10 +79,11 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
     () => rows.filter((r) => (isRowSelectable ? isRowSelectable(r) : true)),
     [rows, isRowSelectable]
   );
-  // Por `claveDe`, no por `keyField`: con `getRowKey` la selección tiene que usar las MISMAS
-  // claves que las filas, o selecciona ids que no existen.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const allIds = useMemo(() => selectableRows.map((r) => claveDe(r) as T[K]), [selectableRows, keyField]);
+  // Por `claveDe`, no por `keyField`: con `getRowKey` la selección tiene que usar las MISMAS claves
+  // que las filas, o selecciona ids que no existen. Y va en las dependencias de verdad: `claveDe`
+  // llega estable desde la tabla, así que listarlo no recalcula en cada render, y dejarlo afuera
+  // dejaba los ids viejos cuando el consumidor cambiaba cómo deriva la clave.
+  const allIds = useMemo(() => selectableRows.map((r) => claveDe(r) as T[K]), [selectableRows, claveDe]);
   /* Ids que cumple cada condición, memoizados aparte de los ítems del menú: el barrido de filas no
      depende de la selección, y acá dentro se recalcularía en cada clic de fila (filas × condiciones). */
   const presetMatches = useMemo(
@@ -99,7 +98,7 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
                 : []
           }))
         : [],
-    [hasPresets, selectionPresets, selectableRows, keyField]
+    [hasPresets, selectionPresets, selectableRows, claveDe]
   );
   /* `pending` se ve en el slot `icon` del ítem (un Loader2 con `kapi-table-spin`, el mismo giro de la
      tabla, ya exento del gate de movimiento) en vez de sumar una prop al menú; el texto sólo para
