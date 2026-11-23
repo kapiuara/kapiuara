@@ -30,7 +30,7 @@ describe("ThemeEditor", () => {
   it("arranca sin tema propio y sin nada guardado", () => {
     const { container } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, { withTheme: true });
     expect(root(container).style.getPropertyValue("--kapi-primary")).toBe("");
-    expect(screen.getByLabelText("Color de marca")).toHaveValue("#5457e0");
+    expect(screen.getByLabelText("Color de marca")).toHaveValue("#6c4fdf");
     expect(screen.getAllByText("por defecto")).toHaveLength(9);
   });
 
@@ -61,7 +61,7 @@ describe("ThemeEditor", () => {
     // Reset.
     await user.click(screen.getByRole("button", { name: "Restablecer colores" }));
     expect(shell.style.getPropertyValue("--kapi-primary")).toBe("");
-    expect(screen.getByLabelText("Color de marca")).toHaveValue("#5457e0");
+    expect(screen.getByLabelText("Color de marca")).toHaveValue("#6c4fdf");
 
     // Import what was exported.
     await user.click(screen.getByRole("button", { name: "Importar" }));

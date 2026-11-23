@@ -54,8 +54,8 @@ describe("serializeTheme / parseThemeJson", () => {
 
 describe("defaultColors / toInputHex", () => {
   it("claro y oscuro salen de los tokens del repo", () => {
-    expect(defaultColors("light").primary).toBe("#5457e0");
-    expect(defaultColors("dark").primary).toBe("#8487f2");
+    expect(defaultColors("light").primary).toBe("#6c4fdf");
+    expect(defaultColors("dark").primary).toBe("#967ff2");
   });
 
   it("devuelve el fallback si el valor no es un color que se pueda leer", () => {

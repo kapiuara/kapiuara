@@ -70,7 +70,7 @@ const hex = (value: string): KapiRgbColor => parseColor(value) as KapiRgbColor;
 
 describe("checkSeriesPalette", () => {
   it("no encuentra nada en una paleta que cumple", () => {
-    const ok = ["#5457e0", "#eb6834", "#1baf7a", "#eda100"].map(hex);
+    const ok = ["#6c4fdf", "#eb6834", "#1baf7a", "#eda100"].map(hex);
     expect(checkSeriesPalette(ok, "light")).toEqual([]);
   });
 

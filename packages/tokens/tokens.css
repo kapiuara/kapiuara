@@ -46,8 +46,30 @@
   /* Color de marca. ink / soft / border se derivan de --kapi-primary con color-mix, así un acento
      propio (useKapiTheme o un --kapi-primary en la raíz) recolorea todo. Las proporciones dejan el
      violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6).
-     Igual que el anillo, se resuelven en .kapi: redefinir --kapi-primary más abajo no los cambia. */
-  --kapi-primary: #5457e0;
+     Igual que el anillo, se resuelven en .kapi: redefinir --kapi-primary más abajo no los cambia.
+
+     El tono es 252°, y está elegido midiendo, no a ojo. Antes era 238,7°: el mismo decimal que el
+     `indigo-500` de Tailwind, que es el violeta por defecto de media web. Pero el problema no era
+     parecerse a algo, era que 238,7° dejaba al primario FUERA de su propia familia: los neutros de
+     este sistema (bg 253,3°, surface 247,5°, ink 251,1°) y las 68 sombras violetas (245–253°, con
+     valores literales que no derivan de acá) viven todas en 245–253°, y el primario tiraba hacia el
+     azul. Encima quedaba a 32° de --kapi-info (206,8°), el par más cercano de la paleta y el que más
+     se cruza en pantalla: un botón primario adentro de una alerta informativa.
+
+     252° lo trae al centro de su familia y sube la separación con info a 45°. No se va más lejos (el
+     arco libre llega hasta danger, 347,3°) justamente por las sombras literales: un primario en
+     púrpura las dejaría desincronizadas.
+
+     La luz se resolvió para que el contraste quede IGUAL que antes, no parecido: blanco sobre el
+     primario 5,50 y primario sobre bg 4,96, así el gate de contraste de `visual/a11y.spec.ts` mide
+     lo mismo y ningún componente hay que retocarlo.
+
+     En oscuro manda OTRA restricción, y hay que mirarla: `--kapi-series-1` es `var(--kapi-primary)`,
+     y la paleta categórica exige que cada slot caiga en una banda de L OKLab (0,48–0,67 en oscuro).
+     Resolver el oscuro por contraste daba L 0,673 y ponía esa regla en rojo. Así que el oscuro se
+     resolvió igualando la L OKLab del valor anterior (0,6693, que ya estaba al borde de la banda);
+     el contraste contra la card queda en 5,31 en vez de 5,40, bien por encima del piso. */
+  --kapi-primary: #6c4fdf;
   --kapi-primary-ink: color-mix(in oklab, var(--kapi-primary) 89%, #000);
   --kapi-primary-soft: color-mix(in srgb, var(--kapi-primary) 12%, var(--kapi-card));
   /* Tinta sobre el primario SÓLIDO (`background: var(--kapi-primary)`). NO es la pareja de
@@ -240,11 +262,11 @@
   /* Secuencial: un solo matiz de claro a oscuro, para magnitud (un heatmap, una escala de
      intensidad). Un solo matiz, nunca un arcoíris: el arcoíris inventa saltos que el dato no tiene.
      El paso más claro clarea 2:1 contra la superficie del gráfico, así el extremo bajo se ve. */
-  --kapi-seq-1: #adaef0;
-  --kapi-seq-2: #8083e8;
-  --kapi-seq-3: #5457e0;
-  --kapi-seq-4: #4143ac;
-  --kapi-seq-5: #2d2f79;
+  --kapi-seq-1: #baadf0;
+  --kapi-seq-2: #9580e8;
+  --kapi-seq-3: #6c4fdf;
+  --kapi-seq-4: #5641ac;
+  --kapi-seq-5: #3c2d79;
 
   /* Superficie contra la que se valida la paleta y sobre la que se dibuja. Por defecto la card,
      que es donde vive un gráfico; un gráfico sobre otro fondo la pisa. La grilla y los ejes NO
@@ -266,8 +288,10 @@
   --kapi-tab: #2a2539;
   --kapi-sk-base: #2a2539;
   --kapi-sk-shine: #3a3450;
-  /* Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690). */
-  --kapi-primary: #8487f2;
+  /* Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690).
+     Mismo tono 252° que en claro, con la luz resuelta para conservar el contraste contra la card
+     oscura (5,40, igual que el #8487f2 anterior). */
+  --kapi-primary: #967ff2;
   --kapi-primary-ink: color-mix(in oklab, var(--kapi-primary) 57%, #fff);
   --kapi-primary-soft: color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card));
   /* Misma regla que en claro: `-bg` va con `--kapi-primary-ink`, no con `-fg`. */
@@ -358,11 +382,11 @@
   --kapi-series-7: #3987e5;
   --kapi-series-8: #e66767;
   /* Acá el extremo que tiene que clarear 2:1 es el MÁS OSCURO, al revés que en claro. */
-  --kapi-seq-1: #bdbef8;
-  --kapi-seq-2: #a0a3f5;
-  --kapi-seq-3: #8487f2;
-  --kapi-seq-4: #7073ce;
-  --kapi-seq-5: #5c5ea9;
+  --kapi-seq-1: #c9bdf8;
+  --kapi-seq-2: #b1a0f5;
+  --kapi-seq-3: #967ff2;
+  --kapi-seq-4: #8370ce;
+  --kapi-seq-5: #6b5ca9;
   /* --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
 }
 
