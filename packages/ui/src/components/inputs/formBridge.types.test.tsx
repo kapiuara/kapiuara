@@ -45,7 +45,13 @@ describe("bindField · tipos", () => {
   it("el modo `checked` entrega `invalid` obligatorio y ningún `error`", () => {
     const props = bindField(marca, "checked");
     expectTypeOf(props.invalid).toEqualTypeOf<boolean>();
-    expectTypeOf<keyof typeof props>().not.toEqualTypeOf<"error">();
+    // Se fija la superficie ENTERA, no la ausencia de una clave. `expectTypeOf<keyof typeof
+    // props>().not.toEqualTypeOf<"error">()` no servía: `keyof props` es una unión de varias
+    // claves, así que nunca es igual al literal `"error"` y la aserción no podía fallar — pasaba
+    // igual si el modo marcado empezaba a emitir `error`, que es justo lo que decía cuidar.
+    expectTypeOf<keyof typeof props>().toEqualTypeOf<
+      "name" | "checked" | "defaultChecked" | "onChange" | "onBlur" | "onFocus" | "invalid"
+    >();
   });
 
   it("acepta una fuente cuyo handler recibe el evento, y otra cuyo handler recibe el valor", () => {

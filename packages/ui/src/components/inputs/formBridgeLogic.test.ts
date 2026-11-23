@@ -97,6 +97,24 @@ describe("bindField", () => {
     }
   });
 
+  it("modo marcado: una fuente no controlada entrega `defaultChecked` y se reenvía", () => {
+    // Una librería de formularios en modo no controlado da el estado inicial en `defaultChecked`,
+    // no en `checked`. Antes esa clave se caía como cualquier prop desconocida —spreadear una
+    // variable no dispara el error de propiedad de más— así que la marca se dibujaba apagada y
+    // nada avisaba, aunque el modo valor sí hacía el salto análogo a `defaultValue`.
+    const { onChange } = fuente(false);
+    const props = bindField({ defaultChecked: true, onChange }, "checked");
+    expect(props.defaultChecked).toBe(true);
+    expect("checked" in props).toBe(false);
+  });
+
+  it("modo marcado: `checked` y `defaultChecked` son excluyentes, igual que value/defaultValue", () => {
+    const { onChange } = fuente(false);
+    const props = bindField({ checked: false, defaultChecked: true, onChange }, "checked");
+    expect(props.checked).toBe(false);
+    expect("defaultChecked" in props).toBe(false);
+  });
+
   it("`defaultValue` de la fuente NO se reenvía junto a `value`", () => {
     const { onChange } = fuente("x");
     // El modo no controlado de Mantine devuelve `defaultValue`. Reenviar los dos deja al control

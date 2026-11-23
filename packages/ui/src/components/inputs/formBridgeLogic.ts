@@ -19,6 +19,8 @@ export type KapiFieldSource<V = unknown> = {
   defaultValue?: V | undefined;
   /** Estado del campo cuando la librería lo pidió con `type: "checkbox"`. */
   checked?: boolean | undefined;
+  /** Estado inicial de la marca (modo no controlado de la librería). Se reenvía sólo si no vino `checked`. */
+  defaultChecked?: boolean | undefined;
   /** Handler de la librería; acepta un evento del DOM o un valor pelado. */
   onChange?: ((payload: never) => void) | undefined;
   /** Handler de salida de foco, para marcar el campo como tocado. */
@@ -69,6 +71,7 @@ export type KapiValueFieldProps<V> = {
 export type KapiCheckedFieldProps = {
   name?: string | undefined;
   checked?: boolean | undefined;
+  defaultChecked?: boolean | undefined;
   onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
   onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   onFocus?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
@@ -126,7 +129,12 @@ export function bindField<V>(
   if (mode === "checked") {
     return {
       ...foco,
-      ...si("checked", source.checked),
+      // Igual que `value`/`defaultValue` abajo, y por el mismo motivo: una librería en modo no
+      // controlado entrega el estado inicial en `defaultChecked`, y antes esa clave se caía como
+      // cualquier prop desconocida, así que la marca se dibujaba apagada sin que nada avisara.
+      ...(source.checked !== undefined
+        ? si("checked", source.checked)
+        : si("defaultChecked", source.defaultChecked)),
       ...si("onChange", emit),
       // `present` es el mismo criterio que usa `resolveFieldMessage`: un error que React no pinta
       // (`true`, `""`, `null`) no marca nada. Una regla, un solo lugar.
