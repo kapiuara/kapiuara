@@ -98,7 +98,7 @@ const ANIDADO_DECLARADO: Record<string, { parent: string; block: string; motivo:
       parent: ".kapi .kapi-table-shell--cards",
       block: "kapi-table2",
       motivo:
-        "`density=\"card\"` es la FORMA de las filas, no un componente aparte: la cáscara " +
+        '`density="card"` es la FORMA de las filas, no un componente aparte: la cáscara ' +
         "`.kapi-table-shell--cards` envuelve a la tabla `.kapi-table2`, así que el anidado describe " +
         "la relación real del DOM y estas reglas sólo valen dentro de una cáscara en modo card."
     }
@@ -155,8 +155,6 @@ describe("anidado CSS entre bloques", () => {
       // que sin cortar en el último `;` quedarían pegadas al selector.
       ".kapi-padre { max-height: 10px; overflow-y: auto; .kapi-ajena { color: red; } }"
     ].join("\n");
-    expect(crossBlockNesting(css)).toEqual([
-      { line: 5, parent: ".kapi-padre", selector: ".kapi-ajena" }
-    ]);
+    expect(crossBlockNesting(css)).toEqual([{ line: 5, parent: ".kapi-padre", selector: ".kapi-ajena" }]);
   });
 });
