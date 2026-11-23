@@ -1586,6 +1586,32 @@ campo (`name`, `onBlur`, `ref`, `invalid`/`required`), opciones `{ value, label,
   de campo. `id` y `ref` van al combobox. `drop` y `minWidth` ya no tienen efecto (el menú se da vuelta solo y
   crece al ancho de sus opciones). Para migrar: `options={xs.map((x) => ({ value: String(x), label: String(x) }))}`.
 
+## Tooltip: envolviendo o por id
+
+```tsx
+// Envolviendo al disparador: la forma normal.
+<KapiTooltip label="Guarda y cierra"><KapiButton iconOnly icon={<Save />} /></KapiTooltip>
+
+// Por id: NO agrega ningún nodo alrededor del disparador. Es la forma que necesita migrar
+// `UncontrolledTooltip target={id}` de reactstrap, que tampoco envuelve.
+<KapiButton id="guardar" iconOnly icon={<Save />} aria-label="Guardar" />
+<KapiTooltip target="guardar" label="Guarda y cierra" />
+```
+
+El tipo obliga a elegir una de las dos: `children` o `target`, nunca las dos.
+
+| Prop        | Qué hace                                                                          |
+| ----------- | --------------------------------------------------------------------------------- |
+| `multiline` | El texto corta en varias líneas (tope 280px). Sin esto va en una sola.            |
+| `disabled`  | No se abre **y no deja el `aria-describedby`** puesto.                            |
+| `openDelay` | Milisegundos antes de abrir con el mouse. El foco de teclado no espera.           |
+| `opened`    | Lo controla el consumidor: con la prop definida, el hover y el foco no lo mueven. |
+
+Con `target`, el componente le cuelga los eventos y el `aria-describedby` al elemento del id y
+**los limpia al desmontar o al cambiar de id**, dejando el atributo como estaba: un
+`aria-describedby` que apunta a una burbuja que ya no existe es peor que ninguno, porque el lector
+anuncia el nombre y después nada. Un `target` que no existe no rompe.
+
 ## Archivos: visor y descarga
 
 `KapiFileViewer` muestra un archivo a partir de una URL o de un Blob (la respuesta de una API), sin dependencias:
