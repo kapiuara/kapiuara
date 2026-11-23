@@ -279,7 +279,11 @@ export const KapiTooltip = ({
   const abrir = () => {
     setDismissed(false);
     setSelfOpen(true);
-    place();
+    // Por el ref, no `place()` directo. En modo `target` los listeners del DOM se cuelgan una sola
+    // vez y `label`/`prefer` no están en las dependencias de ese efecto, así que siguen viendo el
+    // `place` del render en que se colgaron: con el closure viejo, cambiar la etiqueta medía el
+    // ancho de la anterior y podía elegir el lado equivocado. `placeRef` existe para esto.
+    placeRef.current();
     showBubble(true);
   };
 
