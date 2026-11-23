@@ -96,6 +96,24 @@ describe("KapiViewport", () => {
     expect(onState.mock.calls.at(-1)?.[0].scale).toBe(0.5);
   });
 
+  it("no ajusta hasta conocer el CONTENIDO, no sólo el marco", () => {
+    // `KapiImageViewer` pasa una imagen sin ancho ni alto declarados hasta que dispara su `onLoad`.
+    // Si el marco se medía antes, el único ajuste que hay se calculaba contra un contenido de cero
+    // y después nada volvía a ajustar: la foto grande igual se abría en la escala equivocada.
+    conMarco(200, 200);
+    const onState = vi.fn();
+    const vista = (w: number, h: number) => (
+      <KapiViewport contentWidth={w} contentHeight={h} onStateChange={onState}>
+        <span data-testid="c" />
+      </KapiViewport>
+    );
+    const { rerender } = renderKapi(vista(0, 0));
+    expect(onState).not.toHaveBeenCalled();
+
+    rerender(vista(400, 400));
+    expect(onState.mock.calls.at(-1)?.[0].scale).toBe(0.5);
+  });
+
   it("la rueda cancela el evento, así hacer zoom no scrollea la página además", () => {
     // React registra `wheel` como listener PASIVO, así que con el `onWheel` de React el
     // `preventDefault` no tiene ningún efecto: el gesto hacía zoom Y movía la página al mismo

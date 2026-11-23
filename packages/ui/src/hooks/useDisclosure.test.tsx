@@ -42,6 +42,36 @@ describe("useDisclosure", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("abrir y cerrar en el MISMO evento avisa los dos, y avisa sincrónicamente", () => {
+    // Las dos cosas se perdieron cuando el aviso se sacó a un efecto que compara con el estado
+    // anterior: sin cambio neto no avisaba ninguno, y los avisos llegaban después del paint. Un
+    // consumidor que restaura el foco o manda analítica en `onOpen` depende de las dos.
+    const onOpen = vi.fn();
+    const onClose = vi.fn();
+    const { result } = renderHook(() => useDisclosure(false, { onOpen, onClose }));
+
+    act(() => {
+      result.current[1].open();
+      // Sincrónico: ya avisó, sin esperar al commit.
+      expect(onOpen).toHaveBeenCalledTimes(1);
+      result.current[1].close();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("abrir dos veces en el mismo evento avisa UNA sola", () => {
+    const onOpen = vi.fn();
+    const { result } = renderHook(() => useDisclosure(false, { onOpen }));
+    act(() => {
+      result.current[1].open();
+      result.current[1].open();
+    });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it("bajo StrictMode los avisos no se duplican", () => {
     // React exige que los updaters de `setState` sean puros y los corre DOS veces en desarrollo
     // bajo StrictMode. El demo de esta librería monta con StrictMode (`demo/main.tsx`), así que un
