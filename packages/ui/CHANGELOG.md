@@ -4,6 +4,25 @@
 
 ### Agregado
 
+- **`KapiShortcutsHelp`: la ayuda «?» que lista los atajos.** `useHotkey` acepta ahora
+  `description` y `group`, y con eso el atajo entra en un registro que la ayuda dibuja sola. **Sin
+  `description` el atajo sigue funcionando pero NO se lista**, porque una tecla sin explicación no
+  ayuda a nadie; y un atajo apagado (`enabled: false`) deja de listarse, porque prometería una
+  tecla que no hace nada. El registro es un **singleton de módulo y no un contexto**, a propósito:
+  `useHotkey` ya escucha en `window`, así que el conjunto de atajos activos ya es global y un
+  provider daría la ilusión de que se puede acotar por subárbol cuando el `keydown` no se acota.
+  `mod` se dibuja `⌘` o `Ctrl` según la plataforma.
+- **`KapiTimeline`: `href`, `icon` y `marker` por ítem.** `href` hace link **sólo el texto**: la
+  fecha queda afuera a propósito, porque es contexto y no destino, y adentro haría que el lector
+  anuncie «texto fecha, enlace». Usa `KapiAnchor`, así que hereda `newTab` con su aviso y `render`
+  para el `<Link>` del router. `icon` va dentro del punto y `marker` lo reemplaza entero.
+- **`KapiFileUpload`: pegar del portapapeles (`paste`) y progreso por archivo (`progress`).**
+  Pegar es soltar por otro camino: **comparte el filtro de `accept` y el mismo `mergeFiles`**, para
+  que las tres puertas (elegir, arrastrar, pegar) no puedan divergir en qué aceptan. `progress` es
+  una **función y no un mapa por nombre** porque la lista admite dos archivos con el mismo nombre y
+  un mapa se los pisaría; devolver `undefined` para un archivo es no mostrarle barra, y cada barra
+  se nombra con su archivo, porque tres barras llamadas «Subiendo» no dicen cuál es cuál.
+
 - **`KapiTooltip`: por id (`target`), `multiline`, `disabled`, `openDelay` y `opened`.** Lo que
   faltaba para migrar los ~50 `UncontrolledTooltip target={id}` de los fronts Bootstrap. **`target`
   no es azúcar: `UncontrolledTooltip` NO envuelve a su disparador**, así que envolverlo cambiaría

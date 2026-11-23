@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bell, FileText, GraduationCap, Home, Inbox, Send, Settings, Users } from "lucide-react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiCommandPalette, type KapiCommandGroup } from "../../src/components/overlays/KapiCommandPalette";
+import { KapiShortcutsHelp } from "../../src/components/overlays/KapiShortcutsHelp";
 import { kapiToast } from "../../src/components/feedback/toastStore";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
@@ -64,7 +65,12 @@ const GROUPS: KapiCommandGroup[] = [
 
 export const CommandPaletteDemo = () => {
   const [open, setOpen] = useState(false);
-  useHotkey("mod+k", () => setOpen((o) => !o));
+  const [ayuda, setAyuda] = useState(false);
+  useHotkey("mod+k", () => setOpen((o) => !o), {
+    description: "Abrir la paleta de comandos",
+    group: "Navegación"
+  });
+  useHotkey("?", () => setAyuda((a) => !a), { description: "Ver esta ayuda", group: "Navegación" });
 
   return (
     <DemoPage
@@ -77,7 +83,18 @@ export const CommandPaletteDemo = () => {
           La paleta es presentacional: la app le pasa sólo los comandos que el usuario puede ver.
         </p>
       </DemoCard>
+      <DemoCard title="Ayuda de atajos (?)">
+        <KapiButton onClick={() => setAyuda(true)}>Ver atajos</KapiButton>
+        <p className="kapi-muted">
+          <code className="kapi-code">KapiShortcutsHelp</code> lista lo que registró{" "}
+          <code className="kapi-code">useHotkey</code> con una <code className="kapi-code">description</code>.
+          La lista se arma sola y sigue al estado: un atajo apagado deja de listarse, porque prometería una
+          tecla que no hace nada.
+        </p>
+      </DemoCard>
+
       <KapiCommandPalette open={open} onClose={() => setOpen(false)} groups={GROUPS} />
+      <KapiShortcutsHelp open={ayuda} onClose={() => setAyuda(false)} />
     </DemoPage>
   );
 };

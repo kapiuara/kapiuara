@@ -92,6 +92,7 @@ export {
   formatFileSize
 } from "./hooks/downloadLogic";
 export { EMPTY_ELEMENT_SIZE, sameSize } from "./hooks/elementSizeLogic";
+export { groupHotkeys, hotkeyKeys, hotkeyRegistry } from "./hooks/hotkeyRegistry";
 export { SERVER_ONLINE_STATUS } from "./hooks/onlineStatusLogic";
 export { onViewportChange, rafThrottle } from "./hooks/rafThrottle";
 export { extendRange, rangeBetween, toggleWithRange } from "./hooks/rangeSelectLogic";

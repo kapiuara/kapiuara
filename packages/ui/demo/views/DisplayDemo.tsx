@@ -24,7 +24,8 @@ import {
   Wallet,
   Download,
   ShieldAlert,
-  Trash2
+  Trash2,
+  Check
 } from "lucide-react";
 import { kapiToast } from "@kapiuara/ui";
 import { KapiIconTile } from "../../src/components/display/KapiIconTile";
@@ -61,6 +62,19 @@ const HISTORIAL: KapiTimelineItem[] = [
   { text: "Arancel pendiente", date: "01 feb 2026", tone: "warning" },
   { text: "Baja de materia", date: "20 dic 2025", tone: "danger" },
   { text: "Ingreso a la especialidad", date: "01 mar 2025", tone: "muted" }
+];
+
+const EXPEDIENTE: KapiTimelineItem[] = [
+  {
+    text: "Resolución 412/26",
+    date: "12 mar 2026",
+    href: "#/contenido/stat-timeline",
+    icon: <Check size={13} strokeWidth={3} />,
+    tone: "success"
+  },
+  { text: "A la firma del decano", date: "10 mar 2026", icon: <Clock size={13} strokeWidth={2.4} /> },
+  { text: "Hito del circuito", date: "01 mar 2026", marker: <span className="kapi-strong">★</span> },
+  { text: "Iniciado", date: "28 feb 2026", tone: "muted" }
 ];
 
 /** PDF mínimo válido (una página con un texto); los offsets del xref se calculan acá. */
@@ -190,6 +204,18 @@ export const DisplayDemo = () => {
             <div style={{ maxWidth: 480 }}>
               <KapiTimeline items={HISTORIAL} />
             </div>
+          </DemoCard>
+
+          <DemoCard title="KapiTimeline · con link, ícono y marcador propio">
+            <div style={{ maxWidth: 480 }}>
+              <KapiTimeline items={EXPEDIENTE} />
+            </div>
+            <p className="kapi-muted">
+              <code className="kapi-code">href</code> hace link sólo el texto: la fecha queda afuera porque es
+              contexto y no destino. <code className="kapi-code">icon</code> va adentro del punto (decorativo:
+              el riel entero es <code className="kapi-code">aria-hidden</code>) y{" "}
+              <code className="kapi-code">marker</code> reemplaza el punto entero.
+            </p>
           </DemoCard>
 
           <DemoCard title="KapiTimeline · mínimo (sin fecha ni tono) y con nodos">

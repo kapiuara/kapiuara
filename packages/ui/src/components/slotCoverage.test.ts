@@ -407,6 +407,14 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     description: "kapi-empty__desc",
     action: "kapi-empty__action"
   },
+  shortcutsHelp: {
+    group: "kapi-shortcuts__group",
+    groupTitle: "kapi-shortcuts__title",
+    list: "kapi-shortcuts__list",
+    row: "kapi-shortcuts__row",
+    keys: "kapi-shortcuts__keys",
+    description: "kapi-shortcuts__what"
+  },
   avatarGroup: {
     root: "kapi-avatargroup",
     item: "kapi-avatargroup__item",

@@ -43,6 +43,7 @@ import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
 import { ALERT_SLOTS } from "./feedback/alertSlots";
 import { COUNTDOWN_SLOTS } from "./feedback/countdownSlots";
 import { EMPTY_SLOTS } from "./feedback/emptySlots";
+import { SHORTCUTS_HELP_SLOTS } from "./overlays/shortcutsHelpSlots";
 import { AVATAR_GROUP_SLOTS } from "./display/avatarGroupSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
@@ -61,6 +62,7 @@ export const KAPI_SLOTS = {
   alert: ALERT_SLOTS.parts,
   countdown: COUNTDOWN_SLOTS.parts,
   empty: EMPTY_SLOTS.parts,
+  shortcutsHelp: SHORTCUTS_HELP_SLOTS.parts,
   avatarGroup: AVATAR_GROUP_SLOTS.parts
 };
 

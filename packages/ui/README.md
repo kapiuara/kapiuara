@@ -348,7 +348,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
 - **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
 
-### Capas (17)
+### Capas (18)
 
 - **`KapiCanvasForm`** — Formulario dentro de un `KapiOffcanvas`: cuerpo con scroll, footer fijo con Cancelar / Guardar y manejo del envío asíncrono.
 - **`KapiCommandPalette`** — Paleta de comandos ("Buscar o ir a…", típicamente con Ctrl/Cmd+K — ver `useHotkey`).
@@ -366,6 +366,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiPopover`** — Popover anclado: se portalea a la raíz `.kapi` (o al `<dialog>` abierto), se posiciona con `usePlacement` (motor `placePopover`…
 - **`KapiShapeSheet`** — «Container transform»: el FAB circular se TRANSFORMA en panel (tamaño, radio y color). Diálogo no modal, en el flujo de la página; cierra con el botón, con click fuera y con Escape, y el foco vuelve al FAB.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
+- **`KapiShortcutsHelp`** — La ayuda «?» que lista los atajos registrados con `useHotkey` que declararon `description`.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
 ### Estructura (27)

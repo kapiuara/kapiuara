@@ -125,6 +125,7 @@ const {
   KapiSheetRow,
   KapiShapeSheet,
   KapiShell,
+  KapiShortcutsHelp,
   KapiSkeleton,
   KapiSpinner,
   KapiSlider,
@@ -610,6 +611,7 @@ const entries: Record<string, Entry> = {
   // feedback
   KapiAlert: { render: (r) => <KapiAlert {...P} ref={r} title="Ojo" />, tag: "DIV" },
   KapiToastContainer: { render: (r) => <KapiToastContainer {...P} ref={r} />, tag: "DIV" },
+  KapiShortcutsHelp: { render: (r) => <KapiShortcutsHelp {...P} open onClose={noop} ref={r} />, tag: "DIV" },
   KapiSkeleton: { render: (r) => <KapiSkeleton {...P} ref={r} />, tag: "SPAN" },
   KapiSpinner: { render: (r) => <KapiSpinner {...P} ref={r} />, tag: "DIV" },
   KapiFab: { render: (r) => <KapiFab {...P} ref={r} label="Nuevo" />, tag: "DIV" },

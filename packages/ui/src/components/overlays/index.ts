@@ -87,3 +87,10 @@ export type {
   KapiPopoverSize,
   KapiPopoverWidth
 } from "./popoverLogic";
+
+export { KapiShortcutsHelp, DEFAULT_SHORTCUTS_HELP_LABELS } from "./KapiShortcutsHelp";
+export type {
+  KapiShortcutsHelpProps,
+  KapiShortcutsHelpLabels,
+  KapiShortcutsHelpClassNames
+} from "./KapiShortcutsHelp";

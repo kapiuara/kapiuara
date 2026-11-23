@@ -242,3 +242,5 @@ export { useElementSize } from "./useElementSize";
 export type { UseElementSizeResult } from "./useElementSize";
 export { EMPTY_ELEMENT_SIZE, sameSize } from "./elementSizeLogic";
 export type { KapiElementSize } from "./elementSizeLogic";
+export { hotkeyRegistry, groupHotkeys, hotkeyKeys } from "./hotkeyRegistry";
+export type { KapiHotkeyInfo } from "./hotkeyRegistry";

@@ -1,5 +1,7 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { useToneLookResolver } from "../../hooks/useToneFamilies";
+import { KapiAnchor } from "./KapiAnchor";
+import type { KapiRender } from "../renderSlot";
 import {
   isTimelineTone,
   needsToneResolver,
@@ -16,6 +18,19 @@ export type KapiTimelineItem = {
   date?: ReactNode;
   /** Color del punto: un tono de la línea de tiempo o una familia propia de la app. @default "primary" */
   tone?: KapiTimelineToneName | undefined;
+  /**
+   * Convierte el texto en un link al destino. La **fecha queda afuera** a propósito: es contexto,
+   * no destino, y adentro haría que el lector anuncie «texto fecha, enlace».
+   */
+  href?: string | undefined;
+  /** Abre el link en una pestaña nueva, con el aviso compartido del locale. Sólo con `href`. */
+  newTab?: boolean | undefined;
+  /** Dibuja otro elemento con el aspecto del link (el `<Link>` de tu router). Sólo con `href`. */
+  render?: KapiRender | undefined;
+  /** Ícono adentro del punto. Decorativo: el riel entero es `aria-hidden`, así que el significado va en el texto. */
+  icon?: ReactNode;
+  /** Reemplaza el punto entero por un nodo propio. Gana sobre `icon` y sobre `tone`. */
+  marker?: ReactNode;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<ol>`. */
@@ -38,17 +53,33 @@ export function KapiTimeline({ items, className, ...rest }: KapiTimelineProps) {
         return (
           <li key={i} className="kapi-timeline__item">
             <div className="kapi-timeline__rail" aria-hidden>
-              <span
-                className={timelineDotClass(
-                  isTimelineTone(it.tone) ? it.tone : undefined,
-                  look?.style !== undefined
-                )}
-                style={look?.style}
-              />
+              {it.marker ?? (
+                <span
+                  className={timelineDotClass(
+                    isTimelineTone(it.tone) ? it.tone : undefined,
+                    look?.style !== undefined
+                  )}
+                  style={look?.style}
+                >
+                  {it.icon}
+                </span>
+              )}
               {showConnector(i, items.length) && <span className="kapi-tl-line" />}
             </div>
             <div className="kapi-timeline__body">
-              <div className="kapi-strong">{it.text}</div>
+              <div className="kapi-strong">
+                {it.href === undefined ? (
+                  it.text
+                ) : (
+                  <KapiAnchor
+                    href={it.href}
+                    {...(it.newTab ? { newTab: true } : {})}
+                    {...(it.render ? { render: it.render } : {})}
+                  >
+                    {it.text}
+                  </KapiAnchor>
+                )}
+              </div>
               {it.date != null && <div className="kapi-muted">{it.date}</div>}
             </div>
           </li>

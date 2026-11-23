@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent,
   type CSSProperties,
   type DragEvent,
   type FocusEvent,
@@ -14,6 +15,7 @@ import { FileText, UploadCloud, X } from "lucide-react";
 import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 import "./KapiFileUpload.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { KapiProgress } from "../feedback/KapiProgress";
 import { useKapiField } from "./KapiField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
 import { joinClasses } from "../rootProps";
@@ -51,6 +53,17 @@ export type KapiFileUploadProps = {
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /** Marca la zona como inválida (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
+  /**
+   * Progreso de subida de cada archivo, 0–100. Devolver `undefined` para un archivo es no mostrarle
+   * barra (todavía no empezó, o ya terminó). Es una **función y no un mapa por nombre** porque la
+   * lista admite dos archivos con el mismo nombre y un mapa se los pisaría entre sí.
+   */
+  progress?: ((file: File, index: number) => number | undefined) | undefined;
+  /**
+   * Permite pegar archivos del portapapeles con Ctrl/Cmd+V cuando la zona tiene el foco (una captura
+   * de pantalla, por ejemplo). Respeta `accept` y `multiple`, igual que arrastrar.
+   */
+  paste?: boolean | undefined;
   /** `id`s extra para `aria-describedby` (se suman a la ayuda del campo y al hint). */
   "aria-describedby"?: string | undefined;
   /** Ref a la zona (el elemento enfocable, `role="button"`). */
@@ -66,13 +79,16 @@ export type KapiFileUploadLabels = {
   remove: string;
   /** Ayuda bajo el título (sin `hint`). */
   hint: string;
+  /** Prefijo del nombre accesible de la barra de progreso ("Subiendo informe.pdf"). */
+  uploading: string;
 };
 
 export const DEFAULT_FILE_UPLOAD_LABELS: KapiFileUploadLabels = {
   drop: "Arrastra archivos o",
   choose: "elige",
   remove: "Quitar",
-  hint: "PDF, JPG, PNG · hasta 10MB"
+  hint: "PDF, JPG, PNG · hasta 10MB",
+  uploading: "Subiendo"
 };
 
 /**
@@ -94,6 +110,8 @@ export const KapiFileUpload = ({
   id,
   onBlur,
   invalid,
+  progress,
+  paste = false,
   "aria-describedby": describedBy,
   ref
 }: KapiFileUploadProps) => {
@@ -146,6 +164,18 @@ export const KapiFileUpload = ({
     update(mergeFiles(files, dropped, multiple));
   };
 
+  /**
+   * Pegar es soltar por otro camino: mismo filtro de `accept` y mismo `mergeFiles`, para que las
+   * tres puertas (elegir, arrastrar, pegar) no puedan divergir en qué aceptan.
+   */
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    if (!paste || disabled) return;
+    const pegados = Array.from(e.clipboardData?.files ?? []).filter((f) => matchesAccept(f, accept));
+    if (pegados.length === 0) return;
+    e.preventDefault();
+    update(mergeFiles(files, pegados, multiple));
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!isActivationKey(e.key)) return;
     e.preventDefault(); // Espacio no debe scrollear la página.
@@ -175,6 +205,7 @@ export const KapiFileUpload = ({
         }}
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
+        onPaste={onPaste}
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
@@ -218,6 +249,14 @@ export const KapiFileUpload = ({
               >
                 <X size={15} strokeWidth={2.2} />
               </button>
+              {progress?.(f, i) !== undefined && (
+                <KapiProgress
+                  className="kapi-upload__progress"
+                  value={progress(f, i) ?? 0}
+                  size="sm"
+                  label={`${tx.uploading} ${f.name}`}
+                />
+              )}
             </div>
           ))}
         </div>
