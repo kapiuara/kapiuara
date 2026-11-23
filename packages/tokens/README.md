@@ -68,7 +68,7 @@ Un consumidor que necesite los valores como datos (sin React, sin CSS) importa e
 ```ts
 import { tokens, tokensDark, type KapiTokenName } from "@kapiuara/tokens";
 
-tokens["--kapi-primary"]; // "#5457e0"
+tokens["--kapi-primary"]; // "#6c4fdf"
 tokensDark["--kapi-bg"]; // "#14121d"
 ```
 
