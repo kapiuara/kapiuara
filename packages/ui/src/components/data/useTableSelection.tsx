@@ -80,9 +80,9 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
     [rows, isRowSelectable]
   );
   // Por `claveDe`, no por `keyField`: con `getRowKey` la selección tiene que usar las MISMAS claves
-  // que las filas, o selecciona ids que no existen. Y va en las dependencias de verdad: `claveDe`
-  // llega estable desde la tabla, así que listarlo no recalcula en cada render, y dejarlo afuera
-  // dejaba los ids viejos cuando el consumidor cambiaba cómo deriva la clave.
+  // que las filas, o selecciona ids que no existen. Va en las dependencias de verdad, y la tabla lo
+  // entrega estable a través de un ref justamente para que listarlo acá no recalcule en cada render
+  // cuando el consumidor pasa una flecha inline, que es lo que pasa casi siempre.
   const allIds = useMemo(() => selectableRows.map((r) => claveDe(r) as T[K]), [selectableRows, claveDe]);
   /* Ids que cumple cada condición, memoizados aparte de los ítems del menú: el barrido de filas no
      depende de la selección, y acá dentro se recalcularía en cada clic de fila (filas × condiciones). */
