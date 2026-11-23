@@ -4,7 +4,10 @@ export type KapiScatterPoint = {
   x: number;
   /** Valor sobre el eje vertical. */
   y: number;
-  /** Nombre del punto, para la tabla y el `title` del círculo. Sin él se usan los valores. */
+  /**
+   * Nombre del punto: es la cabecera de su fila en la tabla y abre su descripción accesible. Sin
+   * él, la fila se llama con el nombre de la serie y la posición del punto (`Ventas 3`).
+   */
   label?: string | undefined;
 };
 
@@ -43,8 +46,15 @@ export const scatterAxis = (values: readonly number[], tickCount = 4): KapiScatt
   const limpios = values.filter((v) => Number.isFinite(v));
   if (limpios.length === 0) return { min: 0, max: 1, ticks: [0, 1] };
 
-  let lo = Math.min(...limpios);
-  let hi = Math.max(...limpios);
+  // En un bucle, no con `Math.min(...limpios)`: el spread pasa el array entero como ARGUMENTOS de
+  // la llamada, y una nube grande (del orden de 1e5 puntos) tira `RangeError: Maximum call stack
+  // size exceeded`. Medido con 200.000 valores.
+  let lo = limpios[0] as number;
+  let hi = lo;
+  for (const v of limpios) {
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
   // Todos iguales: una ventana de ancho cero no se puede dibujar; se abre una unidad alrededor.
   if (lo === hi) {
     const margen = Math.abs(lo) > 0 ? Math.abs(lo) / 10 : 1;
@@ -56,14 +66,27 @@ export const scatterAxis = (values: readonly number[], tickCount = 4): KapiScatt
 
   const min = Math.floor(lo / paso) * paso;
   const max = Math.ceil(hi / paso) * paso;
-  const ticks: number[] = [];
-  for (let v = min; v <= max + paso / 1e6; v += paso) ticks.push(Number(v.toPrecision(12)));
+  /*
+   * Las marcas se derivan de su ÍNDICE (`min + k * paso`) y la cantidad se calcula antes de entrar
+   * al bucle. Acumular con `v += paso` colgaba la pestaña: con valores grandes y juntos el paso
+   * puede caer por debajo de la resolución del flotante y `v` deja de avanzar —el ULP de 1e16 es
+   * 2,22, así que `1e16 + 0.5 === 1e16` es true—, con lo que el `for` no terminaba nunca y la lista
+   * crecía hasta quedarse sin memoria. De paso, derivar del índice no arrastra el error acumulado.
+   *
+   * El `Set` es para ese mismo caso extremo: si el paso no mueve el valor, varias marcas caen en el
+   * mismo número y dibujarlas repetidas las apila en el mismo lugar.
+   */
+  const tramos = Math.max(1, Math.round((max - min) / paso));
+  const ticks = [...new Set(Array.from({ length: tramos + 1 }, (_, k) => Number((min + k * paso).toPrecision(12))))];
   return { min: Number(min.toPrecision(12)), max: Number(max.toPrecision(12)), ticks };
 };
 
 /**
- * Posición de un punto dentro del `viewBox` de 100×100, con el eje Y ya dado vuelta (el 0 del SVG
- * está arriba). Un eje de ancho cero devuelve el centro en vez de dividir por cero.
+ * Posición de un punto en porcentaje de la ventana (0 a 100 en los dos ejes). `cy` se mide **desde
+ * arriba**, que es la convención de la que vienen los nombres `cx`/`cy`; el gráfico no usa SVG,
+ * posiciona HTML desde abajo y da vuelta el valor al aplicarlo (`y: 100 - cy`).
+ *
+ * Un eje de ancho cero devuelve el centro en vez de dividir por cero.
  */
 export const scatterPosition = (
   point: KapiScatterPoint,
@@ -78,9 +101,15 @@ export const scatterPosition = (
 };
 
 /**
- * ¿El punto cae dentro de la ventana? Los ejes salen de los datos, así que normalmente sí; deja de
- * ser cierto si el consumidor fija los suyos, y un punto afuera se descarta en vez de dibujarse
- * pisado contra el borde, donde mentiría sobre su valor.
+ * ¿El punto cae dentro de la ventana? Sirve para no dibujar un punto pisado contra el borde, donde
+ * mentiría sobre su valor.
+ *
+ * Qué filtra HOY en `KapiScatterChart`, que es lo único que lo usa: sólo los puntos **no finitos**
+ * (`NaN`, infinitos), porque toda comparación con ellos es falsa. Un punto finito no puede quedar
+ * afuera, porque los dos ejes salen de `scatterAxis` sobre esos mismos puntos y esa función
+ * redondea la ventana hacia afuera. El componente no acepta ejes fijos del consumidor; la función
+ * es pública y sí sirve para eso, pero esa combinación todavía no existe acá. Ojo con el filtro:
+ * un punto no finito desaparece del dibujo y la tabla lo sigue listando.
  */
 export const scatterInside = (point: KapiScatterPoint, x: KapiScatterAxis, y: KapiScatterAxis): boolean =>
   point.x >= x.min && point.x <= x.max && point.y >= y.min && point.y <= y.max;
