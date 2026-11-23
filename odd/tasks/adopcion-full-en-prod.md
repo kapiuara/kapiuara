@@ -265,3 +265,59 @@ visual en Docker.
   sobre la mesa: partir en PRs encadenados no sólo entra en el presupuesto de 400 líneas, además es
   **la única** forma de que esos 6 commits pasen por la revisión nativa. Los 6 commits son unidades
   de trabajo cohesivas y mapean uno a uno a un PR apilado. Decisión del dueño, pendiente.
+- L16 (2026-11-23) El dueño contestó «hace todo completo vos», así que la cadena de PRs queda
+  decidida y los 6 slices se revisaron de a uno. Y me equivoqué antes: dije que revisar commit por
+  commit «no es expresable» y **sí lo es**. El rango es `<base>..HEAD` y `HEAD` es lo que uno tenga
+  checkouteado, así que parándose en el tope de cada slice, cada commit es un candidato propio. Lo
+  que falta no es un flag para la punta, es mover la base.
+  Dos cosas más que aprendí del contrato. `under_budget` **no es tamaño**: es que un candidato
+  `medium` no fuerza revisión; sólo la fuerzan `high_risk` o el pedido explícito del usuario, que es
+  la autoridad de entrada que se usó acá. Y la base del preflight sin selectores sale de
+  `origin/main`, no de `main` local: moví `main` y el candidato siguió saliendo acumulativo
+  (1195 líneas en el slice 2, con los hallazgos del slice 1 repetidos). Avanzando
+  `refs/remotes/origin/main` slice a slice —local, restaurable, y fiel a que cuando se revisa el PR
+  N el N−1 ya está mergeado— los candidatos salen exactos y los hallazgos dejan de duplicarse. El
+  SHA original quedó guardado para restaurarlo.
+  Las 7 ramas del stack: `feat/cierre-01-bindfield` (0f8cd2d), `feat/cierre-02-spinner-hooks`
+  (638e984), `feat/cierre-03-tooltip` (45fc402), `feat/cierre-04-shortcuts-timeline-upload`
+  (644e4ad), `feat/cierre-05-scatter-countdown` (bebe9db), `feat/cierre-06-viewport` (876868c) y
+  `chore/cierre-07-release-0-18-0`. Estrategia: PRs apilados a `main`, porque cada commit actualizó
+  su propio pin de `publicApi.test.ts`, su CHANGELOG y su `.fingerprint`, así que son
+  auto-consistentes y pueden aterrizar en orden; la cadena con tracker agregaba complejidad sin
+  comprar nada. El gate completo se corrió en el tope de cada slice: 1 a 4 en verde (5131, 5158,
+  5171 y 5212 tests).
+- L17 (2026-11-23) Resultado de las 6 revisiones: **29 hallazgos WARNING únicos** y 16 SUGGESTION,
+  todos admitidos como advisorios (los 6 slices cerraron `approved` con `authority: burned`). Cero
+  bloqueantes, pero «advisorio» no quiere decir «irrelevante»: varios eran defectos reales que se
+  publicaban en la 0.18.0. Los WARNING están todos arreglados, cada uno con su test que falla contra
+  el código viejo. Los peores, por orden de gravedad:
+  **`KapiShortcutsHelp` iba sin un solo estilo.** Sus seis reglas se habían agregado antes de la
+  llave de cierre de `.kapi-ctxmenu--sub`, con indentación de dos espacios que las hacía ver
+  hermanas de nivel superior; por anidado CSS cada una se convertía en
+  `.kapi-ctxmenu--sub .kapi-shortcuts__*`, y el modal no se dibuja nunca dentro de un submenú
+  contextual. No lo cazó nada y no por casualidad: jsdom no aplica CSS, `cssOwnership` mira el dueño
+  de la identidad de la clase (correcto), el gate de pertenencia de hojas mira que el componente
+  llegue por imports (llega), y no hay baseline con el diálogo abierto. Cerrado con
+  `src/styles/cssNesting.test.ts`, que mide anidado bajo un bloque BEM ajeno: 26 casos en todo
+  `src/`, 20 del anidado intencional de KapiTable (declarado con motivo) y los 6 del defecto.
+  **`KapiTooltip` controlado no se mostraba nunca más** después de un Escape: `dismissed` lo rearman
+  sólo `activate`/`deactivate`, que salen temprano cuando `opened` está definida. Y `disabled` sólo
+  enmascaraba `open`, así que un tooltip ya abierto seguía mostrado y `.kapi-tip:hover` lo revelaba.
+  Y en modo `target` medía con la etiqueta vieja, porque los listeners se cuelgan una vez y
+  `label`/`prefer` no están en las dependencias.
+  **`scatterAxis` colgaba la pestaña.** Las marcas se acumulaban con `v += paso`, y el ULP de 1e16
+  es 2,22: `1e16 + 0.5 === 1e16` es true, así que `v` dejaba de avanzar, el `for` no terminaba y la
+  lista crecía hasta quedarse sin memoria. Observado con un timeout: el proceso no vuelve. Además
+  `Math.min(...valores)` reventaba con 200.000 puntos (`RangeError`).
+  **`useDisclosure` avisaba doble.** Los callbacks se disparaban adentro del updater de `setState`,
+  que React corre dos veces bajo StrictMode — y el demo de la librería monta con StrictMode, así que
+  pasaba en el uso real. Medido: `called 1 times, but got 2 times`.
+  **El `leading` de `useDebouncedValue` valía una sola vez**, porque la rama que publica al toque no
+  agendaba el timer que cierra la ráfaga.
+  Y tres defectos de confianza falsa: `bindField` perdía `defaultChecked` en silencio, la ayuda de
+  atajos mostraba la tecla equivocada para `mod++` (con un test que fijaba el error como buscado), y
+  un test de tipos usaba una aserción que **no podía fallar**.
+  Lección propia, para no olvidarla: la primera versión de mi test del `now` de `KapiCountdown`
+  TAMBIÉN era vacua. Probaba que el texto no se movía, que es cierto aunque el intervalo corra,
+  porque `now` gana sobre el estado interno. Lo descubrí mutando el guard, no leyéndolo. Si un test
+  nuevo pasa de primera, mutá el código antes de creerle.
