@@ -81,6 +81,60 @@ describe("KapiViewport", () => {
     expect(getByRole("button", { name: "Alejar" })).toBeDisabled();
   });
 
+  it("sin `defaultState`, el contenido arranca AJUSTADO y no en tamaño natural", () => {
+    // Es lo que promete la prop, y de lo que `KapiImageViewer` depende. Antes caía en la identidad
+    // (escala 1): una foto más grande que el marco se abría al 100% y recortada, mostrando una
+    // esquina, y había que apretar «Ajustar» a mano.
+    conMarco(200, 200);
+    const onState = vi.fn();
+    renderKapi(
+      <KapiViewport contentWidth={400} contentHeight={400} onStateChange={onState}>
+        <span data-testid="c" />
+      </KapiViewport>
+    );
+    // 400 de contenido en un marco de 200 da un ajuste de 0,5.
+    expect(onState.mock.calls.at(-1)?.[0].scale).toBe(0.5);
+  });
+
+  it("la rueda cancela el evento, así hacer zoom no scrollea la página además", () => {
+    // React registra `wheel` como listener PASIVO, así que con el `onWheel` de React el
+    // `preventDefault` no tiene ningún efecto: el gesto hacía zoom Y movía la página al mismo
+    // tiempo, y un pinch de trackpad (ctrl+rueda) disparaba además el zoom del navegador.
+    conMarco();
+    const { container } = renderKapi(
+      <KapiViewport contentWidth={400} contentHeight={400} defaultState={{ scale: 1, x: 0, y: 0 }}>
+        <span data-testid="c" />
+      </KapiViewport>
+    );
+    const stage = container.querySelector(".kapi-viewport__stage")!;
+    const evento = new WheelEvent("wheel", { deltaY: -1, bubbles: true, cancelable: true });
+    stage.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  it("salir de pantalla completa por afuera del botón deja el botón bien", () => {
+    // El estado se actualizaba sólo en el `.then` del pedido del propio botón, así que salir con
+    // Escape o con la UI del navegador —las dos formas normales— dejaba el botón diciendo «Salir
+    // de pantalla completa» sobre una ventana que ya no lo estaba.
+    conMarco();
+    const { container, getByRole } = renderKapi(
+      <KapiViewport contentWidth={400} contentHeight={400} defaultState={{ scale: 1, x: 0, y: 0 }}>
+        <span data-testid="c" />
+      </KapiViewport>
+    );
+    const host = container.querySelector(".kapi-viewport")!;
+    const fijarPantalla = (el: Element | null) =>
+      Object.defineProperty(document, "fullscreenElement", { configurable: true, value: el });
+
+    fijarPantalla(host);
+    fireEvent(document, new Event("fullscreenchange"));
+    expect(getByRole("button", { name: "Salir de pantalla completa" })).toBeInTheDocument();
+
+    fijarPantalla(null);
+    fireEvent(document, new Event("fullscreenchange"));
+    expect(getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
+  });
+
   it("la rueda y el botón dan EL MISMO paso", () => {
     // Si no, un gesto de trackpad y tres clics en `+` dejarían escalas distintas y `Ajustar`
     // volvería a un lugar que no coincide con ninguna.

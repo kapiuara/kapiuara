@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -23,6 +24,8 @@ import {
   fitViewport,
   pinchCenter,
   pinchDistance,
+  VIEWPORT_IDENTITY,
+  zoomAt,
   type KapiViewportState
 } from "./viewportLogic";
 import "./KapiViewport.css";
@@ -116,6 +119,7 @@ export const KapiViewport = ({
   const tx = useLabels("viewport", DEFAULT_VIEWPORT_LABELS, labels);
   const { ref: frameRef, width, height } = useElementSize<HTMLDivElement>();
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
   const content = { width: contentWidth, height: contentHeight };
@@ -125,12 +129,32 @@ export const KapiViewport = ({
 
   const [actual, setState] = useControllableState<KapiViewportState>(
     state,
-    defaultState ?? { scale: 1, x: 0, y: 0 },
+    defaultState ?? VIEWPORT_IDENTITY,
     onStateChange
   );
   // Hasta que el marco esté medido no se sabe el ajuste; mientras tanto se muestra el inicial.
   const medido = width > 0 && height > 0;
   const vista = medido ? clampViewport(actual, content, frame, limits) : actual;
+
+  /*
+   * Sin `defaultState` el contenido arranca AJUSTADO, que es lo que promete la prop y lo que
+   * `KapiImageViewer` da por hecho. Antes caía en la identidad (escala 1), o sea tamaño natural:
+   * una foto más grande que la pantalla se abría al 100% y recortada, mostrando una esquina, y
+   * había que apretar «Ajustar» a mano.
+   *
+   * Va en un efecto y no en el valor inicial porque el ajuste necesita el marco MEDIDO, y en el
+   * primer render todavía no lo está. Corre una sola vez: después, mover el marco no tiene por qué
+   * pisar lo que el usuario acomodó. Con `state` o `defaultState` del consumidor no se toca nada.
+   */
+  const ajustado = useRef(defaultState !== undefined || state !== undefined);
+  useEffect(() => {
+    if (ajustado.current || !medido) return;
+    ajustado.current = true;
+    setState(fitViewport(content, frame, limits));
+    // `content`, `frame` y `limits` son objetos nuevos en cada render; lo que dispara esto es que
+    // la medición llegue.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [medido, setState, contentWidth, contentHeight, width, height, minScale, maxScale]);
 
   const aplicar = useCallback(
     (next: KapiViewportState) => setState(clampViewport(next, content, frame, limits)),
@@ -145,19 +169,42 @@ export const KapiViewport = ({
     return { x: clientX - (caja.left + caja.width / 2), y: clientY - (caja.top + caja.height / 2) };
   };
 
+  /*
+   * La cuenta la hace `zoomAt`, no una copia acá. Esta función la reimplementaba en línea, contra
+   * lo que dice el docblock del componente (que toda la matemática vive en `viewportLogic`), así
+   * que la versión testeada no la ejercitaba nadie y las dos ya habían divergido: `zoomAt` acota
+   * los límites y se defiende de valores no finitos, y la copia de acá no hacía ninguna de las dos.
+   */
   const escalarA = (nextScale: number, punto: { x: number; y: number }) => {
-    const k = Math.min(maxScale, Math.max(minScale, nextScale));
-    if (k === vista.scale) return;
-    const r = k / vista.scale;
-    aplicar({
-      scale: k,
-      x: punto.x - (punto.x - vista.x) * r,
-      y: punto.y - (punto.y - vista.y) * r
-    });
+    const next = zoomAt(vista, nextScale, punto, content, frame, limits);
+    if (next.scale === vista.scale && next.x === vista.x && next.y === vista.y) return;
+    setState(next);
   };
 
   const porPaso = (deltaY: number, punto: { x: number; y: number }) =>
     escalarA(nextWheelZoom(vista.scale, deltaY, { min: minScale, max: maxScale, step: scaleStep }), punto);
+
+  /*
+   * La rueda se cuelga a mano y NO con el `onWheel` de React. React registra `wheel` como listener
+   * PASIVO, así que `preventDefault` no tiene efecto: el gesto hacía zoom Y scrolleaba la página al
+   * mismo tiempo, y un pinch de trackpad (ctrl+rueda) además disparaba el zoom del navegador.
+   * `touch-action: none` del CSS no cubre la rueda, sólo el táctil.
+   *
+   * El handler se lee por ref para que el listener se cuelgue una sola vez y aun así vea el estado
+   * del render actual: `porPaso` y `puntoLocal` se recrean en cada render.
+   */
+  const ruedaRef = useRef<(event: WheelEvent) => void>(() => undefined);
+  ruedaRef.current = (event: WheelEvent) => {
+    event.preventDefault();
+    porPaso(event.deltaY, puntoLocal(event.clientX, event.clientY));
+  };
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const onWheel = (event: WheelEvent) => ruedaRef.current(event);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // Arrastre y pellizco con punteros: un solo camino para mouse, lápiz y dedos.
   const activos = useRef(new Map<number, { x: number; y: number }>());
@@ -202,12 +249,29 @@ export const KapiViewport = ({
     if (activos.current.size === 0) arrastre.current = null;
   };
 
+  /*
+   * El estado de pantalla completa lo sincroniza el EVENTO, no el `.then` del pedido. Antes sólo se
+   * actualizaba cuando el botón pedía o salía, así que salir con Escape o con la UI del navegador
+   * —las dos formas normales de salir— dejaba el botón diciendo «Salir de pantalla completa» con el
+   * ícono de minimizar, sobre una ventana que ya no estaba en pantalla completa.
+   */
+  useEffect(() => {
+    const doc = docOf(hostRef.current);
+    if (!doc) return undefined;
+    const sincronizar = () => setFullscreen(doc.fullscreenElement === hostRef.current);
+    doc.addEventListener("fullscreenchange", sincronizar);
+    sincronizar();
+    return () => doc.removeEventListener("fullscreenchange", sincronizar);
+  }, []);
+
   const alternarPantalla = () => {
     const el = hostRef.current;
     const doc = docOf(el);
     if (!el || !doc) return;
-    if (doc.fullscreenElement) void doc.exitFullscreen?.().then(() => setFullscreen(false));
-    else void el.requestFullscreen?.().then(() => setFullscreen(true));
+    // Con `.catch`: un `requestFullscreen` denegado (permiso, gesto no confiable) devolvía una
+    // promesa rechazada sin manejar, que en la consola del consumidor parece un error de la app.
+    const pedido = doc.fullscreenElement ? doc.exitFullscreen?.() : el.requestFullscreen?.();
+    void pedido?.catch(() => undefined);
   };
 
   // El contenido más chico que el marco no se arrastra: el cursor lo dice antes de intentarlo.
@@ -227,6 +291,7 @@ export const KapiViewport = ({
       className={joinClasses("kapi-viewport", arrastrable && "is-pannable", className)}
     >
       <div
+        ref={stageRef}
         className="kapi-viewport__stage"
         style={{
           transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.scale})`,
@@ -240,7 +305,6 @@ export const KapiViewport = ({
         onDoubleClick={(e) =>
           escalarA(doubleTapScale(vista.scale, ajuste, limits), puntoLocal(e.clientX, e.clientY))
         }
-        onWheel={(e) => porPaso(e.deltaY, puntoLocal(e.clientX, e.clientY))}
       >
         {children}
       </div>
