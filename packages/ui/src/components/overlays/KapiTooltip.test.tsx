@@ -305,6 +305,26 @@ describe("KapiTooltip (DOM)", () => {
       expect(wrapper).toHaveAttribute("data-open", "");
     });
 
+    it("controlado: cambiar `label` NO rearma un descarte", () => {
+      // El efecto controlado depende de `label` y `prefer` (el ancho estimado cambia el lado), así
+      // que rearmar el descarte en CADA corrida hacía reaparecer un tooltip que la persona ya había
+      // cerrado con Escape, apenas la etiqueta se actualizara sola. Se rearma en la transición de
+      // cerrado a abierto, no en cualquier re-render.
+      stubPopover();
+      const tip = (label: string) => (
+        <KapiTooltip label={label} opened>
+          <button type="button" aria-label="Mi trabajo" />
+        </KapiTooltip>
+      );
+      const { container, rerender } = renderKapi(tip("Uno"));
+      const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+      fireEvent.keyDown(wrapper, { key: "Escape" });
+      expect(wrapper).toHaveAttribute("data-dismissed", "true");
+
+      rerender(tip("Dos"));
+      expect(wrapper).toHaveAttribute("data-dismissed", "true");
+    });
+
     it("`disabled` mientras está abierto cierra el popover y descarta el retardo pendiente", () => {
       vi.useFakeTimers();
       try {

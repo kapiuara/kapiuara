@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 /** Avisos opcionales de `useDisclosure`. */
 export type UseDisclosureOptions = {
@@ -53,27 +53,45 @@ export const useDisclosure = (
   avisos.current = { onOpen, onClose };
 
   /*
-   * Los avisos salen de un efecto que compara con el estado anterior, NO de adentro del updater de
-   * `setOpened`. React exige que los updaters sean puros y los corre dos veces en desarrollo bajo
-   * StrictMode —con lo que el aviso llegaba DUPLICADO, y el demo de esta librería monta con
-   * StrictMode, así que pasaba en el uso real—, y además puede reejecutarlos al rebasarlos.
+   * Los avisos salen del HANDLER, no de adentro del updater de `setOpened`. React exige que los
+   * updaters sean puros y los corre dos veces en desarrollo bajo StrictMode —con lo que el aviso
+   * llegaba DUPLICADO, y el demo de esta librería monta con StrictMode, así que pasaba en el uso
+   * real—, y además puede reejecutarlos al rebasarlos.
    *
-   * Comparar acá sigue cumpliendo lo que promete el hook: un commit sin cambio neto de estado no
-   * avisa, así que abrir lo que ya está abierto no cuenta de más.
+   * El estado se lee de un ref que se adelanta al commit. Eso es lo que hace que dos llamadas
+   * seguidas en el mismo evento se comporten como siempre: `open()` y después `close()` avisan las
+   * dos (cada una ve un cambio real), y `open()` dos veces avisa una sola.
+   *
+   * Un efecto que comparara con el estado anterior también sacaba el aviso del updater, pero
+   * cambiaba el contrato en dos puntos que nadie pidió: `open()` seguido de `close()` en el mismo
+   * evento no avisaba NINGUNO (no hay cambio neto), y los avisos pasaban a llegar después del
+   * paint, así que un consumidor que restaura el foco o manda analítica en `onOpen` veía otro
+   * orden. Avisar desde el handler conserva las dos cosas.
    */
-  const anterior = useRef(opened);
-  useEffect(() => {
-    if (anterior.current === opened) return;
-    anterior.current = opened;
-    if (opened) avisos.current.onOpen?.();
+  const estado = useRef(opened);
+  estado.current = opened;
+
+  const avisar = useCallback((siguiente: boolean) => {
+    if (estado.current === siguiente) return;
+    estado.current = siguiente;
+    if (siguiente) avisos.current.onOpen?.();
     else avisos.current.onClose?.();
-  }, [opened]);
+  }, []);
 
-  const open = useCallback(() => setOpened(true), []);
+  const open = useCallback(() => {
+    avisar(true);
+    setOpened(true);
+  }, [avisar]);
 
-  const close = useCallback(() => setOpened(false), []);
+  const close = useCallback(() => {
+    avisar(false);
+    setOpened(false);
+  }, [avisar]);
 
-  const toggle = useCallback(() => setOpened((previo) => !previo), []);
+  const toggle = useCallback(() => {
+    avisar(!estado.current);
+    setOpened((previo) => !previo);
+  }, [avisar]);
 
   const handlers = useMemo(() => ({ open, close, toggle }), [open, close, toggle]);
   return [opened, handlers] as const;

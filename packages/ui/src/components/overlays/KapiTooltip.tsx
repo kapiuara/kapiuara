@@ -219,6 +219,9 @@ export const KapiTooltip = ({
   );
   const [dismissed, setDismissed] = useState(false);
   const [selfOpen, setSelfOpen] = useState(false);
+  // Si el efecto controlado vio el tooltip abierto en su corrida anterior; con eso distingue la
+  // transición de cerrado a abierto de un re-render por otra prop.
+  const abiertoAntes = useRef(false);
 
   // Con `opened` el estado es del consumidor y el hover deja de moverlo. Sin la prop, es interno.
   const controlled = opened !== undefined;
@@ -318,14 +321,19 @@ export const KapiTooltip = ({
   useLayoutEffect(() => {
     if (!controlled) return;
     if (open) {
-      // Rearma el descarte. `activate` y `deactivate` son los únicos otros lugares que lo hacen y
-      // los dos salen temprano cuando es controlado, así que sin esto un Escape deja `dismissed`
-      // puesto para siempre: `data-open` es `open && !dismissed`, y el tooltip no se vuelve a
-      // mostrar en toda la vida del componente aunque el consumidor cierre y abra `opened`.
-      setDismissed(false);
+      // Rearma el descarte, pero SÓLO en la transición de cerrado a abierto. `activate` y
+      // `deactivate` son los únicos otros lugares que lo hacen y los dos salen temprano cuando es
+      // controlado, así que sin esto un Escape deja `dismissed` puesto para siempre: `data-open` es
+      // `open && !dismissed`, y el tooltip no se vuelve a mostrar en toda la vida del componente.
+      //
+      // Lo de la transición no es detalle: este efecto también depende de `label` y `prefer`, así
+      // que rearmar en cada corrida hacía que una etiqueta que se actualiza sola volviera a mostrar
+      // un tooltip que la persona ya había descartado con Escape.
+      if (!abiertoAntes.current) setDismissed(false);
       place();
       showBubble(true);
     } else showBubble(false);
+    abiertoAntes.current = open;
     // `label` entra porque cambia el ancho estimado y con él el lado elegido.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlled, open, label, prefer]);

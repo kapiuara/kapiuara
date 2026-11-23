@@ -1,13 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type Ref
-} from "react";
+import { useCallback, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { KapiIconButton } from "../inputs/KapiIconButton";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -125,8 +116,17 @@ export const KapiImageViewer = ({
    * un `index` controlado o cambiaba `images`, la imagen nueva se dibujaba con el alto y el ancho de
    * la anterior —o sea tamaño del contenido y límites del arrastre equivocados— hasta que disparara
    * su `onLoad`, y para siempre si estaba cacheada y el evento no llegaba.
+   *
+   * Se limpia durante el RENDER y no en un efecto, que es el patrón de React para ajustar estado
+   * cuando cambia una prop. Un efecto corre después del paint, y una imagen cacheada puede disparar
+   * su `load` antes: el efecto borraría el tamaño recién leído y no vendría un segundo `load`, o
+   * sea exactamente el «para siempre si está cacheada» que esto viene a evitar.
    */
-  useEffect(() => setNatural(null), [img?.src]);
+  const srcAnterior = useRef(img?.src);
+  if (srcAnterior.current !== img?.src) {
+    srcAnterior.current = img?.src;
+    setNatural(null);
+  }
 
   useDismiss(open, {
     zones: [hostRef],

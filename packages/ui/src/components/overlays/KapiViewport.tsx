@@ -145,16 +145,22 @@ export const KapiViewport = ({
    * Va en un efecto y no en el valor inicial porque el ajuste necesita el marco MEDIDO, y en el
    * primer render todavía no lo está. Corre una sola vez: después, mover el marco no tiene por qué
    * pisar lo que el usuario acomodó. Con `state` o `defaultState` del consumidor no se toca nada.
+   *
+   * Y espera también a que se conozca el CONTENIDO, no sólo el marco. `KapiImageViewer` pasa una
+   * imagen sin ancho ni alto declarados hasta que dispara su `onLoad`: si el marco se medía antes,
+   * el único ajuste que había se calculaba contra un contenido de cero y después nada volvía a
+   * ajustar, así que la foto grande igual se abría en la escala equivocada.
    */
+  const contenidoConocido = contentWidth > 0 && contentHeight > 0;
   const ajustado = useRef(defaultState !== undefined || state !== undefined);
   useEffect(() => {
-    if (ajustado.current || !medido) return;
+    if (ajustado.current || !medido || !contenidoConocido) return;
     ajustado.current = true;
     setState(fitViewport(content, frame, limits));
     // `content`, `frame` y `limits` son objetos nuevos en cada render; lo que dispara esto es que
     // la medición llegue.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [medido, setState, contentWidth, contentHeight, width, height, minScale, maxScale]);
+  }, [medido, contenidoConocido, setState, contentWidth, contentHeight, width, height, minScale, maxScale]);
 
   const aplicar = useCallback(
     (next: KapiViewportState) => setState(clampViewport(next, content, frame, limits)),
