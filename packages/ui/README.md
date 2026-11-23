@@ -349,7 +349,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
 - **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
 
-### Capas (18)
+### Capas (20)
 
 - **`KapiCanvasForm`** — Formulario dentro de un `KapiOffcanvas`: cuerpo con scroll, footer fijo con Cancelar / Guardar y manejo del envío asíncrono.
 - **`KapiCommandPalette`** — Paleta de comandos ("Buscar o ir a…", típicamente con Ctrl/Cmd+K — ver `useHotkey`).
@@ -368,6 +368,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiShapeSheet`** — «Container transform»: el FAB circular se TRANSFORMA en panel (tamaño, radio y color). Diálogo no modal, en el flujo de la página; cierra con el botón, con click fuera y con Escape, y el foco vuelve al FAB.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
 - **`KapiShortcutsHelp`** — La ayuda «?» que lista los atajos registrados con `useHotkey` que declararon `description`.
+- **`KapiViewport`** — Marco con zoom y arrastre: rueda, doble clic, pellizco, ajustar y pantalla completa. La matemática vive en `viewportLogic.ts`.
+- **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
 ### Estructura (27)
@@ -3014,6 +3016,116 @@ le ponen `role="alert"` y marcan `aria-invalid`, así que no hay que escribir el
 
 **Para código nuevo la ruta oficial sigue siendo `react-hook-form`** (arriba). `bindField` existe
 para no bloquear la migración de lo que ya está escrito, no para empezar formularios nuevos con él.
+
+## Integrar con el router y con un cliente OpenAPI
+
+La librería **no conoce tu router**: los links se dibujan con `render`, y la navegación es
+`activeId` + `onSelect(id)`. El ejemplo es con react-router 7, pero sirve igual para Next o TanStack.
+
+```tsx
+import { Link, useLocation, useNavigate } from "react-router";
+import { KapiShell, KapiAnchor, KapiToastContainer, KapiDialogHost } from "@kapiuara/ui";
+
+const ITEMS = [
+  { id: "/expedientes", label: "Expedientes", icon: <FileText size={18} /> },
+  { id: "/personas", label: "Personas", icon: <Users size={18} /> }
+];
+
+export const App = () => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <KapiShell
+      items={ITEMS}
+      // El id activo lo manda el router, no el shell: la URL es la fuente de verdad.
+      activeId={ITEMS.find((i) => pathname.startsWith(i.id))?.id}
+      onSelect={(id) => navigate(id)}
+    >
+      <Outlet />
+      {/* Una sola vez por página: ver la trampa 2. */}
+      <KapiToastContainer />
+      <KapiDialogHost />
+    </KapiShell>
+  );
+};
+
+// Un link suelto con el aspecto del sistema: el `<Link>` del router va por `render`, y sus props
+// de ruteo viajan al elemento. Las clases se unen y los handlers corren los dos.
+<KapiAnchor render={<Link to="/expedientes/412" />}>Expediente 412/26</KapiAnchor>;
+```
+
+**Dos trampas operativas**, las dos silenciosas:
+
+1. **Todo lo portaleado tiene que caer dentro de una raíz `.kapi`.** Menús, popovers, tooltips,
+   modales y toasts se portalean fuera de su lugar en el árbol; si el nodo destino está fuera de
+   `.kapi`, los tokens no resuelven y el overlay sale **sin estilos** aunque el resto de la página
+   se vea bien. Con `KapiRoot`/`KapiShell` envolviendo la app no hace falta hacer nada; si montás
+   la librería en un pedazo de una página ajena, usá `KapiPortalRootProvider` para decirle dónde
+   portalear (ver «Embeber componentes en una página existente»).
+2. **`kapiToast` y `kapiConfirm` son singletons de módulo.** Leen un store global, así que va
+   **una sola** `KapiToastContainer` y **un solo** `KapiDialogHost` por página. Con dos montados, el
+   mismo toast se dibuja dos veces y el mismo diálogo abre dos copias.
+
+### Con un cliente generado desde OpenAPI
+
+El design system no trae capa de datos: recibe filas ya cargadas. El estado de carga se expresa con
+lo que ya existe, no con props nuevas.
+
+```tsx
+const { data, loading, error, reload } = useAsyncResource(
+  (signal) => api.GET("/expedientes", { signal }),
+  [filtros]
+);
+
+if (error)
+  return (
+    <KapiEmpty
+      title="No se pudo cargar"
+      description={String(error)}
+      action={<KapiButton onClick={reload}>Reintentar</KapiButton>}
+    />
+  );
+
+return (
+  <KapiTable
+    rows={data?.items ?? []}
+    columns={COLUMNAS}
+    // `aria-busy` va en la zona que carga, nunca en el indicador.
+    aria-busy={loading || undefined}
+  />
+);
+```
+
+`useAsyncResource` cancela el pedido viejo al cambiar de dependencias y al desmontar, y **sólo el
+pedido vigente escribe** el resultado: sin eso, una respuesta lenta de un filtro anterior pisa a la
+del filtro actual.
+
+## Íconos: migrar `lucide-react`
+
+`lucide-react` es **peer dependency** (`^1.57.0`), no dependencia: la app controla su versión y
+nunca terminan dos copias de los íconos en el árbol.
+
+**El rango del peer no se ensancha, y es una decisión tomada**: aceptar dos majors de íconos en un
+peer es aceptar dos APIs de íconos en el árbol del consumidor, que es justo lo que la regla de cero
+dependencias de runtime viene a evitar. Cada front actualiza `lucide-react` cuando adopte la
+librería.
+
+**Medido sobre los `package.json` de los fronts (2026-11-23):** seis en `^1.24.0`, uno en `^1.30.0`,
+uno en `^1.21.0`, uno en `^1.65.0` y uno en `^0.300.0`.
+
+| Rango declarado       | Qué hay que hacer                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `^1.21.0` … `^1.30.0` | **Nada en el `package.json`**: un caret `^1.x` ya admite `1.57`. Lo que decide es el **lockfile**; alcanza `pnpm up lucide-react` y verificar que resolvió a `>=1.57`. |
+| `^1.65.0`             | Ya está por encima del peer. Nada que hacer.                                                                                                                           |
+| `^0.300.0`            | **Otro major**: hay que migrar los nombres de íconos que cambiaron antes del bump.                                                                                     |
+
+Esto es lo contrario de lo que suele suponerse: el problema casi nunca es el rango declarado —ya
+admite la versión— sino lo que el lockfile dejó fijado. Un `pnpm why lucide-react` dice qué versión
+hay realmente en el árbol antes de tocar nada.
+
+Para el único salto de major, el camino corto es buscar los íconos que el front importa y verificar
+cada nombre contra la versión nueva; los renombres de lucide son de nombre, no de API, así que el
+cambio es mecánico y el typecheck los marca uno por uno.
 
 ## Textos y locale
 

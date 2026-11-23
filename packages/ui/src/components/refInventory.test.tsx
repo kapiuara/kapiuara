@@ -149,6 +149,8 @@ const {
   KapiTitle,
   KapiToastContainer,
   KapiToc,
+  KapiViewport,
+  KapiImageViewer,
   KapiTooltip,
   KapiTour,
   KapiTree,
@@ -353,6 +355,20 @@ const entries: Record<string, Entry> = {
     lands: "id"
   },
   KapiToc: { render: (r) => <KapiToc {...P} items={[{ id: "a", label: "A" }]} ref={r} />, tag: "NAV" },
+  KapiViewport: {
+    render: (r) => (
+      <KapiViewport {...P} ref={r} contentWidth={100} contentHeight={100}>
+        <span />
+      </KapiViewport>
+    ),
+    tag: "DIV"
+  },
+  KapiImageViewer: {
+    render: (r) => (
+      <KapiImageViewer {...P} ref={r} open onClose={noop} images={[{ src: "data:,", alt: "Una foto" }]} />
+    ),
+    tag: "DIV"
+  },
   KapiTooltip: {
     render: (r) => (
       <KapiTooltip {...P} ref={r} label="Ayuda">

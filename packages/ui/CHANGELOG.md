@@ -4,6 +4,17 @@
 
 ### Agregado
 
+- **`KapiViewport` y `KapiImageViewer`: un solo motor de zoom.** `KapiViewport` es el marco con
+  rueda, doble clic, pellizco, arrastre, ajustar y pantalla completa; `KapiImageViewer` es la
+  galería encima (navegar, contador, pie). Toda la matemática vive en `viewportLogic.ts`, pura y
+  testeada. Dos decisiones que no se ven en el código:
+  - **La rueda usa el MISMO motor de pasos que los botones** (`nextWheelZoom`, el que ya existía),
+    no un factor continuo propio: si no, un gesto de trackpad y tres clics en `+` dejarían escalas
+    distintas y «Ajustar» volvería a un lugar que no coincide con ninguna.
+  - **Acercar deja quieto el punto bajo el cursor.** Sin eso el contenido crece desde el centro y lo
+    que la persona estaba mirando se le va de la pantalla. El contenido más chico que el marco **no
+    se arrastra**: queda centrado, para que una imagen chica no se pueda sacar de la vista.
+
 - **`KapiScatterChart`: la forma que faltaba, dispersión.** Es una **forma nueva y no una prop**
   de otra, y el motivo es el dato: todas las demás llevan un eje categórico (`categories`) y una
   serie de valores contra él; acá cada punto tiene **dos números** y no hay categorías.

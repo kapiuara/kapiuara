@@ -94,3 +94,20 @@ export type {
   KapiShortcutsHelpLabels,
   KapiShortcutsHelpClassNames
 } from "./KapiShortcutsHelp";
+
+export { KapiViewport, DEFAULT_VIEWPORT_LABELS } from "./KapiViewport";
+export type { KapiViewportProps, KapiViewportLabels, KapiViewportState } from "./KapiViewport";
+export { KapiImageViewer, DEFAULT_IMAGE_VIEWER_LABELS } from "./KapiImageViewer";
+export type { KapiImageViewerProps, KapiImageViewerLabels, KapiImageViewerItem } from "./KapiImageViewer";
+export {
+  VIEWPORT_IDENTITY,
+  clampViewport,
+  doubleTapScale,
+  fitScale,
+  fitViewport,
+  panBounds,
+  pinchCenter,
+  pinchDistance,
+  zoomAt
+} from "./viewportLogic";
+export type { KapiViewportLimits, KapiViewportSize } from "./viewportLogic";

@@ -123,6 +123,8 @@ const PENDING_BLOCKS: readonly string[] = [
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
   "kapi-scatterchart",
+  "kapi-viewport",
+  "kapi-imgviewer",
   "kapi-loading",
   "kapi-masonry",
   "kapi-menu",
