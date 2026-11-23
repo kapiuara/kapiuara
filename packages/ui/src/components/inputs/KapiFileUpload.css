@@ -28,4 +28,11 @@
     outline-offset: 2px;
     border-radius: var(--kapi-radius-xs);
   }
+
+  /* La barra va debajo del nombre, a lo ancho de la fila: la fila es flex, así que una base de
+     100% la empuja a su propio renglón sin tener que volverla grid. */
+  .kapi-upload__progress {
+    flex: 0 0 100%;
+    margin-top: var(--kapi-space-2);
+  }
 }

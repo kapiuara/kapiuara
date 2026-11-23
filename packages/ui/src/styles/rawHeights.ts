@@ -84,6 +84,9 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/feedback/feedback.css::.kapi-alert__ico--custom": "glyph",
   "components/feedback/feedback.css::.kapi .kapi-fab-panel__close": "follow-up",
   "components/feedback/feedback.css::.kapi-empty__icon": "glyph",
+  // El punto de la línea de tiempo con un ícono adentro: es un glifo decorativo del riel
+  // (`aria-hidden`), no un control. Crecer con la densidad le movería la línea al texto.
+  "components/display/display.css::.kapi-timeline__rail .kapi-tl-dot:not(:empty)": "glyph",
   "components/display/display.css::.kapi-badge__dot": "glyph",
   "components/display/display.css::.kapi-avatar": "glyph",
   "components/display/display.css::.kapi-avatar--sm": "glyph",

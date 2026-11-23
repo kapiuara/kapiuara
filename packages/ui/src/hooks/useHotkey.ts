@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { matchesHotkey, parseHotkey } from "./hotkeyLogic";
+import { hotkeyRegistry } from "./hotkeyRegistry";
 
 export type UseHotkeyOptions = {
   /** Listen only while true. Default true. */
@@ -8,6 +9,14 @@ export type UseHotkeyOptions = {
   preventDefault?: boolean | undefined;
   /** Also fire while typing in inputs, textareas or contenteditable. Default true when the combo has a modifier, false otherwise. */
   allowInInputs?: boolean | undefined;
+  /**
+   * What the shortcut does. Pass it to list the shortcut in `KapiShortcutsHelp`; without it the
+   * shortcut still works but stays out of the help, because an entry with no description would be
+   * a key with no explanation.
+   */
+  description?: string | undefined;
+  /** Heading the shortcut is listed under in the help ("Navegación", "Edición"). */
+  group?: string | undefined;
 };
 
 /**
@@ -21,11 +30,18 @@ export const useHotkey = (
   handler: (event: KeyboardEvent) => void,
   options: UseHotkeyOptions = {}
 ) => {
-  const { enabled = true, preventDefault = true, allowInInputs } = options;
+  const { enabled = true, preventDefault = true, allowInInputs, description, group } = options;
   const handlerRef = useRef(handler);
   useEffect(() => {
     handlerRef.current = handler;
   });
+
+  // Se registra en la ayuda sólo mientras está activo: un atajo apagado que siguiera listado
+  // prometería una tecla que no hace nada.
+  useEffect(() => {
+    if (!enabled || description === undefined) return undefined;
+    return hotkeyRegistry.register({ combo, description, ...(group === undefined ? {} : { group }) });
+  }, [combo, enabled, description, group]);
 
   useEffect(() => {
     if (!enabled) return undefined;

@@ -195,6 +195,7 @@ export const InputsDemo = () => {
   const [vista, setVista] = useState<Vista>("lista");
   const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
   const [archivos, setArchivos] = useState<File[]>([]);
+  const [, setPegados] = useState<File[]>([]);
   const [rica, setRica] = useState<string | null>(CARRERAS_RICAS[0]?.value ?? null);
   const [ciudad, setCiudad] = useState<string | null>(null);
   const [etiquetas, setEtiquetas] = useState<string[]>(["urgente"]);
@@ -675,6 +676,20 @@ export const InputsDemo = () => {
             <div className="kapi-gal__sub">Carga de archivos</div>
             <KapiFileUpload onChange={setArchivos} />
             <span className="kapi-muted">onChange emitió {archivos.length} archivo(s).</span>
+          </DemoCard>
+
+          <DemoCard title="Archivos · pegar del portapapeles y progreso">
+            <div className="kapi-gal__sub">Con foco en la zona, Ctrl/Cmd+V pega una captura</div>
+            <KapiFileUpload
+              paste
+              onChange={setPegados}
+              /* Progreso fijo y determinista: la regresión visual fotografía siempre lo mismo. */
+              progress={(_f, i) => [25, 60, 90][i % 3]}
+            />
+            <span className="kapi-muted">
+              Pegar respeta accept y multiple igual que arrastrar; el progreso es una función y no un mapa por
+              nombre porque la lista admite dos archivos con el mismo nombre.
+            </span>
           </DemoCard>
         </>
       )}

@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (150)
+  // Componentes, contextos y constantes con prefijo Kapi (151)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -142,6 +142,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiSheetHeaderCell",
   "KapiSheetRow",
   "KapiShell",
+  "KapiShortcutsHelp",
   "KapiSkeleton",
   "KapiSlider",
   "KapiSparkline",
@@ -212,7 +213,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (75)
+  // Textos y valores por defecto (76)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -271,6 +272,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_SPARKLINE_LABELS",
   "DEFAULT_SPLIT_MODAL_LABELS",
   "DEFAULT_STEPS_LABELS",
+  "DEFAULT_SHORTCUTS_HELP_LABELS",
   "DEFAULT_STORAGE_NAMESPACE",
   "DEFAULT_TABLE_FILTER_LABELS",
   "DEFAULT_TABLE_LABELS",
@@ -319,7 +321,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (235)
+  // Helpers y lógica pura (238)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -419,6 +421,7 @@ const PUBLIC_RUNTIME_API = [
   "heatStep",
   "helpClasses",
   "iconButtonClasses",
+  "groupHotkeys",
   "iconTileClasses",
   "iconTileRadiusPx",
   "iconTileSizePx",
@@ -426,6 +429,8 @@ const PUBLIC_RUNTIME_API = [
   "initialsFrom",
   "inputBoxClasses",
   "inputClasses",
+  "hotkeyKeys",
+  "hotkeyRegistry",
   "inputGroupAddonClasses",
   "inputGroupClasses",
   "isActivationKey",
@@ -612,7 +617,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (536)
+  // Tipos y componentes con prefijo Kapi (540)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -845,6 +850,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiGrowRect",
   "KapiCalendarEvent",
   "KapiEventCalendarLabels",
+  "KapiHotkeyInfo",
   "KapiEventCalendarProps",
   "KapiEventCalendarView",
   "KapiHeatmapLabels",
@@ -1001,6 +1007,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSplitModalAside",
   "KapiSplitModalLabels",
   "KapiSplitModalProps",
+  "KapiShortcutsHelpClassNames",
+  "KapiShortcutsHelpLabels",
+  "KapiShortcutsHelpProps",
   "KapiStackProps",
   "KapiStatProps",
   "KapiStatTone",

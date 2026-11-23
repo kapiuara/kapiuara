@@ -21,6 +21,8 @@ import { KapiAlert } from "./feedback/KapiAlert";
 import { KapiCountdown } from "./feedback/KapiCountdown";
 import { KapiEmpty } from "./feedback/KapiEmpty";
 import { KapiAvatarGroup } from "./display/KapiAvatarGroup";
+import { KapiShortcutsHelp } from "./overlays/KapiShortcutsHelp";
+import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
 import { slotName } from "./slotsLogic";
 
@@ -58,6 +60,10 @@ const options = [
   },
   { label: "Números", options: [{ value: "1", label: "Uno" }] }
 ];
+
+// El registro de atajos es un singleton de módulo y `KapiShortcutsHelp` dibuja sus partes sólo si
+// hay al menos un atajo con descripción: sin esto, su fixture no tendría ninguna fila que medir.
+hotkeyRegistry.register({ combo: "mod+k", description: "Buscar", group: "Navegación" });
 
 type Fixture = {
   /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
@@ -109,6 +115,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  shortcutsHelp: (m) => ({
+    // La lista sale del registro de atajos, que es un singleton de módulo: se da de alta uno al
+    // cargar el archivo (ver arriba) para que haya una fila que medir.
+    renders: [{ ui: <KapiShortcutsHelp open onClose={() => {}} mac={false} classNames={m} /> }]
   }),
   codeBlock: (m) => ({
     renders: [{ ui: <KapiCodeBlock code={"a\nb"} title="archivo.ts" lineNumbers classNames={m} /> }]
