@@ -123,22 +123,6 @@
 
 ### Corregido
 
-- **Las reglas de dirección declaraban un token sobre la página host.** `[dir="rtl"]` y `[dir="ltr"]`
-  sin prefijo ponían `--kapi-inline-sign` en **cualquier** elemento con `dir` del consumidor y, desde
-  un `<html dir="rtl">`, la propiedad se heredaba a todo su documento. No se veía, porque una custom
-  property no pinta nada: es una fuga de namespace, no un defecto visual, y por eso sobrevivió sin
-  que nadie la notara. Ahora van scopeadas a `.kapi` en dos niveles —el `dir` de un ancestro en
-  `:where()` y el del propio elemento con una clase más de especificidad—, así gana el `dir` más
-  cercano igual que en las propiedades lógicas. Tres cosas que no se deducen del diff:
-  - **Es especificidad y no orden a propósito.** Con los dos niveles empatados ganaría el bloque que
-    va segundo, y eso resuelve bien UNA dirección y mal la otra: una isla `dir="rtl"` dentro de un
-    `<html dir="ltr">` quedaría en LTR.
-  - **`:dir()` sigue descartado**, por lo mismo que ya decían `kapi.css` y `KapiTable.css`: el build
-    lo baja a una lista de `:lang()`, que mira el idioma y no la dirección.
-  - **Lo fijan dos gates nuevos.** Uno en vitest (`tokensSource.test.ts`) exige que ninguna hoja de
-    la base declare un `--kapi-*` con un selector que no pase por `.kapi`; el otro en Chromium real
-    (`visual/rtl.spec.ts`) mide el signo en los siete casos, porque **jsdom no aplica CSS** y una
-    regla de especificidad es justo lo que un test DOM no puede ver.
 - **El nombre accesible de un paso apretable se componía pegado.** Al envolver el contenido en un
   botón, las tres partes (label, estado oculto, descripción) se fusionan en **un** nombre, y el
   algoritmo **recorta cada nodo y los concatena sin separador**: medido, el botón se llamaba
@@ -165,6 +149,21 @@
   CSS del paquete, el "+N" se distingue por el `tone="neutral"` de su avatar. La clase se sigue
   emitiendo por si alguna app la apunta desde afuera, y la parte queda direccionable por
   `data-slot="avatar-group-more"` y por `classNames.more`.
+- **Límite conocido y ahora declarado: las reglas `[dir]` de la base no están scopeadas a `.kapi`.**
+  `[dir="rtl"]` y `[dir="ltr"]` declaran `--kapi-inline-sign` en cualquier elemento con `dir` de la
+  página host y, desde un `<html dir>`, se hereda a todo el documento del consumidor. No cambia nada
+  visible —una custom property no pinta— y **las reglas no se tocaron en esta versión**: lo que entra
+  es la documentación del límite y dos gates.
+  Se intentó cerrarlo y se revirtió, porque el arreglo era peor que la fuga: con `:where([dir]) .kapi`
+  más `.kapi[dir]`, dos ancestros de `dir` distinto empatan en especificidad y gana el bloque que va
+  segundo en vez del más cercano, así que una isla RTL dentro de un host LTR quedaba con el signo
+  invertido (flechas y `translateX` al revés). La herencia, que es lo que hace la versión sin scope,
+  es lo único que toma el `dir` más cercano. Cerrarlo de verdad necesita `:dir()` —que el build baja a
+  una lista de `:lang()`, que mira el idioma— o que `KapiRoot` escriba el `dir` ya resuelto en la raíz.
+  Lo que sí queda: `tokensSource.test.ts` falla si aparece una fuga **nueva** en la base (estas dos
+  están declaradas con su motivo, y el gate también falla si alguna deja de existir), y
+  `visual/rtl.spec.ts` mide el signo en nueve casos en Chromium real, los dos de doble ancestro
+  incluidos, porque **jsdom no aplica CSS** y una regla de cascada es justo lo que un test DOM no ve.
 
 ## 0.17.0
 

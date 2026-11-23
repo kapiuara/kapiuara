@@ -53,15 +53,18 @@ test("rtl · cáscara (rail + panel + contenido)", async ({ page }) => {
  * mismo, así que una foto no distingue un signo mal resuelto de uno bien resuelto hasta que algún
  * componente lo usa en un `translateX`.
  *
- * Fija dos cosas distintas. Que el token NO se escape del `.kapi` (era una fuga: la regla declaraba
- * sobre cualquier elemento con `dir` de la página host, y desde un `<html dir>` se heredaba a todo el
- * documento del consumidor). Y que gane el `dir` MÁS CERCANO en los dos sentidos, que es el motivo de
- * que el scope sea especificidad y no orden: con los dos niveles empatados, uno de los dos casos
- * cruzados saldría al revés.
+ * Lo que fija es que gane el `dir` MÁS CERCANO, en los cuatro cruces: `dir` propio contra `dir` de un
+ * ancestro, y dos ancestros con `dir` distinto. Eso lo resuelve la HERENCIA, que es la razón de que
+ * las reglas de la base no lleven prefijo `.kapi`: se intentó scopearlas con `:where([dir]) .kapi`
+ * más `.kapi[dir]` y los dos casos de doble ancestro salían mal, porque dos selectores de
+ * descendiente empatan en especificidad y decide el orden del archivo en vez de la cercanía.
+ *
+ * De paso deja MEDIDA la contrapartida que se acepta: un elemento con `dir` de la página host recibe
+ * el token (`hostAfueraConDir`). Está acá como valor esperado y no como aspiración, así que si algún
+ * día se cierra de verdad —con `:dir()` o con KapiRoot escribiendo el `dir` resuelto— este test lo
+ * dice en vez de pasar en silencio.
  */
-test("rtl · el signo de dirección sale del `dir` más cercano y no se escapa del `.kapi`", async ({
-  page
-}) => {
+test("rtl · el signo de dirección sale del `dir` más cercano", async ({ page }) => {
   await openRoute(page, { group: "inputs", section: "campos" }, "light");
 
   const leido = await page.evaluate(() => {
@@ -90,6 +93,17 @@ test("rtl · el signo de dirección sale del `dir` más cercano y no se escapa d
 
     dirHtml("ltr");
     out.raizRtlBajoHtmlLtr = signo(armar('<div class="kapi" dir="rtl"></div>'));
+    // DOS ancestros con `dir` distinto y la raíz sin `dir` propio: tiene que ganar el más cercano.
+    // Es el caso que falta cuando se intenta scopear con selectores de descendiente, porque los dos
+    // empatan en especificidad y decide el orden del archivo en vez de la cercanía.
+    out.wrapperRtlBajoHtmlLtr = signo(
+      armar('<div dir="rtl"><div class="kapi"></div></div>').firstElementChild!
+    );
+
+    dirHtml("rtl");
+    out.wrapperLtrBajoHtmlRtl = signo(
+      armar('<div dir="ltr"><div class="kapi"></div></div>').firstElementChild!
+    );
 
     dirHtml(null);
     const raiz = armar('<div class="kapi" dir="rtl"><span dir="ltr"></span></div>');
@@ -104,12 +118,17 @@ test("rtl · el signo de dirección sale del `dir` más cercano y no se escapa d
   expect(leido).toEqual({
     // Sin ningún `dir`, el token no se declara: cada `var(--kapi-inline-sign, 1)` cae en su fallback.
     sinNingunDir: "",
-    // La fuga que cerró el scope. Con la regla vieja (`[dir="rtl"] { … }`) esto daba "-1".
-    hostAfueraConDir: "",
+    // La contrapartida aceptada: un elemento con `dir` FUERA del `.kapi` recibe el token igual.
+    // Es el precio de que la herencia resuelva la cercanía; no pinta nada. El motivo completo está
+    // en la excepción de `src/styles/tokensSource.test.ts`.
+    hostAfueraConDir: "-1",
     dirEnHtml: "-1",
     // Los dos sentidos del conflicto `dir` propio vs. `dir` del ancestro.
     raizLtrBajoHtmlRtl: "1",
     raizRtlBajoHtmlLtr: "-1",
+    // Y los dos sentidos con DOS ancestros: gana el más cercano, no el que el CSS nombre después.
+    wrapperRtlBajoHtmlLtr: "-1",
+    wrapperLtrBajoHtmlRtl: "1",
     raizRtl: "-1",
     islaLtrAdentro: "1"
   });

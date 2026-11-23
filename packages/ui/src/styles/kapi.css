@@ -107,23 +107,16 @@
    Lo que no tiene versión lógica (translateX, gradientes, íconos con sentido) lee este signo: 1 en
    LTR (también sin `dir`, por el fallback de cada `var()`) y -1 bajo un `dir="rtl"`.
 
-   Scopeado a `.kapi` en dos niveles: el `dir` de un ancestro (`<html>`, `<body>`, un wrapper de la
-   app) en `:where()`, o sea una clase, y el del propio elemento (la raíz, o una isla mixta adentro) en
-   dos clases, así gana el `dir` más cercano como en las propiedades lógicas. Es especificidad y no
-   orden a propósito: empatados, el segundo bloque resolvería bien una dirección y mal la otra. El
-   prefijo `.kapi` lo exige `tokensSource.test.ts`, que dice por qué. */
-:where([dir="rtl"]) .kapi {
+   NO llevan prefijo `.kapi`, y es medido: declarar el token en cada elemento con `dir` deja que la
+   HERENCIA elija, que es lo único que toma el `dir` más cercano. Scopearlo con selectores de
+   descendiente se probó y da MAL (dos ancestros de `dir` distinto empatan y gana el bloque de abajo,
+   no el más próximo). El precio es que un elemento con `dir` del host recibe la propiedad, que no
+   pinta nada; está declarado como excepción en `tokensSource.test.ts`, con el motivo completo, y los
+   dos sentidos los mide `visual/rtl.spec.ts`. */
+[dir="rtl"] {
   --kapi-inline-sign: -1;
 }
-:where([dir="ltr"]) .kapi {
-  --kapi-inline-sign: 1;
-}
-.kapi[dir="rtl"],
-.kapi [dir="rtl"] {
-  --kapi-inline-sign: -1;
-}
-.kapi[dir="ltr"],
-.kapi [dir="ltr"] {
+[dir="ltr"] {
   --kapi-inline-sign: 1;
 }
 /* Íconos con sentido (flechas, chevrons de avance/retroceso): se espejan en RTL. `[dir]` y no

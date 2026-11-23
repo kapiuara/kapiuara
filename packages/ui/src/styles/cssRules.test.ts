@@ -61,14 +61,18 @@ const BASE_DIR = join(SRC, "styles");
  * el orden de los imports, que es exactamente lo que este repo no permite: `nowrap` ganaría y la
  * prop no haría nada, en silencio. Medido después: 105.307.
  *
- * Subido a 106.000 por el scope de las reglas de dirección. El signo `--kapi-inline-sign` ya era de
- * la base (lo dice el comentario de arriba), y pasar de dos selectores a cuatro —el `dir` del
- * ancestro en `:where()` y el del propio elemento— cuesta **159 bytes medidos**; el resto del alza
- * son 389 bytes de comentario que explican por qué es especificidad y no orden. Se paga el comentario
- * a propósito: sin él, los dos niveles se ven redundantes, alguien los colapsa en uno y el empate
- * vuelve en silencio para una de las dos direcciones. Medido después: 105.948.
+ * Subido a 105.900, y el alza es **comentario puro**: las reglas de dirección quedaron byte por byte
+ * iguales a como estaban (medido: `kapi.css` sin comentarios da +0 contra el baseline). Lo que se
+ * paga son 459 bytes que dicen por qué esas dos reglas NO llevan prefijo `.kapi`.
+ *
+ * Se paga porque el intento de scopearlas ya se hizo y salió mal: `:where([dir]) .kapi` más
+ * `.kapi[dir]` parece la versión prolija, y con dos ancestros de `dir` distinto gana el bloque que
+ * va segundo en vez del ancestro más cercano, así que una isla RTL dentro de un host LTR quedaba con
+ * el signo invertido. Lo cazó la revisión como CRITICAL y después se midió en Chromium. Sin el
+ * comentario, la próxima persona que vea dos reglas sin prefijo en la base las "arregla" igual.
+ * Medido después: 105.859.
  */
-const BASE_MAX_BYTES = 106_000;
+const BASE_MAX_BYTES = 105_900;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
