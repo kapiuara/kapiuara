@@ -25,8 +25,9 @@ visual en Docker.
 
 ## Tasks
 
-- [x] T1 (S3) Gate de tokens scopeados + scopear las dos reglas `[dir]`. inline. RED observado en
-      `kapi.css:109` y `:112`; GREEN con las cuatro reglas scopeadas. Sin commit todavía (espera T2).
+- [x] T1 (S3) **Revertida: el scope salía peor que la fuga.** Se intentó scopear (`e4bf3b3`) y la
+      revisión lo marcó CRITICAL con razón; revertido en `1242636`. Queda el gate con la fuga como
+      excepción declarada y nueve casos medidos en Chromium. Ver L12.
 - [ ] T2 (S3) `pnpm check` verde y regresión visual re-sellada. typecheck + lint + format verdes;
       tests **5276/5277**, con el único rojo en el gate de huella visual, que es el esperado al tocar
       CSS de `src/`. Falta la corrida de Docker, bloqueada por carga de la máquina (ver L8).
@@ -186,3 +187,35 @@ visual en Docker.
   - Falso bloqueo descartado: `ucugestion-v2` declara `minimumReleaseAge: 1440` (no instalar un
     paquete publicado hace menos de un día), pero `@kapiuara/*` está excluido a propósito, así que el
     release no arrastra 24 h de espera.
+- L12 (2026-11-23) **La revisión encontró una regresión CRITICAL en mi propio fix, y la lección es la
+  parte que vale.** Lo que hice en `e4bf3b3`: scopear las reglas de dirección con
+  `:where([dir]) .kapi` (ancestro, una clase) más `.kapi[dir]` (propio, dos clases), razonando que la
+  especificidad hacía ganar al `dir` más cercano. **Es falso, y lo es por una razón estructural: dos
+  selectores de DESCENDIENTE no pueden expresar «el ancestro más cercano».** `:where([dir="rtl"]) .kapi`
+  matchea si CUALQUIER ancestro es rtl, y `:where([dir="ltr"]) .kapi` lo mismo con ltr; con
+  `<html dir="ltr"><div dir="rtl"><div class="kapi">` matchean los dos, empatan en (0,1,0) y gana el
+  bloque que va segundo, no el más próximo. El baseline no tenía el problema porque declaraba el token
+  en cada elemento con `dir` y dejaba que la HERENCIA eligiera, y la herencia sí toma el más cercano.
+  Dos cosas sobre el método, que importan más que el bug:
+  - **Mi test de siete casos pasó con el bug puesto.** Cubría `dir` propio contra `dir` de UN
+    ancestro, y nunca DOS ancestros con `dir` distinto. Un test que enumera casos sin enumerar la
+    dimensión que falta da la misma confianza que uno que no existe. Ahora son nueve.
+  - **El hallazgo se verificó antes de aceptarlo.** Se agregó el caso y se corrió la suite visual
+    contra mi propio código: `wrapperRtlBajoHtmlLtr` devolvía `1` donde tiene que ser `-1`. Medido en
+    Chromium, no concedido de palabra.
+  Resultado: la fuga de namespace vuelve y se acepta —no pinta nada—, declarada como excepción en
+  `tokensSource.test.ts` con un segundo test que falla si la excepción deja de ser cierta, para que la
+  lista no se vuelva folclore. El CHANGELOG pasó de «Corregido» a «Notas», porque para el consumidor
+  no cambió nada y decir que se arregló habría sido mentira. El techo de bytes quedó en 105.900 y el
+  alza es comentario puro: `kapi.css` sin comentarios da **+0** contra el baseline.
+  Cerrar la fuga de verdad necesita `:dir()` (el build lo baja a `:lang()`) o que `KapiRoot` escriba
+  el `dir` ya resuelto en la raíz. Las dos son trabajo aparte y quedan anotadas, no hechas.
+- L13 (2026-11-23) Ciclo de revisión completo y terminal, con un dato de proceso. El candidato que
+  ofrecía el hook era la rama acumulada (79 archivos, 5496 líneas) y el START murió con
+  `lens_context_budget_exceeded` **sin crear autoridad**, igual que la vez anterior. La continuación
+  que trae el propio fallo es partir en candidatos más chicos: con `--base-ref 876868c` el slice son 8
+  archivos y 408 líneas, y ahí sí arrancó. Lentes risk/readability/reliability (no `resilience`: nada
+  acá cambia el comportamiento ante fallos). Resultado: 1 hallazgo CRITICAL de la lente reliability,
+  una corrección acotada de 172 líneas sobre un presupuesto de 200, validador dirigido en `approved`,
+  y reconocimiento exacto con `authority: burned` (lineage `review-14d19ddb51080f9b`). La entrega
+  sigue siendo decisión humana y sigue bloqueada por credenciales (L10).
