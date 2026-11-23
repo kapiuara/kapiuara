@@ -68,6 +68,23 @@ describe("useDebouncedValue", () => {
     expect(result.current[0]).toBe("c");
   });
 
+  it("con `leading`, un cambio aislado no deja la ráfaga abierta: el próximo también sale al toque", () => {
+    const { result, rerender } = renderHook(({ v }) => useDebouncedValue(v, 200, { leading: true }), {
+      initialProps: { v: "a" }
+    });
+
+    // Una ráfaga de UN solo cambio: se publica al toque y después no pasa nada más.
+    rerender({ v: "b" });
+    expect(result.current[0]).toBe("b");
+
+    // Silencio más largo que el delay: la ráfaga terminó. Si nada baja la bandera acá, el próximo
+    // "primer cambio" —minutos después— se demora, y eso contradice lo que promete la opción.
+    act(() => void vi.advanceTimersByTime(1000));
+
+    rerender({ v: "c" });
+    expect(result.current[0]).toBe("c");
+  });
+
   it("desmontar cancela la espera: no escribe estado sobre un componente desmontado", () => {
     const { rerender, unmount } = renderHook(({ v }) => useDebouncedValue(v, 200), {
       initialProps: { v: "a" }
