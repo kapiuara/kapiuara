@@ -425,7 +425,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 
-### Avisos (11)
+### Avisos (12)
 
 - **`KapiAlert`** — Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
@@ -435,6 +435,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
 - **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos.
 - **`KapiSkeleton`** — Placeholder con shimmer: `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`.
+- **`KapiSpinner`** — Indicador de carga en línea: el disco solo, con `role="status"` y nombre accesible, entre la clase suelta `.kapi-spinner` y el overlay `KapiLoading`.
 - **`KapiToastContainer`** — Montalo una vez en la app: apila los toasts (nunca se enciman) en `.kapi`.
 - **`KapiTour`** — Tour guiado genérico: spotlight + popover, recalcula en resize/scroll, Escape cierra.
 - **`KapiUnsavedBar`** — Barra sticky de "cambios sin guardar": a la izquierda el conteo, a la derecha Descartar (ghost) y Guardar (primary).
@@ -483,6 +484,31 @@ lo que el consumidor importa es `dist`.
 
 Lo que necesita React —todo lo que empieza con `use` y todo componente— sale del paquete normal
 (`@kapiuara/ui`), y es la misma función: no hay dos copias.
+
+### Estado de la app: `useDisclosure`, `useDebouncedValue`, `useElementSize`
+
+Tres cosas que cada pantalla venía escribiendo a mano, con el detalle que a mano se olvida.
+
+```tsx
+// Lo que se abre y se cierra. Los handlers NO cambian de identidad entre renders (van como prop a
+// componentes memoizados y como dependencia de efectos), y onOpen/onClose avisan sólo cuando el
+// estado cambia de verdad, así que registrar aperturas no cuenta de más.
+const [abierto, { open, close, toggle }] = useDisclosure(false, { onOpen: registrar });
+
+// Demorar un valor: el último que se quedó quieto. Cada cambio reinicia la espera, así que tipear
+// rápido publica UNA vez. `cancel` corta la espera pendiente; desmontar también.
+const [buscado, cancel] = useDebouncedValue(texto, 300);
+const [primero] = useDebouncedValue(texto, 300, { leading: true }); // reacciona al primer tecleo
+
+// Medir un elemento, no la ventana: un `resize` de ventana no se entera cuando el que cambió fue
+// un panel lateral. No vuelve a renderizar si el tamaño no cambió (el observador avisa también
+// cuando el elemento sólo se movió) y desconecta al desmontar.
+const { ref, width, height } = useElementSize<HTMLDivElement>();
+```
+
+`KapiSelect` con `loadOptions`, `KapiAutocomplete` y `KapiFacetedSearch` **ya traen su propio
+debounce** (`useAsyncLoader`, que además descarta los pedidos que quedaron viejos):
+`useDebouncedValue` es para el estado del lado de la app, no para re-implementar aquello.
 
 ### Identidad y documentos
 

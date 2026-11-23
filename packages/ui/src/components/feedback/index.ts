@@ -36,6 +36,8 @@ export type {
   KapiToastUpdate,
   KapiToastVariant
 } from "./toastStore";
+export { KapiSpinner, DEFAULT_SPINNER_LABELS } from "./KapiSpinner";
+export type { KapiSpinnerProps, KapiSpinnerLabels, KapiSpinnerSize } from "./KapiSpinner";
 export { KapiSkeleton } from "./KapiSkeleton";
 export type { KapiSkeletonProps } from "./KapiSkeleton";
 export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";

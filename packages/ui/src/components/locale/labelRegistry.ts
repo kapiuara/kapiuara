@@ -8,6 +8,7 @@ import type { KapiTableLabels } from "../data/KapiTable";
 import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
 import type { KapiPaginationLabels } from "../data/KapiPagination";
 import type { KapiAlertLabels } from "../feedback/KapiAlert";
+import type { KapiSpinnerLabels } from "../feedback/KapiSpinner";
 import type { KapiBulkBarLabels } from "../feedback/KapiBulkBar";
 import type { KapiUnsavedBarLabels } from "../feedback/KapiUnsavedBar";
 import type { KapiOfflineBannerLabels } from "../feedback/KapiOfflineBanner";
@@ -80,6 +81,7 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 export interface KapiLabelRegistry {
   accountMenu: KapiAccountMenuLabels;
   alert: KapiAlertLabels;
+  spinner: KapiSpinnerLabels;
   autocomplete: KapiAutocompleteLabels;
   avatarGroup: KapiAvatarGroupLabels;
   breadcrumb: KapiBreadcrumbLabels;
