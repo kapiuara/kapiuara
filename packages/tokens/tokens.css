@@ -45,7 +45,10 @@
   --kapi-z-tooltip: 2100; /* tooltips (lo más alto) */
   /* Color de marca. ink / soft / border se derivan de --kapi-primary con color-mix, así un acento
      propio (useKapiTheme o un --kapi-primary en la raíz) recolorea todo. Las proporciones dejan el
-     violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6).
+     violeta por defecto a un ΔE OKLab despreciable de los hex fijos que había antes de que se
+     derivaran. Acá iban esos tres hex como referencia y se sacaron al mover la marca: eran los
+     derivados del primario VIEJO, así que quedaban mintiendo, y cualquier terna que se escriba vuelve
+     a quedar vieja en el próximo cambio de color.
      Igual que el anillo, se resuelven en .kapi: redefinir --kapi-primary más abajo no los cambia.
 
      El tono es 252°, y está elegido midiendo, no a ojo. Antes era 238,7°: el mismo decimal que el
@@ -288,9 +291,12 @@
   --kapi-tab: #2a2539;
   --kapi-sk-base: #2a2539;
   --kapi-sk-shine: #3a3450;
-  /* Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690).
-     Mismo tono 252° que en claro, con la luz resuelta para conservar el contraste contra la card
-     oscura (5,40, igual que el #8487f2 anterior). */
+  /* Derivados del primario como en claro.
+     Mismo tono 252° que en claro, pero la luz acá se resolvió por OTRA regla, y la diferencia
+     importa para el próximo que lo toque: igualando la L OKLab del valor anterior (0,6693), NO el
+     contraste. Resolver por contraste daba L 0,673 y sacaba a `--kapi-series-1` —que es
+     `var(--kapi-primary)`— de la banda que exige la paleta categórica en oscuro (0,48–0,67). El
+     contraste contra la card queda en 5,31, no en los 5,40 de antes; sigue bien sobre el piso. */
   --kapi-primary: #967ff2;
   --kapi-primary-ink: color-mix(in oklab, var(--kapi-primary) 57%, #fff);
   --kapi-primary-soft: color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card));

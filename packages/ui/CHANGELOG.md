@@ -23,7 +23,7 @@
   tipa con un condicional sobre `T`, así que un **wrapper genérico** —lo primero que hace cualquier
   app para fijar sus defaults— no podía pasarlo: con `T` sin resolver TypeScript rechaza hasta un
   `keyof T & string`, y el componente quedaba inenvolvible. `getRowKey: (row, index) => string |
-  number` no depende de ningún condicional, atraviesa el wrapper, y además cubre el caso de una fila
+number` no depende de ningún condicional, atraviesa el wrapper, y además cubre el caso de una fila
   cuyo id es opcional o `null`, donde `keyField` colapsa a `never` (con razón: una clave vacía mezcla
   la selección, la expansión y las keys de React). Gana sobre `keyField` cuando están los dos. **La
   salida es de tipos, no de seguridad:** el aviso de desarrollo por claves repetidas o vacías mide
