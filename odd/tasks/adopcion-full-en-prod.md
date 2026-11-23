@@ -266,7 +266,7 @@ visual en Docker.
   **la única** forma de que esos 6 commits pasen por la revisión nativa. Los 6 commits son unidades
   de trabajo cohesivas y mapean uno a uno a un PR apilado. Decisión del dueño, pendiente.
 - L16 (2026-11-23) El dueño contestó «hace todo completo vos», así que la cadena de PRs queda
-  decidida y los 6 slices se revisaron de a uno. Y me equivoqué antes: dije que revisar commit por
+  decidida y los slices se revisaron de a uno. Y me equivoqué antes: dije que revisar commit por
   commit «no es expresable» y **sí lo es**. El rango es `<base>..HEAD` y `HEAD` es lo que uno tenga
   checkouteado, así que parándose en el tope de cada slice, cada commit es un candidato propio. Lo
   que falta no es un flag para la punta, es mover la base.
@@ -286,8 +286,12 @@ visual en Docker.
   auto-consistentes y pueden aterrizar en orden; la cadena con tracker agregaba complejidad sin
   comprar nada. El gate completo se corrió en el tope de cada slice: 1 a 4 en verde (5131, 5158,
   5171 y 5212 tests).
-- L17 (2026-11-23) Resultado de las 6 revisiones: **29 hallazgos WARNING únicos** y 16 SUGGESTION,
-  todos admitidos como advisorios (los 6 slices cerraron `approved` con `authority: burned`). Cero
+- L17 (2026-11-23) **Ojo: son CINCO revisiones, no seis.** Se revisaron los slices 1 a 5 y el 6
+  (`feat/cierre-06-viewport`, `KapiViewport` + `KapiImageViewer`, 1386 líneas, el más grande de la
+  rama) se saltó al pasar del slice 5 directo a recolectar hallazgos. Queda pendiente, y lo mismo
+  los 9 commits de arreglo de esta tanda. Acá se reportó «6» una vez y se corrige acá.
+  Resultado de las 5 revisiones: **29 hallazgos WARNING únicos** y 16 SUGGESTION,
+  todos admitidos como advisorios (los 5 slices cerraron `approved` con `authority: burned`). Cero
   bloqueantes, pero «advisorio» no quiere decir «irrelevante»: varios eran defectos reales que se
   publicaban en la 0.18.0. Los WARNING están todos arreglados, cada uno con su test que falla contra
   el código viejo. Los peores, por orden de gravedad:
@@ -321,3 +325,18 @@ visual en Docker.
   TAMBIÉN era vacua. Probaba que el texto no se movía, que es cierto aunque el intervalo corra,
   porque `now` gana sobre el estado interno. Lo descubrí mutando el guard, no leyéndolo. Si un test
   nuevo pasa de primera, mutá el código antes de creerle.
+- L18 (2026-11-23) La corrida visual encontró algo que el hallazgo no decía, y es peor. Movió una
+  sola baseline, `light-overlays-cuenta-regresiva.png`: 2610 píxeles con delta mediano 94 en un
+  bloque de 141×19 (una línea de texto), o sea cambio real y localizado, no flake —el criterio del
+  repo es que un flake da un puñado de píxeles con delta menor a 4—. Mirando el recorte: el chip
+  decía **`Inscripción 54d 00:02:15` en AZUL**, y ahora dice **`Inscripción 00:02:15` en ROJO**.
+  El hallazgo decía que ese cuarto `KapiCountdown` sin `now` podía mover la baseline sola. Lo que
+  pasaba de verdad es que la tarjeta «Estados por umbral», que existe para demostrar
+  `tones={{ near: "danger" }}` con `nearThresholdMs` de 5 minutos, estaba demostrando lo
+  **contrario**: contra el reloj real el objetivo de marzo de 2026 quedaba a 54 días, o sea tono
+  `info`, azul, lejos. La baseline tenía congelado ese estado equivocado desde que se sacó, y el
+  «54d» iba a crecer un día por día hasta romperla sola. Con `now={AHORA}` muestra 2 min 15 s en
+  rojo, que es el caso que la tarjeta configura.
+  Lección: una baseline prueba «no cambió», nunca «está bien». Esta fotografió un defecto y lo
+  defendió. Es exactamente lo que ya documenta `CLAUDE.md` para `.kapi-filterchip`, que se dibujó
+  mal durante trece versiones publicadas con la regresión visual en verde todo el tiempo.
