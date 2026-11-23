@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { contrastRatio, parseColor } from "../hooks/colorLogic";
 
 // Los tokens son de @kapiuara/tokens, no de kapi.css: se leen del paquete (resuelto por su
 // export map) para testear la fuente de verdad y no una copia. Desde disco porque vitest
@@ -38,12 +39,29 @@ describe("primary-derived tokens follow --kapi-primary", () => {
     }
   });
 
+  /*
+   * El contraste que el comentario de los tokens PROMETE, fijado. Antes esos números estaban sólo
+   * en prosa, y la prosa ya se había contradicho una vez: el comentario del bloque oscuro decía
+   * 5,40 (resuelto por contraste) cuando el valor se había resuelto igualando la L OKLab y daba
+   * 5,31. Un número documentado que nada mide se desincroniza del primer cambio.
+   */
+  it.each([
+    ["claro: blanco sobre el primario (botón sólido)", ".kapi", "#ffffff", 5.5],
+    ["claro: el primario sobre la card (link)", ".kapi", "#ffffff", 5.5],
+    ["oscuro: el primario sobre la card", '.kapi[data-theme="dark"]', "#1e1b2b", 5.31]
+  ])("%s", (_caso, selector, contra, esperado) => {
+    const primary = parseColor(tokenValue(block(selector), "--kapi-primary") ?? "");
+    const otro = parseColor(contra as string);
+    expect(primary).not.toBeNull();
+    expect(contrastRatio(primary!, otro!)).toBeCloseTo(esperado as number, 1);
+  });
+
   it("light: primary-tinted shadows mix the primary instead of a fixed violet", () => {
     const body = block(".kapi");
     for (const name of TINTED_SHADOWS) {
       const value = tokenValue(body, name) ?? "";
       expect(value, name).toContain("var(--kapi-primary)");
-      expect(value, name).not.toMatch(/rgba\(84, 87, 224/);
+      expect(value, name).not.toMatch(/rgba\(108, 79, 223/);
     }
   });
 });
