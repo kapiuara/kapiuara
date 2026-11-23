@@ -155,6 +155,43 @@ describe("KapiTooltip (DOM)", () => {
     expect(wrapper.style.getPropertyValue("--kapi-tip-y")).toBe("40px");
   });
 
+  it("modo `target`: cambiar `label` vuelve a medir, no queda el closure viejo", () => {
+    const LARGO = "Un texto larguísimo que no entra a la derecha de un disparador pegado al borde";
+    const vista = (label: string) => (
+      <>
+        <button type="button" id="disparador" aria-label="Disparador" />
+        <KapiTooltip target="disparador" label={label} prefer="right" />
+      </>
+    );
+    const { container, rerender } = renderKapi(vista("Ir"));
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    const boton = screen.getByRole("button", { name: "Disparador" });
+    // Cerca del borde derecho: una etiqueta corta entra a la derecha, una larga no.
+    boton.getBoundingClientRect = () =>
+      ({
+        top: 100,
+        bottom: 140,
+        left: 856,
+        right: 900,
+        width: 44,
+        height: 40,
+        x: 856,
+        y: 100,
+        toJSON: () => ({})
+      }) as DOMRect;
+
+    fireEvent.mouseEnter(boton);
+    expect(wrapper).toHaveAttribute("data-side", "right");
+    fireEvent.mouseLeave(boton);
+
+    // En modo `target` los listeners se cuelgan UNA vez y `label` no está en las dependencias de
+    // ese efecto, así que siguen viendo el `place` del render en que se colgaron. Si no se llama al
+    // más reciente, acá se mide con "Ir" y el lado no cambia.
+    rerender(vista(LARGO));
+    fireEvent.mouseEnter(boton);
+    expect(wrapper).toHaveAttribute("data-side", "left");
+  });
+
   describe("top layer (popover)", () => {
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
     const original = {
