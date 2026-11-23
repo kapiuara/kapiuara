@@ -57,7 +57,18 @@ export const useDebouncedValue = <T>(
     if (leading && !enRafaga.current) {
       enRafaga.current = true;
       setDebounced(value);
-      return undefined;
+      // Publicar al toque NO cierra la ráfaga: hay que medir el silencio que la cierra. Sin este
+      // timer, una ráfaga de un solo cambio dejaba la bandera en true para siempre (sólo la bajaba
+      // el timer de cola, que nunca se agendaba), así que el próximo "primer cambio" —minutos
+      // después— salía demorado y la opción cumplía su promesa una sola vez.
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        enRafaga.current = false;
+      }, delay);
+      return () => {
+        if (timer.current !== null) clearTimeout(timer.current);
+        timer.current = null;
+      };
     }
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = setTimeout(() => {

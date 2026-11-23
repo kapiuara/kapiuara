@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** Avisos opcionales de `useDisclosure`. */
 export type UseDisclosureOptions = {
@@ -52,29 +52,28 @@ export const useDisclosure = (
   const avisos = useRef({ onOpen, onClose });
   avisos.current = { onOpen, onClose };
 
-  const open = useCallback(() => {
-    setOpened((previo) => {
-      if (previo) return previo;
-      avisos.current.onOpen?.();
-      return true;
-    });
-  }, []);
+  /*
+   * Los avisos salen de un efecto que compara con el estado anterior, NO de adentro del updater de
+   * `setOpened`. React exige que los updaters sean puros y los corre dos veces en desarrollo bajo
+   * StrictMode —con lo que el aviso llegaba DUPLICADO, y el demo de esta librería monta con
+   * StrictMode, así que pasaba en el uso real—, y además puede reejecutarlos al rebasarlos.
+   *
+   * Comparar acá sigue cumpliendo lo que promete el hook: un commit sin cambio neto de estado no
+   * avisa, así que abrir lo que ya está abierto no cuenta de más.
+   */
+  const anterior = useRef(opened);
+  useEffect(() => {
+    if (anterior.current === opened) return;
+    anterior.current = opened;
+    if (opened) avisos.current.onOpen?.();
+    else avisos.current.onClose?.();
+  }, [opened]);
 
-  const close = useCallback(() => {
-    setOpened((previo) => {
-      if (!previo) return previo;
-      avisos.current.onClose?.();
-      return false;
-    });
-  }, []);
+  const open = useCallback(() => setOpened(true), []);
 
-  const toggle = useCallback(() => {
-    setOpened((previo) => {
-      if (previo) avisos.current.onClose?.();
-      else avisos.current.onOpen?.();
-      return !previo;
-    });
-  }, []);
+  const close = useCallback(() => setOpened(false), []);
+
+  const toggle = useCallback(() => setOpened((previo) => !previo), []);
 
   const handlers = useMemo(() => ({ open, close, toggle }), [open, close, toggle]);
   return [opened, handlers] as const;

@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useDisclosure } from "./useDisclosure";
 
@@ -39,6 +40,26 @@ describe("useDisclosure", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     act(() => result.current[1].close());
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("bajo StrictMode los avisos no se duplican", () => {
+    // React exige que los updaters de `setState` sean puros y los corre DOS veces en desarrollo
+    // bajo StrictMode. El demo de esta librería monta con StrictMode (`demo/main.tsx`), así que un
+    // aviso disparado adentro del updater llega duplicado en el uso real, no en un caso de borde.
+    const onOpen = vi.fn();
+    const onClose = vi.fn();
+    const { result } = renderHook(() => useDisclosure(false, { onOpen, onClose }), {
+      wrapper: StrictMode
+    });
+
+    act(() => result.current[1].open());
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    act(() => result.current[1].close());
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    act(() => result.current[1].toggle());
+    expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
   it("`toggle` avisa el callback del lado al que va", () => {
