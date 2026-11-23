@@ -1,0 +1,175 @@
+/* Gráfico de dispersión. A diferencia de la línea, acá NO hay un SVG estirado: los puntos son
+   HTML posicionado en porcentajes, porque en un `viewBox` con `preserveAspectRatio="none"` un
+   círculo sale ovalado y acá el círculo es todo el gráfico. Los dos ejes son numéricos, así que
+   hay marcas abajo además de a la izquierda. */
+.kapi {
+  .kapi-scatterchart {
+    --kapi-scatterchart-h: 240px;
+    --kapi-scatterchart-gutter: 44px;
+    --kapi-scatterchart-foot: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+  }
+  .kapi-scatterchart__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    flex-wrap: wrap;
+  }
+  .kapi-scatterchart__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-scatterchart__empty {
+    margin: 0;
+    padding: var(--kapi-space-9) 0;
+    text-align: center;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+  .kapi-scatterchart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3) var(--kapi-space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-scatterchart__legenditem {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+  }
+  .kapi-scatterchart__swatch {
+    background: var(--kapi-chart-slot);
+    width: 10px;
+    height: 10px;
+    border-radius: var(--kapi-radius-pill);
+    flex: none;
+  }
+
+  /* Geometría física y `dir="ltr"` desde el componente, igual que la línea: un eje numérico
+     creciente se lee de izquierda a derecha también en RTL. */
+  .kapi-scatterchart__plot {
+    position: relative;
+    height: var(--kapi-scatterchart-h);
+    padding-left: var(--kapi-scatterchart-gutter);
+    padding-bottom: var(--kapi-scatterchart-foot);
+    background: var(--kapi-chart-surface);
+  }
+  .kapi-scatterchart__axisy {
+    position: absolute;
+    inset: 0 0 var(--kapi-scatterchart-foot) var(--kapi-scatterchart-gutter);
+  }
+  .kapi-scatterchart__ticky {
+    position: absolute;
+    bottom: var(--kapi-chart-y);
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--kapi-divider);
+  }
+  .kapi-scatterchart__axisx {
+    position: absolute;
+    inset: auto 0 0 var(--kapi-scatterchart-gutter);
+    height: var(--kapi-scatterchart-foot);
+  }
+  .kapi-scatterchart__tickx {
+    position: absolute;
+    left: var(--kapi-chart-x);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--kapi-divider);
+  }
+  .kapi-scatterchart__tickx .kapi-scatterchart__ticklabel {
+    position: absolute;
+    top: calc(100% - var(--kapi-space-7));
+    left: 0;
+    transform: translateX(-50%);
+  }
+  .kapi-scatterchart__ticklabel {
+    position: absolute;
+    right: calc(100% + var(--kapi-space-3));
+    transform: translateY(-50%);
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    white-space: nowrap;
+  }
+
+  .kapi-scatterchart__canvas {
+    position: absolute;
+    inset: 0 0 var(--kapi-scatterchart-foot) var(--kapi-scatterchart-gutter);
+  }
+  /* El wrapper del tooltip ES el punto, por lo mismo que en la línea: la burbuja se ubica midiendo
+     el rect de su disparador, así que un wrapper del tamaño del lienzo la manda al borde. */
+  .kapi-scatterchart__dotwrap {
+    position: absolute;
+    left: var(--kapi-chart-x);
+    bottom: var(--kapi-chart-y);
+    width: 10px;
+    height: 10px;
+    margin: 0 0 -5px -5px;
+  }
+  .kapi-scatterchart__dot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-chart-slot);
+    /* Semitransparente a propósito: en una nube los puntos se superponen, y opacos esconderían
+       cuántos hay en cada lugar, que es justo lo que un scatter tiene que mostrar. */
+    opacity: 0.78;
+    box-shadow: 0 0 0 1.5px var(--kapi-chart-surface);
+  }
+
+  .kapi-scatterchart__tablewrap {
+    overflow-x: auto;
+  }
+  .kapi-scatterchart__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-scatterchart__table th,
+  .kapi-scatterchart__table td {
+    padding: var(--kapi-space-4) var(--kapi-space-5);
+    text-align: end;
+    border-bottom: 1px solid var(--kapi-divider);
+    white-space: nowrap;
+  }
+  .kapi-scatterchart__table thead th {
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kapi-scatterchart__table tbody th {
+    font-weight: 700;
+    color: var(--kapi-ink);
+    text-align: start;
+  }
+  .kapi-scatterchart__serie {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-scatterchart__table tbody td {
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-scatterchart__table tbody tr:last-child th,
+  .kapi-scatterchart__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}

@@ -4,6 +4,28 @@
 
 ### Agregado
 
+- **`KapiScatterChart`: la forma que faltaba, dispersión.** Es una **forma nueva y no una prop**
+  de otra, y el motivo es el dato: todas las demás llevan un eje categórico (`categories`) y una
+  serie de valores contra él; acá cada punto tiene **dos números** y no hay categorías.
+  - **Su eje NO arranca en cero, y eso no es un descuido ni duplica `barScale`.** El eje de una
+    barra _tiene_ que empezar en cero porque el largo de la barra ES el valor y truncarlo miente
+    sobre las proporciones; el de una dispersión es una **ventana** sobre los datos, y forzarlo a
+    cero aplastaría la nube contra una esquina cuando los valores están lejos del origen (sueldos,
+    años). Son dos reglas distintas sobre el mismo problema.
+  - Los puntos son **HTML posicionado en porcentajes**, no círculos de un SVG estirado: dentro de
+    un `viewBox` con `preserveAspectRatio="none"` un círculo sale ovalado, y acá el círculo es todo
+    el gráfico. Semitransparentes, porque opacos esconderían cuántos puntos hay superpuestos.
+  - La vista de tabla trae **una fila por punto con sus dos coordenadas**. Para eso el marco de
+    gráficos acepta ahora `tableRows`: su modelo categoría × serie tendría que tirar una de las dos.
+- **`KapiCountdown` acepta `now`, y con eso se arregla una baseline que se movía sola.** El demo
+  armaba los tres estados con `Date.now()` al montar y el componente leía el reloj por dentro con
+  un tick de un segundo, así que la captura de esa pantalla fotografiaba **un número distinto de
+  segundos en cada corrida** (medido: 374 píxeles cambiando en la caja de los dígitos, en una vista
+  que nadie había tocado). Eran dos convenciones del repo rotas a la vez: los datos del demo son
+  deterministas, y un componente con tiempo relativo acepta `now` para tests y capturas. Con `now`
+  el tick además **no se arma**: un intervalo que re-renderiza cada segundo sin cambiar nada de lo
+  que se ve es trabajo puro.
+
 - **`KapiShortcutsHelp`: la ayuda «?» que lista los atajos.** `useHotkey` acepta ahora
   `description` y `group`, y con eso el atajo entra en un registro que la ayuda dibuja sola. **Sin
   `description` el atajo sigue funcionando pero NO se lista**, porque una tecla sin explicación no

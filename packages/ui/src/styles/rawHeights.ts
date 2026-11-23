@@ -77,6 +77,10 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/data/KapiEventCalendar.css::.kapi-evcal__more": "wcag-target",
   "components/data/KapiBarChart.css::.kapi-barchart__swatch": "glyph",
   "components/data/KapiSparkline.css::.kapi-sparkline__last": "glyph",
+  // La muestra de color de la leyenda y el punto de la nube: glifos de dato. Crecer con la
+  // densidad movería los puntos respecto de sus ejes, que es mentir sobre su valor.
+  "components/data/KapiScatterChart.css::.kapi-scatterchart__swatch": "glyph",
+  "components/data/KapiScatterChart.css::.kapi-scatterchart__dotwrap": "glyph",
   "components/data/KapiHeatmap.css::.kapi-heatmap__swatch": "glyph",
   "components/chat/chat.css::.kapi-typing__dot": "glyph",
   "components/overlays/KapiOffcanvas.css::.kapi-offc__resize::after": "fixed-geometry",

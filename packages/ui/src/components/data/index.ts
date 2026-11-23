@@ -179,3 +179,8 @@ export type {
   KapiTableColumnWidths,
   KapiTableFilterState
 } from "./tableLogic";
+
+export { KapiScatterChart } from "./KapiScatterChart";
+export type { KapiScatterChartProps, KapiScatterSeries, KapiScatterPoint } from "./KapiScatterChart";
+export { scatterAxis, scatterInside, scatterPosition, scatterTickLabel } from "./scatterLogic";
+export type { KapiScatterAxis } from "./scatterLogic";

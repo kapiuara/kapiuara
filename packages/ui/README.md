@@ -311,7 +311,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
 - **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`).
 
-### Datos (16)
+### Datos (17)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
 - **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta…
@@ -319,6 +319,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
 - **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página).
+- **`KapiScatterChart`** — Gráfico de dispersión: dos ejes numéricos, una nube de puntos. Su eje no arranca en cero a propósito.
 - **`KapiSheet`** — Tabla semántica de marcado propio: `<KapiSheet>` envuelve a `KapiSheetHead`, `KapiSheetBody` y `KapiSheetFoot`, con `colSpan` y `rowSpan` nativos.
 - **`KapiSheetBody`** — Cuerpo de la tabla (`<tbody>`).
 - **`KapiSheetCell`** — Celda de datos (`<td>`). `colSpan` y `rowSpan` son los nativos.

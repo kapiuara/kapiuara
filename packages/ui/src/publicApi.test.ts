@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (151)
+  // Componentes, contextos y constantes con prefijo Kapi (152)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -129,6 +129,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiRailAccount",
   "KapiRating",
   "KapiRoot",
+  "KapiScatterChart",
   "KapiScrollArea",
   "KapiSearchChip",
   "KapiSegmented",
@@ -321,7 +322,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (238)
+  // Helpers y lógica pura (242)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -512,6 +513,10 @@ const PUBLIC_RUNTIME_API = [
   "sparklineMax",
   "sparklineTrend",
   "sameSize",
+  "scatterAxis",
+  "scatterInside",
+  "scatterPosition",
+  "scatterTickLabel",
   "splitAvatarGroup",
   "splitByQuery",
   "statClasses",
@@ -617,7 +622,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (540)
+  // Tipos y componentes con prefijo Kapi (544)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -969,6 +974,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiScrollMetrics",
   "KapiSearchChipLabels",
   "KapiSearchChipProps",
+  "KapiScatterAxis",
+  "KapiScatterChartProps",
+  "KapiScatterPoint",
+  "KapiScatterSeries",
   "KapiSegmentedColor",
   "KapiSegmentedTone",
   "KapiSegmentedItem",
