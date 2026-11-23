@@ -63,14 +63,32 @@ const tokenRulesOf = (css: string): { prelude: string; line: number; scoped: boo
   return out;
 };
 
+/**
+ * Las fugas que se quedan, con su motivo. La clave es el selector exacto, no la línea: las líneas se
+ * mueven con cualquier edición de arriba y el gate pasaría a fallar por el formato.
+ */
+const KNOWN_UNSCOPED: Record<string, { reason: string; preludes: readonly string[] }> = {
+  "kapi.css": {
+    reason:
+      "El signo de dirección tiene que resolverse por HERENCIA, porque la herencia es lo único que " +
+      "toma el `dir` más cercano. Scopearlo con selectores de descendiente (`:where([dir]) .kapi`) " +
+      "se probó y da mal: con dos ancestros de `dir` distinto los dos empatan en (0,1,0) y gana el " +
+      "bloque que va segundo, no el más próximo — medido en Chromium, una isla RTL dentro de un host " +
+      "LTR salía con el signo invertido. Cerrarla necesita `:dir()` (que el build baja a `:lang()`, " +
+      "que mira el idioma) o que KapiRoot escriba el `dir` resuelto en la raíz, que es otro cambio. " +
+      "El costo que se paga: un elemento con `dir` del host recibe la propiedad, que no pinta nada.",
+    preludes: ['[dir="rtl"]', '[dir="ltr"]']
+  }
+};
+
 describe("la base declara sus tokens sólo dentro de .kapi", () => {
   /*
-   * Por qué este gate: `[dir="rtl"] { --kapi-inline-sign: -1 }` sin prefijo declaraba el token sobre
-   * CUALQUIER elemento con `dir` de la página host, y desde un `<html dir="rtl">` la propiedad se
-   * heredaba a todo el documento del consumidor. No se ve (una custom property no pinta nada), y por
-   * eso estuvo meses: es una fuga de namespace, no un defecto visual. Un `--kapi-*` local dentro de
-   * la regla de un componente es otra cosa, y sigue siendo válido: lo que se exige es que la regla
-   * que lo declara esté dentro de `.kapi`.
+   * Por qué este gate: una regla de la base sin prefijo `.kapi` declara el token sobre CUALQUIER
+   * elemento que matchee en la página host, y si matchea `<html>` se hereda a todo el documento del
+   * consumidor. No se ve —una custom property no pinta nada—, así que es una fuga de namespace y no
+   * un defecto visual: sin gate no la encuentra nadie. Un `--kapi-*` local dentro de la regla de un
+   * componente es otra cosa y sigue siendo válido; lo que se exige es que la regla esté en `.kapi`,
+   * o que esté en `KNOWN_UNSCOPED` diciendo por qué no puede estar.
    */
   it("detecta la fuga y deja pasar lo scopeado", () => {
     const rules = tokenRulesOf(
@@ -93,13 +111,28 @@ describe("la base declara sus tokens sólo dentro de .kapi", () => {
     ]);
   });
 
-  it("ninguna hoja de la base declara un token fuera de .kapi", () => {
-    const leaks = BASE_SHEETS.flatMap((sheet) =>
-      tokenRulesOf(readFileSync(join(STYLES, sheet), "utf8"))
-        .filter((r) => !r.scoped)
-        .map((r) => `${sheet}:${r.line} → ${r.prelude}`)
-    );
-    expect(leaks).toEqual([]);
+  it("no hay fugas fuera de las que dicen por qué", () => {
+    const fugas = BASE_SHEETS.flatMap((sheet) => {
+      const declaradas = new Set(KNOWN_UNSCOPED[sheet]?.preludes ?? []);
+      return tokenRulesOf(readFileSync(join(STYLES, sheet), "utf8"))
+        .filter((r) => !r.scoped && !declaradas.has(r.prelude))
+        .map((r) => `${sheet}:${r.line} → ${r.prelude}`);
+    });
+    expect(fugas).toEqual([]);
+  });
+
+  it("cada excepción sigue existiendo (una que ya no está se borra de la lista)", () => {
+    // Si no, la lista se vuelve folclore: queda nombrando reglas que alguien scopeó hace meses y el
+    // próximo lector cree que la fuga sigue ahí.
+    const viejas = Object.entries(KNOWN_UNSCOPED).flatMap(([sheet, { preludes }]) => {
+      const sinScope = new Set(
+        tokenRulesOf(readFileSync(join(STYLES, sheet), "utf8"))
+          .filter((r) => !r.scoped)
+          .map((r) => r.prelude)
+      );
+      return preludes.filter((p) => !sinScope.has(p)).map((p) => `${sheet} → ${p}`);
+    });
+    expect(viejas).toEqual([]);
   });
 });
 
