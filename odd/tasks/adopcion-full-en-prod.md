@@ -340,3 +340,33 @@ visual en Docker.
   Lección: una baseline prueba «no cambió», nunca «está bien». Esta fotografió un defecto y lo
   defendió. Es exactamente lo que ya documenta `CLAUDE.md` para `.kapi-filterchip`, que se dibujó
   mal durante trece versiones publicadas con la regresión visual en verde todo el tiempo.
+- L19 (2026-11-23) Se revisó el slice 6, el que faltaba, y resultó el que más tenía: **9 WARNING**,
+  cerrado `approved` con `authority: burned`. Haber estado a punto de saltearlo era el error caro de
+  la sesión. Los cuatro del motor `KapiViewport`, los tres primeros invisibles para los 613 tests de
+  overlays que pasaban igual:
+  **Arrancaba sin ajustar.** `defaultState` promete que sin ella el contenido arranca ajustado al
+  marco; el código caía en la identidad (escala 1), o sea tamaño natural. Una foto más grande que la
+  pantalla se abría al 100% y recortada —mostrando una esquina, justo lo que el comentario de
+  `KapiImageViewer` dice que evita— y había que apretar «Ajustar» a mano.
+  **La rueda scrolleaba la página además de hacer zoom.** Iba por el `onWheel` de React, que lo
+  registra como listener PASIVO: `preventDefault` no tiene efecto. Un pinch de trackpad (ctrl+rueda)
+  encima disparaba el zoom del navegador. `touch-action: none` sólo cubre el táctil.
+  **El botón de pantalla completa mentía.** El estado se actualizaba sólo en el `.then` del pedido
+  del propio botón, así que salir con Escape o con la UI del navegador dejaba el botón diciendo
+  «Salir de pantalla completa» sobre una ventana que ya no lo estaba. Y el pedido no tenía `.catch`:
+  uno denegado dejaba una promesa rechazada sin manejar.
+  **La cuenta del zoom estaba duplicada**: `escalarA` reimplementaba la fórmula en línea en vez de
+  llamar a `zoomAt`, contra lo que dice el docblock del componente, así que la versión testeada no
+  la ejercitaba nadie — y ya habían divergido, porque `zoomAt` acota y se defiende de no finitos.
+  Y en `KapiImageViewer`: heredaba el tamaño natural de la imagen anterior al cambiar por un `index`
+  controlado, tiraba la razón de descarte, y **no tenía ni un test de comportamiento** (lo único que
+  lo tocaba era el inventario de refs), en un componente que ya se publica. Van ocho.
+  Dato de método que vale guardar: el gate **no puede** avisar de este cambio. Los `.tsx` de `src/`
+  quedan fuera de la huella visual a propósito, así que «arranca ajustado» cambia cómo se dibuja el
+  viewport y `pnpm check` queda en verde igual. Hay que correr la suite visual a mano y mirar.
+  Y la suite visual lo confirmó por partida doble: 448 en verde y **cero fotos movidas**. No es que
+  el arreglo no cambie nada, es que no hay baseline que lo cubra. La tarjeta del demo pasa
+  `defaultState={{ scale: 1, x: 0, y: 0 }}` explícito, así que nunca ejercita el default ajustado; y
+  encima es la quinta tarjeta de su ruta, o sea debajo del fold de la captura de 930×800. Las dos
+  cosas están documentadas en `CLAUDE.md` como trampas conocidas. El comportamiento queda fijado por
+  el test unitario, que acá es el nivel correcto: la aserción es sobre la escala, no sobre píxeles.
