@@ -66,6 +66,26 @@ describe("scatterAxis", () => {
     expect(scatterAxis([NaN, 10, 20, Infinity]).max).toBeGreaterThanOrEqual(20);
   });
 
+  it("una nube grande no revienta: el mínimo y el máximo no van por spread", () => {
+    // `Math.min(...valores)` pasa el array entero como ARGUMENTOS de la llamada. Medido: con
+    // 200.000 valores tira `RangeError: Maximum call stack size exceeded`, así que el gráfico se
+    // caía al renderizar una nube grande en vez de dibujarla.
+    const muchos = Array.from({ length: 200_000 }, (_, i) => i);
+    expect(() => scatterAxis(muchos)).not.toThrow();
+    expect(scatterAxis(muchos).min).toBe(0);
+  });
+
+  it("valores grandes y juntos no cuelgan el bucle de marcas", () => {
+    // El bucle acumulaba con `v += paso`. El ULP de 1e16 es 2,22, así que `1e16 + 0.5 === 1e16` es
+    // **true**: `v` dejaba de avanzar, el `for` no terminaba nunca y la lista crecía hasta quedarse
+    // sin memoria — observado sobre el código viejo con un timeout, el proceso no vuelve. Ahora
+    // cada marca se deriva de su índice y el conteo se calcula antes de entrar al bucle.
+    const eje = scatterAxis([1e16, 1e16 + 2]);
+    expect(eje.ticks.length).toBeLessThanOrEqual(6);
+    expect(Number.isFinite(eje.min)).toBe(true);
+    expect(Number.isFinite(eje.max)).toBe(true);
+  });
+
   it("un `tickCount` basura no cuelga ni da cero marcas", () => {
     for (const c of [0, -5, NaN]) {
       const eje = scatterAxis([0, 10], c);
@@ -78,7 +98,7 @@ describe("scatterPosition", () => {
   const x: KapiScatterAxis = { min: 0, max: 100, ticks: [] };
   const y: KapiScatterAxis = { min: 0, max: 100, ticks: [] };
 
-  it("da vuelta el eje Y, porque el 0 del SVG está arriba", () => {
+  it("`cy` se mide desde arriba, y el gráfico lo da vuelta al posicionar desde abajo", () => {
     expect(scatterPosition({ x: 0, y: 0 }, x, y)).toEqual({ cx: 0, cy: 100 });
     expect(scatterPosition({ x: 100, y: 100 }, x, y)).toEqual({ cx: 100, cy: 0 });
     expect(scatterPosition({ x: 50, y: 50 }, x, y)).toEqual({ cx: 50, cy: 50 });

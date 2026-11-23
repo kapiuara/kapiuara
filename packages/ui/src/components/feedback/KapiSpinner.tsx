@@ -43,8 +43,10 @@ export type KapiSpinnerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> 
  * Existe porque hasta ahora había dos extremos y nada en el medio: `.kapi-spinner` es **sólo una
  * clase** —cada pantalla escribía el `<span>` a mano y casi siempre sin anunciar nada— y
  * `KapiLoading` es un **overlay** que tapa la pantalla entera. Esto es el disco solo, con el
- * anuncio hecho bien: `role="status"` con `aria-busy` y un nombre accesible, o nada en absoluto
- * con `decorative`.
+ * anuncio hecho bien: `role="status"` y un nombre accesible, o nada en absoluto con `decorative`.
+ * **No lleva `aria-busy`**, y es a propósito: sobre una región viva le diría al lector que espere y
+ * se perdería el anuncio, que es justo lo que este componente existe para hacer. El motivo completo
+ * está en el comentario de la raíz, al lado del `role`.
  *
  * No trae CSS propio: usa las clases que la hoja base ya dibuja, así que el gate de movimiento lo
  * sigue tratando como loop de carga (gira lento en vez de congelarse con `data-motion="reduced"`,

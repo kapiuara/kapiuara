@@ -56,15 +56,21 @@ describe("KapiScatterChart", () => {
   });
 
   it("la ventana NO arranca en cero cuando los datos están lejos del origen", () => {
-    // Es la diferencia con las barras: forzar el cero aplastaría la nube contra una esquina.
-    const { getByRole } = renderKapi(
+    // Es la diferencia con las barras: forzar el cero aplastaría la nube contra una esquina. Antes
+    // este test sólo miraba que existiera una cabecera de fila, o sea que no probaba NADA de la
+    // ventana y pasaba igual si el eje arrancaba en cero; la aserción real vivía sólo en
+    // `scatterLogic.test.ts`. Ahora mira las marcas que el componente realmente dibuja.
+    const { container } = renderKapi(
       <KapiScatterChart
         title="Sueldos"
-        defaultView="table"
         series={[{ id: "a", label: "A", points: [{ x: 180000, y: 190000 }] }]}
       />
     );
-    expect(getByRole("rowheader")).toBeInTheDocument();
+    const marcas = [...container.querySelectorAll(".kapi-scatterchart__ticklabel")].map(
+      (el) => el.textContent
+    );
+    expect(marcas.length).toBeGreaterThan(0);
+    expect(marcas).not.toContain("0");
   });
 
   it("series de más se recortan a los slots de la paleta y avisan en desarrollo", () => {

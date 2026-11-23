@@ -242,6 +242,7 @@ export const CountdownDemo = () => {
           <KapiCountdown to={countdowns.overdue} now={AHORA} prefix="Cierra en" />
           <KapiCountdown
             to={countdowns.near}
+            now={AHORA}
             prefix="Inscripción"
             tones={{ near: "danger" }}
             nearThresholdMs={5 * 60 * 1000}
