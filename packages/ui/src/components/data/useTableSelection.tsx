@@ -30,6 +30,8 @@ type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
   /** Filas que la tabla muestra (ya filtradas y ordenadas). */
   rows: ReadonlyArray<T>;
   keyField: K;
+  /** Cómo sale la clave de una fila: `getRowKey` del consumidor, o la propiedad `keyField`. */
+  claveDe: (row: T, index: number) => unknown;
   selectable: boolean;
   selectedIds: ReadonlyArray<T[K]> | undefined;
   defaultSelectedIds: ReadonlyArray<T[K]> | undefined;
@@ -46,6 +48,7 @@ type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
 export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
   rows,
   keyField,
+  claveDe,
   selectable,
   selectedIds,
   defaultSelectedIds,
@@ -78,7 +81,13 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
     () => rows.filter((r) => (isRowSelectable ? isRowSelectable(r) : true)),
     [rows, isRowSelectable]
   );
-  const allIds = useMemo(() => selectableRows.map((r) => r[keyField]), [selectableRows, keyField]);
+  // Por `claveDe`, no por `keyField`: con `getRowKey` la selección tiene que usar las MISMAS
+  // claves que las filas, o selecciona ids que no existen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const allIds = useMemo(
+    () => selectableRows.map((r, i) => claveDe(r, i) as T[K]),
+    [selectableRows, keyField]
+  );
   /* Ids que cumple cada condición, memoizados aparte de los ítems del menú: el barrido de filas no
      depende de la selección, y acá dentro se recalcularía en cada clic de fila (filas × condiciones). */
   const presetMatches = useMemo(
@@ -88,7 +97,9 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
             preset,
             /* Sólo las condiciones locales barren filas; en una remota el número y el clic son del consumidor. */
             matching:
-              preset.match !== undefined ? selectableRows.filter(preset.match).map((r) => r[keyField]) : []
+              preset.match !== undefined
+                ? selectableRows.filter(preset.match).map((r, i) => claveDe(r, i) as T[K])
+                : []
           }))
         : [],
     [hasPresets, selectionPresets, selectableRows, keyField]

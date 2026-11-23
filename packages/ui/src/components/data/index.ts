@@ -97,6 +97,7 @@ export type {
   KapiTableFooterCell,
   KapiTableFooterRow,
   KapiTableKey,
+  KapiTableGetRowKey,
   KapiTableKeyField,
   KapiTableLabels,
   KapiTablePagination,

@@ -84,6 +84,7 @@ import type {
   KapiTableContext,
   KapiTableActionHandler,
   KapiTableCsvOptions,
+  KapiTableKey,
   KapiTableKeyField,
   KapiTablePagination,
   KapiTableProps
@@ -112,6 +113,7 @@ export type {
   KapiTableFooterRow,
   KapiTablePagination,
   KapiTableClientPagination,
+  KapiTableGetRowKey,
   KapiTableKey,
   KapiTableKeyField,
   KapiTableProps,
@@ -144,6 +146,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   columns: columnsProp,
   rows,
   keyField = "id" as K,
+  getRowKey,
   maxHeight = "58vh",
   fill = false,
   footer,
@@ -397,6 +400,14 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   }, [filterKey, clientTarget]);
 
   /* ---- selección: estado, tramos con Shift, condiciones y aviso del dataset ---- */
+  /*
+   * La clave de una fila sale de UN solo lugar. `getRowKey` gana sobre `keyField` porque es la
+   * salida explícita del consumidor: la usa un wrapper genérico, donde el tipo de `keyField` no se
+   * puede evaluar, y una fila cuyo id es opcional o `null`.
+   */
+  const claveDe = (row: T, index: number): KapiTableKey =>
+    getRowKey ? getRowKey(row, index) : (row[keyField] as KapiTableKey);
+
   const {
     sel,
     commitSelection,
@@ -411,6 +422,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   } = useTableSelection<T, K>({
     rows: bodyRows,
     keyField,
+    claveDe,
     selectable,
     selectedIds,
     defaultSelectedIds,
@@ -492,8 +504,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* ---- virtualización (motor compartido: useVirtualList) ---- */
   const rowKeys = useMemo(
-    () => (autoHeight ? bodyRows.map((r) => r[keyField] as VirtualKey) : undefined),
-    [autoHeight, bodyRows, keyField]
+    () => (autoHeight ? bodyRows.map((r, i) => claveDe(r, i) as VirtualKey) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [autoHeight, bodyRows, keyField, getRowKey]
   );
   const virtualList = useVirtualList({
     enabled: virtual,
@@ -594,7 +607,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     []
   );
 
-  useRowKeyWarning("KapiTable", rows, keyField);
+  useRowKeyWarning("KapiTable", rows, claveDe, getRowKey ? "getRowKey" : `keyField ("${String(keyField)}")`);
 
   const { resizeHandle } = useColumnResize({
     tableRef,
@@ -839,7 +852,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             )}
             {!loading &&
               slice.map((r, i) => {
-                const id = r[keyField];
+                // Un solo casteo, en el borde: con `keyField` la clave ES `T[K]`, y con
+                // `getRowKey` el consumidor eligió calcularla, que es justo la salida que la prop da.
+                const id = claveDe(r, start + i) as Id;
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
                 const position = pageOffset + start + i + 1;
                 return (

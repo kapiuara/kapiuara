@@ -364,6 +364,26 @@ export type KapiTableKeyField<T> = {
   [P in keyof T]-?: T[P] extends KapiTableKey ? P : never;
 }[keyof T];
 
+/**
+ * Salida de escape de `keyField`: la clave de una fila calculada, en vez de leída de una propiedad.
+ *
+ * Por qué hace falta. `keyField` se tipa con `KapiTableKeyField<T>`, que es un tipo condicional
+ * sobre `T`. Eso está bien y se queda: con un `T` concreto impide elegir una columna que no sirve
+ * como id. Pero un **wrapper genérico** —`const MiTabla = <T,>(props) => <KapiTable<T> … />`, que es
+ * lo primero que hace cualquier app para fijar sus defaults— tiene un `T` sin resolver, y entonces
+ * TypeScript no puede evaluar el condicional y rechaza hasta un `keyof T & string`. El componente
+ * quedaba inenvolvible, que para un design system es un problema de uso, no de tipos.
+ *
+ * Esta prop no depende de ningún condicional sobre `T`, así que atraviesa un wrapper genérico sin
+ * pelear. Y sirve para el otro caso que `keyField` no puede cubrir: una fila cuyo id es opcional o
+ * `null`, donde el tipo colapsa a `never` —con razón, porque una clave vacía rompe la selección, la
+ * expansión y las keys de React—, pero el consumidor sí sabe derivar una clave estable.
+ *
+ * Lo que NO afloja: el aviso de desarrollo de claves repetidas o vacías mide las claves que la tabla
+ * usa de verdad, vengan de donde vengan. La salida es de tipos, no de seguridad.
+ */
+export type KapiTableGetRowKey<T> = (row: T, index: number) => KapiTableKey;
+
 export type KapiTableProps<
   T,
   K extends KapiTableKeyField<T> = KapiTableKeyField<T>
@@ -374,6 +394,14 @@ export type KapiTableProps<
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
   keyField?: K | undefined;
+  /**
+   * Calcula la clave de cada fila, en vez de leerla de una propiedad. Gana sobre `keyField`.
+   *
+   * Es la salida para un wrapper genérico —donde `T` no está resuelto y el tipo de `keyField` no se
+   * puede evaluar— y para una fila cuyo id es opcional o `null`. El aviso de claves repetidas o
+   * vacías sigue midiendo las que salen de acá.
+   */
+  getRowKey?: KapiTableGetRowKey<T> | undefined;
   /** Alto máximo del área con scroll. Se ignora con `fill`. */
   maxHeight?: CSSProperties["maxHeight"];
   /**
