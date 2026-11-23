@@ -102,8 +102,15 @@ describe("hotkeyKeys", () => {
     expect(hotkeyKeys("k", false)).toEqual(["K"]);
   });
 
-  it("aguanta espacios y partes vacías sin inventar teclas", () => {
+  it("aguanta espacios y un `+` suelto de más sin inventar teclas", () => {
     expect(hotkeyKeys(" mod + k ", false)).toEqual(["Ctrl", "K"]);
-    expect(hotkeyKeys("mod++", false)).toEqual(["Ctrl"]);
+    expect(hotkeyKeys("mod+", false)).toEqual(["Ctrl"]);
+  });
+
+  it("dibuja la tecla `+` literal, que es la que `parseHotkey` ata con `mod++`", () => {
+    // Antes esto daba ["Ctrl"]: la ayuda nombraba la tecla EQUIVOCADA para un atajo que la
+    // librería sí sabe atar. El combo y su dibujo ahora parten el string con la misma función.
+    expect(hotkeyKeys("mod++", false)).toEqual(["Ctrl", "+"]);
+    expect(hotkeyKeys("mod++", true)).toEqual(["⌘", "+"]);
   });
 });

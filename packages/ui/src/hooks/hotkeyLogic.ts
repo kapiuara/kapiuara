@@ -29,15 +29,24 @@ const ALIASES: Record<string, string> = {
   right: "arrowright"
 };
 
-/** Parse "mod+k", "ctrl+shift+p", "alt+/" ... Last token is the key. Returns null when invalid. */
-export const parseHotkey = (combo: string): HotkeyCombo | null => {
-  const tokens = combo
-    .toLowerCase()
-    .split("+")
-    .map((t) => t.trim());
-  // A literal "+" key is written "mod++": split gives a trailing empty token.
+/**
+ * The tokens of a combo. A literal "+" key is written "mod++", so the split leaves two empty
+ * trailing tokens that must be folded back into one "+".
+ *
+ * This is the ONLY place that knows that rule. When two places knew it, they disagreed: the parser
+ * folded the empties and the shortcuts help dropped them, so a Ctrl + "+" binding was drawn as just
+ * "Ctrl" and the help named the wrong key.
+ */
+export const hotkeyTokens = (combo: string): string[] => {
+  const tokens = combo.split("+").map((t) => t.trim());
   if (tokens.length > 1 && tokens[tokens.length - 1] === "" && tokens[tokens.length - 2] === "")
     tokens.splice(-2, 2, "+");
+  return tokens;
+};
+
+/** Parse "mod+k", "ctrl+shift+p", "alt+/" ... Last token is the key. Returns null when invalid. */
+export const parseHotkey = (combo: string): HotkeyCombo | null => {
+  const tokens = hotkeyTokens(combo.toLowerCase());
   const key = tokens.pop();
   if (!key) return null;
   const parsed: HotkeyCombo = {

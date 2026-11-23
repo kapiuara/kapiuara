@@ -1,3 +1,5 @@
+import { hotkeyTokens } from "./hotkeyLogic";
+
 /** Un atajo registrado, tal como lo lista la ayuda. */
 export type KapiHotkeyInfo = {
   /** Combinación, con el mismo formato que `useHotkey` (`"mod+k"`, `"ctrl+shift+p"`, `"/"`). */
@@ -80,9 +82,11 @@ export const groupHotkeys = (
 
 /** Mayúsculas y símbolos de cada tecla de un combo, para dibujarlas sueltas. */
 export const hotkeyKeys = (combo: string, mac: boolean): readonly string[] =>
-  combo
-    .split("+")
-    .map((raw) => raw.trim().toLowerCase())
+  // `hotkeyTokens` es el mismo partido que usa el parser de atajos, a propósito: partir acá por
+  // separado hacía que la ayuda y lo que realmente se ata no coincidieran, y la tecla `+` literal
+  // (`"mod++"`, que el parser sí soporta) se dibujaba como un simple "Ctrl".
+  hotkeyTokens(combo)
+    .map((raw) => raw.toLowerCase())
     .filter(Boolean)
     .map((k) => {
       if (k === "mod") return mac ? "⌘" : "Ctrl";
