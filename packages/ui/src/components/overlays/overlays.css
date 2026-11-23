@@ -177,39 +177,39 @@
   max-height: min(70vh, 480px);
   max-height: min(70dvh, 480px);
   overflow-y: auto;
+}
 
-  /* ---------- KapiShortcutsHelp ---------- */
-  .kapi-shortcuts__group + .kapi-shortcuts__group {
-    margin-top: var(--kapi-space-8);
-  }
-  .kapi-shortcuts__title {
-    margin: 0 0 var(--kapi-space-3);
-    font-size: var(--kapi-fs-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--kapi-ink-soft);
-  }
-  .kapi-shortcuts__list {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-2);
-  }
-  .kapi-shortcuts__row {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-5);
-    justify-content: space-between;
-  }
-  .kapi-shortcuts__keys {
-    display: flex;
-    gap: var(--kapi-space-2);
-    flex: none;
-    order: 2;
-  }
-  .kapi-shortcuts__what {
-    margin: 0;
-    min-width: 0;
-  }
+/* ---------- KapiShortcutsHelp ---------- */
+.kapi-shortcuts__group + .kapi-shortcuts__group {
+  margin-top: var(--kapi-space-8);
+}
+.kapi-shortcuts__title {
+  margin: 0 0 var(--kapi-space-3);
+  font-size: var(--kapi-fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kapi-ink-soft);
+}
+.kapi-shortcuts__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-2);
+}
+.kapi-shortcuts__row {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-5);
+  justify-content: space-between;
+}
+.kapi-shortcuts__keys {
+  display: flex;
+  gap: var(--kapi-space-2);
+  flex: none;
+  order: 2;
+}
+.kapi-shortcuts__what {
+  margin: 0;
+  min-width: 0;
 }
