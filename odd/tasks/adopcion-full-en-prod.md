@@ -244,3 +244,24 @@ visual en Docker.
   que no está en `main` y no tiene tag, así que publicar desde acá sería publicar «lo que había en la
   máquina de alguien»: justo el modo de falla que el workflow de release existe para evitar. Queda
   esperando la credencial.
+- L15 (2026-11-23) Los 6 commits de feature siguen SIN revisar, y no es olvido: no es expresable con
+  los selectores del contrato. El hook volvió a ofrecer la rama acumulada (79 archivos, 5598 líneas)
+  y se declinó, que es candidato-scoped y no apaga nada: ese scope ya murió dos veces con
+  `lens_context_budget_exceeded` sin crear autoridad, y el protocolo dice que el candidato es un
+  commit de trabajo o un slice de PR, nunca la rama acumulada. El slice realmente nuevo desde el
+  último límite revisado (`1242636..HEAD`) es un archivo de doc, +60/-2: `assess` lo da `passive` con
+  `review_due: false`, así que le toca readback estructural y el límite avanza. Hecho: el bloque son
+  25 líneas bien formadas y el doc no escribe ningún secreto (0 coincidencias de `github_pat_`/`npm_`).
+  El hueco medido es `e29b9e57..876868c`: 75 archivos, 4991 inserciones, cero revisadas. De a un
+  commit caben holgados (440, 749, 534, 920, 980 y 1386 líneas, contra un slice de 408 que pasó bien),
+  **pero no se puede pedir**: `gentle-ai review assess --help` declara `--base-ref` como "an immutable
+  base-to-HEAD assessment" y no existe flag para fijar la punta del rango. O sea que los candidatos
+  disponibles son sólo `<base>..HEAD`, y el más chico que contiene al commit más viejo es la rama
+  entera. Encima `assess` sobre la rama completa hoy devuelve `review_due: false` con razón
+  `under_budget`, así que por el contrato no hay revisión pendiente.
+  Dónde se arregla de verdad: en el PR. Un slice de PR tiene base **y** punta propias, así que cada
+  uno vuelve a ser un candidato revisable y dentro de presupuesto. Eso reabre la decisión de entrega
+  que estaba cacheada como `single-pr` + `size:exception` (L2), con un dato que entonces no estaba
+  sobre la mesa: partir en PRs encadenados no sólo entra en el presupuesto de 400 líneas, además es
+  **la única** forma de que esos 6 commits pasen por la revisión nativa. Los 6 commits son unidades
+  de trabajo cohesivas y mapean uno a uno a un PR apilado. Decisión del dueño, pendiente.
