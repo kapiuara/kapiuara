@@ -219,3 +219,28 @@ visual en Docker.
   una corrección acotada de 172 líneas sobre un presupuesto de 200, validador dirigido en `approved`,
   y reconocimiento exacto con `authority: burned` (lineage `review-14d19ddb51080f9b`). La entrega
   sigue siendo decisión humana y sigue bloqueada por credenciales (L10).
+- L14 (2026-11-23) El bloqueo de credenciales (L10) tiene causa exacta, y no era «el token no tiene
+  permiso sobre el repo». Se probaron dos tokens de GitHub. El primero da `HTTP 401: Bad credentials`
+  (revocado o vencido; los dos miden 93 caracteres, así que no hay truncado en el pegado). El segundo
+  autentica bien y ve 36 repos, todos personales y ninguna organización. Preguntar por el **repo**
+  devolvía `404 Not Found`, que es lo que GitHub contesta cuando un PAT de grano fino no tiene el
+  recurso concedido y por eso se leyó así durante toda la sesión. Preguntar por la **organización**
+  devuelve el motivo real, un 403: *«The 'kapiuara' organization forbids access via a fine-grained
+  personal access tokens if the token's lifetime is greater than 366 days»*. O sea que el token está
+  bien formado y la concesión no es el problema: lo rechaza una política de la organización por la
+  **vida** del token. El arreglo es un PAT de grano fino con vencimiento ≤ 366 días, con acceso a
+  `kapiuara/kapiuara` y permisos Contents: read and write + Pull requests: read and write.
+  Lección de método: un 404 de la API de GitHub sobre un recurso que existe no prueba falta de
+  concesión. Preguntar por el contenedor (la organización) antes de concluir, porque ahí el mensaje
+  viene sin enmascarar.
+  Mientras tanto se corrió todo lo que no depende de la credencial, y está verde: `0.18.0` libre en
+  el registro (HTTP 404; `latest` sigue en `0.17.0`), `pnpm build` de los tres paquetes en verde, y
+  `check:package` verde sobre el tarball real `kapiuara-ui-0.18.0.tgz`, con `attw` en verde en las
+  cuatro resoluciones, `node10` incluida (que es la que se había roto en su momento).
+  **No se publicó a mano, teniendo el token de npm a mano y funcionando** (autentica como
+  `nicolas.arquiel`). El precedente del publish local está documentado en `CLAUDE.md` y su invariante
+  es que `HEAD` sea **exactamente** el commit taggeado, con el árbol limpio, para que lo que sale al
+  registro siga siendo un commit nombrado en git. Hoy `HEAD` es el tope de `feat/cierre-libreria-front`,
+  que no está en `main` y no tiene tag, así que publicar desde acá sería publicar «lo que había en la
+  máquina de alguien»: justo el modo de falla que el workflow de release existe para evitar. Queda
+  esperando la credencial.
