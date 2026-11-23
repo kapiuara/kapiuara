@@ -370,3 +370,31 @@ visual en Docker.
   encima es la quinta tarjeta de su ruta, o sea debajo del fold de la captura de 930×800. Las dos
   cosas están documentadas en `CLAUDE.md` como trampas conocidas. El comportamiento queda fijado por
   el test unitario, que acá es el nivel correcto: la aserción es sobre la escala, no sobre píxeles.
+- L20 (2026-11-23) Revisión de mis propios arreglos y plan de entrega.
+  **La revisión de los commits de arreglo encontró 7 WARNING, y dos eran regresiones mías.**
+  `useDisclosure`: sacar el aviso del updater a un efecto que compara con el estado anterior
+  arreglaba el disparo doble bajo StrictMode pero cambiaba el contrato en dos puntos que nadie
+  pidió —`open()` seguido de `close()` en el mismo evento no avisaba ninguno, y los avisos pasaban a
+  llegar después del paint—. Ahora el aviso sale del handler con un ref que se adelanta al commit:
+  queda fuera del updater, que era el defecto real, y conserva las dos cosas. Y el tooltip
+  controlado rearmaba el descarte en cada corrida de un efecto que depende de `label`, así que una
+  etiqueta que se actualiza sola volvía a mostrar un tooltip ya cerrado con Escape.
+  Más una carrera: limpiar el tamaño natural del visor en un efecto deja que una imagen cacheada
+  dispare su `load` antes y el efecto borre la medida recién leída —el mismo «para siempre si está
+  cacheada» que el arreglo decía evitar—; se limpia durante el render. Y el ajuste automático
+  esperaba sólo al marco, no al contenido, así que con una imagen sin medidas declaradas ajustaba
+  contra cero y no volvía a ajustar nunca.
+  Lección: arreglar un defecto es un cambio como cualquier otro y merece la misma revisión. Tres de
+  estos siete los vieron dos lentes por separado.
+  **Entrega: seis PRs apilados a `main`, a mergear en orden.** 01-bindfield (442), 02-spinner-hooks
+  (757), 03-tooltip (570), 04-shortcuts-timeline-upload (938), 06-viewport (2415, junta dos unidades)
+  y el tracker (1638). Los seis pasan las 400 líneas y los seis van con `size:exception`: la pasada
+  de corte ya está al grano de unidad de trabajo —componente con sus tests, su CHANGELOG, su pin de
+  API pública y sus baselines— y partir más rompe la cohesión. Los cuerpos completos, con el
+  diagrama de cadena y la verificación de cada uno, están listos para pegar.
+  Dos cosas que el que mergee tiene que saber. El PR 5 junta dos unidades porque el commit de
+  `KapiScatterChart` trae un sello de huella visual calculado sobre el árbol final de la rama y como
+  punta de PR deja el gate en rojo; el sello correcto se agrega en ese mismo PR, con cero fotos
+  movidas. Y el PR 6 va a chocar en `visual/.fingerprint`: se resuelve tomando el de la rama, que es
+  el que certifica la corrida visual verde de 448 sobre el árbol que se publica.
+  `refs/remotes/origin/main` quedó restaurado a `e29b9e5`, su valor real.
