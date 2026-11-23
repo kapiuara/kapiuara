@@ -123,6 +123,22 @@
 
 ### Corregido
 
+- **Las reglas de dirección declaraban un token sobre la página host.** `[dir="rtl"]` y `[dir="ltr"]`
+  sin prefijo ponían `--kapi-inline-sign` en **cualquier** elemento con `dir` del consumidor y, desde
+  un `<html dir="rtl">`, la propiedad se heredaba a todo su documento. No se veía, porque una custom
+  property no pinta nada: es una fuga de namespace, no un defecto visual, y por eso sobrevivió sin
+  que nadie la notara. Ahora van scopeadas a `.kapi` en dos niveles —el `dir` de un ancestro en
+  `:where()` y el del propio elemento con una clase más de especificidad—, así gana el `dir` más
+  cercano igual que en las propiedades lógicas. Tres cosas que no se deducen del diff:
+  - **Es especificidad y no orden a propósito.** Con los dos niveles empatados ganaría el bloque que
+    va segundo, y eso resuelve bien UNA dirección y mal la otra: una isla `dir="rtl"` dentro de un
+    `<html dir="ltr">` quedaría en LTR.
+  - **`:dir()` sigue descartado**, por lo mismo que ya decían `kapi.css` y `KapiTable.css`: el build
+    lo baja a una lista de `:lang()`, que mira el idioma y no la dirección.
+  - **Lo fijan dos gates nuevos.** Uno en vitest (`tokensSource.test.ts`) exige que ninguna hoja de
+    la base declare un `--kapi-*` con un selector que no pase por `.kapi`; el otro en Chromium real
+    (`visual/rtl.spec.ts`) mide el signo en los siete casos, porque **jsdom no aplica CSS** y una
+    regla de especificidad es justo lo que un test DOM no puede ver.
 - **El nombre accesible de un paso apretable se componía pegado.** Al envolver el contenido en un
   botón, las tres partes (label, estado oculto, descripción) se fusionan en **un** nombre, y el
   algoritmo **recorta cada nodo y los concatena sin separador**: medido, el botón se llamaba

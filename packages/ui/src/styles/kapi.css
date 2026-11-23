@@ -105,11 +105,25 @@
 /* ====== Dirección del texto (RTL) ======
    El layout usa propiedades lógicas (inline-start/end), que en LTR valen lo mismo que left/right.
    Lo que no tiene versión lógica (translateX, gradientes, íconos con sentido) lee este signo: 1 en
-   LTR (también sin `dir`, por el fallback de cada `var()`) y -1 bajo un `dir="rtl"`. */
-[dir="rtl"] {
+   LTR (también sin `dir`, por el fallback de cada `var()`) y -1 bajo un `dir="rtl"`.
+
+   Scopeado a `.kapi` en dos niveles: el `dir` de un ancestro (`<html>`, `<body>`, un wrapper de la
+   app) en `:where()`, o sea una clase, y el del propio elemento (la raíz, o una isla mixta adentro) en
+   dos clases, así gana el `dir` más cercano como en las propiedades lógicas. Es especificidad y no
+   orden a propósito: empatados, el segundo bloque resolvería bien una dirección y mal la otra. El
+   prefijo `.kapi` lo exige `tokensSource.test.ts`, que dice por qué. */
+:where([dir="rtl"]) .kapi {
   --kapi-inline-sign: -1;
 }
-[dir="ltr"] {
+:where([dir="ltr"]) .kapi {
+  --kapi-inline-sign: 1;
+}
+.kapi[dir="rtl"],
+.kapi [dir="rtl"] {
+  --kapi-inline-sign: -1;
+}
+.kapi[dir="ltr"],
+.kapi [dir="ltr"] {
   --kapi-inline-sign: 1;
 }
 /* Íconos con sentido (flechas, chevrons de avance/retroceso): se espejan en RTL. `[dir]` y no
