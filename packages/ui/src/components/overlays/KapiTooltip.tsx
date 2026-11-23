@@ -345,9 +345,8 @@ export const KapiTooltip = ({
     active.current.focus = false;
     setSelfOpen(false);
     showBubble(false);
-    // `cancelDelay` y `showBubble` se recrean en cada render: ponerlos en las dependencias haría
-    // correr este efecto siempre, y lo que tiene que dispararlo es el cambio de `disabled`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Sólo `disabled`: `cancelDelay` y `showBubble` se recrean en cada render, y ponerlos acá haría
+    // correr el efecto siempre. Lo que tiene que dispararlo es el cambio de la prop.
   }, [disabled]);
 
   useEffect(() => cancelDelay, []);

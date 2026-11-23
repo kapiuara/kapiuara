@@ -77,7 +77,9 @@ export const scatterAxis = (values: readonly number[], tickCount = 4): KapiScatt
    * mismo número y dibujarlas repetidas las apila en el mismo lugar.
    */
   const tramos = Math.max(1, Math.round((max - min) / paso));
-  const ticks = [...new Set(Array.from({ length: tramos + 1 }, (_, k) => Number((min + k * paso).toPrecision(12))))];
+  const ticks = [
+    ...new Set(Array.from({ length: tramos + 1 }, (_, k) => Number((min + k * paso).toPrecision(12))))
+  ];
   return { min: Number(min.toPrecision(12)), max: Number(max.toPrecision(12)), ticks };
 };
 
