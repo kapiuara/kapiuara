@@ -22,7 +22,7 @@ describe("rowKeyProblem", () => {
   it("mide la clave que la tabla USA, así que un `getRowKey` repetido también se caza", () => {
     // La salida de escape es de tipos, no de seguridad: calcular la clave no exime de que sea única.
     expect(rowKeyProblem(people, () => "misma")).toBe("duplicate");
-    expect(rowKeyProblem(people, (_, i) => `fila-${i}`)).toBeNull();
+    expect(rowKeyProblem(people, (r) => `persona:${r.dni}`)).toBeNull();
   });
 });
 

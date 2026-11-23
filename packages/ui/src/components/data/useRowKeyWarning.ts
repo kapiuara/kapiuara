@@ -10,13 +10,10 @@ export type RowKeyProblem = "missing" | "duplicate";
  * vengan de `keyField` o de un `getRowKey` del consumidor. La salida de escape de tipos no afloja
  * este aviso.
  */
-export const rowKeyProblem = <T>(
-  rows: readonly T[],
-  clave: (row: T, index: number) => unknown
-): RowKeyProblem | null => {
+export const rowKeyProblem = <T>(rows: readonly T[], clave: (row: T) => unknown): RowKeyProblem | null => {
   const seen = new Set<unknown>();
-  for (const [i, row] of rows.entries()) {
-    const key = clave(row, i);
+  for (const row of rows) {
+    const key = clave(row);
     if (key === undefined || key === null) return "missing";
     if (seen.has(key)) return "duplicate";
     seen.add(key);
@@ -37,7 +34,7 @@ const MESSAGES: Record<RowKeyProblem, string> = {
 export const useRowKeyWarning = <T>(
   name: string,
   rows: readonly T[],
-  clave: (row: T, index: number) => unknown,
+  clave: (row: T) => unknown,
   origen: string
 ) => {
   const warned = useRef<RowKeyProblem | null>(null);

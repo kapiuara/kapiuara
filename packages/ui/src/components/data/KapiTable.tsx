@@ -405,8 +405,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * salida explícita del consumidor: la usa un wrapper genérico, donde el tipo de `keyField` no se
    * puede evaluar, y una fila cuyo id es opcional o `null`.
    */
-  const claveDe = (row: T, index: number): KapiTableKey =>
-    getRowKey ? getRowKey(row, index) : (row[keyField] as KapiTableKey);
+  const claveDe = (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey));
 
   const {
     sel,
@@ -504,7 +503,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* ---- virtualización (motor compartido: useVirtualList) ---- */
   const rowKeys = useMemo(
-    () => (autoHeight ? bodyRows.map((r, i) => claveDe(r, i) as VirtualKey) : undefined),
+    () => (autoHeight ? bodyRows.map((r) => claveDe(r) as VirtualKey) : undefined),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [autoHeight, bodyRows, keyField, getRowKey]
   );
@@ -854,7 +853,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               slice.map((r, i) => {
                 // Un solo casteo, en el borde: con `keyField` la clave ES `T[K]`, y con
                 // `getRowKey` el consumidor eligió calcularla, que es justo la salida que la prop da.
-                const id = claveDe(r, start + i) as Id;
+                const id = claveDe(r) as Id;
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
                 const position = pageOffset + start + i + 1;
                 return (

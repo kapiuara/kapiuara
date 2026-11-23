@@ -108,7 +108,7 @@ export const TablaDeLaApp = <T,>({
 }: {
   rows: T[];
   columns: KapiTableColumn<T>[];
-  getRowKey: (row: T, index: number) => string | number;
+  getRowKey: (row: T) => string | number;
 }) => <KapiTable<T> columns={columns} rows={filas} getRowKey={getRowKey} />;
 
 /*
@@ -143,7 +143,9 @@ describe("getRowKey", () => {
     // sabe derivar una clave estable, y eso es lo que esta prop le deja decir.
     type Borrador = { id?: number; texto?: string };
     expectTypeOf<KapiTableKeyField<Borrador>>().toEqualTypeOf<never>();
-    const clave = (b: Borrador, i: number) => b.id ?? `sin-id-${i}`;
-    expectTypeOf(clave).toExtend<(row: Borrador, index: number) => string | number>();
+    // Derivada de los DATOS de la fila, nunca de su posición: `getRowKey` no recibe índice
+    // justamente para que una clave posicional no sea escribible.
+    const clave = (b: Borrador) => b.id ?? `borrador:${b.texto ?? ""}`;
+    expectTypeOf(clave).toExtend<(row: Borrador) => string | number>();
   });
 });

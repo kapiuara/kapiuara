@@ -379,10 +379,18 @@ export type KapiTableKeyField<T> = {
  * `null`, donde el tipo colapsa a `never` —con razón, porque una clave vacía rompe la selección, la
  * expansión y las keys de React—, pero el consumidor sí sabe derivar una clave estable.
  *
+ * **No recibe el índice, y es a propósito.** La primera versión lo pasaba, y eso invitaba a una clave
+ * posicional que está rota de dos maneras. La primera, medida: el índice que cada llamador tiene a
+ * mano es de una lista DISTINTA —la filtrada por `isRowSelectable` en la selección, la del preset en
+ * los presets, la de la página al dibujar, la cruda en el aviso—, así que «seleccionar todo» elegía
+ * ids que las filas dibujadas no tenían. La segunda es de fondo: una clave por posición deja de
+ * identificar a la fila apenas se ordena, se filtra o se pagina, que es exactamente para lo que una
+ * tabla existe. Si el id hay que derivarlo, se deriva de los DATOS de la fila.
+ *
  * Lo que NO afloja: el aviso de desarrollo de claves repetidas o vacías mide las claves que la tabla
  * usa de verdad, vengan de donde vengan. La salida es de tipos, no de seguridad.
  */
-export type KapiTableGetRowKey<T> = (row: T, index: number) => KapiTableKey;
+export type KapiTableGetRowKey<T> = (row: T) => KapiTableKey;
 
 export type KapiTableProps<
   T,
@@ -398,8 +406,10 @@ export type KapiTableProps<
    * Calcula la clave de cada fila, en vez de leerla de una propiedad. Gana sobre `keyField`.
    *
    * Es la salida para un wrapper genérico —donde `T` no está resuelto y el tipo de `keyField` no se
-   * puede evaluar— y para una fila cuyo id es opcional o `null`. El aviso de claves repetidas o
-   * vacías sigue midiendo las que salen de acá.
+   * puede evaluar— y para una fila cuyo id es opcional o `null`. Deriva la clave de los DATOS de la
+   * fila: no recibe el índice a propósito, porque una clave por posición deja de identificar a la
+   * fila al ordenar o filtrar. El aviso de claves repetidas o vacías sigue midiendo las que salen
+   * de acá.
    */
   getRowKey?: KapiTableGetRowKey<T> | undefined;
   /** Alto máximo del área con scroll. Se ignora con `fill`. */
