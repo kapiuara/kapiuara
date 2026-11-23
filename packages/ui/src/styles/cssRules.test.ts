@@ -60,8 +60,15 @@ const BASE_DIR = join(SRC, "styles");
  * especificidad (0,2,0) con `.kapi-tip__bubble`. Llevado a un CSS co-locado, cuál gana lo decidiría
  * el orden de los imports, que es exactamente lo que este repo no permite: `nowrap` ganaría y la
  * prop no haría nada, en silencio. Medido después: 105.307.
+ *
+ * Subido a 106.000 por el scope de las reglas de dirección. El signo `--kapi-inline-sign` ya era de
+ * la base (lo dice el comentario de arriba), y pasar de dos selectores a cuatro —el `dir` del
+ * ancestro en `:where()` y el del propio elemento— cuesta **159 bytes medidos**; el resto del alza
+ * son 389 bytes de comentario que explican por qué es especificidad y no orden. Se paga el comentario
+ * a propósito: sin él, los dos niveles se ven redundantes, alguien los colapsa en uno y el empate
+ * vuelve en silencio para una de las dos direcciones. Medido después: 105.948.
  */
-const BASE_MAX_BYTES = 105_400;
+const BASE_MAX_BYTES = 106_000;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

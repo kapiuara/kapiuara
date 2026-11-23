@@ -1,0 +1,135 @@
+# Dejar la librería en condiciones de usarse full en los cuatro fronts
+
+Rama `feat/cierre-libreria-front` (kapiuara), encima de `main` (`e29b9e5`), con los 6 commits de cierre
+de API ya verdes. Entrega: **single-pr** con `size:exception` (ver L3). Runner: vitest + regresión
+visual en Docker.
+
+## Specs
+
+- S1 Usarla full en prod en todos los fronts: "hola volvi entonces ya estamos en codncioens de usarla
+  full en todos lso fortn en prod?" y, sobre el plan de tres pasos que se le propuso (scopear las dos
+  reglas CSS, release 0.18.0, subir los cuatro fronts): "dale si ahce todo full".
+- S2 Nada que se vea genérico de IA: "ademas fijta xq lo que no uqeiro es que sea un dieño o cosas muy
+  como de ia analzia si tne4meos algo que sea gfenreico de ia". Alcance: **medir y reportar**. Cambiar
+  el color de marca de un design system publicado que consumen cuatro fronts es una decisión del dueño,
+  no del que ejecuta: se mide, se reporta con evidencia, y la decisión se le deja a él.
+- S3 Las dos reglas CSS sin scope no pueden seguir declarando un token sobre cualquier elemento de la
+  página host. Criterio: un gate que falle si una regla de la base declara un `--kapi-*` con un selector
+  que no esté scopeado a `.kapi`. Restricción heredada de `adopcion-pendientes.md`: "Scoping them must
+  keep `dir` on `<html>` or `<body>` working (the value is inherited into `.kapi`), so `.kapi[dir]`
+  alone is not enough."
+- S4 Release 0.18.0 de `@kapiuara/ui`: versión, CHANGELOG, merge a `main`, tag `ui-v0.18.0`, y
+  verificación en el registro leyendo `https://registry.npmjs.org/@kapiuara/ui/0.18.0` (no `npm view`).
+- S5 Los cuatro fronts pasan a 0.18.0 y cada uno compila: `kapiuara-site` (0.10.0), `ucu/DEMO-ucugestion`
+  (0.11.0), `ucu/ucugestion-v2` (0.15.3), `ucu/portal/frontend` (0.16.0).
+
+## Tasks
+
+- [x] T1 (S3) Gate de tokens scopeados + scopear las dos reglas `[dir]`. inline. RED observado en
+      `kapi.css:109` y `:112`; GREEN con las cuatro reglas scopeadas. Sin commit todavía (espera T2).
+- [ ] T2 (S3) `pnpm check` verde y regresión visual re-sellada. typecheck + lint + format verdes;
+      tests **5276/5277**, con el único rojo en el gate de huella visual, que es el esperado al tocar
+      CSS de `src/`. Falta la corrida de Docker, bloqueada por carga de la máquina (ver L8).
+- [x] T3 (S2) Auditoría de señales de diseño genérico de IA, medida con evidencia. Medición delegada
+      a un explorador de sólo lectura; el juicio, propio. Resultado en L6 y L7.
+- [ ] T4 (S4) Release 0.18.0.
+- [ ] T5 (S5) Subir los cuatro fronts y compilar cada uno.
+
+## Log
+
+- L1 (2026-11-23) User: "hola volvi entonces ya estamos en codncioens de usarla full en todos lso fortn
+  en prod?" Respuesta medida, no supuesta: no. npm `latest` era 0.17.0 y los 6 commits de la rama no
+  estaban publicados; los cuatro fronts estaban cada uno en una versión distinta (0.10.0 / 0.11.0 /
+  0.15.3 / 0.16.0, todos rangos caret, con el lockfile fijándolos).
+- L2 (2026-11-23) User: "dale si ahce todo full ademas fijta xq lo que no uqeiro es que sea un dieño o
+  cosas muy como de ia analzia si tne4meos algo que sea gfenreico de ia".
+- L3 (2026-11-23) Decisión de entrega: **single-pr con `size:exception`**. La rama son 5094 líneas de
+  autor, muy por encima del presupuesto de 400, y el skill de PRs encadenados pediría partirla. No se
+  parte, y el motivo es que el presupuesto existe para proteger la atención del revisor: los 6 commits
+  YA son work units separados y verificados de a uno, el repo es privado con un solo revisor, y partir
+  una rama terminada en 6 PRs apilados no agrega una sola mirada. Se registra como excepción explícita,
+  no como olvido.
+- L4 (2026-11-23) `:dir()` queda descartado para el scope de las reglas de dirección, y el repo ya lo
+  tenía escrito en dos lugares (`styles/kapi.css:116`, `components/data/KapiTable.css:97`): el build
+  baja `:dir()` a una lista de `:lang()`, que mira el idioma y no la dirección. Se usa `[dir]` con
+  `:where()` para la especificidad, que es la misma técnica que `tokens.css` ya usa en los bloques
+  `.kapi:where([data-density=…])` y que sobrevive al build verificada en `dist/kapi.css`.
+- L5 (2026-11-23) El orden de los bloques NO alcanza para resolver el empate. Con `[dir="rtl"] .kapi`
+  (0,2,0) y `.kapi[dir="ltr"]` (0,2,0) el orden hace ganar al que va segundo, lo que resuelve bien UNA
+  de las dos direcciones y mal la otra: una isla RTL dentro de un `<html dir="ltr">` quedaría en LTR.
+  Se resuelve con especificidad, no con orden: el `dir` del ancestro va en `:where()` (0,1,0) y el
+  `dir` del propio elemento queda en (0,2,0), así gana siempre el más cercano, que es lo que hace el
+  navegador con las propiedades lógicas y lo que `resolveDirection` ya hace en JS con
+  `closest("[dir]")`.
+- L6 (2026-11-23) Auditoría de "cara de IA", lo que está LIMPIO y medido, no supuesto. Los tells
+  clásicos del diseño generado se buscaron de a uno y no están:
+  - **Gradientes decorativos: 0.** Hay 13 `linear-gradient` en todo `src/`, cero `radial-` y cero
+    `conic-`, y los 13 son funcionales: 4 máscaras de borde de scroll, 4 de sombra de columna fijada,
+    2 de la flecha del `select` nativo (un glifo de 5×5 px), 1 del shimmer del skeleton, 2 de las
+    máscaras de la tabla. Ninguno pinta un fondo.
+  - **Glassmorphism: 0.** Cero `backdrop-filter` y cero `filter: blur(` en todo `src/`. Los 20+
+    matches de "backdrop" son nombres de clase y de pseudo-elemento (`::backdrop`).
+  - **Texto con gradiente: 0.** Cero `-webkit-background-clip`; los tres `background-clip` del repo
+    son `padding-box` para dibujar bordes.
+  - **Emoji en la UI: 0.** Ningún `DEFAULT_*_LABELS` tiene uno. Los `★`/`⚙` que aparecen viven en
+    fixtures de test y en un marcador de timeline del demo, no en copy de la librería.
+  - **Íconos de IA: 0 de 9.** `Sparkles`, `Rocket`, `Zap`, `Wand`, `Wand2`, `Brain`, `Bot`, `Stars` y
+    `Lightbulb` no aparecen en `src/` ni en `demo/`. El vocabulario son 53 íconos y es todo chrome
+    funcional: chevrons, check, X, tipos de archivo, wifi, lupa.
+  - **Datos falsos genéricos: 0.** Cero `John Doe`, `Acme`, `foo@bar`, `Usuario 1`, cero lorem ipsum
+    de verdad (la constante que se llama `LOREM` contiene una frase sobre el componente). Lo que usa
+    son nombres rioplatenses con DNI, sede y especialidad en `demo/views/mock/personas.ts`, adaptados
+    del mock real de `ucugestionfront`. El único placeholder que queda es `example.com`, 21 veces, y
+    la mayoría derivados del nombre por slug, no escritos a mano.
+  - **Hero centrado + tres tarjetas de feature con ícono en cuadradito tintado: no existe.** Hay un
+    solo hero, y es la portada de una pantalla de ejemplo (Compendio normativo) que arranca con un
+    `role="search"`: no hay par de CTAs ni ilustración. El tríptico de features no está en ningún lado.
+  Conclusión de esa mitad: el sistema tiene criterio propio y se nota. Nada de esto es casualidad.
+- L7 (2026-11-23) **El hallazgo, y es uno solo: el hue del color de marca.** `--kapi-primary` es
+  `#5457e0`, hue **238,7°**. El `indigo-500` de Tailwind es `#6366f1`, hue **238,7°**. El mismo hue a
+  un decimal; sólo cambian saturación (69,3% vs 83,5%) y luminosidad (60,4% vs 66,7%). Ese hue es el
+  acento por defecto de shadcn/ui, de las plantillas de Vercel y de prácticamente todo tablero que
+  sale de un prompt. Y no se queda en el acento: tiñe los neutros (`--kapi-bg` #f4f2fb a 253°,
+  `--kapi-surface` #f6f5fd a 247°, `--kapi-ink` #342f4a a 251°, `--kapi-muted` #5f5c7e a 245°) y las
+  sombras de modo claro, que son 18 tokens sobre `rgba(60, 55, 110, …)`. O sea que todo el tema claro
+  vive en la banda 238–253°.
+  No hay NADA en el repo que lo justifique: cero referencias a la UCU o a una paleta institucional, y
+  el comentario de `tokens.css:48` sólo dice que las derivaciones conservan "el violeta por defecto
+  igual que los hex de antes", sin decir nunca de dónde salió ese violeta. Es el único rastro de
+  diseño genérico que tiene el sistema, y es el más visible de todos porque es lo primero que se ve.
+  **No se cambia acá.** Mover `--kapi-primary` en un design system publicado que consumen cuatro
+  fronts es una decisión del dueño: mueve prácticamente las 447 baselines, cambia de color la UI de
+  los cuatro consumidores, y obliga a re-validar el gate de contraste porque `--kapi-primary-ink` es
+  un `color-mix` que tiene que seguir pasando 4,5:1. Se reporta medido y la decisión queda abierta.
+  Nota de diseño, no de ejecución: la marca ya tiene una historia escrita en `BRANDING.md` (tupí
+  `kapi'iûara`, "comedor de pasto", el carpincho) y la paleta la ignora por completo. Si se cambia,
+  el lugar donde buscar no es otra variante de azul.
+- L8 (2026-11-23) La corrida visual quedó bloqueada un rato por carga de la máquina: el stack de dev
+  de la UCU levantado entero (elasticsearch, mysqld, dos APIs Nest, tres dev servers de vite) más dos
+  sesiones de Claude dejaban 14 GB ocupados y load 28,7 sobre 16 cores. Un `pnpm check` con los 16
+  workers de jsdom encima murió con **exit 137** (SIGKILL del OOM killer), que no dice "sin memoria"
+  por ningún lado: si aparece un 137, mirar la memoria antes de buscar la regresión. Se repitió con
+  `--maxWorkers=4` y pasó. La suite visual se esperó a que la carga bajara sostenida (1 y 5 minutos
+  bajo 8), porque bajo carga `captureContent` puede agrandar el viewport y la foto sale más alta.
+- L9 (2026-11-23) Estado real de los cuatro fronts, medido antes de tocarlos. Cómo se compila cada
+  uno: `kapiuara-site` y `ucu/ucugestion-v2` tienen `check` propio (typecheck + test + build),
+  `ucu/DEMO-ucugestion` tiene `build` (`tsc -b && vite build`) y `oxlint`, y **`ucu/portal/frontend`
+  no tiene TypeScript**: es JS, su `build` es `vite build` pelado y su red son `eslint .` + `vitest
+  run`. O sea que en portal un error de tipos no existe como categoría y la verificación tiene que
+  ser el build más los tests.
+  Y portal es el delicado por dos motivos. Uno: su flujo propio (`ucu-flujo`) pide ticket de Redmine
+  primero, mensaje exactamente `ref #<nro>` —el ticket es **#20430**, el de la rama
+  `feature/20430-piloto-kapiuara`, y los últimos 6 commits confirman el formato—, autor **y**
+  committer `@ucu.edu.ar`, y nunca `git add -A`. Dos: el árbol está **sucio con trabajo que no es de
+  esta tarea**, y hay que preservarlo:
+  - `frontend/src/pages/Perfil.jsx`, +119/−107: una migración de Mantine a Kapi en curso. Su propio
+    comentario dice que `getInputProps` entrega `{ value, onChange, error, onBlur }` y que los cuatro
+    entran derecho en `KapiInput`. Es a mano **lo mismo que resuelve `bindField`**, que entra justo en
+    este 0.18.0: el bump de portal y esa migración se tocan, así que conviene que el dueño del cambio
+    decida si lo reescribe con el puente.
+  - `frontend/pnpm-lock.yaml`, +25: agrega `@pnpm/exe@12.18.0`. No tiene nada que ver con el bump,
+    pero cae en el MISMO archivo que va a tocar el `pnpm update`, así que después no se puede commitear
+    sólo lo mío sin partir el lockfile a mano.
+  Decisión: en portal se hace el bump y se verifica, y **no se commitea**. Partir un lockfile con dos
+  juegos de cambios o arrastrar una migración a medias en un commit ajeno no es una decisión de quien
+  ejecuta. Los otros tres fronts se commitean normal.
