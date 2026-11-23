@@ -69,8 +69,10 @@ export type KapiDataTableProps<
    * Calcula la clave de cada fila, en vez de leerla de una propiedad. Gana sobre `keyField`.
    *
    * Es la salida para un wrapper genérico —donde `T` no está resuelto y el tipo de `keyField` no se
-   * puede evaluar— y para una fila cuyo id es opcional o `null`. El aviso de claves repetidas o
-   * vacías sigue midiendo las que salen de acá.
+   * puede evaluar— y para una fila cuyo id es opcional o `null`. Deriva la clave de los DATOS de la
+   * fila: no recibe el índice a propósito, porque una clave por posición deja de identificar a la
+   * fila al ordenar o filtrar. El aviso de claves repetidas o vacías sigue midiendo las que salen
+   * de acá.
    */
   getRowKey?: KapiTableGetRowKey<T> | undefined;
   /** Elemento raíz (la caja que envuelve la tabla). */
@@ -149,8 +151,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
 }: KapiDataTableProps<T, K>) {
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
   /* La clave de una fila sale de UN solo lugar; `getRowKey` gana sobre `keyField`. */
-  const claveDe = (row: T, index: number): KapiTableKey =>
-    getRowKey ? getRowKey(row, index) : (row[keyField] as KapiTableKey);
+  const claveDe = (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey));
 
   useRowKeyWarning(
     "KapiDataTable",
@@ -303,10 +304,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             {!loading && shownRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading &&
               shownRows.map((r, index) => (
-                <tr
-                  key={claveDe(r, index) as Key}
-                  {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}
-                >
+                <tr key={claveDe(r) as Key} {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}>
                   {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy))}
                   {hasActions && (
                     <td className={actColClass(layout)}>

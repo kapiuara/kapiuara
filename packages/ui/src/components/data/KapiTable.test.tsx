@@ -212,6 +212,29 @@ describe("KapiTable selección por condición (DOM)", () => {
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith([3]);
   });
 
+  it("con `getRowKey`, seleccionar todo usa las MISMAS claves que las filas", async () => {
+    // El hallazgo que esto cierra: `getRowKey` recibía el índice, y cada llamador tenía a mano el de
+    // una lista distinta —la filtrada por `isRowSelectable` acá, la del preset en los presets, la de
+    // la página al dibujar—. Con una clave posicional, seleccionar todo elegía ids que las filas
+    // dibujadas no tenían. Ahora la clave sale sólo de la FILA, así que no hay índice que desalinear.
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        isRowSelectable={(r) => r.id !== 1}
+        getRowKey={(r) => `fila-${r.id}`}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar todo" }));
+    const elegidos = onSelectedIdsChange.mock.calls.at(-1)?.[0] as string[];
+    // Las claves que la tabla dibuja para esas mismas filas, derivadas igual.
+    const esperadas = rows.filter((r) => r.id !== 1).map((r) => `fila-${r.id}`);
+    expect(elegidos).toEqual(esperadas);
+  });
+
   it("conserva lo seleccionado fuera de las filas que la tabla conoce y reemplaza lo de adentro", async () => {
     const onSelectedIdsChange = vi.fn();
     const { user } = renderKapi(
