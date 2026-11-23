@@ -313,7 +313,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (233)
+  // Helpers y lógica pura (234)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -332,6 +332,7 @@ const PUBLIC_RUNTIME_API = [
   "barTickLabel",
   "barValueLabelPredicate",
   "bellTriggerLabel",
+  "bindField",
   "breadcrumbKinds",
   "bucketFor",
   "buildCsv",
@@ -604,7 +605,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (527)
+  // Tipos y componentes con prefijo Kapi (532)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -723,6 +724,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRangeToggleInput",
   "KapiRangeToggleResult",
   "KapiCheckboxProps",
+  "KapiCheckedFieldProps",
   "KapiClusterAlign",
   "KapiClusterJustify",
   "KapiClusterProps",
@@ -796,6 +798,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDropdownProps",
   "KapiEmptyClassNames",
   "KapiEmptyProps",
+  "KapiEventFieldProps",
   "KapiFabAction",
   "KapiFabLabels",
   "KapiFabPlacement",
@@ -811,7 +814,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFacetedSearchProps",
   "KapiFieldContextValue",
   "KapiFieldErrors",
+  "KapiFieldMode",
   "KapiFieldProps",
+  "KapiFieldSource",
   "KapiFieldStatus",
   "KapiFileItemProps",
   "KapiFileKind",
@@ -1113,6 +1118,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiUnsavedGuardOptions",
   "KapiViewportChangeOptions",
   "KapiViewportEventTarget",
+  "KapiValueFieldProps",
   "KapiWizardLabels",
   "KapiWizardOrientation",
   "KapiWizardProps",

@@ -228,3 +228,11 @@ export {
   missingPropsFormFields,
   reconcilePropsFormValues
 } from "./propsFormLogic";
+export { bindField } from "./formBridgeLogic";
+export type {
+  KapiCheckedFieldProps,
+  KapiEventFieldProps,
+  KapiFieldMode,
+  KapiFieldSource,
+  KapiValueFieldProps
+} from "./formBridgeLogic";

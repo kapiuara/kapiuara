@@ -4,6 +4,20 @@
 
 ### Agregado
 
+- **`bindField`: puente entre `getInputProps` y los controles de Kapi.** Un front que ya usa
+  `@mantine/form` (147 `getInputProps` sólo en sistema_ticket) no tiene que reescribir su
+  validación para pasar sus controles a Kapi. **Medido antes de construirlo, y la premisa del
+  plan era falsa a medias:** el `onChange` que devuelve `getInputProps` ya absorbe tanto un
+  evento del DOM como un valor pelado —por eso el mismo spread anda en el `TextInput` y en el
+  `Checkbox` de la propia Mantine—, así que en runtime el spread pelado **ya funcionaba**. Lo
+  que sí rompe, y es lo que el helper cierra, son los tipos (el `onChange` de la librería no
+  tiene la firma del control de destino), `value` y `defaultValue` llegando juntos desde el modo
+  no controlado, y las claves de más de `enhanceGetInputProps` que ponen `tsc` en rojo al
+  spreadearlas. Tres modos (`event` por default, `value`, `checked`) con tipos
+  `KapiFieldSource`, `KapiFieldMode`, `KapiEventFieldProps`, `KapiValueFieldProps` y
+  `KapiCheckedFieldProps`; el modo equivocado **no compila**, verificado mutando.
+  `react-hook-form` sigue siendo la ruta oficial para código nuevo.
+
 - **`KapiSteps` acepta `onSelect(id)`, y un paso acepta `disabled`.** Hasta ahora el circuito era
   de solo lectura: se veía el estado de un trámite y no se podía saltar a un paso. Medido en
   `portal`, el `Stepper` de Mantine quedaba sin equivalente en 3 call sites, y `KapiWizard` no

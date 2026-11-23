@@ -2900,6 +2900,67 @@ nativo, siempre que estén **sin controlar**. Con `value` el estado es tuyo y el
 | `KapiDniInput` / `KapiCuitInput`            | los dígitos, sin puntos ni guiones (`12345678`, `20123456789`)                    |
 | `KapiCurrencyInput`                         | el número (`1234.5`), no el texto con `$` ni puntos de miles                      |
 
+### Con `@mantine/form` (puente para lo que ya existe): `bindField`
+
+Un front que ya usa `@mantine/form` no tiene que reescribir su validación para pasar sus controles a
+Kapi. **Y antes de ofrecer un helper conviene decir lo que se midió, porque la mitad del problema que
+se suponía no existe:** el `onChange` que devuelve `getInputProps` absorbe tanto un evento del DOM
+como un valor pelado — por eso el mismo spread anda en el `TextInput` y en el `Checkbox` de la propia
+Mantine. O sea que en runtime un `{...form.getInputProps("x")}` sobre un `KapiInput` **ya funciona**.
+
+Lo que ese spread sí rompe son tres cosas, y es lo que resuelve `bindField`:
+
+1. **Los tipos.** El `onChange` de la librería no tiene la firma del control de destino. `bindField`
+   pide declarar qué clase de control lo recibe, así que `tsc` caza el cruce: un campo atado en modo
+   `"value"` spreadeado sobre un `KapiInput` **no compila**.
+2. **`value` y `defaultValue` juntos.** El modo no controlado devuelve los dos, y React avisa que el
+   control pasó de no controlado a controlado. `bindField` reenvía uno solo.
+3. **Las props de más.** `enhanceGetInputProps` deja claves que el control de Kapi no declara y que
+   ponen `tsc` en rojo al spreadearlas; se descartan.
+
+```tsx
+import { bindField, KapiInput, KapiSelect, KapiCheckbox, KapiField } from "@kapiuara/ui";
+
+// Wrappers de un control nativo: el modo `event` es el default.
+<KapiInput label="Correo" {...bindField(form.getInputProps("correo"))} />
+
+// Controles que eligen un valor: `KapiSelect`, `KapiDatePicker`, `KapiRating`, `KapiSlider`…
+<KapiSelect
+  label="Área"
+  options={areas}
+  {...bindField<string | null>(form.getInputProps("area"), "value")}
+/>
+
+// Casillas: `KapiCheckbox` y `KapiSwitch` no dibujan mensaje, así que el modo `checked` entrega
+// `invalid` y el motivo va al `KapiField` que las envuelve.
+<KapiField label="Términos" error={form.errors.ok}>
+  <KapiCheckbox {...bindField(form.getInputProps("ok", { type: "checkbox" }), "checked")} />
+</KapiField>
+```
+
+| Modo                | Para                                                       | Emite                               |
+| ------------------- | ---------------------------------------------------------- | ----------------------------------- |
+| `"event"` (default) | `KapiInput`, `KapiTextarea`                                | `value`, `onChange(e)`, `error`     |
+| `"value"`           | `KapiSelect`, `KapiDatePicker`, `KapiRating`, `KapiSlider` | `value`, `onChange(v)`, `error`     |
+| `"checked"`         | `KapiCheckbox`, `KapiSwitch`                               | `checked`, `onChange(e)`, `invalid` |
+
+**El `error` viaja solo** en los dos primeros modos: los controles que se envuelven solos lo pintan,
+le ponen `role="alert"` y marcan `aria-invalid`, así que no hay que escribir el par
+`invalid={Boolean(e)} help={e ?? "pista"}` que se desincroniza.
+
+**Lo que `bindField` no cubre**, y hay que mirar a mano:
+
+- `KapiDniInput`, `KapiCuitInput` y `KapiCurrencyInput` avisan el valor limpio con `onValueChange`
+  (los dígitos sin puntos ni guiones), no con `onChange`: el puente ata el `onChange` del texto, y
+  si lo que querés guardar es el valor normalizado hay que cablear `onValueChange` a mano.
+- `KapiAutocomplete` tiene `onChange(texto)` **y** `onSelect(opción)`: el puente ata el primero; el
+  segundo es la elección de una opción y lo cablea la pantalla.
+- El tipo describe la **forma** que entrega `getInputProps`, no importa `@mantine/form`: el paquete
+  no tiene dependencias de runtime. Sirve igual para cualquier librería que entregue esa forma.
+
+**Para código nuevo la ruta oficial sigue siendo `react-hook-form`** (arriba). `bindField` existe
+para no bloquear la migración de lo que ya está escrito, no para empezar formularios nuevos con él.
+
 ## Textos y locale
 
 Cada componente con copy propio trae defaults en español y acepta `labels` (parcial, por clave).
