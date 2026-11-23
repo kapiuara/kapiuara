@@ -233,3 +233,12 @@ export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./theme
 
 export { directionOf, logicalArrowKey } from "./directionLogic";
 export type { KapiDir } from "./directionLogic";
+
+export { useDisclosure } from "./useDisclosure";
+export type { UseDisclosureHandlers, UseDisclosureOptions, UseDisclosureResult } from "./useDisclosure";
+export { useDebouncedValue } from "./useDebouncedValue";
+export type { UseDebouncedValueOptions, UseDebouncedValueResult } from "./useDebouncedValue";
+export { useElementSize } from "./useElementSize";
+export type { UseElementSizeResult } from "./useElementSize";
+export { EMPTY_ELEMENT_SIZE, sameSize } from "./elementSizeLogic";
+export type { KapiElementSize } from "./elementSizeLogic";

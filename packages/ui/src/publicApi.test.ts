@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (149)
+  // Componentes, contextos y constantes con prefijo Kapi (150)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -145,6 +145,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiSkeleton",
   "KapiSlider",
   "KapiSparkline",
+  "KapiSpinner",
   "KapiSplitModal",
   "KapiStack",
   "KapiStat",
@@ -172,11 +173,14 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (34)
+  // Hooks (37)
   "useAsyncResource",
   "useDragScroll",
   "useFieldErrors",
+  "useDebouncedValue",
+  "useDisclosure",
   "useGlobalRightClick",
+  "useElementSize",
   "useGrowOrigin",
   "useHotkey",
   "useRangeSelect",
@@ -208,7 +212,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (74)
+  // Textos y valores por defecto (75)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -261,6 +265,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_SCROLL_EDGE_TOLERANCE",
   "DEFAULT_SEARCH_CHIP_LABELS",
   "DEFAULT_SELECT_LABELS",
+  "DEFAULT_SPINNER_LABELS",
   "DEFAULT_CHECKLIST_LABELS",
   "DEFAULT_SHAPE_SHEET_LABELS",
   "DEFAULT_SPARKLINE_LABELS",
@@ -284,10 +289,11 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (19)
+  // Constantes (20)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
+  "EMPTY_ELEMENT_SIZE",
   "FONTS",
   "KAPI_ROOT_SELECTOR",
   "KAPI_SLOTS",
@@ -313,7 +319,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (234)
+  // Helpers y lógica pura (235)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -500,6 +506,7 @@ const PUBLIC_RUNTIME_API = [
   "sparklineLabel",
   "sparklineMax",
   "sparklineTrend",
+  "sameSize",
   "splitAvatarGroup",
   "splitByQuery",
   "statClasses",
@@ -605,7 +612,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (532)
+  // Tipos y componentes con prefijo Kapi (536)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -789,6 +796,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDialogLabels",
   "KapiDialogRequest",
   "KapiDialogSnapshot",
+  "KapiElementSize",
   "KapiDialogStore",
   "KapiDividerOrientation",
   "KapiDividerProps",
@@ -1003,6 +1011,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiStepsProps",
   "KapiStepsSize",
   "KapiStored",
+  "KapiSpinnerLabels",
+  "KapiSpinnerProps",
+  "KapiSpinnerSize",
   "KapiSubmitShortcut",
   "KapiSwitchProps",
   "KapiTabItem",
@@ -1139,11 +1150,17 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSlotName",
   "KapiTableClassNames",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (18)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (24)
   "UseAsyncResourceOptions",
   "UseAsyncResourceResult",
   "UseDragScrollOptions",
+  "UseDebouncedValueOptions",
+  "UseDebouncedValueResult",
+  "UseDisclosureHandlers",
+  "UseDisclosureOptions",
+  "UseDisclosureResult",
   "UseFieldErrorsFieldProps",
+  "UseElementSizeResult",
   "UseFieldErrorsResult",
   "UseGlobalRightClickOptions",
   "UseHotkeyOptions",

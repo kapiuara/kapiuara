@@ -4,6 +4,25 @@
 
 ### Agregado
 
+- **`KapiSpinner`: el indicador de carga que faltaba en el medio.** Había dos extremos y nada
+  entre ellos: `.kapi-spinner` era **sólo una clase** —cada pantalla escribía el `<span>` a mano y
+  casi siempre sin anunciar nada— y `KapiLoading` es un **overlay** que tapa la pantalla entera.
+  No trae CSS propio: usa las clases que la hoja base ya dibuja, así que el gate de movimiento lo
+  sigue tratando como loop de carga. **Y armarlo destapó dos defectos de accesibilidad del patrón
+  que se venía copiando a mano:** `role="status"` NO toma su nombre del contenido (no es un rol
+  «name from content»), así que lo que se anuncia es el texto de adentro y por eso va un
+  `.kapi-sr-only`; y `aria-busy="true"` sobre una región viva le dice al lector que **espere** a
+  que termine de cambiar antes de anunciar, o sea que suprimiría justo el anuncio — `aria-busy` va
+  en la zona que carga, no en el indicador. `decorative` lo saca del árbol cuando el estado ya lo
+  anuncia otra cosa.
+- **Tres hooks que cada app venía escribiendo a mano: `useDisclosure`, `useDebouncedValue` y
+  `useElementSize`.** `useDisclosure` da `[abierto, { open, close, toggle }]` con handlers de
+  identidad **estable** y avisos `onOpen`/`onClose` que suenan **sólo cuando el estado cambia de
+  verdad**. `useDebouncedValue` publica el último valor que se quedó quieto, con `leading` y
+  `cancel`, y cancela al desmontar. `useElementSize` observa el elemento (no la ventana, que no se
+  entera cuando el que cambia es un panel) y **no re-renderiza si el tamaño no cambió**, porque el
+  observador también avisa cuando el elemento sólo se movió.
+
 - **`bindField`: puente entre `getInputProps` y los controles de Kapi.** Un front que ya usa
   `@mantine/form` (147 `getInputProps` sólo en sistema_ticket) no tiene que reescribir su
   validación para pasar sus controles a Kapi. **Medido antes de construirlo, y la premisa del
