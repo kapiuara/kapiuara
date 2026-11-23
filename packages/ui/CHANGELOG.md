@@ -4,6 +4,16 @@
 
 ### Agregado
 
+- **`KapiTooltip`: por id (`target`), `multiline`, `disabled`, `openDelay` y `opened`.** Lo que
+  faltaba para migrar los ~50 `UncontrolledTooltip target={id}` de los fronts Bootstrap. **`target`
+  no es azúcar: `UncontrolledTooltip` NO envuelve a su disparador**, así que envolverlo cambiaría
+  el layout en cada uno de esos 50 lugares. Con `target` el componente le cuelga los eventos y el
+  `aria-describedby` al elemento del id y **los limpia al desmontar o al cambiar de id**, dejando
+  el atributo como estaba (un `aria-describedby` que apunta a una burbuja que ya no existe es peor
+  que ninguno). El tipo obliga a elegir una de las dos formas: `children` o `target`, nunca las
+  dos. `label` pasa de `string` a `ReactNode`. `disabled` además **no deja el `aria-describedby`**
+  puesto, porque describir una burbuja que nunca se ve es mentirle al lector de pantalla.
+
 - **`KapiSpinner`: el indicador de carga que faltaba en el medio.** Había dos extremos y nada
   entre ellos: `.kapi-spinner` era **sólo una clase** —cada pantalla escribía el `<span>` a mano y
   casi siempre sin anunciar nada— y `KapiLoading` es un **overlay** que tapa la pantalla entera.

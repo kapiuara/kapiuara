@@ -2279,10 +2279,19 @@
       --kapi-z-tooltip
     ); /* el disparador iguala a la burbuja para que no quede bajo hermanos posteriores */
   }
-  /* hover o foco de teclado; Escape lo descarta (data-dismissed) hasta salir o perder el foco */
+  /* hover o foco de teclado; Escape lo descarta (data-dismissed) hasta salir o perder el foco.
+     `data-open` cubre lo que el CSS no puede ver: con `target` el envoltorio no contiene al
+     disparador, y con `opened` el estado lo decide el consumidor. */
   .kapi-tip:hover:not([data-dismissed]) .kapi-tip__bubble,
-  .kapi-tip:has(:focus-visible):not([data-dismissed]) .kapi-tip__bubble {
+  .kapi-tip:has(:focus-visible):not([data-dismissed]) .kapi-tip__bubble,
+  .kapi-tip[data-open]:not([data-dismissed]) .kapi-tip__bubble {
     opacity: 1;
+  }
+  /* Varias líneas: el default es `nowrap` porque un tooltip de ícono es corto. */
+  .kapi-tip__bubble--multiline {
+    white-space: normal;
+    max-width: 280px;
+    text-wrap: pretty;
   }
 
   /* ---------- Tour (custom, sin librería) ---------- */

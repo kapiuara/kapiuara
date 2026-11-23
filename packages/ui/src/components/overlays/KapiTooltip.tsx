@@ -30,15 +30,48 @@ type TooltipPhysicalSide = "right" | "left" | "top" | "bottom";
  */
 export type KapiTooltipSide = TooltipPhysicalSide | "start" | "end";
 
-/** `className`/`style`/`id` van al envoltorio `<span class="kapi-tip">` del disparador. */
-export type KapiTooltipProps = KapiRootProps<HTMLSpanElement> & {
-  /** Texto del tooltip. */
-  label: string;
-  /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
-  children: ReactNode;
+/** Lo común a las dos formas de usarlo (envolviendo al disparador o apuntándolo por id). */
+type KapiTooltipBase = KapiRootProps<HTMLSpanElement> & {
+  /** Contenido del tooltip. Puede ser texto o nodos (`<strong>`, varias partes). */
+  label: ReactNode;
   /** Lado preferido: se respeta si entra; si no, va al opuesto. @default "end" */
   prefer?: KapiTooltipSide | undefined;
+  /** Apagado: no se abre y no describe al disparador (no deja un `aria-describedby` a una burbuja que no se ve). */
+  disabled?: boolean | undefined;
+  /** Deja que el texto corte en varias líneas (tope 280px). Sin esto va en una sola, que es lo que conviene a un ícono. */
+  multiline?: boolean | undefined;
+  /** Milisegundos de espera antes de abrir con el mouse. Salir antes cancela. El foco de teclado NO espera. @default 0 */
+  openDelay?: number | undefined;
+  /**
+   * Abre y cierra desde afuera. Con la prop definida el estado es del consumidor: el hover y el foco
+   * dejan de abrirlo y cerrarlo. Sin ella, lo maneja el componente.
+   */
+  opened?: boolean | undefined;
 };
+
+/**
+ * `className`/`style`/`id` van al envoltorio `<span class="kapi-tip">`.
+ *
+ * Dos formas, y el tipo obliga a elegir una: **envolviendo** al disparador (`children`) o
+ * **apuntándolo por id** (`target`), que no agrega ningún nodo alrededor.
+ */
+export type KapiTooltipProps =
+  | (KapiTooltipBase & {
+      /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
+      children: ReactNode;
+      /** No aplica envolviendo al disparador. */
+      target?: undefined;
+    })
+  | (KapiTooltipBase & {
+      /**
+       * `id` del elemento que dispara el tooltip. El componente no lo envuelve: le cuelga los
+       * eventos y le pone `aria-describedby`, así el layout del disparador no cambia. Es la forma
+       * que necesita `UncontrolledTooltip target={id}` al migrar.
+       */
+      target: string;
+      /** No aplica apuntando por id: el disparador es el elemento del `target`. */
+      children?: undefined;
+    });
 
 const BUBBLE_MAX_WIDTH = 280;
 const BUBBLE_CHAR_WIDTH = 7;
@@ -53,9 +86,17 @@ export const physicalTooltipSide = (side: KapiTooltipSide, dir: KapiDir): Toolti
   return side;
 };
 
-/** Ancho estimado de la burbuja (sin medirla), con tope. */
-export const estimateTooltipWidth = (label: string): number =>
-  Math.min(BUBBLE_MAX_WIDTH, String(label).length * BUBBLE_CHAR_WIDTH + BUBBLE_PADDING);
+/**
+ * Ancho estimado de la burbuja (sin medirla), con tope.
+ *
+ * Un `label` que no es texto no se puede medir contando caracteres, así que se asume el tope: el
+ * efecto es que el lado se da vuelta un poco antes de lo necesario, que es el error barato. Al
+ * revés —asumir angosto— la burbuja se saldría de la ventana.
+ */
+export const estimateTooltipWidth = (label: ReactNode): number =>
+  typeof label === "string" || typeof label === "number"
+    ? Math.min(BUBBLE_MAX_WIDTH, String(label).length * BUBBLE_CHAR_WIDTH + BUBBLE_PADDING)
+    : BUBBLE_MAX_WIDTH;
 
 /**
  * Lado final del tooltip (auto-flip) con el motor `placePopover`: se respeta el lado pedido salvo que
@@ -65,7 +106,7 @@ export const estimateTooltipWidth = (label: string): number =>
 export const resolveTooltipSide = (
   prefer: TooltipPhysicalSide,
   rect: Pick<DOMRect, "top" | "right"> & Partial<Pick<DOMRect, "bottom" | "left">>,
-  label: string,
+  label: ReactNode,
   viewportWidth: number,
   viewportHeight = Number.POSITIVE_INFINITY
 ): TooltipPhysicalSide => {
@@ -150,11 +191,19 @@ export const tooltipDescribedBy = (existing: unknown, tipId: string): string | u
  * Tooltip para íconos sueltos. Se muestra con hover y con foco de teclado (`:focus-visible`), se
  * descarta con Escape (WCAG 1.4.13) y el disparador lo referencia por `aria-describedby`. Al abrir mide
  * el disparador y abre del lado con espacio.
+ *
+ * Dos formas: **envolviendo** al disparador (`children`) o **apuntándolo por id** (`target`), que no
+ * agrega ningún nodo alrededor y es la que necesita la migración de `UncontrolledTooltip`.
  */
 export const KapiTooltip = ({
   label,
   children,
+  target,
   prefer = "end",
+  disabled,
+  multiline,
+  openDelay = 0,
+  opened,
   className,
   style,
   id,
@@ -169,27 +218,42 @@ export const KapiTooltip = ({
     physicalTooltipSide(prefer, resolveDirection(null, providerDir))
   );
   const [dismissed, setDismissed] = useState(false);
+  const [selfOpen, setSelfOpen] = useState(false);
 
-  const [open, setOpen] = useState(false);
+  // Con `opened` el estado es del consumidor y el hover deja de moverlo. Sin la prop, es interno.
+  const controlled = opened !== undefined;
+  const open = disabled ? false : (opened ?? selfOpen);
+
   // Abierto mientras haya hover O foco: salir con el mouse no lo cierra si el foco sigue en el disparador.
   const active = useRef({ hover: false, focus: false });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelDelay = () => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  };
+
+  // El elemento que dispara: el del `target`, o el envoltorio.
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const anchorEl = () => triggerRef.current ?? ref.current;
 
   // Mide el disparador, elige el lado con espacio y fija el punto de la burbuja (coordenadas de viewport).
   const place = () => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const vp = placementViewport(el);
+    const anchor = anchorEl();
+    const host = ref.current;
+    if (!anchor || !host) return;
+    const rect = anchor.getBoundingClientRect();
+    const vp = placementViewport(anchor);
     const next = resolveTooltipSide(
-      physicalTooltipSide(prefer, resolveDirection(el, providerDir)),
+      physicalTooltipSide(prefer, resolveDirection(anchor, providerDir)),
       rect,
       label,
       vp.width,
       vp.height
     );
     const { x, y } = tooltipAnchor(next, rect);
-    el.style.setProperty("--kapi-tip-x", `${Math.round(x)}px`);
-    el.style.setProperty("--kapi-tip-y", `${Math.round(y)}px`);
+    // Las variables van al envoltorio, que es quien contiene a la burbuja en las dos formas.
+    host.style.setProperty("--kapi-tip-x", `${Math.round(x)}px`);
+    host.style.setProperty("--kapi-tip-y", `${Math.round(y)}px`);
     setSide(next);
   };
   const placeRef = useRef(place);
@@ -212,20 +276,52 @@ export const KapiTooltip = ({
     shown.current = show;
   };
 
-  const activate = (via: "hover" | "focus") => {
-    active.current[via] = true;
+  const abrir = () => {
     setDismissed(false);
-    setOpen(true);
+    setSelfOpen(true);
     place();
     showBubble(true);
   };
+
+  const activate = (via: "hover" | "focus") => {
+    if (disabled || controlled) return;
+    active.current[via] = true;
+    // El foco de teclado no espera: quien navega con el teclado ya decidió pararse acá. La espera
+    // existe para que pasar el mouse por encima de camino a otra cosa no encienda nada.
+    if (via === "focus" || openDelay <= 0) {
+      cancelDelay();
+      abrir();
+      return;
+    }
+    cancelDelay();
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      if (active.current.hover || active.current.focus) abrir();
+    }, openDelay);
+  };
+
   const deactivate = (via: "hover" | "focus") => {
+    if (disabled || controlled) return;
     active.current[via] = false;
     if (active.current.hover || active.current.focus) return;
+    cancelDelay();
     setDismissed(false);
-    setOpen(false);
+    setSelfOpen(false);
     showBubble(false);
   };
+
+  // Con `opened`, el popover sigue a la prop (el consumidor no dispara hover ni foco).
+  useLayoutEffect(() => {
+    if (!controlled) return;
+    if (open) {
+      place();
+      showBubble(true);
+    } else showBubble(false);
+    // `label` entra porque cambia el ancho estimado y con él el lado elegido.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlled, open, label, prefer]);
+
+  useEffect(() => cancelDelay, []);
 
   // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana (con el `place` más reciente).
   useEffect(() => {
@@ -234,20 +330,98 @@ export const KapiTooltip = ({
     return onViewportChange(() => placeRef.current(), view ? { target: view } : {});
   }, [open]);
 
+  const dismiss = () => setDismissed(true);
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (event.key === "Escape" && !dismissed) setDismissed(true);
+    if (event.key === "Escape" && !dismissed) dismiss();
   };
+
+  /**
+   * Modo `target`: el disparador es un elemento que ya está en el DOM y NO se envuelve, así que los
+   * eventos y el `aria-describedby` se cuelgan a mano. Se limpia todo al desmontar o al cambiar de
+   * id: un `aria-describedby` que apunta a una burbuja que ya no existe es peor que ninguno, porque
+   * el lector anuncia el nombre y después nada.
+   */
+  useEffect(() => {
+    if (target === undefined) return undefined;
+    const host = ref.current;
+    const doc = host?.ownerDocument ?? (typeof document === "undefined" ? null : document);
+    const el = doc?.getElementById(target) ?? null;
+    triggerRef.current = el;
+    if (!el || disabled) return undefined;
+
+    const previo = el.getAttribute("aria-describedby");
+    const described = tooltipDescribedBy(previo, tipId);
+    if (described !== undefined) el.setAttribute("aria-describedby", described);
+
+    const onEnter = () => activate("hover");
+    const onLeave = () => deactivate("hover");
+    const onFocusIn = () => {
+      if (matchesSafe(el, ":focus-visible") ?? true) activate("focus");
+    };
+    const onFocusOut = () => deactivate("focus");
+    const onKey = (event: Event) => {
+      if ((event as globalThis.KeyboardEvent).key === "Escape") dismiss();
+    };
+    el.addEventListener("mouseenter", onEnter);
+    el.addEventListener("mouseleave", onLeave);
+    el.addEventListener("focus", onFocusIn);
+    el.addEventListener("blur", onFocusOut);
+    el.addEventListener("keydown", onKey);
+    return () => {
+      el.removeEventListener("mouseenter", onEnter);
+      el.removeEventListener("mouseleave", onLeave);
+      el.removeEventListener("focus", onFocusIn);
+      el.removeEventListener("blur", onFocusOut);
+      el.removeEventListener("keydown", onKey);
+      // Deja el atributo como estaba, no vacío: el disparador podía tener su propia descripción.
+      if (previo === null) el.removeAttribute("aria-describedby");
+      else el.setAttribute("aria-describedby", previo);
+      triggerRef.current = null;
+      active.current = { hover: false, focus: false };
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, tipId, disabled, openDelay, controlled]);
+
+  const burbuja = (
+    <span
+      ref={bubbleRef}
+      className={joinClasses("kapi-tip__bubble", multiline && "kapi-tip__bubble--multiline")}
+      role="tooltip"
+      id={tipId}
+      popover="manual"
+    >
+      {label}
+    </span>
+  );
+
+  // Apuntando por id, el envoltorio contiene SÓLO la burbuja: no se mete en el layout del disparador.
+  if (target !== undefined) {
+    return (
+      <span
+        id={id}
+        className={joinClasses("kapi-tip", className)}
+        style={style}
+        ref={wrapRefs}
+        data-side={side}
+        data-open={open && !dismissed ? "" : undefined}
+        data-dismissed={dismissed || undefined}
+      >
+        {burbuja}
+      </span>
+    );
+  }
 
   // Un único elemento hijo es el disparador real (botón, link…): recibe el aria-describedby.
   // Con texto u otros nodos sueltos lo lleva el wrapper.
   const single = isValidElement(children)
     ? (children as ReactElement<{ "aria-describedby"?: string | undefined }>)
     : null;
-  const trigger = single
-    ? cloneElement(single, {
-        "aria-describedby": tooltipDescribedBy(single.props["aria-describedby"], tipId)
-      })
-    : children;
+  const trigger =
+    single && !disabled
+      ? cloneElement(single, {
+          "aria-describedby": tooltipDescribedBy(single.props["aria-describedby"], tipId)
+        })
+      : children;
 
   return (
     <span
@@ -256,8 +430,9 @@ export const KapiTooltip = ({
       style={style}
       ref={wrapRefs}
       data-side={side}
+      data-open={open && !dismissed ? "" : undefined}
       data-dismissed={dismissed || undefined}
-      aria-describedby={single ? undefined : tipId}
+      aria-describedby={single || disabled ? undefined : tipId}
       onMouseEnter={() => activate("hover")}
       // Sólo el foco de teclado lo mantiene abierto (como el CSS): un clic con el mouse no lo deja colgado.
       onFocus={(event) => {
@@ -268,9 +443,7 @@ export const KapiTooltip = ({
       onKeyDown={onKeyDown}
     >
       {trigger}
-      <span ref={bubbleRef} className="kapi-tip__bubble" role="tooltip" id={tipId} popover="manual">
-        {label}
-      </span>
+      {burbuja}
     </span>
   );
 };

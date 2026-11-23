@@ -116,7 +116,36 @@ export const PopoversDemo = () => {
               <Filter size={16} />
             </KapiButton>
           </KapiTooltip>
+          <KapiTooltip
+            label="Con multiline el texto corta en varias líneas en vez de estirar la burbuja a lo ancho de la pantalla"
+            multiline
+            prefer="bottom"
+          >
+            <KapiButton iconOnly aria-label="Texto largo">
+              <Filter size={16} />
+            </KapiButton>
+          </KapiTooltip>
+          <KapiTooltip label="Esperá medio segundo" openDelay={500} prefer="bottom">
+            <KapiButton iconOnly aria-label="Con espera">
+              <Filter size={16} />
+            </KapiButton>
+          </KapiTooltip>
         </div>
+      </DemoCard>
+
+      <DemoCard title="Tooltip por id: no envuelve al disparador">
+        <div className="kapi-filters">
+          <KapiButton id="demo-tip-target" iconOnly aria-label="Apuntado por id">
+            <Filter size={16} />
+          </KapiButton>
+          <KapiTooltip target="demo-tip-target" label="Apuntado por id, sin envolverlo" prefer="bottom" />
+        </div>
+        <p className="kapi-muted">
+          Con <code className="kapi-code">target</code> el botón no queda dentro de ningún{" "}
+          <code className="kapi-code">&lt;span&gt;</code> nuevo: el tooltip le cuelga los eventos y el{" "}
+          <code className="kapi-code">aria-describedby</code>, y los limpia al desmontarse. Es la forma que
+          necesita <code className="kapi-code">UncontrolledTooltip target={"{id}"}</code> al migrar.
+        </p>
       </DemoCard>
 
       <DemoCard title="Visor de foto">

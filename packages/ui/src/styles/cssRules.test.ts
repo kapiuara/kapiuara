@@ -49,8 +49,15 @@ const BASE_DIR = join(SRC, "styles");
  * un CSS co-locado la dejaría en dos archivos con el orden de la cascada dependiendo de los
  * imports. Son 190 bytes y es sólo de selectores: el ojo COMPARTE las reglas del botón de limpiar
  * en vez de repetirlas. Medido después: 104.890.
+ *
+ * Subido a 105.400 por `data-open` y `--multiline` de `KapiTooltip`, por el MISMO motivo y no por
+ * comodidad: la familia `.kapi-tip*` vive entera acá —`KapiRail` y `KapiAnnotation` le pisan la
+ * burbuja— y está anidada dentro de `.kapi`, así que `.kapi-tip__bubble--multiline` EMPATA en
+ * especificidad (0,2,0) con `.kapi-tip__bubble`. Llevado a un CSS co-locado, cuál gana lo decidiría
+ * el orden de los imports, que es exactamente lo que este repo no permite: `nowrap` ganaría y la
+ * prop no haría nada, en silencio. Medido después: 105.307.
  */
-const BASE_MAX_BYTES = 104_900;
+const BASE_MAX_BYTES = 105_400;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
