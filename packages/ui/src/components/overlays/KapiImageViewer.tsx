@@ -1,4 +1,13 @@
-import { useCallback, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref
+} from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { KapiIconButton } from "../inputs/KapiIconButton";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -105,15 +114,25 @@ export const KapiImageViewer = ({
   const ir = useCallback(
     (delta: number) => {
       if (total === 0) return;
-      setNatural(null);
       setIndex((pos + delta + total) % total);
     },
     [pos, total, setIndex]
   );
 
+  /*
+   * El tamaño natural pertenece a la IMAGEN que se está viendo, no al gesto que la cambió. Antes se
+   * limpiaba sólo adentro de `ir`, el handler interno de anterior/siguiente: si el consumidor movía
+   * un `index` controlado o cambiaba `images`, la imagen nueva se dibujaba con el alto y el ancho de
+   * la anterior —o sea tamaño del contenido y límites del arrastre equivocados— hasta que disparara
+   * su `onLoad`, y para siempre si estaba cacheada y el evento no llegaba.
+   */
+  useEffect(() => setNatural(null), [img?.src]);
+
   useDismiss(open, {
     zones: [hostRef],
-    onDismiss: () => onClose("escape")
+    // La razón se reenvía tal cual. Antes se informaba siempre `"escape"`, así que un consumidor
+    // que ramifica por el motivo recibía uno que no había pasado.
+    onDismiss: (reason) => onClose(reason)
   });
 
   if (!open || !img) return null;
