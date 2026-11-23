@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/tokens
 
+## 0.4.0
+
+### Cambiado
+
+- **El color de marca pasa de 238,7° a 252°** (`--kapi-primary`: `#5457e0` → `#6c4fdf` en claro,
+  `#8487f2` → `#967ff2` en oscuro), y la rampa secuencial `--kapi-seq-*` se rotó al mismo tono porque
+  tenía el primario escrito literal en su parada central. **Cambia la cara de todo lo que consuma
+  estos tokens.**
+
+  El tono viejo era el mismo decimal que el `indigo-500` de Tailwind, pero el motivo del cambio no es
+  parecerse a algo: 238,7° dejaba al primario FUERA de su propia familia —los neutros (`--kapi-bg`
+  253,3°, `--kapi-ink` 251,1°) y las 68 sombras violetas viven en 245–253°— y a sólo 32° de
+  `--kapi-info` (206,8°), el par más cercano de la paleta y el que más se cruza en pantalla. A 252°
+  queda en el centro de su familia y la separación con `info` sube a 45°.
+
+  La luz no se eligió, se resolvió. En claro, para que el contraste quede igual que antes: 5,50 de
+  blanco sobre el primario y 4,96 sobre el fondo. En oscuro manda otra restricción: `--kapi-series-1`
+  es `var(--kapi-primary)` y la paleta categórica exige una banda de L OKLab (0,48–0,67), así que el
+  valor oscuro iguala la L del anterior (0,6693) y el contraste queda en 5,31.
+
 ## 0.3.0
 
 ### Cambiado
