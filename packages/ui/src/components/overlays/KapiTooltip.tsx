@@ -314,12 +314,37 @@ export const KapiTooltip = ({
   useLayoutEffect(() => {
     if (!controlled) return;
     if (open) {
+      // Rearma el descarte. `activate` y `deactivate` son los únicos otros lugares que lo hacen y
+      // los dos salen temprano cuando es controlado, así que sin esto un Escape deja `dismissed`
+      // puesto para siempre: `data-open` es `open && !dismissed`, y el tooltip no se vuelve a
+      // mostrar en toda la vida del componente aunque el consumidor cierre y abra `opened`.
+      setDismissed(false);
       place();
       showBubble(true);
     } else showBubble(false);
     // `label` entra porque cambia el ancho estimado y con él el lado elegido.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlled, open, label, prefer]);
+
+  /*
+   * `disabled` no alcanza con enmascarar `open`: eso sólo saca `data-open`. Si el tooltip ya estaba
+   * abierto, el popover sigue MOSTRADO y `.kapi-tip:hover:not([data-dismissed]) .kapi-tip__bubble`
+   * (en `kapi.css`) lo sigue revelando con el mouse encima; un `openDelay` pendiente puede abrirlo
+   * después; y `selfOpen` quedaría en true para cuando `disabled` vuelva a false, así que
+   * reaparecería sin que nadie pase por arriba. Apagarlo de verdad es cerrar el popover y olvidar
+   * el estado interno.
+   */
+  useEffect(() => {
+    if (!disabled) return;
+    cancelDelay();
+    active.current.hover = false;
+    active.current.focus = false;
+    setSelfOpen(false);
+    showBubble(false);
+    // `cancelDelay` y `showBubble` se recrean en cada render: ponerlos en las dependencias haría
+    // correr este efecto siempre, y lo que tiene que dispararlo es el cambio de `disabled`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disabled]);
 
   useEffect(() => cancelDelay, []);
 

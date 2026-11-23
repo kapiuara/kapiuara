@@ -245,6 +245,55 @@ describe("KapiTooltip (DOM)", () => {
       fireEvent.mouseEnter(wrapper);
       expect(show).toHaveBeenCalledTimes(2);
     });
+
+    it("controlado: Escape lo descarta, y cuando `opened` vuelve a true se rearma", () => {
+      stubPopover();
+      const tip = (opened: boolean) => (
+        <KapiTooltip label="Mi trabajo" opened={opened}>
+          <button type="button" aria-label="Mi trabajo" />
+        </KapiTooltip>
+      );
+      const { container, rerender } = renderKapi(tip(true));
+      const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+      expect(wrapper).toHaveAttribute("data-open", "");
+      fireEvent.keyDown(wrapper, { key: "Escape" });
+      expect(wrapper).toHaveAttribute("data-dismissed", "true");
+      expect(wrapper).not.toHaveAttribute("data-open");
+      // El consumidor lo cierra y lo vuelve a abrir. `activate`/`deactivate` salen temprano cuando
+      // es controlado, y son los dos únicos lugares que rearman el descarte: si no se rearma acá,
+      // el tooltip no se muestra nunca más en toda la vida del componente.
+      rerender(tip(false));
+      rerender(tip(true));
+      expect(wrapper).not.toHaveAttribute("data-dismissed");
+      expect(wrapper).toHaveAttribute("data-open", "");
+    });
+
+    it("`disabled` mientras está abierto cierra el popover y descarta el retardo pendiente", () => {
+      vi.useFakeTimers();
+      try {
+        const { show, hide } = stubPopover();
+        const tip = (disabled: boolean) => (
+          <KapiTooltip label="Mi trabajo" disabled={disabled} openDelay={200}>
+            <button type="button" aria-label="Mi trabajo" />
+          </KapiTooltip>
+        );
+        const { container, rerender } = renderKapi(tip(false));
+        const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+        fireEvent.mouseEnter(wrapper);
+        act(() => vi.advanceTimersByTime(200));
+        expect(show).toHaveBeenCalledTimes(1);
+        // `disabled` enmascara `open`, pero eso solo saca `data-open`: el popover sigue MOSTRADO y
+        // `.kapi-tip:hover:not([data-dismissed]) .kapi-tip__bubble` (kapi.css) lo sigue revelando.
+        rerender(tip(true));
+        expect(hide).toHaveBeenCalledTimes(1);
+        // Y estando deshabilitado, ningún retardo pendiente puede volver a abrirlo.
+        fireEvent.mouseEnter(wrapper);
+        act(() => vi.advanceTimersByTime(400));
+        expect(show).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   const rectAt = (left: number) => () => ({
