@@ -47,7 +47,7 @@ describe("primary-derived tokens follow --kapi-primary", () => {
    */
   it.each([
     ["claro: blanco sobre el primario (botón sólido)", ".kapi", "#ffffff", 5.5],
-    ["claro: el primario sobre la card (link)", ".kapi", "#ffffff", 5.5],
+    ["claro: el primario sobre el fondo de la página", ".kapi", "#f4f2fb", 4.96],
     ["oscuro: el primario sobre la card", '.kapi[data-theme="dark"]', "#1e1b2b", 5.31]
   ])("%s", (_caso, selector, contra, esperado) => {
     const primary = parseColor(tokenValue(block(selector), "--kapi-primary") ?? "");

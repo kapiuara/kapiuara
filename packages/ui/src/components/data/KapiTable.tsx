@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -405,7 +406,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * salida explícita del consumidor: la usa un wrapper genérico, donde el tipo de `keyField` no se
    * puede evaluar, y una fila cuyo id es opcional o `null`.
    */
-  const claveDe = (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey));
+  const claveDe = useCallback(
+    (row: T): KapiTableKey => (getRowKey ? getRowKey(row) : (row[keyField] as KapiTableKey)),
+    [getRowKey, keyField]
+  );
 
   const {
     sel,
@@ -420,7 +424,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     activateRow
   } = useTableSelection<T, K>({
     rows: bodyRows,
-    keyField,
     claveDe,
     selectable,
     selectedIds,
@@ -504,8 +507,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   /* ---- virtualización (motor compartido: useVirtualList) ---- */
   const rowKeys = useMemo(
     () => (autoHeight ? bodyRows.map((r) => claveDe(r) as VirtualKey) : undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [autoHeight, bodyRows, keyField, getRowKey]
+    [autoHeight, bodyRows, claveDe]
   );
   const virtualList = useVirtualList({
     enabled: virtual,
