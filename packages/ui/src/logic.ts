@@ -18,6 +18,12 @@ export { groupChatMessages } from "./components/chat/chatLogic";
 export { DIRECT_LABEL_MAX_BARS } from "./components/data/barChartLogic";
 export { SEQ_STEPS } from "./components/data/heatmapLogic";
 export {
+  scatterAxis,
+  scatterInside,
+  scatterPosition,
+  scatterTickLabel
+} from "./components/data/scatterLogic";
+export {
   buildCsv,
   computePagination,
   csvCell,

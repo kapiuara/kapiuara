@@ -56,6 +56,19 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
       "margin-left: 0"
     ]
   },
+  "components/data/KapiScatterChart.css": {
+    reason:
+      "Los dos ejes son numéricos y crecientes, así que el plot va siempre de izquierda a derecha " +
+      '(`dir="ltr"` en el plot), igual que el de líneas: la posición de cada punto sale de una ' +
+      "coordenada x física.",
+    decls: [
+      "padding-left: var(--kapi-scatterchart-gutter)",
+      "left: 0",
+      "right: 0",
+      "right: calc(100% + var(--kapi-space-3))",
+      "left: var(--kapi-chart-x)"
+    ]
+  },
   "components/data/KapiSparkline.css": {
     reason: "El último punto acompaña al SVG, que no se espeja: la tendencia se lee de izquierda a derecha.",
     decls: ["left: var(--kapi-chart-x)"]

@@ -81,7 +81,7 @@ export type KapiChartView = "chart" | "table";
  * El prefijo de clases del gráfico concreto. Es una unión y no un `string` porque un typo acá
  * produce marcado sin estilo que nada detecta: el CSS simplemente no engancha.
  */
-export type KapiChartBlock = "kapi-barchart" | "kapi-linechart";
+export type KapiChartBlock = "kapi-barchart" | "kapi-linechart" | "kapi-scatterchart";
 
 /** Lo mínimo que la cáscara necesita saber de una serie para la leyenda y la tabla. */
 export type KapiChartSeriesInfo = {
@@ -89,6 +89,18 @@ export type KapiChartSeriesInfo = {
   id: string;
   /** Nombre en la leyenda y en la tabla. */
   label: string;
+};
+
+/** Una fila de la tabla cuando el dato no es categoría × serie (ver `tableRows`). */
+export type KapiChartTableRow = {
+  /** Clave de React. */
+  id: string;
+  /** Índice de la serie, para pintar su muestra de color. */
+  slot: number;
+  /** Nombre de la fila (la primera celda, en `<th scope="row">`). */
+  header: string;
+  /** Celdas ya formateadas, en el orden de `categories`. */
+  cells: readonly string[];
 };
 
 export type KapiChartFrameProps = {
@@ -102,6 +114,13 @@ export type KapiChartFrameProps = {
   categories: readonly string[];
   /** El valor de una celda, por índice de serie y de categoría. */
   valueAt: (seriesIndex: number, categoryIndex: number) => number;
+  /**
+   * Filas propias de la tabla, para un gráfico cuyo dato **no** es categoría × serie. La dispersión
+   * es ese caso: cada punto tiene DOS valores (x, y) y no hay una celda por categoría, así que sin
+   * esto su tabla tendría que tirar una de las dos coordenadas. Con `tableRows`, `categories` pasa a
+   * ser el encabezado de las columnas y cada fila trae su propio nombre y sus celdas ya formateadas.
+   */
+  tableRows?: readonly KapiChartTableRow[] | undefined;
   /** La unidad del valor, aplicada a las celdas de la tabla. Ver `KapiChartUnit`. */
   unit?: KapiChartUnit | undefined;
   /** Vista mostrada. */
@@ -168,6 +187,7 @@ export const KapiChartFrame = ({
   series,
   categories,
   valueAt,
+  tableRows,
   unit,
   view,
   onViewChange,
@@ -214,21 +234,35 @@ export const KapiChartFrame = ({
               </tr>
             </thead>
             <tbody>
-              {series.map((s, slot) => (
-                <tr key={s.id}>
-                  <th scope="row">
-                    <span className={`${block}__serie`}>
-                      <ChartSwatch block={block} slot={slot} />
-                      {s.label}
-                    </span>
-                  </th>
-                  {categories.map((category, i) => (
-                    <td key={`${category}-${i}`}>
-                      {withChartUnit(formatDataValue(valueAt(slot, i), formatLocale), unit)}
-                    </td>
+              {tableRows
+                ? tableRows.map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">
+                        <span className={`${block}__serie`}>
+                          <ChartSwatch block={block} slot={row.slot} />
+                          {row.header}
+                        </span>
+                      </th>
+                      {row.cells.map((cell, i) => (
+                        <td key={i}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))
+                : series.map((s, slot) => (
+                    <tr key={s.id}>
+                      <th scope="row">
+                        <span className={`${block}__serie`}>
+                          <ChartSwatch block={block} slot={slot} />
+                          {s.label}
+                        </span>
+                      </th>
+                      {categories.map((category, i) => (
+                        <td key={`${category}-${i}`}>
+                          {withChartUnit(formatDataValue(valueAt(slot, i), formatLocale), unit)}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
             </tbody>
           </table>
         </div>

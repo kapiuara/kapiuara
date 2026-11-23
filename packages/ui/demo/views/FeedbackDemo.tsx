@@ -217,15 +217,18 @@ export const SkeletonDemo = () => (
 
 /** Cuenta regresiva en vivo con tono por umbral. */
 export const CountdownDemo = () => {
-  // Targets relative to mount time so the three states are always demonstrable.
-  const countdowns = useMemo(() => {
-    const now = Date.now();
-    return {
-      far: now + 3 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000,
-      near: now + 2 * 60 * 1000 + 15 * 1000,
-      overdue: now - 90 * 60 * 1000
-    };
-  }, []);
+  // Reloj FIJO, no `Date.now()`: con el reloj real cada corrida de la regresión visual fotografía
+  // un número distinto de segundos y la baseline se mueve sola. Los tres estados se arman como
+  // desplazamientos de ese instante, así siguen siendo demostrables.
+  const AHORA = Date.UTC(2026, 2, 10, 12, 0, 0);
+  const countdowns = useMemo(
+    () => ({
+      far: AHORA + 3 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000,
+      near: AHORA + 2 * 60 * 1000 + 15 * 1000,
+      overdue: AHORA - 90 * 60 * 1000
+    }),
+    [AHORA]
+  );
 
   return (
     <DemoPage
@@ -234,9 +237,9 @@ export const CountdownDemo = () => {
     >
       <DemoCard title="Estados por umbral">
         <div className="kapi-cluster">
-          <KapiCountdown to={countdowns.far} prefix="Cierra en" />
-          <KapiCountdown to={countdowns.near} prefix="Cierra en" />
-          <KapiCountdown to={countdowns.overdue} prefix="Cierra en" />
+          <KapiCountdown to={countdowns.far} now={AHORA} prefix="Cierra en" />
+          <KapiCountdown to={countdowns.near} now={AHORA} prefix="Cierra en" />
+          <KapiCountdown to={countdowns.overdue} now={AHORA} prefix="Cierra en" />
           <KapiCountdown
             to={countdowns.near}
             prefix="Inscripción"

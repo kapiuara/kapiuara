@@ -116,6 +116,7 @@ const {
   KapiSearchChip,
   KapiSegmented,
   KapiSelect,
+  KapiScatterChart,
   KapiSheet,
   KapiSheetBody,
   KapiSheetCell,
@@ -427,6 +428,10 @@ const entries: Record<string, Entry> = {
     render: (r) => (
       <KapiTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
     ),
+    tag: "DIV"
+  },
+  KapiScatterChart: {
+    render: (r) => <KapiScatterChart {...P} title="D" series={[]} ref={r} />,
     tag: "DIV"
   },
   KapiSheet: { render: (r) => <KapiSheet {...P} ref={r} />, tag: "DIV" },

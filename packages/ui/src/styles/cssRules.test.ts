@@ -23,7 +23,11 @@ import { describe, expect, it } from "vitest";
  */
 const NOT_DRAWN: Record<string, readonly string[]> = {
   // El bloque del gráfico es un tipo literal; cada gráfico pasa el suyo por prop (`block`).
-  "components/data/chartFrame.tsx": ["components/data/KapiBarChart.css", "components/data/KapiLineChart.css"],
+  "components/data/chartFrame.tsx": [
+    "components/data/KapiBarChart.css",
+    "components/data/KapiLineChart.css",
+    "components/data/KapiScatterChart.css"
+  ],
   // KapiMasonry importa solo `gapValue`/`gridColumns`; las clases son de KapiStack/Cluster/Grid.
   "components/layout/layoutPrimitives.ts": ["components/layout/layout-primitives.css"],
   // `kapi-tablewrap` lo arma KapiTable; filtros y búsqueda facetada usan el resto de la lógica.

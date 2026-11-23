@@ -43,6 +43,12 @@ export type KapiCountdownProps = Omit<
   nearThresholdMs?: number | undefined;
   /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
   detail?: string | undefined;
+  /**
+   * Fija el "ahora" en lugar de leer el reloj, y **apaga el tick**. Es la misma convención que el
+   * resto de lo que muestra tiempo relativo en el sistema: sin esto, un test y una captura miden
+   * algo distinto en cada corrida y la baseline se mueve sola.
+   */
+  now?: number | undefined;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
   labels?: KapiLabelsOverride<KapiCountdownLabels> | undefined;
   /** Tamaño del badge: `sm` · `md`. */
@@ -60,6 +66,7 @@ export function KapiCountdown({
   tones,
   nearThresholdMs = DEFAULT_NEAR_MS,
   detail,
+  now: nowProp,
   labels,
   size = "md",
   badgeVariant,
@@ -69,17 +76,22 @@ export function KapiCountdown({
   classNames,
   ...rest
 }: KapiCountdownProps) {
-  const [now, setNow] = useState(() => Date.now());
+  const [tick, setNow] = useState(() => Date.now());
+  // Con `now` el reloj lo pone el consumidor y el componente no toca `Date.now()`.
+  const now = nowProp ?? tick;
   const copy = useLabels("countdown", DEFAULT_COUNTDOWN_LABELS, labels);
   // Plural rules follow the provider locale; without one, `es` (the default copy's language).
   const locale = useKapiLocale() ?? DEFAULT_COUNTDOWN_LOCALE;
 
   useEffect(() => {
+    // Con el reloj fijado no hay nada que actualizar: un intervalo corriendo igual sería un
+    // re-render por segundo que no cambia nada de lo que se ve.
+    if (nowProp !== undefined) return undefined;
     // Effects never run on the server, so the timer is SSR-safe by construction.
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [to]);
+  }, [to, nowProp]);
 
   const target = parseTarget(to);
   if (!Number.isFinite(target)) return null;
