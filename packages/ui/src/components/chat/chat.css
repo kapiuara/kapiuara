@@ -270,13 +270,6 @@
     background: var(--kapi-soft);
     color: var(--kapi-ink);
   }
-  /* Sin lift en hover: el botón es fantasma, no hay una superficie que se levante, y el cambio de fondo de
-     arriba ya es el feedback. `:not(:active)` sube la especificidad a (0,5,0) para ganarle al lift global de
-     `.kapi-btn:hover` (0,4,0) sin depender del orden, y deja al `:active` con su micro-press. */
-  .kapi-chatcomposer__side .kapi-btn--icon:hover:not(:active):not(:disabled) {
-    transform: none;
-    box-shadow: none;
-  }
   /* El `resize: none` ya no se repite acá: lo resuelve `textarea.kapi-textarea--auto` en
      `inputsExtra.css`, que es donde vive el contrato del textarea que crece. */
   .kapi-chatcomposer__input {

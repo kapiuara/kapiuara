@@ -80,8 +80,32 @@ describe("el switch de movimiento apaga todos los lifts y micro-press", () => {
       .join("\n")
   );
 
+  // El piso bajó de 5 a 3 cuando se sacaron los cuatro lifts de :hover (botón, FAB y las dos
+  // cards): quedan los cinco micro-press de :active. No es un mínimo deseable, es la red para que
+  // un scanner roto —un regex que deja de matchear— no informe "cero lifts, todo cubierto".
   it("encuentra los lifts del sistema (si esto da 0, el scanner se rompió)", () => {
-    expect(selectors.length).toBeGreaterThan(5);
+    expect(selectors.length).toBeGreaterThan(3);
+  });
+
+  /**
+   * El invariante que reemplazó a tres opt-out por componente.
+   *
+   * Mientras `.kapi-btn:hover` levantaba 1px, `KapiInputGroup`, el `más` del rail y el compositor
+   * del chat tenían cada uno su `transform: none` para apagarlo, y el del chat además tenía su
+   * propio test fijando ese override. Tres parches y un test para cancelar un default: la señal de
+   * que el default estaba mal. Ahora el desplazamiento en hover no existe en ningún lado y esto lo
+   * sostiene en UN lugar, así que un lift nuevo de :hover no necesita un opt-out — no entra.
+   *
+   * El micro-press de `:active` queda fuera a propósito: pasa sólo mientras el botón está apretado,
+   * confirma el click y no puede mover el elemento debajo de un puntero que ya está quieto.
+   */
+  it("ningún :hover desplaza: el movimiento bajo el puntero es sólo del :active", () => {
+    const enHover = selectors.filter((s) => /:hover/.test(s));
+    expect(
+      enHover,
+      `estos selectores desplazan en hover:\n${enHover.join("\n")}\n` +
+        "El hover cambia color, borde o sombra; no la posición."
+    ).toEqual([]);
   });
 
   it.each([
@@ -89,7 +113,10 @@ describe("el switch de movimiento apaga todos los lifts y micro-press", () => {
     ["el disparador in-app", IN_APP_PREFIX, IN_APP_PREFIX]
   ])("cada lift está en la lista de %s", (_label, findPrefix, selectorPrefix) => {
     const list = gateList(findPrefix);
-    expect(list.length, "no se encontró la regla del gate").toBeGreaterThan(5);
+    // Mismo piso que arriba, y por el mismo motivo: la lista pasó de 9 entradas a 5 al salir los
+    // cuatro lifts de :hover. El número no es un objetivo, es la red para que un regex que dejó de
+    // matchear no se lea como "la regla del gate está vacía, así que todo está cubierto".
+    expect(list.length, "no se encontró la regla del gate").toBeGreaterThan(3);
     const missing = selectors.filter((selector) => !list.includes(`${selectorPrefix}${selector}`));
     expect(missing, `faltan en el gate: ${missing.join(", ")}`).toEqual([]);
   });

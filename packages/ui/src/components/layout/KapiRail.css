@@ -107,9 +107,6 @@
     .kapi-rail__more > .kapi-btn > svg:last-child {
       display: none;
     }
-    .kapi-rail__more > .kapi-btn:hover:not(:active):not(:disabled) {
-      transform: none;
-    }
     .kapi-rail__more--on > .kapi-btn {
       color: var(--kapi-primary-ink);
     }

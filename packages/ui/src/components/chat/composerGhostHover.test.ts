@@ -15,14 +15,13 @@ const bodyOf = (selector: string): string => {
   return css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
 };
 
+// Acá había un test que exigía `transform: none` y `box-shadow: none` en una regla propia del
+// compositor. Se fue con la regla: fijaba el MECANISMO (un override) en vez del resultado, y el
+// mecanismo existía sólo porque `.kapi-btn:hover` levantaba 1px. Sin ese lift el override es código
+// muerto, y el resultado —que el hover no desplace— lo cubre ahora un gate global en
+// `styles/motionLifts.test.ts`, para toda la librería y no para estos dos botones.
 describe("botones fantasma del composer en hover", () => {
-  it("no se levantan ni ganan sombra", () => {
-    const body = bodyOf(".kapi-chatcomposer__side .kapi-btn--icon:hover:not(:active):not(:disabled)");
-    expect(body).toMatch(/transform:\s*none/);
-    expect(body).toMatch(/box-shadow:\s*none/);
-  });
-
-  it("siguen mostrando el cambio de fondo", () => {
+  it("muestran el cambio de fondo, que es todo su feedback", () => {
     const body = bodyOf(".kapi-chatcomposer__side .kapi-btn--icon:hover:not(:disabled)");
     expect(body).toMatch(/background:\s*var\(--kapi-soft\)/);
   });

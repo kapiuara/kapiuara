@@ -24,6 +24,19 @@
 
 ### Cambiado
 
+- **Ningún `:hover` de la librería desplaza.** Se sacaron los cuatro lifts que quedaban: el
+  `translateY(-1px)` de `.kapi-btn` y `.kapi-fab`, y el `translateY(-2px)` de
+  `.kapi-card--interactive` y `.kapi-accesscard`. El hover cambia color, borde o sombra; la posición
+  no se mueve. El micro-press de `:active` se queda: pasa sólo mientras el botón está apretado,
+  confirma el click y no puede mover el elemento bajo un puntero que ya está quieto.
+
+  La prueba de que el default estaba mal es que **tres componentes lo cancelaban a mano** con
+  `transform: none` —`KapiInputGroup`, el `más` de `KapiRail` y el compositor del chat— y el del chat
+  tenía además un test fijando ese override. Un default que sus propios consumidores apagan no es un
+  default. Los tres opt-out se borraron y en su lugar hay **un** gate en `motionLifts.test.ts`: si un
+  `:hover` vuelve a desplazar, falla nombrando el selector. Verificado mutando. De paso salieron 8
+  líneas muertas de las dos listas del gate de movimiento, que apagaban lifts que ya no existen.
+
 - **`KapiCard interactive` ya no se levanta en hover.** Hacía `translateY(-2px)` más sombra; ahora
   cambia sólo la elevación. Mover físicamente un elemento bajo el puntero cuesta tres cosas
   concretas: el elemento se corre DEBAJO del cursor, así que cerca del borde el hover entra y sale
