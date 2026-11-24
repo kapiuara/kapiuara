@@ -53,10 +53,6 @@
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
   }
-  .kapi .kapi-btn:hover:not(:active):not(:disabled),
-  .kapi .kapi-fab:hover:not(:active):not(:disabled),
-  .kapi .kapi-card--interactive:hover:not(:active),
-  .kapi .kapi-accesscard:hover,
   .kapi .kapi-btn:active,
   .kapi .kapi-fab:active,
   .kapi .kapi-fab-main:active,
@@ -90,10 +86,6 @@
   animation-duration: 2.4s !important;
   animation-iteration-count: infinite !important;
 }
-.kapi[data-motion="reduced"] .kapi-btn:hover:not(:active):not(:disabled),
-.kapi[data-motion="reduced"] .kapi-fab:hover:not(:active):not(:disabled),
-.kapi[data-motion="reduced"] .kapi-card--interactive:hover:not(:active),
-.kapi[data-motion="reduced"] .kapi-accesscard:hover,
 .kapi[data-motion="reduced"] .kapi-btn:active,
 .kapi[data-motion="reduced"] .kapi-fab:active,
 .kapi[data-motion="reduced"] .kapi-fab-main:active,
@@ -1272,11 +1264,10 @@
   .kapi-fab:active {
     transform: scale(0.95);
   }
-  /* Hover: lift sutil (sólo si no está presionado ni deshabilitado). */
-  .kapi-btn:hover:not(:active):not(:disabled),
-  .kapi-fab:hover:not(:active):not(:disabled) {
-    transform: translateY(-1px);
-  }
+  /* Ningún :hover desplaza: sólo el :active de arriba. Había un `translateY(-1px)` y se sacó —el
+     elemento se corre debajo del puntero y el hover parpadea cerca del borde—, y la prueba de que
+     el default estaba mal es que TRES componentes lo cancelaban con `transform: none`. Lo fija
+     `motionLifts.test.ts`; el detalle está en el CHANGELOG. */
   .kapi-btn--primary:hover:not(:active):not(:disabled) {
     box-shadow: var(--kapi-shadow-primary-hover);
   }

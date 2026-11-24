@@ -115,9 +115,10 @@
     width: var(--kapi-inputgroup-h);
     padding: 0;
   }
-  /* Botón pegado: sin lift ni press (se movería fuera de la caja); el hover es de color.
-     La clase repetida sube la especificidad sobre los :hover/:active de .kapi-btn. */
-  .kapi-inputgroup > .kapi-btn.kapi-btn:is(:hover, :active):not(:disabled) {
+  /* Botón pegado: sin micro-press, que lo sacaría de la caja del grupo; el hover es de color.
+     Ya no hace falta nombrar `:hover` —el lift global se sacó— pero el `:active` sigue escalando.
+     La clase repetida sube la especificidad sobre el `:active` de `.kapi-btn`. */
+  .kapi-inputgroup > .kapi-btn.kapi-btn:active:not(:disabled) {
     transform: none;
   }
   .kapi-inputgroup > .kapi-btn:not(.kapi-btn--primary):hover:not(:disabled) {

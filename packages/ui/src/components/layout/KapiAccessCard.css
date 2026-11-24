@@ -15,7 +15,7 @@
     cursor: pointer;
     transition:
       border-color var(--kapi-dur-fast) ease,
-      transform var(--kapi-dur-fast) var(--kapi-ease),
+      border-color var(--kapi-dur-fast) var(--kapi-ease),
       box-shadow var(--kapi-dur-fast) ease;
   }
   /* Es una card clickeable: mismo hover-lift que `.kapi-card--interactive`, con la misma
@@ -24,7 +24,6 @@
      hundida (de ahí el "se ve más oscura": el fondo siempre fue `--kapi-card` blanco). */
   .kapi-accesscard:hover {
     border-color: var(--ac-fg);
-    transform: translateY(-2px);
     box-shadow: var(--kapi-shadow-card-hover);
   }
   .kapi-accesscard:focus-visible {
