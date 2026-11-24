@@ -202,6 +202,20 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * escondelo o hacelo cambiar el valor que le pasás acá.
    */
   theme?: KapiTheme | undefined;
+  /**
+   * La raíz OCUPA LA VENTANA en vez de medir lo que su contenido: `100dvh`, recorta, y pinta el
+   * fondo de página. Es el mismo marco que monta `KapiShell`, sin su rail, su panel ni su menú de
+   * clic derecho.
+   *
+   * Para qué: una app que ES la página entera pero arma su propio layout —por ejemplo con una
+   * cabecera de ancho completo por encima del panel, que `KapiShell` no puede dar porque su panel
+   * y su contenido son hermanos de una fila flex—. Sin esto hay que empatarle a mano la
+   * especificidad a `.kapi.kapi--embed` (0,2,0) desde la app.
+   *
+   * El default sigue siendo embeber, que es para lo que existe `KapiRoot`.
+   * @default false
+   */
+  fullscreen?: boolean | undefined;
 };
 
 /**
@@ -212,7 +226,8 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
  *
  * Los overlays sin ancla que se abren adentro (modal, offcanvas, confirm, paleta de comandos,
  * toasts) se montan en ESTA raíz: con varias raíces en una página, cada una se queda con los suyos.
- * Para una app entera va `KapiShell`.
+ * Para una app entera va `KapiShell`; con `fullscreen` esta raíz ocupa la ventana igual que él,
+ * para una app que arma su propio layout (por ejemplo con cabecera de ancho completo).
  *
  *   <KapiRoot>
  *     <KapiButton onClick={…}>Inscribirme</KapiButton>
@@ -228,6 +243,7 @@ export const KapiRoot = ({
   theme,
   style,
   ref,
+  fullscreen = false,
   ...rest
 }: KapiRootProps) => {
   const wiring = useKapiRootWiring({
@@ -244,7 +260,7 @@ export const KapiRoot = ({
       <div
         {...(wiring.dir ? { dir: wiring.dir } : {})}
         {...rest}
-        className={joinClasses("kapi", "kapi--embed", className)}
+        className={joinClasses("kapi", !fullscreen && "kapi--embed", className)}
         {...wiring.attrs}
       >
         {children}

@@ -217,4 +217,35 @@ describe("varias raíces: los overlays sin ancla van a la suya (DOM)", () => {
     expect((await openModal()).parentElement).toBe(custom);
     custom.remove();
   });
+
+  it("por defecto embebe: la raíz lleva kapi--embed y mide lo que su contenido", () => {
+    render(
+      <KapiRoot data-testid="raiz">
+        <span>hola</span>
+      </KapiRoot>
+    );
+    const raiz = screen.getByTestId("raiz");
+    expect(raiz).toHaveClass("kapi");
+    expect(raiz).toHaveClass("kapi--embed");
+  });
+
+  it("con `fullscreen` NO lleva kapi--embed, así la raíz ocupa la ventana como el shell", () => {
+    render(
+      <KapiRoot fullscreen data-testid="raiz">
+        <span>hola</span>
+      </KapiRoot>
+    );
+    const raiz = screen.getByTestId("raiz");
+    expect(raiz).toHaveClass("kapi");
+    expect(raiz).not.toHaveClass("kapi--embed");
+  });
+
+  it("`fullscreen` conserva la className de la app", () => {
+    render(
+      <KapiRoot fullscreen className="mi-app" data-testid="raiz">
+        <span>hola</span>
+      </KapiRoot>
+    );
+    expect(screen.getByTestId("raiz")).toHaveClass("mi-app");
+  });
 });
