@@ -1,5 +1,34 @@
 # Changelog — @kapiuara/ui
 
+## 0.21.0
+
+### Agregado
+
+- **`@kapiuara/ui/prose.css`: la capa de documento.** Estiliza un bloque de Markdown ya renderizado
+  —elementos desnudos: `<h2>`, `<p>`, `<ul>`, `<table>`— con la medida, el interlineado y el ritmo
+  vertical de un documento. Se aplica con la clase `kapi-prose`. Salió de la primera app real: la
+  librería tenía las PIEZAS de documentación (`KapiCodeBlock`, `KapiDiff`) pero nada que ordenara un
+  documento entero, así que cada app que renderiza Markdown reinventaba lo mismo. Medido en la wiki
+  antes de esta hoja: `line-height: normal` (≈1.2), líneas de 108 caracteres y 8 de 9 párrafos con
+  margen 0; después, 68ch, 1.65 y cero párrafos sin ritmo. **`KapiText` no sirve para esto, y está
+  bien que no sirva:** fija sólo `margin: 0` y hereda tamaño, color y peso como un `<span>`, que es
+  lo que permite meterlo dentro de cualquier cosa; una primitiva que hereda y una capa que impone
+  ritmo son dos trabajos distintos. **Usa una escala de lectura propia:** los `--kapi-fs-*` son una
+  escala de UI densa (`--kapi-fs-body` es 13.5px), correcta para chrome y chica para leer, así que
+  la prosa arranca en `1rem` sobre la base del navegador. La medida (`--kapi-prose-measure`, 68ch) y
+  el interlineado (`--kapi-prose-lh`, 1.65) se pisan con variables, sin pelear selectores. Es
+  **opt-in** como `host.css`: una app de UI densa no la importa y no paga sus bytes — verificado con
+  448 pruebas visuales y de accesibilidad en verde sin mover una sola baseline. Ojo al componer: en
+  un bloque de prosa conviene emitir elementos desnudos, porque `KapiTitle` deriva un `size` del
+  `level` cuyo modificador (0,3,0) le gana a la capa (0,2,1) y deja el título en la escala de UI.
+
+### Interno
+
+- `scripts/host-css.mjs` pasa a `scripts/standalone-css.mjs` y copia la lista de hojas opt-in en vez
+  de una sola. Las entradas CSS que `attw` no puede juzgar ahora se derivan del `exports` en vez de
+  estar escritas a mano: agregar `./host.css` había dejado `check:package` en rojo, y ese gate corre
+  sólo en el CI, así que el síntoma aparecía recién al cortar el release.
+
 ## 0.20.0
 
 ### Agregado
