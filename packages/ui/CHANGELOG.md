@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 0.20.0
+
+### Agregado
+
+- **`KapiRoot` acepta `fullscreen`.** La raíz ocupa la ventana (`100dvh`, recorta, pinta el fondo)
+  en vez de medir lo que su contenido. `KapiRoot` siempre agregaba `kapi--embed`, cuya regla
+  `.kapi.kapi--embed` lleva especificidad 0,2,0 **a propósito** para ganarle a `.kapi` sin depender
+  del orden de las hojas — y no había forma de desactivarla. Una app que ES la página entera pero
+  arma su propio layout no tenía salida: `KapiShell` es la única raíz de pantalla completa, y su
+  panel y su contenido son hermanos de una fila flex, así que **no puede dar una cabecera de ancho
+  completo por encima del panel**, que es el layout de cualquier wiki, documentación o panel de
+  administración. Quedaba empatarle la especificidad a mano desde la app. Salió de construir la
+  primera app real sobre la librería. El default no cambia: sin la prop, `KapiRoot` sigue embebiendo.
+
+- **`@kapiuara/ui/host.css`: el reset del host, como entrada opt-in.** `KapiShell` monta una raíz de
+  `100dvh` y el `margin: 8px` que el navegador le pone al `<body>` por defecto la empuja 16px fuera
+  de la ventana: el documento entero scrollea y se ve un reborde alrededor de la app, con una barra
+  de scroll que no corresponde a ningún contenido. Lo sufría **toda** app que consume la librería, y
+  hasta ahora cada una copiaba el mismo bloque de CSS desde el README. Ahora es un import.
+  **Sigue siendo opt-in, no entra en `styles.css`:** una app que monta la librería como isla dentro
+  de otra página recibiría un pisotón al margen de su host, que es exactamente lo que la decisión de
+  no escribir fuera de `.kapi` existe para evitar (ver «Sin `@layer`»). La hoja hace una sola cosa:
+  `margin: 0` en `html`/`body`, y `height: 100%` en `html`, `body` y `body > #root`.
+
 ## 0.19.0
 
 ### Cambiado

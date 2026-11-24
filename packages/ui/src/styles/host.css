@@ -1,0 +1,25 @@
+/* Reset mínimo del host. Entrada OPT-IN (`@kapiuara/ui/host.css`): la librería no pisa estilos
+   fuera de `.kapi` por defecto, así que esto sólo aplica si la app lo importa a propósito.
+   Lo importa la app que ES la página entera; una app que monta la librería como isla dentro de
+   otra página NO lo importa, porque le pisaría el margen a su host.
+
+   Resuelve un solo problema, medido: `KapiShell` monta una raíz de `100dvh` y el `margin: 8px`
+   que el navegador le pone al `<body>` por defecto la empuja 16px fuera de la ventana, así que el
+   documento entero scrollea y se ve un reborde alrededor de la app. En Chromium a 1440×900,
+   `documentElement.scrollHeight` da 916 contra 900 de `clientHeight`: exactamente los dos márgenes.
+   Es desconcertante porque adentro no desborda nada, así que la barra de scroll no corresponde a
+   ningún contenido. */
+
+html,
+body {
+  margin: 0;
+}
+
+/* El alto es para la app cuya raíz usa `height: 100%` en vez de `100dvh`. `#root` es la convención
+   de la plantilla de Vite y va acotado a hijo directo de `<body>`, para no agarrar un `#root`
+   cualquiera más abajo. Con otro id, la app agrega su propia línea. */
+html,
+body,
+body > #root {
+  height: 100%;
+}

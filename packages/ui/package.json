@@ -33,6 +33,7 @@
     "./styles.css": "./dist/kapi.css",
     "./styles.layered.css": "./dist/kapi.layered.css",
     "./base.css": "./dist/css/base.css",
+    "./host.css": "./dist/host.css",
     "./package.json": "./package.json"
   },
   "imports": {
@@ -46,7 +47,7 @@
   ],
   "scripts": {
     "dev": "vite --config vite.demo.config.ts",
-    "build": "vite build && vite build -c vite.css.config.ts && node scripts/css-modules.mjs && node scripts/check-use-client.mjs && node scripts/layer-css.mjs && tsc -p tsconfig.build.json && node scripts/fix-dts.mjs && node scripts/check-node-import.mjs",
+    "build": "vite build && vite build -c vite.css.config.ts && node scripts/css-modules.mjs && node scripts/check-use-client.mjs && node scripts/layer-css.mjs && node scripts/host-css.mjs && tsc -p tsconfig.build.json && node scripts/fix-dts.mjs && node scripts/check-node-import.mjs",
     "build:demo": "pnpm --filter @kapiuara/tokens build && vite build --config vite.demo.config.ts",
     "prepublishOnly": "pnpm build",
     "preview": "vite preview --config vite.demo.config.ts",

@@ -207,16 +207,17 @@ fuera de la ventana: el documento entero scrollea y se ve un reborde alrededor d
 Chromium a 1440×900: `documentElement.scrollHeight` 916 contra 900 de `clientHeight`, exactamente
 los dos márgenes. Es desconcertante porque adentro no desborda nada, así que la barra de scroll no
 corresponde a ningún contenido. La librería no pisa los estilos del host a propósito (ver «Sin
-`@layer`»), así que esto lo pone la app, una vez:
+`@layer`»), así que esto es **opt-in**: la app que ES la página entera lo importa una vez, al lado
+de la hoja de estilos.
 
-```css
-html,
-body,
-#root {
-  margin: 0;
-  height: 100%;
-}
+```ts
+import "@kapiuara/ui/styles.css";
+import "@kapiuara/ui/host.css";
 ```
+
+**No lo importa** una app que monta la librería como isla dentro de otra página: le pisaría el
+margen a su host. Ese caso escribe el reset a mano, acotado a su propio contenedor. Con una raíz que
+no sea `#root`, la app agrega su línea de alto; el margen ya queda resuelto.
 
 **`fill` es un contrato de a dos.** El padre tiene que tener alto y el hijo que crece tiene que
 pedirlo: `KapiStack fill` + `KapiTable fill`. Con uno solo no pasa nada, y el síntoma es mudo — la
