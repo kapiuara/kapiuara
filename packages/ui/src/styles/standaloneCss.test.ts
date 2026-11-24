@@ -1,0 +1,116 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const RAIZ = join(import.meta.dirname, "../..");
+const leer = (rel: string) => readFileSync(join(RAIZ, rel), "utf8");
+const sinComentarios = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+/**
+ * La lista de hojas sale de la FUENTE del script, no de importarlo: un `.mjs` no tiene
+ * declaraciones y el typecheck lo rechaza. Leerlo como texto además verifica lo que el build
+ * realmente ejecuta, que es el archivo, no un módulo cargado aparte.
+ */
+const hojasDelBuild = (): string[] => {
+  const lista = /export const HOJAS = \[([^\]]*)\]/.exec(leer("scripts/standalone-css.mjs"))?.[1];
+  if (lista === undefined) throw new Error("scripts/standalone-css.mjs ya no declara HOJAS");
+  return [...lista.matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
+};
+
+const selectores = (css: string) =>
+  sinComentarios(css)
+    .match(/^[^{}]+(?=\{)/gm)
+    ?.map((s) => s.trim().replace(/\s+/g, " ")) ?? [];
+
+/**
+ * El contrato de las entradas CSS opt-in. Son CSS y empaquetado, que es justo lo que ni los tests
+ * de DOM ni el typecheck miran: jsdom no aplica estilos, y un export que apunta a un archivo que
+ * el build no emite rompe recién en el consumidor.
+ */
+describe("las hojas opt-in: el export, el paso de build y el archivo", () => {
+  it("cada hoja declarada por el build tiene su export y su fuente", () => {
+    const pkg = JSON.parse(leer("package.json")) as {
+      exports: Record<string, unknown>;
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.build).toContain("scripts/standalone-css.mjs");
+    for (const hoja of hojasDelBuild()) {
+      expect(pkg.exports[`./${hoja}.css`]).toBe(`./dist/${hoja}.css`);
+      expect(existsSync(join(RAIZ, `src/styles/${hoja}.css`))).toBe(true);
+    }
+  });
+
+  it("no hay un export opt-in sin su paso de build", () => {
+    const pkg = JSON.parse(leer("package.json")) as { exports: Record<string, string> };
+    // Las otras entradas CSS las emite el pipeline de Vite, no este script.
+    const DEL_PIPELINE = ["./styles.css", "./styles.layered.css", "./base.css"];
+    const declaradas = Object.keys(pkg.exports)
+      .filter((k) => k.endsWith(".css") && !DEL_PIPELINE.includes(k))
+      .map((k) => k.replace(/^\.\/|\.css$/g, ""));
+    expect(declaradas.sort()).toEqual(hojasDelBuild().sort());
+  });
+});
+
+describe("host.css: el reset del host", () => {
+  it("resuelve el problema que dice resolver: margen 0 en html y body", () => {
+    expect(sinComentarios(leer("src/styles/host.css"))).toMatch(/html\s*,\s*body\s*\{[^}]*margin:\s*0/);
+  });
+
+  it("NO toca nada más que html, body y la raíz de la app", () => {
+    // Si alguien le agrega un reset de `*`, de tipografía o de componentes, esto se pone en rojo:
+    // la hoja existe para UN problema medido, no para ser un reset de propósito general.
+    expect(selectores(leer("src/styles/host.css"))).toEqual(["html, body", "html, body, body > #root"]);
+  });
+});
+
+describe("prose.css: la capa de documento", () => {
+  it("no puede escapar del bloque de prosa", () => {
+    // Esta hoja estiliza elementos DESNUDOS (`p`, `ul`, `table`), así que un selector que se
+    // escape del contenedor le pisa la tipografía a la app entera. Todos tienen que estar
+    // calificados por `.kapi-prose`: es la diferencia entre una capa opt-in y un reset.
+    const fuera = selectores(leer("src/styles/prose.css")).filter((s) =>
+      s.split(",").some((parte) => !parte.includes(".kapi-prose"))
+    );
+    expect(fuera).toEqual([]);
+  });
+
+  it("fija las tres cifras de legibilidad que justifican la hoja", () => {
+    const css = sinComentarios(leer("src/styles/prose.css"));
+    const raiz = /\.kapi\s+\.kapi-prose\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    // Interlineado de cuerpo: 1.5 es el piso que citan las guías, 1.6-1.7 lo recomendado con
+    // columna ancha. Sin unidad, para que escale con el tamaño que elija el usuario.
+    const lh = /--kapi-prose-lh:\s*([\d.]+)\s*;/.exec(raiz)?.[1];
+    expect(Number(lh)).toBeGreaterThanOrEqual(1.5);
+    // Medida: el rango que repiten las fuentes es 50-75 caracteres. Antes de esta hoja la wiki
+    // medía 108 y por eso se leía mal.
+    const ancho = /--kapi-prose-measure:\s*(\d+)ch\s*;/.exec(raiz)?.[1];
+    expect(Number(ancho)).toBeGreaterThanOrEqual(50);
+    expect(Number(ancho)).toBeLessThanOrEqual(75);
+    // Y el cuerpo en 1rem: la escala `--kapi-fs-*` del sistema es de UI densa (body 13.5px) y en
+    // prosa se lee chica. `rem` respeta el tamaño base que el usuario configuró en el navegador.
+    expect(raiz).toMatch(/font-size:\s*1rem/);
+  });
+
+  it("ata el título al texto que encabeza, no al que termina", () => {
+    // Margen de arriba mayor que el de abajo. Con los dos iguales el título flota entre bloques y
+    // hay que leer para saber a cuál pertenece; es el ritmo, no un detalle de gusto.
+    const css = sinComentarios(leer("src/styles/prose.css"));
+    const m = /margin-block:\s*([\d.]+)em\s+([\d.]+)em/.exec(css);
+    expect(m).not.toBeNull();
+    expect(Number(m?.[1])).toBeGreaterThan(Number(m?.[2]));
+  });
+});
+
+describe("KapiRoot fullscreen: el contrato vive en el CSS, no en la clase", () => {
+  it("`.kapi` ya trae el alto de ventana: eso es lo que `fullscreen` deja pasar", () => {
+    expect(leer("src/styles/shell.css")).toMatch(/\.kapi\s*\{[^}]*height:\s*100dvh/);
+  });
+
+  it("`kapi--embed` es lo que lo deshace, y por eso `fullscreen` lo omite", () => {
+    const embed = /\.kapi\.kapi--embed\s*\{([^}]*)\}/.exec(leer("src/components/layout/KapiRoot.css"));
+    expect(embed).not.toBeNull();
+    // Si alguna de estas dos se va de la regla, omitir la clase deja de dar pantalla completa
+    // y `fullscreen` pasaría a no hacer nada, con sus tests de clase igual de verdes.
+    expect(embed?.[1]).toMatch(/height:\s*auto/);
+    expect(embed?.[1]).toMatch(/display:\s*block/);
+  });
+});

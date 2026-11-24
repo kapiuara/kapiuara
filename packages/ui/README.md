@@ -219,6 +219,49 @@ import "@kapiuara/ui/host.css";
 margen a su host. Ese caso escribe el reset a mano, acotado a su propio contenedor. Con una raíz que
 no sea `#root`, la app agrega su línea de alto; el margen ya queda resuelto.
 
+### `prose.css`: la capa de documento
+
+La otra entrada **opt-in**. Estiliza un bloque de Markdown ya renderizado —elementos desnudos:
+`<h2>`, `<p>`, `<ul>`, `<table>`— con la medida, el interlineado y el ritmo vertical de un
+documento. La importa la app que muestra documentos (wiki, docs, centro de ayuda, changelog); una
+app de UI densa no la importa y no paga sus bytes.
+
+```ts
+import "@kapiuara/ui/styles.css";
+import "@kapiuara/ui/prose.css";
+```
+
+```tsx
+<div className="kapi-prose" dangerouslySetInnerHTML={{ __html: htmlDelMarkdown }} />
+```
+
+**`KapiText` no sirve para esto, y está bien que no sirva.** Fija sólo `margin: 0` y hereda tamaño,
+color y peso como un `<span>`, que es justo lo que permite meterlo dentro de cualquier cosa. Una
+primitiva que hereda y una capa que impone ritmo son dos trabajos distintos. Medido en la primera
+app real antes de que esta hoja existiera: `line-height: normal` (≈1.2), líneas de 108 caracteres y
+8 de 9 párrafos con margen 0.
+
+**Usa una escala de lectura propia, no los `--kapi-fs-*`.** Los tokens del sistema son una escala de
+UI densa (`--kapi-fs-body` es 13.5px): correcta para chrome de aplicación, chica para leer. La
+prosa arranca en `1rem` sobre la base del navegador, que es el tamaño que el usuario puede cambiar
+en su configuración.
+
+Las tres cifras se pisan con variables, sin pelear selectores:
+
+| Variable               | Default | Por qué                                                                                                   |
+| ---------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `--kapi-prose-measure` | `68ch`  | El rango que repiten las fuentes de tipografía es 50-75 caracteres por línea.                             |
+| `--kapi-prose-lh`      | `1.65`  | 1.5 es el piso citado; 1.6-1.7 lo recomendado cuando la columna es ancha. Los títulos van en 1.25 aparte. |
+
+**En un bloque de prosa, emití elementos desnudos.** `KapiTitle` deriva un `size` del `level` y su
+modificador `.kapi-text--Nxl` tiene especificidad (0,3,0), que le gana a la capa (0,2,1): el título
+se queda con la escala de UI en vez de la de lectura. Los componentes son para el chrome de la app;
+el documento lo ordena `kapi-prose`.
+
+**Ojo con lo que se dice de WCAG.** El criterio 1.4.12 **no** exige un `line-height` de 1.5 de base:
+exige que el contenido no se pierda cuando el usuario **fuerza** 1.5×. Varias guías lo citan mal.
+Esta hoja cumple lo segundo por usar valores sin unidad y `em`.
+
 **`fill` es un contrato de a dos.** El padre tiene que tener alto y el hijo que crece tiene que
 pedirlo: `KapiStack fill` + `KapiTable fill`. Con uno solo no pasa nada, y el síntoma es mudo — la
 tabla mide lo que miden sus filas y el pie se va de la pantalla.
