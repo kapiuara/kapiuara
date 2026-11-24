@@ -1,0 +1,177 @@
+/* Capa de PROSA: estiliza un bloque de Markdown ya renderizado (`<h2>`, `<p>`, `<ul>`, `<table>`…).
+   Entrada OPT-IN (`@kapiuara/ui/prose.css`), igual que `host.css`: una app de UI densa no la
+   importa y no paga sus bytes; la importa la que muestra documentos (wiki, docs, centro de ayuda,
+   changelog).
+
+   POR QUÉ EXISTE. La librería tenía las PIEZAS de documentación (`KapiCodeBlock`, `KapiDiff`) pero
+   nada que ordenara un documento entero, así que cada app que renderiza Markdown reinventaba el
+   interlineado, el ancho de línea y el ritmo vertical. Medido en la wiki de la UCU antes de esta
+   hoja: `line-height: normal` (≈1.2), líneas de 108 caracteres y 8 de 9 párrafos con margen 0.
+   Se leía apretado y difícil, y no era un defecto de la app: era un hueco de la librería.
+
+   `KapiText` NO sirve para esto, y está bien que no sirva: fija sólo `margin: 0` y hereda tamaño,
+   color y peso como un `<span>`, que es lo que permite meterlo dentro de cualquier cosa. Una
+   primitiva que hereda y una capa de prosa que impone ritmo son dos trabajos distintos.
+
+   ESCALA PROPIA, A PROPÓSITO. Los `--kapi-fs-*` del sistema son una escala de UI densa
+   (`--kapi-fs-body` es 13.5px): correcta para chrome de aplicación, chica para leer un documento.
+   La prosa define su escala local en `rem` sobre una base de 16px, que es el default del navegador
+   y el tamaño que el usuario puede cambiar en su configuración. Son variables locales de la regla,
+   no tokens del sistema: la convención del repo lo permite y así la app las puede pisar.
+
+   Las tres cifras no son gusto. Ancho de línea: el rango que repiten las fuentes de tipografía es
+   50-75 caracteres, con ~66 de punto medio; 108 estaba muy afuera. Interlineado: 1.5 es el piso
+   que se cita y 1.6-1.7 lo recomendado cuando la columna es ancha. Títulos más apretados (1.1-1.3)
+   porque el texto grande necesita menos aire. OJO con lo que se dice de WCAG: 1.4.12 NO exige un
+   `line-height` de 1.5 de base, exige que el contenido no se pierda cuando el usuario FUERZA 1.5×;
+   varias guías lo citan mal. Esta hoja cumple lo segundo por usar valores sin unidad y `em`. */
+
+.kapi .kapi-prose {
+  --kapi-prose-lh: 1.65;
+  --kapi-prose-measure: 68ch;
+
+  font-size: 1rem;
+  line-height: var(--kapi-prose-lh);
+  color: var(--kapi-ink);
+
+  /* El ancho se acota ACÁ y no en cada hijo para que el bloque entero tenga una medida sola. Una
+     app que necesita todo el ancho (una tabla enorme) pisa la variable en vez de pelear selectores. */
+  max-width: var(--kapi-prose-measure);
+}
+
+/* El primero y el último sin margen: el ritmo lo pone el documento, no el borde del contenedor. */
+.kapi .kapi-prose > :first-child {
+  margin-top: 0;
+}
+.kapi .kapi-prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* RITMO. El margen de ARRIBA de un título es mucho mayor que el de abajo, y eso es el punto: así
+   el título queda pegado al texto que encabeza y separado del que termina. Con el mismo margen
+   arriba y abajo, un título flota entre dos bloques y hay que leer para saber a cuál pertenece. */
+.kapi .kapi-prose h1,
+.kapi .kapi-prose h2,
+.kapi .kapi-prose h3,
+.kapi .kapi-prose h4,
+.kapi .kapi-prose h5,
+.kapi .kapi-prose h6 {
+  margin-block: 2em 0.6em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--kapi-ink);
+  /* `balance` reparte las palabras entre líneas en un título de dos líneas, que es donde se nota. */
+  text-wrap: balance;
+}
+
+.kapi .kapi-prose h1 {
+  font-size: 2rem;
+  letter-spacing: -0.015em;
+}
+.kapi .kapi-prose h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.kapi .kapi-prose h3 {
+  font-size: 1.25rem;
+}
+.kapi .kapi-prose h4 {
+  font-size: 1.0625rem;
+}
+.kapi .kapi-prose h5,
+.kapi .kapi-prose h6 {
+  font-size: 1rem;
+}
+
+/* Un `h2` después de un `h1` no necesita los 2em: no hay texto del que separarse. */
+.kapi .kapi-prose h1 + h2,
+.kapi .kapi-prose h2 + h3,
+.kapi .kapi-prose h3 + h4 {
+  margin-top: 1em;
+}
+
+.kapi .kapi-prose p {
+  margin-block: 0 1.15em;
+}
+
+/* Listas: el sangrado va en `padding-inline-start` para que el marcador quede DENTRO del bloque y
+   alineado con el texto. Y se deja el flujo normal: un contenedor flex convierte los `li` en ítems
+   flex, que pierden `display: list-item`, y entonces desaparecen los bullets. */
+.kapi .kapi-prose ul,
+.kapi .kapi-prose ol {
+  margin-block: 0 1.15em;
+  padding-inline-start: 1.5em;
+}
+.kapi .kapi-prose li + li {
+  margin-top: 0.35em;
+}
+/* Una lista anidada se pega a su padre: el salto de párrafo acá rompe el grupo visual. */
+.kapi .kapi-prose li > ul,
+.kapi .kapi-prose li > ol {
+  margin-block: 0.35em 0;
+}
+.kapi .kapi-prose li > p {
+  margin-bottom: 0.5em;
+}
+
+.kapi .kapi-prose blockquote {
+  margin-block: 0 1.15em;
+  margin-inline: 0;
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--kapi-border);
+  color: var(--kapi-muted);
+}
+
+/* Código en línea: no hereda el tamaño del cuerpo sin corregir. Una monoespaciada con la misma
+   medida en px se VE más grande que la de texto (altura de x mayor), así que se baja a 0.9em. */
+.kapi .kapi-prose :not(pre) > code {
+  padding: 0.15em 0.35em;
+  font-family: var(--kapi-font-mono);
+  font-size: 0.9em;
+  background: var(--kapi-soft);
+  border-radius: var(--kapi-radius-xs);
+}
+
+.kapi .kapi-prose pre {
+  margin-block: 0 1.15em;
+  overflow-x: auto;
+}
+
+.kapi .kapi-prose hr {
+  margin-block: 2em;
+  border: 0;
+  border-top: 1px solid var(--kapi-line);
+}
+
+.kapi .kapi-prose table {
+  margin-block: 0 1.15em;
+  border-collapse: collapse;
+  width: 100%;
+}
+.kapi .kapi-prose th,
+.kapi .kapi-prose td {
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--kapi-line);
+  text-align: start;
+  vertical-align: top;
+}
+.kapi .kapi-prose th {
+  font-weight: 700;
+  color: var(--kapi-ink);
+}
+
+/* Una imagen nunca desborda la medida, y no se estira si es más chica. */
+.kapi .kapi-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.kapi .kapi-prose figure {
+  margin-block: 0 1.15em;
+  margin-inline: 0;
+}
+.kapi .kapi-prose figcaption {
+  margin-top: 0.5em;
+  font-size: 0.875em;
+  color: var(--kapi-muted);
+}
