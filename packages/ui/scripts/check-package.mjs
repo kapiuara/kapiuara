@@ -24,13 +24,21 @@ const PKG = join(import.meta.dirname, "..");
 
 /**
  * Entradas que attw no puede juzgar: son hojas de estilo, y attw resuelve DECLARACIONES DE TIPOS.
- * Un `.css` no tiene tipos ni puede tenerlos, así que reporta `NoResolution` para las tres.
+ * Un `.css` no tiene tipos ni puede tenerlos, así que reporta `NoResolution` para cada una.
  *
  * Se excluyen por entrada y no con `--ignore-rules no-resolution`, que es la tentación obvia: esa
  * regla apagada en bloque también taparía un fallo de resolución en la entrada principal, que es
  * exactamente el bloqueante que este script vino a cazar.
+ *
+ * La lista SALE DEL `exports`, no de una copia a mano: escrita a mano se desincroniza en cuanto
+ * alguien agrega una hoja, y el síntoma aparece recién al cortar el release, con la versión ya
+ * subida y el commit ya hecho. Pasó al agregar `./host.css`. El filtro es por extensión, así que
+ * sólo puede excluir hojas de estilo: una entrada de código nunca se cuela acá.
  */
-const ENTRADAS_CSS = ["styles.css", "styles.layered.css", "base.css"];
+const entradasCss = (exports) =>
+  Object.keys(exports ?? {})
+    .filter((k) => k.endsWith(".css"))
+    .map((k) => k.replace(/^\.\//, ""));
 
 /**
  * `cjs-resolves-to-esm` está apagada a propósito: el paquete es ESM puro (`"type": "module"` y un
@@ -54,7 +62,8 @@ if (!existsSync(join(PKG, "dist"))) {
  * paquete. El gate de `access` lo cazó en el CI; el de `ui` dejó pasar exactamente el mismo defecto
  * porque no lo miraba. Un gate que vive en un solo paquete de tres sólo cubre un tercio.
  */
-const { name } = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8"));
+const { name, exports: EXPORTS } = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8"));
+const ENTRADAS_CSS = entradasCss(EXPORTS);
 if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
   stderr.write(`El LICENSE no nombra a ${name}: nombra otro paquete, o ninguno.\n`);
   exit(1);
