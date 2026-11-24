@@ -24,6 +24,7 @@ const PUBLIC_PRIMITIVES = [
   "kapi-pagehead",
   "kapi-pill",
   "kapi-prose",
+  "kapi-prose-wide",
   "kapi-row",
   "kapi-stacklist",
   "kapi-subtitle",
