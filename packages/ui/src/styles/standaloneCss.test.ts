@@ -16,6 +16,30 @@ const hojasDelBuild = (): string[] => {
   return [...lista.matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
 };
 
+/**
+ * Separa un selector en sus ramas por las comas de NIVEL SUPERIOR. Partir con `split(",")` a secas
+ * rompe en `:is(table, pre, img)`: devuelve trozos sueltos como `pre` o `img)` que no están
+ * calificados por nada, y el test falla sobre un selector perfectamente acotado. Lo encontró el
+ * propio test al agregar la regla de los bloques anchos.
+ */
+const ramas = (selector: string): string[] => {
+  const salida: string[] = [];
+  let actual = "";
+  let nivel = 0;
+  for (const ch of selector) {
+    if (ch === "(") nivel += 1;
+    else if (ch === ")") nivel -= 1;
+    if (ch === "," && nivel === 0) {
+      salida.push(actual);
+      actual = "";
+    } else {
+      actual += ch;
+    }
+  }
+  salida.push(actual);
+  return salida.map((r) => r.trim()).filter(Boolean);
+};
+
 const selectores = (css: string) =>
   sinComentarios(css)
     .match(/^[^{}]+(?=\{)/gm)
@@ -68,7 +92,7 @@ describe("prose.css: la capa de documento", () => {
     // escape del contenedor le pisa la tipografía a la app entera. Todos tienen que estar
     // calificados por `.kapi-prose`: es la diferencia entre una capa opt-in y un reset.
     const fuera = selectores(leer("src/styles/prose.css")).filter((s) =>
-      s.split(",").some((parte) => !parte.includes(".kapi-prose"))
+      ramas(s).some((rama) => !rama.includes(".kapi-prose"))
     );
     expect(fuera).toEqual([]);
   });

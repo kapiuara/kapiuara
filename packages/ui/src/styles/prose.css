@@ -33,10 +33,25 @@
   font-size: 1rem;
   line-height: var(--kapi-prose-lh);
   color: var(--kapi-ink);
+}
 
-  /* El ancho se acota ACÁ y no en cada hijo para que el bloque entero tenga una medida sola. Una
-     app que necesita todo el ancho (una tabla enorme) pisa la variable en vez de pelear selectores. */
+/* LA MEDIDA ACOTA EL TEXTO, NO EL BLOQUE. El contenedor ocupa el ancho que le den y cada hijo de
+   texto se corta en la medida de lectura; los bloques anchos salen de ella.
+
+   Acotar el contenedor entero era lo obvio y estaba mal: una tabla de 12 columnas o un diagrama no
+   se leen renglón a renglón, así que no les sirve la medida de un párrafo — y encima la desbordaban
+   igual, sin control. Medido en la wiki con el contenedor acotado a 611px: un diagrama con 647px de
+   contenido quedaba con scroll propio, y dos tablas se salían a 692px y 932px por su cuenta. Peor
+   que salirse a propósito, porque nadie lo decidió. */
+.kapi .kapi-prose > * {
   max-width: var(--kapi-prose-measure);
+}
+
+/* Los bloques que NO son renglones de texto usan el ancho disponible. `figure` entra porque es lo
+   que envuelve una imagen con epígrafe, y `.kapi-prose-wide` es la salida para lo que la librería
+   no puede conocer: el contenedor de un diagrama, un embed, un visor propio de la app. */
+.kapi .kapi-prose > :is(table, pre, figure, img, .kapi-prose-wide) {
+  max-width: 100%;
 }
 
 /* El primero y el último sin margen: el ritmo lo pone el documento, no el borde del contenedor. */

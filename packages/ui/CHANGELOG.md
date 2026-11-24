@@ -22,10 +22,30 @@
   un bloque de prosa conviene emitir elementos desnudos, porque `KapiTitle` deriva un `size` del
   `level` cuyo modificador (0,3,0) le gana a la capa (0,2,1) y deja el título en la escala de UI.
 
+### Cambiado
+
+- **`KapiCard interactive` ya no se levanta en hover.** Hacía `translateY(-2px)` más sombra; ahora
+  cambia sólo la elevación. Mover físicamente un elemento bajo el puntero cuesta tres cosas
+  concretas: el elemento se corre DEBAJO del cursor, así que cerca del borde el hover entra y sale
+  solo y parpadea; en una grilla de tarjetas el ojo lee el salto como que algo cambió de lugar, no
+  como que algo respondió; y es movimiento no funcional, que es justo lo que `data-motion="reduced"`
+  existe para apagar. El cambio de sombra dice lo mismo sin desplazar nada. Los botones y el FAB
+  mantienen su lift de 1px.
+- **Los enlaces de `KapiToc` cumplen el objetivo mínimo de WCAG 2.5.8.** Medían **18px** contra los
+  24 que pide el criterio: `--kapi-fs-caption` (11.5px) con `line-height: normal` y 2px de padding
+  vertical. Ahora `--kapi-fs-sm` con interlineado explícito y 4px, que da ~26px. El encabezado del
+  índice también pasa a `sm`. Mueve una baseline visual (`fundamentos/documentacion`).
+
 ### Interno
 
 - `scripts/host-css.mjs` pasa a `scripts/standalone-css.mjs` y copia la lista de hojas opt-in en vez
-  de una sola. Las entradas CSS que `attw` no puede juzgar ahora se derivan del `exports` en vez de
+  de una sola.
+- **El gate de 2.5.8 ahora mide geometría, además de correr axe.** La regla `target-size` de axe
+  aplica las excepciones del criterio —entre ellas la de los enlaces dentro de un bloque de texto— y
+  por eso daba VERDE con los enlaces del índice en 18px. Verificado mutando: con el defecto puesto,
+  el test de axe de esa misma ruta pasa y el nuevo falla nombrando cada enlace y su medida. Además,
+  el gate muestreaba 1 de cada 6 rutas de componente y la del índice nunca caía; ahora hay una lista
+  de rutas que no dependen del muestreo. El defecto lo encontró una app real, no el gate. Las entradas CSS que `attw` no puede juzgar ahora se derivan del `exports` en vez de
   estar escritas a mano: agregar `./host.css` había dejado `check:package` en rojo, y ese gate corre
   sólo en el CI, así que el síntoma aparecía recién al cortar el release.
 

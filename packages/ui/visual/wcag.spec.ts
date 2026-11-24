@@ -25,8 +25,19 @@ import { openRoute } from "./openRoute";
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core"), "utf8");
 const TODAS = readCatalogRoutes();
+
+/**
+ * Rutas de componente que NO dependen del muestreo de abajo. Un objetivo demasiado chico es una
+ * propiedad estática del componente, no de cómo lo compone una pantalla, así que muestrear 1 de
+ * cada 6 puede dejar el defecto escondido con el gate en verde — y eso pasó: los enlaces de
+ * `KapiToc` medían 18px contra los 24 que pide 2.5.8, y su ruta (`fundamentos/documentacion`) nunca
+ * cayó en la muestra. Lo encontró una app real, no el gate. Una ruta que ya falló entra acá.
+ */
+const SIEMPRE = new Set(["fundamentos/documentacion"]);
+const clave = (r: { group: string; section: string }) => `${r.group}/${r.section}`;
+
 const ROUTES = TODAS.filter((r) => r.group === "pantallas").concat(
-  TODAS.filter((r) => r.group !== "pantallas").filter((_, i) => i % 6 === 0)
+  TODAS.filter((r) => r.group !== "pantallas").filter((r, i) => i % 6 === 0 || SIEMPRE.has(clave(r)))
 );
 
 /** El ancho que fija 1.4.10, no el del gate de celular. */
@@ -64,3 +75,34 @@ for (const route of ROUTES) {
     expect(violaciones, violaciones.join("\n")).toEqual([]);
   });
 }
+
+/**
+ * 2.5.8 medido por GEOMETRÍA, no por axe.
+ *
+ * La regla `target-size` de axe aplica las excepciones del criterio —entre ellas la de los enlaces
+ * dentro de un bloque de texto— y por eso deja pasar una lista de navegación con enlaces de 18px.
+ * Verificado mutando: con los enlaces de `KapiToc` a 11.5px y 2px de padding, los 18px resultantes
+ * fallan el mínimo de 24 y el test de axe de esa misma ruta daba VERDE. Lo encontró una app real.
+ *
+ * Esto mide el alto del objetivo y nada más, acotado a las listas de navegación, donde el enlace es
+ * un destino que se escanea y se clickea y la excepción de "texto corrido" no aplica.
+ */
+const MINIMO_OBJETIVO = 24;
+const LISTAS_DE_NAVEGACION = [".kapi-toc__link"];
+
+test(`wcag 2.5.8 objetivos de navegación (geometría)`, async ({ page }) => {
+  await openRoute(page, { group: "fundamentos", section: "documentacion" }, "light");
+  const chicos = await page.evaluate((sels: string[]) => {
+    const malos: string[] = [];
+    for (const sel of sels) {
+      for (const el of document.querySelectorAll(sel)) {
+        const alto = el.getBoundingClientRect().height;
+        if (alto > 0 && alto < 24) {
+          malos.push(`${sel} "${el.textContent?.trim().slice(0, 24)}" mide ${Math.round(alto)}px`);
+        }
+      }
+    }
+    return malos;
+  }, LISTAS_DE_NAVEGACION);
+  expect(chicos, `objetivos por debajo de ${MINIMO_OBJETIVO}px:\n${chicos.join("\n")}`).toEqual([]);
+});

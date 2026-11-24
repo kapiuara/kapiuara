@@ -37,17 +37,21 @@
     margin-top: 0;
     padding: var(--kapi-space-6) var(--kapi-space-10);
   }
-  /* Card interactiva (opt-in con `interactive`): hover-lift. Mismo idiom que el botón —
-     lift sutil que cede ante el press — con la elevación en su token (`--kapi-shadow-card-hover`,
-     con override oscuro) en vez de un box-shadow suelto. El destino lo pone el consumidor. */
+  /* Card interactiva (opt-in con `interactive`): el hover cambia la ELEVACIÓN, no la posición.
+     La elevación va en su token (`--kapi-shadow-card-hover`, con override oscuro) en vez de un
+     box-shadow suelto. El destino lo pone el consumidor.
+
+     Antes levantaba la tarjeta 2px (`translateY(-2px)`). Se sacó. Mover físicamente un elemento
+     bajo el puntero es un gesto decorativo que cuesta tres cosas concretas: el elemento se corre
+     DEBAJO del cursor, así que cerca del borde el hover entra y sale solo y parpadea; en una grilla
+     de tarjetas el ojo lee el salto como que algo cambió de lugar, no como que algo respondió; y es
+     movimiento no funcional, que es justo lo que `data-motion="reduced"` existe para apagar. El
+     cambio de sombra dice lo mismo —esto responde al puntero— sin desplazar nada. */
   .kapi-card--interactive {
     cursor: pointer;
-    transition:
-      transform var(--kapi-dur-fast) var(--kapi-ease),
-      box-shadow var(--kapi-dur-fast) ease;
+    transition: box-shadow var(--kapi-dur-fast) ease;
   }
   .kapi-card--interactive:hover:not(:active) {
-    transform: translateY(-2px);
     box-shadow: var(--kapi-shadow-card-hover);
   }
   .kapi-card--interactive:focus-visible {

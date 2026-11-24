@@ -1,7 +1,8 @@
 .kapi {
+  /* `sm` y no `caption`: el índice entero se lee chico con el escalón más bajo de la escala. */
   .kapi-toc__heading {
     margin: 0 0 var(--kapi-space-2);
-    font-size: var(--kapi-fs-caption);
+    font-size: var(--kapi-fs-sm);
     font-weight: 600;
     color: var(--kapi-muted);
   }
@@ -11,13 +12,19 @@
     list-style: none;
     border-inline-start: 1.5px solid var(--kapi-border);
   }
+  /* El alto del enlace NO es cosmética: WCAG 2.5.8 pide 24px de objetivo y acá se medían 18.
+     Salía de `--kapi-fs-caption` (11.5px) con `line-height: normal` (≈1.2) y 2px de padding
+     vertical: 13.8 + 4. `caption` es el escalón más chico de la escala y está pensado para un
+     epígrafe que se lee una vez, no para una lista de enlaces que se escanea y se clickea.
+     Ahora `sm` con interlineado explícito y 4px arriba y abajo: 12.5 × 1.45 + 8 ≈ 26px. */
   .kapi-toc__link {
     display: block;
-    padding: var(--kapi-space-1) var(--kapi-space-3);
+    padding: var(--kapi-space-2) var(--kapi-space-3);
     margin-inline-start: -1.5px;
     border-inline-start: 1.5px solid transparent;
     color: var(--kapi-muted);
-    font-size: var(--kapi-fs-caption);
+    font-size: var(--kapi-fs-sm);
+    line-height: 1.45;
     text-decoration: none;
     transition: color var(--kapi-dur-fast) var(--kapi-ease);
   }
