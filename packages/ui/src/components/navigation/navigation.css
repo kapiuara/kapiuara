@@ -354,30 +354,62 @@
     gap: 1px;
     margin-top: 1px;
   }
-  /* Sangría por nivel: --kapi-tree-level la pone el componente en cada fila. */
+  /*
+   * Sangría por nivel: --kapi-tree-level la pone el componente en cada fila.
+   *
+   * La sangría es PADDING y no margin a propósito: así la fila entera se puede apretar, incluido el
+   * canal de la sangría. Con margin el visual se arreglaba en una línea, pero el destino se achica
+   * justo donde ya es más chico —un árbol hondo en un panel angosto—, y el gate de WCAG 2.5.8 mide
+   * geometría.
+   */
   .kapi-tree__row {
+    --kapi-tree-indent: calc((var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9));
+    position: relative;
+    /* Acota el `z-index: -1` del resaltado a la fila: sin esto se iría detrás del fondo del panel. */
+    isolation: isolate;
     display: flex;
     align-items: center;
     gap: var(--kapi-space-2);
     min-height: var(--kapi-ctl-h-sm);
     padding: var(--kapi-space-1) var(--kapi-space-4);
-    padding-inline-start: calc(var(--kapi-space-2) + (var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9));
-    border-radius: var(--kapi-radius-sm);
+    padding-inline-start: calc(var(--kapi-space-2) + var(--kapi-tree-indent));
     cursor: pointer;
     user-select: none;
+  }
+  /*
+   * El resaltado se PINTA en un pseudo-elemento que arranca donde termina la sangría, no en la fila.
+   *
+   * Pintarlo en la fila metía el canal de la sangría ADENTRO del color, y el hueco crecía con la
+   * profundidad: medido en un panel de 258px, el hueco coloreado a la izquierda del contenido iba de
+   * 30px en el nivel 1 a 120px en el 6, o sea la mitad del resaltado. Y se notaba porque la fila
+   * lleva radio y anillo de foco: eso es forma de CHIP, y un chip que no abraza su contenido se lee
+   * como un error. Corrido, el chip queda idéntico en todos los niveles.
+   *
+   * `inset-inline: var(--kapi-tree-indent) 0` y no un `left`: el árbol anda en RTL.
+   */
+  .kapi-tree__row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: var(--kapi-tree-indent) 0;
+    border-radius: var(--kapi-radius-sm);
     transition: background-color var(--kapi-dur-fast) ease;
   }
-  .kapi-tree__row:hover {
+  .kapi-tree__row:hover::before {
     background: var(--kapi-surface);
   }
-  .kapi-tree__item:focus-visible > .kapi-tree__row {
+  /* El anillo va en el chip, no en la fila: si no, marca un contorno que no es el del resaltado. */
+  .kapi-tree__item:focus-visible > .kapi-tree__row::before {
     outline: 2px solid var(--kapi-primary);
     outline-offset: -2px;
   }
   .kapi-tree__item--selected > .kapi-tree__row {
-    background: var(--kapi-primary-soft);
     color: var(--kapi-primary-ink);
     font-weight: 700;
+  }
+  .kapi-tree__item--selected > .kapi-tree__row::before {
+    background: var(--kapi-primary-soft);
   }
   .kapi-tree__item[aria-disabled="true"] > .kapi-tree__row {
     opacity: 0.5;
