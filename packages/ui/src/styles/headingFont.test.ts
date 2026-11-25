@@ -22,9 +22,10 @@ describe("tipografía de titulares", () => {
   });
 
   it("los titulares bajo la raíz lo usan", () => {
-    const regla = /:where\(\.kapi\)\s*:where\(h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\)\s*\{([^}]*)\}/.exec(
-      sinComentarios
-    );
+    const regla =
+      /:where\(\.kapi\[data-heading-font\]\)\s*:where\(h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\)\s*\{([^}]*)\}/.exec(
+        sinComentarios
+      );
     expect(regla, "ningún selector de titulares lee --kapi-font-heading").toBeTruthy();
     expect(regla?.[1]).toMatch(/font-family:\s*var\(--kapi-font-heading\)/);
   });
@@ -41,9 +42,20 @@ describe("tipografía de titulares", () => {
     // leía el selector del FUENTE y pasaba igual, mientras en el navegador los titulares de una app
     // con una sola raíz no recibían la fuente de marca. Lo que importa es que la regla arranque en
     // la columna 0: ahí no hay `&` que la contamine.
-    expect(sinComentarios).toMatch(/\n:where\(\.kapi\) :where\(h1,/);
+    expect(sinComentarios).toMatch(/\n:where\(\.kapi\[data-heading-font\]\) :where\(h1,/);
     expect(sinComentarios, "la regla quedó indentada, o sea anidada en otro bloque").not.toMatch(
-      /\n[ \t]+:where\(\.kapi\) :where\(h1,/
+      /\n[ \t]+:where\(\.kapi\[data-heading-font\]\) :where\(h1,/
+    );
+  });
+
+  it("no alcanza a una raíz que NO declaró familia de titulares", () => {
+    // El agujero que esto tapa: una regla que apunta al titular le gana a un valor HEREDADO aunque
+    // esté en `:where()`. Medido en Chromium: un `<h2>` dentro de un `.doc { font-family: Georgia }`
+    // perdía la Georgia mientras el `<p>` hermano la conservaba. O sea que la promesa de «sin
+    // declararla nada cambia» era falsa para cualquier app que le ponga la fuente a un contenedor.
+    // La única defensa es que la regla NO EXISTA sin el atributo.
+    expect(sinComentarios, "la regla alcanza cualquier `.kapi`, declare o no titulares").not.toMatch(
+      /:where\(\.kapi\) :where\(h1,/
     );
   });
 });

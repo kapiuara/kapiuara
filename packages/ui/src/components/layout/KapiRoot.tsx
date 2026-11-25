@@ -68,6 +68,8 @@ export type KapiRootWiring = {
   attrs: {
     ref: Ref<HTMLDivElement>;
     "data-theme": KapiThemeState["theme"];
+    /** `""` si la marca declaró familia de titulares; sin ella no se escribe. */
+    "data-heading-font": "" | undefined;
     "data-motion": "reduced" | undefined;
     "data-density": "compact" | "comfortable" | undefined;
     style: CSSProperties;
@@ -116,6 +118,17 @@ export const useKapiRootWiring = ({
     attrs: {
       ref: rootRef,
       "data-theme": themeState.theme,
+      /* La regla de titulares existe SÓLO si la marca declaró una familia para ellos. Se deriva de
+         `rootStyle`, el mismo objeto que emite el token, así que no hay dos lógicas que se puedan
+         desincronizar: si la persona eligió su fuente, `themeRootStyle` ya le saca las dos ranuras
+         a la marca y acá el atributo tampoco aparece.
+
+         Hace falta porque una regla que apunta al titular le gana a un valor HEREDADO aunque esté
+         en `:where()` (especificidad cero). Medido: un `<h2>` dentro de un `.doc { font-family:
+         Georgia }` perdía la Georgia mientras el `<p>` hermano la conservaba. Sin este atributo, la
+         promesa de que «sin declararla nada cambia» era falsa para cualquier app que le ponga la
+         fuente a un contenedor y confíe en la herencia. */
+      "data-heading-font": "--kapi-font-heading" in rootStyle ? "" : undefined,
       "data-motion": themeState.motion === "reduced" ? "reduced" : undefined,
       "data-density": densityAttribute(density),
       style: { ...style, ...rootStyle },
