@@ -51,8 +51,6 @@ export const useRowKeyWarning = <T>(
         "o getRowKey si la clave hay que calcularla."
     );
     // `clave` se recrea en cada render del consumidor; lo que tiene que disparar el chequeo es que
-    // cambien las filas o el origen de la clave, no la identidad de la función. (Ya no hace falta
-    // silenciar `exhaustive-deps`: la regla dejó de reclamar y el `eslint-disable` quedó colgado,
-    // que el linter reporta como aviso y pone `pnpm check` en rojo.)
+    // cambien las filas o el origen de la clave, no la identidad de la función.
   }, [name, rows, origen]);
 };

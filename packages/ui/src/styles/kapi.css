@@ -128,10 +128,11 @@
     font-family: inherit;
   }
 
-  /* Titulares. Una marca con dos familias declara la de titulares con `brandTheme.fontHeading`;
-     el token cae en `--kapi-font`, así que sin declararla no cambia nada. Alcanza también a los
-     titulares de la app: la marca es una sola para la pantalla, no sólo para la librería. */
-  :is(h1, h2, h3, h4, h5, h6) {
+  /* Titulares: `brandTheme.fontHeading`. El token cae en `--kapi-font`, así que sin declararlo no
+     cambia nada. Especificidad CERO a propósito, para que una regla del host le gane igual que
+     antes le ganaba a la herencia: con `:is()` empataba con `.host h1` y, en el orden adverso, un
+     titular del host dentro de una raíz embebida perdía su tipografía (medido). */
+  :where(.kapi) :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--kapi-font-heading);
   }
 
