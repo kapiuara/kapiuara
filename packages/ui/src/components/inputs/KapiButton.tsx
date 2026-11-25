@@ -50,6 +50,11 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   bordered?: boolean | undefined;
   /** Ícono (lucide-react) a la izquierda del texto. */
   icon?: ReactNode;
+  /**
+   * Ícono a la DERECHA, después del contenido (`Ingresar →`). Se llama `endIcon` porque es el
+   * nombre que ya usa `KapiInput` para lo mismo; `icon` se quedó como está para no romper a nadie.
+   */
+  endIcon?: ReactNode;
   /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
   /**
@@ -117,6 +122,7 @@ export const KapiButton = ({
   iconOnly = false,
   bordered = false,
   icon,
+  endIcon,
   loading = false,
   disabled,
   className,
@@ -137,12 +143,14 @@ export const KapiButton = ({
       <span className="kapi-btn__content">
         {icon}
         {children}
+        {endIcon}
       </span>
     </>
   ) : (
     <>
       {icon}
       {children}
+      {endIcon}
     </>
   );
 

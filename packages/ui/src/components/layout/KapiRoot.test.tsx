@@ -229,15 +229,26 @@ describe("varias raíces: los overlays sin ancla van a la suya (DOM)", () => {
     expect(raiz).toHaveClass("kapi--embed");
   });
 
-  it("con `fullscreen` NO lleva kapi--embed, así la raíz ocupa la ventana como el shell", () => {
+  it("con `fullscreen` lleva kapi--app y no kapi--embed: ocupa la ventana y apila en columna", () => {
     render(
       <KapiRoot fullscreen data-testid="raiz">
         <span>hola</span>
       </KapiRoot>
     );
     const raiz = screen.getByTestId("raiz");
-    expect(raiz).toHaveClass("kapi");
+    // `kapi--app` no es decorativa: es la única marca que distingue esta raíz de la de
+    // `KapiShell`, que emite la misma clase `kapi` y necesita la fila para el riel.
+    expect(raiz).toHaveClass("kapi", "kapi--app");
     expect(raiz).not.toHaveClass("kapi--embed");
+  });
+
+  it("sin `fullscreen` no lleva kapi--app", () => {
+    render(
+      <KapiRoot data-testid="raiz">
+        <span>hola</span>
+      </KapiRoot>
+    );
+    expect(screen.getByTestId("raiz")).not.toHaveClass("kapi--app");
   });
 
   it("`fullscreen` conserva la className de la app", () => {

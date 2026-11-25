@@ -116,6 +116,15 @@
 [dir="rtl"] .kapi-flip-rtl {
   transform: scaleX(-1);
 }
+/* Titulares: `brandTheme.fontHeading`. La regla existe sólo con `data-heading-font` en la raíz, o
+   sea sólo si la marca declaró titulares: una regla que apunta al titular le gana a un valor
+   HEREDADO aunque esté en `:where()`, y sin el atributo heredarían como siempre. Especificidad cero
+   para que una regla del host también le gane. No anidar: el `&` antepone `.kapi`. Las tres cosas,
+   medidas en `headingFont.test.ts`; el por qué del atributo, en `KapiRoot.tsx`. */
+:where(.kapi[data-heading-font]) :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--kapi-font-heading);
+}
+
 .kapi {
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
