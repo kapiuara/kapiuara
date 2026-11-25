@@ -1,6 +1,6 @@
 // Pure helpers for the user's custom theme colors: validate what comes out of localStorage and
 // merge the layers (brand < accent < user). No DOM; storage access stays in useKapiTheme.ts.
-import type { KapiThemeColors } from "./themeDeriveLogic";
+import type { KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 
 /**
  * A brand per colour scheme: `light` colours apply only while the light theme shows, `dark` only
@@ -19,7 +19,24 @@ export type KapiBrandThemeSchemes = {
  * form, unchanged), or `{ light, dark }` to tune each scheme. A value with a `light` or `dark`
  * key is the per-scheme form; there is no mixing of flat colours with those keys.
  */
-export type KapiBrandTheme = KapiThemeColors | KapiBrandThemeSchemes;
+export type KapiBrandTheme = (KapiThemeColors | KapiBrandThemeSchemes) & KapiBrandThemeShape;
+
+/**
+ * La parte de la marca que NO depende del esquema.
+ *
+ * Los colores sí cambian con el tema —el primario de una marca puede ser marino en claro y ámbar
+ * en oscuro, porque sobre el fondo oscuro el marino desaparece—, pero la FORMA no: una píldora es
+ * una píldora en los dos. Por eso `radii` va una sola vez, arriba, y no dentro de `light`/`dark`,
+ * donde invitaría a declararla dos veces y a que se desincronice.
+ */
+export type KapiBrandThemeShape = {
+  /**
+   * Los radios de la marca: su forma declarada, igual que sus colores. Es independiente de
+   * `setRadii`, que es la preferencia de LA PERSONA y se persiste; si alguien eligió esquinas
+   * rectas, esa elección le gana a la marca.
+   */
+  radii?: KapiThemeRadii | undefined;
+};
 
 /** The keys a stored theme may carry; anything else is dropped. */
 const THEME_COLOR_KEYS = [
@@ -32,7 +49,8 @@ const THEME_COLOR_KEYS = [
   "info",
   "warning",
   "danger",
-  "font"
+  "font",
+  "fontHeading"
 ] as const satisfies readonly (keyof KapiThemeColors)[];
 
 /** Shared empty value, so "no theme" is referentially stable across renders. */
@@ -63,6 +81,10 @@ export const parseStoredThemeColors = (raw: string | null | undefined): KapiThem
 /** Serializes for storage; "no theme" is the empty string (like the accent). */
 export const serializeThemeColors = (colors: KapiThemeColors): string =>
   Object.keys(colors).length ? JSON.stringify(colors) : "";
+
+/** The brand's shape, which both schemes share. */
+export const resolveBrandRadii = (brand: KapiBrandTheme | undefined): KapiThemeRadii | undefined =>
+  brand?.radii;
 
 /** Picks the brand colours for the scheme that shows. A flat brand is returned as is, for both. */
 export const resolveBrandTheme = (

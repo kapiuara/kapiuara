@@ -52,6 +52,5 @@ export const useRowKeyWarning = <T>(
     );
     // `clave` se recrea en cada render del consumidor; lo que tiene que disparar el chequeo es que
     // cambien las filas o el origen de la clave, no la identidad de la función.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, rows, origen]);
 };

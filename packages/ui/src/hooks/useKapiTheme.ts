@@ -17,6 +17,7 @@ import {
   mergeThemeColors,
   NO_THEME_COLORS,
   parseStoredThemeColors,
+  resolveBrandRadii,
   resolveBrandTheme,
   type KapiBrandTheme,
   sanitizeThemeColors,
@@ -206,7 +207,12 @@ export const themeRootStyle = (
   // A per-scheme brand contributes only the half of the scheme that shows; a flat one, both.
   const schemeBrand = resolveBrandTheme(brand, state.theme ?? "light");
   // A chosen font beats the brand's; `customTheme.font` is applied on top by the merge below.
-  const brandColors = state.fontChosen && schemeBrand ? { ...schemeBrand, font: undefined } : schemeBrand;
+  // Elegir una familia suele ser una decisión de accesibilidad: si la persona eligió, la marca
+  // pierde las DOS ranuras, no sólo la del cuerpo, o la decisión queda a medias.
+  const brandColors =
+    state.fontChosen && schemeBrand
+      ? { ...schemeBrand, font: undefined, fontHeading: undefined }
+      : schemeBrand;
   const colors = mergeThemeColors(
     brandColors,
     state.accent ? { primary: state.accent } : null,
@@ -215,7 +221,13 @@ export const themeRootStyle = (
   const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
   if (rawPrimary) delete colors.primary;
   const scheme = state.theme ?? "light";
-  const derived = deriveTheme({ base: scheme, colors, radii: mergeThemeRadii(state.radii) });
+  // La marca es la capa de abajo y la preferencia de la persona le gana: `setRadii` es el
+  // casillero de quien usa la app, no el de la marca.
+  const derived = deriveTheme({
+    base: scheme,
+    colors,
+    radii: mergeThemeRadii(resolveBrandRadii(brand), state.radii)
+  });
   return {
     "--kapi-font": FONTS[state.font] ?? FONTS.roboto,
     ...derived,

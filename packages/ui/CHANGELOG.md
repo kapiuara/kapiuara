@@ -1,5 +1,64 @@
 # Changelog — @kapiuara/ui
 
+## 0.22.0
+
+### Agregado
+
+- **`brandTheme.radii`: la marca declara su forma, no sólo sus colores.** Una identidad no es sólo
+  una paleta: los controles en píldora (`999px`) y las tarjetas de `22px` del Portal UCU son tan
+  suyos como su azul. Hasta ahora eso no entraba por `brandTheme` y la única API de radios era
+  `setRadii`, que es la preferencia de **la persona** y se persiste en `localStorage`: usarla para
+  la marca es escribir en el casillero de otro. `radii` va **arriba** del objeto y no dentro de
+  `light`/`dark`, porque la forma no cambia con el esquema —una píldora es una píldora en los dos—
+  y repetirla invitaría a que se desincronice. La preferencia de la persona le **gana** a la marca:
+  si alguien eligió esquinas rectas, la marca no se las vuelve a redondear. Sin declararla no se
+  emite ningún token de radio, así que nada cambia para quien no la usa.
+- **`brandTheme.fontHeading`: la segunda familia de la identidad.** Lo normal en una identidad
+  impresa son dos tipografías, una de titulares y otra de texto; `brandTheme.font` era una sola
+  ranura que hereda a todo. Ahora `fontHeading` emite `--kapi-font-heading`, que leen los `h1`–`h6`
+  de adentro de la raíz **incluidos los que escribe la app**: la marca es una sola para la
+  pantalla, no sólo para los componentes de la librería. El token cae por defecto en
+  `var(--kapi-font)`, así que sin declararla no cambia nada. Si la persona eligió su propia fuente,
+  la marca pierde las **dos**: elegir familia suele ser una decisión de accesibilidad y dejarle los
+  titulares a la marca la dejaría a medias.
+
+  La regla **sólo existe si la marca declaró titulares**, que es lo que marca `data-heading-font` en
+  la raíz. Hace falta así porque una regla que apunta al titular le gana a un valor **heredado**
+  aunque esté en `:where()`: medido, un `<h2>` dentro de un `.doc { font-family: Georgia }` perdía
+  la Georgia mientras el `<p>` hermano la conservaba. O sea que «sin declararla nada cambia» era
+  falso para cualquier app que le ponga la fuente a un contenedor y confíe en la herencia. Sin el
+  atributo no hay regla y los titulares heredan como siempre. Y va con **especificidad cero** para
+  que una regla del host también le gane: una raíz embebida existe para no pisar a la página que la
+  aloja.
+
+- **`KapiButton endIcon`: ícono a la derecha.** `icon` dibuja a la izquierda y no había otra
+  ranura, así que un `Ingresar →` —el botón de la tarjeta de producto de un launcher— había que
+  armarlo metiendo el ícono dentro de `children`. Se llama `endIcon` porque es el nombre que ya usa
+  `KapiInput` para lo mismo; `icon` se queda igual, renombrarlo rompería a todos sin ganancia.
+  Con `loading`, los dos íconos viajan dentro del contenido que conserva el ancho del botón.
+
+### Corregido
+
+- **Una raíz `fullscreen` ahora apila en columna, y sus hijos ocupan todo el ancho.** `.kapi` es
+  una fila flex —la necesita `KapiShell`, que dibuja el riel al lado del contenido—, así que una
+  app que ocupa la ventana y arma su propio layout veía a cada hijo medirse por su contenido.
+  Medido en una app real antes del arreglo: **749px de una ventana de 1360**, sin nada en el JSDoc
+  que lo anticipara y con un síntoma que no señala a la raíz. `KapiRoot fullscreen` suma la clase
+  **`kapi--app`** con `flex-direction: column`; `KapiShell` y la raíz embebida no cambian. La marca
+  hace falta porque las dos raíces emitían la misma clase `kapi` y no había cómo distinguirlas.
+  Se descartó estirar al hijo único (`> :only-child`): `KapiToastContainer` y `KapiDialogHost` se
+  portalean **dentro** de la raíz, así que montar un toast lo volvía uno de varios y el arreglo se
+  apagaba solo.
+
+### Documentación
+
+- **Una isla con otro esquema va con una raíz ANIDADA, no pisando tokens.** Pisar `--kapi-card`,
+  `--kapi-ink` y `--kapi-line` en un subárbol —una tarjeta oscura sobre un hero, dentro de una
+  pantalla clara— deja **ilegibles** las etiquetas de los campos: usan `--kapi-ink-2`, un token
+  **derivado** que se calcula una sola vez por raíz y se queda con el valor del esquema de afuera.
+  El camino equivocado compila, pasa los tipos, renderiza y se ve roto; nada avisa. Lo correcto es
+  `<KapiRoot theme="dark" brandTheme={…}>` anidada. Queda escrito en el JSDoc de `brandTheme`.
+
 ## 0.21.0
 
 ### Agregado
@@ -58,7 +117,8 @@
   por eso daba VERDE con los enlaces del índice en 18px. Verificado mutando: con el defecto puesto,
   el test de axe de esa misma ruta pasa y el nuevo falla nombrando cada enlace y su medida. Además,
   el gate muestreaba 1 de cada 6 rutas de componente y la del índice nunca caía; ahora hay una lista
-  de rutas que no dependen del muestreo. El defecto lo encontró una app real, no el gate. Las entradas CSS que `attw` no puede juzgar ahora se derivan del `exports` en vez de
+  de rutas que no dependen del muestreo. El defecto lo encontró una app real, no el gate.
+- Las entradas CSS que `attw` no puede juzgar ahora se derivan del `exports` en vez de
   estar escritas a mano: agregar `./host.css` había dejado `check:package` en rojo, y ese gate corre
   sólo en el CI, así que el síntoma aparecía recién al cortar el release.
 

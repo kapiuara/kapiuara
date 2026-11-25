@@ -48,6 +48,11 @@ export type KapiThemeColors = {
   danger?: string | undefined;
   /** Font stack, passed through as-is (`--kapi-font`). */
   font?: string | undefined;
+  /**
+   * Font stack for headings (`--kapi-font-heading`), passed through as-is. Unset, headings use
+   * `--kapi-font` like everything else, so leaving it out changes nothing.
+   */
+  fontHeading?: string | undefined;
 };
 
 /** The radius knobs a custom theme sets; each one derives a tier of the radius scale. */
@@ -136,7 +141,7 @@ const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, strin
   return out;
 };
 
-type ColorKey = Exclude<keyof KapiThemeColors, "font">;
+type ColorKey = Exclude<keyof KapiThemeColors, "font" | "fontHeading">;
 type Resolved = Record<ColorKey, string>;
 
 /* The ten defaults, copied from `tokens.css`. A test compares them with `@kapiuara/tokens`. */
@@ -264,6 +269,8 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
   }
   const font = theme.colors.font?.trim();
   if (font) out["--kapi-font"] = font;
+  const fontHeading = theme.colors.fontHeading?.trim();
+  if (fontHeading) out["--kapi-font-heading"] = fontHeading;
   if (theme.radii) Object.assign(out, deriveRadii(theme.radii));
 
   const { bg, card, line, ink } = color;
