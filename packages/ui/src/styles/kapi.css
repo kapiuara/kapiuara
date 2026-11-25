@@ -116,6 +116,14 @@
 [dir="rtl"] .kapi-flip-rtl {
   transform: scaleX(-1);
 }
+/* Titulares: `brandTheme.fontHeading`. El token cae en `--kapi-font`, así que sin declararlo no
+   cambia nada. Especificidad CERO para que una regla del host le gane, igual que antes le ganaba a
+   la herencia. NO anidar dentro de `.kapi`: el `&` implícito le antepone la clase y entonces exige
+   una raíz dentro de otra raíz. Las dos cosas están medidas en `headingFont.test.ts`. */
+:where(.kapi) :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--kapi-font-heading);
+}
+
 .kapi {
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
@@ -126,14 +134,6 @@
   button {
     cursor: pointer;
     font-family: inherit;
-  }
-
-  /* Titulares: `brandTheme.fontHeading`. El token cae en `--kapi-font`, así que sin declararlo no
-     cambia nada. Especificidad CERO a propósito, para que una regla del host le gane igual que
-     antes le ganaba a la herencia: con `:is()` empataba con `.host h1` y, en el orden adverso, un
-     titular del host dentro de una raíz embebida perdía su tipografía (medido). */
-  :where(.kapi) :where(h1, h2, h3, h4, h5, h6) {
-    font-family: var(--kapi-font-heading);
   }
 
   /* Box-sizing + scrollbar custom (fino, redondeado) */
