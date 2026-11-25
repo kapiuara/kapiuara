@@ -160,10 +160,25 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   storageNamespace?: string | undefined;
   /**
-   * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
-   * el acento y lo que la persona personalizó se aplican encima, color por color.
+   * Tema de marca: la identidad del producto. Es la base; el acento y lo que la persona
+   * personalizó se aplican encima, pieza por pieza.
+   *
    * Plano (`{ primary, bg… }`) vale para los dos esquemas; `{ light, dark }` afina cada uno por
-   * separado (un esquema que falta no hereda del otro).
+   * separado (un esquema que falta no hereda del otro). Lleva:
+   *
+   * - los colores (`primary`, `bg`, `ink`…), que sí cambian con el esquema;
+   * - `font` y `fontHeading`, las dos familias de la identidad: la segunda emite
+   *   `--kapi-font-heading` y por defecto cae en `font`, así que sin declararla nada cambia. Si la
+   *   persona eligió su propia fuente, la marca pierde las dos;
+   * - `radii`, la FORMA (píldoras, esquinas de tarjeta). Va arriba del objeto y no dentro de
+   *   `light`/`dark`: una píldora es una píldora en los dos esquemas. La preferencia de la persona
+   *   (`setRadii`) le gana.
+   *
+   * Para una ISLA con otro esquema —una tarjeta oscura sobre un hero, en una pantalla clara— va
+   * una raíz ANIDADA (`<KapiRoot theme="dark" brandTheme={…}>`), no pisar tokens a mano en un
+   * subárbol: varios tokens se DERIVAN una sola vez por raíz, así que pisar `--kapi-ink` deja
+   * `--kapi-ink-2` —el color de las etiquetas de los campos, entre otros— con el valor del esquema
+   * de afuera. Medido: etiquetas en gris oscuro sobre una tarjeta azul. Compila y se ve roto.
    */
   brandTheme?: KapiBrandTheme | undefined;
   /**
@@ -211,6 +226,11 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * cabecera de ancho completo por encima del panel, que `KapiShell` no puede dar porque su panel
    * y su contenido son hermanos de una fila flex—. Sin esto hay que empatarle a mano la
    * especificidad a `.kapi.kapi--embed` (0,2,0) desde la app.
+   *
+   * Una raíz así apila en COLUMNA (lleva además la clase `kapi--app`) y sus hijos se estiran a lo
+   * ancho: cabecera arriba, cuerpo abajo. `.kapi` es una fila porque `KapiShell` necesita el riel
+   * al lado del contenido, y en una fila cada hijo se medía por su contenido. Medido antes del
+   * arreglo en una app real: 749px de una ventana de 1360.
    *
    * El default sigue siendo embeber, que es para lo que existe `KapiRoot`.
    * @default false
@@ -260,7 +280,7 @@ export const KapiRoot = ({
       <div
         {...(wiring.dir ? { dir: wiring.dir } : {})}
         {...rest}
-        className={joinClasses("kapi", !fullscreen && "kapi--embed", className)}
+        className={joinClasses("kapi", fullscreen ? "kapi--app" : "kapi--embed", className)}
         {...wiring.attrs}
       >
         {children}

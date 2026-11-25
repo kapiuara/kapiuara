@@ -187,6 +187,9 @@
   /* Fuente como token (la @font-face la trae fonts.css). */
   --kapi-font: "Roboto Variable", "Roboto", system-ui, sans-serif;
   --kapi-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* código y teclas */
+  /* Titulares. Por defecto es la misma del cuerpo: una marca con DOS familias (una de titulares y
+     otra de texto) la declara con `brandTheme.fontHeading` y sólo entonces se separan. */
+  --kapi-font-heading: var(--kapi-font);
 
   /* Sombras: cada receta es un token (valores exactos del diseño portado; recetas distintas
      quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro

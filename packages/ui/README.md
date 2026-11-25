@@ -829,7 +829,11 @@ const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del com
 
 - **La tipografía.** `.kapi` declara `font-family: var(--kapi-font)` y eso **hereda a toda la app**, así que sin
   hacer nada el menú y las tablas del host pasan a la fuente de Kapi. Se corrige con `brandTheme.font`, que es la
-  puerta prevista. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
+  puerta prevista. Si la identidad tiene **dos** familias —una de titulares y otra de texto, que es lo habitual—,
+  la de titulares va en `brandTheme.fontHeading`: emite `--kapi-font-heading`, que leen los `h1`–`h6` de adentro
+  de la raíz, incluidos los que escribe la app. Sin declararla cae en `font` y nada cambia. Si la persona eligió
+  su propia fuente, la marca pierde las dos: elegir familia suele ser una decisión de accesibilidad y dejarle los
+  titulares a la marca la dejaría a medias. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
   que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
 - **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Con
   `theme` puesto, el interruptor de tema pasa a ser de la app: un `setTheme()` de un componente de

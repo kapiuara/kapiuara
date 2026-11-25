@@ -109,6 +109,7 @@ export type KapiTokenName =
   | "--kapi-mask-opaque"
   | "--kapi-font"
   | "--kapi-font-mono"
+  | "--kapi-font-heading"
   | "--kapi-shadow-xs"
   | "--kapi-shadow-seg"
   | "--kapi-shadow-seg-acct"
@@ -306,6 +307,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-font": '"Roboto Variable", "Roboto", system-ui, sans-serif',
   /** código y teclas */
   "--kapi-font-mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  /** Titulares. Por defecto es la misma del cuerpo: una marca con DOS familias (una de titulares y otra de texto) la declara con `brandTheme.fontHeading` y sólo entonces se separan. */
+  "--kapi-font-heading": "var(--kapi-font)",
   /** botón activo de un toggle (persp, topnav) */
   "--kapi-shadow-xs": "0 1px 3px rgba(60, 55, 110, 0.08)",
   /** indicador del segmented */

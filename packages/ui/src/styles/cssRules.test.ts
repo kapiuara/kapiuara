@@ -71,8 +71,12 @@ const BASE_DIR = join(SRC, "styles");
  * el signo invertido. Lo cazó la revisión como CRITICAL y después se midió en Chromium. Sin el
  * comentario, la próxima persona que vea dos reglas sin prefijo en la base las "arregla" igual.
  * Medido después: 105.859.
+ *
+ * Subido a 106.000 al agregar la regla de titulares (`:is(h1..h6)` leyendo `--kapi-font-heading`).
+ * Es base de verdad, no de un componente: vale para los titulares que escribe la app, igual que
+ * el `button { font-family: inherit }` que tiene al lado. Medido después: 105.927.
  */
-const BASE_MAX_BYTES = 105_900;
+const BASE_MAX_BYTES = 106_000;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
