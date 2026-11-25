@@ -45,12 +45,12 @@ Aceptación: documentar que un subárbol con otro esquema se resuelve con una ra
 
 | ID | Specs | Ruta | Estado | Evidencia |
 |----|-------|------|--------|-----------|
-| T1 | S3 | inline | pendiente | |
-| T2 | S4 | inline | pendiente | |
-| T3 | S1 | inline | pendiente | |
-| T4 | S2 | inline | pendiente | |
-| T5 | S5 | inline | pendiente | |
-| T6 | S1–S5 | inline | pendiente | verificación contra el demo de la wiki y el del Portal |
+| T1 | S3 | inline | hecha | RED 2/2 → GREEN 23/23 en `KapiButton.test.tsx` |
+| T2 | S4 | inline | hecha | RED → GREEN en `styles/rootFullscreen.test.ts`; regla en `KapiRoot.css` |
+| T3 | S1 | inline | hecha | RED 2 → GREEN 32/32 en `useKapiTheme.test.ts` |
+| T4 | S2 | inline | hecha | RED 1 → GREEN 35/35; gate de CSS en `styles/headingFont.test.ts` |
+| T5 | S5 | inline | hecha | JSDoc de `brandTheme`, README y CHANGELOG |
+| T6 | S1–S5 | inline | en curso | suite 5338, typecheck limpio; falta visual + consumidores |
 
 ## Log
 
@@ -73,3 +73,17 @@ para romper. La verificación de T6 corre contra la wiki.
 Los colores sí cambian con el esquema (el primario del Portal es marino en claro y ámbar en oscuro).
 La FORMA no: una píldora es una píldora en los dos. Meter `radii` dentro de `light`/`dark` invitaría
 a declararla dos veces y a que se desincronice.
+
+**L4 — tres gates del repo que el cambio despertó, y qué dijeron.**
+1. `packages/tokens` exige que el README declare el número real de tokens: 164 → 165.
+2. `cssRules.test.ts` tiene un techo de BYTES para el CSS base. La regla de `fullscreen` se movió a
+   `components/layout/KapiRoot.css`, donde pertenece —al lado de la de `.kapi--embed`—, y el techo
+   subió de 105.900 a 106.000 por la regla de titulares, que sí es base. Medido después: 105.927.
+3. `visualFingerprint` exige rehacer las baselines cuando cambia el CSS. Se corre comparando
+   primero, no actualizando a ciegas: ninguno de los dos cambios de CSS debería mover un píxel
+   (`--kapi-font-heading` cae en `--kapi-font`), y si mueve alguno hay que mirarlo.
+
+**L5 — `control` es un ANCLA, no un token suelto.**
+El primer test de radios asumía que `radii.control = "999px"` emitía `--kapi-radius-ctl-sm: 999px`.
+Salió `899.1px`: el escalón se DERIVA del ancla, que es `--kapi-radius-md`. No es un defecto, es
+cómo funciona la escala; la aserción estaba mal.
