@@ -51,7 +51,7 @@ Aceptación: documentar que un subárbol con otro esquema se resuelve con una ra
 | T3 | S1 | inline | hecha | RED 2 → GREEN 32/32 en `useKapiTheme.test.ts` |
 | T4 | S2 | inline | hecha | RED 1 → GREEN 35/35; gate de CSS en `styles/headingFont.test.ts` |
 | T5 | S5 | inline | hecha | JSDoc de `brandTheme`, README y CHANGELOG |
-| T6 | S1–S5 | inline | en curso | 5339 tests y 451 visuales en verde; medido en `DEMO-portal` contra el build local |
+| T6 | S1–S5 | inline | hecha | 5342 tests, 451 visuales; medido en navegador en `DEMO-portal` y en la wiki (0 px de diferencia) |
 
 ## Log
 
@@ -109,3 +109,22 @@ host ANTES que la de la librería —el orden normal de dos `<link>`—: un `<h1
 una raíz embebida perdía su Georgia y salía en Roboto. Antes del cambio eso no pasaba, porque los
 titulares sólo HEREDABAN y una regla del host siempre le gana a la herencia. Se pasó a
 `:where(.kapi) :where(h1..h6)`, especificidad cero, y se volvió a medir en los dos órdenes.
+
+**L9 — el `:where()` salió roto y el test no lo vio.**
+La regla quedó escrita ANIDADA dentro del bloque `.kapi`, y el `&` implícito la compiló a
+`.kapi :where(.kapi) :where(h1..)`: exige una raíz DENTRO de otra raíz. Medido en `DEMO-portal`:
+los titulares salían en Public Sans en vez de Bricolage; sólo la tarjeta del login los recibía,
+porque ésa sí es un `KapiRoot` anidado. El test leía el selector del fuente y pasaba igual. Se
+movió la regla fuera del bloque y se agregó el gate que faltaba —falla si queda indentada—, con
+RED observado indentándola a propósito.
+
+Las dos correcciones de hoy (`:is()` → `:where()`, y el anidado) las encontró MEDIR en el
+navegador, no leer el código: los 5341 tests pasaban en los dos casos.
+
+**L10 — verificado contra los dos consumidores.**
+`DEMO-portal` contra el build local: raíz 1360 de 1360 (antes 749), `kapi--app` en columna,
+titulares en Bricolage y cuerpo en Public Sans, botón en píldora (899.1px, derivado de
+`radii.control`), tarjeta en 22px (`radii.surface`) y el ícono de `endIcon` como último hijo.
+La wiki (`ucu/wiki-ucu/demo-kapiuara`), construida contra la 0.22.0 y comparada píxel a píxel con
+la 0.21.0: **0 píxeles de diferencia**; lo único que cambia es la clase `kapi--app` en el DOM.
+El enlace temporal de la wiki quedó revertido.

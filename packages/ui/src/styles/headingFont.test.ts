@@ -34,4 +34,16 @@ describe("tipografía de titulares", () => {
     // `<h1>` del host dentro de una raíz embebida perdía su tipografía.
     expect(sinComentarios).not.toMatch(/\.kapi\s+:is\(h1,/);
   });
+
+  it("NO va anidada dentro de `.kapi`, que le antepondría la clase y la rompería", () => {
+    // Esto se escapó una vez: anidada adentro del bloque, el `&` implícito compila a
+    // `.kapi :where(.kapi) :where(h1..)`, que exige una raíz DENTRO de otra raíz. El test anterior
+    // leía el selector del FUENTE y pasaba igual, mientras en el navegador los titulares de una app
+    // con una sola raíz no recibían la fuente de marca. Lo que importa es que la regla arranque en
+    // la columna 0: ahí no hay `&` que la contamine.
+    expect(sinComentarios).toMatch(/\n:where\(\.kapi\) :where\(h1,/);
+    expect(sinComentarios, "la regla quedó indentada, o sea anidada en otro bloque").not.toMatch(
+      /\n[ \t]+:where\(\.kapi\) :where\(h1,/
+    );
+  });
 });

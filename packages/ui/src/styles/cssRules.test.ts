@@ -77,7 +77,7 @@ const BASE_DIR = join(SRC, "styles");
  * `button { font-family: inherit }` que tiene al lado. El comentario de esa regla se paga porque
  * explica por qué va en `:where()` y no en `:is()` —una regresión medida contra un host que
  * embebe la librería—, que es exactamente lo que alguien "arreglaría" sin saberlo.
- * Medido después: 106.034.
+ * Medido después: 106.037.
  */
 const BASE_MAX_BYTES = 106_100;
 
