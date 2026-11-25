@@ -1,5 +1,27 @@
 # Changelog — @kapiuara/ui
 
+## 0.23.0
+
+### Cambiado
+
+- **El resaltado de `KapiTree` arranca donde arranca el contenido, no en el borde de la fila.** La
+  sangría por nivel es `padding`, así que el canal de la sangría quedaba **adentro** del color del
+  nodo seleccionado y el hueco crecía con la profundidad: medido en un panel de 258px, el hueco
+  coloreado a la izquierda del contenido iba de 30px en el nivel 1 a **120px en el nivel 6**, o sea
+  la mitad del resaltado. Se notaba porque la fila lleva `border-radius` y anillo de foco: eso es
+  forma de **chip**, y un chip que no abraza su contenido se lee como un error. Ahora el resaltado
+  se pinta en un pseudo-elemento que empieza después de la sangría, así que el chip queda idéntico
+  en todos los niveles —medido: 30px de hueco en los tres niveles del demo, antes 30/48/66— y sólo
+  cambia de posición. El anillo de foco se movió con él, por el mismo motivo.
+
+  **El área de click NO cambia: la fila sigue siendo clickeable de punta a punta**, incluido el
+  canal de la sangría. Sangrar con `margin` habría arreglado el visual en una línea y achicado el
+  destino justo donde ya es más chico —un árbol hondo en un panel angosto—, que es lo que gatea
+  WCAG 2.5.8.
+
+  Es un cambio **visible** en cualquier árbol con más de un nivel. Lo que se ve distinto es el ancho
+  del resaltado de los nodos anidados; nada de la API cambia.
+
 ## 0.22.0
 
 ### Agregado
