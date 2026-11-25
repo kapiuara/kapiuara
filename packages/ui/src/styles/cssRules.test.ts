@@ -78,8 +78,20 @@ const BASE_DIR = join(SRC, "styles");
  * explica sus tres trampas —el atributo que la condiciona, `:where()` en vez de `:is()`, y que no
  * va anidada—, cada una una regresión ya medida y exactamente lo que alguien "arreglaría" sin
  * saberlo. Medido después: 106.150.
+ *
+ * Subido a 107.400 al hacer que `.kapi-ctxpanel` scrollee su contenido con el encabezado pegajoso.
+ * Va en la base porque acá vive el panel, y `cssOwnership` no admite dos dueños de la identidad de
+ * una clase. Las reglas nuevas son seis propiedades; el resto del alza es comentario, y se paga
+ * por lo mismo de siempre: el defecto era INVISIBLE en el pipeline y caro en producción. Un
+ * contenido más alto que el panel quedaba inalcanzable —medido sobre un árbol de navegación real:
+ * 10.328px en un panel de 748px, el 93% recortado, sin rueda ni teclado que llegara— porque el
+ * slot que lo envuelve recorta a propósito y nadie en la cadena scrolleaba. Ninguna baseline lo
+ * iba a ver: las capturas de ruta fotografían `main.kapi-content`, que es hermano del panel. Y el
+ * comentario del encabezado se paga solo: deja escrito que `top: 0` se mide desde el borde interno
+ * del padding del scroller, que es lo que hizo fallar dos intentos de "compensar" el layout.
+ * Medido después: 107.345.
  */
-const BASE_MAX_BYTES = 106_200;
+const BASE_MAX_BYTES = 107_400;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

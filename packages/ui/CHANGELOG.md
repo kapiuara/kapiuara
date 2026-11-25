@@ -2,6 +2,26 @@
 
 ## 0.23.0
 
+### Arreglado
+
+- **El panel de contexto scrollea su contenido.** Un contenido más alto que el panel quedaba
+  **inalcanzable**: `KapiContextSlot` recorta con `overflow: hidden` —lo necesita para el separador
+  de resize y para el plegado— y nadie en la cadena scrolleaba, así que lo que no entraba se perdía
+  y no había rueda ni teclado que llegara. Medido sobre un árbol de navegación real: **10.328px de
+  contenido en un panel de 748px, 9.641px recortados, el 93%**. En el propio catálogo de la
+  librería la ruta del shell escondía 206px así.
+
+  `.kapi-ctxpanel` pasa a `overflow-y: auto` y su encabezado a `position: sticky`. Lo segundo no es
+  cosmético: el botón de plegar vive en el encabezado y es el único modo de cerrar el panel, así
+  que con un contenido largo se iba de pantalla junto con todo lo demás. El scrollbar no necesitó
+  estilo nuevo, lo peina el mismo `*` que el resto del repo (`scrollbar-width: thin`, pulgar en
+  píldora sobre track transparente).
+
+  **Para quien tenga baselines propias:** las capturas de un panel cambian aunque no se mueva nada.
+  Un contenedor de scroll se promueve a capa compuesta y Chromium rasteriza el texto distinto, así
+  que el diff da miles de píxeles de puro antialiasing. Para distinguirlo de un movimiento real,
+  comparar las dos imágenes desenfocadas: si es antialiasing, el delta se desploma.
+
 ### Cambiado
 
 - **El resaltado de `KapiTree` arranca donde arranca el contenido, no en el borde de la fila.** La
