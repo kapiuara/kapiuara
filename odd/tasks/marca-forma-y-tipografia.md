@@ -128,3 +128,32 @@ titulares en Bricolage y cuerpo en Public Sans, botón en píldora (899.1px, der
 La wiki (`ucu/wiki-ucu/demo-kapiuara`), construida contra la 0.22.0 y comparada píxel a píxel con
 la 0.21.0: **0 píxeles de diferencia**; lo único que cambia es la clase `kapi--app` en el DOM.
 El enlace temporal de la wiki quedó revertido.
+
+**L11 — la revisión encontró que el arreglo de L8 estaba incompleto, y tenía razón.**
+`R3-heading-rule-beats-inherited-host-font`, CRITICAL: una regla que apunta al titular le gana a un
+valor HEREDADO aunque esté en `:where()`, porque especificidad cero sigue siendo una regla que
+coincide, y cualquier regla que coincide le gana a la herencia. El arreglo de L8 sólo cubría al host
+que apunta a `h1` directo.
+
+Medido en Chromium, raíz embebida sin declarar titulares: un `<h2>` dentro de un
+`.doc { font-family: Georgia }` salía en Roboto mientras el `<p>` hermano conservaba la Georgia; un
+`<h3>` dentro de un envoltorio monoespaciado, lo mismo. O sea que la aceptación escrita en S3 y en
+el CHANGELOG —«sin declararla nada cambia»— era FALSA para cualquier app que le ponga la fuente a un
+contenedor y confíe en la herencia, que es lo normal.
+
+Arreglo: la regla existe sólo si la marca declaró familia de titulares, que es lo que marca
+`data-heading-font` en la raíz. El atributo se deriva de `rootStyle`, el MISMO objeto que emite el
+token, así que no hay dos lógicas que se desincronicen (si la persona eligió su fuente,
+`themeRootStyle` ya le saca las dos ranuras a la marca y el atributo tampoco aparece). Va en
+`attrs` del wiring compartido, así que `KapiRoot` y `KapiShell` lo reciben de un solo punto.
+
+Medido después, las tres situaciones:
+| situación | `<h2>` en envoltorio Georgia | hermano `<p>` |
+|---|---|---|
+| sin declarar titulares | Georgia (heredada) | Georgia |
+| host con regla sobre `h1` | Georgia | — |
+| marca declarando titulares | Bricolage | Georgia |
+
+La otra mitad del hallazgo —que el token pudiera resolverse en un ancestro— NO se sostiene: el
+bloque está declarado dentro de `.kapi` (`tokens.css:18`), el mismo elemento que recibe el
+`--kapi-font` inline, y medido da `tokenHeading: 'Bricolage Grotesque'` con la marca del Portal.

@@ -20,11 +20,17 @@
   pantalla, no sólo para los componentes de la librería. El token cae por defecto en
   `var(--kapi-font)`, así que sin declararla no cambia nada. Si la persona eligió su propia fuente,
   la marca pierde las **dos**: elegir familia suele ser una decisión de accesibilidad y dejarle los
-  titulares a la marca la dejaría a medias. La regla va con **especificidad cero**
-  (`:where(.kapi) :where(h1..h6)`) para que cualquier regla del host le gane, igual que antes le
-  ganaba a la herencia: con `:is()` empataba con un `.host h1` y, medido en Chromium con la hoja
-  del host antes que la de la librería, un `<h1>` del host dentro de una raíz **embebida** perdía
-  su tipografía. Una raíz embebida existe para no pisar a la página que la aloja.
+  titulares a la marca la dejaría a medias.
+
+  La regla **sólo existe si la marca declaró titulares**, que es lo que marca `data-heading-font` en
+  la raíz. Hace falta así porque una regla que apunta al titular le gana a un valor **heredado**
+  aunque esté en `:where()`: medido, un `<h2>` dentro de un `.doc { font-family: Georgia }` perdía
+  la Georgia mientras el `<p>` hermano la conservaba. O sea que «sin declararla nada cambia» era
+  falso para cualquier app que le ponga la fuente a un contenedor y confíe en la herencia. Sin el
+  atributo no hay regla y los titulares heredan como siempre. Y va con **especificidad cero** para
+  que una regla del host también le gane: una raíz embebida existe para no pisar a la página que la
+  aloja.
+
 - **`KapiButton endIcon`: ícono a la derecha.** `icon` dibuja a la izquierda y no había otra
   ranura, así que un `Ingresar →` —el botón de la tarjeta de producto de un launcher— había que
   armarlo metiendo el ícono dentro de `children`. Se llama `endIcon` porque es el nombre que ya usa

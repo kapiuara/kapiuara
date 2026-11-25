@@ -72,14 +72,14 @@ const BASE_DIR = join(SRC, "styles");
  * comentario, la próxima persona que vea dos reglas sin prefijo en la base las "arregla" igual.
  * Medido después: 105.859.
  *
- * Subido a 106.100 al agregar la regla de titulares (`--kapi-font-heading`). Es base de verdad, no
+ * Subido a 106.200 al agregar la regla de titulares (`--kapi-font-heading`). Es base de verdad, no
  * de un componente: vale para los titulares que escribe la app, igual que el
  * `button { font-family: inherit }` que tiene al lado. El comentario de esa regla se paga porque
- * explica por qué va en `:where()` y no en `:is()` —una regresión medida contra un host que
- * embebe la librería—, que es exactamente lo que alguien "arreglaría" sin saberlo.
- * Medido después: 106.037.
+ * explica sus tres trampas —el atributo que la condiciona, `:where()` en vez de `:is()`, y que no
+ * va anidada—, cada una una regresión ya medida y exactamente lo que alguien "arreglaría" sin
+ * saberlo. Medido después: 106.150.
  */
-const BASE_MAX_BYTES = 106_100;
+const BASE_MAX_BYTES = 106_200;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
