@@ -84,7 +84,7 @@ export const serializeThemeColors = (colors: KapiThemeColors): string =>
 
 /** The brand's shape, which both schemes share. */
 export const resolveBrandRadii = (brand: KapiBrandTheme | undefined): KapiThemeRadii | undefined =>
-  (brand as KapiBrandThemeShape | undefined)?.radii;
+  brand?.radii;
 
 /** Picks the brand colours for the scheme that shows. A flat brand is returned as is, for both. */
 export const resolveBrandTheme = (

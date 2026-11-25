@@ -20,7 +20,11 @@
   pantalla, no sólo para los componentes de la librería. El token cae por defecto en
   `var(--kapi-font)`, así que sin declararla no cambia nada. Si la persona eligió su propia fuente,
   la marca pierde las **dos**: elegir familia suele ser una decisión de accesibilidad y dejarle los
-  titulares a la marca la dejaría a medias.
+  titulares a la marca la dejaría a medias. La regla va con **especificidad cero**
+  (`:where(.kapi) :where(h1..h6)`) para que cualquier regla del host le gane, igual que antes le
+  ganaba a la herencia: con `:is()` empataba con un `.host h1` y, medido en Chromium con la hoja
+  del host antes que la de la librería, un `<h1>` del host dentro de una raíz **embebida** perdía
+  su tipografía. Una raíz embebida existe para no pisar a la página que la aloja.
 - **`KapiButton endIcon`: ícono a la derecha.** `icon` dibuja a la izquierda y no había otra
   ranura, así que un `Ingresar →` —el botón de la tarjeta de producto de un launcher— había que
   armarlo metiendo el ícono dentro de `children`. Se llama `endIcon` porque es el nombre que ya usa

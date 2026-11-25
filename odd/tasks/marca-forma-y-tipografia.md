@@ -30,8 +30,9 @@ Aceptación: `endIcon` dibuja después del contenido. El nombre es `endIcon` por
 **S4 — `KapiRoot fullscreen` debe estirar a su hijo.**
 `.kapi` es `display:flex` sin `flex-direction`, o sea fila. Una app que ocupa la ventana y arma su
 propio layout pone un solo hijo, y ese hijo se mide por contenido: medido, 749px de 1360.
-Aceptación: en una raíz `fullscreen`, el hijo único ocupa el ancho; una raíz embebida y `KapiShell`
-—que SÍ usa la fila para dibujar el riel al lado del contenido— no cambian.
+Aceptación: una raíz `fullscreen` apila en COLUMNA y sus hijos ocupan el ancho, sin importar
+cuántos sean; una raíz embebida y `KapiShell` —que SÍ usa la fila para dibujar el riel al lado del
+contenido— no cambian.
 
 **S5 — Pisar tokens en un subárbol deja los derivados del esquema de afuera.**
 Medido: una tarjeta oscura sobre un hero, dentro de un esquema claro. Pisando `--kapi-card`,
@@ -46,11 +47,11 @@ Aceptación: documentar que un subárbol con otro esquema se resuelve con una ra
 | ID | Specs | Ruta | Estado | Evidencia |
 |----|-------|------|--------|-----------|
 | T1 | S3 | inline | hecha | RED 2/2 → GREEN 23/23 en `KapiButton.test.tsx` |
-| T2 | S4 | inline | hecha | RED → GREEN en `styles/rootFullscreen.test.ts`; regla en `KapiRoot.css` |
+| T2 | S4 | inline | hecha | `kapi--app` + columna; gates en `styles/rootFullscreen.test.ts` y `KapiRoot.test.tsx` |
 | T3 | S1 | inline | hecha | RED 2 → GREEN 32/32 en `useKapiTheme.test.ts` |
 | T4 | S2 | inline | hecha | RED 1 → GREEN 35/35; gate de CSS en `styles/headingFont.test.ts` |
 | T5 | S5 | inline | hecha | JSDoc de `brandTheme`, README y CHANGELOG |
-| T6 | S1–S5 | inline | en curso | suite 5338, typecheck limpio; falta visual + consumidores |
+| T6 | S1–S5 | inline | en curso | 5339 tests y 451 visuales en verde; medido en `DEMO-portal` contra el build local |
 
 ## Log
 
@@ -87,3 +88,24 @@ a declararla dos veces y a que se desincronice.
 El primer test de radios asumía que `radii.control = "999px"` emitía `--kapi-radius-ctl-sm: 999px`.
 Salió `899.1px`: el escalón se DERIVA del ancla, que es `--kapi-radius-md`. No es un defecto, es
 cómo funciona la escala; la aserción estaba mal.
+
+**L6 — por qué `:only-child` se descartó antes de commitear.**
+La primera versión estiraba al hijo único de una raíz a pantalla completa. `KapiToastContainer` y
+`KapiDialogHost` se portalean DENTRO de la raíz, así que montar un toast lo volvía uno de varios y
+el arreglo se apagaba solo. La columna no depende de cuántos hijos haya. Para distinguir la raíz de
+`KapiRoot fullscreen` de la de `KapiShell` hizo falta la clase `kapi--app`: las dos emitían `kapi`
+y no había forma de separarlas.
+
+**L7 — tres capturas cambian a propósito.**
+`light-fundamentos-props`, `light-fundamentos-props-p2` y `light-fundamentos-playground-p2`. La
+vista "Referencia de props" del catálogo se GENERA desde el JSDoc del código, así que agregar
+`endIcon` le suma una fila; el Playground arma sus controles desde esa misma doc. Es contenido
+nuevo, no un cambio de estilo: ninguna otra de las 451 pruebas se movió.
+
+**L8 — la revisión encontró una regresión real que yo no vi.**
+`R3-heading-rule-overrides-host`: la regla de titulares estaba con `:is()`, o sea (0,1,1), y
+empataba con un `.host h1` de la app que embebe la librería. Medido en Chromium con la hoja del
+host ANTES que la de la librería —el orden normal de dos `<link>`—: un `<h1>` del host dentro de
+una raíz embebida perdía su Georgia y salía en Roboto. Antes del cambio eso no pasaba, porque los
+titulares sólo HEREDABAN y una regla del host siempre le gana a la herencia. Se pasó a
+`:where(.kapi) :where(h1..h6)`, especificidad cero, y se volvió a medir en los dos órdenes.
