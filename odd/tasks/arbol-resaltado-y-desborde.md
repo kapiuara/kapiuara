@@ -85,6 +85,10 @@ Fuera de alcance: el contenido del panel plegado (ver 3), y cualquier otro compo
 - [x] **T3** — CHANGELOG y versión.
 - [x] **T4** — El piso del panel de la wiki deja de contradecir el piso del árbol.
       Repo aparte, commit aparte.
+- [x] **T5** — El panel de contexto scrollea su contenido, con el encabezado pegajoso.
+      Ruta: inline (`kapi.css`). Checks: `pnpm check` + `sh visual/run.sh`.
+- [x] **T6** — Una sola fuente por carga en la wiki, sin cambio a mitad de camino.
+      Repo aparte, commit aparte.
 
 ## Criterios de aceptación
 
@@ -155,3 +159,51 @@ Medido arrastrando `.kapi-ctxslot__resize` al mínimo, en `wiki-ucu/demo-kapiuar
 El arreglo no fue sacarle el piso al árbol y listo: el piso se **movió al panel** (`minWidth={240}`
 en `KapiContextSlot`), que es quien manda el ancho. Así se conserva la intención original —que el
 árbol no se lea en una columna miserable— sin que dos pisos se contradigan.
+
+
+### T5 — el panel de contexto scrollea
+
+El defecto: un contenido más alto que el panel quedaba **inalcanzable**. `KapiContextSlot` recorta
+con `overflow: hidden` —lo necesita para el separador de resize y para el plegado— y nadie en la
+cadena scrolleaba.
+
+| ruta medida                | contenido  | panel | recortado             |
+| -------------------------- | ---------- | ----- | --------------------- |
+| árbol de la wiki           | 10.328px   | 748px | **9.641px — el 93 %** |
+| catálogo, `estructura/shell` | 1.006px  | 800px | 206px                 |
+
+Ninguna baseline lo iba a ver: las capturas de ruta fotografían `main.kapi-content`, que es
+**hermano** del panel.
+
+**Dos intentos fallidos antes del bueno, los dos cazados por baselines y no por razonamiento.**
+En un contenedor que scrollea, `top: 0` se mide desde el borde **interno del padding**, no desde
+el borde de la caja, y sticky acota en las dos direcciones.
+
+| intento                                       | qué pasó                                                      |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| 1. mover `padding-block-start` del panel al head | rompe todo panel **sin** head: se queda sin separación arriba |
+| 2. devolver el padding y subir el head con margen negativo | sticky lo devuelve abajo; el título se encima con lo que sigue |
+| 3. `position: sticky; top: 0` y nada más      | correcto: el head ya estaba donde se fija                     |
+
+La franja de padding que queda sobre el head fijado la tapa una sombra sin desenfoque del color
+del panel, que pinta hacia arriba sin ocupar lugar en el layout.
+
+Baselines: las tres del shell se movieron ~16.300px con mediana 35, y es **antialiasing puro** —un
+contenedor de scroll se promueve a capa compuesta y Chromium rasteriza el texto distinto. Verificado
+comparando las imágenes desenfocadas: con `GaussianBlur(2)` el delta máximo cae de 81 a 12. Un
+movimiento real no baja así; el del intento 2 se quedaba en 149.
+
+### T6 — una sola fuente por carga
+
+`@fontsource-variable/roboto` declara sus nueve caras con `font-display: swap`. Medido demorando la
+descarga 2,5s: **no hay salto de layout** —alto del h1, alto del párrafo, posición y alto del
+documento quedan idénticos— pero el ancho del texto en línea pasa de 692 a 612px. No se mueve nada
+de lugar; cambian las letras.
+
+Se declaran a mano las dos caras que el navegador realmente pide (`latin` y `symbols`) con
+`font-display: optional`. Verificado con la misma medición: 692 antes y después.
+
+### Gate final (T5 + T6)
+
+- `CI=true pnpm check` → **5.424 tests verdes** (31 tokens + 50 access + 5.343 ui), exit 0.
+- `sh visual/run.sh` → **451 verdes**, tres PNG movidos y medidos, sello regenerado.

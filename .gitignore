@@ -22,3 +22,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Worktrees de agentes (Claude Code los crea aca dentro del repo)
+.claude/
