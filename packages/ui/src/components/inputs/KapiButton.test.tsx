@@ -235,3 +235,27 @@ describe("KapiButton: render (composición por slot)", () => {
     expect(b).toHaveAttribute("type", "button");
   });
 });
+
+describe("KapiButton: endIcon (ícono a la derecha)", () => {
+  it("dibuja el ícono DESPUÉS del contenido, e `icon` antes", () => {
+    renderKapi(
+      <KapiButton icon={<span data-testid="antes" />} endIcon={<span data-testid="despues" />}>
+        Ingresar
+      </KapiButton>
+    );
+    const boton = screen.getByRole("button", { name: "Ingresar" });
+    const marcas = [...boton.querySelectorAll("[data-testid]")].map((n) => n.getAttribute("data-testid"));
+    expect(marcas).toEqual(["antes", "despues"]);
+  });
+
+  it("cargando conserva los dos íconos dentro del contenido que guarda el ancho", () => {
+    renderKapi(
+      <KapiButton loading icon={<span data-testid="antes" />} endIcon={<span data-testid="despues" />}>
+        Ingresar
+      </KapiButton>
+    );
+    const contenido = screen.getByRole("button").querySelector(".kapi-btn__content");
+    expect(contenido?.querySelector('[data-testid="antes"]')).toBeTruthy();
+    expect(contenido?.querySelector('[data-testid="despues"]')).toBeTruthy();
+  });
+});

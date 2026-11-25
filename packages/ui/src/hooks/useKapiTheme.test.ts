@@ -218,3 +218,81 @@ describe("claves con namespace", () => {
     expect(readThemePreference()).toBe("dark");
   });
 });
+
+describe("brandTheme.radii: la marca declara su forma", () => {
+  it("emite los tokens de radio de la marca", () => {
+    const style = themeRootStyle(
+      { font: "roboto", accent: "" },
+      { primary: "#0B2545", radii: { control: "999px", surface: "22px" } }
+    ) as Record<string, string>;
+    // La identidad del Portal UCU: controles en píldora y tarjetas de 22px.
+    // `control` es el ANCLA de su escala, no un token suelto: emite `--kapi-radius-md` con el
+    // valor dado y deriva el resto del escalón (`ctl-sm` sale 899.1px, que sigue siendo píldora).
+    expect(style["--kapi-radius-md"]).toBe("999px");
+    expect(style["--kapi-radius-surface"]).toBe("22px");
+  });
+
+  it("vale igual en los dos esquemas: la forma no cambia con el tema", () => {
+    const marca = { light: { primary: "#0B2545" }, dark: { primary: "#F2B705" }, radii: { surface: "22px" } };
+    const claro = themeRootStyle({ font: "roboto", accent: "", theme: "light" as const }, marca) as Record<
+      string,
+      string
+    >;
+    const oscuro = themeRootStyle({ font: "roboto", accent: "", theme: "dark" as const }, marca) as Record<
+      string,
+      string
+    >;
+    expect(claro["--kapi-radius-surface"]).toBe("22px");
+    expect(oscuro["--kapi-radius-surface"]).toBe("22px");
+    // Y el color sí cambia: es lo que prueba que los dos esquemas se resolvieron de verdad.
+    expect(claro["--kapi-primary"]).not.toBe(oscuro["--kapi-primary"]);
+  });
+
+  it("la preferencia de la persona le GANA a la marca", () => {
+    // `setRadii` es el casillero de quien usa la app, no el de la marca: si alguien eligió esquinas
+    // rectas, la marca no se las vuelve a redondear.
+    const style = themeRootStyle(
+      { font: "roboto", accent: "", radii: { surface: "0px" } },
+      { radii: { surface: "22px" } }
+    ) as Record<string, string>;
+    expect(style["--kapi-radius-surface"]).toBe("0px");
+  });
+
+  it("sin radios en la marca no aparece ningún token de radio", () => {
+    const style = themeRootStyle({ font: "roboto", accent: "" }, { primary: "#0B2545" }) as Record<
+      string,
+      string
+    >;
+    expect(Object.keys(style).some((k) => k.startsWith("--kapi-radius"))).toBe(false);
+  });
+});
+
+describe("brandTheme.fontHeading: una segunda familia para los titulares", () => {
+  it("emite --kapi-font-heading", () => {
+    const style = themeRootStyle(
+      { font: "roboto", accent: "" },
+      { font: "'Public Sans', sans-serif", fontHeading: "'Bricolage Grotesque', sans-serif" }
+    ) as Record<string, string>;
+    expect(style["--kapi-font"]).toBe("'Public Sans', sans-serif");
+    expect(style["--kapi-font-heading"]).toBe("'Bricolage Grotesque', sans-serif");
+  });
+
+  it("sin declararla no aparece el token: nada cambia para quien no la usa", () => {
+    const style = themeRootStyle({ font: "roboto", accent: "" }, { primary: "#0B2545" }) as Record<
+      string,
+      string
+    >;
+    expect(style["--kapi-font-heading"]).toBeUndefined();
+  });
+
+  it("si la persona eligió su fuente, la marca pierde las DOS", () => {
+    // Elegir una familia es, muchas veces, una decisión de accesibilidad. Dejarle a la marca los
+    // titulares la dejaría a medias.
+    const style = themeRootStyle(
+      { font: "system", accent: "", fontChosen: true },
+      { font: "'Public Sans', sans-serif", fontHeading: "'Bricolage Grotesque', sans-serif" }
+    ) as Record<string, string>;
+    expect(style["--kapi-font"]).toBe(FONTS.system);
+    expect(style["--kapi-font-heading"]).toBeUndefined();
+  });
+});

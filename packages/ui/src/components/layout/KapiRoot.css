@@ -11,3 +11,19 @@
   height: auto;
   background: transparent;
 }
+/* Una raíz a pantalla completa de `KapiRoot` apila en COLUMNA, y sus hijos se estiran a lo ancho.
+   `.kapi` es una fila porque `KapiShell` necesita el riel al lado del contenido, pero una app que
+   ocupa la ventana y arma su propio layout quiere lo contrario: cabecera arriba, cuerpo abajo, los
+   dos a todo el ancho. En una fila cada hijo se medía por su contenido; medido en una app real,
+   749px de una ventana de 1360, sin nada en el JSDoc que lo anticipara.
+
+   La marca `kapi--app` hace falta porque `KapiShell` y `KapiRoot fullscreen` emiten la MISMA clase
+   `kapi`: sin ella no hay forma de distinguirlas. Con las tres clases los tres casos quedan
+   explícitos en vez de uno por descarte.
+
+   Se descartó estirar al hijo único (`> :only-child`): `KapiToastContainer` y `KapiDialogHost` se
+   portalean DENTRO de la raíz, así que montar un toast lo convertía en uno de varios y el arreglo
+   se apagaba solo. */
+.kapi.kapi--app {
+  flex-direction: column;
+}
