@@ -3,6 +3,18 @@
 .kapi {
   .kapi-viewport {
     position: relative;
+    /*
+     * Llena a su contenedor en vez de crecer con el contenido. Sin esto, el marco es un flex con
+     * `overflow: hidden` SIN alto propio, así que se estira hasta el alto del contenido y entonces
+     * no recorta nada: el contenido desborda al padre, y los controles de zoom —que son
+     * `position: absolute` contra el marco— quedan abajo de todo, fuera de la vista. Medido en un
+     * diagrama real: marco de 1136px dentro de un contenedor de 416px recortado, con los cuatro
+     * botones presentes en el DOM e invisibles.
+     *
+     * Un `100%` sobre un padre de alto automático vuelve a resolver `auto`, o sea al comportamiento
+     * de antes: esto no rompe a quien ya le daba el alto al propio marco (el inline gana).
+     */
+    block-size: 100%;
     overflow: hidden;
     display: flex;
     align-items: center;

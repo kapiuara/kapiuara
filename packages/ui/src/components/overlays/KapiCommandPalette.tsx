@@ -252,12 +252,18 @@ const PaletteDialog = ({
             </div>
           );
         })}
-        {visibleGroups.length === 0 && (
-          <div className="kapi-cmdk__empty" role="status">
-            {emptyLabel}
-          </div>
-        )}
       </div>
+      {/*
+        El aviso de "sin resultados" va FUERA del listbox, no adentro. Un `role="listbox"` sólo
+        admite `option` y `group` como hijos, así que un `role="status"` adentro es marcado
+        inválido: lo reporta axe como `aria-required-children`. El listbox se sigue dibujando
+        vacío para que el `aria-controls` del campo nunca apunte a un id que no existe.
+      */}
+      {visibleGroups.length === 0 && (
+        <div className="kapi-cmdk__empty" role="status">
+          {emptyLabel}
+        </div>
+      )}
       {footerHint && <div className="kapi-cmdk__foot">{footerHint}</div>}
     </dialog>,
     root
