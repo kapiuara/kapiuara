@@ -53,21 +53,21 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   /** Nodos raíz del árbol, con sus hijos anidados (o cargados al expandir con `onExpand`). */
   nodes: readonly KapiTreeNode<T, Id>[];
   /** Controlado: ids expandidos (mismo nombre que en `KapiTable`). */
-  expandedIds?: readonly Id[] | undefined;
+  expandedIds?: readonly NoInfer<Id>[] | undefined;
   /** Expandidos al inicio cuando no es controlado. */
-  defaultExpandedIds?: readonly Id[] | undefined;
+  defaultExpandedIds?: readonly NoInfer<Id>[] | undefined;
   /** Nueva lista de expandidos (controlado o no). */
   onExpandedIdsChange?: ((expandedIds: Id[]) => void) | undefined;
   /**
    * Nombre anterior de `expandedIds`; si llegan los dos, gana `expandedIds`.
    * @deprecated Usar `expandedIds`.
    */
-  expanded?: readonly Id[] | undefined;
+  expanded?: readonly NoInfer<Id>[] | undefined;
   /**
    * Nombre anterior de `defaultExpandedIds`; si llegan los dos, gana `defaultExpandedIds`.
    * @deprecated Usar `defaultExpandedIds`.
    */
-  defaultExpanded?: readonly Id[] | undefined;
+  defaultExpanded?: readonly NoInfer<Id>[] | undefined;
   /**
    * Nombre anterior de `onExpandedIdsChange`; si llegan los dos, solo se llama a `onExpandedIdsChange`.
    * @deprecated Usar `onExpandedIdsChange`.
@@ -81,21 +81,21 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    */
   onExpand?: ((node: KapiTreeNode<T, Id>) => void) | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
-  selectedIds?: readonly Id[] | undefined;
+  selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
-  defaultSelectedIds?: readonly Id[] | undefined;
+  defaultSelectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Nueva selección (controlado o no) y el nodo que la cambió. */
   onSelectedIdsChange?: ((selectedIds: Id[], node: KapiTreeNode<T, Id>) => void) | undefined;
   /**
    * Nombre anterior de `selectedIds`; si llegan los dos, gana `selectedIds`.
    * @deprecated Usar `selectedIds`.
    */
-  selected?: readonly Id[] | undefined;
+  selected?: readonly NoInfer<Id>[] | undefined;
   /**
    * Nombre anterior de `defaultSelectedIds`; si llegan los dos, gana `defaultSelectedIds`.
    * @deprecated Usar `defaultSelectedIds`.
    */
-  defaultSelected?: readonly Id[] | undefined;
+  defaultSelected?: readonly NoInfer<Id>[] | undefined;
   /**
    * Nombre anterior de `onSelectedIdsChange`; si llegan los dos, solo se llama a `onSelectedIdsChange`.
    * @deprecated Usar `onSelectedIdsChange`.

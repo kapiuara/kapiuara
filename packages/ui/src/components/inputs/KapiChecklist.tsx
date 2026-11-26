@@ -65,9 +65,9 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   /** Ítems en el orden en que se ven (los tramos con Shift se arman sobre este orden). */
   items: readonly KapiChecklistItem<Id>[];
   /** Ids marcados. Controlado. */
-  value?: readonly Id[] | undefined;
+  value?: readonly NoInfer<Id>[] | undefined;
   /** Ids marcados al montar (no controlado). */
-  defaultValue?: readonly Id[] | undefined;
+  defaultValue?: readonly NoInfer<Id>[] | undefined;
   /** Recibe los ids marcados, en el orden de `items`. */
   onChange?: ((value: Id[]) => void) | undefined;
   /**

@@ -29,6 +29,10 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
       { id: "list", label: "Lista" },
       { id: "grid", label: "Grilla" }
     ];
+    const looseTabs: KapiTabItem[] = [
+      { id: "datos", label: "Datos" },
+      { id: "notas", label: "Notas" }
+    ];
     const els = [
       <KapiTabs key="1" items={tabs} value="list" onChange={setView} />,
       <KapiTabs
@@ -39,22 +43,20 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
           expectTypeOf(id).toEqualTypeOf<View>();
         }}
       />,
-      // Pestañas literales con un estado `string` siguen funcionando (Id se infiere como string).
-      <KapiTabs
-        key="3"
-        items={[
-          { id: "datos", label: "Datos" },
-          { id: "notas", label: "Notas" }
-        ]}
-        value={"datos" as string}
-        onChange={setText}
-      />,
+      // Un estado `string` suelto se pide ANOTANDO los ítems con el genérico en `string`. Desde
+      // 0.24.0 `value` va en `NoInfer<Id>`, así que con ítems inline `Id` sale sólo de ellos y un
+      // `string` no entra. Ésta es la salida explícita, la misma que usa el demo para una ruta.
+      <KapiTabs key="3" items={looseTabs} value={"datos" as string} onChange={setText} />,
       // @ts-expect-error un id que no está entre los de las pestañas.
       <KapiTabs key="4" items={tabs} value="map" onChange={setView} />,
+      // Con ítems inline y SIN un handler de parámetro anotado, antes de 0.24.0 esto compilaba:
+      // `value` sumaba su literal como candidato de `Id`. Es el agujero que cerró `NoInfer`.
+      // @ts-expect-error "map" no es uno de los ids escritos en los ítems.
+      <KapiTabs key="6" items={[{ id: "list", label: "Lista" }]} value="map" onChange={(id) => void id} />,
       // @ts-expect-error con el argumento explícito, un id fuera de la unión.
       <KapiTabs<View> key="5" items={[{ id: "list", label: "Lista" }]} value="map" onChange={() => {}} />
     ];
-    expect(els).toHaveLength(5);
+    expect(els).toHaveLength(6);
   });
 
   it("KapiFilterChips, KapiRail, KapiPanelGroup, KapiContextPanel y KapiAccordion", () => {

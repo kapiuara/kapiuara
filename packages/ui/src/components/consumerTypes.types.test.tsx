@@ -31,6 +31,7 @@ import {
   KapiTree,
   KapiWizard,
   type KapiButtonProps,
+  type KapiChecklistItem,
   type KapiCommand,
   type KapiCommandGroup,
   type KapiContextPanelItem,
@@ -336,11 +337,14 @@ describe("los callbacks entregan arreglos mutables", () => {
     const Screen = () => {
       const [values, setValues] = useState<string[]>([]);
       const [ids, setIds] = useState<number[]>([]);
+      // Anotados con el genérico en `string`: con ítems inline, `Id` sale de ellos y un
+      // `useState<string[]>` no entraría. Es la salida explícita para ids sueltos de la app.
+      const checklist: KapiChecklistItem[] = [{ id: "a", label: "A" }];
       return (
         <>
           <KapiSelect multiple options={[]} value={values} onChange={setValues} />
           <KapiTagInput value={values} onChange={setValues} />
-          <KapiChecklist items={[{ id: "a", label: "A" }]} value={values} onChange={setValues} />
+          <KapiChecklist items={checklist} value={values} onChange={setValues} />
           <KapiAccordion items={[]} openIds={values} onOpenIdsChange={setValues} />
           <KapiTree
             nodes={[]}

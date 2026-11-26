@@ -8,6 +8,7 @@ import {
   KapiTextarea,
   downloadBlob,
   useKapiTheme,
+  type KapiSegmentedItem,
   type KapiThemeColors
 } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
@@ -247,7 +248,7 @@ export const ThemeEditor = ({
                 <span className="demo-theme__label">{field.label}</span>
                 <KapiSegmented
                   aria-label={`Radio de ${field.label.toLowerCase()}`}
-                  items={field.presets.map((p) => ({ id: p.value, label: p.label }))}
+                  items={field.presets.map((p): KapiSegmentedItem => ({ id: p.value, label: p.label }))}
                   value={current}
                   onChange={(value) => setRadius(field.key, value)}
                 />

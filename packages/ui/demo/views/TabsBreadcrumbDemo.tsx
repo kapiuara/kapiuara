@@ -6,6 +6,7 @@ import {
   KapiPanelItem,
   KapiPanelList,
   KapiTabs,
+  type KapiPanelGroupItem,
   type KapiTabItem
 } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
@@ -61,6 +62,12 @@ export const TabsBreadcrumbDemo = () => {
   const [ruta, setRuta] = useState("/altas");
   const link = (to: string) => <DemoLink to={to} onNavigate={setRuta} />;
   const ROUTE_TABS: KapiTabItem[] = [
+    { id: "/altas", label: "Altas", render: link("/altas") },
+    { id: "/bajas", label: "Bajas", render: link("/bajas") }
+  ];
+  // Anotados con el genérico en `string` a propósito: el id activo lo manda la ruta, así que no
+  // puede ser la unión de los ids escritos acá.
+  const PANEL_ROUTES: KapiPanelGroupItem[] = [
     { id: "/altas", label: "Altas", render: link("/altas") },
     { id: "/bajas", label: "Bajas", render: link("/bajas") }
   ];
@@ -127,15 +134,7 @@ export const TabsBreadcrumbDemo = () => {
             { label: "Detalle" }
           ]}
         />
-        <KapiPanelGroup
-          label="Trámites"
-          defaultOpen
-          activeId={ruta}
-          items={[
-            { id: "/altas", label: "Altas", render: link("/altas") },
-            { id: "/bajas", label: "Bajas", render: link("/bajas") }
-          ]}
-        />
+        <KapiPanelGroup label="Trámites" defaultOpen activeId={ruta} items={PANEL_ROUTES} />
         <KapiPanelList>
           <KapiPanelItem active={ruta === "/inicio"} render={link("/inicio")}>
             Inicio

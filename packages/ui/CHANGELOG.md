@@ -1,5 +1,43 @@
 # Changelog — @kapiuara/ui
 
+## 0.24.0
+
+### Cambiado (rompe)
+
+- **Un id que no existe entre los ítems ahora es un error de compilación, en los nueve componentes
+  genéricos.** Las 21 props opcionales que llevan un `Id` que ya se infiere de los ítems pasaron a
+  `NoInfer<Id>`: `activeId` de `KapiRail`, `KapiPanelGroup` y `KapiContextPanel`; `value` y
+  `defaultValue` de `KapiTabs`, `KapiFilterChips`, `KapiSegmented` y `KapiChecklist`; `openIds` y
+  `defaultOpenIds` de `KapiAccordion`; y las ocho de `KapiTree` (`selectedIds`, `expandedIds`, sus
+  dos `default*` y los cuatro alias deprecados). Los callbacks no cambian: `Id` ahí está en posición
+  de salida.
+
+  La convención ya existía —la cumplían `KapiChatList`, `KapiSteps` y `chatLogic`— y el motivo es
+  que si la prop participa de la inferencia, su literal se suma como candidato de `Id`, lo ancla a
+  él, y el componente acepta un id inexistente.
+
+  **El agujero que esto cierra se midió, y era más grande de lo que parecía.** El tipado sólo
+  protegía cuando el consumidor escribía el handler con el parámetro anotado a mano
+  (`onChange={setView}`). Con una flecha de parámetro inferido —`onChange={(id) => …}`, la forma en
+  que cualquiera escribe un handler— los nueve componentes aceptaban un id que no existe, y el error
+  salía recién en el navegador: una pestaña que nunca se marca activa, un nodo que no se expande.
+  Lo fija `src/components/idInference.types.test.tsx`, con 17 `@ts-expect-error` verificados en rojo
+  antes del arreglo.
+
+  **Cómo migrar, si algo deja de compilar.** El síntoma es
+  `Type 'string' is not assignable to type '"a" | "b"'` en `value`, `activeId` o `selectedIds`. Hay
+  dos salidas, y la que corresponde depende de de dónde sale el id:
+
+  - El id lo manda la **app o la ruta** (es un `string` y no se puede probar en compilación que esté
+    en la unión): anotá los ítems con el genérico en `string` —`const items: KapiTabItem[] = […]`—
+    y `Id` vuelve a ser `string`. Es la salida explícita, y es la que usa el propio demo para una
+    pestaña que es una ruta.
+  - El conjunto de ids es **cerrado y lo escribís vos**: angostá el estado,
+    `useState<"a" | "b">("a")`. Es el caso en el que el chequeo paga.
+
+  Sin cambios en runtime: es un cambio de tipos. Medido en el repo, rompió 5 llamadas entre el demo
+  completo y 5.354 pruebas.
+
 ## 0.23.1
 
 ### Arreglado
