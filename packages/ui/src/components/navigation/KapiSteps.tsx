@@ -106,6 +106,7 @@ export function KapiSteps<Id extends string = string>({
     <ol {...rest} ref={ref} className={joinClasses(stepsClasses(orientation, size), className)}>
       {steps.map((step, i) => {
         const status = statuses[i] ?? "upcoming";
+        const markerId = `${uid}-${i}-m`;
         const labelId = `${uid}-${i}-l`;
         const srId = `${uid}-${i}-s`;
         const descId = `${uid}-${i}-d`;
@@ -115,10 +116,12 @@ export function KapiSteps<Id extends string = string>({
         const contenido = (
           <>
             <span className="kapi-steps__head">
-              <span className="kapi-steps__marker" aria-hidden="true">
+              <span id={markerId} className="kapi-steps__marker" aria-hidden="true">
                 {status === "complete" ? <Check {...ICON} /> : status === "error" ? <X {...ICON} /> : i + 1}
               </span>
             </span>
+            {/* Espacio de TEXTO entre el número y la etiqueta: axe compara el texto del DOM, no el
+                layout, y "3A la firma" no era sub-cadena del nombre. No se renderiza (flex). */}{" "}
             <span className="kapi-steps__body">
               <span id={labelId} className="kapi-steps__label">
                 {step.label}
@@ -127,6 +130,10 @@ export function KapiSteps<Id extends string = string>({
                 {" "}
                 ({tx[status]})
               </span>
+              {/* Mismo motivo que el espacio del chip de filtro: la separación la da el layout, pero
+                  axe compara TEXTO del DOM, y "Iniciado" pegado a su descripción dejaba de ser una
+                  sub-cadena del nombre accesible. Un nodo de sólo espacios no se renderiza acá. */}
+              {step.description != null && " "}
               {step.description != null && (
                 <span id={descId} className="kapi-steps__desc">
                   {step.description}
@@ -157,7 +164,7 @@ export function KapiSteps<Id extends string = string>({
                  * elementos referenciados con un espacio. El marcador sigue afuera por su
                  * `aria-hidden`, y así además queda fuera por no estar referenciado.
                  */
-                aria-labelledby={`${labelId} ${srId}${step.description != null ? ` ${descId}` : ""}`}
+                aria-labelledby={`${markerId} ${labelId}${step.description != null ? ` ${descId}` : ""} ${srId}`}
                 onClick={() => onSelect(step.id)}
               >
                 {contenido}

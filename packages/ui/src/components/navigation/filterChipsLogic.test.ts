@@ -47,8 +47,8 @@ describe("nextChipIndex", () => {
 
 describe("chipAriaLabel", () => {
   it("incluye el contador si existe", () => {
-    expect(chipAriaLabel({ id: "x", label: "Aprobados", count: 7 })).toBe("Aprobados, 7");
+    expect(chipAriaLabel({ id: "x", label: "Aprobados", count: 7 })).toBe("Aprobados 7");
     expect(chipAriaLabel({ id: "x", label: "Todos" })).toBe("Todos");
-    expect(chipAriaLabel({ id: "x", label: "Ausentes", count: 0 })).toBe("Ausentes, 0");
+    expect(chipAriaLabel({ id: "x", label: "Ausentes", count: 0 })).toBe("Ausentes 0");
   });
 });

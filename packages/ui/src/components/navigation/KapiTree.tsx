@@ -184,7 +184,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   );
   const onSelectionChange = onSelectedIdsChange ?? legacyOnSelectedChange;
   const [focusId, setFocusId] = useState<string | null>(null);
-  const items = useRef(new Map<string, HTMLLIElement>());
+  const items = useRef(new Map<string, HTMLElement>());
   const typeahead = useTypeahead(TYPEAHEAD_MS);
 
   const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
@@ -336,61 +336,75 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const labelId = `${uid}-l-${info.index}`;
     const loadingId = `${uid}-w-${info.index}`;
     return (
-      <li
-        key={node.id}
-        ref={(el) => {
-          if (el) items.current.set(node.id, el);
-          else items.current.delete(node.id);
-        }}
-        role="treeitem"
-        data-tree-id={node.id}
-        data-vindex={vindex}
-        className={joinClasses(
-          "kapi-tree__item",
-          isSelected && "kapi-tree__item--selected",
-          isOpen && "kapi-tree__item--open"
-        )}
-        aria-labelledby={labelId}
-        aria-describedby={loading ? loadingId : undefined}
-        aria-level={info.level}
-        aria-setsize={info.setSize}
-        aria-posinset={info.posInSet}
-        aria-expanded={expandable ? isOpen : undefined}
-        aria-selected={isSelected}
-        aria-disabled={node.disabled || undefined}
-        aria-busy={loading || undefined}
-        tabIndex={tabStop === node.id ? 0 : -1}
-      >
+      /*
+       * El `<li>` es un envoltorio SIN rol y el `treeitem` es el div de adentro, que contiene sólo
+       * la fila. Antes el rol vivía en el `<li>`, y como el grupo de hijos va adentro del `<li>`
+       * (es la única anidación válida en HTML), el texto del nodo incluía el de toda su rama:
+       * «Tecnología» se llamaba «Tecnología» pero su texto visible era «TecnologíaTecnología de
+       * SistemasTecnología Civil». Eso es `label-content-name-mismatch` (serious, WCAG 2.5.3), y
+       * para quien maneja por voz significa que el comando no engancha con la rama que ve.
+       *
+       * Sacar el grupo de adentro del treeitem es seguro ACÁ, y no lo sería en cualquier árbol: la
+       * jerarquía no se deduce del anidado, la declara el componente con `aria-level`,
+       * `aria-setsize` y `aria-posinset` en cada nodo. La prueba está en el propio modo virtual,
+       * que ya dibuja la lista entera PLANA, sin un solo `role="group"`, y se anuncia bien.
+       */
+      <li key={node.id} role="none">
         <div
-          className="kapi-tree__row"
-          style={{ "--kapi-tree-level": info.level } as CSSProperties}
-          onClick={() => select(node)}
+          ref={(el) => {
+            if (el) items.current.set(node.id, el);
+            else items.current.delete(node.id);
+          }}
+          role="treeitem"
+          data-tree-id={node.id}
+          data-vindex={vindex}
+          className={joinClasses(
+            "kapi-tree__item",
+            isSelected && "kapi-tree__item--selected",
+            isOpen && "kapi-tree__item--open"
+          )}
+          aria-labelledby={labelId}
+          aria-describedby={loading ? loadingId : undefined}
+          aria-level={info.level}
+          aria-setsize={info.setSize}
+          aria-posinset={info.posInSet}
+          aria-expanded={expandable ? isOpen : undefined}
+          aria-selected={isSelected}
+          aria-disabled={node.disabled || undefined}
+          aria-busy={loading || undefined}
+          tabIndex={tabStop === node.id ? 0 : -1}
         >
-          {expandable ? (
-            <span
-              className="kapi-tree__toggle"
-              aria-hidden="true"
-              onClick={(event: MouseEvent) => {
-                event.stopPropagation();
-                toggleNode(node);
-              }}
-            >
-              <ChevronRight className="kapi-tree__chevron kapi-flip-rtl" size={16} strokeWidth={2.2} />
-            </span>
-          ) : (
-            <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
-          )}
-          <span id={labelId} className="kapi-tree__label">
-            {renderLabel ? renderLabel(node) : node.label}
-          </span>
-          {loading && (
-            <>
-              <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
-              <span id={loadingId} className="kapi-tree__sr">
-                {tx.loading}
+          <div
+            className="kapi-tree__row"
+            style={{ "--kapi-tree-level": info.level } as CSSProperties}
+            onClick={() => select(node)}
+          >
+            {expandable ? (
+              <span
+                className="kapi-tree__toggle"
+                aria-hidden="true"
+                onClick={(event: MouseEvent) => {
+                  event.stopPropagation();
+                  toggleNode(node);
+                }}
+              >
+                <ChevronRight className="kapi-tree__chevron kapi-flip-rtl" size={16} strokeWidth={2.2} />
               </span>
-            </>
-          )}
+            ) : (
+              <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
+            )}
+            <span id={labelId} className="kapi-tree__label">
+              {renderLabel ? renderLabel(node) : node.label}
+            </span>
+            {loading && (
+              <>
+                <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
+                <span id={loadingId} className="kapi-tree__sr">
+                  {tx.loading}
+                </span>
+              </>
+            )}
+          </div>
         </div>
         {/* Virtual: los hijos van en la lista plana, no anidados. */}
         {vindex === undefined && isOpen && node.children?.length ? (
