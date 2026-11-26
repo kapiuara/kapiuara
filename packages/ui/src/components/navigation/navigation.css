@@ -832,6 +832,22 @@
     font-weight: 800;
     font-size: var(--kapi-fs-3xs);
   }
+  /*
+   * El ítem activo de la tira.
+   *
+   * Hacía falta porque `.kapi-ctxitem--on` sólo cambia el color del texto: el fondo del activo lo
+   * dibuja el indicador deslizante de `.kapi-ctxlist`, que es un hermano. Un `KapiMiniNavItem`
+   * fuera de esa lista —que es el caso para el que el componente es público— se quedaba sin nada:
+   * la píldora ya pinta ese mismo color, así que el activo y el inactivo salían IDÉNTICOS. Medido
+   * en un consumidor: mismo fondo y mismo color en los dos, con uno de ellos marcado activo.
+   *
+   * Se rellena la píldora en vez de agregar un anillo o una barra para no inventar una forma nueva:
+   * es el mismo salto de suave a sólido que ya hace `KapiBadge` entre `subtle` y `solid`.
+   */
+  .kapi-ctxitem--mini.kapi-ctxitem--on .kapi-ctxitem__initial {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
   /* El aviso en mini es la burbuja del rail: más chica, sobre la esquina del ícono. */
   .kapi-ctxitem--mini .kapi-badge.kapi-navbadge--corner {
     top: 1px;

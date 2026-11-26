@@ -10,6 +10,7 @@
 import "./views/demo-card.css";
 import "./views/charts-demo.css";
 import "./views/NavigationDemo.css";
+import "./views/PanelMiniDemo.css";
 import "./views/theme-editor.css";
 import "./views/nav-badge-demo.css";
 import "./views/ResponsiveDemo.css";

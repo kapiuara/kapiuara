@@ -45,6 +45,7 @@ const ScatterChartDemo = view(() => import("./views/ScatterChartDemo"), "Scatter
 const DataDemo = view(() => import("./views/DataDemo"), "DataDemo");
 const PersonasCardDemo = view(() => import("./views/PersonasCardDemo"), "PersonasCardDemo");
 const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationDemo");
+const PanelMiniDemo = view(() => import("./views/PanelMiniDemo"), "PanelMiniDemo");
 const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
 const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
 const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
@@ -171,6 +172,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Navigation {...ICON} />,
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
+      { id: "panel-mini", label: "Panel plegado (mini)", render: () => <PanelMiniDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
       { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
