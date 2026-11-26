@@ -88,8 +88,7 @@ export const PopoversDemo = () => {
           <KapiSelect variant="chip" value="todas" options={FACULTADES} chipLabel="Facultad" disabled />
         </div>
         <p className="kapi-muted">
-          Es <code className="kapi-code">{'<KapiSelect variant="chip">'}</code> (reemplaza al viejo{" "}
-          <code className="kapi-code">KapiDropdown</code>). El tercero está{" "}
+          Es <code className="kapi-code">{'<KapiSelect variant="chip">'}</code> . El tercero está{" "}
           <code className="kapi-code">disabled</code>: sale del orden de tabulación y no abre por click ni
           teclado. Se apaga igual que un <code className="kapi-code">KapiDatePicker</code> en modo chip, que
           comparte su caja.

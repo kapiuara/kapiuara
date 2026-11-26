@@ -56,11 +56,6 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   count?: { shown: number; total: number } | undefined;
   /** Espera (ms) tras la última tecla antes de emitir el texto; `0` emite en cada tecla. @default 0 */
   loadDelay?: number | undefined;
-  /**
-   * Espera (ms) del texto.
-   * @deprecated Usa `loadDelay`.
-   */
-  debounce?: number | undefined;
   /** Etiqueta visible del campo de texto (lo envuelve en un `KapiField`). Sin ella usa `aria-label`. */
   label?: ReactNode | undefined;
   /** Tamaño de los controles (`sm` · `md` · `lg`). */
@@ -86,8 +81,6 @@ export function KapiTableFilter({
   columns,
   count,
   loadDelay,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  debounce: debounceAlias,
   label,
   size = "sm",
   labels,
@@ -96,7 +89,7 @@ export function KapiTableFilter({
   ...rest
 }: KapiTableFilterProps) {
   const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
-  const debounce = loadDelay ?? debounceAlias ?? 0;
+  const debounce = loadDelay ?? 0;
   const options = useMemo(() => filterColumnOptions(columns), [columns]);
 
   /* Lo que muestra el campo: con debounce va adelante del valor emitido. */

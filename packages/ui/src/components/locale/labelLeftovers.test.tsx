@@ -201,7 +201,7 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
     expect(screen.getByText("No matches")).toBeInTheDocument();
     first.unmount();
     const second = inEn(
-      <KapiAutocomplete aria-label="A" value="" onChange={() => {}} options={[]} noResultsText="Nada" />
+      <KapiAutocomplete aria-label="A" value="" onChange={() => {}} options={[]} emptyMessage="Nada" />
     );
     await second.user.click(screen.getByRole("combobox"));
     expect(screen.getByText("Nada")).toBeInTheDocument();
@@ -284,7 +284,7 @@ describe("locale leftovers: remaining fields and old props", () => {
     await second.user.click(screen.getByRole("combobox"));
     expect(screen.getByText("Loading options")).toBeInTheDocument();
     second.unmount();
-    const third = inEn(<KapiSelect aria-label="S" options={[]} noOptionsMessage="Nada" />);
+    const third = inEn(<KapiSelect aria-label="S" options={[]} emptyMessage="Nada" />);
     await third.user.click(screen.getByRole("combobox"));
     expect(screen.getByText("Nada")).toBeInTheDocument();
     third.unmount();
@@ -296,7 +296,7 @@ describe("locale leftovers: remaining fields and old props", () => {
   it("KapiAutocomplete loading; loadingText wins", async () => {
     const pending = () => new Promise<string[]>(() => {});
     const first = inEn(
-      <KapiAutocomplete aria-label="A" value="a" onChange={() => {}} loadOptions={pending} debounceMs={0} />
+      <KapiAutocomplete aria-label="A" value="a" onChange={() => {}} loadOptions={pending} loadDelay={0} />
     );
     await first.user.click(screen.getByRole("combobox"));
     expect(await screen.findByText("Searching…")).toBeInTheDocument();
@@ -307,8 +307,8 @@ describe("locale leftovers: remaining fields and old props", () => {
         value="a"
         onChange={() => {}}
         loadOptions={pending}
-        debounceMs={0}
-        loadingText="Cargando"
+        loadDelay={0}
+        loadingMessage="Cargando"
       />
     );
     await second.user.click(screen.getByRole("combobox"));
@@ -316,7 +316,7 @@ describe("locale leftovers: remaining fields and old props", () => {
   });
 
   it("KapiCommandPalette: emptyLabel wins over commandPalette.empty", () => {
-    inEn(<KapiCommandPalette open onClose={() => {}} groups={[]} emptyLabel="Nada por acá" />);
+    inEn(<KapiCommandPalette open onClose={() => {}} groups={[]} emptyMessage="Nada por acá" />);
     expect(screen.getByText("Nada por acá")).toBeInTheDocument();
     expect(screen.queryByText("Nothing found")).toBeNull();
   });

@@ -1,9 +1,7 @@
-import { normalizeTone, type KapiTone } from "../tone";
+import type { KapiTone } from "../tone";
 
 /** Tonos de un toast (subconjunto de `KapiTone`). */
 export type KapiToastTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;
-/** @deprecated Usar `KapiToastTone`: `error` pasó a llamarse `danger` (sigue aceptado). */
-export type KapiToastVariant = "success" | "error" | "info" | "warning";
 
 /** Botón de acción dentro de un toast ("Ver trámite", "Deshacer"). Al hacer click corre `onClick` y cierra el toast. */
 export type KapiToastAction = {
@@ -29,8 +27,8 @@ export type KapiToastMessage = string | { title?: string | undefined; descriptio
 
 /** Forma objeto de un toast: `kapiToast.show({ tone, title, description, … })`. */
 export type KapiToastShowOptions = KapiToastOptions & {
-  /** Tono del toast (`error` se acepta como `danger`). @default "info" */
-  tone?: KapiToastTone | "error" | undefined;
+  /** Tono del toast @default "info" */
+  tone?: KapiToastTone | undefined;
   /** Texto principal. */
   title?: string | undefined;
   /** Segunda línea, más chica. */
@@ -44,7 +42,7 @@ export type KapiToastShowOptions = KapiToastOptions & {
 /** Cambios de `kapiToast.update(id, …)`: solo cambia lo que se pasa. */
 export type KapiToastUpdate = {
   /** Nuevo tono. */
-  tone?: KapiToastTone | "error" | undefined;
+  tone?: KapiToastTone | undefined;
   /** Nuevo texto principal. */
   title?: string | undefined;
   /** Nueva descripción; `null` la quita. */
@@ -69,11 +67,8 @@ export type KapiToastPromiseMessages<T> = {
 
 export type KapiToastItem = {
   id: number;
-  /** Tono del toast (`danger` también para lo que se pidió como `error`). */
+  /** Tono del toast . */
   tone: KapiToastTone;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`. Conserva el valor viejo: `error` para un toast `danger`. */
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  variant: KapiToastVariant;
   /** Texto principal (el `title` de la forma objeto). */
   message: string;
   /** Segunda línea opcional. */
@@ -104,7 +99,7 @@ export type KapiToastStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => readonly KapiToastItem[];
   /** Agrega un toast; el tercer argumento es la duración en ms (firma corta) o las opciones. Devuelve el id. */
-  push: (tone: KapiToastTone | "error", message: string, options?: number | KapiToastOptions) => number;
+  push: (tone: KapiToastTone, message: string, options?: number | KapiToastOptions) => number;
   /** Agrega un toast con la forma objeto (o actualiza el de `id`, si existe). Devuelve el id. */
   show: (options: KapiToastShowOptions) => number;
   /** Cambia un toast vivo; con `duration` (o al terminar de cargar) reinicia su timer. Sin el id, no hace nada. */
@@ -145,9 +140,6 @@ const toText = (m: KapiToastMessage): { title: string; description?: string | un
   typeof m === "string"
     ? { title: m }
     : { title: m.title ?? "", ...(m.description !== undefined ? { description: m.description } : {}) };
-
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-const variantOf = (tone: KapiToastTone): KapiToastVariant => (tone === "danger" ? "error" : tone);
 
 type Timer = { handle: ReturnType<typeof setTimeout> | null; remaining: number; startedAt: number };
 
@@ -222,7 +214,7 @@ export const createToastStore = ({
   const update: KapiToastStore["update"] = (id, patch) => {
     const current = items.find((x) => x.id === id);
     if (!current || current.leaving) return;
-    const tone = patch.tone === undefined ? current.tone : normalizeTone(patch.tone);
+    const tone = patch.tone ?? current.tone;
     const action = patch.action ?? current.action;
     const loading = patch.loading ?? current.loading;
     const restart = patch.duration !== undefined || (current.loading && !loading);
@@ -232,9 +224,6 @@ export const createToastStore = ({
     const next: KapiToastItem = {
       ...rest,
       tone,
-      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
-      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
-      variant: variantOf(tone),
       loading,
       duration,
       ...(patch.title !== undefined ? { message: patch.title } : {}),
@@ -269,15 +258,12 @@ export const createToastStore = ({
     // Un id propio no debe chocar con los automáticos que vengan después.
     seq = Math.max(seq, id);
     items = items.filter((x) => x.id !== id);
-    const tone = normalizeTone(requested ?? "info");
+    const tone = requested ?? "info";
     const { action } = options;
     const duration = resolveDuration(options.duration, Boolean(action));
     const item: KapiToastItem = {
       id,
       tone,
-      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
-      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
-      variant: variantOf(tone),
       message: title ?? "",
       loading: loading ?? false,
       duration,
@@ -399,8 +385,6 @@ export const kapiToast = {
   success: shortcut("success"),
   /** Toast de error (se anuncia con prioridad, `aria-live="assertive"`). */
   danger: shortcut("danger"),
-  /** Nombre anterior de `kapiToast.danger`, deprecado. @deprecated Usar `kapiToast.danger` (mismo toast). */
-  error: shortcut("danger"),
   /** Toast informativo. */
   info: shortcut("info"),
   /** Toast de advertencia. */

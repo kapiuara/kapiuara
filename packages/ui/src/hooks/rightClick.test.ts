@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  clampMenuPosition,
+  POINT_MENU_PLACEMENT,
   exceedsDragThreshold,
   isDoubleRightClick,
   findScrollableAncestor,
@@ -8,6 +8,18 @@ import {
   scrollableAxes,
   shouldInterceptContextMenu
 } from "./rightClick";
+import { placePopover } from "../components/overlays/popoverLogic";
+
+const clampMenuPosition = (
+  x: number,
+  y: number,
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+  margin = 8
+): { left: number; top: number } => {
+  const { left, top } = placePopover({ x, y }, size, viewport, { ...POINT_MENU_PLACEMENT, margin });
+  return { left, top };
+};
 
 describe("exceedsDragThreshold", () => {
   it("no considera drag un movimiento chico", () => {

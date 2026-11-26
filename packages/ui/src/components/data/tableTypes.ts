@@ -182,11 +182,6 @@ export type KapiTableActionItem<T, K extends KapiTableKeyField<T> = KapiTableKey
       icon?: ReactNode;
       /** Color del ítem: `danger` lo marca como acción destructiva. */
       tone?: KapiMenuItemTone | undefined;
-      /**
-       * Lo marca como acción destructiva.
-       * @deprecated Usar `tone="danger"` (mismo dibujo).
-       */
-      danger?: boolean | undefined;
       /** Lo deshabilita. */
       disabled?: boolean | undefined;
       /** Qué hace al elegirlo. */

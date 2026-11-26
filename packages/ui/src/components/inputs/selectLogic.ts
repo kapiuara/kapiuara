@@ -262,9 +262,12 @@ export const SELECT_MENU_PLACEMENT = {
 } as const;
 
 /**
- * Reparte `label` entre el rótulo del chip y la etiqueta del campo. `chipLabel` es el rótulo canónico;
- * en modo chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado) y no envuelve en
- * campo. Fuera del chip, `label` es siempre la etiqueta del `KapiField` propio.
+ * Reparte `label` entre el rótulo del chip y la etiqueta del campo.
+ *
+ * `chipLabel` es el rótulo del chip y `label` la etiqueta del `KapiField`: cada prop hace UNA cosa.
+ * Hasta la 0.26.0, en modo chip un `label` sin `chipLabel` caía como rótulo del chip; era un alias y
+ * se borró con el resto (la librería no mantiene compatibilidad entre versiones). Nadie lo usaba:
+ * medido, todas las llamadas del demo y de los tests ya pasaban `chipLabel`.
  */
 export const resolveChipLabel = <L>({
   chip,
@@ -276,6 +279,5 @@ export const resolveChipLabel = <L>({
   label?: L | undefined;
 }): { chipLabel: string | undefined; fieldLabel: L | undefined } => {
   if (!chip) return { chipLabel: undefined, fieldLabel: label };
-  if (chipLabel !== undefined) return { chipLabel, fieldLabel: label };
-  return { chipLabel: typeof label === "string" ? label : undefined, fieldLabel: undefined };
+  return { chipLabel, fieldLabel: label };
 };

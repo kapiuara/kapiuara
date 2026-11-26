@@ -50,11 +50,6 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   placeholder?: string | undefined;
   /** Texto sin resultados. Gana sobre `labels.empty` ("Sin resultados"). */
   emptyMessage?: ReactNode | undefined;
-  /**
-   * Texto sin resultados.
-   * @deprecated Usa `emptyMessage`.
-   */
-  emptyLabel?: string | undefined;
   /** Pie con la ayuda de teclado. Default `labels.footerHint`; `null` lo oculta. */
   footerHint?: ReactNode;
   /** Textos fijos (clave `commandPalette`). */
@@ -78,8 +73,6 @@ const PaletteDialog = ({
   groups,
   placeholder: placeholderProp,
   emptyMessage,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  emptyLabel: emptyLabelProp,
   footerHint: footerHintProp,
   labels,
   className,
@@ -89,8 +82,7 @@ const PaletteDialog = ({
 }: Omit<KapiCommandPaletteProps, "open">) => {
   const tx = useLabels("commandPalette", DEFAULT_COMMAND_PALETTE_LABELS, labels);
   const placeholder = placeholderProp ?? tx.placeholder;
-  // Canónico > alias deprecado > textos del locale.
-  const emptyLabel = emptyMessage ?? emptyLabelProp ?? tx.empty;
+  const emptyLabel = emptyMessage ?? tx.empty;
   const footerHint = footerHintProp === undefined ? tx.footerHint : footerHintProp;
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;

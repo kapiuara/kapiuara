@@ -12,7 +12,6 @@ import { KapiSegmented } from "./inputs/KapiSegmented";
 import { KapiSlider } from "./inputs/KapiSlider";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiTabs } from "./navigation/KapiTabs";
-import { KapiDropdown } from "./overlays/KapiDropdown";
 
 // T7 (S7): los controles de valor aceptan los dos modos. Con `value` manda el padre (cambiar sólo
 // avisa); sin `value`, `defaultValue` es el valor inicial y el control guarda los cambios.
@@ -192,35 +191,6 @@ describe("KapiFilterChips: controlado y sin controlar", () => {
     await user.click(screen.getByRole("button", { name: "Tres" }));
     expect(onChange).toHaveBeenCalledWith("c");
     expect(screen.getByRole("button", { name: "Dos" })).toHaveAttribute("aria-pressed", "true");
-  });
-});
-
-describe("KapiDropdown: controlado y sin controlar", () => {
-  it("sin controlar: defaultValue se muestra, elegir cambia y avisa", async () => {
-    const onChange = vi.fn();
-    const { user } = renderKapi(
-      <KapiDropdown options={["Activo", "Baja"]} defaultValue="Activo" onChange={onChange} />
-    );
-    await user.click(screen.getByRole("combobox"));
-    await user.click(screen.getByRole("option", { name: "Baja" }));
-    expect(onChange).toHaveBeenCalledWith("Baja");
-    expect(screen.getByRole("combobox")).toHaveTextContent("Baja");
-  });
-
-  it("sin controlar y sin defaultValue: arranca en la primera opción", () => {
-    renderKapi(<KapiDropdown options={["Activo", "Baja"]} />);
-    expect(screen.getByRole("combobox")).toHaveTextContent("Activo");
-  });
-
-  it("controlado sin actualizar value: queda quieto y avisa", async () => {
-    const onChange = vi.fn();
-    const { user } = renderKapi(
-      <KapiDropdown options={["Activo", "Baja"]} value="Activo" onChange={onChange} />
-    );
-    await user.click(screen.getByRole("combobox"));
-    await user.click(screen.getByRole("option", { name: "Baja" }));
-    expect(onChange).toHaveBeenCalledWith("Baja");
-    expect(screen.getByRole("combobox")).toHaveTextContent("Activo");
   });
 });
 

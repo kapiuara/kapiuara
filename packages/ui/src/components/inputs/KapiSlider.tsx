@@ -5,7 +5,7 @@ import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
-import { nativeFieldProps, resolveFieldClassName, resolveReadOnly } from "./fieldLogic";
+import { nativeFieldProps, resolveReadOnly } from "./fieldLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -53,11 +53,6 @@ export type KapiSliderProps = Omit<
   invalid?: boolean | undefined;
   /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
   fieldClassName?: string | undefined;
-  /**
-   * Class of the slider wrapper.
-   * @deprecated Use `fieldClassName`.
-   */
-  wrapperClassName?: string | undefined;
   /** Ref to the `<input type="range">`. */
   ref?: Ref<HTMLInputElement> | undefined;
 };
@@ -108,8 +103,6 @@ export const KapiSlider = ({
   showValue,
   formatValue,
   fieldClassName,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  wrapperClassName,
   className,
   style: styleProp,
   disabled,
@@ -149,7 +142,7 @@ export const KapiSlider = ({
         tone: family.tone,
         disabled,
         readOnly,
-        className: resolveFieldClassName(fieldClassName, wrapperClassName)
+        className: fieldClassName
       })}
     >
       {hasHead && (

@@ -121,15 +121,17 @@ describe("S1 · label/help/fieldClassName en todo control de valor", () => {
   });
 });
 
-describe("S1 · chipLabel y el alias `label` en el chip", () => {
-  it("resolveChipLabel: chipLabel canónico, label en el chip como alias, label fuera del chip es del campo", () => {
+describe("S1 · chipLabel rotula el chip y label etiqueta el campo", () => {
+  it("resolveChipLabel: cada prop hace UNA cosa, dentro y fuera del chip", () => {
     expect(resolveChipLabel({ chip: true, chipLabel: "Estado", label: "Campo" })).toEqual({
       chipLabel: "Estado",
       fieldLabel: "Campo"
     });
+    // Hasta 0.26.0 un `label` suelto en el chip era su rótulo. Se fue con el resto de los alias:
+    // ahora el chip queda sin rótulo y `label` etiqueta el campo, que es lo que la prop dice.
     expect(resolveChipLabel({ chip: true, label: "Estado" })).toEqual({
-      chipLabel: "Estado",
-      fieldLabel: undefined
+      chipLabel: undefined,
+      fieldLabel: "Estado"
     });
     expect(resolveChipLabel({ chip: false, chipLabel: "x", label: "Campo" })).toEqual({
       chipLabel: undefined,
@@ -137,12 +139,11 @@ describe("S1 · chipLabel y el alias `label` en el chip", () => {
     });
   });
 
-  it("pickerIsChip: variant decide; sin ella rige la regla vieja", () => {
-    expect(pickerIsChip({ label: "Fecha" })).toBe(true);
+  it("pickerIsChip: `variant` decide; sin ella la infieren `icon` y `chipLabel`", () => {
     expect(pickerIsChip({ icon: "i" })).toBe(true);
     expect(pickerIsChip({ chipLabel: "Fecha" })).toBe(true);
     expect(pickerIsChip({})).toBe(false);
-    expect(pickerIsChip({ variant: "field", label: "Fecha", icon: "i" })).toBe(false);
+    expect(pickerIsChip({ variant: "field", chipLabel: "Fecha", icon: "i" })).toBe(false);
     expect(pickerIsChip({ variant: "chip" })).toBe(true);
   });
 
@@ -153,39 +154,35 @@ describe("S1 · chipLabel y el alias `label` en el chip", () => {
     expect(container.querySelector(".kapi-field")).toBeNull();
   });
 
-  it("KapiSelect chip con label (alias deprecado) se ve igual que antes", () => {
+  it("KapiSelect chip: `label` es del campo, no del chip (el alias se fue en 0.26.0)", () => {
+    // Antes un `label` suelto en modo chip era el rótulo del chip. Ahora cada prop hace UNA cosa:
+    // `chipLabel` rotula el chip y `label` etiqueta el campo, así que acá SÍ se envuelve.
     const { container } = renderKapi(<KapiSelect variant="chip" label="Estado" options={options} />);
-    expect(container.querySelector(".kapisel__chiplabel")).toHaveTextContent("Estado:");
-    expect(container.querySelector(".kapi-field")).toBeNull();
+    expect(container.querySelector(".kapisel__chiplabel")).toBeNull();
+    expect(container.querySelector(".kapi-field")).not.toBeNull();
   });
 
-  it("KapiDatePicker: label suelto sigue armando el chip; chipLabel también", () => {
-    const old = renderKapi(<KapiDatePicker label="Fecha" />);
-    expect(old.container.querySelector(".kapi-filterchip .kapi-dp__label")).toHaveTextContent("Fecha:");
-    expect(old.container.querySelector(".kapi-field")).toBeNull();
-    old.unmount();
+  it("KapiDatePicker: el chip lo arma `chipLabel`, y un `label` suelto ya no (0.26.0)", () => {
+    const campo = renderKapi(<KapiDatePicker label="Fecha" />);
+    expect(campo.container.querySelector(".kapi-filterchip")).toBeNull();
+    expect(campo.container.querySelector(".kapi-field")).not.toBeNull();
+    campo.unmount();
     const neu = renderKapi(<KapiDateRangePicker chipLabel="Período" />);
     expect(neu.container.querySelector(".kapi-filterchip .kapi-dp__label")).toHaveTextContent("Período:");
   });
 });
 
 describe("S4 · emptyMessage / loadingMessage / loadDelay", () => {
-  it("KapiSelect: emptyMessage (ReactNode) gana sobre noOptionsMessage", async () => {
-    const { user } = renderKapi(
-      <KapiSelect aria-label="S" options={[]} emptyMessage={<b>Vacío</b>} noOptionsMessage="Viejo" />
-    );
+  it("KapiSelect: emptyMessage (ReactNode)", async () => {
+    const { user } = renderKapi(<KapiSelect aria-label="S" options={[]} emptyMessage={<b>Vacío</b>} />);
     await user.click(screen.getByRole("combobox"));
     expect(screen.getByText("Vacío").tagName).toBe("B");
-    expect(screen.queryByText("Viejo")).toBeNull();
   });
 
-  it("KapiAutocomplete: emptyMessage y loadingMessage ganan sobre los alias; loadDelay sobre debounceMs", async () => {
-    const empty = renderKapi(
-      <KapiAutocomplete aria-label="A" value="" options={[]} emptyMessage="Vacío" noResultsText="Viejo" />
-    );
+  it("KapiAutocomplete: emptyMessage, loadingMessage y loadDelay", async () => {
+    const empty = renderKapi(<KapiAutocomplete aria-label="A" value="" options={[]} emptyMessage="Vacío" />);
     await empty.user.click(screen.getByRole("combobox"));
     expect(screen.getByText("Vacío")).toBeInTheDocument();
-    expect(screen.queryByText("Viejo")).toBeNull();
     empty.unmount();
     const load = vi.fn(() => new Promise<string[]>(() => {}));
     const busy = renderKapi(
@@ -194,9 +191,7 @@ describe("S4 · emptyMessage / loadingMessage / loadDelay", () => {
         value="a"
         loadOptions={load}
         loadDelay={0}
-        debounceMs={60_000}
         loadingMessage="Esperando"
-        loadingText="Viejo"
       />
     );
     await busy.user.click(screen.getByRole("combobox"));
@@ -204,21 +199,14 @@ describe("S4 · emptyMessage / loadingMessage / loadDelay", () => {
     await vi.waitFor(() => expect(load).toHaveBeenCalled());
   });
 
-  it("KapiCommandPalette: emptyMessage gana sobre emptyLabel", () => {
-    renderKapi(
-      <KapiCommandPalette open onClose={() => {}} groups={[]} emptyMessage="Nada" emptyLabel="Viejo" />
-    );
+  it("KapiCommandPalette: emptyMessage", () => {
+    renderKapi(<KapiCommandPalette open onClose={() => {}} groups={[]} emptyMessage="Nada" />);
     expect(screen.getByText("Nada")).toBeInTheDocument();
-    expect(screen.queryByText("Viejo")).toBeNull();
   });
 
-  it("KapiChatList: emptyMessage gana sobre empty, que sigue andando solo", () => {
-    const both = renderKapi(<KapiChatList items={[]} emptyMessage="Nueva" empty="Vieja" />);
+  it("KapiChatList: emptyMessage", () => {
+    renderKapi(<KapiChatList items={[]} emptyMessage="Nueva" />);
     expect(screen.getByText("Nueva")).toBeInTheDocument();
-    expect(screen.queryByText("Vieja")).toBeNull();
-    both.unmount();
-    renderKapi(<KapiChatList items={[]} empty="Vieja" />);
-    expect(screen.getByText("Vieja")).toBeInTheDocument();
   });
 });
 

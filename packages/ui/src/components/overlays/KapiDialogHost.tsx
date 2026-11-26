@@ -17,7 +17,6 @@ import {
   type KapiDialogStore
 } from "./dialogStore";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { resolveTone } from "../tone";
 
 /** Textos fijos del host: botón de los avisos y mensaje de carga por defecto. */
 export type KapiDialogLabels = { accept: string; loading: string };
@@ -48,8 +47,7 @@ const AlertDialog = ({
   onClose: () => void;
 }) => {
   const titleId = useId();
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  const picked = resolveTone(options.tone, options.variant, "info");
+  const picked = options.tone ?? "info";
   const tone: KapiAlertDialogTone = picked in ALERT_ICONS ? (picked as KapiAlertDialogTone) : "info";
   const Icon = ALERT_ICONS[tone];
   return (
@@ -118,8 +116,7 @@ const ConfirmDialog = ({
       open
       title={options.title}
       message={options.message}
-      // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-      tone={options.tone ?? options.variant}
+      tone={options.tone}
       confirmLabel={options.confirmLabel}
       cancelLabel={options.cancelLabel}
       loading={state.busy}

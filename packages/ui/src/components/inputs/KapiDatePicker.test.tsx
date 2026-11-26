@@ -323,7 +323,7 @@ const readCss = (file: string) => readFileSync(join(import.meta.dirname, "..", f
 describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", () => {
   it("con label e icon el campo es el chip de filtro (el de KapiSelect en variante chip)", () => {
     const { container } = renderKapi(
-      <KapiDatePicker aria-label="Fecha" label="Fecha" icon={<span data-testid="ic" />} />
+      <KapiDatePicker aria-label="Fecha" chipLabel="Fecha" icon={<span data-testid="ic" />} />
     );
     expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--chip");
     expect(container.querySelector(".kapi-dp__field")).toHaveClass("kapi-filterchip");
@@ -333,7 +333,7 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
 
   it("el rango acepta las mismas dos props y dibuja el mismo chip", () => {
     const { container } = renderKapi(
-      <KapiDateRangePicker aria-label="Período" label="Período" icon={<span data-testid="ic" />} />
+      <KapiDateRangePicker aria-label="Período" chipLabel="Período" icon={<span data-testid="ic" />} />
     );
     expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--range", "kapi-dp--chip");
     expect(container.querySelector(".kapi-dp__field")).toHaveClass("kapi-filterchip");
@@ -355,17 +355,17 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
   });
 
   it("el rótulo etiqueta al campo: sin aria-label lo nombra, y hacerle clic lo enfoca", async () => {
-    const { user } = renderKapi(<KapiDatePicker label="Fecha" />);
+    const { user } = renderKapi(<KapiDatePicker chipLabel="Fecha" />);
     const input = screen.getByRole("textbox", { name: "Fecha:" });
     await user.click(screen.getByText("Fecha:"));
     expect(input).toHaveFocus();
   });
 
   it("el campo del chip pide su ancho en caracteres (el chip se achica al contenido)", () => {
-    const { unmount } = renderKapi(<KapiDatePicker aria-label="Fecha" label="Fecha" />);
+    const { unmount } = renderKapi(<KapiDatePicker aria-label="Fecha" chipLabel="Fecha" />);
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("size", "10");
     unmount();
-    renderKapi(<KapiDateRangePicker aria-label="Período" label="Período" />);
+    renderKapi(<KapiDateRangePicker aria-label="Período" chipLabel="Período" />);
     expect(screen.getByRole("textbox", { name: "Período" })).toHaveAttribute("size", "23");
   });
 
@@ -376,10 +376,10 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
           variant="chip"
           options={[{ value: "t", label: "Todos" }]}
           defaultValue="t"
-          label="Estado"
+          chipLabel="Estado"
         />
-        <KapiDatePicker aria-label="Fecha" label="Fecha" />
-        <KapiDateRangePicker aria-label="Período" label="Período" />
+        <KapiDatePicker aria-label="Fecha" chipLabel="Fecha" />
+        <KapiDateRangePicker aria-label="Período" chipLabel="Período" />
       </>
     );
     // Lo que alinea la fila es que el chip sea LA MISMA clase en los tres, no un parecido.
@@ -391,7 +391,7 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
 
   it("no tiene violaciones de axe en modo chip", async () => {
     const { container } = renderKapi(
-      <KapiDateRangePicker label="Período" icon={<span data-testid="ic" />} />
+      <KapiDateRangePicker chipLabel="Período" icon={<span data-testid="ic" />} />
     );
     expect(await axe(container)).toHaveNoViolations();
   });

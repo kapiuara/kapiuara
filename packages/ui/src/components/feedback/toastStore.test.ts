@@ -17,7 +17,7 @@ describe("toastStore", () => {
     const b = s.push("warning", "b");
     expect(b).toBeGreaterThan(a);
     expect(s.getSnapshot().map((t) => t.message)).toEqual(["b", "a"]);
-    expect(s.getSnapshot()[0]?.variant).toBe("warning");
+    expect(s.getSnapshot()[0]?.tone).toBe("warning");
   });
 
   it("limita a TOAST_MAX", () => {
@@ -39,7 +39,7 @@ describe("toastStore", () => {
     const s = createToastStore();
     const l = vi.fn();
     s.subscribe(l);
-    const id = s.push("error", "x");
+    const id = s.push("danger", "x");
     const before = s.getSnapshot();
     s.dismiss(id);
     expect(s.getSnapshot()).not.toBe(before);
@@ -139,8 +139,8 @@ describe("toastStore", () => {
       loading: false,
       duration: TOAST_DEFAULT_DURATION
     });
-    s.show({ tone: "error", title: "x" });
-    expect(s.getSnapshot()[0]).toMatchObject({ tone: "danger", variant: "error" });
+    s.show({ tone: "danger", title: "x" });
+    expect(s.getSnapshot()[0]).toMatchObject({ tone: "danger" });
   });
 
   it("show con un id existente lo actualiza en vez de apilar otro", () => {
@@ -161,7 +161,6 @@ describe("toastStore", () => {
     s.update(id, { tone: "warning", title: "Lento", description: "Sigue subiendo" });
     expect(s.getSnapshot()[0]).toMatchObject({
       tone: "warning",
-      variant: "warning",
       message: "Lento",
       description: "Sigue subiendo"
     });

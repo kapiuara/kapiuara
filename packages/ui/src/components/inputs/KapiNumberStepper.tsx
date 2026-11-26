@@ -3,13 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import "./inputsExtra.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
-import {
-  fieldControlProps,
-  joinIds,
-  resolveFieldClassName,
-  resolveReadOnly,
-  resolveFieldMessage
-} from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveReadOnly, resolveFieldMessage } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import {
   canDecrement,
@@ -61,11 +55,6 @@ export type KapiNumberStepperProps = Omit<
   error?: ReactNode | undefined;
   /** Clase del contenedor del control (`.kapi-stepper`, botones + input). `className` va al `<input>`. */
   fieldClassName?: string | undefined;
-  /**
-   * Clase del contenedor del control.
-   * @deprecated Usa `fieldClassName`.
-   */
-  wrapperClassName?: string | undefined;
   /** Textos de los botones − y +. */
   labels?: KapiLabelsOverride<KapiNumberStepperLabels> | undefined;
 };
@@ -103,8 +92,6 @@ export const KapiNumberStepper = ({
   help,
   error,
   fieldClassName,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  wrapperClassName,
   labels,
   className,
   disabled,
@@ -165,9 +152,7 @@ export const KapiNumberStepper = ({
   };
 
   const group = (
-    <div
-      className={stepperClasses({ size, className: resolveFieldClassName(fieldClassName, wrapperClassName) })}
-    >
+    <div className={stepperClasses({ size, className: fieldClassName })}>
       <button
         type="button"
         className="kapi-stepper__btn"

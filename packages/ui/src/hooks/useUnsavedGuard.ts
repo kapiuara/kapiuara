@@ -27,8 +27,6 @@ export type UnsavedGuardDialogProps = {
   open: boolean;
   /** Tono del `KapiConfirm`: siempre `warning`. */
   tone: "warning";
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; se conserva para quien lo leía. */
-  variant: "warning";
   title: string;
   message: string;
   confirmLabel: string;
@@ -113,9 +111,6 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
     () => ({
       open,
       tone: "warning",
-      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
-      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
-      variant: "warning",
       title,
       message,
       confirmLabel: leaveLabel,

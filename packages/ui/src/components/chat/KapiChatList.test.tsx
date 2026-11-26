@@ -78,8 +78,8 @@ describe("KapiChatList", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("sin ítems muestra `empty` propio en vez del KapiEmpty", () => {
-    renderKapi(<KapiChatList items={[]} empty={<p>Empezá una charla</p>} />);
+  it("sin ítems muestra `emptyMessage` propio en vez del KapiEmpty", () => {
+    renderKapi(<KapiChatList items={[]} emptyMessage={<p>Empezá una charla</p>} />);
     expect(screen.getByText("Empezá una charla")).toBeInTheDocument();
     expect(screen.queryByText("No hay conversaciones")).toBeNull();
   });

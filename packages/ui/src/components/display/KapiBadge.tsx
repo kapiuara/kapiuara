@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import {
   isFamilyTone,
-  resolveBadgeLook,
+  isKapiTone,
   type KapiBadgeAppearance,
   type KapiTone,
   type KapiToneName
@@ -10,10 +10,6 @@ import {
 import "./display.css";
 
 export type { KapiBadgeAppearance } from "../tone";
-/** @deprecated Usar `KapiTone` (el color del badge ahora va en `tone`). */
-export type KapiBadgeVariant = KapiTone;
-/** @deprecated Usar `KapiBadgeAppearance` (la forma del badge ahora va en `variant`). */
-export type KapiBadgeTone = KapiBadgeAppearance;
 export type KapiBadgeSize = "sm" | "md";
 
 export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -21,15 +17,13 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   ref?: Ref<HTMLSpanElement> | undefined;
   /**
    * Rol semántico (color): un `KapiTone` o una familia propia de la app (`toneFamilies`).
-   * `neutral` es el gris calmo por defecto. Los valores `subtle`/`solid` acá están deprecados: la
-   * forma va en `variant`.
+   * `neutral` es el gris calmo por defecto.
    */
-  tone?: KapiToneName | KapiBadgeAppearance | undefined;
+  tone?: KapiToneName | undefined;
   /**
-   * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`. Un color acá
-   * (`variant="danger"`) está deprecado: el color va en `tone`.
+   * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`.
    */
-  variant?: KapiBadgeAppearance | KapiTone | undefined;
+  variant?: KapiBadgeAppearance | undefined;
   /** Tamaño: `sm` · `md`. */
   size?: KapiBadgeSize | undefined;
   /** Punto de color a la izquierda. */
@@ -41,17 +35,17 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
 /** Clases de un badge. Pura y exportada: es lo que se testea (no el markup). */
 export const badgeClasses = ({
   tone,
-  variant,
+  variant = "subtle",
   size = "md",
   className = ""
 }: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "className"> = {}): string => {
   // Una familia propia no es un `KapiTone`: va por `kapi-badge--family` y sus variables locales.
   const family = isFamilyTone(tone);
-  const look = resolveBadgeLook(family ? undefined : tone, variant);
+  const color: KapiTone = family || !isKapiTone(tone) ? "neutral" : tone;
   return [
     "kapi-badge",
-    family ? "kapi-badge--family" : `kapi-badge--${look.tone}`,
-    look.appearance === "solid" && "kapi-badge--solid",
+    family ? "kapi-badge--family" : `kapi-badge--${color}`,
+    variant === "solid" && "kapi-badge--solid",
     size !== "md" && `kapi-badge--${size}`,
     className
   ]

@@ -16,7 +16,7 @@ import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { renderSlot, type SlotProps } from "../renderSlot";
-import { resolveMenuItemTone, type KapiMenuItemTone } from "../tone";
+import type { KapiMenuItemTone } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
 import {
   actionableIndexes,
@@ -45,13 +45,12 @@ const SUBMENU_PLACEMENT = { side: "right", align: "start", offset: 4, flip: "aut
 /** Clases de un ítem accionable (compartidas por KapiContextMenu y KapiMenuButton). */
 export const menuItemClass = (item: {
   tone?: KapiMenuItemTone | undefined;
-  danger?: boolean | undefined;
   disabled?: boolean | undefined;
   current?: boolean | undefined;
 }): string =>
   joinClasses(
     "kapi-ctxmenu__item",
-    resolveMenuItemTone(item.tone, item.danger) === "danger" && "is-danger",
+    item.tone === "danger" && "is-danger",
     item.disabled && "is-disabled",
     item.current && "is-current"
   );

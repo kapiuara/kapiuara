@@ -12,7 +12,7 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
-import type { KapiFieldStatus } from "./KapiField";
+import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
@@ -147,7 +147,7 @@ export const inputClasses = ({
   className = ""
 }: {
   size?: KapiInputSize | undefined;
-  status?: KapiFieldStatus | undefined;
+  status?: KapiFieldVisualStatus | undefined;
   num?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>

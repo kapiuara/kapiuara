@@ -6,8 +6,8 @@ describe("buttonClasses", () => {
     expect(buttonClasses()).toBe("kapi-btn");
   });
 
-  it("compone variante, tamaño y flags", () => {
-    expect(buttonClasses({ variant: "primary", size: "lg", bordered: true })).toBe(
+  it("compone color, tamaño y flags", () => {
+    expect(buttonClasses({ tone: "primary", size: "lg", bordered: true })).toBe(
       "kapi-btn kapi-btn--primary kapi-btn--lg kapi-btn--bordered"
     );
   });

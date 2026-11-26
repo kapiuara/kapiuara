@@ -65,11 +65,6 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional (mismo nombre que en `KapiSegmented`/`KapiFilterChips`). */
   items?: readonly KapiTabItem<Id>[] | undefined;
-  /**
-   * Nombre anterior de `items`; si llegan los dos, gana `items`.
-   * @deprecated Usar `items` (mismo formato).
-   */
-  tabs?: readonly KapiTabItem<Id>[] | undefined;
   /** Id de la pestaña activa; con él, las pestañas son controladas. */
   value?: NoInfer<Id> | undefined;
   /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
@@ -96,8 +91,6 @@ const NO_TABS: never[] = [];
  */
 export function KapiTabs<Id extends string = string>({
   items,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  tabs: legacyTabs,
   value: valueProp,
   defaultValue,
   onChange,
@@ -110,7 +103,7 @@ export function KapiTabs<Id extends string = string>({
   ...rest
 }: KapiTabsProps<Id>) {
   const formatLocale = useKapiFormatLocale();
-  const tabs = items ?? legacyTabs ?? NO_TABS;
+  const tabs = items ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLElement | null>>({});

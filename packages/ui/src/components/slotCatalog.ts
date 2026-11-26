@@ -14,9 +14,8 @@
  *      la traducción 1 a 1 de `classNames` de Mantine;
  *   3. la clase interna (el valor de esta tabla, p. ej. `kapi-panelcard__head`) — también contrato
  *      mientras figure acá, para no romper a quien ya la apuntaba.
- * Quitar o renombrar una parte, o cambiar su clase, es un cambio de API: `slotCoverage.test.ts` fija
- * esta tabla nombre por nombre y la política de deprecación aplica (el nombre viejo queda como alias
- * `@deprecated` hasta 1.0). Una clase interna que NO figura acá sigue sin ser contrato.
+ * Quitar o renombrar una parte, o cambiar su clase, es un cambio de API (breaking): `slotCoverage.test.ts` fija
+ * esta tabla nombre por nombre; no se conservan alias del nombre viejo. Una clase interna que NO figura acá sigue sin ser contrato.
  *
  * Reglas de la tabla:
  *   - La clave es el nombre del COMPONENTE (minúscula, el mismo que va en `data-slot`); `root` es su

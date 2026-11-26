@@ -7,12 +7,10 @@ import "./KapiConfirm.css";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { resolveTone, type KapiTone } from "../tone";
+import type { KapiTone } from "../tone";
 
 /** Tonos de `KapiConfirm`: un subconjunto de `KapiTone` más `question` (el neutro). */
 export type KapiConfirmTone = Extract<KapiTone, "danger" | "warning" | "success" | "info"> | "question";
-/** @deprecated Usar `KapiConfirmTone`. */
-export type KapiConfirmVariant = KapiConfirmTone;
 
 type ToneSpec = { Icon: ComponentType<LucideProps>; button: KapiButtonTone };
 
@@ -57,8 +55,6 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
    * lo pide.
    */
   tone?: KapiConfirmTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiConfirmTone | undefined;
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título (qué se va a hacer, consecuencias). */
@@ -91,8 +87,6 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
 export const KapiConfirm = ({
   open,
   tone,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  variant,
   title,
   message,
   confirmLabel,
@@ -110,7 +104,7 @@ export const KapiConfirm = ({
   const titleId = useId();
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
   /* Un tono que no existe (llega de JS sin tipos) cae al neutro, igual que la ausencia. */
-  const picked = resolveTone(tone, variant, "question");
+  const picked = tone ?? "question";
   const known: KapiConfirmTone = picked in TONES ? (picked as KapiConfirmTone) : "question";
   const { Icon, button } = TONES[known];
   // Con una acción en curso ningún pedido de cierre llega al padre.

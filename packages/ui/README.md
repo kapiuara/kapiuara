@@ -111,16 +111,8 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
   y `KapiMenuButton`, igual: `tone` es el color y `variant` la forma (`solid` · `outline` · `tonal` · `ghost`). Los
   ítems de menú y de acciones de tabla piden el rojo con `tone: "danger"`. En los ítems de `KapiSegmented`, `tone`
   tiñe siempre y `activeTone` colorea el ítem activo.
-- Renombres: el nombre nuevo es el canónico y el viejo queda como alias `@deprecated` (mismo comportamiento) hasta
-  1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlertDialog`,
-  `tone="solid"` en `KapiBadge`, `color` en `KapiAvatar` y en los ítems de `KapiSegmented`, `badgeTone` en
-  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`), los valores combinados de
-  `variant` en `KapiButton`/`KapiMenuButton` (`primary`, `outline-danger`, `tonal-success`…) y `danger: true` en
-  los ítems de menú y de `toolbarActions`. También los nombres sueltos:
-  `tabs` de `KapiTabs` (hoy `items`), `expanded`/`defaultExpanded`/`onExpandedChange` y
-  `selected`/`defaultSelected`/`onSelectedChange` de `KapiTree` (hoy `expandedIds`… y `selectedIds`…),
-  `onCancel` de `KapiWizard` (hoy `onClose`) y `kapiAlert()`/`KapiAlertOptions` (hoy `kapiAlertDialog()`/
-  `KapiAlertDialogOptions`, para no confundirlo con el banner `KapiAlert`).
+- Renombres: no hay alias de compatibilidad. El nombre nuevo es el único y el viejo se borra; el reemplazo,
+  nombre por nombre, está en el CHANGELOG bajo «Quitado (rompe)».
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
 ## Accesibilidad: nombrar lo que se repite
@@ -403,7 +395,6 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiConfirm`** — Confirmación (envuelve a KapiModal `sm` sin header).
 - **`KapiContextMenu`** — Menú contextual custom.
 - **`KapiDialogHost`** — Montalo una vez en la app: muestra los diálogos imperativos (`kapiConfirm`, `kapiAlertDialog`) de a uno, en orden de llegada, y…
-- **`KapiDropdown`** — Select liviano tipo chip para filtros, con opciones primitivas.
 - **`KapiLoading`** — Overlay bloqueante con spinner + mensaje.
 - **`KapiMenuButton`** — Button that opens an action menu anchored to its left or right edge (whichever has room).
 - **`KapiModal`** — Modal genérico sobre `<dialog>` nativo (`showModal()`): focus trap, Escape, `inert` del fondo y restauración de foco gratis, má…
@@ -523,9 +514,14 @@ import { isValidCuit, formatCurrency, diffLines } from "@kapiuara/ui/logic";
 ```
 
 Esta entrada **no necesita React ni ninguna otra dependencia**. Sirve en un script de Node, en un
-backend, en un worker o en la suite de tests de una app que no es de React. Son **90 exports en 41 módulos** —la parte
-pública, sin React y sin alias deprecados— y el árbol completo de lo que alcanza no tiene un solo
-paquete externo.
+backend, en un worker o en la suite de tests de una app que no es de React: la parte pública sin
+React, y el árbol completo de lo que alcanza no tiene un solo paquete externo.
+
+Acá había una cuenta a mano («90 exports en 41 módulos») y decía 90 cuando eran 108, en 41 cuando
+eran 67. Es el mismo error que ya se corrigió en el CHANGELOG con la lista de versiones: un número
+mantenido a mano al lado de una fuente que se mantiene sola sólo puede mentir. **El `pnpm build` lo
+dice en cada corrida** (`Node carga dist/logic.js (N exports, M módulos, sin React)`), que es la
+medición de verdad porque la hace sobre `dist`, que es lo que importa el consumidor.
 
 No es una promesa de la documentación: `src/logic.ts` se **genera** desde el grafo de imports
 (`node scripts/gen-logic-entry.mjs`) y hay dos gates. Uno sobre el fuente, en `pnpm check`, que
@@ -624,13 +620,12 @@ export type KapiFooProps = {
    * @default 5
    */
   limit?: number;
-  /** @deprecated Usa `size`. */
+  /** Versión compacta. */
   compact?: boolean;
 };
 ```
 
 - El valor por defecto sale de `@default` o, si no hay, del default en la desestructuración del componente.
-- `@deprecated` marca la prop como obsoleta en la tabla.
 - Las props que vienen de `HTMLAttributes` y compañía no se listan una por una: se resumen en una línea.
 - El JSDoc tiene que ir en un tipo de varias líneas: TypeScript no asocia el comentario a miembros de un tipo
   escrito en una sola línea (`{ /** … */ a: string }`).
@@ -680,8 +675,8 @@ componentes **todavía no declara partes**: `slotCoverage.test.ts` lleva la list
 ser contrato.
 
 **Qué cuenta como cambio de API.** Quitar o renombrar una parte, o cambiar su clase interna, es un
-breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre, y la política de
-deprecación de siempre aplica (el nombre viejo queda como alias `@deprecated` hasta 1.0). Agregar una parte
+breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre y no se conserva el nombre
+viejo. Agregar una parte
 es un cambio menor y va al CHANGELOG. `className` y `style` siguen siendo de la raíz.
 
 **Contra la cascada.** El mecanismo sólo agrega clases y atributos: no escribe estilos en línea, así que
@@ -962,29 +957,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 El build de la librería emite un módulo por archivo fuente (`preserveModules`, raíz `src/`), con su `.d.ts`
 al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiButton` suma ~0,6 kB
 minificados en lugar de ~11 kB con el archivo único anterior.
-
-## Avisos de API deprecada
-
-Los nombres viejos (props, tipos, valores y funciones renombradas) siguen andando hasta 1.0 como alias
-`@deprecated`, y el JSDoc de cada uno dice qué usar en su lugar. También están deprecados los helpers de
-lógica pura que se exportaban sólo para testear (`Interno; usa <componente> en su lugar` o `Interno, se
-quita en 1.0`): la app usa el componente o hook que los envuelve. El editor los tacha, pero el build no
-avisa: para que salten en la app, sumá la regla de typescript-eslint (necesita lint con tipos):
-
-```js
-// eslint.config.js de la app
-import tseslint from "typescript-eslint";
-
-export default tseslint.config(...tseslint.configs.recommended, {
-  files: ["src/**/*.{ts,tsx}"],
-  languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-  rules: { "@typescript-eslint/no-deprecated": "warn" }
-});
-```
-
-Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app quede limpia. La librería corre
-la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
-reexportan los alias a propósito).
 
 ## Grilla de columnas: contenedor o ventana
 
@@ -1636,11 +1608,6 @@ campo (`name`, `onBlur`, `ref`, `invalid`/`required`), opciones `{ value, label,
 </div>
 ```
 
-- **`KapiDropdown` está deprecado** y es un envoltorio de `<KapiSelect variant="chip">`: sigue aceptando opciones
-  primitivas (`string | number`) y devuelve en `onChange` la opción con su tipo original, y ahora suma el contrato
-  de campo. `id` y `ref` van al combobox. `drop` y `minWidth` ya no tienen efecto (el menú se da vuelta solo y
-  crece al ancho de sus opciones). Para migrar: `options={xs.map((x) => ({ value: String(x), label: String(x) }))}`.
-
 ## Tooltip: envolviendo o por id
 
 ```tsx
@@ -1746,7 +1713,7 @@ el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`)
 
 ### Toasts con acción
 
-`kapiToast.success|danger|info|warning(mensaje, opciones?)` (`error` sigue como alias deprecado de `danger`) acepta `{ duration, action: { label, onClick } }`
+`kapiToast.success|danger|info|warning(mensaje, opciones?)` acepta `{ duration, action: { label, onClick } }`
 (sigue aceptando un número como duración). La acción es un botón dentro del toast: ejecuta y lo cierra, sin mover
 el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION`).
 
@@ -1938,8 +1905,7 @@ antes de concatenar). Y `onSelect` **omite** el `onSelect` nativo del `<ol>` —
 <KapiButton variant="ghost">Limpiar</KapiButton>
 ```
 
-Antes `variant` llevaba las dos cosas. Los valores combinados siguen andando como alias deprecados (mismo dibujo)
-hasta 1.0; si llegan `tone` y un valor combinado, gana `tone`. `variant="tonal"` sin `tone` sigue siendo `primary`.
+Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.26.0. `variant="tonal"` sin `tone` es `primary`.
 
 | Antes (`variant`)                                     | Ahora                                  |
 | ----------------------------------------------------- | -------------------------------------- |
@@ -1953,8 +1919,7 @@ hasta 1.0; si llegan `tone` y un valor combinado, gana `tone`. `variant="tonal"`
 ## Menús, pestañas y modales
 
 - **Ítem de menú destructivo:** `tone: "danger"` pinta el texto en el color de peligro. Vale para `KapiMenuItem`
-  (todos los menús) y los ítems de `toolbarActions` de `KapiTable`. `danger: true` sigue andando como alias
-  deprecado (mismo dibujo).
+  (todos los menús) y los ítems de `toolbarActions` de `KapiTable`. `danger: true` se quitó.
 - **Ítem de menú deshabilitado:** `disabled` en un `KapiMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
   ejecuta su acción y las flechas lo saltean. Vale para `KapiMenuButton`, `KapiContextMenu` y el menú de fila de
   `KapiTable`.
@@ -2659,8 +2624,7 @@ declare module "@kapiuara/ui" {
   comportamiento, así que una familia no tiene qué contestar. `KapiConfirm` mapea cada tono a un
   **ícono** y al **texto por defecto** del botón de confirmar (`Sí` / `Eliminar` / `Continuar`);
   un ítem de menú sólo distingue la **acción destructiva** (`is-danger`), que es semántica y no
-  color de marca; y el `tone` de `KapiChatDivider` es un alias deprecado de `variant` (`day` /
-  `unread`), que separa, no pinta. Lo fija `toneFamilies.types.test.tsx` con el motivo al lado.
+  color de marca; y `KapiChatDivider` no lleva `tone`: su `variant` (`day` / `unread`) separa, no pinta. Lo fija `toneFamilies.types.test.tsx` con el motivo al lado.
 - **Un tono por ítem** (`KapiTimeline`, `KapiSegmented`, `KapiAvatarGroup`): el color no sale de una prop
   del componente sino de cada elemento de la lista, y el resolver es un hook, que no se puede llamar dentro
   de un `map`. Esos componentes piden el resolver **una vez** y lo usan por ítem, así que cada punto, opción
@@ -2811,8 +2775,7 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   `KapiField error` igual quedan inválidos, por contexto.
 
 - `status` queda solo para los estados que no son error: `ok` (borde y ayuda en verde) y `pending`
-  (validación asíncrona en curso: ocupado, no inválido). `status="err"` sigue andando pero está
-  deprecado: es un alias de `invalid`, que gana si vienen los dos.
+  (validación asíncrona en curso: ocupado, no inválido). El error se marca con `invalid` (`status="err"` se quitó).
 - **`label` / `help` significan lo mismo en todos.** Con `label` o `help`, el control se envuelve solo en un
   `KapiField` (el mismo camino que `KapiInput`): `KapiInput`, `KapiTextarea`, `KapiAutocomplete`,
   `KapiNumberStepper`, `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiTagInput`, `KapiRating` y
@@ -2825,7 +2788,7 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   pickers suman `variant: "field" | "chip"`: sin ella, `icon`, `chipLabel` o `label` arman el chip como antes,
   así que para un picker con etiqueta de campo pasa `variant="field"`.
 - La clase del contenedor de un control que se envuelve solo es `fieldClassName` (el `KapiField` propio; en
-  `KapiNumberStepper` y `KapiSlider`, su caja). `wrapperClassName` sigue andando como alias deprecado.
+  `KapiNumberStepper` y `KapiSlider`, su caja). `wrapperClassName` se quitó.
 - **Solo lectura.** `readOnly` por prop o desde `KapiField readOnly` (contexto, como `invalid`) en `KapiSelect`,
   `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiTagInput`,
   `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`: el control se enfoca y su valor se ve y se copia,
@@ -2834,7 +2797,7 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 - **Textos de estado.** Los menús y listas usan `emptyMessage` / `loadingMessage` (ReactNode) y la espera antes de
   cargar es `loadDelay` (ms): `KapiSelect`, `KapiAutocomplete`, `KapiCommandPalette`, `KapiChatList`,
   `KapiTableFilter`. Los nombres viejos (`noOptionsMessage`, `noResultsText`, `loadingText`, `debounceMs`,
-  `emptyLabel`, `empty`, `debounce`) siguen como alias deprecados; precedencia: canónico > alias > `labels`.
+  `emptyLabel`, `empty`, `debounce`) se quitaron; precedencia: la prop > `labels`.
 
   ```tsx
   <form className="kapi-stack">
@@ -2860,7 +2823,7 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   controlar: el control guarda los cambios y además avisa con `onChange`, si llega). Manda `value` cuando es
   distinto de `undefined`; `null` cuenta como valor controlado («vacío» en `KapiSelect`, `KapiDatePicker`).
   Sin controlar y con `name`, el envío nativo lleva el valor actual. Cubre `KapiRating`, `KapiSlider`,
-  `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`, `KapiDropdown` (deprecado), `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`, `KapiAutocomplete`,
   `KapiSearchChip`, `KapiDatePicker` y `KapiDateRangePicker`, además de los que ya lo tenían (`KapiSelect`,
   `KapiChecklist`, `KapiTagInput`, `KapiCalendar`, las máscaras). Sin `value` ni `defaultValue`, los de
   elección arrancan en la primera opción y los numéricos en su mínimo; `KapiRating` sin `onChange` ni

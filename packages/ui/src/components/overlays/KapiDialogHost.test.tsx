@@ -25,7 +25,7 @@ describe("KapiDialogHost (DOM)", () => {
     let result!: Promise<boolean>;
     act(() => {
       result = store.confirm({
-        variant: "danger",
+        tone: "danger",
         title: "¿Eliminar a Ana?",
         message: "No se puede deshacer."
       });
@@ -41,7 +41,7 @@ describe("KapiDialogHost (DOM)", () => {
     const { store, user } = setup();
     let result!: Promise<boolean>;
     act(() => {
-      result = store.confirm({ title: "¿Seguir?", variant: "warning", confirmLabel: "Sí, seguir" });
+      result = store.confirm({ title: "¿Seguir?", tone: "warning", confirmLabel: "Sí, seguir" });
     });
     expect(screen.getByRole("button", { name: "Sí, seguir" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
@@ -68,7 +68,7 @@ describe("KapiDialogHost (DOM)", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     // «¿Seguir?» no borra nada, así que su botón dice «Sí»: es el default neutro, y es justo el
     // caso por el que el default dejó de ser `danger`. Los dos confirms de este archivo que SÍ
-    // borran pasan `variant: "danger"` y siguen diciendo «Eliminar».
+    // borran pasan `tone: "danger"` y siguen diciendo «Eliminar».
     await user.click(screen.getByRole("button", { name: "Sí" }));
     await expect(result).resolves.toBe(true);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -96,7 +96,7 @@ describe("KapiDialogHost (DOM)", () => {
     act(() => {
       result = store.confirm({
         title: "¿Enviar?",
-        variant: "question",
+        tone: "question",
         onConfirm: () => new Promise<void>((r) => (finish = r))
       });
     });
@@ -122,7 +122,7 @@ describe("KapiDialogHost (DOM)", () => {
     act(() => {
       result = store.confirm({
         title: "¿Guardar?",
-        variant: "success",
+        tone: "success",
         onConfirm: async () => {
           attempts += 1;
           if (attempts === 1) throw new Error("Sin conexión");
@@ -143,7 +143,7 @@ describe("KapiDialogHost (DOM)", () => {
     let result!: Promise<boolean>;
     act(() => {
       result = store.confirm({
-        variant: "danger",
+        tone: "danger",
         title: "¿Borrar?",
         onConfirm: () => Promise.reject(undefined)
       });
@@ -160,7 +160,7 @@ describe("KapiDialogHost (DOM)", () => {
     const { store, user } = setup();
     let done!: Promise<void>;
     act(() => {
-      done = store.alert({ title: "Guardado", message: "Los cambios quedaron.", variant: "success" });
+      done = store.alert({ title: "Guardado", message: "Los cambios quedaron.", tone: "success" });
     });
     expect(screen.getByRole("dialog", { name: "Guardado" })).toBeInTheDocument();
     const accept = screen.getByRole("button", { name: "Aceptar" });
@@ -229,7 +229,7 @@ describe("KapiDialogHost (DOM)", () => {
   it("abierto no tiene violaciones de axe", async () => {
     const { store, container } = setup();
     act(() => {
-      void store.alert({ title: "Error al guardar", message: "Reintenta.", variant: "error" });
+      void store.alert({ title: "Error al guardar", message: "Reintenta.", tone: "danger" });
     });
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -256,7 +256,7 @@ describe("KapiDialogHost con el store global (API pública)", () => {
     const { user } = renderKapi(<KapiDialogHost />);
     let result!: Promise<boolean>;
     act(() => {
-      result = kapiConfirm({ title: "¿Archivar?", variant: "warning" });
+      result = kapiConfirm({ title: "¿Archivar?", tone: "warning" });
     });
     await user.click(screen.getByRole("button", { name: "Continuar" }));
     await expect(result).resolves.toBe(true);

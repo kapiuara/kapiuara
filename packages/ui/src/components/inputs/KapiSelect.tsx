@@ -159,7 +159,7 @@ export interface KapiSelectBaseProps<T = unknown> {
   icon?: ReactNode;
   /**
    * Etiqueta del campo: con `label` o `help` el select se envuelve en un `KapiField`, como `KapiInput`.
-   * Con `variant="chip"` y sin `chipLabel`, es el rótulo del chip (alias deprecado de `chipLabel`).
+   * En modo chip el rótulo es `chipLabel`, no esta prop.
    */
   label?: ReactNode | undefined;
   /** Rótulo del chip ("Estado: Activo"); sólo con `variant="chip"`. También nombra al control si no hay `aria-label` ni `KapiField`. */
@@ -200,11 +200,6 @@ export interface KapiSelectBaseProps<T = unknown> {
   virtual?: boolean | undefined;
   /** Texto del menú sin opciones. Gana sobre `labels.noOptions` ("Sin opciones"). */
   emptyMessage?: ReactNode | undefined;
-  /**
-   * Texto del menú sin opciones.
-   * @deprecated Usa `emptyMessage`.
-   */
-  noOptionsMessage?: ReactNode | undefined;
   /** Texto del menú mientras carga. Gana sobre `labels.loading` ("Cargando…"). */
   loadingMessage?: ReactNode | undefined;
   /** Nombre del campo: con `name` el valor viaja en el `<form>` en inputs ocultos. */
@@ -358,8 +353,6 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     renderValue,
     virtual: virtualProp,
     emptyMessage,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-    noOptionsMessage: noOptionsProp,
     loadingMessage: loadingProp,
     name,
     id,
@@ -388,14 +381,12 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     () => (withAll && !(loadOptions && options.length === 0) ? [allEntry, ...options] : options),
     [withAll, loadOptions, options, allEntry]
   );
-  // Canónico > alias deprecado > textos del locale.
-  const noOptionsMessage = emptyMessage ?? noOptionsProp ?? tx.noOptions;
+  const noOptionsMessage = emptyMessage ?? tx.noOptions;
   const loadingMessage = loadingProp ?? tx.loading;
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const group = useKapiInputGroup();
   const size = resolveGroupSize(sizeProp, group?.size) ?? "md";
 
-  // En el chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado); si no, es del campo.
   const { chipLabel, fieldLabel } = resolveChipLabel({ chip, chipLabel: chipLabelProp, label });
   const own = useOwnField({
     id,

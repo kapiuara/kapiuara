@@ -25,7 +25,7 @@ import { KapiTagInput } from "./KapiTagInput";
 import { KapiTextarea } from "./KapiTextarea";
 
 // Un solo camino de validación (S2): `invalid` es el flag canónico en todo control de formulario;
-// `status="err"` queda como alias deprecado con el mismo resultado; `required` va directo como prop.
+// `status` sólo lleva `ok`/`pending`; `required` va directo como prop.
 
 const noop = () => {};
 const OPTIONS = [{ value: "a", label: "Alfa" }];
@@ -263,45 +263,10 @@ describe("validación: invalid y required en todo control (DOM)", () => {
   });
 });
 
-describe("validación: alias deprecados siguen funcionando (DOM)", () => {
-  const legacy: { title: string; el: () => HTMLElement; node: ReactElement; className: string }[] = [
-    {
-      title: "KapiInput",
-      node: <KapiInput aria-label="X" status="err" />,
-      el: textbox,
-      className: "kapi-input--err"
-    },
-    {
-      title: "KapiTextarea",
-      node: <KapiTextarea aria-label="X" status="err" />,
-      el: textbox,
-      className: "kapi-input--err"
-    },
-    {
-      title: "KapiAutocomplete",
-      node: <KapiAutocomplete aria-label="X" options={["a"]} value="" onChange={noop} status="err" />,
-      el: () => screen.getByRole("combobox"),
-      className: "kapi-input--err"
-    },
-    {
-      title: "KapiNumberStepper",
-      node: <KapiNumberStepper aria-label="X" value={1} onChange={noop} status="err" />,
-      el: () => screen.getByRole("spinbutton"),
-      className: "kapi-input--err"
-    }
-  ];
-
-  for (const { title, node, el, className } of legacy) {
-    it(`${title}: status="err" marca aria-invalid y el borde de error`, () => {
-      renderKapi(node);
-      expect(el()).toHaveAttribute("aria-invalid", "true");
-      expect(el()).toHaveClass(className);
-    });
-  }
-
-  it('KapiField status="err" sigue marcando inválido al control', () => {
+describe("validación: invalid y fieldClassName (DOM)", () => {
+  it("KapiField invalid marca inválido al control", () => {
     renderKapi(
-      <KapiField label="Sede" help="Elige una" status="err">
+      <KapiField label="Sede" help="Elige una" invalid>
         <KapiSelect options={OPTIONS} />
       </KapiField>
     );
@@ -309,27 +274,14 @@ describe("validación: alias deprecados siguen funcionando (DOM)", () => {
     expect(screen.getByRole("alert")).toHaveClass("kapi-help--err");
   });
 
-  it('KapiInputGroup status="err" sigue pintando el grupo', () => {
-    renderKapi(
-      <KapiInputGroup status="err" aria-label="Monto">
-        <KapiInput aria-label="Monto" />
-      </KapiInputGroup>
-    );
-    expect(screen.getByRole("group")).toHaveClass("kapi-inputgroup--err");
-  });
-
-  it("KapiNumberStepper y KapiSlider: fieldClassName es la canónica; wrapperClassName sigue andando", () => {
+  it("KapiNumberStepper y KapiSlider: fieldClassName va al contenedor", () => {
     renderKapi(
       <>
         <KapiNumberStepper aria-label="A" value={1} onChange={noop} fieldClassName="nuevo-a" />
-        <KapiNumberStepper aria-label="B" value={1} onChange={noop} wrapperClassName="viejo-b" />
         <KapiSlider aria-label="C" value={1} onChange={noop} fieldClassName="nuevo-c" />
-        <KapiSlider aria-label="D" value={1} onChange={noop} wrapperClassName="viejo-d" />
       </>
     );
     expect(screen.getByRole("spinbutton", { name: "A" }).closest(".kapi-stepper")).toHaveClass("nuevo-a");
-    expect(screen.getByRole("spinbutton", { name: "B" }).closest(".kapi-stepper")).toHaveClass("viejo-b");
     expect(screen.getByRole("slider", { name: "C" }).closest(".kapi-slider")).toHaveClass("nuevo-c");
-    expect(screen.getByRole("slider", { name: "D" }).closest(".kapi-slider")).toHaveClass("viejo-d");
   });
 });

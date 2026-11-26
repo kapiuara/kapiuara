@@ -5,8 +5,6 @@ export const PANEL_GROUP_COUNT_MAX = 999;
 
 /**
  * Estado abierto efectivo: el controlado (si existe) gana sobre el interno.
- * @deprecated Interno, se quita en 1.0: usa `open ?? internalOpen` en su lugar (KapiPanelGroup ya resuelve solo su
- * estado controlado).
  */
 export const resolveOpen = (controlled: boolean | undefined, internal: boolean): boolean =>
   controlled ?? internal;

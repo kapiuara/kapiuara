@@ -121,7 +121,7 @@ describe("KapiInput con label/help/status (DOM)", () => {
   it("status err marca aria-invalid; ok no", () => {
     renderKapi(
       <>
-        <KapiInput label="Mal" status="err" help="Formato inválido" />
+        <KapiInput label="Mal" invalid help="Formato inválido" />
         <KapiInput label="Bien" status="ok" />
       </>
     );
@@ -144,7 +144,7 @@ describe("KapiInput con label/help/status (DOM)", () => {
     const { container } = renderKapi(
       <>
         <KapiInput label="Email" help="Ayuda" required />
-        <KapiInput label="Mal" status="err" help="Formato inválido" />
+        <KapiInput label="Mal" invalid help="Formato inválido" />
         <KapiInput label="Precio" prefix="$" startIcon={<svg />} />
       </>
     );

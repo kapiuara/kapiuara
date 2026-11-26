@@ -1,5 +1,5 @@
 // Decisiones puras de KapiInputGroup (clases y tamaño heredado por los segmentos).
-import type { KapiFieldStatus } from "./KapiField";
+import type { KapiFieldVisualStatus } from "./KapiField";
 
 export type KapiInputGroupSize = "sm" | "md" | "lg";
 
@@ -10,7 +10,7 @@ export const inputGroupClasses = ({
   className = ""
 }: {
   size?: KapiInputGroupSize | undefined;
-  status?: KapiFieldStatus | undefined;
+  status?: KapiFieldVisualStatus | undefined;
   className?: string | undefined;
 } = {}): string =>
   [

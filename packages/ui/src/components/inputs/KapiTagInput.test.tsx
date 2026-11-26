@@ -111,7 +111,7 @@ describe("KapiTagInput (DOM)", () => {
   it("ref points to the text input; KapiField names, describes and marks it invalid/required", async () => {
     const ref = createRef<HTMLInputElement>();
     const { container } = renderKapi(
-      <KapiField label="Correos" help="Separa con coma" status="err" required>
+      <KapiField label="Correos" help="Separa con coma" invalid required>
         <KapiTagInput ref={ref} defaultValue={["a@x.com"]} />
       </KapiField>
     );
