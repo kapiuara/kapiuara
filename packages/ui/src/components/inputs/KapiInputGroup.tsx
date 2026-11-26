@@ -14,7 +14,7 @@ export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   size?: KapiInputGroupSize | undefined;
   /** Borde rojo del grupo entero (también se pinta solo si un input de adentro es inválido). Gana sobre `status`. */
   invalid?: boolean | undefined;
-  /** Borde de validación no erróneo del grupo (`ok`, `pending`). El valor `err` está deprecado: usa `invalid`. */
+  /** Borde de validación no erróneo del grupo (`ok`, `pending`). Para marcar un error usa `invalid`. */
   status?: KapiFieldStatus | undefined;
   /** Controles y adornos del grupo (`KapiInput`, `KapiSelect`, `KapiInputGroupAddon`…), en orden. */
   children: ReactNode;

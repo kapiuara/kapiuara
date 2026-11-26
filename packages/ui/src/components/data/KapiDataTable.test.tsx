@@ -14,7 +14,7 @@ const rows: Row[] = [
 ];
 const columns: KapiTableColumn<Row>[] = [
   { key: "name", label: "Nombre", sortable: true },
-  { key: "age", label: "Edad", align: "right" }
+  { key: "age", label: "Edad", align: "end" }
 ];
 
 const bodyNames = () =>
@@ -155,21 +155,21 @@ describe("KapiDataTable", () => {
 describe("KapiDataTable: alineación lógica de columnas", () => {
   const cellOf = (name: string) => screen.getByRole("cell", { name });
 
-  it("LTR sin cambios: align right alinea al fin (a la derecha) y conserva su clase", () => {
+  it("LTR sin cambios: align end alinea al fin (a la derecha)", () => {
     renderKapi(<KapiDataTable rows={rows} columns={columns} />);
-    expect(cellOf("41")).toHaveClass("is-align-end", "is-align-right");
+    expect(cellOf("41")).toHaveClass("is-align-end");
     expect(cellOf("41").style.textAlign).toBe("end");
     expect(screen.getByRole("columnheader", { name: /Edad/ })).toHaveClass("is-align-end");
   });
 
-  it("start/end: las alineaciones lógicas, con las clases viejas como alias", () => {
+  it("start/end: las alineaciones lógicas", () => {
     const logical: KapiTableColumn<Row>[] = [
       { key: "name", label: "Nombre", align: "start" },
       { key: "age", label: "Edad", align: "end" }
     ];
     renderKapi(<KapiDataTable rows={rows} columns={logical} />);
-    expect(cellOf("Carla")).toHaveClass("is-align-start", "is-align-left");
+    expect(cellOf("Carla")).toHaveClass("is-align-start");
     expect(cellOf("Carla").style.textAlign).toBe("start");
-    expect(cellOf("41")).toHaveClass("is-align-end", "is-align-right");
+    expect(cellOf("41")).toHaveClass("is-align-end");
   });
 });

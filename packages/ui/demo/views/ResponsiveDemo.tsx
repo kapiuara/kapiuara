@@ -56,7 +56,7 @@ const COLUMNS: KapiTableColumn<Enrollment>[] = [
     width: 120,
     render: (r) => <KapiBadge tone={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
   },
-  { key: "amount", label: "Cuota", width: 120, align: "right" }
+  { key: "amount", label: "Cuota", width: 120, align: "end" }
 ];
 
 /** Demo de responsividad: el contenido reacciona al ancho del marco (container queries), no de la ventana. */

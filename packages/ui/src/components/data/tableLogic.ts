@@ -22,11 +22,6 @@ export type KapiTableSticky = boolean | KapiTableStickySide;
 
 export type StickyColumnInfo = { sticky?: KapiTableSticky | undefined; width?: number | undefined };
 
-/** Alineación lógica de una columna o celda: `left`/`right` son alias de `start`/`end`. */
-export const columnAlign = (
-  align: "start" | "center" | "end" | "left" | "right" | undefined
-): "start" | "center" | "end" | undefined => (align === "left" ? "start" : align === "right" ? "end" : align);
-
 /** Lado donde está clavada una columna (`null` si no es fija). `true` cuenta como izquierda. */
 export const stickySideOf = (sticky: KapiTableSticky | undefined): KapiTableStickySide | null =>
   sticky === "right" ? "right" : sticky ? "left" : null;

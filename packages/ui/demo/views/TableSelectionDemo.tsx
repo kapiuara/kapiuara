@@ -40,7 +40,7 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
 const COLUMNS: KapiTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
   { key: "career", label: "Especialidad", width: 180 },
-  { key: "year", label: "Año", width: 80, align: "right" }
+  { key: "year", label: "Año", width: 80, align: "end" }
 ];
 
 /** Condiciones del menú de la cabecera: tildan, entre las filas que recibe la tabla, las que las cumplen. */

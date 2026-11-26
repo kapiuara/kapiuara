@@ -57,13 +57,13 @@ import {
 
 const MATERIA_COLUMNS: KapiTableColumn<MateriaEquiv & { id: string }>[] = [
   { key: "nombre", label: "Materia", flex: true, width: 220 },
-  { key: "nota", label: "Nota", width: 80, align: "right" },
-  { key: "anio", label: "Año", width: 80, align: "right" },
+  { key: "nota", label: "Nota", width: 80, align: "end" },
+  { key: "anio", label: "Año", width: 80, align: "end" },
   {
     key: "cargaHoraria",
     label: "Carga horaria",
     width: 130,
-    align: "right",
+    align: "end",
     render: (m) => `${m.cargaHoraria} h`
   }
 ];

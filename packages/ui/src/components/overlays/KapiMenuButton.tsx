@@ -29,8 +29,7 @@ type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   tone?: KapiButtonTone | undefined;
   /**
    * Forma del botón disparador (el `variant` de `KapiButton`): `solid` · `outline` · `tonal` ·
-   * `ghost`. Los valores viejos que mezclan color y forma (`tonal-primary`…) están deprecados: el
-   * color va en `tone`.
+   * `ghost`. El color va en `tone`, no en la forma.
    * @default "solid"
    */
   variant?: KapiButtonAppearance | undefined;

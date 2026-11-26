@@ -74,7 +74,7 @@ type KapiAutocompleteBaseProps<T> = {
   size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
-  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
+  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. Para marcar un error usa `invalid`. */
   status?: KapiFieldStatus | undefined;
   /** Etiqueta visible; con ella (o `help`) el input se envuelve en un `KapiField`. */
   label?: ReactNode;

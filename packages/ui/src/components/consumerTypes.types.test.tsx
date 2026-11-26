@@ -179,7 +179,7 @@ describe("wrappers que reenvían props opcionales", () => {
       label: "Nombre",
       width: maybe(120),
       sortable: maybe(true),
-      align: maybe("right" as const),
+      align: maybe("end" as const),
       hideable: maybe(false)
     };
     const option: KapiSelectOption = { value: "a", label: "A", disabled: maybe(true) };

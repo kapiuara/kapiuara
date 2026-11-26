@@ -143,7 +143,7 @@ const plural = (n: number, unit: CountdownUnit, labels: FullCountdownLabels, loc
  */
 export const formatDuration = (
   ms: number,
-  labels: KapiCountdownLabels = DEFAULT_LABELS,
+  labels: KapiCountdownLabels = DEFAULT_COUNTDOWN_LABELS,
   locale: string = DEFAULT_COUNTDOWN_LOCALE
 ): string => {
   const b = breakdown(ms);
@@ -195,17 +195,14 @@ export const DEFAULT_COUNTDOWN_LABELS: FullCountdownLabels = {
   lessThanSecond: "menos de 1 segundo"
 };
 
-/** Alias kept for existing imports. */
-export const DEFAULT_LABELS = DEFAULT_COUNTDOWN_LABELS;
-
 /** Short chip text: the ticking clock while running, "Vencido" once the deadline passed. */
-export const chipText = (ms: number, labels: KapiCountdownLabels = DEFAULT_LABELS): string =>
+export const chipText = (ms: number, labels: KapiCountdownLabels = DEFAULT_COUNTDOWN_LABELS): string =>
   bucketFor(ms) === "overdue" ? labels.overdue : formatClock(ms);
 
 /** Full sentence for the tooltip / accessible name. */
 export const describe = (
   ms: number,
-  labels: KapiCountdownLabels = DEFAULT_LABELS,
+  labels: KapiCountdownLabels = DEFAULT_COUNTDOWN_LABELS,
   locale: string = DEFAULT_COUNTDOWN_LOCALE
 ): string => {
   if (!Number.isFinite(ms)) return "";

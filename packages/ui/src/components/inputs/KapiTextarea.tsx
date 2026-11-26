@@ -20,7 +20,7 @@ import { rafThrottle } from "../../hooks/rafThrottle";
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
   invalid?: boolean | undefined;
-  /** Non-error validation: green (`ok`) or busy (`pending`) border. The `err` value is deprecated: use `invalid`. */
+  /** Non-error validation: green (`ok`) or busy (`pending`) border. To flag an error use `invalid`. */
   status?: KapiFieldStatus | undefined;
   /** Label. With `label` or `help` the control is wrapped in a `KapiField`. */
   label?: ReactNode;

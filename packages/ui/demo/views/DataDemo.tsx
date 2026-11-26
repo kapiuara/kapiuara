@@ -76,7 +76,7 @@ const BASE: KapiTableColumn<Participante>[] = [
   {
     key: "promedio",
     label: "Promedio",
-    align: "right",
+    align: "end",
     render: (r) => (r.promedio === null ? "—" : r.promedio.toFixed(1))
   }
 ];
@@ -86,7 +86,7 @@ type Detalle = { id: number; materia: string; estado: string; nota: number | nul
 const DETAIL: KapiTableColumn<Detalle>[] = [
   { key: "materia", label: "Materia" },
   { key: "estado", label: "Estado" },
-  { key: "nota", label: "Nota", align: "right", render: (r) => (r.nota === null ? "—" : r.nota) }
+  { key: "nota", label: "Nota", align: "end", render: (r) => (r.nota === null ? "—" : r.nota) }
 ];
 
 /* --- Expansión async: una cuenta que al abrirse consulta sus subcuentas --- */
@@ -101,7 +101,7 @@ const CUENTAS: Cuenta[] = [
 const CUENTA_COLS: KapiTableColumn<Cuenta>[] = [
   { key: "codigo", label: "Código", width: 120 },
   { key: "nombre", label: "Cuenta", flex: true },
-  { key: "hijas", label: "Subcuentas", align: "right" }
+  { key: "hijas", label: "Subcuentas", align: "end" }
 ];
 
 type SubCuenta = { id: number; codigo: string; nombre: string; saldo: number };
@@ -112,7 +112,7 @@ const SUB_COLS: KapiTableColumn<SubCuenta>[] = [
   {
     key: "saldo",
     label: "Saldo",
-    align: "right",
+    align: "end",
     render: (r) => r.saldo.toLocaleString("es-UY")
   }
 ];

@@ -1,5 +1,51 @@
 # Changelog — @kapiuara/ui
 
+## 0.27.0
+
+Cola de la 0.26.0. Esa versión borró los alias buscando la marca `@deprecated`, y eso dejó afuera
+una población que la búsqueda no veía: **los alias descritos sólo en prosa del JSDoc**. Apareció
+sola, porque `KapiSelect.label` era uno y lo encontré de casualidad al romperlo. Entonces busqué el
+resto a propósito.
+
+### Quitado (rompe)
+
+**`align` ya no acepta `"left"` ni `"right"`.** Eran alias de `"start"` y `"end"` y se mapeaban en
+`columnAlign`. Afecta a `KapiTableColumn.align`, a las celdas de `KapiSheet` y al pie de
+`KapiTable`. La forma lógica es la única: `start` y `end` siguen la dirección del texto, así que en
+RTL `end` es la izquierda. Migración: `align: "right"` → `align: "end"`, `align: "left"` →
+`align: "start"`.
+
+**`KapiTableStickySide` NO cambia:** sigue siendo `"left" | "right"`. Fijar una columna a un borde
+es físico de verdad, no una forma vieja de decir `start`/`end`.
+
+De paso se fueron dos cosas que ya no hacían nada:
+
+- **Las clases `is-align-left` y `is-align-right`.** `tableCells` las emitía como «las viejas» y
+  **ningún CSS las definía**: se escribían en el DOM y no pintaban nada. Peso muerto, verificado con
+  `rg 'is-align-(left|right)' src --glob '*.css'`, que no devuelve nada.
+- **`columnAlign`** (interno), que al sacarle el alias quedaba como la identidad.
+
+### Corregido
+
+**Siete JSDoc que mentían.** Nombraban valores que la 0.26.0 había borrado, así que la
+documentación de la prop describía una API que ya no existe:
+
+- `status`: `KapiInput`, `KapiTextarea`, `KapiField`, `KapiInputGroup`, `KapiAutocomplete` y
+  `KapiNumberStepper` seguían diciendo «el valor `err` está deprecado». `KapiFieldStatus` es
+  `"ok" | "pending"`: `err` no existe. Ahora dicen que para marcar un error va `invalid`.
+- `KapiMenuButton.variant` seguía hablando de los valores viejos que mezclan color y forma
+  (`tonal-primary`…). Ahora dice que el color va en `tone`.
+
+Un JSDoc que nombra un valor inexistente es peor que no tener JSDoc: el que lo lee prueba ese valor
+y el typecheck lo rechaza sin explicar por qué.
+
+### Interno
+
+- `toneFamilyLogic` decía «the deprecated alias `error`». `error` ya no es un alias, pero sigue
+  siendo un **nombre reservado** que una familia de tonos propia no puede tomar. Se corrigió la
+  descripción; `RESERVED_TONE_NAMES` no cambia.
+- `DEFAULT_LABELS` de `countdownLogic` («Alias kept for existing imports») no era público y se borró.
+
 ## 0.26.0
 
 ### Quitado (rompe)
