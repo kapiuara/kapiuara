@@ -57,8 +57,8 @@ Fuera de alcance: las props que SON la fuente de inferencia (`items`, `tabs`, `c
 - [x] T2 — `NoInfer<Id>` en las 12 props de array (Checklist, Accordion, Tree, incluidos los 4 alias deprecados del Tree)
 - [x] T3 — arreglar las llamadas internas que rompan
 - [x] T4 — `idInference.types.test.tsx`: caso D en los 8, y la salida explícita
-- [ ] T5 — gate completo: `pnpm check` + `pnpm build` + `check:package` + `test:visual`
-- [ ] T6 — CHANGELOG 0.24.0, publicar, subir el consumidor
+- [x] T5 — gate completo: `pnpm check` + `pnpm build` + `check:package` + `test:visual`
+- [x] T6 — CHANGELOG 0.24.0, publicar, subir el consumidor
 
 ## Verificación
 
@@ -79,4 +79,10 @@ Fuera de alcance: las props que SON la fuente de inferencia (`items`, `tabs`, `c
 - **T4 — el test está probado en rojo.** Quitando el `NoInfer` de los 9 archivos, `tsc` reporta
   **17 de 17** `Unused '@ts-expect-error' directive`: los 17 agujeros eran reales.
 - **T5 — gate.** `pnpm check`: 5.353 + 50 + 31. La única falla fue `visualFingerprint.test.mjs`,
-  esperada por editar `.tsx` del demo, y la cerró `visual/run.sh`.
+  esperada por editar `.tsx` del demo, y la cerró `visual/run.sh`. Segunda corrida: **5.354 + 50 +
+  31, EXIT=0**. `pnpm build` verde, 0 sourcemaps, `check:package` todo 🟢 incluido `node10`.
+- **T5 — visual.** `sh visual/run.sh`: **451 passed, 0 baselines movidas**. Era lo esperado: un
+  cambio de tipos no mueve un píxel, y sirve de control de que no se colara nada de runtime.
+- **T6 — release.** Commit `1e6f997`, tag `ui-v0.24.0`. Invariante verificado antes de publicar:
+  `HEAD == tag == origin/main == 1e6f9975541fe8e740da0097a9a28010fbb9e552`, árbol limpio, en `main`,
+  `package.json` en `0.24.0`.
