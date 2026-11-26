@@ -1,5 +1,24 @@
 # Changelog — @kapiuara/ui
 
+## 0.24.1
+
+### Arreglado
+
+- **`KapiSheet` ahora avisa que la tabla sigue a la derecha, como `KapiTable`.** Dibujaba las mismas
+  clases (`kapi-tablewrap`, `kapi-table2`) pero no la LÓGICA que le prende el difuminado del borde:
+  `is-corta-derecha` la calcula el componente con `useTableEdges`, y `KapiSheet` no lo usaba. El
+  resultado es que una tabla que desborda se cortaba a cuchillo en el píxel del borde, sin una sola
+  señal de que hubiera contenido a la derecha — que es exactamente lo que ese hook se escribió para
+  evitar en `KapiTable`.
+
+  Medido en un consumidor, sobre una tabla que viene de Markdown: caja de 888px contra 1149px de
+  contenido, **261px invisibles**, y el difuminado no aparecía ni al scrollear ni al redimensionar.
+
+  `KapiSheet` pasa a usar el mismo hook, con `rightEdge: false` (no tiene columna de acciones ni
+  fijas a la derecha, que son los dos casos en que `KapiTable` lo apaga porque ya hay otra sombra en
+  ese borde). El `ref` del consumidor se une al interno con `useMergedRefs`, así que sigue llegando
+  al contenedor con scroll.
+
 ## 0.24.0
 
 ### Cambiado (rompe)

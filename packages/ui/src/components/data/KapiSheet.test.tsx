@@ -1,6 +1,6 @@
 import { createRef } from "react";
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import {
@@ -197,5 +197,56 @@ describe("KapiSheet", () => {
   it("una tabla de maquetación tampoco", async () => {
     const { container } = renderKapi(<Report layout />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+  describe("aviso de corte, igual que KapiTable", () => {
+    /*
+     * Una Sheet que desborda tiene que avisar que sigue a la derecha. Hasta 0.24.1 dibujaba la clase
+     * `kapi-tablewrap` pero NO la lógica que le prende el difuminado, así que se cortaba a cuchillo en
+     * el píxel del borde. La clase sale de `useTableEdges`, el mismo hook de `KapiTable`.
+     */
+    const conDesborde = (fn: () => void) => {
+      const sw = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1000);
+      try {
+        fn();
+      } finally {
+        sw.mockRestore();
+      }
+    };
+    const wrap = (container: HTMLElement) => container.querySelector(".kapi-tablewrap") as HTMLElement;
+
+    it("difumina el borde cuando queda contenido a la derecha", () => {
+      conDesborde(() => {
+        const { container } = renderKapi(<Report />);
+        expect(wrap(container)).toHaveClass("is-corta-derecha");
+      });
+    });
+
+    it("no difumina cuando la tabla entra entera", () => {
+      const { container } = renderKapi(<Report />);
+      expect(wrap(container)).not.toHaveClass("is-corta-derecha");
+    });
+
+    it("la sombra del inicio se prende recién al scrollear", () => {
+      conDesborde(() => {
+        const { container } = renderKapi(<Report />);
+        const el = wrap(container);
+        expect(el).not.toHaveClass("is-shaded-start");
+        Object.defineProperty(el, "scrollLeft", { configurable: true, value: 40 });
+        fireEvent.scroll(el);
+        expect(el).toHaveClass("is-shaded-start");
+      });
+    });
+
+    it("el `ref` del consumidor sigue llegando al contenedor con scroll", () => {
+      const ref = createRef<HTMLDivElement>();
+      const { container } = renderKapi(<Report ref={ref} />);
+      expect(ref.current).toBe(wrap(container));
+    });
+
+    it("el `className` del consumidor se suma a las clases del contenedor", () => {
+      const { container } = renderKapi(<Report className="mi-tabla" />);
+      expect(wrap(container)).toHaveClass("mi-tabla");
+      expect(wrap(container)).toHaveClass("kapi-tablewrap");
+    });
   });
 });

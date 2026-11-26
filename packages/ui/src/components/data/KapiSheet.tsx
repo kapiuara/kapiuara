@@ -7,10 +7,17 @@
  * No trae estilos propios: dibuja las MISMAS clases (`kapi-tablewrap`, `kapi-table2`) que `KapiTable`, así que
  * encabezado fijo, cebra, hover, densidad `card`, pie fijo y bordes salen de una sola hoja. `KapiTable.css`
  * es esa hoja; por eso se importa acá y no se escribe una segunda.
+ *
+ * Y comparte también el AVISO DE CORTE, que es comportamiento y no una hoja: `useTableEdges`, el mismo que
+ * usan `KapiTable` y `KapiDataTable`. Las clases solas no alcanzaban: `is-corta-derecha` la calcula el
+ * componente, así que una `KapiSheet` que desbordaba se cortaba a cuchillo sin una sola señal de que
+ * siguiera a la derecha. Medido en un consumidor con una tabla de Markdown: 888px de caja contra 1149 de
+ * contenido, 261 invisibles, y el difuminado nunca aparecía ni al scrollear ni al redimensionar.
  */
 import {
   createContext,
   useContext,
+  useRef,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
@@ -18,8 +25,10 @@ import {
   type TdHTMLAttributes,
   type ThHTMLAttributes
 } from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses, type KapiRootProps } from "../rootProps";
-import { columnAlign } from "./tableLogic";
+import { columnAlign, tableWrapClass } from "./tableLogic";
+import { useTableEdges } from "./useTableEdges";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
@@ -99,30 +108,43 @@ export const KapiSheet = ({
   id,
   ref,
   ...rest
-}: KapiSheetProps) => (
-  <div
-    ref={ref}
-    id={id}
-    className={joinClasses("kapi-tablewrap", className)}
-    style={maxHeight === undefined ? style : { maxHeight, ...style }}
-    // El área con scroll tiene que poder recorrerse con el teclado aunque las celdas no tengan nada enfocable.
-    tabIndex={0}
-  >
-    <table
-      {...rest}
-      {...(layout && { role: "presentation" })}
+}: KapiSheetProps) => {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const refs = useMergedRefs<HTMLDivElement>(wrapRef, ref);
+  /* `children` como dependencia: acá no hay modelo de columnas que mirar, y lo que cambia el desborde es
+     el contenido. El observador del hook cubre el resto (montaje y cambio de tamaño de la caja). */
+  const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(wrapRef, children);
+  return (
+    <div
+      ref={refs}
+      id={id}
       className={joinClasses(
-        "kapi-table2",
-        density === "card" && "kapi-table2--card",
-        !striped && "kapi-table2--plain",
-        rowHover && "kapi-table2--hover"
+        /* `rightEdge: false`: una Sheet no tiene columna de acciones ni fijas a la derecha, que son los dos
+         casos en que `KapiTable` apaga el difuminado porque ya hay otra sombra en ese borde. */
+        tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: false }),
+        className
       )}
+      style={maxHeight === undefined ? style : { maxHeight, ...style }}
+      // El área con scroll tiene que poder recorrerse con el teclado aunque las celdas no tengan nada enfocable.
+      tabIndex={0}
+      onScroll={(e) => medirBordes(e.currentTarget)}
     >
-      {caption !== undefined && caption !== null && <caption className="kapi-sr-only">{caption}</caption>}
-      {children}
-    </table>
-  </div>
-);
+      <table
+        {...rest}
+        {...(layout && { role: "presentation" })}
+        className={joinClasses(
+          "kapi-table2",
+          density === "card" && "kapi-table2--card",
+          !striped && "kapi-table2--plain",
+          rowHover && "kapi-table2--hover"
+        )}
+      >
+        {caption !== undefined && caption !== null && <caption className="kapi-sr-only">{caption}</caption>}
+        {children}
+      </table>
+    </div>
+  );
+};
 
 export type KapiSheetHeadProps = HTMLAttributes<HTMLTableSectionElement> & {
   /** Ref a la `<thead>`. */
