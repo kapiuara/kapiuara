@@ -71,6 +71,10 @@ describe("shouldInterceptContextMenu", () => {
 /** jsdom no tiene layout: las medidas de scroll se fijan a mano en el elemento. */
 const box = (overflow: string, { w, h }: { w: boolean; h: boolean }) => {
   const el = document.createElement("div");
+  // Va PEGADO al documento a propósito: desde jsdom 31, `getComputedStyle` de un elemento suelto
+  // devuelve "" en vez del valor inline, y `scrollableAxes` lee el computado. Sin esto los tres
+  // casos con desborde daban {x:false,y:false} y parecía una regresión de la librería.
+  document.body.appendChild(el);
   // jsdom no expande el shorthand `overflow` a `overflow-x/y`: se escriben los dos.
   el.style.overflowX = overflow;
   el.style.overflowY = overflow;

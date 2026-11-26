@@ -113,6 +113,8 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
     () => ({
       open,
       tone: "warning",
+      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
       variant: "warning",
       title,
       message,

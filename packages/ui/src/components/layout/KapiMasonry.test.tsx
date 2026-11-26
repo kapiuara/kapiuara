@@ -319,7 +319,10 @@ describe("KapiMasonry (DOM)", () => {
       </KapiMasonry>
     );
     expect(grid().style.getPropertyValue("--kapi-masonry-gap")).toBe("20px");
-    expect(grid().style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
+    // El valor AUTORADO es `minmax(0, 1fr)` y lo fija `layoutPrimitives.test.ts` sobre la función
+    // pura. Acá se lee del CSSOM, que desde jsdom 31 serializa el cero con unidad (`0px`).
+    // La diferencia es del serializador, no de la librería.
+    expect(grid().style.gridTemplateColumns).toBe("repeat(3, minmax(0px, 1fr))");
     rerender(
       <KapiMasonry gap="1rem" min={180} style={{ gridTemplateColumns: "1fr" }}>
         <Card n={1} h={40} />
