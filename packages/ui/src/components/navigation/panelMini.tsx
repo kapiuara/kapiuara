@@ -20,5 +20,29 @@ const NOT_MINI: KapiPanelMiniState = { mini: false, expand: () => {}, tooltipSid
 
 export const KapiPanelMiniContext = createContext<KapiPanelMiniState>(NOT_MINI);
 
-/** Si el panel que contiene al componente está en modo mini (para contenido propio dentro del panel). */
+/**
+ * Si el panel que contiene al componente está en modo mini: la app dibuja SU propia tira de 60px.
+ *
+ * El contenido propio tiene que llevar la clase `kapi-mini-keep` en su elemento raíz dentro del
+ * panel. Sin ella no se ve: el modo mini oculta con `display: none` todo lo que no sea una pieza de
+ * navegación de kapi, porque en 60px no entra un título ni un buscador. Es un `display: none`, así
+ * que el síntoma engaña — el contenido está en el DOM y en pantalla no hay nada.
+ *
+ * ```tsx
+ * const { mini, expand, tooltipSide } = useKapiPanelMini();
+ * if (mini) {
+ *   return (
+ *     <ul className="kapi-mini-keep mi-tira">
+ *       {items.map((it) => (
+ *         <li key={it.id}>
+ *           <KapiTooltip label={it.label} prefer={tooltipSide}>
+ *             <button onClick={() => { ir(it.id); expand(); }}>{inicial(it.label)}</button>
+ *           </KapiTooltip>
+ *         </li>
+ *       ))}
+ *     </ul>
+ *   );
+ * }
+ * ```
+ */
 export const useKapiPanelMini = (): KapiPanelMiniState => useContext(KapiPanelMiniContext);
