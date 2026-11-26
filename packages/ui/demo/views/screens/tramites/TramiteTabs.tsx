@@ -409,7 +409,7 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
                   const ok = await kapiConfirm({
                     title: "¿Firmar digitalmente?",
                     message: `Firmas como ${f.rol} en ${t.numero}.`,
-                    variant: "question",
+                    tone: "question",
                     confirmLabel: "Firmar",
                     onConfirm: () => mockRequest()
                   });

@@ -57,7 +57,10 @@ describe("KapiGrid columns", () => {
     renderKapi(<KapiGrid cols={3} data-testid="g" />);
     const grid = screen.getByTestId("g");
     expect(grid).not.toHaveClass("kapi-gridx--span");
-    expect(grid.style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
+    // El valor AUTORADO es `minmax(0, 1fr)` y lo fija `layoutPrimitives.test.ts` sobre la función
+    // pura. Acá se lee del CSSOM, que desde jsdom 31 serializa el cero con unidad (`0px`).
+    // La diferencia es del serializador, no de la librería.
+    expect(grid.style.gridTemplateColumns).toBe("repeat(3, minmax(0px, 1fr))");
   });
 
   it("`columns` gana sobre `cols` y `min`", () => {

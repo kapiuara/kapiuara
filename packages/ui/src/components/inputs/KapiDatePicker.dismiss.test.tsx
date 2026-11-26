@@ -5,8 +5,10 @@ import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 
 /** `pointerdown` fuera de todo: lo que escucha el motor de "clic afuera" (`useDismiss`). */
-const pressOutside = () =>
-  act(() => void fireEvent(document.body, new Event("pointerdown", { bubbles: true, composed: true })));
+const pressOutside = (event = new Event("pointerdown", { bubbles: true, composed: true })) => {
+  act(() => void fireEvent(document.body, event));
+  return event;
+};
 
 /** Cuenta los listeners de `pointerdown` que `run` engancha en el documento. */
 const pointerdownListeners = (run: () => void): number => {
@@ -17,11 +19,23 @@ const pointerdownListeners = (run: () => void): number => {
   return count;
 };
 
-/** Cuántas veces un `pointerdown` afuera consulta las zonas de una capa (una por picker suscripto). */
+/**
+ * Cuántas veces un `pointerdown` afuera consulta las zonas de una capa (una por picker suscripto).
+ *
+ * Cuenta sólo las llamadas sobre EL evento que se dispara, no todas las del documento. No es un
+ * detalle: `@testing-library/user-event` instrumenta el documento y llama a `composedPath()` por su
+ * cuenta sobre un `FocusEvent` suyo (`document/prepareDocument.js`), así que un espía global suma
+ * esa llamada y el conteo da uno de más — con la librería suscribiendo exactamente una capa.
+ */
 const zoneChecksOnPress = (): number => {
-  const spy = vi.spyOn(Event.prototype, "composedPath");
-  pressOutside();
-  const count = spy.mock.calls.length;
+  const event = new Event("pointerdown", { bubbles: true, composed: true });
+  const real = Event.prototype.composedPath;
+  let count = 0;
+  const spy = vi.spyOn(Event.prototype, "composedPath").mockImplementation(function (this: Event) {
+    if (this === event) count += 1;
+    return real.call(this);
+  });
+  pressOutside(event);
   spy.mockRestore();
   return count;
 };

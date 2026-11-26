@@ -232,6 +232,8 @@ export const createToastStore = ({
     const next: KapiToastItem = {
       ...rest,
       tone,
+      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
       variant: variantOf(tone),
       loading,
       duration,
@@ -273,6 +275,8 @@ export const createToastStore = ({
     const item: KapiToastItem = {
       id,
       tone,
+      // El alias sigue publicado hasta 1.0 y quien lo lea tiene que encontrarlo con valor.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- se rellena a propósito
       variant: variantOf(tone),
       message: title ?? "",
       loading: loading ?? false,
