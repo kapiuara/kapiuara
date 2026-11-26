@@ -33,9 +33,9 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
   items: readonly KapiFilterChipItem<Id>[];
   /** Id del chip activo; con él, el control es controlado. */
-  value?: Id | undefined;
+  value?: NoInfer<Id> | undefined;
   /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en el primer chip. */
-  defaultValue?: Id | undefined;
+  defaultValue?: NoInfer<Id> | undefined;
   /** Se llama con el `id` del chip elegido. */
   onChange?: ((id: Id) => void) | undefined;
   /** Tamaño de los chips. */

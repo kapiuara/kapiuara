@@ -26,9 +26,9 @@ export type KapiAccordionProps<Id extends string = string> = Omit<
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */
   single?: boolean | undefined;
   /** Controlado: ids abiertos. Con `onOpenIdsChange` el padre decide el estado. */
-  openIds?: readonly Id[] | undefined;
+  openIds?: readonly NoInfer<Id>[] | undefined;
   /** Inicial cuando no es controlado. */
-  defaultOpenIds?: readonly Id[] | undefined;
+  defaultOpenIds?: readonly NoInfer<Id>[] | undefined;
   /** Se llama con los ids abiertos después de cada apertura o cierre (controlado o no). */
   onOpenIdsChange?: ((openIds: Id[]) => void) | undefined;
 };

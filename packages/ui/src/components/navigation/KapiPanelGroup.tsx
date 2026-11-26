@@ -72,7 +72,7 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   /** Subítems que se muestran al abrir el grupo. */
   items: readonly KapiPanelGroupItem<Id>[];
   /** Id del subítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
-  activeId?: Id | undefined;
+  activeId?: NoInfer<Id> | undefined;
   /** Se llama con el `id` del subítem clickeado (no aplica a los enlaces: ni con `href` ni con `render`). */
   onSelect?: ((id: Id) => void) | undefined;
   /** Controlado. */

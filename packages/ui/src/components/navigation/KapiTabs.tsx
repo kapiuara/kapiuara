@@ -71,9 +71,9 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    */
   tabs?: readonly KapiTabItem<Id>[] | undefined;
   /** Id de la pestaña activa; con él, las pestañas son controladas. */
-  value?: Id | undefined;
+  value?: NoInfer<Id> | undefined;
   /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
-  defaultValue?: Id | undefined;
+  defaultValue?: NoInfer<Id> | undefined;
   /** Se llama con el `id` de la pestaña elegida (click o flechas). */
   onChange?: ((id: Id) => void) | undefined;
   /**

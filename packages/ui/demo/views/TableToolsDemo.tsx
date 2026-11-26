@@ -117,7 +117,7 @@ const TABS: KapiTabItem<Tab>[] = [
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
-  const [width, setWidth] = useState("full");
+  const [width, setWidth] = useState<"full" | "narrow">("full");
   const [serverFilter, setServerFilter] = useState<KapiTableFilterState>({ text: "", column: null });
   const [emitted, setEmitted] = useState(0);
   // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.

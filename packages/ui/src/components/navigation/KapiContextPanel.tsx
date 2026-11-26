@@ -101,7 +101,7 @@ export type KapiContextSectionsProps<Id extends string = string> = {
    * Id del ítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. Es uno solo
    * para todo el panel: marca la página actual, no una selección por sección.
    */
-  activeId?: Id | undefined;
+  activeId?: NoInfer<Id> | undefined;
   /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces: ni con `href` ni con `render`). */
   onSelect?: ((id: Id) => void) | undefined;
   /** Buscador opcional sobre las secciones. */

@@ -78,7 +78,7 @@ export type KapiRailProps<Id extends string = string> = Omit<
    */
   classNames?: KapiRailClassNames | undefined;
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
-  activeId?: Id | undefined;
+  activeId?: NoInfer<Id> | undefined;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
   onSelect?: ((id: Id) => void) | undefined;
   /** Marca arriba del rail (logo / inicial). Siempre fija. */

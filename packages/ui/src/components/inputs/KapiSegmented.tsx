@@ -65,9 +65,9 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
   items: readonly KapiSegmentedItem<Id>[];
   /** `id` de la opción seleccionada; con él, el control es controlado. */
-  value?: Id | undefined;
+  value?: NoInfer<Id> | undefined;
   /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
-  defaultValue?: Id | undefined;
+  defaultValue?: NoInfer<Id> | undefined;
   /** Se llama con el `id` de la opción elegida. */
   onChange?: ((id: Id) => void) | undefined;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
