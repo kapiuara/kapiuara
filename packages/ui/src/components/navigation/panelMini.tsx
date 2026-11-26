@@ -7,7 +7,12 @@ export type KapiPanelMiniState = {
   mini: boolean;
   /** Despliega el panel (p. ej. al tocar la cabecera de un grupo en mini). */
   expand: () => void;
-  /** Lado donde abre el tooltip (hacia el contenido). */
+  /**
+   * Lado donde abre el tooltip (hacia el contenido). Va en la prop `prefer` de `KapiTooltip`, que
+   * NO se llama `side`: el nombre de acá describe el dato, no la prop que lo recibe. Pasarlo como
+   * `side` no es un error de tipos en JSX suelto —se va al passthrough nativo— y el tooltip cae en
+   * su lado por defecto, que suele verse bien. Pasó en un consumidor y lo encontró recién `tsc`.
+   */
   tooltipSide: KapiTooltipSide;
 };
 
