@@ -88,6 +88,7 @@ const {
   KapiMenuButton,
   KapiMessageBubble,
   KapiModal,
+  KapiMiniNavItem,
   KapiNavBadge,
   KapiNotificationBell,
   KapiNumberStepper,
@@ -723,6 +724,7 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  KapiMiniNavItem: { render: (r) => <KapiMiniNavItem {...P} ref={r} label="Inicio" />, tag: "BUTTON" },
   KapiNavBadge: { render: (r) => <KapiNavBadge {...P} ref={r} value={3} />, tag: "SPAN" },
   KapiPanelGroup: {
     render: (r) => <KapiPanelGroup {...P} ref={r} label="Grupo" items={[{ id: "a", label: "A" }]} />,

@@ -95,8 +95,14 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  *
  * Va sobre gzip y no sobre el crudo porque es lo que paga el consumidor: `kapi.css` pesa 224 kB en
  * disco y 32 por el cable.
+ *
+ * Medido 2026-11-26: `index.js` 10.303, pasado por TRES bytes. Lo que entró es un solo export,
+ * `KapiMiniNavItem`, y el techo quedaba a 3 bytes de su medición: no es que el barrel haya crecido
+ * de golpe, es que no quedaba aire. Techo a 10.600 (~3% sobre 10.303), que es el mismo criterio de
+ * siempre: aire para un componente, no para una familia. `kapi.css` no se mueve: 35.760 contra
+ * 37.000, porque la pieza no trae hoja nueva, ya estaba en `navigation.css`.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 37_000, "dist/index.js": 10_300 };
+const TECHOS_GZIP = { "dist/kapi.css": 37_000, "dist/index.js": 10_600 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
