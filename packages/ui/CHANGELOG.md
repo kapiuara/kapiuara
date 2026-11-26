@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 0.25.0
+
+### Agregado
+
+- **`KapiMiniNavItem`**: el ítem de la tira del panel plegado, que hasta ahora era interno. Dibuja
+  la píldora con la inicial (o un ícono), el tooltip, el aviso en la esquina y el nombre accesible,
+  y acepta `href`/`render` para ser un enlace de verdad.
+
+  Es la otra mitad de lo que se arregló en la 0.24.2. `useKapiPanelMini` es público y le dice a la
+  app que dibuje SU tira cuando el panel se pliega, pero la pieza para dibujarla estaba del lado de
+  adentro, así que el consumidor la reimplementaba. Y le salía peor: en el caso medido, la píldora
+  se dibujaba sólo en el ítem activo, así que el resto de la tira eran letras sueltas sin forma de
+  botón. Una librería que pide algo no puede guardarse la herramienta.
+
 ## 0.24.2
 
 ### Arreglado

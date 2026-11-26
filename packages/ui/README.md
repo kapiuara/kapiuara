@@ -384,6 +384,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
+- **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
+  tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
+  modo mini, junto con `useKapiPanelMini` y la clase `kapi-mini-keep`.
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
 - **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.

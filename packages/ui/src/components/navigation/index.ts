@@ -83,6 +83,17 @@ export type { KapiFilterChipItem, KapiFilterChipTone } from "./filterChipsLogic"
 export { useKapiPanelMini } from "./panelMini";
 export type { KapiPanelMiniState } from "./panelMini";
 export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
+/*
+ * Se llama `MiniNavItem` adentro y sale con el prefijo: el nombre corto es correcto en su modulo.
+ *
+ * Es publico porque `useKapiPanelMini` lo es: ese hook le dice a la app que dibuje SU tira cuando
+ * el panel se pliega, y la pieza para dibujarla estaba del lado de adentro. Un consumidor la
+ * reimplemento a mano y le salio peor —la pildora solo aparecia en el item activo, asi que el
+ * resto eran letras sueltas sin forma de boton—, que es lo que pasa cuando la libreria pide algo
+ * y se guarda la herramienta.
+ */
+export { MiniNavItem as KapiMiniNavItem } from "./MiniNavItem";
+export type { MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
 export { KapiNavBadge } from "./KapiNavBadge";
 export type { KapiNavBadgeProps } from "./KapiNavBadge";
 export {

@@ -10,7 +10,7 @@ import { navBadgeA11yText, type KapiNavBadgeValue } from "./navBadgeLogic";
 import { useKapiPanelMini } from "./panelMini";
 import { miniInitial, miniTooltipLabel, nodeText } from "./panelMiniLogic";
 
-type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+export type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Ref al `<button>` (o al elemento de `render`). */
   ref?: Ref<HTMLButtonElement> | undefined;
   /** Etiqueta del ítem: queda oculta a la vista pero es el nombre accesible y el texto del tooltip. */
