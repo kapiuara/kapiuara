@@ -207,3 +207,64 @@ Se declaran a mano las dos caras que el navegador realmente pide (`latin` y `sym
 
 - `CI=true pnpm check` → **5.424 tests verdes** (31 tokens + 50 access + 5.343 ui), exit 0.
 - `sh visual/run.sh` → **451 verdes**, tres PNG movidos y medidos, sello regenerado.
+
+## T7 — El visor de diagramas se comía sus propios controles
+
+`KapiViewport` es un flex con `overflow: hidden` y no tenía alto propio, así que se estiraba hasta
+el alto del contenido y entonces no recortaba nada: el contenido desbordaba al contenedor y los
+controles de zoom —`position: absolute` contra el marco— quedaban fuera de la vista.
+
+Medido sobre el «Circuito completo» real de la wiki:
+
+| | antes | después |
+|---|---|---|
+| contenedor | 416px | 416px |
+| marco `.kapi-viewport` | **1136px** | 414px |
+| botones de zoom (y) | 2276 | 1554 |
+| fin del recorte (y) | 1613 | 1613 |
+| controles visibles | no (663px abajo) | sí |
+
+Arreglo: `block-size: 100%` en `.kapi-viewport`. Un `100%` sobre un padre de alto automático vuelve
+a resolver `auto`, así que no cambia nada para quien ya le daba el alto al marco.
+
+Verificado con mouse real: arrastre `translate(0,0)` → `translate(0,-150px)`; «Acercar» → `scale(1.25)`.
+
+## T8 — «Label in Name» (WCAG 2.5.3): 11 nodos en tres componentes
+
+axe 4.14 sacó `label-content-name-mismatch` de experimental y el gate empezó a correrla.
+
+**La trampa compartida: axe compara el TEXTO DEL DOM, no el layout.** Dos textos separados por un
+`gap` de CSS están pegados en el DOM.
+
+| componente | texto visible | nombre accesible |
+|---|---|---|
+| `KapiFilterChips` | `Aprobados7` | `Aprobados, 7` |
+| `KapiSteps` | `IniciadoEvaluación de entradas` | `Iniciado (Completado) Evaluación…` |
+| `KapiTree` | `TecnologíaTecnología de SistemasTecnología Civil` | `Tecnología` |
+
+Cómo se midió: `axe.setup(document)` y después `axe.commons.text.visibleVirtual(vn, false)` contra
+`accessibleTextVirtual(vn)`. El `false` es la clave — es el texto para quien VE, que incluye lo
+`aria-hidden` (se ve igual) y excluye lo recortado a 1px.
+
+Arreglos:
+
+1. **Chips y pasos:** un nodo de texto de sólo espacios entre las partes. No mueve el layout —
+   dentro de un contenedor flex no se renderiza como ítem— y verificado: cero baselines movidas.
+2. **Pasos, orden:** el estado oculto pasó al final del nombre. En el medio partía el texto visible
+   en dos, así que dejaba de ser sub-cadena.
+3. **Pasos, número:** entró al nombre. **Esto invierte una decisión previa** que lo excluía a
+   propósito, y el motivo del cambio es que aquella razón ya no aplica: se excluía para que no se
+   anunciara `2En revisión(En curso)`, y el problema de ahí era la concatenación sin separador, no
+   el dígito. Con los espacios lee `2 En revisión (En curso)`. Y tiene que estar: el número se ve.
+4. **Árbol, estructura:** el `role="treeitem"` pasó del `<li>` al `div` de la fila; el grupo de
+   hijos quedó como hermano dentro del mismo `<li role="none">`.
+
+Por qué (4) es seguro acá y no lo sería en cualquier árbol: la jerarquía no se deduce del anidado,
+la declaran `aria-level`, `aria-setsize` y `aria-posinset` en cada nodo. La prueba está en el propio
+modo virtual, que ya dibujaba la lista entera PLANA, sin un solo `role="group"`. Verificado además
+contra axe con las dos estructuras en aislamiento: la anidada da la violación, la hermana no da
+ninguna —tampoco `aria-required-parent`—. Y el CSS no se tocó: todas las reglas son
+`.kapi-tree__item > .kapi-tree__row`, y el div intermedio conserva esa relación de hijo directo.
+Medido: 451 pruebas visuales verdes, cero baselines movidas.
+
+Resultado: las tres rutas en 0 violaciones, medido en Chromium real.

@@ -1,5 +1,67 @@
 # Changelog — @kapiuara/ui
 
+## 0.23.1
+
+### Arreglado
+
+- **«Label in Name» (WCAG 2.5.3) en tres componentes.** axe 4.14 sacó
+  `label-content-name-mismatch` de experimental, así que el gate de accesibilidad empezó a correrla
+  y encontró 11 nodos en `KapiFilterChips`, `KapiSteps` y `KapiTree`. El síntoma común: **el texto
+  visible de un control no formaba parte de su nombre accesible**, y eso rompe el control por voz —
+  la persona dice lo que ve y el comando no engancha.
+
+  Las tres causas eran distintas, y dos de ellas son la misma trampa: **axe compara el texto del
+  DOM, no el layout**. Dos textos separados por `gap` de CSS están pegados en el DOM.
+
+  - `KapiFilterChips`: visible `"Aprobados7"` contra nombre `"Aprobados, 7"`. Se agregó un espacio
+    de texto real entre la etiqueta y el contador, y el nombre pasó a usar espacio en vez de coma.
+    No mueve el layout: un nodo de sólo espacios dentro de un flex no se renderiza como ítem.
+  - `KapiSteps`: visible `"IniciadoEvaluación de entradas"` contra
+    `"Iniciado (Completado) Evaluación de entradas"`. Se agregó el espacio, el estado oculto pasó al
+    **final** del nombre (en el medio partía la sub-cadena) y el número del paso —que se veía pero
+    no se anunciaba— entró al nombre.
+  - `KapiTree`: el `role="treeitem"` estaba en el `<li>`, que contiene al grupo de hijos porque es
+    la única anidación válida en HTML. Así, «Tecnología» tenía por texto visible
+    `"TecnologíaTecnología de SistemasTecnología Civil"`. El rol pasó al `div` de la fila y el grupo
+    quedó como hermano. Es seguro acá porque la jerarquía no se deduce del anidado: la declaran
+    `aria-level`, `aria-setsize` y `aria-posinset`, y el modo virtual ya dibujaba la lista entera
+    plana, sin un solo `role="group"`.
+
+- **`KapiViewport` ya no se come sus propios controles.** El marco es un flex con `overflow: hidden`
+  y no tenía alto propio, así que se estiraba hasta el alto del contenido y entonces no recortaba
+  nada: el contenido desbordaba al contenedor y los controles de zoom —que son `position: absolute`
+  contra el marco— quedaban abajo de todo, fuera de la vista.
+
+  Medido sobre un diagrama real de 1136px dentro de un contenedor de 416px recortado: los cuatro
+  botones (`Alejar`, `Acercar`, `Ajustar`, `Pantalla completa`) estaban en el DOM, a **663px por
+  debajo** del recorte. Desde afuera se ve como "el visor no hace nada". Ahora el marco lleva
+  `block-size: 100%`: llena a su contenedor en vez de crecer con el contenido. Un `100%` sobre un
+  padre de alto automático vuelve a resolver `auto`, así que esto no cambia nada para quien ya le
+  daba el alto al propio marco.
+
+- **`KapiCommandPalette`: el aviso de "sin resultados" salió del listbox.** Un `role="listbox"` sólo
+  admite `option` y `group` como hijos, así que el `role="status"` adentro era marcado inválido
+  (`aria-required-children`). El listbox se sigue dibujando vacío para que el `aria-controls` del
+  campo nunca apunte a un id que no existe.
+
+### Interno
+
+- Dependencias de desarrollo al día: 15 paquetes más pnpm (ESLint 10.15, Vitest 5.1.1, jsdom 31,
+  Vite 8.3.8, typescript-eslint 8.74, `@testing-library/jest-dom` 8, `lucide-react` 1.79, entre
+  otros). **TypeScript se queda en 6.0.3**: `typescript-eslint@8.74.0` declara
+  `typescript: ">=4.8.4 <6.1.0"`, así que TS 7 deja al linter sin soporte.
+
+  El salto encontró cosas que las versiones viejas no veían, y vale anotarlas porque las tres
+  parecían regresiones y ninguna lo era:
+
+  - **jsdom 31 devuelve `""` en `getComputedStyle` de un elemento suelto** (sin insertar en el
+    documento). `scrollableAxes` lee el computado, así que su test daba `{x:false,y:false}` en los
+    tres casos con desborde.
+  - **jsdom 31 serializa el cero con unidad**: `minmax(0, 1fr)` se lee como `minmax(0px, 1fr)`. El
+    valor que escribe la librería no cambió.
+  - **`@testing-library/user-event` llama a `composedPath()` por su cuenta** sobre un `FocusEvent`
+    propio, así que un espía global sobre `Event.prototype` cuenta una llamada de más.
+
 ## 0.23.0
 
 ### Arreglado
