@@ -4,8 +4,6 @@ export type { KapiMenuItem, KapiContextMenuProps } from "./KapiContextMenu";
 export type { KapiMenuItemTone } from "../tone";
 export { KapiMenuButton } from "./KapiMenuButton";
 export type { KapiMenuButtonProps } from "./KapiMenuButton";
-export { KapiDropdown } from "./KapiDropdown";
-export type { KapiDropdownDrop, KapiDropdownOption, KapiDropdownProps } from "./KapiDropdown";
 export { KapiTooltip } from "./KapiTooltip";
 export type { KapiTooltipProps, KapiTooltipSide } from "./KapiTooltip";
 export { KapiPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./KapiPhotoView";
@@ -17,23 +15,13 @@ export type { KapiModalClassNames, KapiModalLabels, KapiModalProps, KapiModalSiz
 export { KapiSplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./KapiSplitModal";
 export type { KapiSplitModalAside, KapiSplitModalProps, KapiSplitModalLabels } from "./KapiSplitModal";
 export { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
-export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmTone, KapiConfirmVariant } from "./KapiConfirm";
+export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmTone } from "./KapiConfirm";
 export { KapiDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiDialogHost";
 export type { KapiDialogHostProps, KapiDialogLabels } from "./KapiDialogHost";
-export {
-  kapiAlert,
-  kapiAlertDialog,
-  kapiCloseDialogs,
-  kapiConfirm,
-  kapiLoading,
-  /** @deprecated Interno, se quita en 1.0. */
-  createDialogStore
-} from "./dialogStore";
+export { kapiAlertDialog, kapiCloseDialogs, kapiConfirm, kapiLoading } from "./dialogStore";
 export type {
-  KapiAlertOptions,
   KapiAlertDialogOptions,
   KapiAlertDialogTone,
-  KapiAlertDialogVariant,
   KapiConfirmOptions,
   KapiDialogRequest,
   KapiDialogSnapshot,
@@ -66,15 +54,7 @@ export type {
 } from "./KapiCommandPalette";
 export { KapiPopover } from "./KapiPopover";
 export type { KapiPopoverProps } from "./KapiPopover";
-export {
-  /** @deprecated Interno, se quita en 1.0. */
-  isOutsidePopover,
-  placePopover,
-  /** @deprecated Interno; usa `usePlacement` en su lugar. Se quita en 1.0. */
-  samePlacement,
-  /** @deprecated Interno, se quita en 1.0. */
-  shiftIntoView
-} from "./popoverLogic";
+export { placePopover } from "./popoverLogic";
 export type {
   KapiPlacePopoverOptions,
   KapiPopoverAlign,

@@ -32,7 +32,7 @@ describe("createDialogStore · cola de diálogos", () => {
 
   it("alert resuelve undefined al cerrarse", async () => {
     const store = createDialogStore();
-    const done = store.alert({ title: "Listo", variant: "success" });
+    const done = store.alert({ title: "Listo", tone: "success" });
     store.settle(store.getSnapshot().dialog!.id, false);
     await expect(done).resolves.toBeUndefined();
   });
@@ -237,7 +237,7 @@ describe("createDialogStore · un diálogo cierra las cargas", () => {
     const store = createDialogStore();
     let done!: Promise<void>;
     await store.run(async () => {
-      done = store.alert({ title: "Guardado", variant: "success" });
+      done = store.alert({ title: "Guardado", tone: "success" });
     });
     expect(store.getSnapshot().loading).toBeNull();
     expect(store.getSnapshot().dialog?.options.title).toBe("Guardado");

@@ -266,7 +266,6 @@ describe("familias de tono: lo que NO se resuelve no falla en silencio", () => {
     renderKapi(
       <KapiRoot toneFamilies={families}>
         <KapiBadge tone="success">ok</KapiBadge>
-        <KapiBadge tone="solid">forma vieja</KapiBadge>
         <KapiButton tone="danger" variant="outline">
           b
         </KapiButton>
@@ -275,7 +274,6 @@ describe("familias de tono: lo que NO se resuelve no falla en silencio", () => {
     );
     expect(screen.getByText("ok").className).toContain("kapi-badge--success");
     expect(screen.getByText("ok").getAttribute("style")).toBeNull();
-    expect(screen.getByText("forma vieja").className).toContain("kapi-badge--solid");
     expect(screen.getByRole("button", { name: "b" }).className).toContain("kapi-btn--outline-danger");
     expect(screen.getByRole("status").className).toContain("kapi-alert--warning");
     expect(warn).not.toHaveBeenCalled();

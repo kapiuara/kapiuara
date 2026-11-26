@@ -55,11 +55,6 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
    * que lo contiene), igual que el `onClose` de los overlays.
    */
   onClose?: ((reason: KapiCloseReason) => void) | undefined;
-  /**
-   * Nombre anterior de `onClose`; si llegan los dos, solo se llama a `onClose`.
-   * @deprecated Usar `onClose` (la convención no usa `onCancel`).
-   */
-  onCancel?: (() => void) | undefined;
   /** Contenido del botón final; gana sobre `labels.finish`. Lo mismo `cancelLabel`, `backLabel` y `nextLabel`. */
   finishLabel?: ReactNode;
   /** Contenido del botón de cancelar (primer paso); gana sobre `labels.cancel`. */
@@ -92,8 +87,6 @@ export const KapiWizard = ({
   orientation = "horizontal",
   onFinish,
   onClose,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  onCancel,
   finishLabel,
   cancelLabel,
   backLabel,
@@ -159,10 +152,7 @@ export const KapiWizard = ({
 
   const nav = (
     <div className="kapi-wz__nav">
-      <KapiButton
-        onClick={i === 0 ? () => (onClose ? onClose("cancel") : onCancel?.()) : () => go(i - 1)}
-        disabled={pending}
-      >
+      <KapiButton onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)} disabled={pending}>
         {i === 0 ? (
           orLabel(cancelLabel, tx.cancel)
         ) : (

@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { KapiChatDivider, type KapiChatDividerProps, type KapiChatDividerTone } from "./KapiChatDivider";
+import { KapiChatDivider, type KapiChatDividerProps, type KapiChatDividerVariant } from "./KapiChatDivider";
 import { KapiChatThread, type KapiChatThreadProps } from "./KapiChatThread";
 
 // Test de tipos: lo verifica `tsc --noEmit`. No se monta nada.
@@ -43,12 +43,12 @@ describe("KapiChatThread · tipos", () => {
 });
 
 describe("KapiChatDivider · tipos", () => {
-  it("tone es 'day' | 'unread' y children es requerido", () => {
-    expectTypeOf<KapiChatDividerProps["tone"]>().toEqualTypeOf<KapiChatDividerTone | undefined>();
-    expectTypeOf<KapiChatDividerTone>().toEqualTypeOf<"day" | "unread">();
-    const ok = <KapiChatDivider tone="unread">Hoy</KapiChatDivider>;
-    // @ts-expect-error `tone` debe ser un tipo de separador.
-    const badTone = <KapiChatDivider tone="week">Hoy</KapiChatDivider>;
+  it("variant es 'day' | 'unread' y children es requerido", () => {
+    expectTypeOf<KapiChatDividerProps["variant"]>().toEqualTypeOf<KapiChatDividerVariant | undefined>();
+    expectTypeOf<KapiChatDividerVariant>().toEqualTypeOf<"day" | "unread">();
+    const ok = <KapiChatDivider variant="unread">Hoy</KapiChatDivider>;
+    // @ts-expect-error `variant` debe ser un tipo de separador.
+    const badTone = <KapiChatDivider variant="week">Hoy</KapiChatDivider>;
     // @ts-expect-error `children` es requerido.
     const noChildren = <KapiChatDivider />;
     expect([ok, badTone, noChildren]).toHaveLength(3);

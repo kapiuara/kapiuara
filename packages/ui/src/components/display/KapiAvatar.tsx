@@ -1,14 +1,12 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
-import { isFamilyTone, resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
+import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
 import "./display.css";
 
 export type KapiAvatarSize = "sm" | "md" | "lg" | number;
 /** Tono de un avatar: `auto` (según el nombre), un `KapiTone` o una familia propia de la app. */
 export type KapiAvatarTone = "auto" | KapiTone | KapiFamilyTone;
-/** @deprecated Usar `KapiAvatarTone`. */
-export type KapiAvatarColor = KapiAvatarTone;
 
 export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Ref al `<span>` raíz del avatar. */
@@ -23,8 +21,6 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   size?: KapiAvatarSize | undefined;
   /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
   tone?: KapiAvatarTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  color?: KapiAvatarTone | undefined;
 };
 
 /** Orden fijo de los roles para el color automático (cambiarlo cambia los colores de todos). */
@@ -65,14 +61,12 @@ export function KapiAvatar({
   initials,
   src,
   size = "md",
-  tone,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  color,
+  tone = "auto",
   className,
   style,
   ...rest
 }: KapiAvatarProps) {
-  const picked = resolveTone(tone, color, "auto");
+  const picked = tone;
   /* `auto` es un nombre reservado, así que nunca es una familia; se saca antes para que el resolver
      no lo reclame. */
   const family = isFamilyTone(picked);

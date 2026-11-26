@@ -501,18 +501,20 @@ export const parseText = (
 export type KapiDatePickerVariant = "field" | "chip";
 
 /**
- * ¿El picker se dibuja como chip? `variant` decide; sin ella, rige la regla vieja: `icon`, `chipLabel`
- * o `label` arman el chip (por eso un `label` suelto sigue siendo el rótulo del chip, alias deprecado).
+ * ¿El picker se dibuja como chip? `variant` decide; sin ella, lo infieren `icon` y `chipLabel`, que
+ * son props que sólo tienen sentido en un chip.
+ *
+ * Hasta la 0.26.0 un `label` suelto también armaba el chip, y además era su rótulo. Las dos cosas
+ * eran la misma regla vieja y se fueron juntas: `label` es la etiqueta del `KapiField` y `chipLabel`
+ * el rótulo del chip, cada prop hace UNA cosa. Si querías un chip con prefijo, ahora se escribe
+ * `chipLabel` (o `variant="chip"`, que es explícito y no depende de qué otras props pasaste).
  */
 export const pickerIsChip = ({
   variant,
   icon,
-  chipLabel,
-  label
+  chipLabel
 }: {
   variant?: KapiDatePickerVariant | undefined;
   icon?: unknown;
   chipLabel?: string | undefined;
-  label?: unknown;
-}): boolean =>
-  variant === undefined ? Boolean(icon) || Boolean(chipLabel) || Boolean(label) : variant === "chip";
+}): boolean => (variant === undefined ? Boolean(icon) || Boolean(chipLabel) : variant === "chip");

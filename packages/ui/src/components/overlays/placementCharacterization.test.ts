@@ -4,7 +4,7 @@
 // cada componente (`placeMenu`, `placeActionMenu`, `popoverPosition`…); se borraron porque ya sólo
 // los usaban los tests, y sus casos quedaron acá contra el motor.
 import { describe, expect, it } from "vitest";
-import { clampMenuPosition } from "../../hooks/rightClick";
+import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
 import { TOUR_PLACEMENT, TOUR_POP_HEIGHT, TOUR_POP_WIDTH, type Rect } from "../feedback/tourLogic";
 import { AUTOCOMPLETE_MENU_PLACEMENT } from "../inputs/autocompleteLogic";
 import { SELECT_MENU_PLACEMENT } from "../inputs/selectLogic";
@@ -253,26 +253,24 @@ describe("KapiMenuButton (ACTION_MENU_PLACEMENT)", () => {
   });
 });
 
-describe("clampMenuPosition (KapiContextMenu, ancla punto)", () => {
+describe("POINT_MENU_PLACEMENT (KapiContextMenu, ancla punto)", () => {
   const vp = { width: 1000, height: 800 };
+  const clampMenuPosition = (
+    x: number,
+    y: number,
+    size: { width: number; height: number },
+    viewport: { width: number; height: number },
+    margin = 8
+  ): { left: number; top: number } => {
+    const { left, top } = placePopover({ x, y }, size, viewport, { ...POINT_MENU_PLACEMENT, margin });
+    return { left, top };
+  };
   it("acota ambos ejes y nunca da vuelta", () => {
     expect(clampMenuPosition(100, 100, { width: 200, height: 300 }, vp)).toEqual({ left: 100, top: 100 });
     expect(clampMenuPosition(950, 700, { width: 200, height: 300 }, vp)).toEqual({ left: 792, top: 492 });
     expect(clampMenuPosition(-5, -5, { width: 200, height: 300 }, vp)).toEqual({ left: 8, top: 8 });
     expect(clampMenuPosition(500, 500, { width: 1200, height: 900 }, vp)).toEqual({ left: 8, top: 8 });
     expect(clampMenuPosition(999, 799, { width: 10, height: 10 }, vp, 0)).toEqual({ left: 990, top: 790 });
-  });
-  it("da lo mismo que el reemplazo que indica su @deprecated", () => {
-    const size = { width: 200, height: 300 };
-    for (const [x, y, margin] of [
-      [100, 100, 8],
-      [950, 700, 8],
-      [-5, -5, 8],
-      [999, 799, 0]
-    ] as const) {
-      const p = placePopover({ x, y }, size, vp, { offset: 0, flip: false, shift: "both", margin });
-      expect({ left: p.left, top: p.top }).toEqual(clampMenuPosition(x, y, size, vp, margin));
-    }
   });
 });
 

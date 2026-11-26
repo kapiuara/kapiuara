@@ -64,7 +64,6 @@ const {
   KapiDiff,
   KapiDivider,
   KapiDniInput,
-  KapiDropdown,
   KapiEmpty,
   KapiEventCalendar,
   KapiFab,
@@ -346,14 +345,6 @@ const entries: Record<string, Entry> = {
   KapiMenuButton: {
     render: (r) => <KapiMenuButton {...P} ref={r} label="Acciones" items={[{ label: "Editar" }]} />,
     tag: "SPAN"
-  },
-  KapiDropdown: {
-    render: (r) => (
-      <KapiDropdown {...P} ref={r} value="Activo" options={["Activo", "Baja"]} onChange={noop} />
-    ),
-    // Envoltorio de KapiSelect (S10): contrato de campo, el ref llega al combobox enfocable.
-    tag: "DIV",
-    lands: "id"
   },
   KapiToc: { render: (r) => <KapiToc {...P} items={[{ id: "a", label: "A" }]} ref={r} />, tag: "NAV" },
   KapiViewport: {

@@ -8,8 +8,6 @@ export {
   DARK_SCHEME_QUERY,
   resolveTheme,
   themeStorageKeys,
-  /** @deprecated Interno; usa `KapiShell` en su lugar. Se quita en 1.0. */
-  themeRootStyle,
   useKapiTheme,
   useKapiThemeState
 } from "./useKapiTheme";
@@ -21,24 +19,14 @@ export type {
   KapiThemeState,
   KapiThemeStateOptions
 } from "./useKapiTheme";
-export {
-  DEFAULT_STORAGE_NAMESPACE,
-  /** @deprecated Interno; usa `useKapiTheme` o `usePersistentState` en su lugar. Se quita en 1.0. */
-  storageKey
-} from "./storageLogic";
+export { DEFAULT_STORAGE_NAMESPACE } from "./storageLogic";
 export { kapiThemeScript } from "./themeScript";
 export type { KapiThemeScriptOptions } from "./themeScript";
-export { clampMenuPosition } from "./rightClick";
 
 export { useFieldErrors } from "./useFieldErrors";
 export type { UseFieldErrorsFieldProps, UseFieldErrorsResult } from "./useFieldErrors";
 export type { KapiFieldErrors } from "./fieldErrorsLogic";
-export {
-  useUnsavedGuard,
-  /** @deprecated Interno, se quita en 1.0. */
-  unsavedGuardHandler,
-  DEFAULT_UNSAVED_GUARD_LABELS
-} from "./useUnsavedGuard";
+export { useUnsavedGuard, DEFAULT_UNSAVED_GUARD_LABELS } from "./useUnsavedGuard";
 // Prefijo `Kapi` en la salida, como pide la convención: estos tipos viajan en la API pública y sin
 // prefijo son nombres demasiado generales para el espacio de nombres de un consumidor (`Stored`,
 // `ScrollEdges`, `GrowRect`). Adentro de `hooks/` se siguen llamando corto, que ahí se lee bien.
@@ -49,12 +37,7 @@ export type {
   UnsavedGuardLabels as KapiUnsavedGuardLabels,
   UnsavedGuardOptions as KapiUnsavedGuardOptions
 } from "./useUnsavedGuard";
-export {
-  KAPI_ROOT_SELECTOR,
-  /** @deprecated Interno; usa `KapiAnnotation` o `KapiAutocomplete` o `KapiSelect` en su lugar. Se quita en 1.0. */
-  resolveKapiRoot,
-  useKapiRoot
-} from "./kapiRoot";
+export { KAPI_ROOT_SELECTOR, useKapiRoot } from "./kapiRoot";
 export { KapiPortalRootProvider } from "./portalRoot";
 export type { KapiPortalRootProviderProps } from "./portalRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
@@ -75,22 +58,9 @@ export type {
 export { depsChanged } from "./asyncResourceLogic";
 export { useRangeSelect } from "./useRangeSelect";
 export { useBottomBarInset } from "./useBottomBarInset";
-export {
-  /** @deprecated Interno; usa `useBottomBarInset` en su lugar. Se quita en 1.0. */
-  bottomBarInset,
-  placementViewport,
-  VIEWPORT_INSET_BOTTOM_VAR,
-  /** @deprecated Interno, se quita en 1.0. */
-  viewportInsetBottom
-} from "./viewportInsetLogic";
+export { placementViewport, VIEWPORT_INSET_BOTTOM_VAR } from "./viewportInsetLogic";
 export type { UseRangeSelectResult } from "./useRangeSelect";
-export {
-  /** @deprecated Interno, se quita en 1.0. */
-  applyRangeSelection,
-  extendRange,
-  rangeBetween,
-  toggleWithRange
-} from "./rangeSelectLogic";
+export { extendRange, rangeBetween, toggleWithRange } from "./rangeSelectLogic";
 export type { KapiRangeExtendInput, KapiRangeToggleInput, KapiRangeToggleResult } from "./rangeSelectLogic";
 
 export { useHotkey } from "./useHotkey";
@@ -98,49 +68,21 @@ export type { UseHotkeyOptions } from "./useHotkey";
 
 export { usePersistentState } from "./usePersistentState";
 export type { PersistentStateOptions as KapiPersistentStateOptions } from "./usePersistentState";
-export {
-  /** @deprecated Interno; usa `usePersistentState` en su lugar. Se quita en 1.0. */
-  serializeStored,
-  /** @deprecated Interno; usa `usePersistentState` en su lugar. Se quita en 1.0. */
-  parseStored
-} from "./persistentStateLogic";
 export type { Stored as KapiStored } from "./persistentStateLogic";
 export { useRecent } from "./useRecent";
 export type { UseRecentOptions, UseRecentResult } from "./useRecent";
-export {
-  /** @deprecated Interno; usa `useRecent` en su lugar. Se quita en 1.0. */
-  addRecentEntry,
-  /** @deprecated Interno; usa `useRecent` en su lugar. Se quita en 1.0. */
-  removeRecentEntry
-} from "./recentLogic";
 export type { RecentEntry as KapiRecentEntry } from "./recentLogic";
 
 export { useGrowOrigin } from "./useGrowOrigin";
-export {
-  /** @deprecated Interno; usa `useGrowOrigin` en su lugar. Se quita en 1.0. */
-  rectCenter,
-  /** @deprecated Interno; usa `KapiModal` en su lugar. Se quita en 1.0. */
-  originWithinCard
-} from "./growOriginLogic";
 export type { GrowOrigin as KapiGrowOrigin, GrowRect as KapiGrowRect } from "./growOriginLogic";
 
 export { useScrollCollapse } from "./useScrollCollapse";
 export type { ScrollCollapseResult as KapiScrollCollapseResult } from "./useScrollCollapse";
-export {
-  /** @deprecated Interno; usa `useScrollCollapse` en su lugar. Se quita en 1.0. */
-  collapsedFromIntersection,
-  /** @deprecated Interno; usa `useScrollCollapse` en su lugar. Se quita en 1.0. */
-  normalizeRootMargin,
-  DEFAULT_ROOT_MARGIN
-} from "./scrollCollapseLogic";
+export { DEFAULT_ROOT_MARGIN } from "./scrollCollapseLogic";
 export type { ScrollCollapseOptions as KapiScrollCollapseOptions } from "./scrollCollapseLogic";
 
 export { useSlidingIndicator } from "./useSlidingIndicator";
 export type { UseSlidingIndicatorOptions, UseSlidingIndicatorResult } from "./useSlidingIndicator";
-export {
-  /** @deprecated Interno; usa `useSlidingIndicator` en su lugar. Se quita en 1.0. */
-  slidingIndicatorBox
-} from "./slidingIndicatorLogic";
 export type { SlidingIndicatorBox as KapiSlidingIndicatorBox } from "./slidingIndicatorLogic";
 
 export { rafThrottle, onViewportChange } from "./rafThrottle";
@@ -154,13 +96,7 @@ export { usePlacement } from "./usePlacement";
 export type { UsePlacementOptions, UsePlacementResult } from "./usePlacement";
 
 export { useOnlineStatus } from "./useOnlineStatus";
-export {
-  /** @deprecated Interno; usa `useOnlineStatus` en su lugar. Se quita en 1.0. */
-  createOnlineStore,
-  /** @deprecated Interno, se quita en 1.0. */
-  readOnline,
-  SERVER_ONLINE_STATUS
-} from "./onlineStatusLogic";
+export { SERVER_ONLINE_STATUS } from "./onlineStatusLogic";
 export type {
   OnlineEventTarget as KapiOnlineEventTarget,
   OnlineStatus as KapiOnlineStatus,
@@ -169,14 +105,7 @@ export type {
 } from "./onlineStatusLogic";
 
 export { useObjectUrl } from "./useObjectUrl";
-export {
-  downloadBlob,
-  fileKind,
-  fileNameFromContentDisposition,
-  /** @deprecated Interno; usa `KapiFileViewer` en su lugar. Se quita en 1.0. */
-  fileNameFromUrl,
-  formatFileSize
-} from "./downloadLogic";
+export { downloadBlob, fileKind, fileNameFromContentDisposition, formatFileSize } from "./downloadLogic";
 export type { KapiFileKind } from "./downloadLogic";
 export { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
@@ -192,21 +121,7 @@ export type { KapiRgbColor } from "./colorLogic";
 
 export { useScrollEdges } from "./useScrollEdges";
 export type { UseScrollEdgesOptions, UseScrollEdgesResult } from "./useScrollEdges";
-export {
-  DEFAULT_PAGE_FRACTION,
-  DEFAULT_SCROLL_EDGE_TOLERANCE,
-  /** @deprecated Interno, se quita en 1.0. */
-  maxScroll,
-  pageSize,
-  /** @deprecated Interno; usa `useScrollEdges` en su lugar. Se quita en 1.0. */
-  pageTarget,
-  /** @deprecated Interno; usa `useScrollEdges` en su lugar. Se quita en 1.0. */
-  revealTarget,
-  /** @deprecated Interno; usa `useScrollEdges` en su lugar. Se quita en 1.0. */
-  sameScrollEdges,
-  /** @deprecated Interno; usa `useScrollEdges` en su lugar. Se quita en 1.0. */
-  scrollEdges
-} from "./scrollEdgesLogic";
+export { DEFAULT_PAGE_FRACTION, DEFAULT_SCROLL_EDGE_TOLERANCE, pageSize } from "./scrollEdgesLogic";
 export type {
   KapiScrollAxis,
   ScrollEdges as KapiScrollEdges,

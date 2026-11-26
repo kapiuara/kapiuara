@@ -59,21 +59,6 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   /** Nueva lista de expandidos (controlado o no). */
   onExpandedIdsChange?: ((expandedIds: Id[]) => void) | undefined;
   /**
-   * Nombre anterior de `expandedIds`; si llegan los dos, gana `expandedIds`.
-   * @deprecated Usar `expandedIds`.
-   */
-  expanded?: readonly NoInfer<Id>[] | undefined;
-  /**
-   * Nombre anterior de `defaultExpandedIds`; si llegan los dos, gana `defaultExpandedIds`.
-   * @deprecated Usar `defaultExpandedIds`.
-   */
-  defaultExpanded?: readonly NoInfer<Id>[] | undefined;
-  /**
-   * Nombre anterior de `onExpandedIdsChange`; si llegan los dos, solo se llama a `onExpandedIdsChange`.
-   * @deprecated Usar `onExpandedIdsChange`.
-   */
-  onExpandedChange?: ((expanded: Id[]) => void) | undefined;
-  /**
    * Pide los hijos de un nodo diferido: se dispara al expandir un nodo con `hasChildren`, sin `children` y que
    * no esté `loading`. No se repite para un nodo ya cargado (para seguir cada expansión, `onExpandedIdsChange`).
    * Si la carga falla, el consumidor tiene que volver a poner `loading: false` (sin `children`) para que el
@@ -86,21 +71,6 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   defaultSelectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Nueva selección (controlado o no) y el nodo que la cambió. */
   onSelectedIdsChange?: ((selectedIds: Id[], node: KapiTreeNode<T, Id>) => void) | undefined;
-  /**
-   * Nombre anterior de `selectedIds`; si llegan los dos, gana `selectedIds`.
-   * @deprecated Usar `selectedIds`.
-   */
-  selected?: readonly NoInfer<Id>[] | undefined;
-  /**
-   * Nombre anterior de `defaultSelectedIds`; si llegan los dos, gana `defaultSelectedIds`.
-   * @deprecated Usar `defaultSelectedIds`.
-   */
-  defaultSelected?: readonly NoInfer<Id>[] | undefined;
-  /**
-   * Nombre anterior de `onSelectedIdsChange`; si llegan los dos, solo se llama a `onSelectedIdsChange`.
-   * @deprecated Usar `onSelectedIdsChange`.
-   */
-  onSelectedChange?: ((selected: Id[], node: KapiTreeNode<T, Id>) => void) | undefined;
   /** Varios seleccionados a la vez (`aria-multiselectable`): Espacio/Enter/clic alternan. */
   multiple?: boolean | undefined;
   /**
@@ -143,18 +113,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
   expandedIds,
   defaultExpandedIds,
   onExpandedIdsChange,
-  /* eslint-disable @typescript-eslint/no-deprecated -- alias deprecados, se mantienen hasta 1.0 */
-  expanded: legacyExpanded,
-  defaultExpanded: legacyDefaultExpanded,
-  onExpandedChange: legacyOnExpandedChange,
   onExpand,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
-  selected: legacySelected,
-  defaultSelected: legacyDefaultSelected,
-  onSelectedChange: legacyOnSelectedChange,
-  /* eslint-enable @typescript-eslint/no-deprecated */
   multiple = false,
   renderLabel,
   labels,
@@ -172,17 +134,15 @@ export function KapiTree<T = unknown, Id extends string = string>({
   type Node = KapiTreeNode<T, Id>;
   const tx = useLabels("tree", DEFAULT_TREE_LABELS, labels);
   const uid = useId();
-  // Nombres viejos (`expanded`, `selected`…): alias deprecados; si llegan los dos, gana el nuevo.
   const [expanded, commitExpanded] = useControllableState<readonly Id[], Id[]>(
-    expandedIds ?? legacyExpanded,
-    () => defaultExpandedIds ?? legacyDefaultExpanded ?? [],
-    onExpandedIdsChange ?? legacyOnExpandedChange
+    expandedIds,
+    () => defaultExpandedIds ?? [],
+    onExpandedIdsChange
   );
   const [selected, commitSelected] = useControllableState<readonly Id[], Id[]>(
-    selectedIds ?? legacySelected,
-    () => defaultSelectedIds ?? legacyDefaultSelected ?? []
+    selectedIds,
+    () => defaultSelectedIds ?? []
   );
-  const onSelectionChange = onSelectedIdsChange ?? legacyOnSelectedChange;
   const [focusId, setFocusId] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLElement>());
   const typeahead = useTypeahead(TYPEAHEAD_MS);
@@ -224,7 +184,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (node.disabled) return;
     const next = toggleSelectedId(selected, node.id, multiple);
     commitSelected(next);
-    onSelectionChange?.(next, node);
+    onSelectedIdsChange?.(next, node);
   };
 
   /* ---- virtualización: ventana sobre los nodos visibles (motor compartido: useVirtualList) ---- */

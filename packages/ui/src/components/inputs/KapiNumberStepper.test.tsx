@@ -79,7 +79,7 @@ describe("KapiNumberStepper (DOM)", () => {
   });
 
   it("status=err marca aria-invalid; disabled deshabilita todo", () => {
-    renderKapi(<Harness status="err" disabled />);
+    renderKapi(<Harness invalid disabled />);
     expect(spin()).toHaveAttribute("aria-invalid", "true");
     expect(spin()).toBeDisabled();
     expect(screen.getByRole("button", { name: "Aumentar" })).toBeDisabled();

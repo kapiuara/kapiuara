@@ -10,8 +10,6 @@ export type KapiConfirmOptions = {
   message?: ReactNode;
   /** question (default) · danger · warning · success · info: ícono, color y label del botón. */
   tone?: KapiConfirmTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiConfirmTone | undefined;
   /** Texto del botón de confirmar (default según `tone`). */
   confirmLabel?: string | undefined;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
@@ -29,8 +27,6 @@ export type KapiConfirmOptions = {
 
 /** Tonos de `kapiAlertDialog()` (subconjunto de `KapiTone`). */
 export type KapiAlertDialogTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;
-/** @deprecated Usar `KapiAlertDialogTone`: `error` pasó a llamarse `danger` (sigue aceptado). */
-export type KapiAlertDialogVariant = KapiAlertDialogTone | "error";
 
 /** Opciones de `kapiAlertDialog()`: aviso modal con un solo botón. */
 export type KapiAlertDialogOptions = {
@@ -40,18 +36,9 @@ export type KapiAlertDialogOptions = {
   message?: ReactNode;
   /** success · danger · info (default) · warning: define ícono y color. */
   tone?: KapiAlertDialogTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; el viejo `error` se lee como `danger`. */
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  variant?: KapiAlertDialogVariant | undefined;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
   acceptLabel?: string | undefined;
 };
-
-/**
- * Nombre anterior de `KapiAlertDialogOptions` (chocaba con el banner `KapiAlert`).
- * @deprecated Usar `KapiAlertDialogOptions` (mismas opciones).
- */
-export type KapiAlertOptions = KapiAlertDialogOptions;
 
 /** Pedido en la cola del host: uno por llamada a `kapiConfirm`/`kapiAlertDialog`. */
 export type KapiDialogRequest =
@@ -225,12 +212,6 @@ export const kapiConfirm = (options: KapiConfirmOptions): Promise<boolean> => di
  * `await kapiAlertDialog({ title: "Guardado", tone: "success" })`. Para un aviso en la página, `KapiAlert`.
  */
 export const kapiAlertDialog = (options: KapiAlertDialogOptions): Promise<void> => dialogStore.alert(options);
-
-/**
- * Nombre anterior de `kapiAlertDialog` (chocaba con el banner `KapiAlert`); es la misma función.
- * @deprecated Usar `kapiAlertDialog`.
- */
-export const kapiAlert = kapiAlertDialog;
 
 /**
  * Cierra todo: resuelve los diálogos en cola como cerrados (`kapiConfirm` → `false`,

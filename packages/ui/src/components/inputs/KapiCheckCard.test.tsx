@@ -151,7 +151,7 @@ describe("KapiCheckCard type=radio (DOM)", () => {
     const { rerender } = renderKapi(<RadioHarness invalid />);
     screen.getAllByRole("radio").forEach((r) => expect(r).toHaveAttribute("aria-invalid", "true"));
     rerender(
-      <KapiField label="Plan" help="Elige uno" status="err" required>
+      <KapiField label="Plan" help="Elige uno" invalid required>
         <KapiCheckCard type="radio" name="p" value="a" label="A" checked={false} onChange={() => {}} />
       </KapiField>
     );

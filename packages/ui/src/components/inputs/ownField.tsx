@@ -59,7 +59,11 @@ export const useOwnField = ({
 }: OwnFieldOptions): OwnField => {
   const context = useKapiField();
   const autoId = useId();
-  const { message: help, status } = resolveFieldMessage(error, helpProp, invalid, statusProp);
+  const {
+    message: help,
+    status,
+    invalid: resolvedInvalid
+  } = resolveFieldMessage(error, helpProp, invalid, statusProp);
   const wraps = label != null || present(help);
   const controlId = id ?? (wraps ? autoId : context?.controlId);
   const helpId = present(help) ? `${controlId}-help` : undefined;
@@ -81,7 +85,8 @@ export const useOwnField = ({
         required={required}
         help={help}
         helpId={helpId}
-        status={status}
+        invalid={resolvedInvalid}
+        status={status === "err" ? undefined : status}
         readOnly={readOnly}
         className={fieldClassName}
       >

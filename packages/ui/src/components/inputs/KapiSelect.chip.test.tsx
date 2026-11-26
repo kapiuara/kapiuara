@@ -39,7 +39,7 @@ describe('KapiSelect variant="chip"', () => {
     const { container } = renderKapi(
       <KapiSelect
         variant="chip"
-        label="Estado"
+        chipLabel="Estado"
         icon={<Filter size={14} data-testid="ico" />}
         options={options}
         defaultValue="activo"
@@ -78,7 +78,7 @@ describe('KapiSelect variant="chip"', () => {
   it("dentro de un KapiField, el rótulo del campo gana", () => {
     renderKapi(
       <KapiField label="Situación">
-        <KapiSelect variant="chip" label="Estado" options={options} />
+        <KapiSelect variant="chip" chipLabel="Estado" options={options} />
       </KapiField>
     );
     expect(screen.getByRole("combobox", { name: "Situación" })).toBeInTheDocument();

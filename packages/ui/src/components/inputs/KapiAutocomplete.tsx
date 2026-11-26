@@ -64,25 +64,10 @@ type KapiAutocompleteBaseProps<T> = {
   maxResults?: number | undefined;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 250 */
   loadDelay?: number | undefined;
-  /**
-   * Espera antes de `loadOptions`, en ms.
-   * @deprecated Usa `loadDelay`.
-   */
-  debounceMs?: number | undefined;
   /** Texto del menú sin resultados. Gana sobre `labels.noResults` ("Sin resultados"). */
   emptyMessage?: ReactNode | undefined;
   /** Texto del menú mientras carga. Gana sobre `labels.loading` ("Buscando…"). */
   loadingMessage?: ReactNode | undefined;
-  /**
-   * Texto del menú sin resultados.
-   * @deprecated Usa `emptyMessage`.
-   */
-  noResultsText?: string | undefined;
-  /**
-   * Texto del menú mientras carga.
-   * @deprecated Usa `loadingMessage`.
-   */
-  loadingText?: string | undefined;
   /** Textos fijos (clave `autocomplete` del locale). */
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
@@ -176,14 +161,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     minChars = 0,
     maxResults = 8,
     loadDelay,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-    debounceMs,
     emptyMessage,
     loadingMessage,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-    noResultsText: noResultsProp,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-    loadingText: loadingProp,
     labels,
     size,
     invalid: invalidProp,
@@ -205,10 +184,9 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     ...inputRest
   } = props;
   const tx = useLabels("autocomplete", DEFAULT_AUTOCOMPLETE_LABELS, labels);
-  // Canónico > alias deprecado > textos del locale.
-  const noResultsText = emptyMessage ?? noResultsProp ?? tx.noResults;
-  const loadingText = loadingMessage ?? loadingProp ?? tx.loading;
-  const delay = loadDelay ?? debounceMs ?? 250;
+  const noResultsText = emptyMessage ?? tx.noResults;
+  const loadingText = loadingMessage ?? tx.loading;
+  const delay = loadDelay ?? 250;
 
   const [value, onChange] = useControllableState(valueProp, defaultValue ?? "", onChangeProp);
   const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);

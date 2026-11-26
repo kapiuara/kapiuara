@@ -2,7 +2,7 @@ import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import type { KapiCloseReason } from "../closeReason";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
 import { useToneLook } from "../../hooks/useToneFamilies";
-import { resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
+import type { KapiFamilyTone, KapiTone } from "../tone";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiButton } from "../inputs/KapiButton";
@@ -23,8 +23,6 @@ export const DEFAULT_ALERT_LABELS: KapiAlertLabels = { close: "Cerrar aviso" };
 
 /** Tonos de `KapiAlert` (subconjunto de `KapiTone`). */
 export type KapiAlertTone = Extract<KapiTone, "info" | "success" | "warning" | "danger">;
-/** @deprecated Usar `KapiAlertTone`. */
-export type KapiAlertVariant = KapiAlertTone;
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
@@ -38,8 +36,6 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
    * @default "info"
    */
   tone?: KapiAlertTone | KapiFamilyTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiAlertTone | undefined;
   /** Título en negrita sobre el mensaje. */
   title?: ReactNode;
   /** Mensaje del aviso. */
@@ -85,8 +81,6 @@ const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: stri
  */
 export const KapiAlert = ({
   tone: toneProp,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  variant,
   title,
   children,
   action,
@@ -102,7 +96,7 @@ export const KapiAlert = ({
   const tx = useLabels("alert", DEFAULT_ALERT_LABELS, labels);
   // Una familia sin registrar vuelve como `undefined` (el default `info`) y avisa en desarrollo.
   const family = useToneLook("KapiAlert", toneProp);
-  const resolved = resolveTone(family.tone, variant, "info");
+  const resolved = family.tone ?? "info";
   const tone: KapiAlertTone = resolved in ICO ? (resolved as KapiAlertTone) : "info";
   const { Icon } = ICO[tone];
   const color = family.style ? "var(--kapi-tone)" : ICO[tone].color;

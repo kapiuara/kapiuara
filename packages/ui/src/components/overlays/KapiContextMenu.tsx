@@ -52,11 +52,6 @@ export type KapiMenuItem =
       onClick?: ((event?: MouseEvent<HTMLElement>) => void) | undefined;
       /** Color del ítem: `danger` para una acción destructiva (texto en el color de peligro). */
       tone?: KapiMenuItemTone | undefined;
-      /**
-       * Acción destructiva: texto en el color de peligro.
-       * @deprecated Usar `tone="danger"` (mismo dibujo).
-       */
-      danger?: boolean | undefined;
       /** Atenuado y no ejecutable: anuncia `aria-disabled`, ignora click/Enter y las flechas lo saltean. */
       disabled?: boolean | undefined;
       /** Marca el ítem como el actual (la página o sección donde estás): `aria-current` y un acento visual. */

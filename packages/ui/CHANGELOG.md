@@ -1,5 +1,123 @@
 # Changelog — @kapiuara/ui
 
+## 0.26.0
+
+### Quitado (rompe)
+
+**Se borraron las 215 marcas `@deprecated`.** La librería no mantiene compatibilidad entre
+versiones: hay una sola versión viva, la última. Cada una de esas marcas ya decía «se quita en 1.0»;
+se quitó ahora. La cláusula de `CLAUDE.md` que mandaba conservar alias hasta 1.0 se reescribió.
+
+Dos poblaciones muy distintas:
+
+- **161 eran internos filtrados al barril** (`barScale`, `linePath`, `themeRootStyle`, `storageKey`…).
+  Nunca fueron API pública a propósito: su JSDoc decía «Interno». Dejaron de exportarse desde los
+  barriles; las definiciones siguen ahí porque las usa el código interno. Esto **encoge** la
+  superficie pública, que es ganancia.
+- **54 eran alias de renombre de verdad.** Esos son el breaking change, y van uno por uno abajo.
+
+En total, **172 nombres menos** en la superficie pública fijada por `src/publicApi.test.ts`.
+
+#### Tono y forma
+
+| Antes                                                                                          | Ahora                                                     |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `variant` como color en `KapiAlert`, `KapiConfirm`, `kapiConfirm()`, `kapiAlertDialog()`       | `tone`                                                    |
+| `KapiAlertVariant`, `KapiConfirmVariant`, `KapiAlertDialogVariant`                             | `KapiAlertTone`, `KapiConfirmTone`, `KapiAlertDialogTone` |
+| `color` en `KapiAvatar` y en los ítems de `KapiAvatarGroup`                                    | `tone`                                                    |
+| `KapiAvatarColor`                                                                              | `KapiAvatarTone`                                          |
+| `color` en un ítem de `KapiSegmented`                                                          | `activeTone`                                              |
+| `KapiSegmentedColor`                                                                           | `KapiSegmentedTone`                                       |
+| `badgeTone` en `KapiCountdown`                                                                 | `badgeVariant`                                            |
+| `KapiBadge`: `variant="<color>"`                                                               | `tone="<color>"`                                          |
+| `KapiBadge`: `tone="solid" \| "subtle"`                                                        | `variant="solid" \| "subtle"`                             |
+| `KapiBadgeVariant` / `KapiBadgeTone`                                                           | `KapiTone` / `KapiBadgeAppearance`                        |
+| `KapiChatDivider`: prop `tone`                                                                 | `variant` (tipo `KapiChatDividerVariant`)                 |
+| `danger: true` en ítems de `KapiMenuItem`, `KapiContextMenu` y `toolbarActions` de `KapiTable` | `tone: "danger"`                                          |
+
+**`KapiButton` y `KapiMenuButton`: los `variant` combinados se separan en `tone` + `variant`.**
+
+| Antes                      | Ahora                             |
+| -------------------------- | --------------------------------- |
+| `variant="primary"`        | `tone="primary"`                  |
+| `variant="tonal"`          | `tone="primary" variant="tonal"`  |
+| `variant="outline-danger"` | `tone="danger" variant="outline"` |
+| `variant="tonal-success"`  | `tone="success" variant="tonal"`  |
+| `variant="default"`        | (nada: es el default)             |
+
+Los tipos `KapiButtonVariant` y `KapiLegacyButtonVariant` ya no existen.
+
+#### El valor `error` (el rojo es `danger`)
+
+| Antes                                     | Ahora                         |
+| ----------------------------------------- | ----------------------------- |
+| `kapiToast.error(…)`                      | `kapiToast.danger(…)`         |
+| `kapiToast.push("error", …)`              | `kapiToast.push("danger", …)` |
+| `tone: "error"` en `show()` / `update()`  | `tone: "danger"`              |
+| `KapiToastItem.variant` (el campo)        | `tone`                        |
+| `KapiToastVariant`                        | `KapiToastTone`               |
+| `kapiAlertDialog({ variant: "error" })`   | `{ tone: "danger" }`          |
+| `KapiUnsavedGuard`: `dialogProps.variant` | `dialogProps.tone`            |
+
+#### Nombres sueltos
+
+| Antes                                                                                                                                                    | Ahora                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `KapiTabs`: `tabs`                                                                                                                                       | `items`                                                                                     |
+| `KapiTree`: `expanded` / `defaultExpanded` / `onExpandedChange`                                                                                          | `expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`                                |
+| `KapiTree`: `selected` / `defaultSelected` / `onSelectedChange`                                                                                          | `selectedIds` / `defaultSelectedIds` / `onSelectedIdsChange`                                |
+| `KapiWizard`: `onCancel`                                                                                                                                 | `onClose` (se llama con `"cancel"`)                                                         |
+| `kapiAlert()` / `KapiAlertOptions`                                                                                                                       | `kapiAlertDialog()` / `KapiAlertDialogOptions`                                              |
+| `KapiAutocomplete`: `debounceMs` / `noResultsText` / `loadingText`                                                                                       | `loadDelay` / `emptyMessage` / `loadingMessage`                                             |
+| `KapiTableFilter`: `debounce`                                                                                                                            | `loadDelay`                                                                                 |
+| `KapiCommandPalette`: `emptyLabel`                                                                                                                       | `emptyMessage`                                                                              |
+| `KapiChatList`: `empty`                                                                                                                                  | `emptyMessage`                                                                              |
+| `KapiSelect`: `noOptionsMessage`                                                                                                                         | `emptyMessage`                                                                              |
+| `KapiNumberStepper` y `KapiSlider`: `wrapperClassName`                                                                                                   | `fieldClassName`                                                                            |
+| `status="err"` (en `KapiField`, `KapiInput`, `KapiTextarea`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiInputGroup`, `KapiPinInput`, `KapiTagInput`…) | `invalid`                                                                                   |
+| `clampMenuPosition(…)`                                                                                                                                   | `placePopover({ x, y }, size, viewport, { offset: 0, flip: false, shift: "both", margin })` |
+
+`KapiFieldStatus` pasa a ser `"ok" | "pending"`: `status` ya no expresa error, y el único flag de
+error es `invalid`.
+
+#### `KapiSelect` / `KapiDatePicker` / `KapiDateRangePicker`: `label` ya no rotula el chip
+
+Hasta ahora, en modo chip un `label` sin `chipLabel` caía como rótulo del chip, y en los pickers
+además **decidía** que el componente fuera un chip. Eran la misma regla vieja y se fueron juntas:
+
+- `chipLabel` rotula el chip. `label` etiqueta el `KapiField`. **Cada prop hace una cosa.**
+- Sin `variant`, la cara del picker la infieren `icon` y `chipLabel`, que son props que sólo tienen
+  sentido en un chip. Lo explícito sigue siendo `variant="chip"` o `variant="field"`.
+
+Migración: `<KapiDatePicker label="Fecha" />` → `<KapiDatePicker chipLabel="Fecha" />` si querías el
+chip; si querías el campo, no cambia nada salvo que ahora además se envuelve en `KapiField`, que es
+lo que `label` siempre dijo que hacía.
+
+#### Componente borrado
+
+**`KapiDropdown`** (con `KapiDropdownProps`, `KapiDropdownOption`, `KapiDropdownDrop`,
+`dropdownMenuClass`, `dropdownItemClass`). El reemplazo es `KapiSelect` en variante chip:
+
+```tsx
+// antes
+<KapiDropdown label="Facultad" options={[{ value: "ing", label: "Ingeniería" }]} />
+// ahora
+<KapiSelect variant="chip" chipLabel="Facultad" options={[{ value: "ing", label: "Ingeniería" }]} />
+```
+
+Sus props `drop` y `minWidth` ya no tenían efecto desde hacía varias versiones.
+
+### Interno
+
+- **El generador de `src/logic.ts` ahora formatea su salida.** Emitía líneas con el largo que le
+  salía y el `format:check` del gate las rechazaba: cada regeneración dejaba `pnpm check` en rojo
+  por una razón que no tenía nada que ver con el contenido, y había que acordarse de correr
+  `prettier --write` encima. Un paso manual después de un comando automático se olvida.
+- **El README decía «90 exports en 41 módulos» para `/logic` cuando eran 108 en 67.** Se sacó la
+  cuenta a mano: el `pnpm build` la imprime en cada corrida, medida sobre `dist`, que es lo que
+  importa el consumidor. Es el mismo error que ya se había corregido en este CHANGELOG con la lista
+  de versiones.
+
 ## 0.25.1
 
 ### Arreglado

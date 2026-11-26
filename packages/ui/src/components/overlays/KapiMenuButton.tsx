@@ -12,7 +12,6 @@ import {
   type KapiButtonSize,
   type KapiButtonTone
 } from "../inputs/KapiButton";
-import type { KapiLegacyButtonVariant } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
@@ -34,7 +33,7 @@ type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
    * color va en `tone`.
    * @default "solid"
    */
-  variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
+  variant?: KapiButtonAppearance | undefined;
   /** Tamaño del disparador, la misma escala que `KapiButton`. @default "md" */
   size?: KapiButtonSize | undefined;
   /** Deshabilita el disparador; el menú no se abre (y se cierra si estaba abierto). */

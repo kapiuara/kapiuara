@@ -13,7 +13,8 @@ import {
   fieldIds,
   resolveFieldMessage,
   type KapiFieldContextValue,
-  type KapiFieldStatus
+  type KapiFieldStatus,
+  type KapiFieldVisualStatus
 } from "./fieldLogic";
 import { present } from "./inputLogic";
 
@@ -21,7 +22,7 @@ import { present } from "./inputLogic";
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
  * inválido, porque pintarlo en rojo antes de saber el resultado le miente a quien lo está usando.
  */
-export type { KapiFieldContextValue, KapiFieldStatus };
+export type { KapiFieldContextValue, KapiFieldStatus, KapiFieldVisualStatus };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
 export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -71,7 +72,7 @@ export const useKapiField = (): KapiFieldContextValue | null => useContext(Field
 export const fieldClasses = (className = ""): string => ["kapi-field", className].filter(Boolean).join(" ");
 
 /** Clases del texto de ayuda según el estado. */
-export const helpClasses = (status?: KapiFieldStatus): string =>
+export const helpClasses = (status?: KapiFieldVisualStatus): string =>
   ["kapi-help", status && `kapi-help--${status}`].filter(Boolean).join(" ");
 
 /**

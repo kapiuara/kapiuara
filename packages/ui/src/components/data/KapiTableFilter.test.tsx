@@ -54,9 +54,9 @@ describe("KapiTableFilter (DOM)", () => {
     expect(within(group).getByRole("searchbox", { name: "Filtrar tabla" })).toBeInTheDocument();
   });
 
-  it("con debounce, tipear emite una sola vez al cumplirse el tiempo", async () => {
+  it("con loadDelay, tipear emite una sola vez al cumplirse el tiempo", async () => {
     const onFilter = vi.fn();
-    const { user } = setup(<Owner onFilter={onFilter} debounce={300} />);
+    const { user } = setup(<Owner onFilter={onFilter} loadDelay={300} />);
     const input = screen.getByRole("searchbox");
     await user.type(input, "ana");
     expect(input).toHaveValue("ana");
@@ -66,17 +66,7 @@ describe("KapiTableFilter (DOM)", () => {
     expect(onFilter).toHaveBeenLastCalledWith({ text: "ana", column: null });
   });
 
-  it("loadDelay es el nombre canónico y gana sobre debounce", async () => {
-    const onFilter = vi.fn();
-    const { user } = setup(<Owner onFilter={onFilter} loadDelay={300} debounce={0} />);
-    await user.type(screen.getByRole("searchbox"), "ana");
-    expect(onFilter).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(300));
-    expect(onFilter).toHaveBeenCalledTimes(1);
-    expect(onFilter).toHaveBeenLastCalledWith({ text: "ana", column: null });
-  });
-
-  it("sin debounce emite en cada tecla", async () => {
+  it("sin loadDelay emite en cada tecla", async () => {
     const onFilter = vi.fn();
     const { user } = setup(<Owner onFilter={onFilter} />);
     await user.type(screen.getByRole("searchbox"), "ab");
@@ -95,7 +85,7 @@ describe("KapiTableFilter (DOM)", () => {
 
   it("elegir columna emite al instante (sin esperar el debounce)", async () => {
     const onFilter = vi.fn();
-    const { user } = setup(<Owner onFilter={onFilter} debounce={300} />);
+    const { user } = setup(<Owner onFilter={onFilter} loadDelay={300} />);
     const combo = screen.getByRole("combobox", { name: "Columna del filtro" });
     combo.focus();
     await user.keyboard("{ArrowDown}");

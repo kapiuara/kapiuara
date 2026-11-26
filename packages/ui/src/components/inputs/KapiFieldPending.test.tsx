@@ -31,7 +31,7 @@ describe("KapiField: estado pendiente mientras una validación asíncrona resuel
 
     // Al fallar sí interrumpe: ahí ya hay algo que corregir.
     rerender(
-      <KapiField label="Documento" status="err" help="Ya está inscripto.">
+      <KapiField label="Documento" invalid help="Ya está inscripto.">
         <KapiInput />
       </KapiField>
     );

@@ -40,7 +40,6 @@ import { KapiAccessCard } from "./layout/KapiAccessCard";
 import { KapiDivider } from "./layout/KapiDivider";
 import { KapiRating } from "./inputs/KapiRating";
 import { KapiConfirm } from "./overlays/KapiConfirm";
-import { KapiDropdown } from "./overlays/KapiDropdown";
 import { KapiLoading } from "./overlays/KapiLoading";
 import { KapiMenuButton } from "./overlays/KapiMenuButton";
 import { KapiTooltip } from "./overlays/KapiTooltip";
@@ -154,7 +153,7 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expect(group).toHaveAttribute("data-testid", "pt");
   });
 
-  it("KapiRail, KapiCollapsiblePanel, KapiWizard y KapiDropdown", () => {
+  it("KapiRail, KapiCollapsiblePanel y KapiWizard", () => {
     const { unmount } = renderKapi(
       <KapiRail {...native} items={[{ id: "x", label: "Inicio", icon: null }]} />
     );
@@ -171,14 +170,6 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     const wizard = renderKapi(<KapiWizard {...native} steps={[{ title: "Uno", content: "Paso" }]} />);
     expectRoot(screen.getByTestId("pt"), "kapi-wz");
     wizard.unmount();
-
-    // Envoltorio de KapiSelect (S10): el resto va a `.kapi-dropdown`; `id`, como en todo control, al
-    // combobox enfocable.
-    renderKapi(<KapiDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />);
-    const dropdown = screen.getByTestId("pt");
-    expect(dropdown).toHaveClass("kapi-dropdown", "extra");
-    expect(dropdown).toHaveStyle({ marginTop: "3px" });
-    expect(screen.getByRole("combobox")).toHaveAttribute("id", "pt");
   });
 });
 

@@ -127,7 +127,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-imgviewer",
   "kapi-loading",
   "kapi-masonry",
-  "kapi-menu",
   "kapi-menubtn",
   "kapi-navbadge",
   "kapi-offc",
@@ -279,8 +278,7 @@ describe("override por partes: cobertura", () => {
 /**
  * El contrato, nombre por nombre. Es una copia a propósito: tocar `KAPI_SLOTS` sin tocar esto pone
  * el test en rojo. AGREGAR una parte o un componente es un cambio de API menor (va al CHANGELOG);
- * QUITAR o RENOMBRAR una parte (o cambiar su clase) es un breaking change: el nombre viejo queda
- * como alias `@deprecated` hasta 1.0 y no se borra de acá.
+ * QUITAR o RENOMBRAR una parte (o cambiar su clase) es un breaking change (no se conserva el nombre viejo).
  */
 const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   codeBlock: {

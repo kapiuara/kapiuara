@@ -31,7 +31,7 @@ describe("contrato de campo: KapiCheckbox y KapiSwitch (DOM)", () => {
     it(`${title}: el KapiField lo nombra, lo describe y lo marca inválido y obligatorio`, async () => {
       const { container } = renderKapi(
         <form>
-          <KapiField label="Acepto los términos" help="Tienes que aceptarlos" status="err" required>
+          <KapiField label="Acepto los términos" help="Tienes que aceptarlos" invalid required>
             <Control name="terms" />
           </KapiField>
         </form>
@@ -63,7 +63,7 @@ describe("contrato de campo: KapiCheckbox y KapiSwitch (DOM)", () => {
 
     it(`${title}: las props ganan sobre el KapiField`, () => {
       renderKapi(
-        <KapiField label="Avisos" status="err" required>
+        <KapiField label="Avisos" invalid required>
           <Control id="propio" invalid={false} required={false} aria-describedby="extra" />
         </KapiField>
       );
@@ -85,7 +85,7 @@ describe("contrato de campo: KapiRadio (DOM)", () => {
   it("dentro de un KapiField cada radio toma ayuda, invalid y required sin repetir el id del campo", async () => {
     const { container } = renderKapi(
       <form>
-        <KapiField label="Turno" help="Elige un turno" status="err" required>
+        <KapiField label="Turno" help="Elige un turno" invalid required>
           <KapiRadio name="turno" value="m" label="Mañana" />
           <KapiRadio name="turno" value="t" label="Tarde" />
         </KapiField>
@@ -107,7 +107,7 @@ describe("contrato de campo: KapiRadio (DOM)", () => {
     const onBlur = vi.fn();
     const { user } = renderKapi(
       <form>
-        <KapiField label="Turno" status="err">
+        <KapiField label="Turno" invalid>
           <KapiRadio name="turno" value="m" label="Mañana" onBlur={onBlur} invalid={false} />
           <KapiRadio name="turno" value="t" label="Tarde" />
         </KapiField>
@@ -127,7 +127,7 @@ describe("contrato de campo: KapiRadio (DOM)", () => {
 describe("contrato de campo: KapiSlider (DOM)", () => {
   it("el KapiField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
     const { container } = renderKapi(
-      <KapiField label="Volumen" help="Demasiado alto" status="err" required>
+      <KapiField label="Volumen" help="Demasiado alto" invalid required>
         <KapiSlider value={30} onChange={() => {}} />
       </KapiField>
     );
@@ -145,7 +145,7 @@ describe("contrato de campo: KapiSlider (DOM)", () => {
     const onBlur = vi.fn();
     const { user } = renderKapi(
       <form>
-        <KapiField label="Volumen" status="err">
+        <KapiField label="Volumen" invalid>
           <KapiSlider name="vol" value={30} onChange={() => {}} onBlur={onBlur} invalid={false} />
         </KapiField>
         <button type="button">Otro</button>
@@ -173,7 +173,7 @@ const SegOwner = (props: Partial<KapiSegmentedProps>) => {
 describe("contrato de campo: KapiSegmented (DOM)", () => {
   it("el KapiField nombra al radiogroup, lo describe y lo marca inválido y obligatorio", async () => {
     const { container } = renderKapi(
-      <KapiField label="Estado" help="Elige uno" status="err" required>
+      <KapiField label="Estado" help="Elige uno" invalid required>
         <SegOwner />
       </KapiField>
     );
@@ -211,7 +211,7 @@ describe("contrato de campo: KapiSegmented (DOM)", () => {
 describe("contrato de campo: KapiRating (DOM)", () => {
   it("el KapiField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
     const { container } = renderKapi(
-      <KapiField label="Puntaje" help="Califica la atención" status="err" required>
+      <KapiField label="Puntaje" help="Califica la atención" invalid required>
         <KapiRating value={0} onChange={() => {}} />
       </KapiField>
     );
@@ -255,7 +255,7 @@ describe("contrato de campo: KapiFileUpload (DOM)", () => {
 
   it("el KapiField lo nombra, lo describe y lo marca inválido", async () => {
     const { container } = renderKapi(
-      <KapiField label="Adjuntos" help="Falta el certificado" status="err" required>
+      <KapiField label="Adjuntos" help="Falta el certificado" invalid required>
         <KapiFileUpload />
       </KapiField>
     );

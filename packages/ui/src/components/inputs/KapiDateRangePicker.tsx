@@ -86,8 +86,8 @@ export type KapiDateRangePickerProps = {
   placeholder?: string | undefined;
   /**
    * `field` (campo de formulario) o `chip` (chip de una fila de filtros, como `KapiSelect variant="chip"`).
-   * Sin ella, `icon`, `chipLabel` o `label` arman el chip (regla vieja: un `label` suelto es el rótulo del
-   * chip); para una etiqueta de campo pasa `variant="field"`.
+   * Sin ella, la infieren `icon` y `chipLabel`, que sólo tienen sentido en un chip; para una
+   * etiqueta de campo pasá `variant="field"`.
    */
   variant?: KapiDatePickerVariant | undefined;
   /** Ícono (lucide-react) a la izquierda del chip; sólo en el chip (sin `variant`, también lo arma). */
@@ -96,7 +96,7 @@ export type KapiDateRangePickerProps = {
   chipLabel?: string | undefined;
   /**
    * Etiqueta del campo: con `label` o `help` el picker se envuelve en un `KapiField`, como `KapiInput`.
-   * En el chip y sin `chipLabel`, es el prefijo del chip (alias deprecado de `chipLabel`).
+   * En el chip el prefijo es `chipLabel`, no esta prop.
    */
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo el campo (envuelve el picker en un `KapiField`). */
@@ -205,7 +205,7 @@ export const KapiDateRangePicker = ({
   const tx = useLabels("calendar", defaults, labels);
   // El lugar del ícono y del rótulo es ADENTRO del chip, igual que en KapiSelect, así que no hay una
   // variante "ícono sin chip".
-  const chip = pickerIsChip({ variant, icon, chipLabel: chipLabelProp, label: labelProp });
+  const chip = pickerIsChip({ variant, icon, chipLabel: chipLabelProp });
   const { chipLabel: label, fieldLabel } = resolveChipLabel({
     chip,
     chipLabel: chipLabelProp,

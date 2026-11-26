@@ -23,27 +23,6 @@ describe("KapiChatDivider (DOM)", () => {
     );
     expect(divider()).toHaveAttribute("data-variant", variant);
   });
-
-  // `tone` se renombró a `variant` porque lo que separa no es un color. El alias sigue andando
-  // hasta 1.0 (la política: un renombre nunca rompe), y la canónica gana si vienen las dos.
-  it("el alias deprecado `tone` sigue funcionando, y `variant` le gana", () => {
-    renderKapi(
-      <>
-        <KapiChatDivider data-testid="d" tone="unread">
-          x
-        </KapiChatDivider>
-      </>
-    );
-    expect(divider()).toHaveAttribute("data-variant", "unread");
-
-    renderKapi(
-      <KapiChatDivider data-testid="e" variant="day" tone="unread">
-        x
-      </KapiChatDivider>
-    );
-    expect(screen.getByTestId("e")).toHaveAttribute("data-variant", "day");
-  });
-
   it("passthrough: className, style, ref y atributos; el variant propio no se pisa", () => {
     const ref = createRef<HTMLDivElement>();
     renderKapi(

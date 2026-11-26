@@ -1,6 +1,6 @@
 // Decisiones puras de KapiInput con adornos (íconos, prefijo/sufijo, botón de limpiar, atajo).
 import type { ReactNode } from "react";
-import type { KapiFieldStatus } from "./KapiField";
+import type { KapiFieldVisualStatus } from "./KapiField";
 
 export type KapiInputBoxSize = "sm" | "md" | "lg";
 
@@ -51,7 +51,7 @@ export const inputBoxClasses = ({
   className = ""
 }: {
   size?: KapiInputBoxSize | undefined;
-  status?: KapiFieldStatus | undefined;
+  status?: KapiFieldVisualStatus | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>

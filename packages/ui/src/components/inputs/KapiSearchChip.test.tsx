@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiSearchChip, type KapiSearchChipProps } from "./KapiSearchChip";
-import { KapiDropdown } from "../overlays/KapiDropdown";
+import { KapiSelect } from "./KapiSelect";
 import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 import type { KapiLabelOverrides } from "../locale/labelRegistry";
 
@@ -117,12 +117,20 @@ describe("KapiSearchChip (DOM)", () => {
     expect(clearButton()).not.toBeInTheDocument();
   });
 
-  // Lo único que el componente promete: la caja es la MISMA que la del chip de KapiDropdown.
-  it("usa la caja `.kapi-filterchip` del chip de KapiDropdown, no una propia", () => {
+  // Lo único que el componente promete: la caja es la MISMA que la del chip de KapiSelect.
+  it("usa la caja `.kapi-filterchip` del chip de KapiSelect, no una propia", () => {
     const { container } = renderKapi(
       <div className="kapi-filters">
         <Controlled />
-        <KapiDropdown value="Todos" options={["Todos", "Activos"]} onChange={() => {}} label="Estado" />
+        <KapiSelect
+          variant="chip"
+          value="Todos"
+          options={[
+            { value: "Todos", label: "Todos" },
+            { value: "Activos", label: "Activos" }
+          ]}
+          chipLabel="Estado"
+        />
       </div>
     );
     const boxes = container.querySelectorAll(".kapi-filterchip");

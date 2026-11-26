@@ -55,8 +55,6 @@ export type KapiCountdownProps = Omit<
   size?: KapiBadgeSize | undefined;
   /** Forma del badge: `subtle` (fondo suave) o `solid` (color pleno). @default "subtle" */
   badgeVariant?: KapiBadgeAppearance | undefined;
-  /** Nombre anterior de `badgeVariant`, deprecado. @deprecated Usar `badgeVariant` (mismos valores). */
-  badgeTone?: KapiBadgeAppearance | undefined;
 };
 
 /** Live countdown chip: ticks every second and changes color as the deadline approaches. */
@@ -69,9 +67,7 @@ export function KapiCountdown({
   now: nowProp,
   labels,
   size = "md",
-  badgeVariant,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  badgeTone,
+  badgeVariant = "subtle",
   className,
   classNames,
   ...rest
@@ -107,7 +103,7 @@ export function KapiCountdown({
       <KapiBadge
         {...rest}
         tone={tone}
-        variant={badgeVariant ?? badgeTone ?? "subtle"}
+        variant={badgeVariant}
         size={size}
         {...slot(COUNTDOWN_SLOTS, "root", classNames, className)}
         data-state={bucket}

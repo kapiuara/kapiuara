@@ -1,6 +1,5 @@
 // Lógica PURA de la mecánica "click derecho" (drag-scroll + doble click derecho).
 // Separada de los hooks para poder testearla sin DOM de verdad.
-import { placePopover } from "../components/overlays/popoverLogic";
 import { computedStyleOf } from "./ownerDocument";
 
 /** Elementos sobre los que el click derecho NO inicia drag (son interactivos). */
@@ -27,22 +26,6 @@ export const POINT_MENU_PLACEMENT = {
   flip: false,
   shift: "both"
 } as const;
-
-/**
- * Clampea la posición de un menú flotante para que no se salga del viewport (wrapper de `placePopover`).
- * @deprecated Usa el motor: `placePopover({ x, y }, size, viewport, { offset: 0, flip: false, shift: "both", margin })`,
- * o `usePlacement` con esas opciones dentro de un componente. Se mantiene hasta 1.0.
- */
-export const clampMenuPosition = (
-  x: number,
-  y: number,
-  size: { width: number; height: number },
-  viewport: { width: number; height: number },
-  margin = 8
-): { left: number; top: number } => {
-  const { left, top } = placePopover({ x, y }, size, viewport, { ...POINT_MENU_PLACEMENT, margin });
-  return { left, top };
-};
 
 /**
  * Ejes en los que `el` realmente scrollea: el autor lo permite (`overflow` en `auto`/`scroll`) y además hay

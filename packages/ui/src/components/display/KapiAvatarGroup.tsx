@@ -30,8 +30,6 @@ export type KapiAvatarGroupItem = {
   src?: string | undefined;
   /** Color por rol (`auto` según el nombre). */
   tone?: KapiAvatarTone | undefined;
-  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  color?: KapiAvatarTone | undefined;
 };
 
 /**

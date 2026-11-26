@@ -13,7 +13,7 @@ const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => v
     { label: "Editar", onClick: onEdit },
     { label: "Duplicar" },
     { sep: true },
-    { label: "Eliminar", danger: true, onClick: onDelete }
+    { label: "Eliminar", tone: "danger", onClick: onDelete }
   ];
   return (
     <>

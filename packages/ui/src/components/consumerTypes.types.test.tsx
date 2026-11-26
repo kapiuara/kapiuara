@@ -10,7 +10,6 @@ import {
   KapiContextMenu,
   KapiContextPanel,
   KapiDescriptionList,
-  KapiDropdown,
   KapiFab,
   KapiFilterChips,
   KapiInput,
@@ -206,7 +205,6 @@ describe("las props de colección aceptan arreglos `as const`", () => {
     const submenu = [{ label: "Copiar" }, { label: "Mover" }];
     const menu = [{ label: "Abrir" }, { sep: true }, { label: "Más", items: submenu }] as const;
     const tags = ["uno", "dos"] as const;
-    const sizes = [10, 20, 50] as const;
     const checked = ["list"] as const;
     const commands = [{ id: "c", label: "Crear", keywords: ["nuevo"], onSelect }];
     const groups = [{ id: "g", label: "Acciones", commands }] as const;
@@ -216,14 +214,13 @@ describe("las props de colección aceptan arreglos `as const`", () => {
       <KapiSelect key="2" multiple options={options} value={picked} defaultValue={picked} />,
       <KapiSelect key="3" loadOptions={async () => options} />,
       <KapiSegmented key="4" items={segments} value="list" />,
-      <KapiDropdown key="5" options={sizes} value={10} />,
       <KapiTagInput key="6" value={tags} defaultValue={tags} />,
       <KapiChecklist key="7" items={segments} value={checked} defaultValue={checked} />,
       <KapiMenuButton key="8" label="Acciones" items={menu} />,
       <KapiContextMenu key="9" open x={0} y={0} items={menu} onClose={noop} />,
       <KapiCommandPalette key="10" open onClose={noop} groups={groups} />
     ];
-    expect(els).toHaveLength(10);
+    expect(els).toHaveLength(9);
   });
 
   it("navegación y layout", () => {

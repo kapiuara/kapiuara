@@ -5,7 +5,6 @@ import {
   buttonLookModifier,
   resolveButtonLook,
   type KapiButtonAppearance,
-  type KapiLegacyButtonVariant,
   isFamilyTone,
   type KapiToneName
 } from "../tone";
@@ -20,12 +19,6 @@ export type { KapiButtonAppearance } from "../tone";
  */
 export type KapiButtonTone = KapiToneName;
 
-/**
- * @deprecated Valores combinados de color y forma (`primary`, `outline-danger`, `tonal-success`…):
- * usar `tone` (`KapiButtonTone`) + `variant` (`KapiButtonAppearance`). Siguen andando hasta 1.0.
- */
-export type KapiButtonVariant = KapiLegacyButtonVariant;
-
 export type KapiButtonSize = "sm" | "md" | "lg";
 
 export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
@@ -37,11 +30,10 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   tone?: KapiButtonTone | undefined;
   /**
    * Forma: `solid` (color pleno) · `outline` (borde de color) · `tonal` (fondo suave) · `ghost`
-   * (sin fondo). Los valores viejos que mezclan color y forma (`primary`, `outline-danger`,
-   * `tonal-success`…) siguen andando pero están deprecados: el color va en `tone`.
+   * (sin fondo).
    * @default "solid"
    */
-  variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
+  variant?: KapiButtonAppearance | undefined;
   /** Escala de control compartida con inputs y selects (sm / md / lg). */
   size?: KapiButtonSize | undefined;
   /** Botón cuadrado sólo de ícono (pasa `aria-label`). */

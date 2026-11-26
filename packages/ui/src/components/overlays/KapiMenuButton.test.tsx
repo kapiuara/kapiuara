@@ -14,7 +14,7 @@ const setup = () => {
         { header: "Alumno" },
         { label: "Editar", onClick: onEdit },
         { sep: true },
-        { label: "Eliminar", onClick: onDelete, danger: true }
+        { label: "Eliminar", onClick: onDelete, tone: "danger" }
       ]}
     />
   );

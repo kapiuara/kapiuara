@@ -9,7 +9,7 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import "./inputsExtra.css";
-import type { KapiFieldStatus } from "./KapiField";
+import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
@@ -50,7 +50,7 @@ export const textareaClasses = ({
   autosize = false,
   className = ""
 }: {
-  status?: KapiFieldStatus | undefined;
+  status?: KapiFieldVisualStatus | undefined;
   autosize?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
