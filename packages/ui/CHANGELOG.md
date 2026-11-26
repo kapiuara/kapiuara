@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/ui
 
+## 0.25.1
+
+### Arreglado
+
+- **En la tira del panel plegado, el ítem activo se veía igual que los demás.** `.kapi-ctxitem--on`
+  sólo cambia el color del texto: el fondo del activo lo dibuja el indicador deslizante de
+  `.kapi-ctxlist`, que es un hermano. Un `KapiMiniNavItem` fuera de esa lista —que es el caso para
+  el que el componente se hizo público en la 0.25.0— se quedaba sin nada, y como la píldora de la
+  inicial ya pinta ese mismo color, activo e inactivo salían **idénticos**. Medido en un consumidor:
+  mismo fondo y mismo color en los dos, con uno marcado activo. Ahora la píldora del activo se
+  rellena (`--kapi-primary` sobre `--kapi-primary-fg`), que es el mismo salto de suave a sólido que
+  ya hace `KapiBadge` entre `subtle` y `solid`.
+
+### Interno
+
+- **El modo mini tiene su primera captura**: la ruta `estructura/panel-mini` del catálogo. No había
+  ninguna, y por ese hueco pasaron los dos defectos de la 0.24.2 y de esta versión: los tests DOM no
+  los ven porque jsdom no aplica CSS, y el único panel fotografiado estaba desplegado. Es ruta
+  propia y no una tarjeta más abajo de otra a propósito, porque la captura es la primera pantalla.
+
 ## 0.25.0
 
 ### Agregado

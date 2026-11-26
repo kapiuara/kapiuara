@@ -1,0 +1,14 @@
+/* Sólo la columna: cada ítem lo dibuja `KapiMiniNavItem`. */
+.demo-mininav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kapi-space-1);
+  width: 60px;
+  margin: 0;
+  padding: var(--kapi-space-2) 0;
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius);
+  background: var(--kapi-card);
+  list-style: none;
+}
