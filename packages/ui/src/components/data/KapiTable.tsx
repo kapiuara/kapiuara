@@ -66,7 +66,6 @@ import {
   actColClass,
   ariaSortOf,
   cellClass,
-  columnAlign,
   columnBoxStyle,
   headerContent,
   skeletonBar,
@@ -844,7 +843,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                   style={{
                     ...stickyInset(i, stickyLayout),
                     ...columnBoxStyle(c, "th", widths),
-                    textAlign: columnAlign(c.align)
+                    textAlign: c.align
                   }}
                 >
                   {headerContent(c, activeSort, changeSort, text)}

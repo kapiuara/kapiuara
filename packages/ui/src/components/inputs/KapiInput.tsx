@@ -30,7 +30,7 @@ type KapiInputOwnProps = {
   size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
-  /** Validación no erróneo: borde verde (`ok`) u ocupado (`pending`). El valor `err` está deprecado: usa `invalid`. */
+  /** Validación no erróneo: borde verde (`ok`) u ocupado (`pending`). Para marcar un error usa `invalid`. */
   status?: KapiFieldStatus | undefined;
   /**
    * Angosto y centrado (notas, cantidades en celdas).

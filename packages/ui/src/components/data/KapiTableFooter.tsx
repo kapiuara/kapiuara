@@ -1,13 +1,6 @@
 /* Pie de KapiTable (`footer`): filas de totales dentro de un `<tfoot>`, repartidas sobre las columnas visibles. */
 import type { CSSProperties } from "react";
-import {
-  actColClass,
-  cellClass,
-  columnAlign,
-  columnBoxStyle,
-  stickyInset,
-  type StickyLayout
-} from "./tableCells";
+import { actColClass, cellClass, columnBoxStyle, stickyInset, type StickyLayout } from "./tableCells";
 import type { KapiTableColumnWidths } from "./tableLogic";
 import { layoutFooterRow } from "./tableSpanLogic";
 import type { KapiTableColumn, KapiTableFooterRow } from "./tableTypes";
@@ -62,7 +55,7 @@ export function TableFooter<T>({
               });
             }
             const { cell, start, span } = slot;
-            const align = columnAlign(cell.align ?? first.align);
+            const align = cell.align ?? first.align;
             /* Una celda de una sola columna hereda su geometría (fija, ancho); la que cruza varias no. */
             const single = span === 1;
             const style: CSSProperties = {

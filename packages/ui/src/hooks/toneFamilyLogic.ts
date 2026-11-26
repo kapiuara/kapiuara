@@ -54,7 +54,7 @@ export type KapiToneFamilies = Readonly<Record<string, KapiToneFamily>>;
 export const defineToneFamilies = <const F extends KapiToneFamilies>(families: F): F => families;
 
 /**
- * Names a family cannot take: the six tones, the deprecated alias `error`, the appearance words
+ * Names a family cannot take: the six tones, the reserved name `error`, the appearance words
  * (`tone="solid"` is a SHAPE in `KapiBadge`) and `auto` (`tone="auto"` is `KapiAvatar`'s colour
  * picked from the name). A family with one of these names could never be read where the word
  * already means something else, so the word wins over the registry and the family is rejected at

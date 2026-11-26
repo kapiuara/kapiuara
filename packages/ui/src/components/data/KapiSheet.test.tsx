@@ -179,7 +179,7 @@ describe("KapiSheet", () => {
       <KapiSheet caption="x">
         <KapiSheetBody>
           <KapiSheetRow>
-            <KapiSheetCell align="right">R</KapiSheetCell>
+            <KapiSheetCell align="end">R</KapiSheetCell>
             <KapiSheetCell align="center">C</KapiSheetCell>
           </KapiSheetRow>
         </KapiSheetBody>

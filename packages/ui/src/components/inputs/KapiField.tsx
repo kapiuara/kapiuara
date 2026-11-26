@@ -54,7 +54,7 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /**
    * Estado de validación no erróneo: `ok` pinta la ayuda en verde con ícono; `pending` deja el control
    * `aria-busy` y anuncia la ayuda sin interrumpir (`aria-live="polite"`), que es lo que corresponde
-   * cuando todavía no pasó nada. El valor `err` está deprecado: usa `invalid`.
+   * cuando todavía no pasó nada. Para marcar un error usa `invalid`.
    */
   status?: KapiFieldStatus | undefined;
   /** Solo lectura: el control que va adentro se enfoca y se copia, pero no se edita ni se abre. */

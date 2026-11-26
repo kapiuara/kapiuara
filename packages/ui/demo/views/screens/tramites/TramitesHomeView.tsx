@@ -120,7 +120,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       key: "ir",
       label: <span className="kapi-sr-only">Ir</span>,
       width: 110,
-      align: "right",
+      align: "end",
       render: (t) => (
         <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => ver(t)}>
           Abrir

@@ -1,7 +1,7 @@
 import { describe as suite, expect, it } from "vitest";
 import {
   DAY_MS,
-  DEFAULT_LABELS,
+  DEFAULT_COUNTDOWN_LABELS,
   DEFAULT_NEAR_MS,
   HOUR_MS,
   MINUTE_MS,
@@ -157,7 +157,7 @@ suite("chipText", () => {
     expect(chipText(-1)).toBe("Vencido");
   });
   it("acepta etiquetas custom", () => {
-    expect(chipText(0, { ...DEFAULT_LABELS, overdue: "Cerrado" })).toBe("Cerrado");
+    expect(chipText(0, { ...DEFAULT_COUNTDOWN_LABELS, overdue: "Cerrado" })).toBe("Cerrado");
   });
 });
 
@@ -199,15 +199,15 @@ suite("formatDuration con locale", () => {
   });
   it("elige la categoría plural del locale (few/many) y cae en `other` si falta", () => {
     const pl: KapiCountdownLabels = {
-      ...DEFAULT_LABELS,
+      ...DEFAULT_COUNTDOWN_LABELS,
       second: { one: "sekunda", few: "sekundy", many: "sekund", other: "sekundy" }
     };
     expect(formatDuration(2 * SECOND_MS, pl, "pl")).toBe("2 sekundy");
     expect(formatDuration(5 * SECOND_MS, pl, "pl")).toBe("5 sekund");
-    expect(formatDuration(1_000_000 * DAY_MS, DEFAULT_LABELS, "es")).toBe("1000000 días");
+    expect(formatDuration(1_000_000 * DAY_MS, DEFAULT_COUNTDOWN_LABELS, "es")).toBe("1000000 días");
   });
   it("un locale inválido no rompe: usa las reglas de `es`", () => {
-    expect(formatDuration(SECOND_MS, DEFAULT_LABELS, "no es un locale")).toBe("1 segundo");
+    expect(formatDuration(SECOND_MS, DEFAULT_COUNTDOWN_LABELS, "no es un locale")).toBe("1 segundo");
   });
   it("describe usa las etiquetas y el locale", () => {
     expect(describeRemaining(500, EN_LABELS, "en")).toBe("Remaining: less than 1 second");
@@ -217,8 +217,8 @@ suite("formatDuration con locale", () => {
 
 suite("plural coherente con las palabras", () => {
   it("con las unidades por defecto (castellano) el plural sigue a `es`, no al locale", () => {
-    expect(formatDuration(21 * SECOND_MS, DEFAULT_LABELS, "ru")).toBe("21 segundos");
-    expect(describeRemaining(21 * MINUTE_MS, DEFAULT_LABELS, "ru")).toBe("Faltan 21 minutos");
+    expect(formatDuration(21 * SECOND_MS, DEFAULT_COUNTDOWN_LABELS, "ru")).toBe("21 segundos");
+    expect(describeRemaining(21 * MINUTE_MS, DEFAULT_COUNTDOWN_LABELS, "ru")).toBe("Faltan 21 minutos");
   });
   it("las seis claves nuevas son opcionales: se completan con los defaults", () => {
     const legacy: KapiCountdownLabels = {

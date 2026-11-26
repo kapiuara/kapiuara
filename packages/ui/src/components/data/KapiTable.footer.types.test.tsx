@@ -40,7 +40,7 @@ describe("KapiTable · tipos de footer y colSpan", () => {
 
   it("`align` de una celda del pie usa el vocabulario de la columna", () => {
     const celda: KapiTableFooterCell = { content: "x", align: "end" };
-    expectTypeOf(celda.align).toEqualTypeOf<"start" | "center" | "end" | "left" | "right" | undefined>();
+    expectTypeOf(celda.align).toEqualTypeOf<"start" | "center" | "end" | undefined>();
     // @ts-expect-error no es una alineación
     const mala: KapiTableFooterCell = { content: "x", align: "middle" };
     void mala;

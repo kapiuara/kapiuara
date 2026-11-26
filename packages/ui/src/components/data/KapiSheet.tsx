@@ -27,14 +27,14 @@ import {
 } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses, type KapiRootProps } from "../rootProps";
-import { columnAlign, tableWrapClass } from "./tableLogic";
+import { tableWrapClass } from "./tableLogic";
 import { useTableEdges } from "./useTableEdges";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
 
-/** Alineación del contenido: `start`/`end` siguen la dirección del texto; `left`/`right` son alias. */
-type SheetAlign = "start" | "center" | "end" | "left" | "right";
+/** Alineación del contenido: `start`/`end` siguen la dirección del texto. */
+type SheetAlign = "start" | "center" | "end";
 
 /** En qué sección de la tabla está una celda: define el `scope` por defecto de un `<th>`. */
 type SheetSection = "head" | "body" | "foot";
@@ -45,7 +45,7 @@ const cellStyle = (
   align: SheetAlign | undefined,
   style: CSSProperties | undefined
 ): CSSProperties | undefined => {
-  const textAlign = columnAlign(align);
+  const textAlign = align;
   return textAlign === undefined ? style : { textAlign, ...style };
 };
 

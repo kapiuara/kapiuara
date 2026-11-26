@@ -65,7 +65,7 @@ export const RightPanelDemo = () => {
             columns={[
               { key: "nombre", label: "Documento", flex: true },
               { key: "estado", label: "Estado", width: 120 },
-              { key: "fecha", label: "Fecha", width: 110, align: "right" }
+              { key: "fecha", label: "Fecha", width: 110, align: "end" }
             ]}
             rows={DOCUMENTOS}
           />

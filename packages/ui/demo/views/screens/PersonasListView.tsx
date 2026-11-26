@@ -173,7 +173,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         key: "ver",
         label: <span className="kapi-sr-only">Ver</span>,
         width: 70,
-        align: "right",
+        align: "end",
         render: (p) => (
           <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => ver(p)}>
             Ver

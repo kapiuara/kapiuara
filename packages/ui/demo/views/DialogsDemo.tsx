@@ -233,7 +233,7 @@ const money = new Intl.NumberFormat("es-UY", {
 const ARANCEL_COLUMNS: KapiTableColumn<Arancel>[] = [
   { key: "concepto", label: "Concepto", flex: true },
   { key: "detalle", label: "Detalle", width: 190 },
-  { key: "monto", label: "Monto", width: 130, align: "right", render: (r) => money.format(r.monto) }
+  { key: "monto", label: "Monto", width: 130, align: "end", render: (r) => money.format(r.monto) }
 ];
 
 const DesgloseDemo = () => {

@@ -37,10 +37,10 @@ type KapiTableColumnBase<T> = {
   flex?: boolean | undefined;
   /**
    * Alineación del contenido de la celda y del encabezado. `start`/`end` siguen la dirección del texto
-   * (en RTL, `end` es la izquierda); `left`/`right` son alias de `start`/`end`: una columna de números
-   * alineada a la derecha en LTR queda alineada al fin en RTL.
+   * (en RTL, `end` es la izquierda): una columna de números alineada al fin en LTR queda a la derecha y
+   * en RTL a la izquierda.
    */
-  align?: "start" | "center" | "end" | "left" | "right" | undefined;
+  align?: "start" | "center" | "end" | undefined;
   /** Muestra el botón copiar al hacer hover sobre la celda. */
   copyable?: boolean | undefined;
   /** Valor a copiar (default: `row[key]`). */
