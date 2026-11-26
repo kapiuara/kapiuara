@@ -765,12 +765,31 @@
     overflow-y: auto;
     scrollbar-width: none;
   }
-  /* Contenido propio de la app dentro del panel: en la tira sólo quedan las piezas de navegación de kapi. */
+  /*
+   * Contenido propio de la app dentro del panel: en la tira sólo quedan las piezas de navegación de
+   * kapi, porque un título, un buscador o un árbol entero no entran en 60px.
+   *
+   * `.kapi-mini-keep` es la salida, y existe porque sin ella `useKapiPanelMini` no servía para
+   * nada. Ese hook es público y su razón de ser es que la app dibuje SU propia tira cuando el panel
+   * queda plegado; esta regla la ocultaba igual, con `display: none`, así que el consumidor
+   * escribía la tira, la veía en el DOM y en pantalla no aparecía nada. Medido en un consumidor:
+   * tira de 60px, 2 chips presentes, cada uno de 0×0 px.
+   *
+   * O sea que el que pone la clase ya decidió que su contenido entra en la tira; lo que se oculta
+   * por defecto es lo que NO se declaró para ese ancho.
+   */
   .kapi-navmini.kapi-ctxslot
     .kapi-ctxpanel
-    > :not(.kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup),
+    > :not(.kapi-mini-keep, .kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup),
   .kapi-ctxpanel.kapi-navmini
-    > :not(.kapi-paneltoggle, .kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup) {
+    > :not(
+      .kapi-mini-keep,
+      .kapi-paneltoggle,
+      .kapi-ctxlist,
+      .kapi-ctxsection,
+      .kapi-ctxdivider,
+      .kapi-panelgroup
+    ) {
     display: none;
   }
   /* Lo que no cabe en una tira de íconos: título, etiquetas de sección, buscador, ayuda y cuerpo de los grupos. */

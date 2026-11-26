@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 0.24.2
+
+### Arreglado
+
+- **El modo mini del panel ocultaba el contenido propio de la app, que es justo para lo que existe
+  `useKapiPanelMini`.** El hook es público y su JSDoc decía «para contenido propio dentro del
+  panel», pero una regla de `navigation.css` le ponía `display: none` a todo hijo del panel que no
+  fuera una pieza de navegación de kapi. O sea que el consumidor escribía su tira de 60px, la veía
+  en el DOM y en pantalla no aparecía nada. Medido en un consumidor: tira presente, 2 chips, cada
+  uno de 0×0 px. La salida es la clase **`kapi-mini-keep`** en el elemento raíz del contenido
+  propio; lo que no la lleva se sigue ocultando, porque en 60px no entra un título ni un buscador.
+  El JSDoc del hook ahora la nombra y trae el ejemplo completo.
+
 ## 0.24.1
 
 ### Arreglado
