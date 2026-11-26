@@ -49,7 +49,11 @@ describe("KapiTree (DOM)", () => {
     expect(eco).toHaveAttribute("aria-level", "2");
     expect(eco).toHaveAttribute("aria-selected", "true");
     expect(eco).not.toHaveAttribute("aria-expanded");
-    expect(eco.closest('[role="group"]')).toBe(fac.querySelector('[role="group"]'));
+    // El grupo es HERMANO del treeitem, no su hijo: los dos cuelgan del mismo `<li role="none">`.
+    // Desde 0.23.1 el rol vive en el div de la fila, para que el texto visible del nodo sea el suyo
+    // y no el de toda su rama (WCAG 2.5.3). La jerarquía la declaran `aria-level`/`setsize`/
+    // `posinset`, que esta misma prueba verifica arriba.
+    expect(eco.closest('[role="group"]')).toBe(fac.parentElement?.querySelector('[role="group"]'));
     expect(item("Rectorado")).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("treeitem", { name: "Sistemas" })).toBeNull();
     // Roving tabindex: only the selected visible node is in the tab order.

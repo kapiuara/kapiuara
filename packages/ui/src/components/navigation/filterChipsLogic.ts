@@ -69,6 +69,14 @@ export const nextChipIndex = (
   return next < 0 ? null : next;
 };
 
-/** Texto accesible del chip: "Aprobados, 7". */
+/**
+ * Texto accesible del chip: "Aprobados 7".
+ *
+ * El separador es un ESPACIO y no una coma, aunque la coma lea mejor. El chip muestra la etiqueta y
+ * el contador uno al lado del otro, así que su texto visible es "Aprobados 7"; con la coma, ese
+ * texto deja de ser una sub-cadena del nombre accesible y se incumple «Label in Name» (WCAG 2.5.3,
+ * `label-content-name-mismatch` de axe, severidad serious). En concreto: alguien que maneja la
+ * interfaz por voz dice lo que ve —"Aprobados 7"— y el comando no engancha con el control.
+ */
 export const chipAriaLabel = (item: KapiFilterChipItem): string =>
-  item.count == null ? item.label : `${item.label}, ${item.count}`;
+  item.count == null ? item.label : `${item.label} ${item.count}`;

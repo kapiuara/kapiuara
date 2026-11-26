@@ -101,20 +101,28 @@ describe("KapiSteps seleccionable (DOM)", () => {
     renderKapi(<KapiSteps steps={circuit} current="revision" onSelect={() => {}} />);
     // El estado viaja en el texto oculto; si el botón no lo envuelve, la persona que usa un
     // lector de pantalla oye "En revisión" sin saber que es el paso en curso.
-    expect(screen.getByRole("button", { name: "En revisión (En curso)" })).toBeInTheDocument();
+    // El estado va al FINAL. En el medio partía el texto visible en dos, y entonces ese texto
+    // dejaba de ser una sub-cadena del nombre: `label-content-name-mismatch` (WCAG 2.5.3).
+    expect(screen.getByRole("button", { name: "2 En revisión (En curso)" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Iniciado (Completado) Mesa de entradas" })
+      screen.getByRole("button", { name: "Iniciado Mesa de entradas (Completado)" })
     ).toBeInTheDocument();
   });
 
-  it("el número del marcador NO entra al nombre accesible", () => {
-    // El `textContent` del botón SÍ trae el "2" del marcador; el nombre accesible no, por dos
-    // razones independientes: el marcador lleva `aria-hidden` y además no está en la lista de
-    // `aria-labelledby`. Vale fijarlo: si alguien vuelve a derivar el nombre del contenido, el
-    // paso se anunciaría "2En revisión(En curso)" —medido, incluso sin el dígito el algoritmo
-    // concatena sin separar—.
+  it("el número del marcador SÍ entra al nombre accesible, y separado", () => {
+    /*
+     * Esto estaba al revés hasta 0.23.1, y el motivo del cambio importa.
+     *
+     * Antes el marcador quedaba fuera del nombre para que el paso no se anunciara
+     * "2En revisión(En curso)". El problema real de ahí no era el dígito: era que el algoritmo
+     * concatena los nodos SIN separador. Con espacios de texto reales entre las partes, el nombre
+     * lee "2 En revisión (En curso)" y el dígito deja de molestar.
+     *
+     * Y tiene que estar: el número se VE. Un nombre accesible que no contiene el texto visible
+     * incumple «Label in Name» (WCAG 2.5.3) y deja el paso inalcanzable por comando de voz.
+     */
     renderKapi(<KapiSteps steps={circuit} current="revision" onSelect={() => {}} />);
-    const boton = screen.getByRole("button", { name: "En revisión (En curso)" });
+    const boton = screen.getByRole("button", { name: "2 En revisión (En curso)" });
     expect(boton.textContent).toContain("2");
   });
 

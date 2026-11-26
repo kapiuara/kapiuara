@@ -103,6 +103,15 @@ export function KapiFilterChips<Id extends string = string>({
           onKeyDown={(e) => onKeyDown(e, i)}
         >
           <span>{it.label}</span>
+          {/*
+            El espacio es TEXTO, no `gap`. La separación visual la da el `gap: 7px` del botón, pero
+            en el DOM los dos textos quedaban pegados ("Aprobados7") y el nombre accesible dice
+            "Aprobados 7": el texto visible dejaba de ser una sub-cadena del nombre y axe lo marcaba
+            como `label-content-name-mismatch` (serious, WCAG 2.5.3 «Label in Name»).
+            No mueve el layout: un nodo de texto de sólo espacios dentro de un contenedor flex no se
+            renderiza como ítem. Medido, el ancho del chip no cambia.
+          */}
+          {it.count != null && " "}
           {it.count != null && (
             <span className="kapi-filterpill__count" aria-hidden>
               {it.count}
