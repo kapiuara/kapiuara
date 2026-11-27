@@ -3,6 +3,7 @@ import { Eye, FolderPlus, Plus, RefreshCw, SearchX, ServerCrash, Shuffle } from 
 import {
   KapiAlert,
   KapiButton,
+  KapiCluster,
   KapiEmpty,
   KapiFacetedSearch,
   KapiField,
@@ -347,7 +348,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
           </div>
           <h1 className="kapi-title">Todos los trámites</h1>
         </div>
-        <div className="scr__actions">
+        <KapiCluster gap="var(--kapi-space-4)">
           <KapiButton
             tone="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
@@ -355,7 +356,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
           >
             Nuevo trámite
           </KapiButton>
-        </div>
+        </KapiCluster>
       </div>
 
       <div className="trm-filters">
