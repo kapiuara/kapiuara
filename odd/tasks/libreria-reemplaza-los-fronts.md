@@ -658,6 +658,74 @@ usuario.
         fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
         `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
 - [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
+      **LOTE 5 HECHO (2026-11-27): los nueve bloques de `overlays`**, nueve componentes
+      (`commandPalette` 13, `imageViewer` 9, `shapeSheet` 7, `confirm` 4, `viewport` 3, `loading` 3,
+      `menuButton` 2, más `offcanvas` 17 y `splitModal` 15). **73 partes**, la lista baja de **68 a
+      59** y `publicApi.test.ts` de 558 a **567**. Gate verde con los dos slots del lock: ui 462
+      archivos y 5320 tests.
+      - **`SHARED_UNCONVERTED` quedó resuelto, que era el aviso de "esto no es mecánico".**
+        `KapiOffcanvas` y `KapiSplitModal` reusan las clases `kapi-modal__*` de `KapiModal`, que ya
+        estaba declarado. **Cada uno quedó con tabla propia**: las partes que reusan llevan el mismo
+        valor de clase bajo `data-slot="offcanvas-head"` y `data-slot="splitModal-head"`. Lo decidió
+        la evidencia: **ninguno de los dos emitía `data-slot` hoy** (`rg -c 'data-slot|slot\('` da
+        cero en los dos), así que el único costo —que `[data-slot="modal-title"]` no alcance a los
+        tres— cae sobre algo que nadie pudo haber usado nunca, y la clase `.kapi-modal__title` sí
+        los sigue alcanzando. La alternativa (que `SplitModal` dibujara con `MODAL_SLOTS`) lo habría
+        hecho emitir `data-slot="modal-*"`: mentir sobre qué componente dibujó el elemento, que es
+        justo la pregunta que el atributo existe para contestar.
+      - **El panel lateral lleva partes propias** (`asideHeader`, `asideTitle`, `asideClose`,
+        `asideBody`, `asideFooter`; `companion*` en offcanvas) y no las del cuerpo, porque
+        compartiendo nombre `classNames.head` tocaría **las dos** cabeceras: el override impreciso
+        que este catálogo existe para eliminar.
+      - **Bug de la API pública corregido, aparecido al declararlos:** `KapiSplitModalProps`
+        heredaba `classNames?: KapiModalClassNames` por su `Omit` y el componente **nunca lo
+        desestructuraba**, así que el tipo aceptaba una prop que no hacía **nada** — peor que no
+        tenerla: el consumidor la escribe, compila, y no pasa nada. Ahora omite `classNames` del
+        heredado y declara el propio, con el motivo al lado del `Omit`.
+      - **Regla NUEVA del contrato, y vive en la cabecera de `slotCatalog.ts`, no en un comentario
+        suelto:** un componente compuesto puede nombrar a un componente interno como su parte
+        propia, pasándole `{...slot(SLOTS, "parte", classNames)}`; para eso el interno deja **ganar**
+        el `data-slot` que le llega por `rest` (`KapiViewport` lo hace, para el `stage` de
+        `KapiImageViewer`). Es la excepción **deliberada** a la regla de passthrough, donde `{...rest}`
+        va antes para no pisar rol, ARIA ni handlers. Queda escrito también su costo: un elemento
+        tiene un único `data-slot`, así que la parte toma el nombre del contenedor y **deja de ser
+        direccionable** como `viewport-root`.
+      - **Dos clases sin CSS propio, tratadas distinto, y la diferencia es la regla del gate:**
+        `.kapi-menubtn__chevron` queda `null` y entra a `NOT_A_SLOT`; `.kapi-splitmodal` queda `null`
+        **sin** entrada, porque es el bloque y la regla 1 sólo pide las partes con
+        `kapi-<bloque>__<elemento>`. Lo mismo vale para `kapi-toasts-host` del lote 4.
+      - `kapi-menubtn__menu` va a `NOT_A_SLOT`: lo dibuja `MenuList`, que no reenvía `data-*`, y es
+        interno y compartido por tres menús, así que hacerlo reenviar es un trabajo aparte.
+      - `companionDockClasses` ahora devuelve sólo el modificador (`kapi-offc__dock` viene de la
+        parte). Verificado que es **interno**: no sale por ningún barril ni figura en
+        `publicApi.test.ts`, así que no es un breaking.
+      **LOTE 4 HECHO (2026-11-27): los diez bloques de `feedback`**, que resultaron **SIETE
+      componentes**: `fab` 12, `progress` 10, `tour` 9, `toast` 8, `unsavedBar` 4, `bulkBar` 3 y
+      `offlineBanner` 3. **49 partes**, la lista baja de **78 a 68** y `publicApi.test.ts` de 551 a
+      **558**. Gate verde con los dos slots: ui 462 archivos y 5311 tests.
+      - **Diez bloques eran siete componentes**, y conviene saberlo antes de contar bloques como si
+        fueran componentes: `KapiToastContainer` dibuja la pila (`kapi-toasts`) **y** cada aviso
+        (`kapi-toast`), así que la raíz es la pila y el aviso es `item`; y los tres `kapi-fab-*` son
+        el mismo `KapiFab`, que además dibuja `kapi-fab-wrap` (su raíz) y `kapi-fab-actions`, dos
+        clases planas que el escáner del gate **no ve** porque no llevan `__`. Se declararon igual.
+      - `progress` y `offlineBanner` llevan `root: null`, porque su clase base la arman
+        `progressClasses` y `offlineBannerClasses` — el caso que `selectSlots.ts` ya había resuelto.
+      - **El `querySelector` del foco inicial de `KapiFab` pasó de `.kapi-fab-panel__body` a
+        `[data-slot='fab-panel-body']`, y no es cosmético:** la **regla 3** del gate prohíbe que un
+        `.tsx` escriba a mano la clase de una parte declarada, porque esa copia queda sin `data-slot`
+        ni `classNames`, que es justo el agujero. Verificado que `slot()` emite `data-slot` **sin
+        condición**, sin rama dev/prod, así que el selector no se queda sin ancla en producción.
+      - **Tres cosas que aparecieron y NO se arreglaron, a propósito** (son comportamientos de los
+        componentes, no deuda del lote):
+        - **`KapiFab` portalea a la primera raíz `.kapi` del documento, no a la del render actual.**
+          Se vio porque con dos renders el segundo FAB dibujaba dentro del contenedor del primero.
+          El lote 5 lo confirmó por otro camino y dejó el mecanismo nombrado: `usePortalRoot()` sin
+          ancla llama a `resolveKapiRoot()` sin `from`, que devuelve `doc.querySelector(".kapi")`.
+          Las fixtures usan un solo render con dos instancias.
+        - **`KapiTour` manda `className`, `style` e `id` al popover y no a su raíz**, que es una
+          inconsistencia previa frente a la convención de passthrough. Mantenida y documentada.
+        - **`kapi-toasts-host` no lleva `data-slot`:** es un wrapper `display: contents` creado con
+          `document.createElement`, no un elemento de React.
       **LOTE 3 HECHO (2026-11-27): los cinco gráficos**, `KapiBarChart`, `KapiLineChart`,
       `KapiScatterChart`, `KapiSparkline` y `KapiHeatmap`. La lista baja de **83 a 78** y entran
       **80 partes** (barChart 20, lineChart 22, scatterChart 18, heatmap 15, sparkline 5), contadas
