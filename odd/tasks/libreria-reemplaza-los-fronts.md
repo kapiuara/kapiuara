@@ -658,6 +658,70 @@ usuario.
         fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
         `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
 - [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
+      **LOTE 3 HECHO (2026-11-27): los cinco gráficos**, `KapiBarChart`, `KapiLineChart`,
+      `KapiScatterChart`, `KapiSparkline` y `KapiHeatmap`. La lista baja de **83 a 78** y entran
+      **80 partes** (barChart 20, lineChart 22, scatterChart 18, heatmap 15, sparkline 5), contadas
+      de los archivos: el reporte del agente decía 60 y era una suma mal hecha de sus propios
+      números, que estaban bien. `publicApi.test.ts` pasa de 546 a 551. Gate verde **tomando los
+      dos slots del lock compartido** (ver más abajo): ui 462 archivos y 5304 tests, tokens 31,
+      access 50.
+      - **Las 9 partes del marco compartido (`chartFrame.tsx`) se declaran una vez POR GRÁFICO**, no
+        una sola vez en común, y la razón es la regla misma: el valor de una parte es la clase que
+        esa parte ya tiene, y esas clases llevan el prefijo del bloque (`kapi-barchart__head`), así
+        que una declaración común no podría dar el valor sin renombrar las clases y su CSS.
+        Declarar no es renombrar. El cambio quedó del lado **interno**: `chartFrame` ya no recibe
+        `block="kapi-barchart"` sino la tabla de slots del gráfico y sus `classNames`, y dibuja con
+        `slot()`. El tipo `KapiChartBlock` se fue; no se exportaba.
+      - **Hallazgo nuevo, de otra forma que la de los lotes 1 y 2: un elemento que NO PUEDE llevar
+        `data-slot`.** Cuatro wrappers fueron a `NOT_A_SLOT` (`kapi-barchart__slot`,
+        `kapi-linechart__dotwrap`, `kapi-scatterchart__dotwrap`, `kapi-heatmap__cellwrap`): son el
+        `<span>` de `KapiTooltip`, que **no reenvía `data-*`** —sólo acepta `className`, `style` e
+        `id`, que es lo que manda la convención de passthrough para componentes compuestos—. Y
+        encima cargan la posición del dato en custom properties (`--kapi-chart-x`/`--kapi-chart-y`),
+        así que retocarlos corre el punto en el gráfico. Las marcas visibles sí quedaron como slots
+        (`bar`, `dot`, `dot`, `cell`). **Para que esos wrappers sean direccionables habría que hacer
+        que `KapiTooltip` reenvíe `data-*`**, que es un cambio aparte sobre un componente que usan
+        cuatro gráficos y el truncado: no se tocó.
+      - Esta vez **ninguna parte quedó con valor `null`**: las 80 clases existen en algún CSS, así
+        que la regla 4 del gate no destapó clases muertas. El hallazgo vino por el otro lado.
+      - **El plan de los lotes que faltan, mapeado (2026-11-27).** Los 78 bloques caen en familias
+        limpias, así que lo que parecía una lista interminable son 7 lotes más: `feedback` 10,
+        `overlays` 9, `inputs` 13, `display` 10, `navigation` 9, `layout` + los cuatro `ctx*` 11, y
+        los 8 que cruzan categorías. **Los 8 cruzados ya están auditados** y salieron más barato de
+        lo que parecía, porque la pregunta útil no es de qué categoría son sino **quién define la
+        regla base `.kapi-X {`** —el repo ya obliga a que los overrides vivan en el CSS del
+        consumidor y `cssOwnership.test.ts` impide dos dueños—: `kapi-btn`, `kapi-tip` y
+        `kapi-ctxmenu` son de la hoja **base** (`styles/kapi.css`); `kapi-slider`
+        (`inputs/inputsExtra.css`), `kapi-tag` (`display/display.css`), `kapi-ac`
+        (`inputs/KapiAutocomplete.css`) e `kapi-inputgroup` (`inputs/KapiInputGroup.css`) tienen
+        dueño único.
+        - **`kapi-step` NO es el bloque de ningún componente**, y eso lo saca de la cuenta: no
+          existe `.kapi-step` en ningún CSS del paquete, sólo `.kapi-step__dot` con sus dos
+          modificadores, y lo emite `KapiWizard.tsx:199`. Es un nombre de bloque huérfano dentro del
+          wizard. El punto va como **parte de `wizard`** conservando su clase, y el bloque sale por
+          `NOT_A_SLOT`. Renombrarlo a `.kapi-wz__dot` sería romper una clase pública por prolijidad.
+        - Lo que lo habilita: **la clase de una parte no tiene que llevar el prefijo del bloque del
+          componente.** El precedente ya existía y es fuerte: en `selectSlots.ts` el componente se
+          llama `select` y sus partes son `kapisel__icon`, `kapisel__chip`.
+        - **Si la clase raíz la arma una función de lógica pura, el catálogo declara `root: null`**
+          con un comentario que dice de dónde sale la base. `kapi-inputgroup` no aparece en **ningún**
+          `.tsx`: la construye `inputGroupClasses()` en `inputGroupLogic.ts`. `selectSlots.ts` ya
+          resolvió ese caso así.
+        - **Error de método anotado para no repetirlo:** buscar el nombre del bloque suelto matchea
+          prefijos y contamina todo. `kapi-ac` trajo `kapi-accordion`, `kapi-acct` y
+          `kapi-accesscard`; `kapi-step` trajo `kapi-stepper`, que sí es un componente propio
+          (`KapiNumberStepper`). Para agrupar bloques hay que **anclar el selector**
+          (`^\s*\.$b\s*\{`), no buscar el nombre. Es el mismo filo que ya había mordido en el
+          gate de CSS muerto, una capa más arriba.
+      - **Nota de entorno que afecta a todo lote futuro (2026-11-27):** la máquina es compartida con
+        otras dos sesiones de Claude y hay un lock de 2 slots. `pnpm check` hay que correrlo
+        tomando **los dos**, en el orden `heavy.lock` y después `heavy2.lock`, porque con un solo
+        slot otro proceso pesado corre al lado y la CPU se satura: medido, 12 núcleos con load ~11
+        es 90% de saturación, y en esa condición los tests sensibles al tiempo fallan **por
+        timeout** (`Test timed out`), no por aserción. Un rojo así no es una regresión. Pasó de
+        verdad en este lote: el gate del agente corrió con un slot al lado de un
+        `jest --maxWorkers=2` ajeno con dos workers al 190% de CPU, así que se repitió la corrida en
+        exclusividad antes de creerle al verde.
       **LOTE 2 HECHO (2026-11-27): la familia de chat entera**, sus 6 componentes
       (`KapiMessageBubble`, `KapiComposer`, `KapiChatDivider`, `KapiChatList`, `KapiChatThread`,
       `KapiTypingIndicator`). La lista baja de **89 a 83** y entran **32 partes**
