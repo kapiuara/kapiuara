@@ -38,9 +38,6 @@ body,
   font-weight: 700;
   color: var(--kapi-muted);
 }
-.kapi .demo-toolbar {
-  margin-left: auto;
-}
 .kapi .demo-placeholder {
   padding: var(--kapi-space-14);
   text-align: center;

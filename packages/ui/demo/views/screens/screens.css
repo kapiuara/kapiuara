@@ -147,18 +147,6 @@
   .scr__tabs-wrap .kapi-tabs {
     width: fit-content;
   }
-  .scr__stat-tone {
-    color: var(--kapi-primary-ink);
-  }
-  .scr__rowline {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--kapi-space-5);
-  }
-  .scr__rowline > div {
-    min-width: 0;
-  }
   .scr__grade {
     display: inline-flex;
     align-items: center;
@@ -204,27 +192,7 @@
     background: var(--kapi-muted-2);
   }
 
-  /* Plan de estudio (offcanvas apilado) */
-  .scr-plan {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-8);
-  }
-  .scr-plan__year {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-4);
-  }
-
   /* Panel de contexto */
-  .scr-ctx__id {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-  }
-  .scr-ctx__id > div {
-    min-width: 0;
-  }
   .scr-ctx__toggle {
     padding-top: var(--kapi-space-2);
   }
