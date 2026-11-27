@@ -660,7 +660,8 @@ usuario.
 - [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
       **LOTE 2 HECHO (2026-11-27): la familia de chat entera**, sus 6 componentes
       (`KapiMessageBubble`, `KapiComposer`, `KapiChatDivider`, `KapiChatList`, `KapiChatThread`,
-      `KapiTypingIndicator`). La lista baja de **89 a 83** y entran **33 partes**. Gate 5299 + 50 +
+      `KapiTypingIndicator`). La lista baja de **89 a 83** y entran **32 partes**
+      (el commit `8675b2f` dice 33: conté mal antes de contar). Gate 5299 + 50 +
       31 y build verdes.
       - **Y el gate volvió a enseñar, igual que en el lote 1.** La regla que exige que cada clase
         del catálogo exista en algún CSS destapó que **`.kapi-bubble__time` no aparece en ningún

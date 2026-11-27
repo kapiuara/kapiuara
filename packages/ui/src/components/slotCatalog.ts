@@ -18,8 +18,20 @@
  * esta tabla nombre por nombre; no se conservan alias del nombre viejo. Una clase interna que NO figura acá sigue sin ser contrato.
  *
  * Reglas de la tabla:
- *   - La clave es el nombre del COMPONENTE (minúscula, el mismo que va en `data-slot`); `root` es su
- *     elemento raíz (su `data-slot` es sólo el nombre del componente).
+ *   - La clave es el nombre del COMPONENTE, el mismo que va en `data-slot`; `root` es su elemento
+ *     raíz (su `data-slot` es sólo el nombre del componente).
+ *
+ *     **Va en camelCase cuando son dos palabras** (`codeBlock`, `shortcutsHelp`, `avatarGroup`,
+ *     `messageBubble`), y por eso sale así en el DOM: `slotName` aplica `kebab()` a la PARTE y
+ *     nunca al componente, o sea que el nombre viaja tal cual. Acá decía «minúscula» y era falso
+ *     desde que entró `codeBlock`: 8 de las 22 entradas son camelCase. Un comentario que miente
+ *     sobre el contrato es peor que no tenerlo, porque el que lo lee declara su componente mal y
+ *     arreglarlo después es un breaking.
+ *
+ *     `pageheader` es la excepción y queda así: es de dos palabras y está en minúscula, o sea que
+ *     emite `data-slot="pageheader-…"` mientras su vecino emite `data-slot="codeBlock-…"`.
+ *     Corregirlo sería un breaking de la API por una cuestión de prolijidad, así que se anota y no
+ *     se toca.
  *   - La parte va en camelCase; en el DOM se emite en kebab-case.
  *   - El valor es la clase interna que ya tenía esa parte, o `null` si no tenía ninguna (la parte
  *     sólo se vuelve direccionable). Ni el CSS ni los nombres de clase se tocan: sólo se declaran.
