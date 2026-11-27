@@ -208,7 +208,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           </div>
           <h1 className="kapi-title">Personas</h1>
         </div>
-        <div className="scr__actions">
+        <KapiCluster gap="var(--kapi-space-4)">
           <div className="scr__railtoggle">{ctx.demoChrome}</div>
           <KapiButton
             tone="primary"
@@ -217,7 +217,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           >
             Nueva persona
           </KapiButton>
-        </div>
+        </KapiCluster>
       </div>
 
       <div className="scr__tabs">

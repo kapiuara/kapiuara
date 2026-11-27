@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { AlarmClock, CheckCircle2, Hourglass, Inbox, Plus, Search } from "lucide-react";
 import {
   KapiButton,
+  KapiCluster,
   KapiEmpty,
   KapiInput,
   KapiNotificationBell,
@@ -142,7 +143,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
             la división.
           </p>
         </div>
-        <div className="scr__actions">
+        <KapiCluster gap="var(--kapi-space-4)">
           <KapiInput
             ref={searchRef}
             type="search"
@@ -174,7 +175,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           >
             Nuevo trámite
           </KapiButton>
-        </div>
+        </KapiCluster>
       </div>
 
       <div className="trm-stats">

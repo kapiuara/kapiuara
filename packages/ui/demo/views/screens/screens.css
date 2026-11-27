@@ -37,12 +37,6 @@
     align-items: center;
     gap: var(--kapi-space-1);
   }
-  .scr__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-4);
-    flex-wrap: wrap;
-  }
 
   /* Filtros */
   /* Sólo el ancho: la caja, el input plano, el placeholder y la lupa los pone `KapiSearchChip`.
@@ -198,9 +192,6 @@
   }
 
   /* Detalle · reproduce especialidad-detalle (ucugestionfront v2) */
-  .scr__actions--nowrap {
-    flex-wrap: nowrap;
-  }
   .scr__list--tight {
     gap: 9px;
   }

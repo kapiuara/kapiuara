@@ -441,10 +441,10 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
             DNI {d.persona.dni} · {d.email} · {d.ciudad}
           </div>
         </div>
-        <div className="scr__actions scr__actions--nowrap">
+        <KapiCluster gap="var(--kapi-space-4)" wrap={false} className="scr__actions">
           <KapiButton onClick={() => kapiToast.info("Editar persona (demo)")}>Editar</KapiButton>
           <KapiIconButton aria-label="Más acciones" onClick={() => kapiToast.info("Más acciones (demo)")} />
-        </div>
+        </KapiCluster>
       </div>
 
       <div className="scr__tabs-wrap">
