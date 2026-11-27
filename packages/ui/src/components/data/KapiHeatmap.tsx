@@ -7,6 +7,12 @@ import { useChartTitleId, useChartView, type KapiChartView } from "./chartFrame"
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { heatLegendRanges, heatMax, heatStep } from "./heatmapLogic";
 import "./KapiHeatmap.css";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { HEATMAP_SLOTS } from "./heatmapSlots";
+
+/** Clases por parte del mapa de calor: `classNames={{ cell: "mi-clase" }}`. Se SUMAN a las propias. */
+export type KapiHeatmapClassNames = KapiClassNames<"heatmap">;
 
 /** Textos propios del heatmap. */
 export type KapiHeatmapLabels = {
@@ -67,6 +73,8 @@ export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "c
   labels?: KapiLabelsOverride<KapiHeatmapLabels> | undefined;
   /** Ref al contenedor. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte, para tematizar sin tocar el CSS; se suman a las internas. */
+  classNames?: KapiHeatmapClassNames | undefined;
 };
 
 const cellVars = (step: number): CSSProperties =>
@@ -91,6 +99,7 @@ export function KapiHeatmap({
   defaultView = "chart",
   onViewChange,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -112,13 +121,13 @@ export function KapiHeatmap({
     <div
       {...rest}
       ref={ref}
-      className={["kapi-heatmap", className].filter(Boolean).join(" ")}
+      {...slot(HEATMAP_SLOTS, "root", classNames, className)}
       role="group"
       {...(title ? { "aria-labelledby": titleId } : {})}
     >
-      <div className="kapi-heatmap__head">
+      <div {...slot(HEATMAP_SLOTS, "head", classNames)}>
         {title ? (
-          <div className="kapi-heatmap__title" id={titleId}>
+          <div {...slot(HEATMAP_SLOTS, "title", classNames)} id={titleId}>
             {title}
           </div>
         ) : null}
@@ -136,10 +145,10 @@ export function KapiHeatmap({
       </div>
 
       {empty ? (
-        <p className="kapi-heatmap__empty kapi-muted">{text.empty}</p>
+        <p {...slot(HEATMAP_SLOTS, "empty", classNames, "kapi-muted")}>{text.empty}</p>
       ) : current === "table" ? (
-        <div className="kapi-heatmap__tablewrap">
-          <table className="kapi-heatmap__table">
+        <div {...slot(HEATMAP_SLOTS, "tablewrap", classNames)}>
+          <table {...slot(HEATMAP_SLOTS, "table", classNames)}>
             <thead>
               <tr>
                 <th scope="col">{text.rowHeader}</th>
@@ -173,20 +182,20 @@ export function KapiHeatmap({
         </div>
       ) : (
         <>
-          <div className="kapi-heatmap__plot" role="img" aria-label={summary}>
+          <div {...slot(HEATMAP_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
             <div
-              className="kapi-heatmap__grid"
+              {...slot(HEATMAP_SLOTS, "grid", classNames)}
               style={{ "--kapi-heatmap-cols": columns.length } as CSSProperties}
             >
-              <span className="kapi-heatmap__corner" />
+              <span {...slot(HEATMAP_SLOTS, "corner", classNames)} />
               {columns.map((column, c) => (
-                <span key={`col-${column}-${c}`} className="kapi-heatmap__colhead">
+                <span key={`col-${column}-${c}`} {...slot(HEATMAP_SLOTS, "colhead", classNames)}>
                   {column}
                 </span>
               ))}
               {rows.map((row, r) => (
                 <Fragment key={`row-${row}-${r}`}>
-                  <span className="kapi-heatmap__rowhead">{row}</span>
+                  <span {...slot(HEATMAP_SLOTS, "rowhead", classNames)}>{row}</span>
                   {columns.map((column, c) => {
                     const v = valueAt(r, c);
                     const step = v === undefined ? 0 : heatStep(v, techo);
@@ -199,7 +208,12 @@ export function KapiHeatmap({
                         className="kapi-heatmap__cellwrap"
                       >
                         <span
-                          className={`kapi-heatmap__cell${step === 0 ? " kapi-heatmap__cell--empty" : ""}`}
+                          {...slot(
+                            HEATMAP_SLOTS,
+                            "cell",
+                            classNames,
+                            step === 0 && "kapi-heatmap__cell--empty"
+                          )}
                           style={cellVars(step)}
                         />
                       </KapiTooltip>
@@ -210,10 +224,10 @@ export function KapiHeatmap({
             </div>
           </div>
 
-          <ul className="kapi-heatmap__legend" aria-label={text.legend}>
+          <ul {...slot(HEATMAP_SLOTS, "legend", classNames)} aria-label={text.legend}>
             {heatLegendRanges(techo).map(([desde, hasta], i) => (
-              <li key={desde} className="kapi-heatmap__legenditem">
-                <span className="kapi-heatmap__swatch" style={cellVars(i + 1)} />
+              <li key={desde} {...slot(HEATMAP_SLOTS, "legenditem", classNames)}>
+                <span {...slot(HEATMAP_SLOTS, "swatch", classNames)} style={cellVars(i + 1)} />
                 {formatDataValue(Math.round(desde), formatLocale)}–
                 {formatDataValue(Math.round(hasta), formatLocale)}
               </li>

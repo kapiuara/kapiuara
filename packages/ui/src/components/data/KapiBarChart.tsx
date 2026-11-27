@@ -26,6 +26,9 @@ import {
   type KapiBarValueLabels
 } from "./barChartLogic";
 import "./KapiBarChart.css";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { BAR_CHART_SLOTS } from "./barChartSlots";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 /** Una serie del gráfico: un valor por categoría, en el mismo orden que `categories`. */
@@ -41,6 +44,12 @@ export type KapiBarChartSeries = {
    */
   values: readonly number[];
 };
+
+/**
+ * Clases por parte del gráfico de barras: `classNames={{ plot: "mi-clase" }}`. Se SUMAN a las propias.
+ * Incluye las partes que dibuja la cáscara compartida (`head`, `title`, `legend`…), una vez por gráfico.
+ */
+export type KapiBarChartClassNames = KapiClassNames<"barChart">;
 
 export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
   /** Etiquetas del eje horizontal: una por grupo de barras. */
@@ -104,6 +113,8 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   labels?: KapiLabelsOverride<KapiChartLabels> | undefined;
   /** Ref al contenedor. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte, para tematizar sin tocar el CSS; se suman a las internas. */
+  classNames?: KapiBarChartClassNames | undefined;
 };
 
 const seriesValueAt = (series: KapiBarChartSeries, index: number): number => series.values[index] ?? 0;
@@ -133,6 +144,7 @@ export function KapiBarChart({
   defaultView = "chart",
   onViewChange,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -174,9 +186,7 @@ export function KapiBarChart({
     <div
       {...rest}
       ref={ref}
-      className={["kapi-barchart", horizontal && "kapi-barchart--horizontal", className]
-        .filter(Boolean)
-        .join(" ")}
+      {...slot(BAR_CHART_SLOTS, "root", classNames, horizontal && "kapi-barchart--horizontal", className)}
       // El rol va DESPUÉS del spread a propósito: la convención del repo es que `{...rest}` no
       // pise rol, ARIA ni handlers propios. Que un gráfico sea un `group` es parte de su
       // contrato, no una preferencia del que lo usa.
@@ -190,28 +200,37 @@ export function KapiBarChart({
         titleId={titleId}
         series={shown}
         categories={categories}
-        valueAt={(slot, i) => seriesValueAt(shown[slot] as KapiBarChartSeries, i)}
+        valueAt={(n, i) => seriesValueAt(shown[n] as KapiBarChartSeries, i)}
         unit={unit}
         view={current}
         onViewChange={setView}
         text={text}
-        block="kapi-barchart"
+        slots={BAR_CHART_SLOTS}
+        classNames={classNames}
       >
-        <div className="kapi-barchart__plot" role="img" aria-label={summary}>
-          <div className="kapi-barchart__axis">
+        <div {...slot(BAR_CHART_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
+          <div {...slot(BAR_CHART_SLOTS, "axis", classNames)}>
             {ticks.map((tick) => (
-              <div key={tick} className="kapi-barchart__tick" style={chartVars({ y: barHeight(tick, max) })}>
-                <span className="kapi-barchart__ticklabel">{withChartUnit(barTickLabel(tick), unit)}</span>
+              <div
+                key={tick}
+                {...slot(BAR_CHART_SLOTS, "tick", classNames)}
+                style={chartVars({ y: barHeight(tick, max) })}
+              >
+                <span {...slot(BAR_CHART_SLOTS, "ticklabel", classNames)}>
+                  {withChartUnit(barTickLabel(tick), unit)}
+                </span>
               </div>
             ))}
           </div>
-          <div className="kapi-barchart__groups">
+          <div {...slot(BAR_CHART_SLOTS, "groups", classNames)}>
             {orden.map((i) => {
               const category = categories[i] as string;
               return (
-                <div key={`${category}-${i}`} className="kapi-barchart__group">
-                  <div className={`kapi-barchart__bars${stacked ? " kapi-barchart__bars--stacked" : ""}`}>
-                    {shown.map((s, slot) => {
+                <div key={`${category}-${i}`} {...slot(BAR_CHART_SLOTS, "group", classNames)}>
+                  <div
+                    {...slot(BAR_CHART_SLOTS, "bars", classNames, stacked && "kapi-barchart__bars--stacked")}
+                  >
+                    {shown.map((s, n) => {
                       const value = seriesValueAt(s, i);
                       return (
                         <KapiTooltip
@@ -222,11 +241,11 @@ export function KapiBarChart({
                           // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
                           // columna entera, y apilado como alto de la columna misma. Un solo
                           // número, dos lecturas, y el `.tsx` no sabe cuál está en juego.
-                          style={chartVars({ slot, y: barHeight(value, max) })}
+                          style={chartVars({ slot: n, y: barHeight(value, max) })}
                         >
-                          <div className="kapi-barchart__bar">
-                            {labelled(slot * categories.length + i) ? (
-                              <span className="kapi-barchart__value">
+                          <div {...slot(BAR_CHART_SLOTS, "bar", classNames)}>
+                            {labelled(n * categories.length + i) ? (
+                              <span {...slot(BAR_CHART_SLOTS, "value", classNames)}>
                                 {withChartUnit(barTickLabel(value), unit)}
                               </span>
                             ) : null}
@@ -235,7 +254,7 @@ export function KapiBarChart({
                       );
                     })}
                   </div>
-                  <div className="kapi-barchart__cat">{category}</div>
+                  <div {...slot(BAR_CHART_SLOTS, "cat", classNames)}>{category}</div>
                 </div>
               );
             })}

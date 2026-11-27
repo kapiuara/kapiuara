@@ -25,6 +25,9 @@ import {
   type KapiScatterPoint
 } from "./scatterLogic";
 import "./KapiScatterChart.css";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SCATTER_CHART_SLOTS } from "./scatterChartSlots";
 
 export type { KapiScatterPoint };
 
@@ -38,10 +41,18 @@ export type KapiScatterSeries = {
   points: readonly KapiScatterPoint[];
 };
 
+/**
+ * Clases por parte del gráfico de dispersión: `classNames={{ plot: "mi-clase" }}`. Se SUMAN a las propias.
+ * Incluye las partes que dibuja la cáscara compartida (`head`, `title`, `legend`…), una vez por gráfico.
+ */
+export type KapiScatterChartClassNames = KapiClassNames<"scatterChart">;
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la raíz. */
 export type KapiScatterChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   /** Ref al `<div>` raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte, para tematizar sin tocar el CSS; se suman a las internas. */
+  classNames?: KapiScatterChartClassNames | undefined;
   /** Series de puntos. Más de los slots de la paleta se recortan, como en el resto de los gráficos. */
   series: readonly KapiScatterSeries[];
   /** Título visible; sin él hace falta `aria-label` en la raíz. */
@@ -91,6 +102,7 @@ export function KapiScatterChart({
   defaultView = "chart",
   onViewChange,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -122,10 +134,10 @@ export function KapiScatterChart({
     withChartUnit(formatDataValue(v, formatLocale), unit);
 
   // Una fila por PUNTO, con sus dos coordenadas: el modelo categoría × serie del marco tiraría una.
-  const tableRows: KapiChartTableRow[] = shown.flatMap((s, slot) =>
+  const tableRows: KapiChartTableRow[] = shown.flatMap((s, n) =>
     s.points.map((p, i) => ({
       id: `${s.id}-${i}`,
-      slot,
+      slot: n,
       header: p.label ?? `${s.label} ${i + 1}`,
       cells: [fmt(p.x, xUnit), fmt(p.y, yUnit)]
     }))
@@ -137,7 +149,7 @@ export function KapiScatterChart({
     <div
       {...rest}
       ref={ref}
-      className={["kapi-scatterchart", className].filter(Boolean).join(" ")}
+      {...slot(SCATTER_CHART_SLOTS, "root", classNames, className)}
       role="group"
       {...(title ? { "aria-labelledby": titleId } : {})}
     >
@@ -151,26 +163,27 @@ export function KapiScatterChart({
         view={current}
         onViewChange={setView}
         text={text}
-        block="kapi-scatterchart"
+        slots={SCATTER_CHART_SLOTS}
+        classNames={classNames}
       >
         {/* Como la línea: el plot va siempre de izquierda a derecha, también en RTL (ver el CSS). */}
-        <div className="kapi-scatterchart__plot" role="img" aria-label={summary} dir="ltr">
-          <div className="kapi-scatterchart__axisy">
+        <div {...slot(SCATTER_CHART_SLOTS, "plot", classNames)} role="img" aria-label={summary} dir="ltr">
+          <div {...slot(SCATTER_CHART_SLOTS, "axisy", classNames)}>
             {ejeY.ticks.map((tick) => (
               <div
                 key={tick}
-                className="kapi-scatterchart__ticky"
+                {...slot(SCATTER_CHART_SLOTS, "ticky", classNames)}
                 style={chartVars({ y: ((tick - ejeY.min) / (ejeY.max - ejeY.min || 1)) * 100 })}
               >
-                <span className="kapi-scatterchart__ticklabel">
+                <span {...slot(SCATTER_CHART_SLOTS, "ticklabel", classNames)}>
                   {withChartUnit(scatterTickLabel(tick), yUnit)}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="kapi-scatterchart__canvas">
-            {shown.map((s, slot) =>
+          <div {...slot(SCATTER_CHART_SLOTS, "canvas", classNames)}>
+            {shown.map((s, n) =>
               s.points
                 .map((p, i) => ({ p, i }))
                 // Un punto fuera de la ventana se descarta en vez de dibujarse pisado contra el
@@ -185,23 +198,23 @@ export function KapiScatterChart({
                       className="kapi-scatterchart__dotwrap"
                       // La posición va en el WRAPPER y no en el punto, por lo mismo que en la línea:
                       // la burbuja se ubica midiendo el rect de su disparador.
-                      style={chartVars({ slot, x: cx, y: 100 - cy })}
+                      style={chartVars({ slot: n, x: cx, y: 100 - cy })}
                     >
-                      <span className="kapi-scatterchart__dot" />
+                      <span {...slot(SCATTER_CHART_SLOTS, "dot", classNames)} />
                     </KapiTooltip>
                   );
                 })
             )}
           </div>
 
-          <div className="kapi-scatterchart__axisx">
+          <div {...slot(SCATTER_CHART_SLOTS, "axisx", classNames)}>
             {ejeX.ticks.map((tick) => (
               <div
                 key={tick}
-                className="kapi-scatterchart__tickx"
+                {...slot(SCATTER_CHART_SLOTS, "tickx", classNames)}
                 style={chartVars({ x: ((tick - ejeX.min) / (ejeX.max - ejeX.min || 1)) * 100 })}
               >
-                <span className="kapi-scatterchart__ticklabel">
+                <span {...slot(SCATTER_CHART_SLOTS, "ticklabel", classNames)}>
                   {withChartUnit(scatterTickLabel(tick), xUnit)}
                 </span>
               </div>

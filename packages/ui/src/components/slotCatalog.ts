@@ -62,6 +62,11 @@ import { CHAT_DIVIDER_SLOTS } from "./chat/chatDividerSlots";
 import { CHAT_LIST_SLOTS } from "./chat/chatListSlots";
 import { CHAT_THREAD_SLOTS } from "./chat/chatThreadSlots";
 import { TYPING_INDICATOR_SLOTS } from "./chat/typingIndicatorSlots";
+import { BAR_CHART_SLOTS } from "./data/barChartSlots";
+import { LINE_CHART_SLOTS } from "./data/lineChartSlots";
+import { SCATTER_CHART_SLOTS } from "./data/scatterChartSlots";
+import { SPARKLINE_SLOTS } from "./data/sparklineSlots";
+import { HEATMAP_SLOTS } from "./data/heatmapSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -86,7 +91,12 @@ export const KAPI_SLOTS = {
   chatDivider: CHAT_DIVIDER_SLOTS.parts,
   chatList: CHAT_LIST_SLOTS.parts,
   chatThread: CHAT_THREAD_SLOTS.parts,
-  typingIndicator: TYPING_INDICATOR_SLOTS.parts
+  typingIndicator: TYPING_INDICATOR_SLOTS.parts,
+  barChart: BAR_CHART_SLOTS.parts,
+  lineChart: LINE_CHART_SLOTS.parts,
+  scatterChart: SCATTER_CHART_SLOTS.parts,
+  sparkline: SPARKLINE_SLOTS.parts,
+  heatmap: HEATMAP_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

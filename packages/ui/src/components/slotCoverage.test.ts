@@ -80,7 +80,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-actcol",
   "kapi-annotation",
   "kapi-badge",
-  "kapi-barchart",
   "kapi-bell",
   "kapi-btn",
   "kapi-bulk-bar",
@@ -111,13 +110,10 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-file",
   "kapi-file-viewer",
   "kapi-filterpill",
-  "kapi-heatmap",
   "kapi-inputbox",
   "kapi-inputgroup",
-  "kapi-linechart",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
-  "kapi-scatterchart",
   "kapi-viewport",
   "kapi-imgviewer",
   "kapi-loading",
@@ -135,7 +131,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-seg",
   "kapi-shape",
   "kapi-slider",
-  "kapi-sparkline",
   "kapi-splitmodal",
   "kapi-statcard",
   "kapi-step",
@@ -176,6 +171,14 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
   "kapi-bubble__time":
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la hora hereda su aspecto de `.kapi-bubble__meta`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `time` y se retoca por ahí",
+  "kapi-barchart__slot":
+    "wrapper de `KapiTooltip` que lleva el dato de la columna como custom properties (`--kapi-chart-slot`, `--kapi-chart-y`) y reparte el ancho entre barras; `KapiTooltip` no reenvía `data-*`, así que no podría llevar `data-slot`, y retocarlo rompería la geometría. La marca visible es `bar`",
+  "kapi-linechart__dotwrap":
+    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
+  "kapi-scatterchart__dotwrap":
+    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
+  "kapi-heatmap__cellwrap":
+    "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); `KapiTooltip` no reenvía `data-*`. La marca visible es `cell`",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -461,6 +464,96 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     dots: "kapi-typing__dots",
     dot: "kapi-typing__dot",
     text: "kapi-typing__text"
+  },
+  barChart: {
+    root: "kapi-barchart",
+    head: "kapi-barchart__head",
+    title: "kapi-barchart__title",
+    empty: "kapi-barchart__empty",
+    tablewrap: "kapi-barchart__tablewrap",
+    table: "kapi-barchart__table",
+    serie: "kapi-barchart__serie",
+    swatch: "kapi-barchart__swatch",
+    legend: "kapi-barchart__legend",
+    legenditem: "kapi-barchart__legenditem",
+    plot: "kapi-barchart__plot",
+    axis: "kapi-barchart__axis",
+    tick: "kapi-barchart__tick",
+    ticklabel: "kapi-barchart__ticklabel",
+    groups: "kapi-barchart__groups",
+    group: "kapi-barchart__group",
+    bars: "kapi-barchart__bars",
+    bar: "kapi-barchart__bar",
+    value: "kapi-barchart__value",
+    cat: "kapi-barchart__cat"
+  },
+  lineChart: {
+    root: "kapi-linechart",
+    head: "kapi-linechart__head",
+    title: "kapi-linechart__title",
+    empty: "kapi-linechart__empty",
+    tablewrap: "kapi-linechart__tablewrap",
+    table: "kapi-linechart__table",
+    serie: "kapi-linechart__serie",
+    swatch: "kapi-linechart__swatch",
+    legend: "kapi-linechart__legend",
+    legenditem: "kapi-linechart__legenditem",
+    plot: "kapi-linechart__plot",
+    axis: "kapi-linechart__axis",
+    tick: "kapi-linechart__tick",
+    ticklabel: "kapi-linechart__ticklabel",
+    canvas: "kapi-linechart__canvas",
+    svg: "kapi-linechart__svg",
+    area: "kapi-linechart__area",
+    line: "kapi-linechart__line",
+    dot: "kapi-linechart__dot",
+    endlabel: "kapi-linechart__endlabel",
+    cats: "kapi-linechart__cats",
+    cat: "kapi-linechart__cat"
+  },
+  scatterChart: {
+    root: "kapi-scatterchart",
+    head: "kapi-scatterchart__head",
+    title: "kapi-scatterchart__title",
+    empty: "kapi-scatterchart__empty",
+    tablewrap: "kapi-scatterchart__tablewrap",
+    table: "kapi-scatterchart__table",
+    serie: "kapi-scatterchart__serie",
+    swatch: "kapi-scatterchart__swatch",
+    legend: "kapi-scatterchart__legend",
+    legenditem: "kapi-scatterchart__legenditem",
+    plot: "kapi-scatterchart__plot",
+    axisy: "kapi-scatterchart__axisy",
+    ticky: "kapi-scatterchart__ticky",
+    tickx: "kapi-scatterchart__tickx",
+    ticklabel: "kapi-scatterchart__ticklabel",
+    canvas: "kapi-scatterchart__canvas",
+    dot: "kapi-scatterchart__dot",
+    axisx: "kapi-scatterchart__axisx"
+  },
+  sparkline: {
+    root: "kapi-sparkline",
+    svg: "kapi-sparkline__svg",
+    area: "kapi-sparkline__area",
+    line: "kapi-sparkline__line",
+    last: "kapi-sparkline__last"
+  },
+  heatmap: {
+    root: "kapi-heatmap",
+    head: "kapi-heatmap__head",
+    title: "kapi-heatmap__title",
+    empty: "kapi-heatmap__empty",
+    tablewrap: "kapi-heatmap__tablewrap",
+    table: "kapi-heatmap__table",
+    plot: "kapi-heatmap__plot",
+    grid: "kapi-heatmap__grid",
+    corner: "kapi-heatmap__corner",
+    colhead: "kapi-heatmap__colhead",
+    rowhead: "kapi-heatmap__rowhead",
+    cell: "kapi-heatmap__cell",
+    legend: "kapi-heatmap__legend",
+    legenditem: "kapi-heatmap__legenditem",
+    swatch: "kapi-heatmap__swatch"
   }
 };
 

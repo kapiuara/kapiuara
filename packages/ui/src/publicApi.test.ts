@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (546)
+  // Tipos y componentes con prefijo Kapi (551)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -509,6 +509,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBadgeProps",
   "KapiBadgeSize",
   "KapiBadgeAppearance",
+  "KapiBarChartClassNames",
   "KapiBarChartProps",
   "KapiBarChartSeries",
   "KapiBarSort",
@@ -700,6 +701,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiHotkeyInfo",
   "KapiEventCalendarProps",
   "KapiEventCalendarView",
+  "KapiHeatmapClassNames",
   "KapiHeatmapLabels",
   "KapiHeatmapProps",
   "KapiImageViewerItem",
@@ -718,6 +720,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLabelOverrides",
   "KapiLabelRegistry",
   "KapiLabelsOverride",
+  "KapiLineChartClassNames",
   "KapiLineChartProps",
   "KapiLineChartSeries",
   "KapiLinePoint",
@@ -822,6 +825,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSearchChipLabels",
   "KapiSearchChipProps",
   "KapiScatterAxis",
+  "KapiScatterChartClassNames",
   "KapiScatterChartProps",
   "KapiScatterPoint",
   "KapiScatterSeries",
@@ -855,6 +859,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSliderProps",
   "KapiSliderTone",
   "KapiSlidingIndicatorBox",
+  "KapiSparklineClassNames",
   "KapiSparklineLabelParts",
   "KapiSparklineLabels",
   "KapiSparklineProps",

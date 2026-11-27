@@ -18,6 +18,9 @@ import {
 import { barHeight, barScale, barTickLabel } from "./barChartLogic";
 import { areaPath, lineEndpoint, linePath, linePoints } from "./lineChartLogic";
 import "./KapiLineChart.css";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { LINE_CHART_SLOTS } from "./lineChartSlots";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 /** Una serie de la línea: un valor por categoría, en el mismo orden que `categories`. */
@@ -29,6 +32,12 @@ export type KapiLineChartSeries = {
   /** Un valor por categoría. Lo que falte queda en cero; lo que sobre se ignora. */
   values: readonly number[];
 };
+
+/**
+ * Clases por parte del gráfico de líneas: `classNames={{ plot: "mi-clase" }}`. Se SUMAN a las propias.
+ * Incluye las partes que dibuja la cáscara compartida (`head`, `title`, `legend`…), una vez por gráfico.
+ */
+export type KapiLineChartClassNames = KapiClassNames<"lineChart">;
 
 export type KapiLineChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
   /** Etiquetas del eje horizontal, en orden. Normalmente tiempo. */
@@ -64,6 +73,8 @@ export type KapiLineChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | 
   labels?: KapiLabelsOverride<KapiChartLabels> | undefined;
   /** Ref al contenedor. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte, para tematizar sin tocar el CSS; se suman a las internas. */
+  classNames?: KapiLineChartClassNames | undefined;
 };
 
 /** Hasta acá el nombre de la serie va escrito en su extremo; pasando esto, sólo leyenda. */
@@ -90,6 +101,7 @@ export function KapiLineChart({
   defaultView = "chart",
   onViewChange,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -107,7 +119,7 @@ export function KapiLineChart({
     );
   }
 
-  const valueAt = (slot: number, i: number): number => shown[slot]?.values[i] ?? 0;
+  const valueAt = (n: number, i: number): number => shown[n]?.values[i] ?? 0;
   const all = shown.flatMap((s) => categories.map((_, i) => s.values[i] ?? 0));
   const { max, ticks } = barScale(all, tickCount);
   const puntos = shown.map((s) => linePoints(s.values, max, categories.length));
@@ -121,9 +133,13 @@ export function KapiLineChart({
     <div
       {...rest}
       ref={ref}
-      className={["kapi-linechart", endpointLabels && "kapi-linechart--endlabels", className]
-        .filter(Boolean)
-        .join(" ")}
+      {...slot(
+        LINE_CHART_SLOTS,
+        "root",
+        classNames,
+        endpointLabels && "kapi-linechart--endlabels",
+        className
+      )}
       role="group"
       {...(title ? { "aria-labelledby": titleId } : {})}
     >
@@ -137,49 +153,56 @@ export function KapiLineChart({
         view={current}
         onViewChange={setView}
         text={text}
-        block="kapi-linechart"
+        slots={LINE_CHART_SLOTS}
+        classNames={classNames}
       >
         {/* Serie en el tiempo: el plot va siempre de izquierda a derecha, también en RTL (ver el CSS). */}
-        <div className="kapi-linechart__plot" role="img" aria-label={summary} dir="ltr">
-          <div className="kapi-linechart__axis">
+        <div {...slot(LINE_CHART_SLOTS, "plot", classNames)} role="img" aria-label={summary} dir="ltr">
+          <div {...slot(LINE_CHART_SLOTS, "axis", classNames)}>
             {ticks.map((tick) => (
-              <div key={tick} className="kapi-linechart__tick" style={chartVars({ y: barHeight(tick, max) })}>
-                <span className="kapi-linechart__ticklabel">{withChartUnit(barTickLabel(tick), unit)}</span>
+              <div
+                key={tick}
+                {...slot(LINE_CHART_SLOTS, "tick", classNames)}
+                style={chartVars({ y: barHeight(tick, max) })}
+              >
+                <span {...slot(LINE_CHART_SLOTS, "ticklabel", classNames)}>
+                  {withChartUnit(barTickLabel(tick), unit)}
+                </span>
               </div>
             ))}
           </div>
 
-          <div className="kapi-linechart__canvas">
+          <div {...slot(LINE_CHART_SLOTS, "canvas", classNames)}>
             <svg
-              className="kapi-linechart__svg"
+              {...slot(LINE_CHART_SLOTS, "svg", classNames)}
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
               focusable="false"
             >
-              {shown.map((s, slot) =>
+              {shown.map((s, n) =>
                 fill ? (
                   <path
                     key={`${s.id}-area`}
-                    className="kapi-linechart__area"
-                    d={areaPath(puntos[slot] as ReturnType<typeof linePoints>)}
-                    style={chartVars({ slot })}
+                    {...slot(LINE_CHART_SLOTS, "area", classNames)}
+                    d={areaPath(puntos[n] as ReturnType<typeof linePoints>)}
+                    style={chartVars({ slot: n })}
                   />
                 ) : null
               )}
-              {shown.map((s, slot) => (
+              {shown.map((s, n) => (
                 <path
                   key={s.id}
-                  className="kapi-linechart__line"
-                  d={linePath(puntos[slot] as ReturnType<typeof linePoints>)}
-                  style={chartVars({ slot })}
+                  {...slot(LINE_CHART_SLOTS, "line", classNames)}
+                  d={linePath(puntos[n] as ReturnType<typeof linePoints>)}
+                  style={chartVars({ slot: n })}
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
             </svg>
 
-            {shown.map((s, slot) =>
-              (puntos[slot] as ReturnType<typeof linePoints>).map((p, i) => (
+            {shown.map((s, n) =>
+              (puntos[n] as ReturnType<typeof linePoints>).map((p, i) => (
                 <KapiTooltip
                   key={`${s.id}-${i}`}
                   label={`${s.label} · ${categories[i] ?? ""}: ${withChartUnit(formatDataValue(p.value, formatLocale), unit)}`}
@@ -187,20 +210,20 @@ export function KapiLineChart({
                   // La posición va en el WRAPPER y no en el punto: la burbuja se ubica midiendo el
                   // rect de su disparador, así que un wrapper del tamaño del lienzo la manda al
                   // borde izquierdo. Las custom properties igual bajan al punto por herencia.
-                  style={chartVars({ slot, x: p.x, y: p.y })}
+                  style={chartVars({ slot: n, x: p.x, y: p.y })}
                 >
-                  <span className="kapi-linechart__dot" />
+                  <span {...slot(LINE_CHART_SLOTS, "dot", classNames)} />
                 </KapiTooltip>
               ))
             )}
 
             {endpointLabels
-              ? shown.map((s, slot) => {
-                  const end = lineEndpoint(puntos[slot] as ReturnType<typeof linePoints>);
+              ? shown.map((s, n) => {
+                  const end = lineEndpoint(puntos[n] as ReturnType<typeof linePoints>);
                   return end ? (
                     <span
                       key={`${s.id}-end`}
-                      className="kapi-linechart__endlabel"
+                      {...slot(LINE_CHART_SLOTS, "endlabel", classNames)}
                       style={chartVars({ y: end.y })}
                     >
                       {s.label}
@@ -210,9 +233,9 @@ export function KapiLineChart({
               : null}
           </div>
 
-          <div className="kapi-linechart__cats">
+          <div {...slot(LINE_CHART_SLOTS, "cats", classNames)}>
             {categories.map((category, i) => (
-              <span key={`${category}-${i}`} className="kapi-linechart__cat">
+              <span key={`${category}-${i}`} {...slot(LINE_CHART_SLOTS, "cat", classNames)}>
                 {category}
               </span>
             ))}
