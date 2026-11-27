@@ -1,14 +1,6 @@
 /* Estilos de las PANTALLAS de ejemplo del demo (no forman parte de la librería).
    Sólo componen clases .kapi-* existentes y tokens del design system. */
 .kapi {
-  .scr {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-7);
-    min-width: 0;
-    flex: 1;
-    min-height: 0;
-  }
   .scr > .kapi-filters,
   .scr__head,
   .scr__tabs {

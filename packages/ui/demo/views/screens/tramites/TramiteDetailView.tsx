@@ -11,6 +11,7 @@ import {
   KapiModal,
   KapiProgress,
   KapiSelect,
+  KapiStack,
   KapiSteps,
   KapiTabPanel,
   KapiTabs,
@@ -117,7 +118,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
   const dias = diasEnEstado(t);
 
   return (
-    <div className="scr trm">
+    <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <div className="scr__head">
         <div className="trm-detail__title">
           <div className="scr__crumb kapi-breadcrumb">
@@ -274,7 +275,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
         }}
       />
       <DerivarModal t={t} open={derivarOpen} onClose={() => setDerivarOpen(false)} />
-    </div>
+    </KapiStack>
   );
 };
 
@@ -396,7 +397,7 @@ export const TramiteDetailRoute = ({ id, ctx }: { id: string; ctx: ScreenCtx }) 
   const t = tramites.find((x) => x.id === id) ?? (id ? undefined : tramites[0]);
   if (!t)
     return (
-      <div className="scr trm">
+      <KapiStack gap="var(--kapi-space-7)" fill className="trm">
         <KapiEmpty
           icon={<SearchX size={28} strokeWidth={1.6} />}
           title="No encontramos ese trámite"
@@ -407,7 +408,7 @@ export const TramiteDetailRoute = ({ id, ctx }: { id: string; ctx: ScreenCtx }) 
             </KapiButton>
           }
         />
-      </div>
+      </KapiStack>
     );
   return <TramiteDetailView key={t.id} t={t} ctx={ctx} />;
 };

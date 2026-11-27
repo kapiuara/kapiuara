@@ -3,6 +3,7 @@ import {
   KapiChatThread,
   KapiComposer,
   KapiMessageBubble,
+  KapiStack,
   KapiTypingIndicator,
   formatDayLabel,
   groupChatMessages
@@ -25,7 +26,7 @@ export const ChatView = () => {
   });
 
   return (
-    <div className="scr chatscr">
+    <KapiStack gap="var(--kapi-space-7)" fill className="chatscr">
       <div className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
@@ -73,6 +74,6 @@ export const ChatView = () => {
         <KapiTypingIndicator names={contact?.typing} />
         <KapiComposer onSubmit={(text) => send(activeId, text)} />
       </div>
-    </div>
+    </KapiStack>
   );
 };

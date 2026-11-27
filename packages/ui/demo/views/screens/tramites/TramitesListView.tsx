@@ -10,6 +10,7 @@ import {
   KapiMenuButton,
   KapiModal,
   KapiSelect,
+  KapiStack,
   KapiTable,
   KapiTextarea,
   kapiConfirm,
@@ -340,7 +341,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
   );
 
   return (
-    <div className="scr trm">
+    <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <div className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
@@ -439,7 +440,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         }}
         onCreated={(t) => go(TRAMITES_SECTIONS.detalle, t.id)}
       />
-    </div>
+    </KapiStack>
   );
 };
 

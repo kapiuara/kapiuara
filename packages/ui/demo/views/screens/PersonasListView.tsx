@@ -200,7 +200,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   ];
 
   return (
-    <div className="scr">
+    <KapiStack gap="var(--kapi-space-7)" fill className="scr">
       <div className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
@@ -320,6 +320,6 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           </div>
         )}
       </div>
-    </div>
+    </KapiStack>
   );
 };

@@ -7,6 +7,7 @@ import {
   KapiInput,
   KapiNotificationBell,
   KapiSegmented,
+  KapiStack,
   KapiStat,
   KapiTable,
   KapiTag,
@@ -131,7 +132,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
   ];
 
   return (
-    <div className="scr trm">
+    <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <div className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
@@ -231,6 +232,6 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           />
         )}
       </div>
-    </div>
+    </KapiStack>
   );
 };
