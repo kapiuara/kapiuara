@@ -28,16 +28,25 @@ visual en Docker.
 - [x] T1 (S3) **Revertida: el scope salía peor que la fuga.** Se intentó scopear (`e4bf3b3`) y la
       revisión lo marcó CRITICAL con razón; revertido en `1242636`. Queda el gate con la fuga como
       excepción declarada y nueve casos medidos en Chromium. Ver L12.
-- [ ] T2 (S3) `pnpm check` verde y regresión visual re-sellada. typecheck + lint + format verdes;
-      tests **5276/5277**, con el único rojo en el gate de huella visual, que es el esperado al tocar
-      CSS de `src/`. Falta la corrida de Docker, bloqueada por carga de la máquina (ver L8).
+- [x] T2 (S3) `pnpm check` verde y regresión visual re-sellada. **Cerrada el 2026-11-26.** La
+      corrida de Docker que faltaba se hizo varias veces desde entonces: `pnpm check` da
+      **5286 + 50 + 31 EXIT=0** y la suite visual **454 verdes** con la huella sellada. Ver L13.
 - [x] T3 (S2) Auditoría de señales de diseño genérico de IA, medida con evidencia. Medición delegada
       a un explorador de sólo lectura; el juicio, propio. Resultado en L6 y L7.
-- [~] T4 (S4) Release 0.18.0. Armado y verificado hasta el borde del push: versión en 0.18.0,
+- [x] T4 (S4) Release 0.18.0. **Superada por los hechos el 2026-11-26.** Lo que la bloqueaba era
+      la credencial, y eso se resolvió: el registro ya está en **0.27.0**, nueve releases más arriba.
+      No tiene sentido publicar una 0.18.0 retroactiva. Ver L13. Lo que sigue abajo es el estado de
+      aquel momento, preservado.
+- [~] (histórico) Release 0.18.0. Armado y verificado hasta el borde del push: versión en 0.18.0,
       CHANGELOG cerrado, commit `766072e`, y el tarball pasa `publint --strict` + `attw` (verde en
       node10, node16 desde CJS y desde ESM, y bundler, en las tres entradas). **Bloqueado**: falta
       credencial, ver L10. No se mergeó ni se taggeó.
-- [~] T5 (S5) Los cuatro fronts, verificados contra el tarball local sin commitear el bump (0.18.0 no
+- [ ] T5 (S5) Los cuatro fronts a la última. **No se puede hacer desde esta máquina:** los cuatro
+      no están acá. Medido el 2026-11-26 con `rg -l '"@kapiuara/ui"' --glob package.json` sobre
+      `~/Escritorio/prog`, que devuelve **dos** resultados: la propia librería y
+      `wiki-ucu/demo-kapiuara`, que ya está en 0.27.0. Queda abierta a propósito, porque es trabajo
+      real; necesita las máquinas o los clones de esos repos. Ver L13.
+- [~] (histórico) Los cuatro fronts, verificados contra el tarball local sin commitear el bump (0.18.0 no
       está publicado). Resultados en L11. Los cuatro quedaron restaurados y verificados por checksum.
 
 ## Log
@@ -398,3 +407,18 @@ visual en Docker.
   movidas. Y el PR 6 va a chocar en `visual/.fingerprint`: se resuelve tomando el de la rama, que es
   el que certifica la corrida visual verde de 448 sobre el árbol que se publica.
   `refs/remotes/origin/main` quedó restaurado a `e29b9e5`, su valor real.
+
+- L13 (2026-11-26) **Cierre del documento.** Lo que lo bloqueaba era la credencial de npm, y eso
+  dejó de ser cierto: desde entonces salieron nueve releases y el registro está en **0.27.0**
+  (las dos últimas, 0.26.0 y 0.27.0, borraron los alias de compatibilidad). Entonces T2 está hecha
+  y T4 no tiene objeto: publicar una 0.18.0 retroactiva no le serviría a nadie, porque la regla del
+  dueño es que hay una sola versión viva y es la última.
+
+  **Lo único que sigue abierto es T5, y no se puede cerrar desde acá.** De los cuatro fronts que
+  nombra S5 no hay ninguno en esta máquina: `rg -l '"@kapiuara/ui"' --glob package.json` sobre
+  `~/Escritorio/prog` devuelve dos resultados, la propia librería y `wiki-ucu/demo-kapiuara`, que ya
+  está en 0.27.0. No se deja como «hecha» ni se borra: es trabajo real que espera los clones.
+
+  Ojo con una cosa al retomarla: esos fronts quedaron en 0.10.0–0.16.0, así que entre ellos y la
+  0.27.0 hay **dos breaking changes** (0.26.0 y 0.27.0) además de todo lo anterior. La guía de
+  migración nombre por nombre está en `packages/ui/CHANGELOG.md`; no es un bump de versión y listo.
