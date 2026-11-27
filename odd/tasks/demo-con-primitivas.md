@@ -266,7 +266,7 @@ para no mezclar, pero conviene unificarlo.
       **Y un filo del método:** restaurar con `git checkout <archivo>` después de ensuciar un CSS
       revierte el archivo ENTERO y se lleva puesto el trabajo que ya estaba ahí. Pasó: borró los 5
       CSS que el escritor acababa de limpiar. Copiar a un temporal y restaurar con `cp`.
-- [~] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
+- [x] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
       más de archivos: es una tarea por clase, con todos sus call sites en el mismo commit.
   - [x] **`.scr__actions` → `KapiCluster`** (4 call sites, `275339e`). La regla era exactamente la
         primitiva: `KapiCluster` ya trae `align: center` y `wrap: true` por default, así que sólo
@@ -275,8 +275,15 @@ para no mezclar, pero conviene unificarlo.
         `scr-`). Otra coincidencia exacta: `.kapi-stackx` ya da `flex column`, `min-width: 0` y un
         gap por default, y `.kapi-stackx--fill` da justo el `flex: 1` + `min-height: 0`. Lo único
         distinto del default era el gap (`space-7` contra `space-6`). 8 líneas de CSS.
-  - [ ] **`.scr__head` (6 archivos).** Bloqueada: es el lote 3, necesita la decisión sobre
-        `KapiPageHeader` (ver abajo).
+  - [x] **`.scr__head` → `KapiCluster justify="between"`** (6 call sites). **NO estaba bloqueada:
+        el doc mezclaba dos cosas distintas.** `.scr__head` como *clase de layout* es un cluster
+        (`flex` + `center` + `space-between` + `wrap` + `gap`) y migrarla no mueve un píxel.
+        Adoptar `KapiPageHeader` como *componente* es otra tarea, y ésa sí sigue bloqueada: ver
+        abajo, con la medición corregida. 7 líneas de CSS.
+
+        Acá la clase se queda **en los seis**, no en uno: hay tres selectores más que la nombran
+        (`flex: none`, `.scr__head > div { min-width: 0 }` y `.scr__head .kapi-title` en una media
+        query). O sea que el borrado es sólo la regla base.
 
       **La regla que hace que esto no sea mecánico:** en las dos tandas hubo UN call site que
       conserva la clase, porque un selector la nombra y sacársela rompe algo que ningún test de
@@ -367,10 +374,22 @@ arriba son de octubre y no sirven para comparar; la suite creció.
 
 ### Lo que queda bloqueado por una decisión tuya
 
-- **Lote 3, las pantallas con `scr__head`.** `KapiPageHeader` no tiene slot para las migas que van
-  encima del h1, trae su propio `<h1>` de 28px contra los 26px de `.kapi-title`, y padding, fondo y
-  borde propios. Mueve el píxel seguro. Hay que decidir si se le agrega el slot al componente o si
-  esas cabeceras se quedan como están.
+- **Lote 3, adoptar `KapiPageHeader` en las pantallas.** Sigue bloqueado, pero **la mitad de la
+  razón que decía acá ya no existe y la otra mitad es más grande de lo que decía.** Corregido el
+  2026-11-27:
+
+  - **La parte que ya no corre:** decía que `KapiPageHeader` no tiene slot para las migas. **Lo
+    tiene**: la prop `breadcrumbs` entró el 2026-11-05 en `063a5a4`, seis días después de que se
+    pausara este doc, y hay un test propio (`KapiPageHeader.breadcrumbs.test`).
+  - **La parte que sí, y es más que «mueve el píxel»:** adoptarlo no es migrar una clase a una
+    primitiva, es **cambiar qué son esas pantallas**. El componente trae `padding: space-10
+    space-12`, `background: var(--kapi-card)`, `border-bottom`, un centinela de scroll de 1px y una
+    cabecera **sticky que colapsa al scrollear**, con aritmética de alto animada. `.scr__head` es
+    una fila flex y nada más. Las seis pantallas pasarían a tener fondo de tarjeta, padding grande
+    y cabecera que se achica: eso es una decisión de diseño, no una conversión.
+
+  **Lo que NO está bloqueado y ya se hizo:** migrar la clase `.scr__head` a `KapiCluster`, que es
+  lo que corresponde a T5 y no mueve nada. Ver T5.
 - **El `gap` de DocenteView e InscripcionView.** Se sacó la prop muerta y quedó en 12px, que es lo
   que se ve hoy y lo que está bien. Si querés esas pantallas más apretadas, falta el número: el
   código no deja saber si el autor quería 4px o `--kapi-space-4`, que son 8px.

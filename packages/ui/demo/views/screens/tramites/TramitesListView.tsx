@@ -342,7 +342,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
             Trámites · <b>Listado</b>
@@ -358,7 +358,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
             Nuevo trámite
           </KapiButton>
         </KapiCluster>
-      </div>
+      </KapiCluster>
 
       <div className="trm-filters">
         <KapiFacetedSearch

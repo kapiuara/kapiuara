@@ -1,6 +1,7 @@
 import {
   KapiChatDivider,
   KapiChatThread,
+  KapiCluster,
   KapiComposer,
   KapiMessageBubble,
   KapiStack,
@@ -27,7 +28,7 @@ export const ChatView = () => {
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="chatscr">
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
             Chat · <b>Mensajería</b>
@@ -35,7 +36,7 @@ export const ChatView = () => {
           <h1 className="kapi-title">{contact?.name}</h1>
           <p className="kapi-muted chatscr__sub">{contact?.subtitle}</p>
         </div>
-      </div>
+      </KapiCluster>
       <div className="chatscr__box">
         {/* Un hilo por conversación: al cambiar de chat arranca en el último mensaje. */}
         <KapiChatThread key={activeId} className="chatscr__thread" followKey={sent}>

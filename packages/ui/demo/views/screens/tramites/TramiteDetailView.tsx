@@ -4,6 +4,7 @@ import {
   KapiAlert,
   KapiEmpty,
   KapiButton,
+  KapiCluster,
   KapiDescriptionList,
   KapiField,
   KapiInput,
@@ -119,7 +120,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div className="trm-detail__title">
           <div className="scr__crumb kapi-breadcrumb">
             <button type="button" className="kapi-link" onClick={() => go(TRAMITES_SECTIONS.listado)}>
@@ -135,7 +136,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
             <KapiTag size="sm">{TIPOS[t.tipo].categoria}</KapiTag>
           </div>
         </div>
-      </div>
+      </KapiCluster>
 
       <div className="trm-detail">
         <div className="trm-detail__main">

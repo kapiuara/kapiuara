@@ -6,13 +6,6 @@
   .scr__tabs {
     flex: none;
   }
-  .scr__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--kapi-space-6);
-    flex-wrap: wrap;
-  }
   .scr__head > div {
     min-width: 0;
   }

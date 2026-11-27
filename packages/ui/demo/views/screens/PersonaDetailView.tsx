@@ -415,7 +415,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill>
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div className="scr__crumb kapi-breadcrumb">
           <button type="button" className="kapi-link" onClick={() => ctx.go(SCREEN_GROUP, "personas")}>
             <ChevronLeft size={14} strokeWidth={2.4} />
@@ -424,7 +424,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
           · {d.persona.nombre} · <b>{especialidad}</b>
         </div>
         <div className="scr__railtoggle">{ctx.demoChrome}</div>
-      </div>
+      </KapiCluster>
 
       <div className="kapi-card kapi-personhead scr__person-head">
         <div className="kapi-personhead__avatar">{d.persona.ini}</div>

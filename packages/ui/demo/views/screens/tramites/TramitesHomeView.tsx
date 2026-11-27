@@ -133,7 +133,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
             Trámites · <b>Mi trabajo</b>
@@ -177,7 +177,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
             Nuevo trámite
           </KapiButton>
         </KapiCluster>
-      </div>
+      </KapiCluster>
 
       <div className="trm-stats">
         <KapiStat
