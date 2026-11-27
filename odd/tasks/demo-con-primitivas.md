@@ -240,7 +240,32 @@ para no mezclar, pero conviene unificarlo.
         `pnpm check` verde (2754 tests) y `test:visual` 283/283 con **cero baselines movidas**.
   - [ ] Lote 3 · las pantallas con `.scr` / `scr__head`. **Bloqueado**: necesita decidir el slot
         de migas de `KapiPageHeader` y aceptar que mueve el píxel.
-- [ ] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos.
+- [x] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos. **Cerrada el 2026-11-27.**
+      10 clases, 64 líneas en 5 hojas, y **cero baselines movidas** en las 454 pruebas visuales:
+      eso es lo que prueba que estaban muertas. Ruta: **delegada** (trigger de escritor, 5 CSS más
+      el gate). Queda `demo/deadCss.test.ts` para que no se vuelvan a acumular.
+
+      **Tres cosas que costaron y conviene no volver a aprender:**
+
+      1. **El detector naive borra CSS vivo.** Hay clases que se arman con template literals en el
+         medio del string (`` `kapi-tl-dot scr-tl__dot--${e.tone}` ``), clases de la librería que el
+         demo pisa sin llevar el prefijo `kapi-` (`kapisel__opt`), y comentarios que NOMBRAN una
+         clase sin usarla. Sin los tres filtros: 60 candidatas crudas, de las que 10 eran reales.
+      2. **Un prefijo demasiado corto neutraliza el gate entero.** La primera versión sacaba el
+         prefijo de cualquier `${` del código, y hay prefijos de UNA letra (`s`, `m`, `n`, `p`, `A`,
+         `L`, de paths SVG y plurales). El `s` daba por viva a toda clase que empiece con esa letra
+         —y tapó 3 de las 10 en mi propia medición, por eso acá dice 10 y no 7—. Después quedó
+         `kapi-`, que sale de `` `--kapi-${key}` ``: **nombres de tokens CSS, no de clases**, y
+         cubría toda clase de la librería. El criterio que quedó: el prefijo tiene que terminar en
+         `-` o `_`, medir 4 o más, y no venir pegado a otro `-`.
+      3. **Los tests unitarios del detector pasaban mientras el gate real no servía.** Ejercitar la
+         función con un string armado a mano no prueba el recorrido sobre los archivos. La
+         verificación que vale es meter la clase muerta en su `.css` y ver el test de integración en
+         rojo; se hizo con las 10, una por una.
+
+      **Y un filo del método:** restaurar con `git checkout <archivo>` después de ensuciar un CSS
+      revierte el archivo ENTERO y se lleva puesto el trabajo que ya estaba ahí. Pasó: borró los 5
+      CSS que el escritor acababa de limpiar. Copiar a un temporal y restaurar con `cp`.
 - [ ] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
       más de archivos: es una tarea por clase, con todos sus call sites en el mismo commit.
 - [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
@@ -253,7 +278,10 @@ grupo de pantallas, cada uno con la regresión visual en verde. Estrategia: `sta
 
 ## Progreso
 
-Rama `feat/demo-con-primitivas`, **en origin, sin PR todavía**, encima de `main` (`75acd15`):
+**Los cuatro commits de abajo YA ESTÁN EN `main`** (verificado el 2026-11-27 con
+`git merge-base --is-ancestor <sha> main` sobre los cuatro). La rama `feat/demo-con-primitivas`
+ya no existe en el remoto. Lo que decía acá —«en origin, sin PR todavía»— quedó viejo: el trabajo
+aterrizó. Lo que sigue abierto se retoma desde `main`, no desde esa rama.
 
 - `8f432e6` — T0, el `gap` que no hacía nada + `gapSource.test.ts`.
 - `66cbec5` — T2 lote 1, trámites y digesto.
@@ -271,6 +299,10 @@ Para el lote que siga, contar con releer, no con recuperar.
 
 Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 tests) y
 `test:visual` 283/283 con **cero baselines movidas**.
+
+**Estado al 2026-11-27** (la librería va por la 0.27.0, nueve releases después de la pausa):
+`CI=true pnpm check` verde con **5286 + 50 + 31** y `test:visual` **454 verdes**. Los números de
+arriba son de octubre y no sirven para comparar; la suite creció.
 
 ### Para retomar
 

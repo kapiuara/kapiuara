@@ -18,12 +18,6 @@
   font-size: var(--kapi-fs-sm);
   color: var(--kapi-ink-2);
 }
-.kapi .demo-theme__error {
-  margin: 0;
-  font-size: var(--kapi-fs-sm);
-  font-weight: 700;
-  color: var(--kapi-danger);
-}
 .kapi .demo-theme input[type="color"] {
   width: 44px;
   height: 32px;
