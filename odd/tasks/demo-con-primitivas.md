@@ -266,8 +266,29 @@ para no mezclar, pero conviene unificarlo.
       **Y un filo del método:** restaurar con `git checkout <archivo>` después de ensuciar un CSS
       revierte el archivo ENTERO y se lleva puesto el trabajo que ya estaba ahí. Pasó: borró los 5
       CSS que el escritor acababa de limpiar. Copiar a un temporal y restaurar con `cp`.
-- [ ] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
+- [~] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
       más de archivos: es una tarea por clase, con todos sus call sites en el mismo commit.
+  - [x] **`.scr__actions` → `KapiCluster`** (4 call sites, `275339e`). La regla era exactamente la
+        primitiva: `KapiCluster` ya trae `align: center` y `wrap: true` por default, así que sólo
+        viajó el `gap`, y el modificador `--nowrap` lo reemplazó `wrap={false}`. 9 líneas de CSS.
+  - [x] **`.scr` → `KapiStack … fill`** (7 call sites, no 15: el doc contaba las clases con prefijo
+        `scr-`). Otra coincidencia exacta: `.kapi-stackx` ya da `flex column`, `min-width: 0` y un
+        gap por default, y `.kapi-stackx--fill` da justo el `flex: 1` + `min-height: 0`. Lo único
+        distinto del default era el gap (`space-7` contra `space-6`). 8 líneas de CSS.
+  - [ ] **`.scr__head` (6 archivos).** Bloqueada: es el lote 3, necesita la decisión sobre
+        `KapiPageHeader` (ver abajo).
+
+      **La regla que hace que esto no sea mecánico:** en las dos tandas hubo UN call site que
+      conserva la clase, porque un selector la nombra y sacársela rompe algo que ningún test de
+      unidad ve. En `.scr__actions` fue `PersonaDetailView`, por el override en media query
+      `.scr__person-head .scr__actions` (ancho completo en móvil); en `.scr` fue `PersonasListView`,
+      por `.scr > .kapi-filters { flex: none }`, que pide a `.scr` como padre **directo**. Antes de
+      convertir, buscar todo selector que nombre la clase, no sólo su regla base; y para un
+      selector de hijo directo, verificar en el `.tsx` quién es el hijo. En las dos tandas el resto
+      de los call sites no lo necesitaba y perdió la clase.
+
+      Las dos cerraron con **454 pruebas visuales verdes y cero baselines movidas**, que es el
+      criterio de aceptación: si una se mueve, la conversión no era equivalente.
 - [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
 
 ## Entrega

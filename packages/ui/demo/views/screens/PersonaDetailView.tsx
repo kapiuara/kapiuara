@@ -414,7 +414,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
   const especialidad = d.especialidades.find((c) => c.activa)?.nombre ?? "Sin especialidad asignada";
 
   return (
-    <div className="scr">
+    <KapiStack gap="var(--kapi-space-7)" fill>
       <div className="scr__head">
         <div className="scr__crumb kapi-breadcrumb">
           <button type="button" className="kapi-link" onClick={() => ctx.go(SCREEN_GROUP, "personas")}>
@@ -489,7 +489,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
           setBaja(null);
         }}
       />
-    </div>
+    </KapiStack>
   );
 };
 
