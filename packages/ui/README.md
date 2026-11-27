@@ -499,6 +499,35 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
 - **`KapiPortalRootProvider`** — Fija la raíz de portales de los overlays sin ancla de su subárbol (iframes y shadow DOM).
 
+## Primitivas de layout: tres huecos conocidos
+
+Medidos sobre el CSS del demo el 2026-11-27, contando sólo reglas de **layout puro** (sin padding,
+fondo ni borde: ésas no son trabajo de una primitiva). Son los casos donde hoy hay que escribir CSS
+a mano aunque el resto de la pantalla use primitivas. Están acá, y no en un issue, porque si estás
+componiendo una pantalla los vas a encontrar.
+
+| Hueco                                  | Reglas que lo piden | Hoy se resuelve                                               |
+| -------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| **`KapiGrid` no tiene `align`**        | 7                   | Una clase propia con `align-items`, o `style`                 |
+| **Ninguna primitiva es `inline-flex`** | 3                   | Una clase propia; `KapiCluster` es `display: flex`, de bloque |
+| **`fill` existe sólo en `KapiStack`**  | 2                   | `flex: 1; min-height: 0` a mano sobre un cluster o una grilla |
+
+Un poco más de cada uno:
+
+- **`align` en `KapiGrid`.** Las celdas de una grilla se estiran por default (`align-items: stretch`).
+  Cuando la fila mezcla alturas —un ícono al lado de dos líneas de texto— hace falta `center`, y la
+  prop no existe. `KapiStack` y `KapiCluster` sí la tienen, así que la asimetría sorprende.
+- **Un cluster en línea.** `KapiCluster` es `display: flex`, o sea de bloque: ocupa el ancho y corta
+  la línea. Para un grupo que tiene que fluir DENTRO de un párrafo o de una celda —un valor con su
+  ícono, una nota con su chip— hace falta `inline-flex`, y entonces la primitiva no sirve.
+- **`fill` fuera de `KapiStack`.** `KapiStack fill` emite `flex: 1; min-height: 0`, que es lo que
+  deja que un hijo crezca y scrollee adentro. Un `KapiCluster` o un `KapiGrid` que tiene que hacer
+  lo mismo dentro de una columna flex no puede pedirlo.
+
+Ninguno es urgente: los tres se tapan con una clase de una línea. Se anotan porque **el demo los
+tapó así 12 veces**, y una librería cuyo consumidor escribe la misma clase doce veces tiene un
+hueco, no un caso particular.
+
 ## Lo que se usa SIN componentes
 
 La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada
