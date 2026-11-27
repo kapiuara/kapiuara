@@ -83,13 +83,8 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-barchart",
   "kapi-bell",
   "kapi-btn",
-  "kapi-bubble",
   "kapi-bulk-bar",
   "kapi-cell",
-  "kapi-chatcomposer",
-  "kapi-chatdiv",
-  "kapi-chatlist",
-  "kapi-chatthread",
   "kapi-checkcard",
   "kapi-checklist",
   "kapi-cmdk",
@@ -160,7 +155,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-tour",
   "kapi-tree",
   "kapi-truncate",
-  "kapi-typing",
   "kapi-unsaved-bar",
   "kapi-upload",
   "kapi-wz"
@@ -180,6 +174,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
   "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
+  "kapi-bubble__time":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (la hora hereda su aspecto de `.kapi-bubble__meta`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `time` y se retoca por ahí",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -423,6 +419,48 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     item: "kapi-avatargroup__item",
     // Sin clase propia: `.kapi-avatargroup__more` no existe en ningún CSS (ver `avatarGroupSlots.ts`).
     more: null
+  },
+  messageBubble: {
+    root: "kapi-bubble",
+    author: "kapi-bubble__author",
+    reply: "kapi-bubble__reply",
+    text: "kapi-bubble__text",
+    media: "kapi-bubble__media",
+    meta: "kapi-bubble__meta",
+    // Sin clase propia: `.kapi-bubble__time` no existe en ningún CSS (ver `messageBubbleSlots.ts`).
+    time: null,
+    status: "kapi-bubble__status"
+  },
+  composer: {
+    root: "kapi-chatcomposer",
+    field: "kapi-chatcomposer__field",
+    side: "kapi-chatcomposer__side",
+    input: "kapi-chatcomposer__input",
+    send: "kapi-chatcomposer__send"
+  },
+  chatDivider: { root: "kapi-chatdiv", label: "kapi-chatdiv__label" },
+  chatList: {
+    root: "kapi-chatlist",
+    item: "kapi-chatlist__item",
+    avatar: "kapi-chatlist__avatar",
+    main: "kapi-chatlist__main",
+    top: "kapi-chatlist__top",
+    name: "kapi-chatlist__name",
+    time: "kapi-chatlist__time",
+    bottom: "kapi-chatlist__bottom",
+    preview: "kapi-chatlist__preview"
+  },
+  chatThread: {
+    root: "kapi-chatthread",
+    scroll: "kapi-chatthread__scroll",
+    content: "kapi-chatthread__content",
+    pill: "kapi-chatthread__pill"
+  },
+  typingIndicator: {
+    root: "kapi-typing",
+    dots: "kapi-typing__dots",
+    dot: "kapi-typing__dot",
+    text: "kapi-typing__text"
   }
 };
 

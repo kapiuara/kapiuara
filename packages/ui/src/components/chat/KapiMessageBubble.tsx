@@ -2,8 +2,10 @@ import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { Check, CheckCheck, Clock, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
 import type { KapiChatGrouping, KapiChatStatus } from "./chatLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { MESSAGE_BUBBLE_SLOTS } from "./messageBubbleSlots";
 import "./chat.css";
 
 /** Textos del estado de entrega (los lee el lector de pantalla junto al ícono). */
@@ -28,6 +30,9 @@ export const DEFAULT_MESSAGE_BUBBLE_LABELS: KapiMessageBubbleLabels = {
   failed: "No se pudo enviar"
 };
 
+/** Partes de `KapiMessageBubble` que acepta `classNames` (`root`, `author`, `reply`, `text`, `media`, `meta`, `time`, `status`). */
+export type KapiMessageBubbleClassNames = KapiClassNames<"messageBubble">;
+
 /** Atributos nativos (`className`, `style`, `id`, `data-*`…) van al `<div>` de la burbuja. */
 export type KapiMessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> & {
   /** Mensaje propio: se alinea a la derecha, teñido, y muestra el estado de entrega. @default false */
@@ -50,6 +55,8 @@ export type KapiMessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   labels?: KapiLabelsOverride<KapiMessageBubbleLabels> | undefined;
   /** Ref al `<div>` de la burbuja. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `author`, `reply`, `text`, `media`, `meta`, `time`, `status`). Se suman a las propias. */
+  classNames?: KapiMessageBubbleClassNames | undefined;
 };
 
 const STATUS_ICON: Record<KapiChatStatus, LucideIcon> = {
@@ -75,6 +82,7 @@ export const KapiMessageBubble = ({
   labels,
   ref,
   className,
+  classNames,
   ...rest
 }: KapiMessageBubbleProps) => {
   const tx = useLabels("messageBubble", DEFAULT_MESSAGE_BUBBLE_LABELS, labels);
@@ -84,19 +92,26 @@ export const KapiMessageBubble = ({
     <div
       {...rest}
       ref={ref}
-      className={joinClasses("kapi-bubble", className)}
+      {...slot(MESSAGE_BUBBLE_SLOTS, "root", classNames, className)}
       data-direction={outgoing ? "out" : "in"}
       data-grouping={grouping}
     >
-      {!outgoing && has(author) && <span className="kapi-bubble__author">{author}</span>}
-      {has(reply) && <div className="kapi-bubble__reply">{reply}</div>}
-      <div className="kapi-bubble__text">{children}</div>
-      {has(media) && <div className="kapi-bubble__media">{media}</div>}
+      {!outgoing && has(author) && (
+        <span {...slot(MESSAGE_BUBBLE_SLOTS, "author", classNames)}>{author}</span>
+      )}
+      {has(reply) && <div {...slot(MESSAGE_BUBBLE_SLOTS, "reply", classNames)}>{reply}</div>}
+      <div {...slot(MESSAGE_BUBBLE_SLOTS, "text", classNames)}>{children}</div>
+      {has(media) && <div {...slot(MESSAGE_BUBBLE_SLOTS, "media", classNames)}>{media}</div>}
       {showMeta && (
-        <span className="kapi-bubble__meta">
-          {has(time) && <span className="kapi-bubble__time">{time}</span>}
+        <span {...slot(MESSAGE_BUBBLE_SLOTS, "meta", classNames)}>
+          {has(time) && (
+            // Vestigial y a propósito: ningún CSS estiliza `.kapi-bubble__time`, pero se sigue emitiendo
+            // por si una app la apunta. La parte declara `null`, así que escribirla acá no choca con la
+            // regla de no escribir a mano la clase de una parte declarada.
+            <span {...slot(MESSAGE_BUBBLE_SLOTS, "time", classNames, "kapi-bubble__time")}>{time}</span>
+          )}
           {StatusIcon !== null && status !== undefined && (
-            <span className="kapi-bubble__status" data-status={status}>
+            <span {...slot(MESSAGE_BUBBLE_SLOTS, "status", classNames)} data-status={status}>
               <StatusIcon size={14} strokeWidth={2} aria-hidden="true" />
               <span className="kapi-sr-only">{tx[status]}</span>
             </span>

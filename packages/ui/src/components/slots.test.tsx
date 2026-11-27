@@ -21,6 +21,12 @@ import { KapiAlert } from "./feedback/KapiAlert";
 import { KapiCountdown } from "./feedback/KapiCountdown";
 import { KapiEmpty } from "./feedback/KapiEmpty";
 import { KapiAvatarGroup } from "./display/KapiAvatarGroup";
+import { KapiMessageBubble } from "./chat/KapiMessageBubble";
+import { KapiComposer } from "./chat/KapiComposer";
+import { KapiChatDivider } from "./chat/KapiChatDivider";
+import { KapiChatList } from "./chat/KapiChatList";
+import { KapiChatThread } from "./chat/KapiChatThread";
+import { KapiTypingIndicator } from "./chat/KapiTypingIndicator";
 import { KapiShortcutsHelp } from "./overlays/KapiShortcutsHelp";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
@@ -115,6 +121,66 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  messageBubble: (m) => ({
+    // Saliente con hora y estado (autor sólo se dibuja en entrantes): dos renders cubren todas las partes.
+    renders: [
+      {
+        ui: (
+          <KapiMessageBubble author="Ana" reply="Cita" media={<span>img</span>} time="10:42" classNames={m}>
+            Hola
+          </KapiMessageBubble>
+        )
+      },
+      {
+        ui: (
+          <KapiMessageBubble outgoing time="10:43" status="read" classNames={m}>
+            Chau
+          </KapiMessageBubble>
+        )
+      }
+    ]
+  }),
+  composer: (m) => ({
+    // `leading` dibuja el `side`; sin él esa parte no existe.
+    renders: [{ ui: <KapiComposer onSubmit={() => {}} leading={<span>+</span>} classNames={m} /> }]
+  }),
+  chatDivider: (m) => ({ renders: [{ ui: <KapiChatDivider classNames={m}>Hoy</KapiChatDivider> }] }),
+  chatList: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiChatList
+            items={[{ id: "a", name: "Ana", preview: "Hola", time: "10:42" }]}
+            activeId="a"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  chatThread: (m) => ({
+    // La píldora sólo existe con el hilo despegado del fondo y mensajes sin ver. jsdom no calcula
+    // layout (el hilo siempre está "al fondo"), así que se simulan las métricas a mano y se vuelve a
+    // renderizar, igual que `KapiChatThread.test.tsx`.
+    renders: [
+      {
+        ui: <KapiChatThread classNames={m}>x</KapiChatThread>,
+        after: ({ container, rerender }) => {
+          const scroll = container.querySelector<HTMLElement>('[data-slot="chatThread-scroll"]')!;
+          for (const [key, value] of Object.entries({ scrollTop: 0, scrollHeight: 1000, clientHeight: 200 }))
+            Object.defineProperty(scroll, key, { configurable: true, writable: true, value });
+          rerender(
+            <KapiChatThread classNames={m} unseen={3}>
+              x
+            </KapiChatThread>
+          );
+        }
+      }
+    ]
+  }),
+  typingIndicator: (m) => ({
+    renders: [{ ui: <KapiTypingIndicator names={["Ana"]} classNames={m} /> }]
   }),
   shortcutsHelp: (m) => ({
     // La lista sale del registro de atajos, que es un singleton de módulo: se da de alta uno al

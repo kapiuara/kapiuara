@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (540)
+  // Tipos y componentes con prefijo Kapi (546)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -542,6 +542,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCanvasFormProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
+  "KapiChatDividerClassNames",
   "KapiChatDividerProps",
   "KapiChatDividerVariant",
   "KapiChatEntry",
@@ -551,8 +552,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiChatMessage",
   "KapiChatStatus",
   "KapiChatListLabels",
+  "KapiChatListClassNames",
   "KapiChatListProps",
   "KapiChatThreadLabels",
+  "KapiChatThreadClassNames",
   "KapiChatThreadProps",
   "KapiCheckCardProps",
   "KapiChecklistItem",
@@ -604,6 +607,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCommentComposerProps",
   "KapiCommentProps",
   "KapiComposerLabels",
+  "KapiComposerClassNames",
   "KapiComposerProps",
   "KapiConfirmLabels",
   "KapiConfirmOptions",
@@ -729,6 +733,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiMenuItem",
   "KapiMenuItemTone",
   "KapiMessageBubbleLabels",
+  "KapiMessageBubbleClassNames",
   "KapiMessageBubbleProps",
   "KapiModalLabels",
   "KapiModalProps",
@@ -979,6 +984,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTreeProps",
   "KapiTruncateProps",
   "KapiTypingIndicatorLabels",
+  "KapiTypingIndicatorClassNames",
   "KapiTypingIndicatorProps",
   "KapiUnsavedBarLabels",
   "KapiUnsavedBarProps",

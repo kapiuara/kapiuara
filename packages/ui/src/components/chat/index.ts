@@ -13,9 +13,26 @@ export type {
   KapiChatMessage,
   KapiChatStatus
 } from "./chatLogic";
-export type { KapiChatDividerProps, KapiChatDividerVariant } from "./KapiChatDivider";
-export type { KapiChatConversation, KapiChatListLabels, KapiChatListProps } from "./KapiChatList";
-export type { KapiChatThreadLabels, KapiChatThreadProps } from "./KapiChatThread";
-export type { KapiComposerLabels, KapiComposerProps } from "./KapiComposer";
-export type { KapiMessageBubbleLabels, KapiMessageBubbleProps } from "./KapiMessageBubble";
-export type { KapiTypingIndicatorLabels, KapiTypingIndicatorProps } from "./KapiTypingIndicator";
+export type {
+  KapiChatDividerClassNames,
+  KapiChatDividerProps,
+  KapiChatDividerVariant
+} from "./KapiChatDivider";
+export type {
+  KapiChatConversation,
+  KapiChatListClassNames,
+  KapiChatListLabels,
+  KapiChatListProps
+} from "./KapiChatList";
+export type { KapiChatThreadClassNames, KapiChatThreadLabels, KapiChatThreadProps } from "./KapiChatThread";
+export type { KapiComposerClassNames, KapiComposerLabels, KapiComposerProps } from "./KapiComposer";
+export type {
+  KapiMessageBubbleClassNames,
+  KapiMessageBubbleLabels,
+  KapiMessageBubbleProps
+} from "./KapiMessageBubble";
+export type {
+  KapiTypingIndicatorClassNames,
+  KapiTypingIndicatorLabels,
+  KapiTypingIndicatorProps
+} from "./KapiTypingIndicator";

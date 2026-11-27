@@ -16,7 +16,9 @@ import { KapiTextarea } from "../inputs/KapiTextarea";
 import { assignRef, joinIds } from "../inputs/fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { COMPOSER_SLOTS } from "./composerSlots";
 import "./chat.css";
 
 export type KapiComposerLabels = {
@@ -38,6 +40,9 @@ export const DEFAULT_COMPOSER_LABELS: KapiComposerLabels = {
 };
 
 type OwnKeys = "value" | "defaultValue" | "onChange" | "onSubmit" | "children" | "className" | "style";
+
+/** Partes de `KapiComposer` que acepta `classNames` (`root`, `field`, `side`, `input`, `send`). */
+export type KapiComposerClassNames = KapiClassNames<"composer">;
 
 /**
  * Los atributos nativos (`name`, `id`, `rows`, `maxLength`, `onBlur`, `aria-*`…) van al `<textarea>`;
@@ -75,6 +80,8 @@ export type KapiComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   labels?: KapiLabelsOverride<KapiComposerLabels> | undefined;
   /** Ref al `<textarea>`. */
   ref?: Ref<HTMLTextAreaElement> | undefined;
+  /** Clases por parte (`root`, `field`, `side`, `input`, `send`). Se suman a las propias. */
+  classNames?: KapiComposerClassNames | undefined;
 };
 
 /**
@@ -97,6 +104,7 @@ export const KapiComposer = ({
   maxRows = 6,
   rows = 1,
   className,
+  classNames,
   style,
   labels,
   ref,
@@ -144,16 +152,16 @@ export const KapiComposer = ({
   const named = ariaLabel !== undefined || ariaLabelledBy !== undefined || field !== null;
 
   return (
-    <div className={joinClasses("kapi-chatcomposer", className)} style={style}>
-      <div className="kapi-chatcomposer__field">
-        {leading != null && <div className="kapi-chatcomposer__side">{leading}</div>}
+    <div {...slot(COMPOSER_SLOTS, "root", classNames, className)} style={style}>
+      <div {...slot(COMPOSER_SLOTS, "field", classNames)}>
+        {leading != null && <div {...slot(COMPOSER_SLOTS, "side", classNames)}>{leading}</div>}
         <KapiTextarea
           {...rest}
           ref={(el) => {
             boxRef.current = el;
             assignRef(ref, el);
           }}
-          className="kapi-chatcomposer__input"
+          {...slot(COMPOSER_SLOTS, "input", classNames)}
           autosize
           maxRows={maxRows}
           rows={rows}
@@ -171,10 +179,10 @@ export const KapiComposer = ({
         <span id={hintId} className="kapi-sr-only">
           {tx.shortcut}
         </span>
-        {trailing != null && <div className="kapi-chatcomposer__side">{trailing}</div>}
+        {trailing != null && <div {...slot(COMPOSER_SLOTS, "side", classNames)}>{trailing}</div>}
       </div>
       <KapiIconButton
-        className="kapi-chatcomposer__send"
+        {...slot(COMPOSER_SLOTS, "send", classNames)}
         icon={<Send size={18} aria-hidden="true" />}
         aria-label={tx.send}
         disabled={!canSubmit}
