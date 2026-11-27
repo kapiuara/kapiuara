@@ -657,7 +657,18 @@ usuario.
         ejemplo de react-router 7 (`render` para el `Link`, `activeId` + `onSelect` con la URL como
         fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
         `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
-- [ ] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.** Abierta por T8, que
+- [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
+      **LOTE 2 HECHO (2026-11-27): la familia de chat entera**, sus 6 componentes
+      (`KapiMessageBubble`, `KapiComposer`, `KapiChatDivider`, `KapiChatList`, `KapiChatThread`,
+      `KapiTypingIndicator`). La lista baja de **89 a 83** y entran **33 partes**. Gate 5299 + 50 +
+      31 y build verdes.
+      - **Y el gate volvió a enseñar, igual que en el lote 1.** La regla que exige que cada clase
+        del catálogo exista en algún CSS destapó que **`.kapi-bubble__time` no aparece en ningún
+        CSS del paquete**: la hora hereda su aspecto de `.kapi-bubble__meta` y esa clase es
+        vestigial. Se declaró la parte con valor `null`, que es justo para eso, y la clase **se
+        sigue emitiendo** por si una app la apunta (su test lo fija). O sea: la parte queda
+        direccionable por `data-slot` y por `classNames` sin tocar una línea de CSS.
+      - Lo de abajo es el estado anterior, preservado. Abierta por T8, que
       dejó el mecanismo y el gate pero convirtió **7 componentes**: `KapiCard`, `KapiModal`,
       `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y `KapiPageHeader`. Medido sobre
       `PENDING_BLOCKS` de `slotCoverage.test.ts`: **90 bloques BEM pendientes** (`kapi-ac`,

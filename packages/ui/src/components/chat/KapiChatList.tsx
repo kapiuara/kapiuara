@@ -5,7 +5,9 @@ import { KapiEmpty } from "../feedback/KapiEmpty";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CHAT_LIST_SLOTS } from "./chatListSlots";
 import "./chat.css";
 
 /** Textos de la lista de conversaciones. */
@@ -46,6 +48,9 @@ export type KapiChatConversation<Id extends string = string> = {
   disabled?: boolean | undefined;
 };
 
+/** Partes de `KapiChatList` que acepta `classNames` (`root`, `item`, `avatar`, `main`, `top`, `name`, `time`, `bottom`, `preview`). */
+export type KapiChatListClassNames = KapiClassNames<"chatList">;
+
 /** Atributos nativos (`className`, `style`, `id`, `data-*`…) van al contenedor de la lista. */
 export type KapiChatListProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -63,6 +68,8 @@ export type KapiChatListProps<Id extends string = string> = Omit<
   labels?: KapiLabelsOverride<KapiChatListLabels> | undefined;
   /** Ref al contenedor de la lista. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `item`, `avatar`, `main`, `top`, `name`, `time`, `bottom`, `preview`). Se suman a las propias. */
+  classNames?: KapiChatListClassNames | undefined;
 };
 
 /**
@@ -79,6 +86,7 @@ export const KapiChatList = <Id extends string = string>({
   labels,
   ref,
   className,
+  classNames,
   ...rest
 }: KapiChatListProps<Id>) => {
   const tx = useLabels("chatList", DEFAULT_CHAT_LIST_LABELS, labels);
@@ -86,7 +94,7 @@ export const KapiChatList = <Id extends string = string>({
   const empty = emptyMessage;
   if (items.length === 0)
     return (
-      <div {...rest} ref={ref} className={joinClasses("kapi-chatlist", className)}>
+      <div {...rest} ref={ref} {...slot(CHAT_LIST_SLOTS, "root", classNames, className)}>
         {empty === undefined ? <KapiEmpty title={tx.empty} /> : empty}
       </div>
     );
@@ -96,7 +104,7 @@ export const KapiChatList = <Id extends string = string>({
       {...rest}
       ref={ref}
       role="group"
-      className={joinClasses("kapi-chatlist", className)}
+      {...slot(CHAT_LIST_SLOTS, "root", classNames, className)}
     >
       {items.map((item) => {
         const active = activeId != null && activeId === item.id;
@@ -105,25 +113,25 @@ export const KapiChatList = <Id extends string = string>({
           <button
             key={item.id}
             type="button"
-            className={joinClasses("kapi-chatlist__item", active && "kapi-chatlist__item--on")}
+            {...slot(CHAT_LIST_SLOTS, "item", classNames, active && "kapi-chatlist__item--on")}
             aria-current={active ? "page" : undefined}
             disabled={item.disabled}
             onClick={() => onSelect?.(item.id)}
           >
-            <span className="kapi-chatlist__avatar" aria-hidden="true">
+            <span {...slot(CHAT_LIST_SLOTS, "avatar", classNames)} aria-hidden="true">
               <KapiAvatar
                 name={item.name}
                 {...(item.initials !== undefined && { initials: item.initials })}
                 {...(item.avatarSrc !== undefined && { src: item.avatarSrc })}
               />
             </span>
-            <span className="kapi-chatlist__main">
-              <span className="kapi-chatlist__top">
-                <span className="kapi-chatlist__name">{item.name}</span>
-                {item.time != null && <span className="kapi-chatlist__time">{item.time}</span>}
+            <span {...slot(CHAT_LIST_SLOTS, "main", classNames)}>
+              <span {...slot(CHAT_LIST_SLOTS, "top", classNames)}>
+                <span {...slot(CHAT_LIST_SLOTS, "name", classNames)}>{item.name}</span>
+                {item.time != null && <span {...slot(CHAT_LIST_SLOTS, "time", classNames)}>{item.time}</span>}
               </span>
-              <span className="kapi-chatlist__bottom">
-                <span className="kapi-chatlist__preview">{item.preview}</span>
+              <span {...slot(CHAT_LIST_SLOTS, "bottom", classNames)}>
+                <span {...slot(CHAT_LIST_SLOTS, "preview", classNames)}>{item.preview}</span>
                 <KapiNavBadge value={unread} tone={item.unreadTone} label={`${unread} ${tx.unread}`} />
               </span>
             </span>

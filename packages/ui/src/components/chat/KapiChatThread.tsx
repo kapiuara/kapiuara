@@ -5,8 +5,10 @@ import { assignRef } from "../inputs/fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
-import { joinClasses } from "../rootProps";
 import { isAtScrollEnd, shouldFollowBottom } from "./chatLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CHAT_THREAD_SLOTS } from "./chatThreadSlots";
 import "./chat.css";
 
 /** Textos de la píldora de mensajes nuevos. */
@@ -21,6 +23,9 @@ export const DEFAULT_CHAT_THREAD_LABELS: KapiChatThreadLabels = {
   unseen: "Mensajes nuevos",
   toBottom: "Ir al final del hilo"
 };
+
+/** Partes de `KapiChatThread` que acepta `classNames` (`root`, `scroll`, `content`, `pill`). */
+export type KapiChatThreadClassNames = KapiClassNames<"chatThread">;
 
 /**
  * Atributos nativos (`className`, `style`, `id`, `data-*`…) van al contenedor; el contenido scrollea en
@@ -39,6 +44,8 @@ export type KapiChatThreadProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   labels?: KapiLabelsOverride<KapiChatThreadLabels> | undefined;
   /** Ref al elemento que scrollea. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `scroll`, `content`, `pill`). Se suman a las propias. */
+  classNames?: KapiChatThreadClassNames | undefined;
 };
 
 /**
@@ -54,6 +61,7 @@ export const KapiChatThread = ({
   labels,
   ref,
   className,
+  classNames,
   ...rest
 }: KapiChatThreadProps) => {
   const tx = useLabels("chatThread", DEFAULT_CHAT_THREAD_LABELS, labels);
@@ -160,16 +168,16 @@ export const KapiChatThread = ({
 
   const showPill = !atBottom && unseen > 0;
   return (
-    <div {...rest} className={joinClasses("kapi-chatthread", className)}>
-      <div ref={setRefs} className="kapi-chatthread__scroll" tabIndex={0}>
-        <div ref={contentRef} className="kapi-chatthread__content">
+    <div {...rest} {...slot(CHAT_THREAD_SLOTS, "root", classNames, className)}>
+      <div ref={setRefs} {...slot(CHAT_THREAD_SLOTS, "scroll", classNames)} tabIndex={0}>
+        <div ref={contentRef} {...slot(CHAT_THREAD_SLOTS, "content", classNames)}>
           {children}
         </div>
       </div>
       {showPill && (
         <button
           type="button"
-          className="kapi-chatthread__pill"
+          {...slot(CHAT_THREAD_SLOTS, "pill", classNames)}
           aria-label={`${tx.unseen}: ${unseen}. ${tx.toBottom}`}
           onClick={() => scrollToBottom(false)}
         >

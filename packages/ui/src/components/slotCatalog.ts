@@ -44,6 +44,12 @@ import { COUNTDOWN_SLOTS } from "./feedback/countdownSlots";
 import { EMPTY_SLOTS } from "./feedback/emptySlots";
 import { SHORTCUTS_HELP_SLOTS } from "./overlays/shortcutsHelpSlots";
 import { AVATAR_GROUP_SLOTS } from "./display/avatarGroupSlots";
+import { MESSAGE_BUBBLE_SLOTS } from "./chat/messageBubbleSlots";
+import { COMPOSER_SLOTS } from "./chat/composerSlots";
+import { CHAT_DIVIDER_SLOTS } from "./chat/chatDividerSlots";
+import { CHAT_LIST_SLOTS } from "./chat/chatListSlots";
+import { CHAT_THREAD_SLOTS } from "./chat/chatThreadSlots";
+import { TYPING_INDICATOR_SLOTS } from "./chat/typingIndicatorSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -62,7 +68,13 @@ export const KAPI_SLOTS = {
   countdown: COUNTDOWN_SLOTS.parts,
   empty: EMPTY_SLOTS.parts,
   shortcutsHelp: SHORTCUTS_HELP_SLOTS.parts,
-  avatarGroup: AVATAR_GROUP_SLOTS.parts
+  avatarGroup: AVATAR_GROUP_SLOTS.parts,
+  messageBubble: MESSAGE_BUBBLE_SLOTS.parts,
+  composer: COMPOSER_SLOTS.parts,
+  chatDivider: CHAT_DIVIDER_SLOTS.parts,
+  chatList: CHAT_LIST_SLOTS.parts,
+  chatThread: CHAT_THREAD_SLOTS.parts,
+  typingIndicator: TYPING_INDICATOR_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */
