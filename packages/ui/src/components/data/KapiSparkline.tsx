@@ -8,6 +8,9 @@ import { chartVars } from "./chartFrame";
 import { areaPath, linePath, linePoints } from "./lineChartLogic";
 import { sparklineLabel, sparklineMax, type KapiSparklineLabelParts } from "./sparklineLogic";
 import "./KapiSparkline.css";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SPARKLINE_SLOTS } from "./sparklineSlots";
 
 /** Textos del sparkline: sólo su nombre accesible. */
 export type KapiSparklineLabels = KapiSparklineLabelParts;
@@ -20,6 +23,9 @@ export const DEFAULT_SPARKLINE_LABELS: KapiSparklineLabels = {
   from: "de",
   to: "a"
 };
+
+/** Clases por parte del sparkline: `classNames={{ line: "mi-clase" }}`. Se SUMAN a las propias. */
+export type KapiSparklineClassNames = KapiClassNames<"sparkline">;
 
 // `slot` es un atributo nativo (shadow DOM), así que se omite del tipo nativo: la convención
 // del repo para una prop propia que choca con uno nativo.
@@ -44,6 +50,8 @@ export type KapiSparklineProps = Omit<HTMLAttributes<HTMLSpanElement>, "children
   labels?: KapiLabelsOverride<KapiSparklineLabels> | undefined;
   /** Ref al contenedor. */
   ref?: Ref<HTMLSpanElement> | undefined;
+  /** Clases por parte, para tematizar sin tocar el CSS; se suman a las internas. */
+  classNames?: KapiSparklineClassNames | undefined;
 };
 
 /**
@@ -59,11 +67,13 @@ export type KapiSparklineProps = Omit<HTMLAttributes<HTMLSpanElement>, "children
  */
 export function KapiSparkline({
   values,
-  slot = 1,
+  // La prop pública se llama `slot` (como en los otros gráficos) y chocaría con el helper `slot()`.
+  slot: paletteSlot = 1,
   tone,
   area = false,
   last = true,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -74,7 +84,7 @@ export function KapiSparkline({
   const end = points[points.length - 1];
   // `slot` es 1-based en la prop pública y 0-based en `chartVars`, como en el resto de la familia:
   // la conversión pasa por un solo lugar en vez de repetir la plantilla del token.
-  const paleta = chartVars({ slot: Math.max(1, Math.floor(slot)) - 1 }) as Record<string, string>;
+  const paleta = chartVars({ slot: Math.max(1, Math.floor(paletteSlot)) - 1 }) as Record<string, string>;
   // Con una familia propia el color sale de `--kapi-tone`, no de `var(--kapi-<nombre>)`, que no
   // existe: antes el trazo se quedaba sin color en vez de tomar el de la marca.
   const family = useToneLook("KapiSparkline", tone);
@@ -88,23 +98,27 @@ export function KapiSparkline({
     <span
       {...rest}
       ref={ref}
-      className={["kapi-sparkline", className].filter(Boolean).join(" ")}
+      {...slot(SPARKLINE_SLOTS, "root", classNames, className)}
       role="img"
       aria-label={rest["aria-label"] ?? sparklineLabel(values, text, formatDataValue)}
       style={{ ...family.style, "--kapi-chart-slot": color, ...rest.style } as CSSProperties}
     >
       <svg
-        className="kapi-sparkline__svg"
+        {...slot(SPARKLINE_SLOTS, "svg", classNames)}
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         aria-hidden="true"
         focusable="false"
       >
-        {area ? <path className="kapi-sparkline__area" d={areaPath(points)} /> : null}
-        <path className="kapi-sparkline__line" d={linePath(points)} vectorEffect="non-scaling-stroke" />
+        {area ? <path {...slot(SPARKLINE_SLOTS, "area", classNames)} d={areaPath(points)} /> : null}
+        <path
+          {...slot(SPARKLINE_SLOTS, "line", classNames)}
+          d={linePath(points)}
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       {last && end ? (
-        <span className="kapi-sparkline__last" style={chartVars({ x: end.x, y: end.y })} />
+        <span {...slot(SPARKLINE_SLOTS, "last", classNames)} style={chartVars({ x: end.x, y: end.y })} />
       ) : null}
     </span>
   );

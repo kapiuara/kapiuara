@@ -27,6 +27,11 @@ import { KapiChatDivider } from "./chat/KapiChatDivider";
 import { KapiChatList } from "./chat/KapiChatList";
 import { KapiChatThread } from "./chat/KapiChatThread";
 import { KapiTypingIndicator } from "./chat/KapiTypingIndicator";
+import { KapiBarChart } from "./data/KapiBarChart";
+import { KapiLineChart } from "./data/KapiLineChart";
+import { KapiScatterChart } from "./data/KapiScatterChart";
+import { KapiSparkline } from "./data/KapiSparkline";
+import { KapiHeatmap } from "./data/KapiHeatmap";
 import { KapiShortcutsHelp } from "./overlays/KapiShortcutsHelp";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
@@ -70,6 +75,36 @@ const options = [
 // El registro de atajos es un singleton de módulo y `KapiShortcutsHelp` dibuja sus partes sólo si
 // hay al menos un atajo con descripción: sin esto, su fixture no tendría ninguna fila que medir.
 hotkeyRegistry.register({ combo: "mod+k", description: "Buscar", group: "Navegación" });
+
+const BAR_CATS = ["Ene", "Feb", "Mar"];
+const BAR_SERIES = [
+  { id: "a", label: "Norte", values: [3, 5, 4] },
+  { id: "b", label: "Sur", values: [2, 4, 6] }
+];
+const SCATTER_SERIES = [
+  {
+    id: "a",
+    label: "Grupo A",
+    points: [
+      { x: 1, y: 2 },
+      { x: 2, y: 4 }
+    ]
+  },
+  {
+    id: "b",
+    label: "Grupo B",
+    points: [
+      { x: 3, y: 1 },
+      { x: 4, y: 3 }
+    ]
+  }
+];
+const HEAT_ROWS = ["Lun", "Mar"];
+const HEAT_COLS = ["AM", "PM"];
+const HEAT_VALUES = [
+  [1, 5],
+  [3, 9]
+];
 
 type Fixture = {
   /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
@@ -181,6 +216,96 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   typingIndicator: (m) => ({
     renders: [{ ui: <KapiTypingIndicator names={["Ana"]} classNames={m} /> }]
+  }),
+  barChart: (m) => ({
+    // Tres renders porque las partes viven en estados distintos: el gráfico con dos series (la
+    // leyenda sólo existe con más de una), la vista de tabla y el estado vacío.
+    renders: [
+      { ui: <KapiBarChart title="Ventas" categories={BAR_CATS} series={BAR_SERIES} classNames={m} /> },
+      {
+        ui: (
+          <KapiBarChart
+            title="Ventas"
+            categories={BAR_CATS}
+            series={BAR_SERIES}
+            defaultView="table"
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiBarChart title="Ventas" categories={[]} series={[]} classNames={m} /> }
+    ]
+  }),
+  lineChart: (m) => ({
+    // El área sólo se dibuja con UNA serie y la etiqueta del extremo sólo con varias: son dos
+    // gráficos distintos. Más la tabla y el vacío, como en las barras.
+    renders: [
+      {
+        ui: (
+          <KapiLineChart
+            title="Tendencia"
+            categories={BAR_CATS}
+            series={BAR_SERIES.slice(0, 1)}
+            area
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiLineChart title="Tendencia" categories={BAR_CATS} series={BAR_SERIES} classNames={m} /> },
+      {
+        ui: (
+          <KapiLineChart
+            title="Tendencia"
+            categories={BAR_CATS}
+            series={BAR_SERIES}
+            defaultView="table"
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiLineChart title="Tendencia" categories={[]} series={[]} classNames={m} /> }
+    ]
+  }),
+  scatterChart: (m) => ({
+    renders: [
+      { ui: <KapiScatterChart title="Dispersión" series={SCATTER_SERIES} classNames={m} /> },
+      {
+        ui: <KapiScatterChart title="Dispersión" series={SCATTER_SERIES} defaultView="table" classNames={m} />
+      },
+      { ui: <KapiScatterChart title="Dispersión" series={[]} classNames={m} /> }
+    ]
+  }),
+  sparkline: (m) => ({
+    // `area` dibuja el relleno; `last` (por defecto) el punto final.
+    renders: [{ ui: <KapiSparkline values={[3, 5, 4, 8]} area classNames={m} /> }]
+  }),
+  heatmap: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiHeatmap
+            title="Actividad"
+            rows={HEAT_ROWS}
+            columns={HEAT_COLS}
+            values={HEAT_VALUES}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: (
+          <KapiHeatmap
+            title="Actividad"
+            rows={HEAT_ROWS}
+            columns={HEAT_COLS}
+            values={HEAT_VALUES}
+            defaultView="table"
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiHeatmap title="Actividad" rows={[]} columns={[]} values={[]} classNames={m} /> }
+    ]
   }),
   shortcutsHelp: (m) => ({
     // La lista sale del registro de atajos, que es un singleton de módulo: se da de alta uno al

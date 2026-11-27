@@ -6,16 +6,16 @@ export type {
   KapiCalendarEvent
 } from "./KapiEventCalendar";
 export { KapiHeatmap, DEFAULT_HEATMAP_LABELS } from "./KapiHeatmap";
-export type { KapiHeatmapProps, KapiHeatmapLabels } from "./KapiHeatmap";
+export type { KapiHeatmapClassNames, KapiHeatmapProps, KapiHeatmapLabels } from "./KapiHeatmap";
 export { SEQ_STEPS } from "./heatmapLogic";
 export { KapiSparkline, DEFAULT_SPARKLINE_LABELS } from "./KapiSparkline";
-export type { KapiSparklineProps, KapiSparklineLabels } from "./KapiSparkline";
+export type { KapiSparklineClassNames, KapiSparklineProps, KapiSparklineLabels } from "./KapiSparkline";
 export type { KapiSparklineTrend, KapiSparklineLabelParts } from "./sparklineLogic";
 export { KapiLineChart } from "./KapiLineChart";
-export type { KapiLineChartProps, KapiLineChartSeries } from "./KapiLineChart";
+export type { KapiLineChartClassNames, KapiLineChartProps, KapiLineChartSeries } from "./KapiLineChart";
 export type { KapiLinePoint } from "./lineChartLogic";
 export { KapiBarChart } from "./KapiBarChart";
-export type { KapiBarChartProps, KapiBarChartSeries } from "./KapiBarChart";
+export type { KapiBarChartClassNames, KapiBarChartProps, KapiBarChartSeries } from "./KapiBarChart";
 export { DEFAULT_CHART_LABELS } from "./chartFrame";
 export type { KapiChartLabels, KapiChartUnit, KapiChartView } from "./chartFrame";
 export { DIRECT_LABEL_MAX_BARS } from "./barChartLogic";
@@ -86,6 +86,11 @@ export type {
 } from "./tableLogic";
 
 export { KapiScatterChart } from "./KapiScatterChart";
-export type { KapiScatterChartProps, KapiScatterSeries, KapiScatterPoint } from "./KapiScatterChart";
+export type {
+  KapiScatterChartClassNames,
+  KapiScatterChartProps,
+  KapiScatterSeries,
+  KapiScatterPoint
+} from "./KapiScatterChart";
 export { scatterAxis, scatterInside, scatterPosition, scatterTickLabel } from "./scatterLogic";
 export type { KapiScatterAxis } from "./scatterLogic";

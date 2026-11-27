@@ -11,6 +11,7 @@ import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot, type SlotParts, type SlotTable } from "../slotsLogic";
 
 /** Textos que comparten los gráficos. */
 export type KapiChartLabels = {
@@ -78,10 +79,18 @@ export const withChartUnit = (formatted: string, unit?: KapiChartUnit): string =
 export type KapiChartView = "chart" | "table";
 
 /**
- * El prefijo de clases del gráfico concreto. Es una unión y no un `string` porque un typo acá
- * produce marcado sin estilo que nada detecta: el CSS simplemente no engancha.
+ * Las partes que dibuja la cáscara. Cada gráfico las declara en su propia tabla de slots (su clase
+ * lleva el prefijo del bloque), así que la cáscara no recibe un prefijo sino la tabla entera: dibuja
+ * con `slot()` y respeta el `classNames` del consumidor.
  */
-export type KapiChartBlock = "kapi-barchart" | "kapi-linechart" | "kapi-scatterchart";
+export type KapiChartFramePart =
+  "head" | "title" | "empty" | "tablewrap" | "table" | "serie" | "swatch" | "legend" | "legenditem";
+
+/** La tabla de slots de un gráfico, con las partes que exige la cáscara. */
+export type KapiChartFrameSlots = SlotTable<string, SlotParts & Record<KapiChartFramePart, string | null>>;
+
+/** `classNames` del gráfico, en lo que toca a la cáscara. */
+export type KapiChartFrameClassNames = { readonly [P in KapiChartFramePart]?: string | undefined };
 
 /** Lo mínimo que la cáscara necesita saber de una serie para la leyenda y la tabla. */
 export type KapiChartSeriesInfo = {
@@ -129,8 +138,10 @@ export type KapiChartFrameProps = {
   onViewChange: (view: KapiChartView) => void;
   /** Textos ya resueltos. */
   text: KapiChartLabels;
-  /** Prefijo de las clases CSS del gráfico concreto. */
-  block: KapiChartBlock;
+  /** Tabla de slots del gráfico concreto: de ahí salen las clases y los `data-slot` de la cáscara. */
+  slots: KapiChartFrameSlots;
+  /** `classNames` del consumidor para las partes de la cáscara. */
+  classNames?: KapiChartFrameClassNames | undefined;
   /** El plot. Sólo se dibuja en la vista de gráfico. */
   children: ReactNode;
 };
@@ -177,9 +188,16 @@ export const chartVars = ({
   }) as CSSProperties;
 
 /** El cuadrito de color de una serie. El texto va con tinta, nunca con el color del dato. */
-export const ChartSwatch = ({ block, slot }: { block: KapiChartBlock; slot: number }) => (
-  <span className={`${block}__swatch`} style={chartVars({ slot })} />
-);
+export const ChartSwatch = ({
+  slots,
+  classNames,
+  index
+}: {
+  slots: KapiChartFrameSlots;
+  classNames?: KapiChartFrameClassNames | undefined;
+  /** Índice de la serie, 0-based. */
+  index: number;
+}) => <span {...slot(slots, "swatch", classNames)} style={chartVars({ slot: index })} />;
 
 export const KapiChartFrame = ({
   title,
@@ -192,16 +210,17 @@ export const KapiChartFrame = ({
   view,
   onViewChange,
   text,
-  block,
+  slots,
+  classNames,
   children
 }: KapiChartFrameProps) => {
   const formatLocale = useKapiFormatLocale();
   const empty = series.length === 0 || categories.length === 0;
   return (
     <>
-      <div className={`${block}__head`}>
+      <div {...slot(slots, "head", classNames)}>
         {title ? (
-          <div className={`${block}__title`} id={titleId}>
+          <div {...slot(slots, "title", classNames)} id={titleId}>
             {title}
           </div>
         ) : null}
@@ -219,10 +238,10 @@ export const KapiChartFrame = ({
       </div>
 
       {empty ? (
-        <p className={`${block}__empty kapi-muted`}>{text.empty}</p>
+        <p {...slot(slots, "empty", classNames, "kapi-muted")}>{text.empty}</p>
       ) : view === "table" ? (
-        <div className={`${block}__tablewrap`}>
-          <table className={`${block}__table`}>
+        <div {...slot(slots, "tablewrap", classNames)}>
+          <table {...slot(slots, "table", classNames)}>
             <thead>
               <tr>
                 <th scope="col">{text.series}</th>
@@ -238,8 +257,8 @@ export const KapiChartFrame = ({
                 ? tableRows.map((row) => (
                     <tr key={row.id}>
                       <th scope="row">
-                        <span className={`${block}__serie`}>
-                          <ChartSwatch block={block} slot={row.slot} />
+                        <span {...slot(slots, "serie", classNames)}>
+                          <ChartSwatch slots={slots} classNames={classNames} index={row.slot} />
                           {row.header}
                         </span>
                       </th>
@@ -248,17 +267,17 @@ export const KapiChartFrame = ({
                       ))}
                     </tr>
                   ))
-                : series.map((s, slot) => (
+                : series.map((s, n) => (
                     <tr key={s.id}>
                       <th scope="row">
-                        <span className={`${block}__serie`}>
-                          <ChartSwatch block={block} slot={slot} />
+                        <span {...slot(slots, "serie", classNames)}>
+                          <ChartSwatch slots={slots} classNames={classNames} index={n} />
                           {s.label}
                         </span>
                       </th>
                       {categories.map((category, i) => (
                         <td key={`${category}-${i}`}>
-                          {withChartUnit(formatDataValue(valueAt(slot, i), formatLocale), unit)}
+                          {withChartUnit(formatDataValue(valueAt(n, i), formatLocale), unit)}
                         </td>
                       ))}
                     </tr>
@@ -269,10 +288,10 @@ export const KapiChartFrame = ({
       ) : (
         <>
           {series.length > 1 ? (
-            <ul className={`${block}__legend`}>
-              {series.map((s, slot) => (
-                <li key={s.id} className={`${block}__legenditem`}>
-                  <ChartSwatch block={block} slot={slot} />
+            <ul {...slot(slots, "legend", classNames)}>
+              {series.map((s, n) => (
+                <li key={s.id} {...slot(slots, "legenditem", classNames)}>
+                  <ChartSwatch slots={slots} classNames={classNames} index={n} />
                   {s.label}
                 </li>
               ))}
