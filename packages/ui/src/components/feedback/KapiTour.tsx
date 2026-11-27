@@ -16,13 +16,19 @@ import {
 import { usePlacement } from "../../hooks/usePlacement";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { trapTabKey } from "../../hooks/focusLogic";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { TOUR_SLOTS } from "./tourSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
 import { activeHTMLElementOf, rootNodeOf, winOf } from "../../hooks/ownerDocument";
 import { usePortalRootOverride } from "../../hooks/portalRoot";
+
+/** Partes de `KapiTour` que acepta `classNames` (`root`, `highlight`, `pop`, `close`, `title`, `description`, `foot`, `progress`, `footActions`). */
+export type KapiTourClassNames = KapiClassNames<"tour">;
 
 export type KapiTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -36,6 +42,8 @@ const DEFAULT_LABELS: KapiTourLabels = {
 
 /** `className`/`style`/`id` van al popover del paso (el diálogo); la posición calculada gana sobre `style`. */
 export type KapiTourProps = KapiRootProps<HTMLDivElement> & {
+  /** Clases por parte (`root` es la capa del tour; `className` va a `pop`, el popover del paso). Se suman a las propias. */
+  classNames?: KapiTourClassNames | undefined;
   /** Pasos del tour (se saltean los cuyo selector no existe). */
   steps: readonly TourStep[];
   /** Controlado: el tour se muestra mientras sea true. */
@@ -63,6 +71,7 @@ export const KapiTour = ({
   onClose,
   markSeen,
   labels,
+  classNames,
   className,
   style,
   id,
@@ -173,12 +182,12 @@ export const KapiTour = ({
   const last = i === active.length - 1;
 
   return createPortal(
-    <div className="kapi-tour">
-      {box && <div className="kapi-tour__hl" style={box} />}
+    <div {...slot(TOUR_SLOTS, "root", classNames)}>
+      {box && <div {...slot(TOUR_SLOTS, "highlight", classNames)} style={box} />}
       <div
         ref={popRefs}
         id={id}
-        className={joinClasses("kapi-tour__pop", className)}
+        {...slot(TOUR_SLOTS, "pop", classNames, className)}
         style={{ ...style, ...popStyle }}
         role="dialog"
         aria-modal="true"
@@ -198,21 +207,21 @@ export const KapiTour = ({
       >
         <button
           type="button"
-          className="kapi-tour__x"
+          {...slot(TOUR_SLOTS, "close", classNames)}
           onClick={() => close("close-button")}
           aria-label={l.close}
         >
           ×
         </button>
-        <div className="kapi-tour__title">{step.title}</div>
-        <div className="kapi-tour__desc" id={descId}>
+        <div {...slot(TOUR_SLOTS, "title", classNames)}>{step.title}</div>
+        <div {...slot(TOUR_SLOTS, "description", classNames)} id={descId}>
           {step.description}
         </div>
-        <div className="kapi-tour__foot">
-          <span className="kapi-tour__prog">
+        <div {...slot(TOUR_SLOTS, "foot", classNames)}>
+          <span {...slot(TOUR_SLOTS, "progress", classNames)}>
             {i + 1} {l.of} {active.length}
           </span>
-          <div className="kapi-tour__foot-actions">
+          <div {...slot(TOUR_SLOTS, "footActions", classNames)}>
             {i > 0 && (
               <button type="button" className="kapi-btn" onClick={() => setI(i - 1)}>
                 {l.back}

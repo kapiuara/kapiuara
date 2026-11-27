@@ -8,7 +8,7 @@ export type {
   KapiAlertTone
 } from "./KapiAlert";
 export { KapiToastContainer, DEFAULT_TOAST_LABELS } from "./KapiToastContainer";
-export type { KapiToastContainerProps, KapiToastLabels } from "./KapiToastContainer";
+export type { KapiToastClassNames, KapiToastContainerProps, KapiToastLabels } from "./KapiToastContainer";
 export { kapiToast, toastStore, TOAST_ACTION_DURATION, TOAST_DEFAULT_DURATION } from "./toastStore";
 export type {
   KapiToastAction,
@@ -29,17 +29,18 @@ export type { KapiSkeletonProps } from "./KapiSkeleton";
 export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";
 export type {
   KapiFabAction,
+  KapiFabClassNames,
   KapiFabLabels,
   KapiFabPanelApi,
   KapiFabPlacement,
   KapiFabProps
 } from "./KapiFab";
 export { KapiTour, useKapiTour } from "./KapiTour";
-export type { KapiTourLabels, KapiTourProps } from "./KapiTour";
+export type { KapiTourClassNames, KapiTourLabels, KapiTourProps } from "./KapiTour";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./tourLogic";
 export type { TourStep as KapiTourStep } from "./tourLogic";
 export { KapiProgress } from "./KapiProgress";
-export type { KapiProgressProps, KapiProgressSize } from "./KapiProgress";
+export type { KapiProgressClassNames, KapiProgressProps, KapiProgressSize } from "./KapiProgress";
 export { formatPercent } from "./progressLogic";
 export type { KapiProgressTone } from "./progressLogic";
 export { KapiEmpty } from "./KapiEmpty";
@@ -47,11 +48,15 @@ export type { KapiEmptyClassNames, KapiEmptyProps } from "./KapiEmpty";
 export { KapiCountdown } from "./KapiCountdown";
 export type { KapiCountdownClassNames, KapiCountdownProps } from "./KapiCountdown";
 export { KapiUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./KapiUnsavedBar";
-export type { KapiUnsavedBarProps, KapiUnsavedBarLabels } from "./KapiUnsavedBar";
+export type { KapiUnsavedBarClassNames, KapiUnsavedBarProps, KapiUnsavedBarLabels } from "./KapiUnsavedBar";
 export { KapiBulkBar, DEFAULT_BULK_BAR_LABELS } from "./KapiBulkBar";
-export type { KapiBulkBarProps, KapiBulkBarLabels } from "./KapiBulkBar";
+export type { KapiBulkBarClassNames, KapiBulkBarProps, KapiBulkBarLabels } from "./KapiBulkBar";
 export { KapiOfflineBanner, DEFAULT_OFFLINE_BANNER_LABELS } from "./KapiOfflineBanner";
-export type { KapiOfflineBannerProps, KapiOfflineBannerLabels } from "./KapiOfflineBanner";
+export type {
+  KapiOfflineBannerClassNames,
+  KapiOfflineBannerProps,
+  KapiOfflineBannerLabels
+} from "./KapiOfflineBanner";
 export { DEFAULT_RESTORED_DURATION } from "./offlineBannerLogic";
 export type { KapiOfflineBannerPhase } from "./offlineBannerLogic";
 export { DEFAULT_COUNTDOWN_LABELS, DEFAULT_COUNTDOWN_LOCALE, formatDuration } from "./countdownLogic";

@@ -31,6 +31,12 @@ import { resolveDirection } from "../../hooks/directionLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { activeElementOf, winOf } from "../../hooks/ownerDocument";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { FAB_SLOTS } from "./fabSlots";
+
+/** Partes de `KapiFab` que acepta `classNames` (`root`, `panel`, `panelHead`, `panelTitle`, `panelClose`, `panelBody`, `actions`, `action`, `actionLabel`, `actionButton`, `main`, `mainIcon`). */
+export type KapiFabClassNames = KapiClassNames<"fab">;
 
 export type KapiFabAction = {
   label: string;
@@ -69,6 +75,8 @@ const PANEL_FROM_CORNER: Record<FabPhysicalCorner, FabPanelPlacement> = {
 
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
 export type KapiFabProps = KapiRootProps<HTMLDivElement> & {
+  /** Clases por parte (`root` es el contenedor flotante, `action` cada acción del speed-dial). Se suman a las propias. */
+  classNames?: KapiFabClassNames | undefined;
   /** Con acciones, el FAB se vuelve speed-dial. */
   actions?: readonly KapiFabAction[] | undefined;
   /** Ícono del botón principal. */
@@ -110,6 +118,7 @@ export const KapiFab = ({
   icon,
   label: labelProp,
   labels,
+  classNames,
   onClick,
   position = "bottom-end",
   draggable = false,
@@ -178,7 +187,7 @@ export const KapiFab = ({
     if (!open || !hasPanel) return;
     const el = panelRef.current;
     const first = el?.querySelector<HTMLElement>(
-      ".kapi-fab-panel__body :is(input, select, textarea, button, [href], [tabindex]:not([tabindex='-1']))"
+      "[data-slot='fab-panel-body'] :is(input, select, textarea, button, [href], [tabindex]:not([tabindex='-1']))"
     );
     (first ?? el)?.focus();
   }, [open, hasPanel]);
@@ -267,22 +276,19 @@ export const KapiFab = ({
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
-    "kapi-fab-wrap",
     `kapi-fab-wrap--${corner.logical}`,
     // La clase física del rincón (`--br`…) queda como gancho y para el origen del speed-dial.
     `kapi-fab-wrap--${corner.physical}`,
     draggable && "is-draggable",
     dragging && "is-dragging",
     className
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ];
 
   return createPortal(
     <div
       ref={wrapRefs}
       id={id}
-      className={cls}
+      {...slot(FAB_SLOTS, "root", classNames, ...cls)}
       style={style}
       {...(ltrFrame ? { dir: "ltr" } : {})}
       onKeyDown={onLayerKeyDown}
@@ -292,40 +298,47 @@ export const KapiFab = ({
           ref={panelRef}
           role="dialog"
           tabIndex={-1}
-          className={`kapi-fab-panel kapi-fab-panel--${placement}`}
+          {...slot(FAB_SLOTS, "panel", classNames, `kapi-fab-panel--${placement}`)}
           {...textDirAttr}
           {...(panelTitle != null ? { "aria-labelledby": titleId } : { "aria-label": label })}
         >
           {panelTitle != null && (
-            <div className="kapi-fab-panel__head">
-              <span id={titleId} className="kapi-fab-panel__title">
+            <div {...slot(FAB_SLOTS, "panelHead", classNames)}>
+              <span id={titleId} {...slot(FAB_SLOTS, "panelTitle", classNames)}>
                 {panelTitle}
               </span>
-              <button type="button" className="kapi-fab-panel__close" aria-label={tx.close} onClick={close}>
+              <button
+                type="button"
+                {...slot(FAB_SLOTS, "panelClose", classNames)}
+                aria-label={tx.close}
+                onClick={close}
+              >
                 <X size={16} strokeWidth={2.2} />
               </button>
             </div>
           )}
-          <div className="kapi-fab-panel__body">{typeof panel === "function" ? panel({ close }) : panel}</div>
+          <div {...slot(FAB_SLOTS, "panelBody", classNames)}>
+            {typeof panel === "function" ? panel({ close }) : panel}
+          </div>
         </div>
       )}
       {speed && (
-        <div className={`kapi-fab-actions${open ? " is-open" : ""}`}>
+        <div {...slot(FAB_SLOTS, "actions", classNames, open && "is-open")}>
           {actions.map((a) => (
             <button
               key={a.label}
               type="button"
-              className="kapi-fab-act"
+              {...slot(FAB_SLOTS, "action", classNames)}
               tabIndex={open ? 0 : -1}
               onClick={() => {
                 a.onClick?.();
                 setOpen(false);
               }}
             >
-              <span className="kapi-fab-act__label" {...textDirAttr}>
+              <span {...slot(FAB_SLOTS, "actionLabel", classNames)} {...textDirAttr}>
                 {a.label}
               </span>
-              <span className="kapi-fab-act__btn">{a.icon}</span>
+              <span {...slot(FAB_SLOTS, "actionButton", classNames)}>{a.icon}</span>
             </button>
           ))}
         </div>
@@ -333,14 +346,14 @@ export const KapiFab = ({
       <button
         ref={mainRef}
         type="button"
-        className="kapi-fab-main"
+        {...slot(FAB_SLOTS, "main", classNames)}
         onPointerDown={onDown}
         onClick={mainClick}
         aria-label={label}
         aria-haspopup={hasPanel ? "dialog" : undefined}
         aria-expanded={speed || hasPanel ? open : undefined}
       >
-        <span className={`kapi-fab-main__ico${speed && open ? " is-open" : ""}`}>
+        <span {...slot(FAB_SLOTS, "mainIcon", classNames, speed && open && "is-open")}>
           {icon ?? <Plus size={24} strokeWidth={2.4} />}
         </span>
       </button>

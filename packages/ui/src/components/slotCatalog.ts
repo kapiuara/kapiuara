@@ -67,6 +67,13 @@ import { LINE_CHART_SLOTS } from "./data/lineChartSlots";
 import { SCATTER_CHART_SLOTS } from "./data/scatterChartSlots";
 import { SPARKLINE_SLOTS } from "./data/sparklineSlots";
 import { HEATMAP_SLOTS } from "./data/heatmapSlots";
+import { TOAST_SLOTS } from "./feedback/toastSlots";
+import { FAB_SLOTS } from "./feedback/fabSlots";
+import { PROGRESS_SLOTS } from "./feedback/progressSlots";
+import { TOUR_SLOTS } from "./feedback/tourSlots";
+import { BULK_BAR_SLOTS } from "./feedback/bulkBarSlots";
+import { OFFLINE_BANNER_SLOTS } from "./feedback/offlineBannerSlots";
+import { UNSAVED_BAR_SLOTS } from "./feedback/unsavedBarSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -96,7 +103,14 @@ export const KAPI_SLOTS = {
   lineChart: LINE_CHART_SLOTS.parts,
   scatterChart: SCATTER_CHART_SLOTS.parts,
   sparkline: SPARKLINE_SLOTS.parts,
-  heatmap: HEATMAP_SLOTS.parts
+  heatmap: HEATMAP_SLOTS.parts,
+  toast: TOAST_SLOTS.parts,
+  fab: FAB_SLOTS.parts,
+  progress: PROGRESS_SLOTS.parts,
+  tour: TOUR_SLOTS.parts,
+  bulkBar: BULK_BAR_SLOTS.parts,
+  offlineBanner: OFFLINE_BANNER_SLOTS.parts,
+  unsavedBar: UNSAVED_BAR_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

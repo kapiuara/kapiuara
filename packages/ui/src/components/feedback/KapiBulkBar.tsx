@@ -4,11 +4,19 @@ import { selectedCountLabel } from "./bulkBarLogic";
 import "./KapiBulkBar.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { BULK_BAR_SLOTS } from "./bulkBarSlots";
+
+/** Partes de `KapiBulkBar` que acepta `classNames` (`root`, `label`, `actions`). */
+export type KapiBulkBarClassNames = KapiClassNames<"bulkBar">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Ref al `<div>` raíz de la barra. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `label`, `actions`). Se suman a las propias. */
+  classNames?: KapiBulkBarClassNames | undefined;
   /** Cantidad de filas seleccionadas. */
   count: number;
   /** Vacía la selección. */
@@ -51,6 +59,7 @@ export const KapiBulkBar = ({
   children,
   clearLabel,
   countLabel,
+  classNames,
   className,
   placement = "bottom",
   labels,
@@ -60,14 +69,14 @@ export const KapiBulkBar = ({
   return (
     <div
       {...rest}
-      className={`kapi-bulk-bar${placement === "top" ? " kapi-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
+      {...slot(BULK_BAR_SLOTS, "root", classNames, placement === "top" && "kapi-bulk-bar--top", className)}
       role="region"
       aria-label={tx.region}
     >
-      <span className="kapi-bulk-bar__label" aria-live="polite">
+      <span {...slot(BULK_BAR_SLOTS, "label", classNames)} aria-live="polite">
         {countLabel ? countLabel(count) : selectedCountLabel(count, tx)}
       </span>
-      <div className="kapi-bulk-bar__actions">
+      <div {...slot(BULK_BAR_SLOTS, "actions", classNames)}>
         {children}
         <KapiButton size="sm" variant="ghost" onClick={onClear}>
           {clearLabel ?? tx.clear}

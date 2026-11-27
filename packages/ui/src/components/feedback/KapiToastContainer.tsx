@@ -16,9 +16,15 @@ import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { modalStack } from "../overlays/modalStack";
 import { moveNode, raisePopover } from "./toastLayer";
 import { toastStore, type KapiToastItem, type KapiToastTone } from "./toastStore";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { TOAST_SLOTS } from "./toastSlots";
+
+/** Partes de `KapiToastContainer` que acepta `classNames` (`root`, `urgent`, `item`, `icon`, `message`, `description`, `action`, `close`). */
+export type KapiToastClassNames = KapiClassNames<"toast">;
 
 export type KapiToastLabels = { close: string };
 
@@ -35,6 +41,8 @@ const CONF: Record<KapiToastTone, ToastConf> = {
 
 /** `className`/`style`/`id` van a la pila de toasts (portaleada a `.kapi`, o al modal abierto de arriba). */
 export type KapiToastContainerProps = KapiRootProps<HTMLDivElement> & {
+  /** Clases por parte (`root` es la pila, `item` cada aviso). Se suman a las propias. */
+  classNames?: KapiToastClassNames | undefined;
   /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string | undefined;
   /** Textos fijos (clave `toast`). */
@@ -59,6 +67,7 @@ const supportsPopover = () =>
 export const KapiToastContainer = ({
   closeLabel: closeLabelProp,
   labels,
+  classNames,
   className,
   style,
   id,
@@ -123,13 +132,13 @@ export const KapiToastContainer = ({
     return (
       <div
         key={t.id}
-        className={`kapi-toast ${t.leaving ? "kapi-toast--out" : "kapi-toast--in"}`}
+        {...slot(TOAST_SLOTS, "item", classNames, t.leaving ? "kapi-toast--out" : "kapi-toast--in")}
         // La salida termina cuando termina su animación (duración = token), no por un número fijo.
         onAnimationEnd={(e) => {
           if (t.leaving && e.animationName === "kapi-toast-out") toastStore.remove(t.id);
         }}
       >
-        <span className={`kapi-toast__icon kapi-toast__icon--${t.tone}`}>
+        <span {...slot(TOAST_SLOTS, "icon", classNames, `kapi-toast__icon--${t.tone}`)}>
           {t.loading ? (
             // `kapi-spinner`: el gate de movimiento lo trata como loop de carga (no se congela).
             <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" />
@@ -137,11 +146,11 @@ export const KapiToastContainer = ({
             <Icon size={18} strokeWidth={2.2} color={color} />
           )}
         </span>
-        <span className="kapi-toast__msg">
+        <span {...slot(TOAST_SLOTS, "message", classNames)}>
           {t.description ? (
             <>
               <span>{t.message}</span>
-              <span className="kapi-toast__desc">{t.description}</span>
+              <span {...slot(TOAST_SLOTS, "description", classNames)}>{t.description}</span>
             </>
           ) : (
             t.message
@@ -150,7 +159,7 @@ export const KapiToastContainer = ({
         {t.action && (
           <button
             type="button"
-            className="kapi-toast__action"
+            {...slot(TOAST_SLOTS, "action", classNames)}
             onClick={() => {
               // Se cierra aunque la acción lance (el error sigue su curso).
               try {
@@ -165,7 +174,7 @@ export const KapiToastContainer = ({
         )}
         <button
           type="button"
-          className="kapi-toast__x"
+          {...slot(TOAST_SLOTS, "close", classNames)}
           aria-label={closeLabel}
           onClick={() => toastStore.dismiss(t.id)}
         >
@@ -179,7 +188,7 @@ export const KapiToastContainer = ({
     <div
       ref={regionRefs}
       id={id}
-      className={joinClasses("kapi-toasts", className)}
+      {...slot(TOAST_SLOTS, "root", classNames, className)}
       style={style}
       aria-live="polite"
       // Solo con soporte: sin la API, el atributo no aporta nada (y un UA que lo estiliza la ocultaría).
@@ -203,7 +212,7 @@ export const KapiToastContainer = ({
       }}
     >
       {/* Estable y anidada: lo que entra acá se anuncia assertive (la región más cercana manda). */}
-      <div className="kapi-toasts__urgent" aria-live="assertive">
+      <div {...slot(TOAST_SLOTS, "urgent", classNames)} aria-live="assertive">
         {list.filter((t) => t.tone === "danger").map(renderToast)}
       </div>
       {list.filter((t) => t.tone !== "danger").map(renderToast)}

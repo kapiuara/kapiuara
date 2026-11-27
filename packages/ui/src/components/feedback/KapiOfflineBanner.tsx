@@ -10,6 +10,12 @@ import {
 } from "./offlineBannerLogic";
 import "./KapiOfflineBanner.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { OFFLINE_BANNER_SLOTS } from "./offlineBannerSlots";
+
+/** Partes de `KapiOfflineBanner` que acepta `classNames` (`root`, `icon`, `text`). */
+export type KapiOfflineBannerClassNames = KapiClassNames<"offlineBanner">;
 
 export type KapiOfflineBannerLabels = { offline: string; restored: string };
 
@@ -22,6 +28,8 @@ export const DEFAULT_OFFLINE_BANNER_LABELS: KapiOfflineBannerLabels = {
 export type KapiOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del banner. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `icon`, `text`). Se suman a las propias. */
+  classNames?: KapiOfflineBannerClassNames | undefined;
   /** Fuerza el estado sin conexión (demo, tests o una verificación propia contra el servidor). */
   forceOffline?: boolean | undefined;
   /** Mostrar el aviso breve "Conexión restablecida" al volver. Default true. */
@@ -42,6 +50,7 @@ export const KapiOfflineBanner = ({
   showRestored = true,
   restoredDuration = DEFAULT_RESTORED_DURATION,
   labels,
+  classNames,
   className,
   ...rest
 }: KapiOfflineBannerProps) => {
@@ -63,9 +72,21 @@ export const KapiOfflineBanner = ({
   if (phase === "hidden") return null;
   const Icon = phase === "offline" ? WifiOff : Wifi;
   return (
-    <div {...rest} className={offlineBannerClasses(phase, className)} role="status" aria-live="polite">
-      <Icon className="kapi-offline-banner__icon" size={16} strokeWidth={2.2} aria-hidden="true" />
-      <span className="kapi-offline-banner__text">{phase === "offline" ? tx.offline : tx.restored}</span>
+    <div
+      {...rest}
+      {...slot(OFFLINE_BANNER_SLOTS, "root", classNames, offlineBannerClasses(phase, className))}
+      role="status"
+      aria-live="polite"
+    >
+      <Icon
+        {...slot(OFFLINE_BANNER_SLOTS, "icon", classNames)}
+        size={16}
+        strokeWidth={2.2}
+        aria-hidden="true"
+      />
+      <span {...slot(OFFLINE_BANNER_SLOTS, "text", classNames)}>
+        {phase === "offline" ? tx.offline : tx.restored}
+      </span>
     </div>
   );
 };

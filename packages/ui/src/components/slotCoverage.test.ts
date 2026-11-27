@@ -82,7 +82,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-badge",
   "kapi-bell",
   "kapi-btn",
-  "kapi-bulk-bar",
   "kapi-cell",
   "kapi-checkcard",
   "kapi-checklist",
@@ -103,9 +102,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-dropdown",
   "kapi-evcal",
   "kapi-expandcol",
-  "kapi-fab-act",
-  "kapi-fab-main",
-  "kapi-fab-panel",
   "kapi-facets",
   "kapi-file",
   "kapi-file-viewer",
@@ -121,10 +117,8 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-menubtn",
   "kapi-navbadge",
   "kapi-offc",
-  "kapi-offline-banner",
   "kapi-pin",
   "kapi-panelgroup",
-  "kapi-progress",
   "kapi-rating",
   "kapi-scroll-area",
   "kapi-searchchip",
@@ -145,12 +139,8 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-taginput",
   "kapi-timeline",
   "kapi-tip",
-  "kapi-toast",
-  "kapi-toasts",
-  "kapi-tour",
   "kapi-tree",
   "kapi-truncate",
-  "kapi-unsaved-bar",
   "kapi-upload",
   "kapi-wz"
 ];
@@ -554,6 +544,69 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     legend: "kapi-heatmap__legend",
     legenditem: "kapi-heatmap__legenditem",
     swatch: "kapi-heatmap__swatch"
+  },
+  toast: {
+    root: "kapi-toasts",
+    urgent: "kapi-toasts__urgent",
+    item: "kapi-toast",
+    icon: "kapi-toast__icon",
+    message: "kapi-toast__msg",
+    description: "kapi-toast__desc",
+    action: "kapi-toast__action",
+    close: "kapi-toast__x"
+  },
+  fab: {
+    root: "kapi-fab-wrap",
+    panel: "kapi-fab-panel",
+    panelHead: "kapi-fab-panel__head",
+    panelTitle: "kapi-fab-panel__title",
+    panelClose: "kapi-fab-panel__close",
+    panelBody: "kapi-fab-panel__body",
+    actions: "kapi-fab-actions",
+    action: "kapi-fab-act",
+    actionLabel: "kapi-fab-act__label",
+    actionButton: "kapi-fab-act__btn",
+    main: "kapi-fab-main",
+    mainIcon: "kapi-fab-main__ico"
+  },
+  progress: {
+    root: null,
+    head: "kapi-progress__head",
+    label: "kapi-progress__label",
+    value: "kapi-progress__value",
+    bar: "kapi-progress__bar",
+    fill: "kapi-progress__fill",
+    ring: "kapi-progress__ring",
+    track: "kapi-progress__track",
+    arc: "kapi-progress__arc",
+    center: "kapi-progress__center"
+  },
+  tour: {
+    root: "kapi-tour",
+    highlight: "kapi-tour__hl",
+    pop: "kapi-tour__pop",
+    close: "kapi-tour__x",
+    title: "kapi-tour__title",
+    description: "kapi-tour__desc",
+    foot: "kapi-tour__foot",
+    progress: "kapi-tour__prog",
+    footActions: "kapi-tour__foot-actions"
+  },
+  bulkBar: {
+    root: "kapi-bulk-bar",
+    label: "kapi-bulk-bar__label",
+    actions: "kapi-bulk-bar__actions"
+  },
+  offlineBanner: {
+    root: null,
+    icon: "kapi-offline-banner__icon",
+    text: "kapi-offline-banner__text"
+  },
+  unsavedBar: {
+    root: "kapi-unsaved-bar",
+    label: "kapi-unsaved-bar__label",
+    dot: "kapi-unsaved-bar__dot",
+    actions: "kapi-unsaved-bar__actions"
   }
 };
 
