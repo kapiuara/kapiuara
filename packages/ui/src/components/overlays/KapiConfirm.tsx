@@ -5,9 +5,15 @@ import { KapiButton, type KapiButtonTone } from "../inputs/KapiButton";
 import { KapiModal } from "./KapiModal";
 import "./KapiConfirm.css";
 import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { CONFIRM_SLOTS as SLOTS } from "./confirmSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiTone } from "../tone";
+
+/** Partes de `KapiConfirm` que acepta `classNames`: `icon`, `title`, `message` y `error`. */
+export type KapiConfirmClassNames = KapiClassNames<"confirm">;
 
 /** Tonos de `KapiConfirm`: un subconjunto de `KapiTone` más `question` (el neutro). */
 export type KapiConfirmTone = Extract<KapiTone, "danger" | "warning" | "success" | "info"> | "question";
@@ -74,6 +80,8 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
   error?: ReactNode | undefined;
   /** Click en el botón de confirmar. */
   onConfirm: () => void;
+  /** Clases por parte: `classNames={{ title: "mi-titulo" }}`. Se suman a las propias. La tarjeta se retoca con `className`. */
+  classNames?: KapiConfirmClassNames | undefined;
   /** Pedido de cierre: Cancelar, X, Escape o click en el fondo. El padre pone `open={false}`. */
   onClose: (reason: KapiCloseReason) => void;
 };
@@ -96,6 +104,7 @@ export const KapiConfirm = ({
   error,
   onConfirm,
   onClose,
+  classNames,
   className,
   style,
   id,
@@ -134,15 +143,15 @@ export const KapiConfirm = ({
         </>
       }
     >
-      <div className={`kapi-confirm__icon kapi-confirm__icon--${known}`}>
+      <div {...slot(SLOTS, "icon", classNames, `kapi-confirm__icon--${known}`)}>
         <Icon size={28} strokeWidth={2} />
       </div>
-      <div id={titleId} className="kapi-confirm__title">
+      <div id={titleId} {...slot(SLOTS, "title", classNames)}>
         {title}
       </div>
-      {message && <div className="kapi-confirm__msg">{message}</div>}
+      {message && <div {...slot(SLOTS, "message", classNames)}>{message}</div>}
       {error !== undefined && error !== null && error !== false && (
-        <div className="kapi-confirm__error" role="alert">
+        <div {...slot(SLOTS, "error", classNames)} role="alert">
           {error}
         </div>
       )}

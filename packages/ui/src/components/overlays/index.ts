@@ -3,19 +3,29 @@ export { KapiContextMenu } from "./KapiContextMenu";
 export type { KapiMenuItem, KapiContextMenuProps } from "./KapiContextMenu";
 export type { KapiMenuItemTone } from "../tone";
 export { KapiMenuButton } from "./KapiMenuButton";
-export type { KapiMenuButtonProps } from "./KapiMenuButton";
+export type { KapiMenuButtonClassNames, KapiMenuButtonProps } from "./KapiMenuButton";
 export { KapiTooltip } from "./KapiTooltip";
 export type { KapiTooltipProps, KapiTooltipSide } from "./KapiTooltip";
 export { KapiPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./KapiPhotoView";
 export type { KapiPhotoViewLabels, KapiPhotoViewProps } from "./KapiPhotoView";
 export { KapiShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./KapiShapeSheet";
-export type { KapiShapeSheetProps, KapiShapeSheetLabels } from "./KapiShapeSheet";
+export type { KapiShapeSheetClassNames, KapiShapeSheetProps, KapiShapeSheetLabels } from "./KapiShapeSheet";
 export { KapiModal, DEFAULT_MODAL_LABELS } from "./KapiModal";
 export type { KapiModalClassNames, KapiModalLabels, KapiModalProps, KapiModalSize } from "./KapiModal";
 export { KapiSplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./KapiSplitModal";
-export type { KapiSplitModalAside, KapiSplitModalProps, KapiSplitModalLabels } from "./KapiSplitModal";
+export type {
+  KapiSplitModalAside,
+  KapiSplitModalClassNames,
+  KapiSplitModalProps,
+  KapiSplitModalLabels
+} from "./KapiSplitModal";
 export { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
-export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmTone } from "./KapiConfirm";
+export type {
+  KapiConfirmClassNames,
+  KapiConfirmLabels,
+  KapiConfirmProps,
+  KapiConfirmTone
+} from "./KapiConfirm";
 export { KapiDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiDialogHost";
 export type { KapiDialogHostProps, KapiDialogLabels } from "./KapiDialogHost";
 export { kapiAlertDialog, kapiCloseDialogs, kapiConfirm, kapiLoading } from "./dialogStore";
@@ -31,9 +41,14 @@ export type {
   KapiLoadingTask
 } from "./dialogStore";
 export { DEFAULT_LOADING_LABELS, KapiLoading } from "./KapiLoading";
-export type { KapiLoadingLabels, KapiLoadingProps } from "./KapiLoading";
+export type { KapiLoadingClassNames, KapiLoadingLabels, KapiLoadingProps } from "./KapiLoading";
 export { KapiOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./KapiOffcanvas";
-export type { KapiOffcanvasProps, KapiOffcanvasCompanion, KapiOffcanvasLabels } from "./KapiOffcanvas";
+export type {
+  KapiOffcanvasClassNames,
+  KapiOffcanvasProps,
+  KapiOffcanvasCompanion,
+  KapiOffcanvasLabels
+} from "./KapiOffcanvas";
 export type { KapiOffcanvasSide } from "./offcanvasSide";
 export { KapiOffcanvasStack, useKapiOffcanvasPanel, useKapiOffcanvasStack } from "./KapiOffcanvasStack";
 export type {
@@ -49,6 +64,7 @@ export { KapiCommandPalette, DEFAULT_COMMAND_PALETTE_LABELS } from "./KapiComman
 export type {
   KapiCommand,
   KapiCommandGroup,
+  KapiCommandPaletteClassNames,
   KapiCommandPaletteLabels,
   KapiCommandPaletteProps
 } from "./KapiCommandPalette";
@@ -76,9 +92,19 @@ export type {
 } from "./KapiShortcutsHelp";
 
 export { KapiViewport, DEFAULT_VIEWPORT_LABELS } from "./KapiViewport";
-export type { KapiViewportProps, KapiViewportLabels, KapiViewportState } from "./KapiViewport";
+export type {
+  KapiViewportClassNames,
+  KapiViewportProps,
+  KapiViewportLabels,
+  KapiViewportState
+} from "./KapiViewport";
 export { KapiImageViewer, DEFAULT_IMAGE_VIEWER_LABELS } from "./KapiImageViewer";
-export type { KapiImageViewerProps, KapiImageViewerLabels, KapiImageViewerItem } from "./KapiImageViewer";
+export type {
+  KapiImageViewerClassNames,
+  KapiImageViewerProps,
+  KapiImageViewerLabels,
+  KapiImageViewerItem
+} from "./KapiImageViewer";
 export {
   VIEWPORT_IDENTITY,
   clampViewport,

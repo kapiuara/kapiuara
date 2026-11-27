@@ -16,8 +16,14 @@ import type { KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
 import "./overlays.css";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { MENU_BUTTON_SLOTS as SLOTS } from "./menuButtonSlots";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+
+/** Partes de `KapiMenuButton` que acepta `classNames`: `root` (el envoltorio del disparador) y `chevron`. El menú desplegable no es una parte. */
+export type KapiMenuButtonClassNames = KapiClassNames<"menuButton">;
 
 /** Props comunes de `KapiMenuButton` (con o sin texto visible). */
 type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
@@ -47,6 +53,8 @@ type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   chevron?: boolean | undefined;
   /** `up` prefiere abrir hacia arriba; igual da vuelta si no entra. @default "down" */
   drop?: "down" | "up" | undefined;
+  /** Clases por parte: `classNames={{ chevron: "mi-flecha" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiMenuButtonClassNames | undefined;
 };
 
 /**
@@ -89,6 +97,7 @@ export const KapiMenuButton = ({
   chevron,
   "aria-label": ariaLabel,
   drop = "down",
+  classNames,
   className,
   style: wrapStyle,
   id,
@@ -157,7 +166,7 @@ export const KapiMenuButton = ({
     <span
       ref={wrapRefs}
       id={id}
-      className={joinClasses("kapi-menubtn", className)}
+      {...slot(SLOTS, "root", classNames, className)}
       style={wrapStyle}
       onKeyDown={onLayerKeyDown}
     >
@@ -178,7 +187,12 @@ export const KapiMenuButton = ({
       >
         {label}
         {showChevron && (
-          <ChevronDown className="kapi-menubtn__chevron" size={15} strokeWidth={2.2} aria-hidden="true" />
+          <ChevronDown
+            {...slot(SLOTS, "chevron", classNames, "kapi-menubtn__chevron")}
+            size={15}
+            strokeWidth={2.2}
+            aria-hidden="true"
+          />
         )}
       </KapiButton>
 

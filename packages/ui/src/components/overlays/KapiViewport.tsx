@@ -12,7 +12,9 @@ import { Maximize2, Minimize2, Minus, Plus, Scan } from "lucide-react";
 import { KapiIconButton } from "../inputs/KapiIconButton";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { VIEWPORT_SLOTS as SLOTS } from "./viewportSlots";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useElementSize } from "../../hooks/useElementSize";
 import { nextWheelZoom } from "../../hooks/wheelZoomLogic";
@@ -31,6 +33,9 @@ import {
 import "./KapiViewport.css";
 
 export type { KapiViewportState };
+
+/** Partes de `KapiViewport` que acepta `classNames`: `root` (el marco), `stage` y `controls`. */
+export type KapiViewportClassNames = KapiClassNames<"viewport">;
 
 /** Textos de `KapiViewport`. */
 export type KapiViewportLabels = {
@@ -82,6 +87,8 @@ export type KapiViewportProps = Omit<HTMLAttributes<HTMLDivElement>, "children" 
   hideFullscreen?: boolean | undefined;
   /** Textos fijos de los botones. */
   labels?: KapiLabelsOverride<KapiViewportLabels> | undefined;
+  /** Clases por parte: `classNames={{ controls: "mi-barra" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiViewportClassNames | undefined;
 };
 
 /**
@@ -112,6 +119,7 @@ export const KapiViewport = ({
   hideControls,
   hideFullscreen,
   labels,
+  classNames,
   className,
   ref,
   ...rest
@@ -283,6 +291,8 @@ export const KapiViewport = ({
   // El contenido más chico que el marco no se arrastra: el cursor lo dice antes de intentarlo.
   const arrastrable = medido && (contentWidth * vista.scale > width || contentHeight * vista.scale > height);
 
+  const rootSlot = slot(SLOTS, "root", classNames, arrastrable && "is-pannable", className);
+
   return (
     <div
       {...rest}
@@ -294,11 +304,14 @@ export const KapiViewport = ({
         if (typeof ref === "function") ref(node);
         else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
       }}
-      className={joinClasses("kapi-viewport", arrastrable && "is-pannable", className)}
+      className={rootSlot.className}
+      // Un `data-slot` que llega por `rest` gana: un `KapiViewport` embebido (el escenario de
+      // `KapiImageViewer`) es una parte del componente que lo contiene y se nombra con ese nombre.
+      data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? rootSlot["data-slot"]}
     >
       <div
         ref={stageRef}
-        className="kapi-viewport__stage"
+        {...slot(SLOTS, "stage", classNames)}
         style={{
           transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.scale})`,
           width: contentWidth,
@@ -316,7 +329,7 @@ export const KapiViewport = ({
       </div>
 
       {!hideControls && (
-        <div className="kapi-viewport__controls">
+        <div {...slot(SLOTS, "controls", classNames)}>
           <KapiIconButton
             aria-label={tx.zoomOut}
             icon={<Minus size={16} strokeWidth={2.2} />}

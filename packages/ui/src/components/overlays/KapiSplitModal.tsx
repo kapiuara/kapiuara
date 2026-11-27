@@ -15,6 +15,16 @@ import "./KapiModal.css";
 import "./KapiSplitModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SPLIT_MODAL_SLOTS as SLOTS } from "./splitModalSlots";
+
+/**
+ * Partes de `KapiSplitModal` que acepta `classNames`: `overlay` (el `<dialog>`), `split` (la fila),
+ * `root` (la tarjeta principal), `header`, `title`, `subtitle`, `close`, `body`, `footer` y las del
+ * panel lateral (`aside`, `asideHeader`, `asideTitle`, `asideClose`, `asideBody`, `asideFooter`).
+ */
+export type KapiSplitModalClassNames = KapiClassNames<"splitModal">;
 
 export type KapiSplitModalAside = {
   /** Controlled visibility of the aside. */
@@ -42,7 +52,11 @@ export const DEFAULT_SPLIT_MODAL_LABELS: KapiSplitModalLabels = {
   closePanel: "Cerrar panel"
 };
 
-export type KapiSplitModalProps = Omit<KapiModalProps, "labels"> & {
+// `classNames` se omite del tipo heredado: el de `KapiModal` nombra las partes de `modal` y este componente
+// ignoraba la prop sin avisar (el tipo la aceptaba y no hacía nada). Acá va el propio, con sus partes.
+export type KapiSplitModalProps = Omit<KapiModalProps, "labels" | "classNames"> & {
+  /** Clases por parte: `classNames={{ aside: "mi-lateral" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiSplitModalClassNames | undefined;
   /** Panel lateral acoplado a la tarjeta principal (visibilidad, contenido, lado y ancho). */
   aside?: KapiSplitModalAside | undefined;
   /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
@@ -92,6 +106,7 @@ const SplitModalDialog = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   aside,
+  classNames,
   dialogRef,
   closing
 }: SplitModalDialogProps) => {
@@ -120,12 +135,18 @@ const SplitModalDialog = ({
   const side = aside?.side ?? "left";
 
   const main = (
-    <div key="main" ref={cardRef} id={id} className={modalClasses(size, className)} style={style}>
+    <div
+      key="main"
+      ref={cardRef}
+      id={id}
+      {...slot(SLOTS, "root", classNames, modalClasses(size, className))}
+      style={style}
+    >
       {hideHeader ? (
         closeButton && (
           <button
             type="button"
-            className="kapi-modal__x kapi-modal__x--float"
+            {...slot(SLOTS, "close", classNames, "kapi-modal__x--float")}
             onClick={() => onClose("close-button")}
             aria-label={closeLabel}
           >
@@ -133,17 +154,17 @@ const SplitModalDialog = ({
           </button>
         )
       ) : (
-        <div className="kapi-modal__head">
+        <div {...slot(SLOTS, "header", classNames)}>
           <div>
-            <div id={titleId} className="kapi-modal__title">
+            <div id={titleId} {...slot(SLOTS, "title", classNames)}>
               {title}
             </div>
-            {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
+            {subtitle && <div {...slot(SLOTS, "subtitle", classNames)}>{subtitle}</div>}
           </div>
           {closeButton && (
             <button
               type="button"
-              className="kapi-modal__x"
+              {...slot(SLOTS, "close", classNames)}
               onClick={() => onClose("close-button")}
               aria-label={closeLabel}
             >
@@ -152,8 +173,8 @@ const SplitModalDialog = ({
           )}
         </div>
       )}
-      <div className="kapi-modal__body">{children}</div>
-      {footer && <div className="kapi-modal__foot">{footer}</div>}
+      <div {...slot(SLOTS, "body", classNames)}>{children}</div>
+      {footer && <div {...slot(SLOTS, "footer", classNames)}>{footer}</div>}
     </div>
   );
 
@@ -161,19 +182,19 @@ const SplitModalDialog = ({
     aside && asideOpen ? (
       <aside
         key="aside"
-        className="kapi-splitmodal__aside"
+        {...slot(SLOTS, "aside", classNames)}
         style={{ "--kapi-split-aside-w": resolveAsideWidth(aside.width) } as CSSProperties}
         aria-labelledby={aside.title ? asideTitleId : undefined}
       >
         {(aside.title || aside.onClose) && (
-          <div className="kapi-modal__head">
-            <div id={asideTitleId} className="kapi-modal__title">
+          <div {...slot(SLOTS, "asideHeader", classNames)}>
+            <div id={asideTitleId} {...slot(SLOTS, "asideTitle", classNames)}>
               {aside.title}
             </div>
             {aside.onClose && (
               <button
                 type="button"
-                className="kapi-modal__x"
+                {...slot(SLOTS, "asideClose", classNames)}
                 onClick={aside.onClose}
                 aria-label={aside.closeLabel ?? tx.closePanel}
               >
@@ -182,8 +203,8 @@ const SplitModalDialog = ({
             )}
           </div>
         )}
-        <div className="kapi-modal__body">{aside.children}</div>
-        {aside.footer && <div className="kapi-modal__foot">{aside.footer}</div>}
+        <div {...slot(SLOTS, "asideBody", classNames)}>{aside.children}</div>
+        {aside.footer && <div {...slot(SLOTS, "asideFooter", classNames)}>{aside.footer}</div>}
       </aside>
     ) : null;
 
@@ -199,7 +220,7 @@ const SplitModalDialog = ({
         ref.current = node;
         dialogRef.current = node;
       }}
-      className="kapi-modal-overlay kapi-modal-dialog"
+      {...slot(SLOTS, "overlay", classNames, "kapi-modal-dialog")}
       data-closing={closing || undefined}
       aria-modal="true"
       {...dialogNameProps({
@@ -212,7 +233,14 @@ const SplitModalDialog = ({
       {...dialogProps}
       {...backdrop}
     >
-      <div className={asideOpen ? splitModalClasses(side) : "kapi-splitmodal kapi-splitmodal--single"}>
+      <div
+        {...slot(
+          SLOTS,
+          "split",
+          classNames,
+          asideOpen ? splitModalClasses(side) : "kapi-splitmodal kapi-splitmodal--single"
+        )}
+      >
         {panels}
       </div>
     </dialog>,

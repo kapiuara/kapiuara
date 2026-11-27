@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (558)
+  // Tipos y componentes con prefijo Kapi (567)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -566,6 +566,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAsyncTask",
   "KapiCodeBlockLabels",
   "KapiCodeBlockProps",
+  "KapiCommandPaletteClassNames",
+  "KapiConfirmClassNames",
   "KapiDiffHunk",
   "KapiDiffKind",
   "KapiDiffLabels",
@@ -576,10 +578,16 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFabPanelApi",
   "KapiHighlightProps",
   "KapiHighlightSegment",
+  "KapiImageViewerClassNames",
+  "KapiLoadingClassNames",
+  "KapiMenuButtonClassNames",
+  "KapiOffcanvasClassNames",
   "KapiPropsFormField",
   "KapiPropsFormProps",
   "KapiPropsFormValue",
   "KapiPropsFormValues",
+  "KapiShapeSheetClassNames",
+  "KapiSplitModalClassNames",
   "KapiTableAction",
   "KapiTableActionHandler",
   "KapiTableActionItem",
@@ -1005,6 +1013,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiUnsavedGuardLabels",
   "KapiUnsavedGuardOptions",
   "KapiViewportChangeOptions",
+  "KapiViewportClassNames",
   "KapiViewportEventTarget",
   "KapiValueFieldProps",
   "KapiWizardLabels",

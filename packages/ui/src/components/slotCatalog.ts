@@ -32,6 +32,16 @@
  *     emite `data-slot="pageheader-…"` mientras su vecino emite `data-slot="codeBlock-…"`.
  *     Corregirlo sería un breaking de la API por una cuestión de prolijidad, así que se anota y no
  *     se toca.
+ *   - **Un componente compuesto puede nombrar a un componente interno como una parte PROPIA.** Si
+ *     `KapiImageViewer` monta un `KapiViewport` y quiere que ese elemento sea su parte `stage`, le pasa
+ *     `{...slot(IMAGE_VIEWER_SLOTS, "stage", classNames)}`: la clase y el `data-slot="imageViewer-stage"`.
+ *     El componente interno tiene que dejar que ese `data-slot` que le llega por `rest` **gane** sobre el
+ *     suyo (`KapiViewport` lo hace); sin eso el elemento diría `viewport` y la parte quedaría sin
+ *     `data-slot`, que es justo la pregunta que el atributo existe para contestar: qué componente lo dibujó.
+ *     Es la excepción DELIBERADA a la regla de passthrough del repo, donde `{...rest}` va ANTES de las
+ *     props propias para que el consumidor no pise rol, ARIA ni handlers: acá sólo `data-slot` va al revés,
+ *     y sólo en el componente que se espera embebido. Un elemento tiene un único `data-slot`: la parte
+ *     queda con el nombre del contenedor y deja de ser direccionable como `viewport-root`.
  *   - La parte va en camelCase; en el DOM se emite en kebab-case.
  *   - El valor es la clase interna que ya tenía esa parte, o `null` si no tenía ninguna (la parte
  *     sólo se vuelve direccionable). Ni el CSS ni los nombres de clase se tocan: sólo se declaran.
@@ -74,6 +84,15 @@ import { TOUR_SLOTS } from "./feedback/tourSlots";
 import { BULK_BAR_SLOTS } from "./feedback/bulkBarSlots";
 import { OFFLINE_BANNER_SLOTS } from "./feedback/offlineBannerSlots";
 import { UNSAVED_BAR_SLOTS } from "./feedback/unsavedBarSlots";
+import { COMMAND_PALETTE_SLOTS } from "./overlays/commandPaletteSlots";
+import { CONFIRM_SLOTS } from "./overlays/confirmSlots";
+import { VIEWPORT_SLOTS } from "./overlays/viewportSlots";
+import { IMAGE_VIEWER_SLOTS } from "./overlays/imageViewerSlots";
+import { LOADING_SLOTS } from "./overlays/loadingSlots";
+import { MENU_BUTTON_SLOTS } from "./overlays/menuButtonSlots";
+import { SHAPE_SHEET_SLOTS } from "./overlays/shapeSheetSlots";
+import { OFFCANVAS_SLOTS } from "./overlays/offcanvasSlots";
+import { SPLIT_MODAL_SLOTS } from "./overlays/splitModalSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -110,7 +129,16 @@ export const KAPI_SLOTS = {
   tour: TOUR_SLOTS.parts,
   bulkBar: BULK_BAR_SLOTS.parts,
   offlineBanner: OFFLINE_BANNER_SLOTS.parts,
-  unsavedBar: UNSAVED_BAR_SLOTS.parts
+  unsavedBar: UNSAVED_BAR_SLOTS.parts,
+  commandPalette: COMMAND_PALETTE_SLOTS.parts,
+  confirm: CONFIRM_SLOTS.parts,
+  viewport: VIEWPORT_SLOTS.parts,
+  imageViewer: IMAGE_VIEWER_SLOTS.parts,
+  loading: LOADING_SLOTS.parts,
+  menuButton: MENU_BUTTON_SLOTS.parts,
+  shapeSheet: SHAPE_SHEET_SLOTS.parts,
+  offcanvas: OFFCANVAS_SLOTS.parts,
+  splitModal: SPLIT_MODAL_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

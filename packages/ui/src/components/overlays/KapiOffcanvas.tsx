@@ -53,10 +53,20 @@ import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
 import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { OFFCANVAS_SLOTS as SLOTS } from "./offcanvasSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
+
+/**
+ * Partes de `KapiOffcanvas` que acepta `classNames`: `root` (el `<dialog>`), `dock`, `panel`, `resize`,
+ * `head`, `title`, `subtitle`, `close`, `body`, `footer` y las del panel acompañante (`companion`,
+ * `companionHead`, `companionTitle`, `companionSubtitle`, `companionClose`, `companionBody`, `companionFooter`).
+ */
+export type KapiOffcanvasClassNames = KapiClassNames<"offcanvas">;
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -151,6 +161,8 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   maxWidth?: number | undefined;
   /** Se llama con el ancho (px) en cada cambio por arrastre o teclado. */
   onResize?: ((width: number) => void) | undefined;
+  /** Clases por parte: `classNames={{ head: "mi-cabecera" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiOffcanvasClassNames | undefined;
 };
 
 type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
@@ -192,7 +204,8 @@ const OffcanvasDialog = ({
   resizable = false,
   minWidth = DEFAULT_OFFCANVAS_MIN_WIDTH,
   maxWidth,
-  onResize
+  onResize,
+  classNames
 }: DialogProps) => {
   const tx = useLabels("offcanvas", DEFAULT_OFFCANVAS_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
@@ -349,10 +362,10 @@ const OffcanvasDialog = ({
   const rtl = textDir === "rtl";
   const panelDir = rtl ? ({ dir: "rtl" } as const) : {};
   const mainPanel = (
-    <div key="main" ref={panelRef} className="kapi-offc__panel" {...panelDir}>
+    <div key="main" ref={panelRef} {...slot(SLOTS, "panel", classNames)} {...panelDir}>
       {canResize && (
         <div
-          className="kapi-offc__resize"
+          {...slot(SLOTS, "resize", classNames)}
           role="separator"
           aria-orientation="vertical"
           aria-label={tx.resize}
@@ -370,17 +383,17 @@ const OffcanvasDialog = ({
           onKeyDown={onHandleKey}
         />
       )}
-      <div className="kapi-offc__head">
+      <div {...slot(SLOTS, "head", classNames)}>
         <div>
-          <div id={titleId} className="kapi-modal__title">
+          <div id={titleId} {...slot(SLOTS, "title", classNames)}>
             {title}
           </div>
-          {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
+          {subtitle && <div {...slot(SLOTS, "subtitle", classNames)}>{subtitle}</div>}
         </div>
         {closeButton && (
           <button
             type="button"
-            className="kapi-modal__x"
+            {...slot(SLOTS, "close", classNames)}
             onClick={() => requestClose?.("close-button")}
             aria-label={closeLabel}
           >
@@ -388,8 +401,8 @@ const OffcanvasDialog = ({
           </button>
         )}
       </div>
-      <div className="kapi-offc__body">{children}</div>
-      {footer && <div className="kapi-offc__foot">{footer}</div>}
+      <div {...slot(SLOTS, "body", classNames)}>{children}</div>
+      {footer && <div {...slot(SLOTS, "footer", classNames)}>{footer}</div>}
     </div>
   );
   const companionPanel =
@@ -399,24 +412,26 @@ const OffcanvasDialog = ({
         ref={companionRef}
         data-closing={companionClosing || undefined}
         inert={companionClosing || undefined}
-        className="kapi-offc__panel kapi-offc__companion"
+        {...slot(SLOTS, "companion", classNames, SLOTS.parts.panel)}
         {...panelDir}
         role="complementary"
         aria-labelledby={shownCompanion.title ? companionTitleId : undefined}
         style={{ "--kapi-offc-companion-w": resolveCompanionWidth(shownCompanion.width) } as CSSProperties}
       >
         {(shownCompanion.title || shownCompanion.onClose) && (
-          <div className="kapi-offc__head">
+          <div {...slot(SLOTS, "companionHead", classNames)}>
             <div>
-              <div id={companionTitleId} className="kapi-modal__title">
+              <div id={companionTitleId} {...slot(SLOTS, "companionTitle", classNames)}>
                 {shownCompanion.title}
               </div>
-              {shownCompanion.subtitle && <div className="kapi-modal__sub">{shownCompanion.subtitle}</div>}
+              {shownCompanion.subtitle && (
+                <div {...slot(SLOTS, "companionSubtitle", classNames)}>{shownCompanion.subtitle}</div>
+              )}
             </div>
             {shownCompanion.onClose && (
               <button
                 type="button"
-                className="kapi-modal__x"
+                {...slot(SLOTS, "companionClose", classNames)}
                 onClick={shownCompanion.onClose}
                 aria-label={shownCompanion.closeLabel ?? tx.closePanel}
               >
@@ -425,8 +440,10 @@ const OffcanvasDialog = ({
             )}
           </div>
         )}
-        <div className="kapi-offc__body">{shownCompanion.children}</div>
-        {shownCompanion.footer && <div className="kapi-offc__foot">{shownCompanion.footer}</div>}
+        <div {...slot(SLOTS, "companionBody", classNames)}>{shownCompanion.children}</div>
+        {shownCompanion.footer && (
+          <div {...slot(SLOTS, "companionFooter", classNames)}>{shownCompanion.footer}</div>
+        )}
       </div>
     ) : null;
   // Keyed siblings under one stable parent: toggling the companion never remounts the main panel.
@@ -438,7 +455,7 @@ const OffcanvasDialog = ({
     <dialog
       ref={dialogRefs}
       id={id}
-      className={joinClasses("kapi-offc", resizing && "is-resizing", className)}
+      {...slot(SLOTS, "root", classNames, resizing && "is-resizing", className)}
       data-side={sideDataAttr(side)}
       data-state={phase === "open" ? "open" : "closed"}
       data-level={level}
@@ -450,7 +467,7 @@ const OffcanvasDialog = ({
       {...dialogProps}
       {...backdrop}
     >
-      <div className={companionDockClasses(companionActive)}>{panels}</div>
+      <div {...slot(SLOTS, "dock", classNames, companionDockClasses(companionActive))}>{panels}</div>
     </dialog>
   );
 };
