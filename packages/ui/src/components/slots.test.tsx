@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
 import { axe } from "../test/axe";
 import { setMediaMatches } from "../test/matchMedia";
@@ -32,6 +32,14 @@ import { KapiLineChart } from "./data/KapiLineChart";
 import { KapiScatterChart } from "./data/KapiScatterChart";
 import { KapiSparkline } from "./data/KapiSparkline";
 import { KapiHeatmap } from "./data/KapiHeatmap";
+import { KapiToastContainer } from "./feedback/KapiToastContainer";
+import { kapiToast, toastStore } from "./feedback/toastStore";
+import { KapiFab } from "./feedback/KapiFab";
+import { KapiProgress } from "./feedback/KapiProgress";
+import { KapiTour } from "./feedback/KapiTour";
+import { KapiBulkBar } from "./feedback/KapiBulkBar";
+import { KapiOfflineBanner } from "./feedback/KapiOfflineBanner";
+import { KapiUnsavedBar } from "./feedback/KapiUnsavedBar";
 import { KapiShortcutsHelp } from "./overlays/KapiShortcutsHelp";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
@@ -75,6 +83,9 @@ const options = [
 // El registro de atajos es un singleton de módulo y `KapiShortcutsHelp` dibuja sus partes sólo si
 // hay al menos un atajo con descripción: sin esto, su fixture no tendría ninguna fila que medir.
 hotkeyRegistry.register({ combo: "mod+k", description: "Buscar", group: "Navegación" });
+
+// El store de toasts es global al módulo: lo que deja un fixture lo vería el siguiente test.
+afterEach(() => act(() => toastStore.getSnapshot().forEach((t) => toastStore.remove(t.id))));
 
 const BAR_CATS = ["Ene", "Feb", "Mar"];
 const BAR_SERIES = [
@@ -306,6 +317,100 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       },
       { ui: <KapiHeatmap title="Actividad" rows={[]} columns={[]} values={[]} classNames={m} /> }
     ]
+  }),
+  toast: (m) => ({
+    // El store es global: se vacía antes y después. Hace falta uno `danger` (va al grupo `urgent`) y
+    // otro con descripción y acción (las dos partes opcionales); el resto sale de cualquier aviso.
+    renders: [
+      {
+        ui: <KapiToastContainer classNames={m} />,
+        after: () => {
+          act(() => {
+            kapiToast.show({
+              tone: "danger",
+              title: "Falló",
+              description: "Reintentá",
+              action: { label: "Reintentar", onClick: () => {} },
+              duration: Infinity
+            });
+            kapiToast.show({ tone: "success", title: "Guardado", duration: Infinity });
+          });
+        }
+      }
+    ]
+  }),
+  fab: (m) => ({
+    // Un solo render con dos FAB: el speed-dial (acciones) y el que abre un panel con título. Van juntos
+    // y no en dos renders porque `KapiFab` portalea a la PRIMERA raíz `.kapi` del documento: un segundo
+    // render dibujaría el suyo en el contenedor del primero y el scope de este no lo vería.
+    renders: [
+      {
+        ui: (
+          <>
+            <KapiFab
+              defaultOpen
+              label="Acciones"
+              actions={[{ label: "Nuevo", icon: <span>+</span> }]}
+              classNames={m}
+            />
+            <KapiFab
+              defaultOpen
+              label="Herramientas"
+              panel={<span>Contenido</span>}
+              panelTitle="Herramientas"
+              classNames={m}
+            />
+          </>
+        )
+      }
+    ]
+  }),
+  progress: (m) => ({
+    // Barra y anillo dibujan partes distintas; `label` y `showValue` abren `head`/`value`/`center`.
+    renders: [
+      { ui: <KapiProgress value={40} label="Avance" showValue classNames={m} /> },
+      { ui: <KapiProgress variant="circle" value={40} label="Avance" showValue classNames={m} /> }
+    ]
+  }),
+  tour: (m) => ({
+    // El paso apunta a un elemento que tiene que existir: sin él el tour se cierra solo.
+    renders: [
+      {
+        ui: (
+          <>
+            <button type="button" id="slots-tour-target">
+              Objetivo
+            </button>
+            <KapiTour
+              open
+              onClose={() => {}}
+              steps={[
+                { element: "#slots-tour-target", title: "Paso uno", description: "Acá" },
+                { element: "#slots-tour-target", title: "Paso dos", description: "Y acá" }
+              ]}
+              classNames={m}
+            />
+          </>
+        )
+      }
+    ]
+  }),
+  bulkBar: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiBulkBar count={2} onClear={() => {}} classNames={m}>
+            <button type="button">Eliminar</button>
+          </KapiBulkBar>
+        )
+      }
+    ]
+  }),
+  offlineBanner: (m) => ({
+    renders: [{ ui: <KapiOfflineBanner forceOffline classNames={m} /> }]
+  }),
+  unsavedBar: (m) => ({
+    renders: [{ ui: <KapiUnsavedBar count={3} onDiscard={() => {}} onSave={() => {}} classNames={m} /> }]
   }),
   shortcutsHelp: (m) => ({
     // La lista sale del registro de atajos, que es un singleton de módulo: se da de alta uno al

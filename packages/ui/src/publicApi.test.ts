@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (551)
+  // Tipos y componentes con prefijo Kapi (558)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -530,6 +530,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBreadcrumbProps",
   "KapiBreakpoint",
   "KapiBreakpoints",
+  "KapiBulkBarClassNames",
   "KapiBulkBarLabels",
   "KapiBulkBarProps",
   "KapiButtonAppearance",
@@ -661,6 +662,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiEmptyProps",
   "KapiEventFieldProps",
   "KapiFabAction",
+  "KapiFabClassNames",
   "KapiFabLabels",
   "KapiFabPlacement",
   "KapiFabProps",
@@ -757,6 +759,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiOffcanvasPanelConfig",
   "KapiOffcanvasProps",
   "KapiOffcanvasStackControls",
+  "KapiOfflineBannerClassNames",
   "KapiOfflineBannerLabels",
   "KapiOfflineBannerPhase",
   "KapiOfflineBannerProps",
@@ -790,6 +793,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPopoverSide",
   "KapiPopoverSize",
   "KapiPopoverWidth",
+  "KapiProgressClassNames",
   "KapiProgressProps",
   "KapiProgressSize",
   "KapiProgressTone",
@@ -968,6 +972,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiToneName",
   "KapiToneSchemes",
   "KapiToastAction",
+  "KapiToastClassNames",
   "KapiToastContainerProps",
   "KapiToastItem",
   "KapiToastLabels",
@@ -981,6 +986,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiToastUpdate",
   "KapiTooltipProps",
   "KapiTooltipSide",
+  "KapiTourClassNames",
   "KapiTourLabels",
   "KapiTourProps",
   "KapiTourStep",
@@ -991,6 +997,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTypingIndicatorLabels",
   "KapiTypingIndicatorClassNames",
   "KapiTypingIndicatorProps",
+  "KapiUnsavedBarClassNames",
   "KapiUnsavedBarLabels",
   "KapiUnsavedBarProps",
   "KapiUnsavedGuard",

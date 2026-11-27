@@ -4,11 +4,19 @@ import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./KapiUnsavedBar.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { UNSAVED_BAR_SLOTS } from "./unsavedBarSlots";
+
+/** Partes de `KapiUnsavedBar` que acepta `classNames` (`root`, `label`, `dot`, `actions`). */
+export type KapiUnsavedBarClassNames = KapiClassNames<"unsavedBar">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type KapiUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Ref al `<div>` raíz de la barra. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `label`, `dot`, `actions`). Se suman a las propias. */
+  classNames?: KapiUnsavedBarClassNames | undefined;
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
   count?: number | undefined;
   /** Click en "Descartar". */
@@ -62,6 +70,7 @@ export const KapiUnsavedBar = ({
   saving = false,
   discardLabel,
   saveLabel,
+  classNames,
   className,
   countLabel,
   labels,
@@ -71,15 +80,15 @@ export const KapiUnsavedBar = ({
   return (
     <div
       {...rest}
-      className={`kapi-unsaved-bar${className ? ` ${className}` : ""}`}
+      {...slot(UNSAVED_BAR_SLOTS, "root", classNames, className)}
       role="region"
       aria-label={tx.region}
     >
-      <span className="kapi-unsaved-bar__label" role="status">
-        <span className="kapi-unsaved-bar__dot" aria-hidden="true" />
+      <span {...slot(UNSAVED_BAR_SLOTS, "label", classNames)} role="status">
+        <span {...slot(UNSAVED_BAR_SLOTS, "dot", classNames)} aria-hidden="true" />
         {countLabel ? countLabel(count) : unsavedCountLabel(count, tx)}
       </span>
-      <div className="kapi-unsaved-bar__actions">
+      <div {...slot(UNSAVED_BAR_SLOTS, "actions", classNames)}>
         <KapiButton size="sm" variant="ghost" onClick={onDiscard} disabled={saving}>
           {discardLabel ?? tx.discard}
         </KapiButton>

@@ -7,7 +7,13 @@ import {
   progressClasses,
   type KapiProgressTone
 } from "./progressLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { PROGRESS_SLOTS } from "./progressSlots";
 import "./feedback.css";
+
+/** Partes de `KapiProgress` que acepta `classNames` (`root`, `head`, `label`, `value`, `bar`, `fill`, `ring`, `track`, `arc`, `center`). */
+export type KapiProgressClassNames = KapiClassNames<"progress">;
 
 export type KapiProgressSize = "sm" | "md" | "lg";
 
@@ -18,6 +24,8 @@ export type KapiProgressSize = "sm" | "md" | "lg";
 export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (la barra dibuja `head`/`bar`/`fill`/`value`; el anillo `ring`/`track`/`arc`/`center`). Se suman a las propias. */
+  classNames?: KapiProgressClassNames | undefined;
   /** Avance 0–100 (se clampa). */
   value: number;
   /** Forma: barra horizontal o anillo. */
@@ -44,12 +52,14 @@ export function KapiProgress({
   label,
   showValue = false,
   "aria-label": ariaLabel,
+  classNames,
   className,
   ...rest
 }: KapiProgressProps) {
   // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
   const family = useToneLook("KapiProgress", tone);
   const pct = clampPercent(value);
+  // La base y los modificadores (tono, tamaño, forma) los arma `progressClasses`: `root` es `null`.
   const classes = progressClasses({ tone: family.tone, size, variant, className });
   const aria = {
     role: "progressbar",
@@ -65,12 +75,22 @@ export function KapiProgress({
     const r = (box - stroke) / 2;
     const { circumference, offset } = circleDash(pct, r);
     return (
-      <div {...rest} className={classes} style={{ ...family.style, ...rest.style }}>
-        <div className="kapi-progress__ring" style={{ width: box, height: box }} {...aria}>
+      <div
+        {...rest}
+        {...slot(PROGRESS_SLOTS, "root", classNames, classes)}
+        style={{ ...family.style, ...rest.style }}
+      >
+        <div {...slot(PROGRESS_SLOTS, "ring", classNames)} style={{ width: box, height: box }} {...aria}>
           <svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} aria-hidden>
-            <circle className="kapi-progress__track" cx={box / 2} cy={box / 2} r={r} strokeWidth={stroke} />
             <circle
-              className="kapi-progress__arc"
+              {...slot(PROGRESS_SLOTS, "track", classNames)}
+              cx={box / 2}
+              cy={box / 2}
+              r={r}
+              strokeWidth={stroke}
+            />
+            <circle
+              {...slot(PROGRESS_SLOTS, "arc", classNames)}
               cx={box / 2}
               cy={box / 2}
               r={r}
@@ -80,23 +100,27 @@ export function KapiProgress({
               transform={`rotate(-90 ${box / 2} ${box / 2})`}
             />
           </svg>
-          {showValue && <span className="kapi-progress__center">{formatPercent(pct)}</span>}
+          {showValue && <span {...slot(PROGRESS_SLOTS, "center", classNames)}>{formatPercent(pct)}</span>}
         </div>
-        {label && <span className="kapi-progress__label">{label}</span>}
+        {label && <span {...slot(PROGRESS_SLOTS, "label", classNames)}>{label}</span>}
       </div>
     );
   }
 
   return (
-    <div {...rest} className={classes} style={{ ...family.style, ...rest.style }}>
+    <div
+      {...rest}
+      {...slot(PROGRESS_SLOTS, "root", classNames, classes)}
+      style={{ ...family.style, ...rest.style }}
+    >
       {(label || showValue) && (
-        <div className="kapi-progress__head">
-          {label && <span className="kapi-progress__label">{label}</span>}
-          {showValue && <span className="kapi-progress__value">{formatPercent(pct)}</span>}
+        <div {...slot(PROGRESS_SLOTS, "head", classNames)}>
+          {label && <span {...slot(PROGRESS_SLOTS, "label", classNames)}>{label}</span>}
+          {showValue && <span {...slot(PROGRESS_SLOTS, "value", classNames)}>{formatPercent(pct)}</span>}
         </div>
       )}
-      <div className="kapi-progress__bar" {...aria}>
-        <div className="kapi-progress__fill" style={{ width: `${pct}%` }} />
+      <div {...slot(PROGRESS_SLOTS, "bar", classNames)} {...aria}>
+        <div {...slot(PROGRESS_SLOTS, "fill", classNames)} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
