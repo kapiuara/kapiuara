@@ -3,11 +3,17 @@ import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SHAPE_SHEET_SLOTS as SLOTS } from "./shapeSheetSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useDismiss } from "../../hooks/useDismiss";
+
+/** Partes de `KapiShapeSheet` que acepta `classNames`: `root`, `fab`, `sheet`, `head`, `title`, `close` y `body`. */
+export type KapiShapeSheetClassNames = KapiClassNames<"shapeSheet">;
 
 /** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
 export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
@@ -29,6 +35,8 @@ export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
   defaultOpen?: boolean | undefined;
   /** Se llama al abrir o cerrar (FAB, botón cerrar, Escape, click afuera). */
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /** Clases por parte: `classNames={{ head: "mi-cabecera" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiShapeSheetClassNames | undefined;
 };
 
 /**
@@ -58,7 +66,8 @@ export const KapiShapeSheet = ({
   ref,
   open: openProp,
   defaultOpen = false,
-  onOpenChange
+  onOpenChange,
+  classNames
 }: KapiShapeSheetProps) => {
   const tx = useLabels("shapeSheet", DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,14 +112,14 @@ export const KapiShapeSheet = ({
     <div
       ref={rootRefs}
       id={id}
-      className={joinClasses("kapi-shape", open && "kapi-shape--open", className)}
+      {...slot(SLOTS, "root", classNames, open && "kapi-shape--open", className)}
       style={open ? { ...style, width, height } : style}
       onKeyDown={onLayerKeyDown}
     >
       <button
         ref={fabRef}
         type="button"
-        className="kapi-shape__fab"
+        {...slot(SLOTS, "fab", classNames)}
         inert={open}
         onClick={() => setOpen(true)}
         aria-expanded={open}
@@ -121,21 +130,21 @@ export const KapiShapeSheet = ({
 
       <div
         ref={sheetRef}
-        className="kapi-shape__sheet"
+        {...slot(SLOTS, "sheet", classNames)}
         inert={!open}
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <div className="kapi-shape__head">
-          <span className="kapi-shape__title" id={titleId}>
+        <div {...slot(SLOTS, "head", classNames)}>
+          <span {...slot(SLOTS, "title", classNames)} id={titleId}>
             {title}
           </span>
-          <button type="button" className="kapi-shape__close" onClick={dismiss} aria-label={tx.close}>
+          <button type="button" {...slot(SLOTS, "close", classNames)} onClick={dismiss} aria-label={tx.close}>
             <Minus size={16} strokeWidth={2.4} />
           </button>
         </div>
-        <div className="kapi-shape__body" ref={bodyRef}>
+        <div {...slot(SLOTS, "body", classNames)} ref={bodyRef}>
           {children}
         </div>
       </div>

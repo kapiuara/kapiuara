@@ -85,10 +85,8 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-cell",
   "kapi-checkcard",
   "kapi-checklist",
-  "kapi-cmdk",
   "kapi-comment",
   "kapi-composer",
-  "kapi-confirm",
   "kapi-cpanel",
   "kapi-ctxitem",
   "kapi-ctxlist",
@@ -110,22 +108,15 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-inputgroup",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
-  "kapi-viewport",
-  "kapi-imgviewer",
-  "kapi-loading",
   "kapi-masonry",
-  "kapi-menubtn",
   "kapi-navbadge",
-  "kapi-offc",
   "kapi-pin",
   "kapi-panelgroup",
   "kapi-rating",
   "kapi-scroll-area",
   "kapi-searchchip",
   "kapi-seg",
-  "kapi-shape",
   "kapi-slider",
-  "kapi-splitmodal",
   "kapi-statcard",
   "kapi-step",
   "kapi-stepper",
@@ -169,6 +160,10 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
   "kapi-heatmap__cellwrap":
     "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); `KapiTooltip` no reenvía `data-*`. La marca visible es `cell`",
+  "kapi-menubtn__chevron":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (la flecha hereda tamaño y color del botón). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `chevron` y se retoca por ahí",
+  "kapi-menubtn__menu":
+    "el menú desplegable de `KapiMenuButton`: lo dibuja `MenuList`, que sólo reenvía `className`/`style`/`id`/ARIA y no `data-*` (lo comparten `KapiContextMenu` y el menú de cuenta), así que no podría llevar `data-slot`. Además lo posicionan `usePlacement` y sus modificadores `--top`/`--bottom`/`--left`/`--right`. La marca visible del componente es `root`",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -185,9 +180,7 @@ const DEFERRED_ELEMENTS: Readonly<Record<string, string>> = {
 
 /** Archivos sin convertir que usan clases de partes ya declaradas por otro componente (se comparten). */
 const SHARED_UNCONVERTED: readonly string[] = [
-  "components/layout/KapiRailAccount.tsx", // `kapi-rail__item` / `__label`: el ítem de cuenta del pie del rail
-  "components/overlays/KapiOffcanvas.tsx", // `kapi-modal__title` / `__sub` / `__x`: reusa la cabecera del modal
-  "components/overlays/KapiSplitModal.tsx" // `kapi-modal__head` / `__body` / `__foot`…: reusa el marco del modal
+  "components/layout/KapiRailAccount.tsx" // `kapi-rail__item` / `__label`: el ítem de cuenta del pie del rail
 ];
 
 /** Clases del catálogo que existen en el DOM pero ninguna regla CSS las nombra (hoy no tienen estilo propio). */
@@ -607,6 +600,97 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     label: "kapi-unsaved-bar__label",
     dot: "kapi-unsaved-bar__dot",
     actions: "kapi-unsaved-bar__actions"
+  },
+  commandPalette: {
+    root: "kapi-cmdk",
+    search: "kapi-cmdk__search",
+    searchIcon: "kapi-cmdk__search-icon",
+    input: "kapi-cmdk__input",
+    list: "kapi-cmdk__list",
+    group: "kapi-cmdk__group",
+    groupLabel: "kapi-cmdk__group-label",
+    item: "kapi-cmdk__item",
+    icon: "kapi-cmdk__icon",
+    label: "kapi-cmdk__label",
+    trailing: "kapi-cmdk__trailing",
+    empty: "kapi-cmdk__empty",
+    footer: "kapi-cmdk__foot"
+  },
+  confirm: {
+    icon: "kapi-confirm__icon",
+    title: "kapi-confirm__title",
+    message: "kapi-confirm__msg",
+    error: "kapi-confirm__error"
+  },
+  viewport: {
+    root: "kapi-viewport",
+    stage: "kapi-viewport__stage",
+    controls: "kapi-viewport__controls"
+  },
+  imageViewer: {
+    root: "kapi-imgviewer",
+    bar: "kapi-imgviewer__bar",
+    title: "kapi-imgviewer__title",
+    count: "kapi-imgviewer__count",
+    stage: "kapi-imgviewer__stage",
+    img: "kapi-imgviewer__img",
+    prev: "kapi-imgviewer__prev",
+    next: "kapi-imgviewer__next",
+    caption: "kapi-imgviewer__caption"
+  },
+  loading: {
+    overlay: "kapi-loading-overlay",
+    root: "kapi-loading",
+    message: "kapi-loading__msg"
+  },
+  menuButton: {
+    root: "kapi-menubtn",
+    chevron: null
+  },
+  shapeSheet: {
+    root: "kapi-shape",
+    fab: "kapi-shape__fab",
+    sheet: "kapi-shape__sheet",
+    head: "kapi-shape__head",
+    title: "kapi-shape__title",
+    close: "kapi-shape__close",
+    body: "kapi-shape__body"
+  },
+  offcanvas: {
+    root: "kapi-offc",
+    dock: "kapi-offc__dock",
+    panel: "kapi-offc__panel",
+    resize: "kapi-offc__resize",
+    head: "kapi-offc__head",
+    title: "kapi-modal__title",
+    subtitle: "kapi-modal__sub",
+    close: "kapi-modal__x",
+    body: "kapi-offc__body",
+    footer: "kapi-offc__foot",
+    companion: "kapi-offc__companion",
+    companionHead: "kapi-offc__head",
+    companionTitle: "kapi-modal__title",
+    companionSubtitle: "kapi-modal__sub",
+    companionClose: "kapi-modal__x",
+    companionBody: "kapi-offc__body",
+    companionFooter: "kapi-offc__foot"
+  },
+  splitModal: {
+    overlay: "kapi-modal-overlay",
+    split: null,
+    root: "kapi-modal",
+    header: "kapi-modal__head",
+    title: "kapi-modal__title",
+    subtitle: "kapi-modal__sub",
+    close: "kapi-modal__x",
+    body: "kapi-modal__body",
+    footer: "kapi-modal__foot",
+    aside: "kapi-splitmodal__aside",
+    asideHeader: "kapi-modal__head",
+    asideTitle: "kapi-modal__title",
+    asideClose: "kapi-modal__x",
+    asideBody: "kapi-modal__body",
+    asideFooter: "kapi-modal__foot"
   }
 };
 

@@ -41,6 +41,15 @@ import { KapiBulkBar } from "./feedback/KapiBulkBar";
 import { KapiOfflineBanner } from "./feedback/KapiOfflineBanner";
 import { KapiUnsavedBar } from "./feedback/KapiUnsavedBar";
 import { KapiShortcutsHelp } from "./overlays/KapiShortcutsHelp";
+import { KapiCommandPalette } from "./overlays/KapiCommandPalette";
+import { KapiConfirm } from "./overlays/KapiConfirm";
+import { KapiViewport } from "./overlays/KapiViewport";
+import { KapiImageViewer } from "./overlays/KapiImageViewer";
+import { KapiLoading } from "./overlays/KapiLoading";
+import { KapiMenuButton } from "./overlays/KapiMenuButton";
+import { KapiShapeSheet } from "./overlays/KapiShapeSheet";
+import { KapiOffcanvas } from "./overlays/KapiOffcanvas";
+import { KapiSplitModal } from "./overlays/KapiSplitModal";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
 import { slotName } from "./slotsLogic";
@@ -416,6 +425,166 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     // La lista sale del registro de atajos, que es un singleton de módulo: se da de alta uno al
     // cargar el archivo (ver arriba) para que haya una fila que medir.
     renders: [{ ui: <KapiShortcutsHelp open onClose={() => {}} mac={false} classNames={m} /> }]
+  }),
+  commandPalette: (m) => ({
+    // Con comandos salen `group`, `groupLabel`, `item` y sus tres contenidos; sin grupos sale `empty`.
+    // Van juntas en UN render: la paleta portalea a la PRIMERA raíz `.kapi` del documento, y un segundo
+    // `renderKapi` dibujaría la suya en el contenedor del primero.
+    renders: [
+      {
+        ui: (
+          <>
+            <KapiCommandPalette
+              open
+              onClose={() => {}}
+              groups={[
+                {
+                  id: "ir",
+                  label: "Ir a",
+                  commands: [
+                    {
+                      id: "inicio",
+                      label: "Inicio",
+                      icon: <span>i</span>,
+                      trailing: <span>G I</span>,
+                      onSelect: () => {}
+                    }
+                  ]
+                }
+              ]}
+              classNames={m}
+            />
+            <KapiCommandPalette open onClose={() => {}} groups={[]} classNames={m} />
+          </>
+        )
+      }
+    ]
+  }),
+  confirm: (m) => ({
+    // `error` es la única parte que depende de una prop: sin él el aviso no se dibuja.
+    renders: [
+      {
+        ui: (
+          <KapiConfirm
+            open
+            title="¿Seguro?"
+            message="Detalle"
+            error="No se pudo"
+            onConfirm={() => {}}
+            onClose={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  viewport: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiViewport contentWidth={100} contentHeight={100} classNames={m}>
+            <span>Plano</span>
+          </KapiViewport>
+        )
+      }
+    ]
+  }),
+  imageViewer: (m) => ({
+    // Con dos imágenes salen `count`, `prev` y `next`; la primera trae pie.
+    renders: [
+      {
+        ui: (
+          <KapiImageViewer
+            open
+            onClose={() => {}}
+            images={[
+              { src: "a.png", alt: "Primera", caption: "Pie", width: 100, height: 100 },
+              { src: "b.png", alt: "Segunda", width: 100, height: 100 }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  loading: (m) => ({
+    renders: [{ ui: <KapiLoading open message="Procesando" classNames={m} /> }]
+  }),
+  menuButton: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiMenuButton label="Acciones" items={[{ label: "Editar", onClick: () => {} }]} classNames={m} />
+        )
+      }
+    ]
+  }),
+  shapeSheet: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiShapeSheet title="Nuevo" defaultOpen classNames={m}>
+            <button type="button">Dentro</button>
+          </KapiShapeSheet>
+        )
+      }
+    ]
+  }),
+  offcanvas: (m) => ({
+    // `resize` pide `resizable`; el acompañante necesita título y `onClose` para dibujar su cabecera
+    // completa, además de subtítulo y pie. `side="right"` es el único lado que lo admite junto al resize.
+    renders: [
+      {
+        ui: (
+          <KapiOffcanvas
+            open
+            onClose={() => {}}
+            title="Panel"
+            subtitle="Sub"
+            footer={<span>Pie</span>}
+            resizable
+            companion={{
+              open: true,
+              title: "Acompañante",
+              subtitle: "Sub acompañante",
+              footer: <span>Pie acompañante</span>,
+              onClose: () => {},
+              children: <span>Contenido</span>
+            }}
+            classNames={m}
+          >
+            Cuerpo
+          </KapiOffcanvas>
+        )
+      }
+    ]
+  }),
+  splitModal: (m) => ({
+    // Con `aside` abierto salen el panel lateral y su cabecera; `split` y las partes de la tarjeta
+    // principal salen de cualquier render.
+    renders: [
+      {
+        ui: (
+          <KapiSplitModal
+            open
+            title="Principal"
+            subtitle="Sub"
+            footer={<span>Pie</span>}
+            onClose={() => {}}
+            aside={{
+              open: true,
+              title: "Lateral",
+              footer: <span>Pie lateral</span>,
+              onClose: () => {},
+              children: <span>Detalle</span>
+            }}
+            classNames={m}
+          >
+            Cuerpo
+          </KapiSplitModal>
+        )
+      }
+    ]
   }),
   codeBlock: (m) => ({
     renders: [{ ui: <KapiCodeBlock code={"a\nb"} title="archivo.ts" lineNumbers classNames={m} /> }]

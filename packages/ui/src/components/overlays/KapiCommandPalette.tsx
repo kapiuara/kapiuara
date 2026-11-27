@@ -12,10 +12,16 @@ import {
 import { enabledIndexes, nextEnabledIndex } from "./menuKeyboardLogic";
 import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./KapiCommandPalette.css";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { COMMAND_PALETTE_SLOTS as SLOTS } from "./commandPaletteSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+
+/** Partes de `KapiCommandPalette` que acepta `classNames` (`root` es el `<dialog>`; `item` cada comando). */
+export type KapiCommandPaletteClassNames = KapiClassNames<"commandPalette">;
 
 export type KapiCommand = {
   id: string;
@@ -54,6 +60,8 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   footerHint?: ReactNode;
   /** Textos fijos (clave `commandPalette`). */
   labels?: KapiLabelsOverride<KapiCommandPaletteLabels> | undefined;
+  /** Clases por parte: `classNames={{ item: "mi-item" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiCommandPaletteClassNames | undefined;
 };
 
 export const DEFAULT_FOOTER_HINT = "↑↓ para moverte · Enter para ir · Esc para cerrar";
@@ -75,6 +83,7 @@ const PaletteDialog = ({
   emptyMessage,
   footerHint: footerHintProp,
   labels,
+  classNames,
   className,
   style,
   id,
@@ -162,18 +171,18 @@ const PaletteDialog = ({
       ref={dialogRefs}
       id={id}
       style={style}
-      className={joinClasses("kapi-cmdk", className)}
+      {...slot(SLOTS, "root", classNames, className)}
       aria-modal="true"
       aria-label={placeholder}
       {...dialogProps}
       {...backdrop}
     >
-      <div className="kapi-cmdk__search">
-        <Search size={17} strokeWidth={2.2} aria-hidden="true" className="kapi-cmdk__search-icon" />
+      <div {...slot(SLOTS, "search", classNames)}>
+        <Search size={17} strokeWidth={2.2} aria-hidden="true" {...slot(SLOTS, "searchIcon", classNames)} />
         <input
           data-autofocus
           type="text"
-          className="kapi-cmdk__input"
+          {...slot(SLOTS, "input", classNames)}
           role="combobox"
           aria-expanded="true"
           aria-controls={listboxId}
@@ -191,18 +200,24 @@ const PaletteDialog = ({
           onKeyDown={handleKeyDown}
         />
       </div>
-      <div ref={listRef} id={listboxId} role="listbox" aria-label={placeholder} className="kapi-cmdk__list">
+      <div
+        ref={listRef}
+        id={listboxId}
+        role="listbox"
+        aria-label={placeholder}
+        {...slot(SLOTS, "list", classNames)}
+      >
         {visibleGroups.map((group) => {
           const labelId = `${baseId}-grp-${group.id}`;
           return (
             <div
               key={group.id}
               role="group"
-              className="kapi-cmdk__group"
+              {...slot(SLOTS, "group", classNames)}
               aria-labelledby={group.label != null ? labelId : undefined}
             >
               {group.label != null && (
-                <div id={labelId} className="kapi-cmdk__group-label" role="presentation">
+                <div id={labelId} {...slot(SLOTS, "groupLabel", classNames)} role="presentation">
                   {group.label}
                 </div>
               )}
@@ -216,13 +231,13 @@ const PaletteDialog = ({
                     role="option"
                     aria-selected={isActive}
                     aria-disabled={command.disabled || undefined}
-                    className={[
-                      "kapi-cmdk__item",
+                    {...slot(
+                      SLOTS,
+                      "item",
+                      classNames,
                       isActive && "kapi-cmdk__item--active",
                       command.disabled && "kapi-cmdk__item--disabled"
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
+                    )}
                     // Keep focus in the input: clicking an option must not blur it.
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseMove={() => {
@@ -232,12 +247,14 @@ const PaletteDialog = ({
                     onClick={() => choose(command)}
                   >
                     {command.icon && (
-                      <span className="kapi-cmdk__icon" aria-hidden="true">
+                      <span {...slot(SLOTS, "icon", classNames)} aria-hidden="true">
                         {command.icon}
                       </span>
                     )}
-                    <span className="kapi-cmdk__label">{command.label}</span>
-                    {command.trailing && <span className="kapi-cmdk__trailing">{command.trailing}</span>}
+                    <span {...slot(SLOTS, "label", classNames)}>{command.label}</span>
+                    {command.trailing && (
+                      <span {...slot(SLOTS, "trailing", classNames)}>{command.trailing}</span>
+                    )}
                   </div>
                 );
               })}
@@ -252,11 +269,11 @@ const PaletteDialog = ({
         vacío para que el `aria-controls` del campo nunca apunte a un id que no existe.
       */}
       {visibleGroups.length === 0 && (
-        <div className="kapi-cmdk__empty" role="status">
+        <div {...slot(SLOTS, "empty", classNames)} role="status">
           {emptyLabel}
         </div>
       )}
-      {footerHint && <div className="kapi-cmdk__foot">{footerHint}</div>}
+      {footerHint && <div {...slot(SLOTS, "footer", classNames)}>{footerHint}</div>}
     </dialog>,
     root
   );

@@ -4,11 +4,16 @@ import { KapiIconButton } from "../inputs/KapiIconButton";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiCloseReason } from "../closeReason";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { IMAGE_VIEWER_SLOTS as SLOTS } from "./imageViewerSlots";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useDismiss } from "../../hooks/useDismiss";
 import { KapiViewport } from "./KapiViewport";
 import "./KapiViewport.css";
+
+/** Partes de `KapiImageViewer` que acepta `classNames`: `root`, `bar`, `title`, `count`, `stage`, `img`, `prev`, `next` y `caption`. */
+export type KapiImageViewerClassNames = KapiClassNames<"imageViewer">;
 
 /** Una imagen de la galería. */
 export type KapiImageViewerItem = {
@@ -66,6 +71,8 @@ export type KapiImageViewerProps = {
   id?: string | undefined;
   /** Textos fijos. */
   labels?: KapiLabelsOverride<KapiImageViewerLabels> | undefined;
+  /** Clases por parte: `classNames={{ caption: "mi-pie" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiImageViewerClassNames | undefined;
 };
 
 /**
@@ -89,7 +96,8 @@ export const KapiImageViewer = ({
   className,
   style,
   id,
-  labels
+  labels,
+  classNames
 }: KapiImageViewerProps) => {
   const tx = useLabels("imageViewer", DEFAULT_IMAGE_VIEWER_LABELS, labels);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -149,17 +157,17 @@ export const KapiImageViewer = ({
         else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
       }}
       id={id}
-      className={joinClasses("kapi-imgviewer", className)}
+      {...slot(SLOTS, "root", classNames, className)}
       style={style}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="kapi-imgviewer__bar">
-        <span id={titleId} className="kapi-imgviewer__title">
+      <div {...slot(SLOTS, "bar", classNames)}>
+        <span id={titleId} {...slot(SLOTS, "title", classNames)}>
           {img.alt}
         </span>
-        {total > 1 && <span className="kapi-imgviewer__count">{contador}</span>}
+        {total > 1 && <span {...slot(SLOTS, "count", classNames)}>{contador}</span>}
         <KapiIconButton
           aria-label={tx.close}
           icon={<X size={18} strokeWidth={2.2} />}
@@ -169,13 +177,13 @@ export const KapiImageViewer = ({
 
       <KapiViewport
         key={img.src}
-        className="kapi-imgviewer__stage"
+        {...slot(SLOTS, "stage", classNames)}
         contentWidth={ancho}
         contentHeight={alto}
         hideFullscreen
       >
         <img
-          className="kapi-imgviewer__img"
+          {...slot(SLOTS, "img", classNames)}
           src={img.src}
           alt={img.alt}
           draggable={false}
@@ -191,13 +199,13 @@ export const KapiImageViewer = ({
       {total > 1 && (
         <>
           <KapiIconButton
-            className="kapi-imgviewer__prev"
+            {...slot(SLOTS, "prev", classNames)}
             aria-label={tx.previous}
             icon={<ChevronLeft size={20} strokeWidth={2.2} />}
             onClick={() => ir(-1)}
           />
           <KapiIconButton
-            className="kapi-imgviewer__next"
+            {...slot(SLOTS, "next", classNames)}
             aria-label={tx.next}
             icon={<ChevronRight size={20} strokeWidth={2.2} />}
             onClick={() => ir(1)}
@@ -205,7 +213,7 @@ export const KapiImageViewer = ({
         </>
       )}
 
-      {img.caption != null && <div className="kapi-imgviewer__caption">{img.caption}</div>}
+      {img.caption != null && <div {...slot(SLOTS, "caption", classNames)}>{img.caption}</div>}
     </div>
   );
 };

@@ -22,6 +22,9 @@ export const resolveCompanionWidth = (width: number | string | undefined): strin
 export const isCompanionActive = (side: OffcanvasSide, companion: { open: boolean } | undefined): boolean =>
   companion?.open === true && supportsCompanion(side);
 
-/** Class list of the dock wrapper (always present so the main panel never changes parent). */
-export const companionDockClasses = (active: boolean): string =>
-  active ? "kapi-offc__dock kapi-offc__dock--companion" : "kapi-offc__dock";
+/**
+ * State modifier of the dock wrapper. The base class (`kapi-offc__dock`) comes from the `dock` slot
+ * (`offcanvasSlots.ts`); the wrapper is always present so the main panel never changes parent.
+ */
+export const companionDockClasses = (active: boolean): string | undefined =>
+  active ? "kapi-offc__dock--companion" : undefined;

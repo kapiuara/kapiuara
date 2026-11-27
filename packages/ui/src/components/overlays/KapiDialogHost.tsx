@@ -17,6 +17,9 @@ import {
   type KapiDialogStore
 } from "./dialogStore";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import { CONFIRM_SLOTS } from "./confirmSlots";
+import { LOADING_SLOTS } from "./loadingSlots";
 
 /** Textos fijos del host: botón de los avisos y mensaje de carga por defecto. */
 export type KapiDialogLabels = { accept: string; loading: string };
@@ -63,13 +66,13 @@ const AlertDialog = ({
         </KapiButton>
       }
     >
-      <div className={`kapi-confirm__icon kapi-confirm__icon--${tone}`}>
+      <div {...slot(CONFIRM_SLOTS, "icon", undefined, `kapi-confirm__icon--${tone}`)}>
         <Icon size={28} strokeWidth={2} />
       </div>
-      <div id={titleId} className="kapi-confirm__title">
+      <div id={titleId} {...slot(CONFIRM_SLOTS, "title")}>
         {options.title}
       </div>
-      {options.message && <div className="kapi-confirm__msg">{options.message}</div>}
+      {options.message && <div {...slot(CONFIRM_SLOTS, "message")}>{options.message}</div>}
     </KapiModal>
   );
 };
@@ -134,16 +137,16 @@ const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }
   return createPortal(
     <dialog
       ref={ref}
-      className="kapi-loading-overlay kapi-loading-dialog"
+      {...slot(LOADING_SLOTS, "overlay", undefined, "kapi-loading-dialog")}
       aria-modal="true"
       aria-busy="true"
       aria-labelledby={msgId}
       tabIndex={-1}
       {...dialogProps}
     >
-      <div className="kapi-loading">
+      <div {...slot(LOADING_SLOTS, "root")}>
         <span className="kapi-spinner" aria-hidden="true" />
-        <span id={msgId} className="kapi-loading__msg" role="status">
+        <span id={msgId} {...slot(LOADING_SLOTS, "message")} role="status">
           {message}
         </span>
       </div>
