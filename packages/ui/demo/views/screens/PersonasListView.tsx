@@ -201,7 +201,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="scr">
-      <div className="scr__head">
+      <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
           <div className="kapi-breadcrumb">
             Gestión · <b>Personas</b>
@@ -218,7 +218,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             Nueva persona
           </KapiButton>
         </KapiCluster>
-      </div>
+      </KapiCluster>
 
       <div className="scr__tabs">
         <KapiSegmented
