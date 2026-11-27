@@ -289,7 +289,35 @@ para no mezclar, pero conviene unificarlo.
 
       Las dos cerraron con **454 pruebas visuales verdes y cero baselines movidas**, que es el
       criterio de aceptación: si una se mueve, la conversión no era equivalente.
-- [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
+- [x] **T4 · La lista de primitivas faltantes**, al doc y al README. **Cerrada el 2026-11-27.**
+      Está en `packages/ui/README.md`, sección «Primitivas de layout: tres huecos conocidos», y
+      acá abajo con el método.
+
+      **Cómo se midió, porque el primer intento midió lo que no era.** Contar reglas con
+      `display: flex|grid` en el CSS del demo da 142, y no dice nada: la mayoría lleva además
+      padding, fondo o borde, y eso NO es trabajo de una primitiva. Filtrando a reglas de **layout
+      puro** —cuyas propiedades son todas de layout— quedan 64 en 50 firmas distintas. Y esas 64
+      tampoco son primitivas faltantes: son en su mayoría `flex column + gap` (eso es `KapiStack`)
+      y `flex + wrap + center + gap` (eso es `KapiCluster`), o sea **T2 sin terminar**, no un
+      hueco de la librería.
+
+      El hueco aparece recién al clasificar cada firma contra la API real de cada primitiva y
+      quedarse con lo que ninguna puede expresar. Son tres, y suman 12 reglas:
+
+      | Hueco | Reglas | Ejemplo |
+      | --- | --- | --- |
+      | `KapiGrid` no tiene `align` | 7 | `.planilla__layout`, `.dg-cols`, `.trm-materias__row` |
+      | Ninguna primitiva es `inline-flex` | 3 | `.kapi-optrich__value`, `.scr__grade` |
+      | `fill` existe sólo en `KapiStack` | 2 | `.nbd-tiles`, `.kapi-detail-body` |
+
+      La asimetría del primero es la más visible: `align` está en `KapiStack` y en `KapiCluster`,
+      y falta justo en `KapiGrid`. El segundo es de forma: `KapiCluster` es `display: flex`, de
+      bloque, así que un grupo que tiene que fluir dentro de un párrafo o una celda no puede
+      usarlo. El tercero es que `flex: 1; min-height: 0` se pide con `fill` en el stack y a mano
+      en los otros dos.
+
+      Ninguno es urgente —los tres se tapan con una clase de una línea—, y **cerrarlos es un
+      cambio en `packages/ui/src/`, o sea su propia tarea y su propio PR**, no parte de esta.
 
 ## Entrega
 
