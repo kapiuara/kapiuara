@@ -41,11 +41,15 @@ visual en Docker.
       CHANGELOG cerrado, commit `766072e`, y el tarball pasa `publint --strict` + `attw` (verde en
       node10, node16 desde CJS y desde ESM, y bundler, en las tres entradas). **Bloqueado**: falta
       credencial, ver L10. No se mergeó ni se taggeó.
-- [ ] T5 (S5) Los cuatro fronts a la última. **No se puede hacer desde esta máquina:** los cuatro
-      no están acá. Medido el 2026-11-26 con `rg -l '"@kapiuara/ui"' --glob package.json` sobre
-      `~/Escritorio/prog`, que devuelve **dos** resultados: la propia librería y
-      `wiki-ucu/demo-kapiuara`, que ya está en 0.27.0. Queda abierta a propósito, porque es trabajo
-      real; necesita las máquinas o los clones de esos repos. Ver L13.
+- [x] T5 (S5) Los cuatro fronts a la última. **Cerrada el 2026-11-28 contra 0.28.0, y la medición
+      del 2026-11-26 que decía que no se podía era falsa.** Esa medición buscaba `"@kapiuara/ui"`
+      entre comillas y devolvía dos resultados; la misma búsqueda hoy devuelve **seis** consumidores
+      en esta máquina. Los cuatro que nombra S5 estaban todos acá. Evidencia por consumidor:
+      `ucu/portal/frontend` `c1702c9 ref #20430`; `ucu/ucugestion-v2` `3c230ff`;
+      `ucu/DEMO-ucugestion` `a74e992` + `2ed3f59` (de 0.11.0, 93 archivos, 266 errores de tsc a 0);
+      `kapiuara-site` `4b9bb8d` (de 0.10.0; sin remoto, el commit vive sólo en esta máquina).
+      Además `wiki-ucu/demo-kapiuara` `6606413 ref #20403` y `ucu/DEMO-portal` (sin cambio de
+      código). Ver L14.
 - [~] (histórico) Los cuatro fronts, verificados contra el tarball local sin commitear el bump (0.18.0 no
       está publicado). Resultados en L11. Los cuatro quedaron restaurados y verificados por checksum.
 
@@ -422,3 +426,19 @@ visual en Docker.
   Ojo con una cosa al retomarla: esos fronts quedaron en 0.10.0–0.16.0, así que entre ellos y la
   0.27.0 hay **dos breaking changes** (0.26.0 y 0.27.0) además de todo lo anterior. La guía de
   migración nombre por nombre está en `packages/ui/CHANGELOG.md`; no es un bump de versión y listo.
+- L14 (2026-11-28) **La tarea estuvo abierta cinco días por una medición mal hecha, no por falta de
+  acceso.** T5 decía "no se puede hacer desde esta máquina: los cuatro no están acá", apoyada en un
+  `rg -l '"@kapiuara/ui"' --glob package.json` del 26/11 que devolvía dos resultados. Corriendo lo
+  mismo hoy aparecen seis consumidores, y los cuatro de S5 entre ellos. No cambió el disco: cambió
+  que esta vez se miró. Lección: una tarea que se cierra con "no se puede" necesita la misma
+  verificación que una que se cierra con "hecho", porque un bloqueo mal medido cuesta más que un
+  error visible — nadie vuelve a mirar lo que ya está declarado imposible.
+- L15 (2026-11-28) **`kapiuara-site`: una rotura que el typecheck no podía ver, y la puerta nueva
+  para la raíz.** `themeRootStyle` dejó de exportarse en la 0.26.0 y hoy es interno de `KapiRoot`,
+  que es la puerta prevista. Pero `KapiRoot` **embebe por default**: sin `fullscreen` agrega
+  `kapi--embed`, que no ocupa la ventana y mide lo que su contenido. Para una landing eso está mal y
+  compila perfecto, porque `fullscreen` es opcional. Lo cazó una sonda al DOM renderizado, no `tsc`.
+  Queda fijado con un test que exige `kapi--app` y prohíbe `kapi--embed` (RED 1/10, GREEN 10/10).
+  Vale como dato de API: el default de `KapiRoot` es el caso menos frecuente para quien llega desde
+  `themeRootStyle`, que siempre fue de página.
+
