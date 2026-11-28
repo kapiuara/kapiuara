@@ -1700,6 +1700,24 @@ const [nodes, setNodes] = useState(UNIDADES);
 - WCAG 2.2 · 2.5.7 (Dragging Movements) pide una alternativa a arrastrar. Acá el teclado no es la alternativa, es
   el único camino.
 
+## Árbol: renombrar en el lugar (`onRename`)
+
+```tsx
+<KapiTree aria-label="Unidades" nodes={nodes} onRename={(node, next) => api.renombrar(node.id, next)} />
+```
+
+- `F2` sobre el nodo enfocado abre un campo con su nombre **ya seleccionado** (renombrar casi siempre es
+  reemplazar, no corregir una letra). Enter confirma, Escape cancela, y salir del campo confirma, como en un
+  explorador de archivos.
+- No se llama con un nombre vacío ni con el mismo de antes: borrar el texto no es renombrar, y si nada cambió
+  no hay nada que persistir.
+- **El campo se queda con todas sus teclas.** Sin eso, escribir dispararía el type-ahead del árbol, `Home` saltaría
+  al primer nodo y las flechas moverían el foco fuera de lo que estás escribiendo. Y el Escape que cancela no sube
+  al modal que contiene al árbol: si no, cancelar un rename cerraría el diálogo entero.
+- Un nodo `disabled` no se renombra. Sin `onRename`, `F2` no hace nada.
+- Mientras se edita, el nodo conserva su nombre accesible: la etiqueta sigue en el DOM aunque no se vea, porque el
+  `aria-labelledby` del `treeitem` apunta a ella.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx

@@ -51,13 +51,16 @@ export type KapiTreeLabels = {
   retry: string;
   /** Anuncio de un nodo que se movió. `{label}` es su nombre, `{n}` la posición y `{total}` el nivel. */
   moved: string;
+  /** Nombre accesible del campo que renombra un nodo. */
+  rename: string;
 };
 
 export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
   loading: "Cargando…",
   error: "No se pudieron cargar los elementos de este nodo.",
   retry: "Reintentar",
-  moved: "{label}: posición {n} de {total}"
+  moved: "{label}: posición {n} de {total}",
+  rename: "Nuevo nombre"
 };
 
 /**
@@ -100,6 +103,12 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * que el consumidor aplica lo que recibe. Sin esta prop, `Alt+Flechas` no hace nada.
    */
   onReorder?: ((nodes: KapiTreeNode<T, Id>[], detail: KapiTreeReorderDetail<T, Id>) => void) | undefined;
+  /**
+   * Habilita renombrar en el lugar: `F2` sobre el nodo enfocado abre un campo con su nombre, Enter
+   * (o salir del campo) confirma y Escape cancela. No se llama con un nombre vacío ni con el mismo
+   * de antes. Sin esta prop, `F2` no hace nada.
+   */
+  onRename?: ((node: KapiTreeNode<T, Id>, next: string) => void) | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
   selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
@@ -151,6 +160,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   onExpand,
   loadChildren,
   onReorder,
+  onRename,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
@@ -188,6 +198,21 @@ export function KapiTree<T = unknown, Id extends string = string>({
   /* El anuncio de un movimiento. Vive en una región viva propia, hermana del `<ul>`: un `<span>`
      adentro de `role="tree"` no es un hijo válido del rol y axe lo marca. */
   const [moved, setMoved] = useState("");
+  /* Renombrar: el id en edición, el ref al campo para enfocarlo al abrir, y una bandera para que
+     `onBlur` sepa si viene de un Escape. Enter y Escape hacen `blur()` y confirmar/cancelar pasa
+     SIEMPRE por `onBlur`: con un camino por tecla más el de salir del campo, un Enter confirmaría
+     dos veces. */
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const renameField = useRef<HTMLInputElement>(null);
+  const renameCancelled = useRef(false);
+  useEffect(() => {
+    if (renaming === null) return;
+    const el = renameField.current;
+    if (!el) return;
+    el.focus();
+    // Seleccionado: renombrar casi siempre es reemplazar, no corregir una letra.
+    el.select();
+  }, [renaming]);
   const [loads, setLoads] = useState<ReadonlyMap<string, KapiTreeLoad>>(() => new Map());
   const aborters = useRef(new Map<string, AbortController>());
   /* El cleanup corre al desmontar y nada más (sin deps), así que aborta lo que quedó en vuelo. No hay
@@ -350,6 +375,14 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const current = tabStop;
     if (current === null) return;
+    if (event.key === "F2" && onRename) {
+      const node = byId.get(current)?.node;
+      if (node && !node.disabled) {
+        event.preventDefault();
+        setRenaming(node.id);
+      }
+      return;
+    }
     // Enter/Espacio y el type-ahead sólo sobre el treeitem: dentro de un control de `renderLabel` actúan nativos.
     const onItem = (event.target as HTMLElement).getAttribute("role") === "treeitem";
     const activates = event.key === "Enter" || event.key === " ";
@@ -425,6 +458,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const isSelected = selected.includes(node.id);
     const loading = expandable && node.loading === true;
     const failed = loads.get(node.id)?.status === "error";
+    const editing = renaming === node.id;
     const labelId = `${uid}-l-${info.index}`;
     const loadingId = `${uid}-w-${info.index}`;
     const errorId = `${uid}-e-${info.index}`;
@@ -486,9 +520,47 @@ export function KapiTree<T = unknown, Id extends string = string>({
             ) : (
               <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
             )}
-            <span id={labelId} className="kapi-tree__label">
+            {/* La etiqueta NO se desmonta al editar: `aria-labelledby` del treeitem apunta acá, y
+                sin ella el nodo se queda sin nombre accesible justo mientras se lo renombra. */}
+            <span
+              id={labelId}
+              className={editing ? "kapi-tree__sr" : "kapi-tree__label"}
+              aria-hidden={editing || undefined}
+            >
               {renderLabel ? renderLabel(node) : node.label}
             </span>
+            {editing && (
+              <input
+                ref={renameField}
+                className="kapi-tree__rename"
+                defaultValue={node.label}
+                aria-label={tx.rename}
+                /* El campo se queda con TODAS sus teclas. Sin esto, escribir dispara el type-ahead
+                   del árbol, `Home` salta al primer nodo y las flechas mueven el foco fuera de lo
+                   que estás escribiendo. Y el Escape que cancela no sube al modal que lo contiene,
+                   que si no cerraría el diálogo entero. */
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+                  if (event.key === "Enter") event.currentTarget.blur();
+                  else if (event.key === "Escape") {
+                    event.preventDefault();
+                    renameCancelled.current = true;
+                    event.currentTarget.blur();
+                  }
+                }}
+                onBlur={(event) => {
+                  const next = event.currentTarget.value.trim();
+                  const cancelado = renameCancelled.current;
+                  renameCancelled.current = false;
+                  setRenaming(null);
+                  // Vacío no es un nombre, y el mismo de antes no es un cambio: nada que persistir.
+                  if (!cancelado && next !== "" && next !== node.label) onRename?.(node, next);
+                  focusNode(node.id);
+                }}
+                // La fila entera selecciona al clickearla; editar el texto no es elegir el nodo.
+                onClick={(event: MouseEvent) => event.stopPropagation()}
+              />
+            )}
             {loading && (
               <>
                 <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
