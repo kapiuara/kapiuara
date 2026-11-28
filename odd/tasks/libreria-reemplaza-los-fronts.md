@@ -661,6 +661,28 @@ usuario.
         **error**. El contrato de `onExpand` dice textual que «si la carga falla, el consumidor tiene
         que volver a poner `loading: false` (sin `children`)», o sea que el fallo se maneja hilvanando
         flags en el estado del consumidor y sin nada que lo muestre.
+      - **FEATURE 1 DE 4 HECHA (2026-11-28, `9e6fcd79`): `loadChildren`.** Ruta: **inline** (las
+        cuatro features tocan `KapiTree.tsx` + `treeLogic.ts`, así que las superficies de edición no
+        son disjuntas y el trigger de escritor no se dispara).
+        - La pieza es `withLoadedChildren` en `treeLogic.ts`: proyecta el estado de las cargas sobre
+          el árbol ANTES de aplanarlo (`done` escribe `children`, `loading` escribe `loading: true`),
+          así el render no distingue de dónde salieron los hijos y `isExpandable`, `needsChildren`,
+          `flattenVisible`, el spinner y el `aria-busy` siguen valiendo sin una rama nueva. El error
+          no entra ahí porque `KapiTreeNode` no tiene dónde llevarlo: lo lee el componente del mapa.
+        - Devuelve el MISMO arreglo cuando no hay nada que proyectar, que es lo que mantiene estable
+          la identidad de `nodes` para el `useMemo` de los visibles en todo árbol que no usa la prop.
+        - 11 tests en `KapiTree.lazy.test.tsx` + 6 de lógica pura en `treeLogic.test.ts`.
+          **VERIFICADO MUTANDO:** se rompieron las cuatro guardas que los tests describen y las
+          cuatro dan rojo. Una NO daba: el test del aborto-sin-error asertaba después de
+          re-expandir, y ese `startLoad` sobrescribía el error con `loading`, así que pasaba con y
+          sin la guarda. La assertion se movió al punto donde mide (justo tras cerrar).
+        - El demo pasó a `loadChildren` y muestra las dos salidas: «Centros» falla siempre, el caso
+          que con `onExpand` no se podía mostrar. Una baseline regenerada de 454.
+        - `pnpm check` 5336/5337; el único rojo es el gate de huella por la auto-gestión de pnpm de
+          esta máquina (revertido el lock, 26/26). RDD: `assess` dio `risk: medium`,
+          `review_due: false` por **`under_budget`**, así que la rodaja sigue pendiente de review
+          hasta que un commit siguiente alcance el presupuesto; el borde revisado NO avanza.
+      - **FALTAN 3:** reordenar accesible por teclado, rename inline, menú por nodo.
 - [x] **T21 Los chicos pedidos por la wiki.** CERRADA (2026-11-23, `644e4ad`). `KapiShortcutsHelp` (la ayuda "?" que lista lo
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
