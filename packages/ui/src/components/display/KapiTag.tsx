@@ -6,6 +6,12 @@ import type { KapiFamilyTone } from "../tone";
 import "./display.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { TAG_SLOTS } from "./tagSlots";
+
+/** Partes de `KapiTag` que acepta `classNames` (`root`, `icon`, `text`, `remove`). */
+export type KapiTagClassNames = KapiClassNames<"tag">;
 
 export type KapiTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Ref al `<span>` del tag. */
@@ -24,6 +30,8 @@ export type KapiTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   labels?: KapiLabelsOverride<KapiTagLabels> | undefined;
   /** Texto del tag. */
   children?: ReactNode | undefined;
+  /** Clases por parte (`root`, `icon`, `text`, `remove`). Se suman a las propias. */
+  classNames?: KapiTagClassNames | undefined;
 };
 
 export type KapiTagLabels = {
@@ -42,6 +50,7 @@ export function KapiTag({
   removeLabel,
   labels,
   className,
+  classNames,
   style,
   children,
   ...rest
@@ -51,21 +60,26 @@ export function KapiTag({
   const family = useToneLook("KapiTag", tone);
   return (
     <span
-      className={tagClasses({ tone: family.tone, size, removable: !!onRemove, className })}
+      {...slot(
+        TAG_SLOTS,
+        "root",
+        classNames,
+        tagClasses({ tone: family.tone, size, removable: !!onRemove, className })
+      )}
       // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
       style={family.style ? { ...family.style, ...style } : style}
       {...rest}
     >
       {icon != null && (
-        <span className="kapi-tag__icon" aria-hidden>
+        <span {...slot(TAG_SLOTS, "icon", classNames)} aria-hidden>
           {icon}
         </span>
       )}
-      <span className="kapi-tag__text">{children}</span>
+      <span {...slot(TAG_SLOTS, "text", classNames)}>{children}</span>
       {onRemove && (
         <button
           type="button"
-          className="kapi-tag__remove"
+          {...slot(TAG_SLOTS, "remove", classNames)}
           aria-label={removeLabel ?? tx.remove}
           onClick={onRemove}
         >

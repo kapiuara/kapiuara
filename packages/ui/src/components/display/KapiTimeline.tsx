@@ -10,6 +10,12 @@ import {
   type KapiTimelineToneName
 } from "./timelineLogic";
 import "./display.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { TIMELINE_SLOTS } from "./timelineSlots";
+
+/** Partes de `KapiTimeline` que acepta `classNames` (`root`, `item`, `rail`, `dot`, `body`, `text`, `date`). */
+export type KapiTimelineClassNames = KapiClassNames<"timeline">;
 
 export type KapiTimelineItem = {
   /** Qué pasó. */
@@ -39,25 +45,29 @@ export type KapiTimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children
   ref?: Ref<HTMLOListElement> | undefined;
   /** Eventos en orden de aparición; cada uno con texto, fecha y tono opcionales. */
   items: readonly KapiTimelineItem[];
+  /** Clases por parte (`root`, `item`, `rail`, `dot`, `body`, `text`, `date`). Se suman a las propias. */
+  classNames?: KapiTimelineClassNames | undefined;
 };
 
 /** Línea de tiempo vertical (historial). El último ítem no dibuja conector. */
-export function KapiTimeline({ items, className, ...rest }: KapiTimelineProps) {
+export function KapiTimeline({ items, className, classNames, ...rest }: KapiTimelineProps) {
   /* El tono es POR ÍTEM, así que `useToneLook` —que es un hook— no sirve: no se puede llamar
      dentro del `map`. El resolver se pide una vez acá arriba y se usa por punto. */
   const resolveTone = useToneLookResolver<KapiTimelineToneName>("KapiTimeline");
   return (
-    <ol {...rest} className={["kapi-timeline", className].filter(Boolean).join(" ")}>
+    <ol {...rest} {...slot(TIMELINE_SLOTS, "root", classNames, className)}>
       {items.map((it, i) => {
         const look = needsToneResolver(it.tone) ? resolveTone(it.tone) : undefined;
         return (
-          <li key={i} className="kapi-timeline__item">
-            <div className="kapi-timeline__rail" aria-hidden>
+          <li key={i} {...slot(TIMELINE_SLOTS, "item", classNames)}>
+            <div {...slot(TIMELINE_SLOTS, "rail", classNames)} aria-hidden>
               {it.marker ?? (
                 <span
-                  className={timelineDotClass(
-                    isTimelineTone(it.tone) ? it.tone : undefined,
-                    look?.style !== undefined
+                  {...slot(
+                    TIMELINE_SLOTS,
+                    "dot",
+                    classNames,
+                    timelineDotClass(isTimelineTone(it.tone) ? it.tone : undefined, look?.style !== undefined)
                   )}
                   style={look?.style}
                 >
@@ -66,8 +76,8 @@ export function KapiTimeline({ items, className, ...rest }: KapiTimelineProps) {
               )}
               {showConnector(i, items.length) && <span className="kapi-tl-line" />}
             </div>
-            <div className="kapi-timeline__body">
-              <div className="kapi-strong">
+            <div {...slot(TIMELINE_SLOTS, "body", classNames)}>
+              <div {...slot(TIMELINE_SLOTS, "text", classNames, "kapi-strong")}>
                 {it.href === undefined ? (
                   it.text
                 ) : (
@@ -80,7 +90,9 @@ export function KapiTimeline({ items, className, ...rest }: KapiTimelineProps) {
                   </KapiAnchor>
                 )}
               </div>
-              {it.date != null && <div className="kapi-muted">{it.date}</div>}
+              {it.date != null && (
+                <div {...slot(TIMELINE_SLOTS, "date", classNames, "kapi-muted")}>{it.date}</div>
+              )}
             </div>
           </li>
         );

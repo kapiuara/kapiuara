@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type HTMLAttributes, type Ref } from "react";
 import { KapiTooltip, type KapiTooltipSide } from "../overlays/KapiTooltip";
-import { joinClasses } from "../rootProps";
 import { isTruncated } from "./truncateLogic";
 import "./KapiTruncate.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { TRUNCATE_SLOTS } from "./truncateSlots";
+
+/** Partes de `KapiTruncate` que acepta `classNames` (`root`, `text`). */
+export type KapiTruncateClassNames = KapiClassNames<"truncate">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el texto va por `text`. */
 export type KapiTruncateProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -20,6 +25,8 @@ export type KapiTruncateProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"
   focusable?: boolean | undefined;
   /** Ref al contenedor. */
   ref?: Ref<HTMLSpanElement> | undefined;
+  /** Clases por parte (`root`, `text`). Se suman a las propias. */
+  classNames?: KapiTruncateClassNames | undefined;
 };
 
 /**
@@ -38,6 +45,7 @@ export const KapiTruncate = ({
   prefer = "top",
   focusable = false,
   className,
+  classNames,
   ref,
   ...rest
 }: KapiTruncateProps) => {
@@ -65,7 +73,7 @@ export const KapiTruncate = ({
   // acepta `KapiRootProps` y descartaría el atributo, y el foco pertenece al texto. El `onFocus` del
   // envoltorio igual se dispara, porque los eventos de foco burbujean.
   const body = (
-    <span className="kapi-truncate__text" ref={textRef} {...(focusable ? { tabIndex: 0 } : {})}>
+    <span {...slot(TRUNCATE_SLOTS, "text", classNames)} ref={textRef} {...(focusable ? { tabIndex: 0 } : {})}>
       {text}
     </span>
   );
@@ -78,7 +86,7 @@ export const KapiTruncate = ({
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       }}
-      className={joinClasses("kapi-truncate", className)}
+      {...slot(TRUNCATE_SLOTS, "root", classNames, className)}
       data-truncated={cut || undefined}
     >
       {cut ? (

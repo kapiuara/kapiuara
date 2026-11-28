@@ -76,12 +76,8 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-accesscard",
   "kapi-acct",
   "kapi-actcol",
-  "kapi-annotation",
-  "kapi-badge",
   "kapi-bell",
   "kapi-cell",
-  "kapi-comment",
-  "kapi-composer",
   "kapi-ctxitem",
   "kapi-ctxlist",
   "kapi-ctxmenu",
@@ -89,24 +85,17 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-ctxrec",
   "kapi-ctxslot",
   "kapi-divider-labeled",
-  "kapi-dl",
   "kapi-dp",
   "kapi-evcal",
   "kapi-expandcol",
-  "kapi-file",
-  "kapi-file-viewer",
   "kapi-inputgroup",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
   "kapi-masonry",
   "kapi-panelgroup",
   "kapi-scroll-area",
-  "kapi-statcard",
   "kapi-tablefoot",
-  "kapi-tag",
-  "kapi-timeline",
-  "kapi-tip",
-  "kapi-truncate"
+  "kapi-tip"
 ];
 
 /**
@@ -170,6 +159,16 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (el buscador hereda del `KapiInput` que lo dibuja, y ese `KapiInput` ya lleva su propio `data-slot`). Se sigue emitiendo por si alguna app la apunta desde afuera",
   "kapi-facets__pending":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el chip de la faceta pendiente se distingue por el `tone="primary"` de su `KapiTag`). Se sigue emitiendo por si alguna app la apunta desde afuera',
+  "kapi-composer__input":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el textarea hereda de `.kapi-textarea`, que es lo que lo dibuja). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `input` de `commentComposer` y se retoca por ahí",
+  "kapi-file__part":
+    "envoltorio de cada dato de la línea de metadatos (lleva su separador adelante): no lo estiliza NINGÚN CSS del paquete y no hay nada propio que retocar. La línea entera es la parte `meta`",
+  "kapi-file__sep":
+    "el `·` que separa dos datos de la línea de metadatos: `aria-hidden`, sin ninguna regla CSS propia. Se retoca desde `meta`",
+  "kapi-timeline__dot":
+    "no existe suelta: el CSS sólo define sus modificadores de tono (`kapi-timeline__dot--danger`, `--family`…). La clase que de verdad dibuja el punto es la primitiva `.kapi-tl-dot` de `kapi.css`, y ésa es la que declara la parte `dot`. Mismo caso que `kapi-tabletools__chip`",
+  "kapi-truncate__tip":
+    "el envoltorio del tooltip: lo dibuja `KapiTooltip`, que sólo reenvía `className`/`style`/`id`, no `data-*`, así que no podría llevar `data-slot`. Se alcanza con `.kapi-truncate__tip`, que sigue siendo contrato de hecho (`.kapi .kapi-tip.kapi-truncate__tip`)",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -873,6 +872,89 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     item: "kapi-taginput__item",
     input: "kapi-taginput__input",
     error: "kapi-taginput__error"
+  },
+  annotation: {
+    root: null,
+    pop: "kapi-annotation__pop",
+    title: "kapi-annotation__title",
+    body: "kapi-annotation__body"
+  },
+  badge: {
+    root: null,
+    dot: "kapi-badge__dot"
+  },
+  comment: {
+    root: "kapi-comment",
+    row: "kapi-comment__row",
+    avatar: "kapi-comment__avatar",
+    main: "kapi-comment__main",
+    head: "kapi-comment__head",
+    author: "kapi-comment__author",
+    date: "kapi-comment__date",
+    meta: "kapi-comment__meta",
+    body: "kapi-comment__body",
+    actions: "kapi-comment__actions",
+    replies: "kapi-comment__replies"
+  },
+  commentComposer: {
+    root: "kapi-composer",
+    input: null,
+    foot: "kapi-composer__foot",
+    hint: "kapi-composer__hint"
+  },
+  descriptionList: {
+    root: null,
+    item: "kapi-dl__item",
+    label: "kapi-dl__label",
+    value: "kapi-dl__value"
+  },
+  fileItem: {
+    root: "kapi-file",
+    icon: "kapi-file__icon",
+    body: "kapi-file__body",
+    name: "kapi-file__name",
+    meta: "kapi-file__meta",
+    status: "kapi-file__status",
+    actions: "kapi-file__actions"
+  },
+  fileViewer: {
+    root: "kapi-file-viewer",
+    bar: "kapi-file-viewer__bar",
+    name: "kapi-file-viewer__name",
+    actions: "kapi-file-viewer__actions",
+    body: "kapi-file-viewer__body",
+    frame: "kapi-file-viewer__frame",
+    image: "kapi-file-viewer__img",
+    fallback: "kapi-file-viewer__fallback",
+    fallbackIcon: "kapi-file-viewer__fallback-icon",
+    fallbackName: "kapi-file-viewer__fallback-name",
+    fallbackText: "kapi-file-viewer__fallback-text"
+  },
+  stat: {
+    root: null,
+    label: null,
+    body: "kapi-statcard__body",
+    value: "kapi-statcard__v",
+    note: "kapi-statcard__n"
+  },
+  tag: {
+    root: null,
+    icon: "kapi-tag__icon",
+    text: "kapi-tag__text",
+    remove: "kapi-tag__remove"
+  },
+  timeline: {
+    root: "kapi-timeline",
+    item: "kapi-timeline__item",
+    rail: "kapi-timeline__rail",
+    dot: "kapi-tl-dot",
+    body: "kapi-timeline__body",
+    text: null,
+    date: null
+  },
+  truncate: {
+    root: "kapi-truncate",
+    text: "kapi-truncate__text"
   }
 };
 

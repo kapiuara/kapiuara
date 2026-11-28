@@ -6,6 +6,12 @@ import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { fileItemKind, fileMetaParts } from "./fileItemLogic";
 import "./KapiFileItem.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { FILE_ITEM_SLOTS } from "./fileItemSlots";
+
+/** Partes de `KapiFileItem` que acepta `classNames` (`root`, `icon`, `body`, `name`, `meta`, `status`, `actions`). */
+export type KapiFileItemClassNames = KapiClassNames<"fileItem">;
 
 const KIND_ICON: Record<KapiFileKind, LucideIcon> = {
   pdf: FileText,
@@ -36,6 +42,8 @@ export type KapiFileItemProps = Omit<LiHTMLAttributes<HTMLLIElement>, "children"
   onOpen?: ((event: ReactMouseEvent<HTMLButtonElement>) => void) | undefined;
   /** Ref al `<li>`. */
   ref?: Ref<HTMLLIElement> | undefined;
+  /** Clases por parte (`root`, `icon`, `body`, `name`, `meta`, `status`, `actions`). Se suman a las propias. */
+  classNames?: KapiFileItemClassNames | undefined;
 };
 
 /**
@@ -54,6 +62,7 @@ export const KapiFileItem = ({
   onOpen,
   ref,
   className,
+  classNames,
   ...rest
 }: KapiFileItemProps) => {
   const locale = useKapiFormatLocale();
@@ -69,27 +78,27 @@ export const KapiFileItem = ({
   const meta = fileMetaParts(details, size === undefined ? "" : formatFileSize(size, locale), dateNode);
 
   return (
-    <li {...rest} ref={ref} className={joinClasses("kapi-file", className)}>
-      <span className={`kapi-file__icon kapi-file__icon--${kind}`} aria-hidden="true">
+    <li {...rest} ref={ref} {...slot(FILE_ITEM_SLOTS, "root", classNames, className)}>
+      <span {...slot(FILE_ITEM_SLOTS, "icon", classNames, `kapi-file__icon--${kind}`)} aria-hidden="true">
         {icon ?? <KindIcon size={18} strokeWidth={1.9} />}
       </span>
-      <span className="kapi-file__body">
+      <span {...slot(FILE_ITEM_SLOTS, "body", classNames)}>
         {onOpen ? (
           <button
             type="button"
-            className="kapi-file__name kapi-file__name--btn"
+            {...slot(FILE_ITEM_SLOTS, "name", classNames, "kapi-file__name--btn")}
             title={name}
             onClick={onOpen}
           >
             {name}
           </button>
         ) : (
-          <span className="kapi-file__name" title={name}>
+          <span {...slot(FILE_ITEM_SLOTS, "name", classNames)} title={name}>
             {name}
           </span>
         )}
         {meta.length > 0 && (
-          <span className="kapi-file__meta">
+          <span {...slot(FILE_ITEM_SLOTS, "meta", classNames)}>
             {meta.map((part, i) => (
               <span key={i} className="kapi-file__part">
                 {i > 0 && (
@@ -103,8 +112,12 @@ export const KapiFileItem = ({
           </span>
         )}
       </span>
-      {status != null && status !== false && <span className="kapi-file__status">{status}</span>}
-      {actions != null && actions !== false && <span className="kapi-file__actions">{actions}</span>}
+      {status != null && status !== false && (
+        <span {...slot(FILE_ITEM_SLOTS, "status", classNames)}>{status}</span>
+      )}
+      {actions != null && actions !== false && (
+        <span {...slot(FILE_ITEM_SLOTS, "actions", classNames)}>{actions}</span>
+      )}
     </li>
   );
 };

@@ -4,6 +4,12 @@ import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./display.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { STAT_SLOTS } from "./statSlots";
+
+/** Partes de `KapiStat` que acepta `classNames` (`root`, `label`, `body`, `value`, `note`). */
+export type KapiStatClassNames = KapiClassNames<"stat">;
 
 export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz. */
@@ -24,6 +30,8 @@ export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   iconSoft?: boolean | undefined;
   /** Tamaño del tile (default `sm`). */
   iconSize?: KapiIconTileSize | undefined;
+  /** Clases por parte (`root`, `label`, `body`, `value`, `note`). Se suman a las propias. */
+  classNames?: KapiStatClassNames | undefined;
 };
 
 /** Tarjeta de KPI. Agrupalas en un `.kapi-statgrid` para una fila responsive. */
@@ -37,6 +45,7 @@ export function KapiStat({
   iconSoft = false,
   iconSize = "sm",
   className,
+  classNames,
   style,
   ...rest
 }: KapiStatProps) {
@@ -53,14 +62,14 @@ export function KapiStat({
   const tonoDelTile = isFamilyTone(tone) ? (iconTone ?? tone) : statIconTone(tone, iconTone);
   const content = (
     <>
-      <div className="kapi-ct">{label}</div>
-      <div className="kapi-statcard__v">{value}</div>
-      {note != null && <div className="kapi-muted kapi-statcard__n">{note}</div>}
+      <div {...slot(STAT_SLOTS, "label", classNames, "kapi-ct")}>{label}</div>
+      <div {...slot(STAT_SLOTS, "value", classNames)}>{value}</div>
+      {note != null && <div {...slot(STAT_SLOTS, "note", classNames, "kapi-muted")}>{note}</div>}
     </>
   );
   return (
     <div
-      className={statClasses({ tone: family.tone, hasIcon, className })}
+      {...slot(STAT_SLOTS, "root", classNames, statClasses({ tone: family.tone, hasIcon, className }))}
       // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
       style={family.style ? { ...family.style, ...style } : style}
       {...rest}
@@ -68,7 +77,7 @@ export function KapiStat({
       {hasIcon ? (
         <>
           <KapiIconTile icon={icon} tone={tonoDelTile} soft={iconSoft} size={iconSize} />
-          <div className="kapi-statcard__body">{content}</div>
+          <div {...slot(STAT_SLOTS, "body", classNames)}>{content}</div>
         </>
       ) : (
         content

@@ -1,9 +1,14 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { formatDate, formatRelativeTime, isoDateTime } from "../../hooks/dateFormat";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
 import { KapiAvatar } from "./KapiAvatar";
 import "./KapiComment.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { COMMENT_SLOTS } from "./commentSlots";
+
+/** Partes de `KapiComment` que acepta `classNames` (`root`, `row`, `avatar`, `main`, `head`, `author`, `date`, `meta`, `body`, `actions`, `replies`). */
+export type KapiCommentClassNames = KapiClassNames<"comment">;
 
 /** Atributos nativos (`className`, `style`, `id`, `data-*`…) van al `<article>`. */
 export type KapiCommentProps = Omit<HTMLAttributes<HTMLElement>, "children" | "title"> & {
@@ -27,6 +32,8 @@ export type KapiCommentProps = Omit<HTMLAttributes<HTMLElement>, "children" | "t
   children?: ReactNode;
   /** Ref al `<article>`. */
   ref?: Ref<HTMLElement> | undefined;
+  /** Clases por parte (`root`, `row`, `avatar`, `main`, `head`, `author`, `date`, `meta`, `body`, `actions`, `replies`). Se suman a las propias. */
+  classNames?: KapiCommentClassNames | undefined;
 };
 
 const ABSOLUTE: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
@@ -44,36 +51,41 @@ export const KapiComment = ({
   children,
   ref,
   className,
+  classNames,
   ...rest
 }: KapiCommentProps) => {
   const locale = useKapiFormatLocale();
   const dateTime = date === undefined ? null : isoDateTime(date);
   const hasReplies = children != null && children !== false;
   return (
-    <article {...rest} ref={ref} className={joinClasses("kapi-comment", className)}>
-      <div className="kapi-comment__row">
-        <span className="kapi-comment__avatar">
+    <article {...rest} ref={ref} {...slot(COMMENT_SLOTS, "root", classNames, className)}>
+      <div {...slot(COMMENT_SLOTS, "row", classNames)}>
+        <span {...slot(COMMENT_SLOTS, "avatar", classNames)}>
           {avatar ?? <KapiAvatar name={author} size="sm" {...(avatarSrc ? { src: avatarSrc } : {})} />}
         </span>
-        <div className="kapi-comment__main">
-          <div className="kapi-comment__head">
-            <span className="kapi-comment__author">{author}</span>
+        <div {...slot(COMMENT_SLOTS, "main", classNames)}>
+          <div {...slot(COMMENT_SLOTS, "head", classNames)}>
+            <span {...slot(COMMENT_SLOTS, "author", classNames)}>{author}</span>
             {dateTime !== null && date !== undefined && (
               <time
-                className="kapi-comment__date"
+                {...slot(COMMENT_SLOTS, "date", classNames)}
                 dateTime={dateTime}
                 title={formatDate(date, locale, ABSOLUTE)}
               >
                 {formatRelativeTime(date, now ?? new Date(), locale)}
               </time>
             )}
-            {meta != null && meta !== false && <span className="kapi-comment__meta">{meta}</span>}
+            {meta != null && meta !== false && (
+              <span {...slot(COMMENT_SLOTS, "meta", classNames)}>{meta}</span>
+            )}
           </div>
-          <div className="kapi-comment__body">{body}</div>
-          {actions != null && actions !== false && <div className="kapi-comment__actions">{actions}</div>}
+          <div {...slot(COMMENT_SLOTS, "body", classNames)}>{body}</div>
+          {actions != null && actions !== false && (
+            <div {...slot(COMMENT_SLOTS, "actions", classNames)}>{actions}</div>
+          )}
         </div>
       </div>
-      {hasReplies && <div className="kapi-comment__replies">{children}</div>}
+      {hasReplies && <div {...slot(COMMENT_SLOTS, "replies", classNames)}>{children}</div>}
     </article>
   );
 };

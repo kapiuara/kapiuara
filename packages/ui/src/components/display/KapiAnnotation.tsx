@@ -23,6 +23,12 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { joinIds } from "../inputs/fieldLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useToneLook } from "../../hooks/useToneFamilies";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { ANNOTATION_SLOTS } from "./annotationSlots";
+
+/** Partes de `KapiAnnotation` que acepta `classNames` (`root`, `pop`, `title`, `body`). */
+export type KapiAnnotationClassNames = KapiClassNames<"annotation">;
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, handlers de mouse…) van al término resaltado (el `<span>`/`<button>`
@@ -52,6 +58,11 @@ export type KapiAnnotationProps = Omit<
    * Cierra con click afuera, Escape o al salir de ambos. Default false (hint efímero, sin eventos de mouse).
    */
   interactive?: boolean | undefined;
+  /**
+   * Clases por parte (`root`, `pop`, `title`, `body`). Se suman a las propias. `pop`, `title` y
+   * `body` son del popover: en modo tooltip no hay burbuja propia que retocar.
+   */
+  classNames?: KapiAnnotationClassNames | undefined;
 };
 
 const POP_GAP = 8;
@@ -69,6 +80,7 @@ export function KapiAnnotation({
   popover,
   interactive = false,
   className,
+  classNames,
   "aria-label": ariaLabel,
   ref,
   ...rest
@@ -142,12 +154,13 @@ export function KapiAnnotation({
 
   useEffect(() => () => clearTimeout(leaveTimer.current), []);
 
+  // El término es la raíz: su clase la arma `annotationClasses` y va como extra de la parte.
+  const rootSlot = slot(ANNOTATION_SLOTS, "root", classNames, classes);
   const common = {
     ...rest,
     // El `style` del consumidor va DESPUÉS del de la familia: gana.
     style: family.style ? { ...family.style, ...rest.style } : rest.style,
     ref: termRefs as never,
-    className: classes,
     onKeyDown,
     onClick,
     // Sólo si se pasa: sin él, el término no lleva un aria-label vacío.
@@ -159,11 +172,11 @@ export function KapiAnnotation({
     const label = String(info);
     const term =
       element === "button" ? (
-        <button {...common} type="button" onBlur={hide}>
+        <button {...common} {...rootSlot} type="button" onBlur={hide}>
           {children}
         </button>
       ) : (
-        <span {...common} tabIndex={tabIndex} onBlur={hide}>
+        <span {...common} {...rootSlot} tabIndex={tabIndex} onBlur={hide}>
           {children}
         </span>
       );
@@ -191,11 +204,11 @@ export function KapiAnnotation({
       onKeyDown={onLayerKeyDown}
     >
       {element === "button" ? (
-        <button {...popProps} type="button">
+        <button {...popProps} {...rootSlot} type="button">
           {children}
         </button>
       ) : (
-        <span {...popProps} tabIndex={tabIndex}>
+        <span {...popProps} {...rootSlot} tabIndex={tabIndex}>
           {children}
         </span>
       )}
@@ -205,7 +218,7 @@ export function KapiAnnotation({
             ref={popRef}
             id={id}
             role="tooltip"
-            className="kapi-annotation__pop"
+            {...slot(ANNOTATION_SLOTS, "pop", classNames)}
             data-side={pos?.side ?? "bottom"}
             data-interactive={interactive ? "" : undefined}
             style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? undefined : "hidden" }}
@@ -214,8 +227,8 @@ export function KapiAnnotation({
             onMouseLeave={interactive ? hideSoon : undefined}
             onBlur={interactive ? onBlur : undefined}
           >
-            {body.title && <span className="kapi-annotation__title">{body.title}</span>}
-            <span className="kapi-annotation__body">{body.body}</span>
+            {body.title && <span {...slot(ANNOTATION_SLOTS, "title", classNames)}>{body.title}</span>}
+            <span {...slot(ANNOTATION_SLOTS, "body", classNames)}>{body.body}</span>
           </span>,
           root
         )}

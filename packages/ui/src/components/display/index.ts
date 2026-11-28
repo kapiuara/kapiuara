@@ -1,18 +1,22 @@
 // Display · badges, avatares…
 export { KapiBadge } from "./KapiBadge";
-export type { KapiBadgeAppearance, KapiBadgeProps, KapiBadgeSize } from "./KapiBadge";
+export type { KapiBadgeAppearance, KapiBadgeClassNames, KapiBadgeProps, KapiBadgeSize } from "./KapiBadge";
 export { KapiAvatar } from "./KapiAvatar";
 export type { KapiAvatarProps, KapiAvatarSize, KapiAvatarTone } from "./KapiAvatar";
 export { KapiStat } from "./KapiStat";
-export type { KapiStatProps } from "./KapiStat";
+export type { KapiStatClassNames, KapiStatProps } from "./KapiStat";
 export type { KapiStatTone } from "./statLogic";
 export { KapiTimeline } from "./KapiTimeline";
-export type { KapiTimelineItem, KapiTimelineProps } from "./KapiTimeline";
+export type { KapiTimelineClassNames, KapiTimelineItem, KapiTimelineProps } from "./KapiTimeline";
 export type { KapiTimelineTone } from "./timelineLogic";
 export { KapiDescriptionList } from "./KapiDescriptionList";
-export type { KapiDescriptionItem, KapiDescriptionListProps } from "./KapiDescriptionList";
+export type {
+  KapiDescriptionItem,
+  KapiDescriptionListClassNames,
+  KapiDescriptionListProps
+} from "./KapiDescriptionList";
 export { KapiTag, DEFAULT_TAG_LABELS } from "./KapiTag";
-export type { KapiTagLabels, KapiTagProps } from "./KapiTag";
+export type { KapiTagClassNames, KapiTagLabels, KapiTagProps } from "./KapiTag";
 export type { KapiTagClassesInput, KapiTagSize, KapiTagTone } from "./tagLogic";
 export { KapiIconTile } from "./KapiIconTile";
 export type { KapiIconTileProps } from "./KapiIconTile";
@@ -25,19 +29,23 @@ export type {
   KapiAvatarGroupProps
 } from "./KapiAvatarGroup";
 export { KapiAnnotation } from "./KapiAnnotation";
-export type { KapiAnnotationProps } from "./KapiAnnotation";
+export type { KapiAnnotationClassNames, KapiAnnotationProps } from "./KapiAnnotation";
 export type { KapiAnnotationUnderline, KapiAnnotationTone, KapiAnnotationRole } from "./annotationLogic";
 export { KapiFileViewer, DEFAULT_FILE_VIEWER_LABELS } from "./KapiFileViewer";
-export type { KapiFileViewerLabels, KapiFileViewerProps } from "./KapiFileViewer";
+export type { KapiFileViewerClassNames, KapiFileViewerLabels, KapiFileViewerProps } from "./KapiFileViewer";
 export { KapiFileItem, KapiFileList } from "./KapiFileItem";
-export type { KapiFileItemProps, KapiFileListProps } from "./KapiFileItem";
+export type { KapiFileItemClassNames, KapiFileItemProps, KapiFileListProps } from "./KapiFileItem";
 export { KapiComment } from "./KapiComment";
-export type { KapiCommentProps } from "./KapiComment";
+export type { KapiCommentClassNames, KapiCommentProps } from "./KapiComment";
 export { KapiCommentComposer, DEFAULT_COMMENT_COMPOSER_LABELS } from "./KapiCommentComposer";
-export type { KapiCommentComposerLabels, KapiCommentComposerProps } from "./KapiCommentComposer";
+export type {
+  KapiCommentComposerClassNames,
+  KapiCommentComposerLabels,
+  KapiCommentComposerProps
+} from "./KapiCommentComposer";
 export type { KapiSubmitShortcut } from "./commentLogic";
 export { KapiTruncate } from "./KapiTruncate";
-export type { KapiTruncateProps } from "./KapiTruncate";
+export type { KapiTruncateClassNames, KapiTruncateProps } from "./KapiTruncate";
 export { KapiText } from "./KapiText";
 export type { KapiTextElement, KapiTextProps } from "./KapiText";
 export { KapiTitle } from "./KapiTitle";

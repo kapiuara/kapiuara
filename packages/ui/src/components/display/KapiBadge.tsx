@@ -8,6 +8,12 @@ import {
   type KapiToneName
 } from "../tone";
 import "./display.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { BADGE_SLOTS } from "./badgeSlots";
+
+/** Partes de `KapiBadge` que acepta `classNames` (`root`, `dot`). */
+export type KapiBadgeClassNames = KapiClassNames<"badge">;
 
 export type { KapiBadgeAppearance } from "../tone";
 export type KapiBadgeSize = "sm" | "md";
@@ -30,6 +36,8 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   dot?: boolean | undefined;
   /** Contenido del badge (texto corto o número). */
   children?: ReactNode;
+  /** Clases por parte (`root`, `dot`). Se suman a las propias. */
+  classNames?: KapiBadgeClassNames | undefined;
 };
 
 /** Clases de un badge. Pura y exportada: es lo que se testea (no el markup). */
@@ -60,6 +68,7 @@ export function KapiBadge({
   size = "md",
   dot = false,
   className,
+  classNames,
   style,
   children,
   ...rest
@@ -68,11 +77,23 @@ export function KapiBadge({
   const family = useToneLook("KapiBadge", tone);
   return (
     <span
-      className={badgeClasses({ tone: family.tone, variant, size, className })}
+      {...slot(
+        BADGE_SLOTS,
+        "root",
+        classNames,
+        badgeClasses({ tone: family.tone, variant, size, className })
+      )}
       style={family.style ? { ...family.style, ...style } : style}
+      /*
+       * `{...rest}` va ÚLTIMO acá a propósito, y no por la regla general de passthrough: un
+       * componente que monta un `KapiBadge` como su PROPIA parte (`KapiCountdown` lo hace) le pasa su
+       * `data-slot` por acá, y un elemento lleva un solo `data-slot`: tiene que ganar el del
+       * contenedor, que es el que contesta qué componente dibujó el elemento. Es la misma excepción
+       * deliberada que documenta la cabecera de `slotCatalog.ts` para `KapiViewport`.
+       */
       {...rest}
     >
-      {dot && <span className="kapi-badge__dot" aria-hidden />}
+      {dot && <span {...slot(BADGE_SLOTS, "dot", classNames)} aria-hidden />}
       {children}
     </span>
   );
