@@ -829,6 +829,29 @@ usuario.
         Más un defecto que causé mecánicamente en siete archivos: insertar el alias `ClassNames` con
         un script lo metió ENTRE el JSDoc y el `Props` que documentaba. **Una línea en blanco entre
         el JSDoc y el tipo también lo desengancha, y prettier no lo arregla ni lo reporta.**
+      - **SEGUNDA REVISIÓN (2026-11-28, corrección en `6654d123`). Encontró una REGRESIÓN QUE
+        INTRODUJE AL ARREGLAR LA ANTERIOR**, y es el hallazgo más instructivo de los dos pases.
+        Para que `onReorder` no filtrara el estado de carga cambié `moveSibling(resolved, …)` por
+        `moveSibling(nodes, …)`. Eso tapó el leak y rompió otra cosa: **un hijo que vino de
+        `loadChildren` existe sólo en la proyección**, así que buscado contra `nodes` no aparece,
+        `moveSibling` devuelve `null` y `Alt+Flecha` sobre él no hace nada. Mi test movía un nodo
+        raíz con la carga en vuelo, no un hijo ya cargado: el caso que rompí no lo cubría ninguno de
+        los dos tests.
+        - **La distinción que me faltaba: no todo lo que agrega la proyección es igual.** Los hijos
+          cargados SÍ viajan al consumidor (son el dato que se acaba de reordenar); el `loading` NO
+          (es estado del componente, y guardado en los `nodes` queda encendido para siempre). Ahora
+          se busca sobre `resolved` y se entrega sin el `loading`, vía `withoutProjectedLoading`.
+        - **Verificado mutando en las DOS direcciones**, que es lo que prueba que el arreglo pasa por
+          el ojo de la aguja en vez de cambiar un bug por otro: volver a `nodes` pone en rojo el test
+          del hijo cargado, entregar la proyección cruda pone en rojo el test del leak.
+        - **El `--base-ref` del hook es el punto de rama, no el límite ya revisado**: el primer START
+          intentó revisar los 16 commits juntos y murió con `lens_context_budget_exceeded`
+          (73 archivos, 4019 líneas). Pasándole `--base-ref <padre> --committed-only` resolvió la
+          base al árbol ya reconocido y entró en presupuesto con 52 archivos y 1397 líneas.
+        - Dos detalles del protocolo que costaron un intento cada uno: el token
+          `--correction-lines={{value}}` está en `submission.argument_tokens`, no en `arguments`; y
+          una revisión committed-only no ve la corrección en el árbol de trabajo
+          (`corrected_candidate_unavailable`): hay que commitearla y recuperar el linaje.
       - **FALTAN 32 bloques.** Por carpeta: `display` 11, `layout` 11, `data` 5, `navigation` 5
         (compartidos entre carpetas), `inputs` 1 (`kapi-dp`), `overlays` 2.
         (`evcal` con 25 partes va solo; `actcol`, `cell`, `expandcol`, `tablefoot` necesitan enhebrar
