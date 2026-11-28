@@ -52,40 +52,39 @@ const UNITS: KapiTreeNode[] = [
 ];
 
 /** Simula pedir los institutos al servidor la primera vez que se expande el nodo. */
-const fetchInstitutes = () =>
-  new Promise<KapiTreeNode[]>((resolve) =>
-    setTimeout(
-      () =>
+/* Un pedido que tarda, y que para `centros` falla siempre: así el demo muestra las dos salidas, que
+   es el punto de `loadChildren`. Con `onExpand` la segunda no se podía mostrar, porque no había
+   estado de error: un nodo que fallaba se quedaba ahí pareciendo vacío. */
+const fetchUnidades = (id: string, { signal }: { signal: AbortSignal }) =>
+  new Promise<KapiTreeNode[]>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (id === "centros") reject(new Error("503 del servicio de unidades"));
+      else
         resolve([
-          { id: "inst-energia", label: "Instituto de Energía" },
-          { id: "inst-agua", label: "Instituto del Agua" }
-        ]),
-      1200
-    )
-  );
+          { id: `${id}-energia`, label: "Instituto de Energía" },
+          { id: `${id}-agua`, label: "Instituto del Agua" }
+        ]);
+    }, 1200);
+    // El árbol aborta al cerrar el nodo y al desmontar; acá eso corta el timer.
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
 
 const LazyTree = () => {
-  const [nodes, setNodes] = useState<KapiTreeNode[]>([
+  /* `nodes` es una constante: el ciclo entero lo maneja el árbol. No hay `setNodes`, ni banderas de
+     `loading` que escribir, ni hijos que mezclar a mano. */
+  const [nodes] = useState<KapiTreeNode[]>([
     { id: "institutos", label: "Institutos", hasChildren: true },
     { id: "centros", label: "Centros", hasChildren: true }
   ]);
-  const patch = (id: string, next: Partial<KapiTreeNode>) =>
-    setNodes((list) => list.map((n) => (n.id === id ? { ...n, ...next } : n)));
 
   return (
     <KapiTree
       aria-label="Unidades con carga diferida"
       nodes={nodes}
-      // KapiTree sólo llama a onExpand para un nodo sin hijos cargados que no esté cargando.
-      onExpand={(node) => {
-        patch(node.id, { loading: true });
-        void fetchInstitutes().then((children) =>
-          patch(node.id, {
-            loading: false,
-            children: children.map((c) => ({ ...c, id: `${node.id}-${c.id}` }))
-          })
-        );
-      }}
+      loadChildren={(node, context) => fetchUnidades(node.id, context)}
     />
   );
 };
@@ -151,7 +150,7 @@ export const TreeDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="Carga diferida (onExpand + loading)">
+      <DemoCard title="Carga diferida (loadChildren): «Centros» falla y se puede reintentar">
         <div style={{ maxWidth: 420 }}>
           <LazyTree />
         </div>

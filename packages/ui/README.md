@@ -1637,6 +1637,39 @@ campo (`name`, `onBlur`, `ref`, `invalid`/`required`), opciones `{ value, label,
 </div>
 ```
 
+## Árbol con hijos diferidos (`loadChildren`)
+
+Un árbol de unidades académicas, carpetas o un organigrama no se trae entero: cada rama se pide al abrirla.
+`KapiTree` se encarga del ciclo completo con `loadChildren`.
+
+```tsx
+const [nodes] = useState<KapiTreeNode[]>([
+  { id: "fac", label: "Facultades", hasChildren: true },
+  { id: "bib", label: "Biblioteca" }
+]);
+
+<KapiTree
+  aria-label="Unidades"
+  nodes={nodes}
+  loadChildren={(node, { signal }) => api.hijos(node.id, { signal })}
+/>;
+```
+
+- `hasChildren: true` es lo que marca un nodo como diferido: se dibuja expandible aunque no tenga `children`.
+- `loadChildren(node, { signal })` se llama **una vez** por nodo, al expandirlo. Llega el nodo entero, no su id, así
+  que `node.data` sirve para armar el pedido. Mientras corre, el nodo muestra el spinner y queda `aria-busy`; cuando
+  resuelve, los hijos entran al árbol con su `aria-level`/`aria-setsize`/`aria-posinset` ya calculados.
+- Si falla (rechazo o `throw`), el nodo muestra `labels.error` —asociado por `aria-describedby`, así que un lector de
+  pantalla lo anuncia al llegar al nodo— y un botón `labels.retry` que vuelve a pedir. El nodo queda expandido para
+  que se pueda reintentar: un error **no** es un subárbol cargado y vacío.
+- El pedido se **aborta** por el `signal` al cerrar el nodo y al desmontar el árbol. Un aborto no deja error: no
+  falló nada, se canceló. Cerrar y volver a abrir vuelve a pedir; un nodo que ya cargó, no.
+- Un nodo que viene con sus `children` en `nodes` nunca se pide, aunque también tenga `hasChildren`.
+- `loadChildren` **gana** sobre `onExpand`: con las dos puestas, `onExpand` no se llama. `onExpand` sigue existiendo
+  para quien maneja el ciclo por su cuenta (poner `loading: true`, mezclar los hijos en sus `nodes`), pero no tiene
+  estado de error, así que un subárbol que falló se queda ahí pareciendo vacío. Para código nuevo, `loadChildren`.
+- El estado de las cargas lo guarda el componente, no `nodes`: tus `nodes` son tuyos y no hay que escribirles banderas.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx

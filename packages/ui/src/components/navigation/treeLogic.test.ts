@@ -10,7 +10,9 @@ import {
   toggleExpandedId,
   toggleSelectedId,
   treeKeyAction,
-  type KapiTreeNode
+  type KapiTreeNode,
+  withLoadedChildren,
+  type KapiTreeLoad
 } from "./treeLogic";
 
 const NODES: KapiTreeNode[] = [
@@ -265,5 +267,57 @@ describe("treeKeyAction", () => {
   it("other keys or an unknown focus id do nothing", () => {
     expect(act("Tab", "rect")).toBeNull();
     expect(act("ArrowDown", "missing")).toBeNull();
+  });
+});
+
+describe("withLoadedChildren", () => {
+  const NODES: KapiTreeNode[] = [
+    { id: "fac", label: "Facultades", hasChildren: true },
+    { id: "rect", label: "Rectorado", children: [{ id: "sec", label: "Secretaría" }] }
+  ];
+  const HIJOS: KapiTreeNode[] = [{ id: "ing", label: "Ingeniería" }];
+
+  it("returns the very same array when there is nothing to project", () => {
+    // Identidad, no igualdad: es lo que mantiene estable el useMemo de los nodos visibles.
+    expect(withLoadedChildren(NODES, new Map())).toBe(NODES);
+  });
+
+  it("projects `done` as the node's children, so the renderer cannot tell where they came from", () => {
+    const loads = new Map<string, KapiTreeLoad>([["fac", { status: "done", children: HIJOS }]]);
+    const out = withLoadedChildren(NODES, loads);
+    expect(out[0]?.children).toEqual(HIJOS);
+    // Y no toca al que ya traía los suyos.
+    expect(out[1]).toBe(NODES[1]);
+  });
+
+  it("projects `loading` as `loading: true`, which is what drives aria-busy and the spinner", () => {
+    const loads = new Map<string, KapiTreeLoad>([["fac", { status: "loading" }]]);
+    const out = withLoadedChildren(NODES, loads);
+    expect(out[0]?.loading).toBe(true);
+    expect(out[0]?.children).toBeUndefined();
+  });
+
+  it("leaves `error` out, because a node has nowhere to carry it", () => {
+    const loads = new Map<string, KapiTreeLoad>([["fac", { status: "error" }]]);
+    const out = withLoadedChildren(NODES, loads);
+    // Ni hijos ni loading: el error lo lee el componente del mismo mapa.
+    expect(out[0]?.children).toBeUndefined();
+    expect(out[0]?.loading).toBeUndefined();
+  });
+
+  it("reaches a nested node, not only the roots", () => {
+    const anidado: KapiTreeNode[] = [
+      { id: "rect", label: "Rectorado", children: [{ id: "sec", label: "Secretaría", hasChildren: true }] }
+    ];
+    const loads = new Map<string, KapiTreeLoad>([["sec", { status: "done", children: HIJOS }]]);
+    const out = withLoadedChildren(anidado, loads);
+    expect(out[0]?.children?.[0]?.children).toEqual(HIJOS);
+  });
+
+  it("does not touch a node with no load of its own", () => {
+    const loads = new Map<string, KapiTreeLoad>([["otro", { status: "loading" }]]);
+    const out = withLoadedChildren(NODES, loads);
+    expect(out[0]).toBe(NODES[0]);
+    expect(out[1]).toBe(NODES[1]);
   });
 });

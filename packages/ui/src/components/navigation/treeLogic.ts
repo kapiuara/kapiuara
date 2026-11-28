@@ -48,6 +48,58 @@ export const isExpandable = (node: KapiTreeNode): boolean =>
 export const needsChildren = (node: KapiTreeNode): boolean =>
   node.hasChildren === true && node.children === undefined && node.loading !== true;
 
+/**
+ * En qué anda la carga de los hijos de un nodo, cuando la maneja `loadChildren`.
+ *
+ * No hay estado "nunca se pidió": eso es la ausencia de entrada en el mapa, y es lo que hace que
+ * volver a expandir un nodo que falló lo pida de nuevo.
+ */
+export type KapiTreeLoad =
+  { status: "loading" } | { status: "error" } | { status: "done"; children: readonly KapiTreeNode[] };
+
+/**
+ * Proyecta el estado de las cargas sobre el árbol: `done` escribe los `children` y `loading` escribe
+ * `loading: true`.
+ *
+ * Existe para que el render NO tenga que saber de dónde salieron los hijos. Un nodo cargado por
+ * `loadChildren` y uno que vino con sus `children` en `nodes` llegan al `<li>` con la misma forma, así
+ * que `isExpandable`, `needsChildren`, `flattenVisible`, el spinner y el `aria-busy` siguen valiendo sin
+ * una sola rama nueva. El `error` es lo único que no entra acá, porque `KapiTreeNode` no tiene dónde
+ * ponerlo: ese lo lee el componente del mismo mapa.
+ *
+ * Devuelve el MISMO arreglo si no hay nada que proyectar. Es lo que mantiene estable la identidad de
+ * `nodes` para el `useMemo` de los nodos visibles cuando no hay cargas en vuelo, que es el caso de
+ * todo árbol que no usa `loadChildren`.
+ */
+export const withLoadedChildren = <T, Id extends string>(
+  nodes: readonly KapiTreeNode<T, Id>[],
+  loads: ReadonlyMap<string, KapiTreeLoad>
+): readonly KapiTreeNode<T, Id>[] => {
+  if (loads.size === 0) return nodes;
+  let cambio = false;
+  const proyectados = nodes.map((node) => {
+    const hijos = withLoadedChildren(node.children ?? [], loads);
+    const load = loads.get(node.id);
+    // Los hijos cargados ganan sobre los que ya venían: si el consumidor manda `children` para este
+    // nodo, `needsChildren` nunca lo pide y no hay `load` que pueda pisarlos.
+    const children =
+      load?.status === "done"
+        ? (load.children as readonly KapiTreeNode<T, Id>[])
+        : node.children === undefined
+          ? undefined
+          : hijos;
+    const loading = load?.status === "loading" ? true : node.loading;
+    if (children === node.children && loading === node.loading) return node;
+    cambio = true;
+    return {
+      ...node,
+      ...(children === undefined ? {} : { children: children as KapiTreeNode<T, Id>[] }),
+      ...(loading === undefined ? {} : { loading })
+    };
+  });
+  return cambio ? proyectados : nodes;
+};
+
 /** Aplana el árbol en el orden visual: sólo entran los hijos de nodos expandidos (con todos sus ancestros abiertos). */
 export const flattenVisible = (
   nodes: ReadonlyArray<KapiTreeNode>,
