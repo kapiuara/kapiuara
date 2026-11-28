@@ -613,7 +613,7 @@ usuario.
         de dominio, ni del costo. Un invariante fuerte da la sensación de cobertura que una mirada
         de afuera desarma.
 
-- [~] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
+- [x] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
       `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
       teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
       **auditar el roving tabindex contra el patrón WAI-ARIA Tree**: hay manejo de `tabIndex` (2
@@ -702,7 +702,27 @@ usuario.
         - `pnpm check` 5352/5353 (mismo rojo del lock). RDD: la rodaja acumulada desde `6c88630c`
           da `risk: medium`, `review_due: false` por **`under_budget`** a 1115 líneas; el borde
           revisado sigue sin avanzar.
-      - **FALTAN 2:** rename inline, menú por nodo.
+      - **FEATURE 3 DE 4 (2026-11-28, `8181f6a3`): rename inline con `F2`.** Un solo camino de
+        confirmación: Enter y Escape hacen `blur()` y `onBlur` decide (con un camino por tecla más
+        el de salir del campo, Enter confirmaba dos veces). El campo se queda con TODAS sus teclas,
+        si no el type-ahead del árbol se come lo que escribís, `Home` salta al primer nodo y el
+        Escape sube al modal contenedor y lo cierra entero. La etiqueta no se desmonta, se oculta:
+        el `aria-labelledby` apunta a ella. 12 tests, 9 mutaciones.
+      - **FEATURE 4 DE 4 (2026-11-28, `6b8b75d6`): menú por nodo.** `<button>` + `KapiContextMenu`
+        con `KapiMenuItem[]`, el precedente del menú de fila de `KapiTable`. Lo que NO se copia es
+        el orden de tabulación: el botón sigue al nodo enfocado con tabindex itinerante, porque un
+        botón tabulable por fila serían 10.000 Tabs en un árbol de 10.000 nodos. (`KapiMenuButton`
+        no servía: sólo acepta `KapiRootProps`, no se le puede pasar `tabIndex`.) Un Enter sobre un
+        botón da un click sin coordenadas, así que el menú se posiciona desde la caja del botón.
+        9 tests, 6 mutaciones.
+      - **T20 CERRADA.** Las cuatro features hechas, cada una test-first y verificada mutando. La
+        auditoría de accesibilidad previa salió limpia, así que no quedó deuda.
+      - **Lección transversal de las cuatro:** tres tests míos pasaban vacuamente y los destapó
+        mutar. (1) Mutar `event.stopPropagation()` por string toca el PRIMERO del archivo —el del
+        chevron—, no el del campo: hay que chequear `count(ancla) == 1`. (2) Un `aria-labelledby`
+        colgado no lo detecta `getByRole({name})` ni axe en jsdom; hay que asertar que el elemento
+        referenciado exista. (3) Afirmar «distinto de 0px» en una posición que se clampea al
+        viewport no mide nada: va la posición exacta.
 - [x] **T21 Los chicos pedidos por la wiki.** CERRADA (2026-11-23, `644e4ad`). `KapiShortcutsHelp` (la ayuda "?" que lista lo
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
