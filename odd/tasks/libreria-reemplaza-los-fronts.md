@@ -789,7 +789,29 @@ usuario.
           según orientación y tamaño. Precedente: `confirm` y `shortcutsHelp` tampoco lo tienen.
         - **El gate rechazó `kapi-accordion__title`** cuando la declaré como parte, porque ningún CSS
           del paquete la estiliza (hereda del botón). Es justo para lo que está su regla 4.
-      - **FALTAN 50 bloques.** Por carpeta: `inputs` 16, `display` 11, `layout` 11, `data` 8,
+      - **LOTE 8 (2026-11-28, `4a31334d`): la barra de `KapiTable` y `KapiTableFilter`.** La lista
+        baja de **50 a 47** y `publicApi.test.ts` de 575 a **576**.
+        - **Las partes de la barra van a `table`, no a un bloque aparte**, porque la barra YA es su
+          parte `toolbar` (`TABLE_SLOTS.toolbar = "kapi-tabletools"`).
+        - **`kapi-tablefilter__col` se descubrió probándolo, no razonándolo**: quedaba declarada y el
+          test de DOM la reportaba como no dibujada. La dibuja un `KapiSelect`, que tiene `data-slot`
+          propio y no reenvía el de afuera. **Un elemento lleva UN solo `data-slot`.** Mismo caso que
+          `kapi-barchart__slot`.
+        - Por lo mismo, `kapi-tabletools__columns` y `kapi-dropdown__menu` tampoco son partes: son
+          clases del mismo elemento cuya parte es `columnsMenu`, que lleva CUATRO clases de bloque.
+        - `kapi-tabletools__chip` no existe suelta: el CSS sólo define `__chip--icon`, un modificador
+          del chip compartido.
+      - **FALTAN 47 bloques.** Por carpeta: `inputs` 16, `display` 11, `layout` 11, `data` 5
+        (`evcal` con 25 partes va solo; `actcol`, `cell`, `expandcol`, `tablefoot` necesitan enhebrar
+        `classNames` hasta `KapiTableRow`/`tableCells`/`KapiPaginationFooter`), `navigation` 5
+        (compartidos entre carpetas), `overlays` 2.
+      - **La receta del lote, ya probada cuatro veces:** (1) agrupar por quién puede recibir
+        `classNames` sin enhebrar, no por tamaño; (2) `<componente>Slots.ts` junto al componente;
+        (3) `root` es opcional —`confirm`, `shortcutsHelp`, `steps`, `filterPill` y `tableFilter` no
+        lo tienen— cuando la clase raíz la arma una receta; (4) sacar de `PENDING_BLOCKS`, sumar al
+        catálogo fijado de `slotCoverage.test.ts`, al `FIXTURES` de `slots.test.tsx`, al `index.ts` y
+        al conteo de `publicApi.test.ts`; (5) mutar al final: clase mal escrita, parte dibujada a
+        mano sin `slot()`, parte declarada que ningún render dibuja.
         `navigation` 5 (los compartidos: `ctxitem`, `ctxlist`, `ctxpanel`, `ctxrec`, `panelgroup`),
         `overlays` 2 (`ctxmenu`, `tip`).
       **LOTE 5 HECHO (2026-11-27): los nueve bloques de `overlays`**, nueve componentes
