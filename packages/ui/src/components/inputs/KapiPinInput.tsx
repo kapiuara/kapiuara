@@ -11,7 +11,9 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { PIN_INPUT_SLOTS } from "./pinInputSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import { fieldControlProps, type KapiFieldStatus } from "./fieldLogic";
 import { useOwnField } from "./ownField";
 import {
@@ -32,6 +34,9 @@ export type KapiPinInputLabels = {
 export const DEFAULT_PIN_INPUT_LABELS: KapiPinInputLabels = {
   digit: "Dígito {n} de {total}"
 };
+
+/** Partes de `KapiPinInput` que acepta `classNames`. */
+export type KapiPinInputClassNames = KapiClassNames<"pinInput">;
 
 export type KapiPinInputProps = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -86,6 +91,8 @@ export type KapiPinInputProps = Omit<
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /** Clase del contenedor del campo. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ box: "mi-caja" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiPinInputClassNames | undefined;
   /** Textos propios. */
   labels?: KapiLabelsOverride<KapiPinInputLabels> | undefined;
 };
@@ -101,6 +108,7 @@ export type KapiPinInputProps = Omit<
  */
 export function KapiPinInput({
   ref,
+  classNames,
   length = 6,
   type = "numeric",
   value: valueProp,
@@ -168,7 +176,7 @@ export function KapiPinInput({
   return own.wrap(
     <div
       {...rest}
-      className={joinClasses("kapi-pin", className)}
+      {...slot(PIN_INPUT_SLOTS, "root", classNames, className)}
       role="group"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) onBlur?.(e);
@@ -185,7 +193,7 @@ export function KapiPinInput({
                   cajas.current[i] = el;
                 }
           }
-          className="kapi-pin__box"
+          {...slot(PIN_INPUT_SLOTS, "box", classNames)}
           // `inputMode` saca el teclado numérico en el teléfono; `type` sigue siendo texto para no
           // heredar las flechas ni el scroll del `number`, que acá no tienen sentido.
           type={mask ? "password" : "text"}

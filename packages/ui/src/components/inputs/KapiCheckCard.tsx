@@ -1,9 +1,15 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
+import { slot } from "../slotsLogic";
+import { CHECK_CARD_SLOTS } from "./checkCardSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import "./inputsExtra.css";
 
 export type KapiCheckCardType = "checkbox" | "radio";
+
+/** Partes de `KapiCheckCard` que acepta `classNames`. */
+export type KapiCheckCardClassNames = KapiClassNames<"checkCard">;
 
 export type KapiCheckCardProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -22,6 +28,8 @@ export type KapiCheckCardProps = Omit<
   type?: KapiCheckCardType | undefined;
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
+  /** Clases por parte: `classNames={{ title: "mi-titulo" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiCheckCardClassNames | undefined;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
 };
@@ -48,6 +56,7 @@ export const KapiCheckCard = ({
   type = "checkbox",
   invalid,
   className,
+  classNames,
   ref,
   id,
   required,
@@ -69,8 +78,10 @@ export const KapiCheckCard = ({
     <label className={checkCardClasses(checked, className, type)}>
       <input ref={ref} type={type} checked={checked} {...rest} {...a11y} required={required} />
       <div>
-        <div className="kapi-checkcard__t">{label}</div>
-        {description != null && <div className="kapi-checkcard__s">{description}</div>}
+        <div {...slot(CHECK_CARD_SLOTS, "title", classNames)}>{label}</div>
+        {description != null && (
+          <div {...slot(CHECK_CARD_SLOTS, "description", classNames)}>{description}</div>
+        )}
       </div>
     </label>
   );

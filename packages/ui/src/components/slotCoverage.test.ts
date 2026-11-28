@@ -73,17 +73,13 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
  * y sólo puede achicarse: cada bloque que se cubre sale de acá en el mismo commit.
  */
 const PENDING_BLOCKS: readonly string[] = [
-  "kapi-ac",
   "kapi-accesscard",
   "kapi-acct",
   "kapi-actcol",
   "kapi-annotation",
   "kapi-badge",
   "kapi-bell",
-  "kapi-btn",
   "kapi-cell",
-  "kapi-checkcard",
-  "kapi-checklist",
   "kapi-comment",
   "kapi-composer",
   "kapi-ctxitem",
@@ -97,31 +93,20 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-dp",
   "kapi-evcal",
   "kapi-expandcol",
-  "kapi-facets",
   "kapi-file",
   "kapi-file-viewer",
-  "kapi-inputbox",
   "kapi-inputgroup",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
   "kapi-masonry",
-  "kapi-pin",
   "kapi-panelgroup",
-  "kapi-rating",
   "kapi-scroll-area",
-  "kapi-searchchip",
-  "kapi-seg",
-  "kapi-slider",
   "kapi-statcard",
-  "kapi-stepper",
-  "kapi-switch",
   "kapi-tablefoot",
   "kapi-tag",
-  "kapi-taginput",
   "kapi-timeline",
   "kapi-tip",
-  "kapi-truncate",
-  "kapi-upload"
+  "kapi-truncate"
 ];
 
 /**
@@ -177,6 +162,14 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la flecha hereda tamaño y color del botón). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `chevron` y se retoca por ahí",
   "kapi-menubtn__menu":
     "el menú desplegable de `KapiMenuButton`: lo dibuja `MenuList`, que sólo reenvía `className`/`style`/`id`/ARIA y no `data-*` (lo comparten `KapiContextMenu` y el menú de cuenta), así que no podría llevar `data-slot`. Además lo posicionan `usePlacement` y sus modificadores `--top`/`--bottom`/`--left`/`--right`. La marca visible del componente es `root`",
+  "kapi-facets__menu":
+    "el desplegable de la barra: lo dibuja un `KapiPopover`, que sólo reenvía `className`/`style`/`id` y ARIA, no `data-*`, así que no podría llevar `data-slot`. Verificado probándolo: la parte quedaba declarada y el test de DOM la reportaba como no dibujada. Se alcanza con `.kapi-facets__menu`, que sigue siendo contrato de hecho",
+  "kapi-upload__progress":
+    'la dibuja un `KapiProgress`, que ya declara sus partes y pone su propio `data-slot` DESPUÉS de `{...rest}`, así que gana el suyo: un elemento lleva un solo `data-slot`. Mismo caso que `kapi-tablefilter__col`. Se alcanza con `[data-slot="progress"]` dentro de la lista',
+  "kapi-checklist__search":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el buscador hereda del `KapiInput` que lo dibuja, y ese `KapiInput` ya lleva su propio `data-slot`). Se sigue emitiendo por si alguna app la apunta desde afuera",
+  "kapi-facets__pending":
+    'clase vestigial: no la estiliza NINGÚN CSS del paquete (el chip de la faceta pendiente se distingue por el `tone="primary"` de su `KapiTag`). Se sigue emitiendo por si alguna app la apunta desde afuera',
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -188,7 +181,9 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
 const DEFERRED_ELEMENTS: Readonly<Record<string, string>> = {
   "kapi-rail__avatar": "avatar del ítem de cuenta (`KapiRailAccount`, componente sin convertir)",
   "kapi-rail__more":
-    "es la clase del envoltorio de `KapiMenuButton`, que no reenvía `data-*` ni `classNames`: sale cuando lo haga"
+    "es la clase del envoltorio de `KapiMenuButton`, que no reenvía `data-*` ni `classNames`: sale cuando lo haga",
+  "kapi-facets__empty":
+    'el aviso de «sin resultados» / «cargando» del desplegable de `KapiFacetedSearch`. Es retocable y tiene CSS propio, pero NO se puede declarar todavía: sólo existe cuando el menú no tiene ninguna opción, y en ese estado el `role="listbox"` del desplegable queda sin hijos y axe falla con `aria-required-children`. Es un defecto previo del componente, no del catálogo, así que el fixture de la parte no se puede escribir sin arrastrar ese arreglo'
 };
 
 /** Archivos sin convertir que usan clases de partes ya declaradas por otro componente (se comparten). */
@@ -774,6 +769,110 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   tableFilter: {
     field: "kapi-tablefilter__field",
     count: "kapi-tablefilter__count"
+  },
+  autocomplete: {
+    root: "kapi-ac",
+    spinner: "kapi-ac__spinner",
+    menu: "kapi-ac__menu",
+    list: "kapi-ac__list",
+    option: "kapi-ac__opt",
+    mark: "kapi-ac__mark",
+    status: "kapi-ac__status"
+  },
+  button: {
+    spinner: "kapi-btn__spinner",
+    content: "kapi-btn__content"
+  },
+  checkCard: {
+    title: "kapi-checkcard__t",
+    description: "kapi-checkcard__s"
+  },
+  checklist: {
+    root: "kapi-checklist",
+    label: "kapi-checklist__label",
+    bulk: "kapi-checklist__bulk",
+    list: "kapi-checklist__list",
+    option: "kapi-checklist__option",
+    box: "kapi-checklist__box",
+    text: "kapi-checklist__text",
+    name: "kapi-checklist__name",
+    description: "kapi-checklist__desc",
+    empty: "kapi-checklist__empty"
+  },
+  facetedSearch: {
+    root: "kapi-facets",
+    icon: "kapi-facets__icon",
+    date: "kapi-facets__date",
+    input: "kapi-facets__input",
+    clear: "kapi-facets__clear",
+    option: "kapi-facets__opt",
+    count: "kapi-facets__count",
+    facet: "kapi-facets__facet",
+    hint: "kapi-facets__hint"
+  },
+  fileUpload: {
+    root: "kapi-upload-wrap",
+    dropzone: "kapi-upload",
+    icon: "kapi-upload__ico",
+    body: "kapi-upload__body",
+    title: "kapi-upload__t",
+    hint: "kapi-upload__s",
+    input: "kapi-upload__input",
+    list: "kapi-upload__list",
+    file: "kapi-upload__file",
+    fileIcon: "kapi-upload__fileico",
+    name: "kapi-upload__name",
+    size: "kapi-upload__size"
+  },
+  input: {
+    control: "kapi-inputbox__control",
+    startIcon: "kapi-inputbox__icon",
+    prefix: "kapi-inputbox__affix",
+    suffix: "kapi-inputbox__affix",
+    reveal: "kapi-inputbox__reveal",
+    clear: "kapi-inputbox__clear",
+    kbd: "kapi-inputbox__kbd",
+    endIcon: "kapi-inputbox__icon"
+  },
+  numberStepper: {
+    button: "kapi-stepper__btn",
+    input: "kapi-stepper__input"
+  },
+  pinInput: {
+    root: "kapi-pin",
+    box: "kapi-pin__box"
+  },
+  rating: {
+    star: "kapi-rating__star",
+    base: "kapi-rating__base",
+    fill: "kapi-rating__fill"
+  },
+  searchChip: {
+    icon: "kapi-searchchip__icon",
+    input: "kapi-searchchip__input",
+    clear: "kapi-searchchip__clear"
+  },
+  segmented: {
+    root: "kapi-seg",
+    indicator: "kapi-seg__indicator",
+    button: "kapi-seg__btn",
+    icon: "kapi-seg__ico",
+    count: "kapi-seg__n"
+  },
+  slider: {
+    head: "kapi-slider__head",
+    value: "kapi-slider__value",
+    input: "kapi-slider__input"
+  },
+  switch: {
+    track: "kapi-switch__track"
+  },
+  tagInput: {
+    box: "kapi-taginput__box",
+    tags: "kapi-taginput__tags",
+    item: "kapi-taginput__item",
+    input: "kapi-taginput__input",
+    error: "kapi-taginput__error"
   }
 };
 

@@ -101,6 +101,21 @@ import { STEPS_SLOTS } from "./navigation/stepsSlots";
 import { TABS_SLOTS } from "./navigation/tabsSlots";
 import { WIZARD_SLOTS } from "./navigation/wizardSlots";
 import { TABLE_FILTER_SLOTS } from "./data/tableFilterSlots";
+import { AUTOCOMPLETE_SLOTS } from "./inputs/autocompleteSlots";
+import { BUTTON_SLOTS } from "./inputs/buttonSlots";
+import { CHECK_CARD_SLOTS } from "./inputs/checkCardSlots";
+import { CHECKLIST_SLOTS } from "./inputs/checklistSlots";
+import { FACETED_SEARCH_SLOTS } from "./inputs/facetedSearchSlots";
+import { FILE_UPLOAD_SLOTS } from "./inputs/fileUploadSlots";
+import { INPUT_SLOTS } from "./inputs/inputSlots";
+import { NUMBER_STEPPER_SLOTS } from "./inputs/numberStepperSlots";
+import { PIN_INPUT_SLOTS } from "./inputs/pinInputSlots";
+import { RATING_SLOTS } from "./inputs/ratingSlots";
+import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
+import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
+import { SLIDER_SLOTS } from "./inputs/sliderSlots";
+import { SWITCH_SLOTS } from "./inputs/switchSlots";
+import { TAG_INPUT_SLOTS } from "./inputs/tagInputSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -154,7 +169,22 @@ export const KAPI_SLOTS = {
   steps: STEPS_SLOTS.parts,
   tabs: TABS_SLOTS.parts,
   wizard: WIZARD_SLOTS.parts,
-  tableFilter: TABLE_FILTER_SLOTS.parts
+  tableFilter: TABLE_FILTER_SLOTS.parts,
+  autocomplete: AUTOCOMPLETE_SLOTS.parts,
+  button: BUTTON_SLOTS.parts,
+  checkCard: CHECK_CARD_SLOTS.parts,
+  checklist: CHECKLIST_SLOTS.parts,
+  facetedSearch: FACETED_SEARCH_SLOTS.parts,
+  fileUpload: FILE_UPLOAD_SLOTS.parts,
+  input: INPUT_SLOTS.parts,
+  numberStepper: NUMBER_STEPPER_SLOTS.parts,
+  pinInput: PIN_INPUT_SLOTS.parts,
+  rating: RATING_SLOTS.parts,
+  searchChip: SEARCH_CHIP_SLOTS.parts,
+  segmented: SEGMENTED_SLOTS.parts,
+  slider: SLIDER_SLOTS.parts,
+  switch: SWITCH_SLOTS.parts,
+  tagInput: TAG_INPUT_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

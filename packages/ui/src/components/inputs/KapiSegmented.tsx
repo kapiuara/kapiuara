@@ -5,7 +5,6 @@ import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { nextRadioIndex, segmentedToneAttr } from "./segmentedLogic";
-import { joinClasses } from "../rootProps";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
@@ -15,6 +14,9 @@ import type { KapiFamilyTone, KapiTone } from "../tone";
 import { useToneLookResolver } from "../../hooks/useToneFamilies";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
+import { slot } from "../slotsLogic";
+import { SEGMENTED_SLOTS } from "./segmentedSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiSegmentedVariant = "text" | "icon" | "both";
 /** Escala del segmentado: `sm` para barras compactas (filtros de tabla), `md` el de siempre. */
@@ -46,6 +48,9 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
   /** Opción no elegible: se ve atenuada y el teclado la saltea. */
   disabled?: boolean | undefined;
 };
+
+/** Partes de `KapiSegmented` que acepta `classNames`. */
+export type KapiSegmentedClassNames = KapiClassNames<"segmented">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
 export type KapiSegmentedProps<Id extends string | number = string> = Omit<
@@ -85,6 +90,8 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ indicator: "mi-pastilla" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiSegmentedClassNames | undefined;
   /** Deshabilita el grupo entero (cada opción también acepta `disabled`). */
   disabled?: boolean | undefined;
   /**
@@ -112,6 +119,7 @@ export const KapiSegmented = <Id extends string | number = string>({
   variant = "text",
   "aria-label": ariaLabel,
   className,
+  classNames,
   name,
   onBlur,
   invalid,
@@ -205,8 +213,10 @@ export const KapiSegmented = <Id extends string | number = string>({
         formResetRef(node);
         assignRef(ref, node);
       }}
-      className={joinClasses(
-        "kapi-seg",
+      {...slot(
+        SEGMENTED_SLOTS,
+        "root",
+        classNames,
         size === "sm" && "kapi-seg--sm",
         readOnly && "kapi-seg--readonly",
         className
@@ -220,7 +230,7 @@ export const KapiSegmented = <Id extends string | number = string>({
     >
       <span
         ref={indicatorRef}
-        className="kapi-seg__indicator"
+        {...slot(SEGMENTED_SLOTS, "indicator", classNames)}
         data-color={segmentedToneAttr(indicatorLook.tone, indicatorLook.style !== undefined)}
         style={indicatorLook.style}
         aria-hidden="true"
@@ -242,7 +252,7 @@ export const KapiSegmented = <Id extends string | number = string>({
             aria-checked={on}
             tabIndex={tabbable ? 0 : -1}
             aria-label={variant === "icon" ? it.label : undefined}
-            className={`kapi-seg__btn${on ? " is-on" : ""}`}
+            {...slot(SEGMENTED_SLOTS, "button", classNames, on && "is-on")}
             data-color={on ? segmentedToneAttr(activeLook.tone, activeLook.style !== undefined) : undefined}
             data-tone={segmentedToneAttr(toneLook.tone, toneLook.style !== undefined)}
             style={itemStyle}
@@ -252,13 +262,15 @@ export const KapiSegmented = <Id extends string | number = string>({
             }}
           >
             {(variant === "icon" || variant === "both") && it.icon && (
-              <span className="kapi-seg__ico">{it.icon}</span>
+              <span {...slot(SEGMENTED_SLOTS, "icon", classNames)}>{it.icon}</span>
             )}
             {variant !== "icon" && <span>{it.label}</span>}
             {it.count != null && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Activos 4760»), igual que KapiTabs. */}{" "}
-                <span className="kapi-seg__n">{formatCount(it.count, formatLocale)}</span>
+                <span {...slot(SEGMENTED_SLOTS, "count", classNames)}>
+                  {formatCount(it.count, formatLocale)}
+                </span>
               </>
             )}
           </button>

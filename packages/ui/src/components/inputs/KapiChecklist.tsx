@@ -13,7 +13,6 @@ import { Check, Search } from "lucide-react";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
-import { joinClasses } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiInput } from "./KapiInput";
 import { useOwnField } from "./ownField";
@@ -25,6 +24,9 @@ import {
   setChecklistItems,
   type KapiChecklistItem
 } from "./checklistLogic";
+import { slot } from "../slotsLogic";
+import { CHECKLIST_SLOTS } from "./checklistSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import "./KapiChecklist.css";
 import { useControllableState } from "../../hooks/useControllableState";
 
@@ -54,6 +56,9 @@ export const DEFAULT_CHECKLIST_LABELS: KapiChecklistLabels = {
 
 /** Con más ítems que esto, el buscador aparece solo (si no se fija `searchable`). */
 export const CHECKLIST_SEARCH_THRESHOLD = 7;
+
+/** Partes de `KapiChecklist` que acepta `classNames`. */
+export type KapiChecklistClassNames = KapiClassNames<"checklist">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la raíz; `aria-label` nombra la lista. */
 export type KapiChecklistProps<Id extends string = string> = Omit<
@@ -85,6 +90,8 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `help`). `className` va a la raíz de la lista. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ option: "mi-opcion" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiChecklistClassNames | undefined;
   /**
    * Solo lectura: la lista se enfoca y se recorre, pero no se marca ni desmarca (`aria-readonly`).
    * Sin la prop, la toma del `KapiField`.
@@ -142,6 +149,7 @@ export function KapiChecklist<Id extends string = string>({
   disabled = false,
   labels,
   className,
+  classNames,
   "aria-label": ariaLabel,
   ...rest
 }: KapiChecklistProps<Id>) {
@@ -243,15 +251,17 @@ export function KapiChecklist<Id extends string = string>({
   return own.wrap(
     <div
       {...rest}
-      className={joinClasses(
-        "kapi-checklist",
+      {...slot(
+        CHECKLIST_SLOTS,
+        "root",
+        classNames,
         disabled && "is-disabled",
         readOnly && "is-readonly",
         className
       )}
     >
       {label != null && (
-        <div id={labelId} className="kapi-checklist__label">
+        <div id={labelId} {...slot(CHECKLIST_SLOTS, "label", classNames)}>
           {label}
         </div>
       )}
@@ -278,7 +288,7 @@ export function KapiChecklist<Id extends string = string>({
         />
       )}
       {selectAll && (
-        <div className="kapi-checklist__bulk">
+        <div {...slot(CHECKLIST_SLOTS, "bulk", classNames)}>
           <button
             type="button"
             disabled={disabled || readOnly || bulk === "all"}
@@ -307,7 +317,7 @@ export function KapiChecklist<Id extends string = string>({
           aria-disabled={disabled || undefined}
           aria-activedescendant={activeIndex >= 0 && activeId !== null ? optionDomId(activeId) : undefined}
           tabIndex={disabled ? -1 : 0}
-          className="kapi-checklist__list"
+          {...slot(CHECKLIST_SLOTS, "list", classNames)}
           onKeyDown={onListKeyDown}
           onFocus={(e) => {
             if (e.target === e.currentTarget && activeIndex < 0 && enabled.length > 0)
@@ -327,8 +337,10 @@ export function KapiChecklist<Id extends string = string>({
                 aria-selected={on}
                 aria-disabled={itemDisabled || undefined}
                 aria-label={typeof item.label === "string" ? undefined : item.text}
-                className={joinClasses(
-                  "kapi-checklist__option",
+                {...slot(
+                  CHECKLIST_SLOTS,
+                  "option",
+                  classNames,
                   on && "is-on",
                   index === activeIndex && "is-active",
                   itemDisabled && "is-disabled"
@@ -343,13 +355,13 @@ export function KapiChecklist<Id extends string = string>({
                   toggle(item.id, e.shiftKey);
                 }}
               >
-                <span className="kapi-checklist__box" aria-hidden="true">
+                <span {...slot(CHECKLIST_SLOTS, "box", classNames)} aria-hidden="true">
                   {on && <Check size={12} strokeWidth={3} />}
                 </span>
-                <span className="kapi-checklist__text">
-                  <span className="kapi-checklist__name">{item.label}</span>
+                <span {...slot(CHECKLIST_SLOTS, "text", classNames)}>
+                  <span {...slot(CHECKLIST_SLOTS, "name", classNames)}>{item.label}</span>
                   {item.description != null && (
-                    <span className="kapi-checklist__desc">{item.description}</span>
+                    <span {...slot(CHECKLIST_SLOTS, "description", classNames)}>{item.description}</span>
                   )}
                 </span>
               </div>
@@ -357,7 +369,7 @@ export function KapiChecklist<Id extends string = string>({
           })}
         </div>
       ) : (
-        <div className="kapi-checklist__empty" role="status">
+        <div {...slot(CHECKLIST_SLOTS, "empty", classNames)} role="status">
           {items.length > 0 ? text.empty : null}
         </div>
       )}

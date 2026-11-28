@@ -94,6 +94,22 @@
 
   Suma el tipo `KapiTableFilterClassNames`.
 
+- **Quince componentes de `inputs` declaran sus partes**, 74 en total: `KapiAutocomplete`,
+  `KapiButton`, `KapiCheckCard`, `KapiChecklist`, `KapiFacetedSearch`, `KapiFileUpload`,
+  `KapiInput`, `KapiNumberStepper`, `KapiPinInput`, `KapiRating`, `KapiSearchChip`,
+  `KapiSegmented`, `KapiSlider`, `KapiSwitch` y `KapiTagInput`. La lista de bloques pendientes
+  baja de 47 a 32.
+
+  `KapiInput` declara `startIcon`/`endIcon` y `prefix`/`suffix` como partes separadas aunque
+  compartan clase interna: son los nombres de las props que las dibujan, y quien tiñe el ícono de
+  la izquierda casi nunca quiere lo mismo en el de la derecha. Es además la paridad uno a uno con
+  `leftSection`/`rightSection` de Mantine.
+
+  `KapiFileUpload` separa `root` de `dropzone`: pintar el borde de la zona punteada no tiene por
+  qué mover la lista de archivos.
+
+  Suma los tipos `Kapi<X>ClassNames` de los quince.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
