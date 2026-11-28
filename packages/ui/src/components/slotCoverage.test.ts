@@ -95,7 +95,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-divider-labeled",
   "kapi-dl",
   "kapi-dp",
-  "kapi-dropdown",
   "kapi-evcal",
   "kapi-expandcol",
   "kapi-facets",
@@ -116,9 +115,7 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-statcard",
   "kapi-stepper",
   "kapi-switch",
-  "kapi-tablefilter",
   "kapi-tablefoot",
-  "kapi-tabletools",
   "kapi-tag",
   "kapi-taginput",
   "kapi-timeline",
@@ -149,6 +146,18 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-navbadge__sr": "texto sólo para lectores de pantalla",
   "kapi-steps__sr":
     "texto sólo para lectores de pantalla (dice el estado del paso, que visualmente se ve por la forma del marcador)",
+  "kapi-tabletools__chip":
+    "no existe suelta: el CSS sólo define `kapi-tabletools__chip--icon`, un modificador del chip compartido (`.kapi-filterchip`). No hay elemento propio que retocar",
+  "kapi-tabletools__colsearch":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el buscador de columnas hereda del menú). Se sigue emitiendo por si alguna app la apunta desde afuera",
+  "kapi-tabletools__columns":
+    "segunda clase del MISMO elemento cuya parte es `columnsMenu`: un elemento lleva un solo `data-slot`, y ése es el del menú de columnas",
+  "kapi-dropdown__menu":
+    "otra clase del mismo elemento que `columnsMenu` (con `--up`/`--down`, que la posicionan). Se retoca por `columnsMenu`",
+  "kapi-tablefilter__col":
+    'la dibuja un `KapiSelect`, que tiene `data-slot` propio y no reenvía el de afuera: un elemento lleva un solo `data-slot`, y ahí gana el del select. Mismo caso que `kapi-barchart__slot`. Se alcanza con `[data-slot="select-root"]` dentro del filtro',
+  "kapi-tablefilter__group":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete. El grupo lo dibuja `KapiInputGroup`, que ya recibe su propio `className`",
   "kapi-tree__sr":
     "texto sólo para lectores de pantalla (el estado de carga, el error de un nodo y la región viva de los movimientos); retocarlo rompería el recorte que lo mantiene invisible",
   "kapi-tree__pad":
@@ -321,6 +330,10 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   table: {
     root: "kapi-table-shell",
     toolbar: "kapi-tabletools",
+    toolbarLabel: "kapi-tabletools__label",
+    toolbarChevron: "kapi-tabletools__chevron",
+    columnsMenu: "kapi-tabletools__menu",
+    columnsBackdrop: "kapi-dropdown__backdrop",
     scrollArea: null,
     table: "kapi-table2",
     datasetNotice: "kapi-table__dataset",
@@ -757,6 +770,10 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     verticalStep: "kapi-wz__vstep",
     verticalLabel: "kapi-wz__vlabel",
     dot: "kapi-step__dot"
+  },
+  tableFilter: {
+    field: "kapi-tablefilter__field",
+    count: "kapi-tablefilter__count"
   }
 };
 

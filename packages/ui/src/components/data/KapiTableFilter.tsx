@@ -19,6 +19,9 @@ import { filterColumnOptions, isFilterActive, type KapiTableFilterState } from "
 import { TABLE_FILTER_REGION } from "./tableLabels";
 import "./KapiTableFilter.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import { TABLE_FILTER_SLOTS } from "./tableFilterSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 /** Textos de la barra de filtro (los mismos nombres que en `KapiTableLabels`). */
 export type KapiTableFilterLabels = {
@@ -43,7 +46,12 @@ export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
+/** Partes de `KapiTableFilter` que acepta `classNames`. */
+export type KapiTableFilterClassNames = KapiClassNames<"tableFilter">;
+
 export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+  /** Clases por parte: `classNames={{ field: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiTableFilterClassNames | undefined;
   /** Ref al `<div>` raíz del filtro. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Filtro actual (`column: null` = todas las columnas). Controlado. */
@@ -85,6 +93,7 @@ export function KapiTableFilter({
   size = "sm",
   labels,
   className,
+  classNames,
   "aria-label": ariaLabel,
   ...rest
 }: KapiTableFilterProps) {
@@ -155,11 +164,11 @@ export function KapiTableFilter({
       {label == null ? (
         group
       ) : (
-        <KapiField label={label} htmlFor={inputId} className="kapi-tablefilter__field">
+        <KapiField label={label} htmlFor={inputId} {...slot(TABLE_FILTER_SLOTS, "field", classNames)}>
           {group}
         </KapiField>
       )}
-      <span className="kapi-tablefilter__count" aria-live="polite">
+      <span {...slot(TABLE_FILTER_SLOTS, "count", classNames)} aria-live="polite">
         {count && isFilterActive(value) ? `${count.shown} ${text.of} ${count.total}` : ""}
       </span>
     </div>

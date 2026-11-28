@@ -82,6 +82,18 @@
   `KapiFilterChipsClassNames`, `KapiStepsClassNames`, `KapiTabsClassNames` y
   `KapiWizardClassNames`.
 
+- **La barra de herramientas de `KapiTable` y `KapiTableFilter` declaran partes.** La lista de
+  bloques pendientes baja de 50 a 47.
+
+  `KapiTable` suma `toolbarLabel`, `toolbarChevron`, `columnsMenu` y `columnsBackdrop`: son de la
+  tabla y no de un bloque aparte, porque la barra ya es su parte `toolbar`.
+
+  `KapiTableFilter` suma el bloque `tableFilter` con `field` y `count`. El selector de columna no es
+  una parte: lo dibuja un `KapiSelect`, que tiene `data-slot` propio y no reenvía el de afuera. Se
+  alcanza con `[data-slot="select-root"]` dentro del filtro.
+
+  Suma el tipo `KapiTableFilterClassNames`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

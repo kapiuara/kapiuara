@@ -100,6 +100,7 @@ import { FILTER_PILL_SLOTS } from "./navigation/filterChipsSlots";
 import { STEPS_SLOTS } from "./navigation/stepsSlots";
 import { TABS_SLOTS } from "./navigation/tabsSlots";
 import { WIZARD_SLOTS } from "./navigation/wizardSlots";
+import { TABLE_FILTER_SLOTS } from "./data/tableFilterSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -152,7 +153,8 @@ export const KAPI_SLOTS = {
   filterPill: FILTER_PILL_SLOTS.parts,
   steps: STEPS_SLOTS.parts,
   tabs: TABS_SLOTS.parts,
-  wizard: WIZARD_SLOTS.parts
+  wizard: WIZARD_SLOTS.parts,
+  tableFilter: TABLE_FILTER_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

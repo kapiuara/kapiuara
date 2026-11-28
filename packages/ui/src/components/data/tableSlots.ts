@@ -4,6 +4,10 @@ import { defineSlots } from "../slotsLogic";
 export const TABLE_SLOTS = defineSlots("table", {
   root: "kapi-table-shell",
   toolbar: "kapi-tabletools",
+  toolbarLabel: "kapi-tabletools__label",
+  toolbarChevron: "kapi-tabletools__chevron",
+  columnsMenu: "kapi-tabletools__menu",
+  columnsBackdrop: "kapi-dropdown__backdrop",
   scrollArea: null,
   table: "kapi-table2",
   datasetNotice: "kapi-table__dataset",

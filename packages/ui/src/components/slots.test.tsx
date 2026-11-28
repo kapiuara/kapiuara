@@ -17,6 +17,7 @@ import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
 import { KapiTabs } from "./navigation/KapiTabs";
 import { KapiWizard } from "./navigation/KapiWizard";
+import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
@@ -754,6 +755,26 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  tableFilter: (m) => ({
+    // El contador sólo se dibuja con `count` Y filtro activo: sin texto no hay nada que contar.
+    renders: [
+      {
+        ui: (
+          <KapiTableFilter
+            value={{ text: "juan", column: null }}
+            onChange={() => {}}
+            columns={[
+              { key: "nombre", label: "Nombre" },
+              { key: "dni", label: "DNI" }
+            ]}
+            count={{ shown: 2, total: 40 }}
+            label="Buscar"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
   splitModal: (m) => ({
     // Con `aside` abierto salen el panel lateral y su cabecera; `split` y las partes de la tarjeta
     // principal salen de cualquier render.
@@ -866,6 +887,33 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
+      },
+      {
+        /* La barra con una acción desplegable: el texto del botón es `toolbarLabel` y su flecha
+           `toolbarChevron`. Sin `toolbarActions` ninguno de los dos existe. */
+        ui: (
+          <KapiTable
+            columns={columns}
+            rows={rows}
+            keyField="id"
+            columnToggle
+            toolbarActions={[
+              {
+                id: "export",
+                label: "Exportar",
+                items: [{ id: "pdf", label: "PDF", onAction: () => {} }]
+              }
+            ]}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          // El menú de columnas y su fondo sólo se dibujan abierto.
+          await user.click(within(container).getByRole("button", { name: /columnas/i }));
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="table-columns-menu"]')).not.toBeNull()
+          );
+        }
       }
     ]
   }),
