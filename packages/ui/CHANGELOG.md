@@ -1,5 +1,72 @@
 # Changelog — @kapiuara/ui
 
+## 0.28.0
+
+Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
+bloques sin declarar baja de **89 a 59**. `KAPI_SLOTS` pasa de 16 tablas a **43**.
+
+### Agregado: 27 componentes al catálogo de partes (`data-slot` + `classNames`)
+
+El mecanismo es el de la 0.18.0 y no cambió: cada parte sale con `data-slot="<componente>-<parte>"`
+y se puede retocar por `classNames={{ parte }}`. Lo que cambia es cuántos componentes lo tienen.
+
+| Familia                                | Componentes | Partes |
+| -------------------------------------- | ----------- | ------ |
+| Chat                                   | 6           | 32     |
+| Gráficos                               | 5           | 80     |
+| `feedback` (10 bloques, 7 componentes) | 7           | 49     |
+| `overlays`                             | 9           | 73     |
+
+- **Chat:** `KapiMessageBubble`, `KapiComposer`, `KapiChatDivider`, `KapiChatList`,
+  `KapiChatThread`, `KapiTypingIndicator`.
+- **Gráficos:** `KapiBarChart` 20, `KapiLineChart` 22, `KapiScatterChart` 18, `KapiHeatmap` 15,
+  `KapiSparkline` 5. Las 9 partes del marco compartido se declaran **una vez por gráfico**, no una
+  sola vez en común: el valor de una parte es la clase que esa parte ya tiene, y esas clases llevan
+  el prefijo de su bloque (`kapi-barchart__head`). Declarar no es renombrar.
+- **`feedback`:** `fab` 12, `progress` 10, `tour` 9, `toast` 8, `unsavedBar` 4, `bulkBar` 3,
+  `offlineBanner` 3. Diez bloques resultaron siete componentes: `KapiToastContainer` dibuja la pila
+  **y** cada aviso, así que la raíz es la pila y el aviso es `item`; y los tres `kapi-fab-*` son el
+  mismo `KapiFab`.
+- **`overlays`:** `commandPalette` 13, `offcanvas` 17, `splitModal` 15, `imageViewer` 9,
+  `shapeSheet` 7, `confirm` 4, `viewport` 3, `loading` 3, `menuButton` 2.
+
+**Sin `classNames` el DOM no cambia, salvo el atributo `data-slot` nuevo en cada parte.**
+
+Tres cosas del contrato que conviene saber antes de escribir un selector:
+
+- **`KapiOffcanvas` y `KapiSplitModal` reusan las clases `kapi-modal__*` pero llevan tabla propia.**
+  Las mismas clases salen bajo `data-slot="offcanvas-head"` y `data-slot="splitModal-head"`, así que
+  `[data-slot="modal-title"]` no alcanza a los tres. Nadie pudo haber dependido de eso: **ninguno de
+  los dos emitía `data-slot` hasta ahora**, y `.kapi-modal__title` sí los sigue alcanzando. La
+  alternativa —que dibujaran con la tabla de `modal`— los haría emitir `data-slot="modal-*"`:
+  mentir sobre qué componente dibujó el elemento, que es justo lo que el atributo existe para
+  contestar.
+- **El panel lateral de `KapiOffcanvas` y `KapiSplitModal` lleva partes propias**
+  (`asideHeader`, `asideTitle`, `asideClose`, `asideBody`, `asideFooter`, y `companion*` en
+  offcanvas), no las del cuerpo: compartiendo nombre, `classNames.head` tocaría **las dos**
+  cabeceras.
+- **Un componente compuesto puede nombrar a un componente interno como su parte propia**, y entonces
+  el interno deja ganar el `data-slot` que le llega. `KapiViewport` lo hace para el `stage` de
+  `KapiImageViewer`. El costo está escrito: un elemento tiene un único `data-slot`, así que esa
+  parte toma el nombre del contenedor y **deja de ser direccionable** como `viewport-root`.
+
+### Corregido
+
+**`KapiSplitModalProps` aceptaba un `classNames` que no hacía nada.** Lo heredaba de `KapiModalProps`
+por su `Omit` y el componente **nunca lo desestructuraba**: el tipo aceptaba la prop, compilaba, y no
+pasaba nada. Peor que no tenerla. Ahora omite el heredado y declara el propio.
+
+**El JSDoc de `KAPI_SLOTS` decía que las claves van en minúscula** y 8 de 22 entradas eran camelCase
+(`commandPalette`, `imageViewer`, `shapeSheet`…). Dice lo que es.
+
+### Interno
+
+- El README documenta los tres huecos medidos de las primitivas de layout.
+- El CSS del demo perdió 10 clases muertas y quedó cerrado con un gate que las vuelve a cazar;
+  `.scr`, `.scr__head` y `.scr__actions` pasaron a `KapiStack` y `KapiCluster` en sus 17 call sites.
+- `chartFrame` ya no recibe `block="kapi-barchart"` sino la tabla de slots del gráfico y sus
+  `classNames`, y dibuja con `slot()`. El tipo `KapiChartBlock` se fue; no se exportaba.
+
 ## 0.27.0
 
 Cola de la 0.26.0. Esa versión borró los alias buscando la marca `@deprecated`, y eso dejó afuera
