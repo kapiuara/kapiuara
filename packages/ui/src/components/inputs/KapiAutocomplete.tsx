@@ -33,6 +33,12 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useAsyncLoader, type AsyncLoaderSlot } from "../../hooks/useAsyncLoader";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import { AUTOCOMPLETE_SLOTS } from "./autocompleteSlots";
+import type { KapiClassNames } from "../slotCatalog";
+
+/** Partes de `KapiAutocomplete` que acepta `classNames`. */
+export type KapiAutocompleteClassNames = KapiClassNames<"autocomplete">;
 
 export type KapiAutocompleteRenderContext = {
   /** Texto actual del input (para resaltar a medida). */
@@ -90,6 +96,8 @@ type KapiAutocompleteBaseProps<T> = {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al input. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ option: "mi-opcion" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiAutocompleteClassNames | undefined;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
   className?: string | undefined;
   /** Ref al `<input>` (React 19 pasa `ref` como prop). */
@@ -173,6 +181,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     error,
     fieldClassName,
     className,
+    classNames,
     readOnly: readOnlyProp,
     ref,
     options,
@@ -354,7 +363,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const menuRoot = showMenu ? resolveKapiRoot(anchorRef.current) : null;
 
   const control = (
-    <div ref={anchorRef} className={["kapi-ac", loading && "kapi-ac--loading"].filter(Boolean).join(" ")}>
+    <div ref={anchorRef} {...slot(AUTOCOMPLETE_SLOTS, "root", classNames, loading && "kapi-ac--loading")}>
       <input
         {...inputRest}
         ref={setInputRef}
@@ -381,13 +390,18 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
         onFocus={handleFocus}
         onBlur={handleBlur}
       />
-      {loading && <span className="kapi-ac__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />}
+      {loading && (
+        <span
+          {...slot(AUTOCOMPLETE_SLOTS, "spinner", classNames, "kapi-spinner kapi-spinner--sm")}
+          aria-hidden="true"
+        />
+      )}
       {menuRoot &&
         createPortal(
           // Mouse-down is prevented so clicking an option never blurs the input before the click lands.
           <div
             ref={menuRef}
-            className="kapi-ac__menu"
+            {...slot(AUTOCOMPLETE_SLOTS, "menu", classNames)}
             data-side={menuPlace?.side ?? "bottom"}
             style={menuStyle}
             onMouseDown={(event) => event.preventDefault()}
@@ -396,7 +410,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
               ref={listRef}
               id={listboxId}
               role="listbox"
-              className="kapi-ac__list"
+              {...slot(AUTOCOMPLETE_SLOTS, "list", classNames)}
               hidden={visible.length === 0}
             >
               {visible.map((option, index) => {
@@ -408,7 +422,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
                     id={optionId(index)}
                     role="option"
                     aria-selected={isActive}
-                    className={["kapi-ac__opt", isActive && "kapi-ac__opt--active"].filter(Boolean).join(" ")}
+                    {...slot(AUTOCOMPLETE_SLOTS, "option", classNames, isActive && "kapi-ac__opt--active")}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => choose(option)}
                   >
@@ -416,7 +430,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
                       ? renderOption(option, { query: value, active: isActive })
                       : highlightParts(text, value).map((part, i) =>
                           part.match ? (
-                            <mark key={i} className="kapi-ac__mark">
+                            <mark key={i} {...slot(AUTOCOMPLETE_SLOTS, "mark", classNames)}>
                               {part.text}
                             </mark>
                           ) : (
@@ -428,7 +442,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
               })}
             </ul>
             {(loading || showEmpty) && (
-              <div className="kapi-ac__status" role="status" aria-live="polite">
+              <div {...slot(AUTOCOMPLETE_SLOTS, "status", classNames)} role="status" aria-live="polite">
                 {loading ? loadingText : noResultsText}
               </div>
             )}

@@ -9,6 +9,10 @@ import {
   type KapiToneName
 } from "../tone";
 
+import { slot } from "../slotsLogic";
+import { BUTTON_SLOTS } from "./buttonSlots";
+import type { KapiClassNames } from "../slotCatalog";
+
 import "./KapiButton.css";
 
 export type { KapiButtonAppearance } from "../tone";
@@ -20,6 +24,9 @@ export type { KapiButtonAppearance } from "../tone";
 export type KapiButtonTone = KapiToneName;
 
 export type KapiButtonSize = "sm" | "md" | "lg";
+
+/** Partes de `KapiButton` que acepta `classNames` (las dos sólo existen con `loading`). */
+export type KapiButtonClassNames = KapiClassNames<"button">;
 
 export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /**
@@ -56,6 +63,11 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    * @default false
    */
   loading?: boolean | undefined;
+  /**
+   * Clases por parte: `classNames={{ spinner: "mi-spinner" }}`. Se suman a las propias, no las
+   * reemplazan. Las dos partes (`spinner`, `content`) sólo se dibujan con `loading`.
+   */
+  classNames?: KapiButtonClassNames | undefined;
   /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement> | undefined;
   /**
@@ -118,6 +130,7 @@ export const KapiButton = ({
   loading = false,
   disabled,
   className,
+  classNames,
   style,
   type = "button",
   children,
@@ -131,8 +144,8 @@ export const KapiButton = ({
   const contenido = loading ? (
     // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
     <>
-      <span className="kapi-spinner kapi-btn__spinner" aria-hidden="true" />
-      <span className="kapi-btn__content">
+      <span {...slot(BUTTON_SLOTS, "spinner", classNames, "kapi-spinner")} aria-hidden="true" />
+      <span {...slot(BUTTON_SLOTS, "content", classNames)}>
         {icon}
         {children}
         {endIcon}

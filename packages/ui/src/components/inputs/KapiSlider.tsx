@@ -6,6 +6,9 @@ import { clampToStep, percentOf } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { nativeFieldProps, resolveReadOnly } from "./fieldLogic";
+import { slot } from "../slotsLogic";
+import { SLIDER_SLOTS } from "./sliderSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -53,9 +56,14 @@ export type KapiSliderProps = Omit<
   invalid?: boolean | undefined;
   /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ input: "mi-rango" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiSliderClassNames | undefined;
   /** Ref to the `<input type="range">`. */
   ref?: Ref<HTMLInputElement> | undefined;
 };
+
+/** Partes de `KapiSlider` que acepta `classNames`. */
+export type KapiSliderClassNames = KapiClassNames<"slider">;
 
 /** Wrapper classes. Pure and exported. */
 export const sliderClasses = ({
@@ -104,6 +112,7 @@ export const KapiSlider = ({
   formatValue,
   fieldClassName,
   className,
+  classNames,
   style: styleProp,
   disabled,
   id,
@@ -146,10 +155,10 @@ export const KapiSlider = ({
       })}
     >
       {hasHead && (
-        <div className="kapi-slider__head">
+        <div {...slot(SLIDER_SLOTS, "head", classNames)}>
           {label != null && <label htmlFor={inputId}>{label}</label>}
           {showValue && (
-            <output htmlFor={inputId} className="kapi-slider__value">
+            <output htmlFor={inputId} {...slot(SLIDER_SLOTS, "value", classNames)}>
               {valueText ?? current}
             </output>
           )}
@@ -162,7 +171,7 @@ export const KapiSlider = ({
         id={inputId}
         required={required}
         type="range"
-        className={["kapi-slider__input", className].filter(Boolean).join(" ")}
+        {...slot(SLIDER_SLOTS, "input", classNames, className)}
         min={min}
         max={max}
         step={step}

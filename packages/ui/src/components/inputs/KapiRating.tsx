@@ -17,6 +17,9 @@ import { useOwnField } from "./ownField";
 import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
+import { slot } from "../slotsLogic";
+import { RATING_SLOTS } from "./ratingSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiRatingSize = "sm" | "md" | "lg";
 
@@ -28,6 +31,9 @@ export type KapiRatingLabels = {
 };
 
 export const DEFAULT_RATING_LABELS: KapiRatingLabels = { rating: "Calificación", of: "de" };
+
+/** Partes de `KapiRating` que acepta `classNames`. */
+export type KapiRatingClassNames = KapiClassNames<"rating">;
 
 /** Native attributes (`id`, `style`, `data-*`…) go to the root (slider or image). */
 export type KapiRatingProps = Omit<
@@ -75,6 +81,8 @@ export type KapiRatingProps = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va a la raíz. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ star: "mi-estrella" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiRatingClassNames | undefined;
   /**
    * Solo lectura: la calificación interactiva se enfoca y anuncia su valor, pero no cambia
    * (`aria-readonly`). Sin la prop, la toma del `KapiField`.
@@ -128,6 +136,7 @@ export const KapiRating = ({
   disabled = false,
   allowHalf = false,
   className,
+  classNames,
   labels,
   "aria-label": ariaLabelProp,
   name,
@@ -199,7 +208,7 @@ export const KapiRating = ({
   const stars = fills.map((fill, i) => (
     <span
       key={i}
-      className="kapi-rating__star"
+      {...slot(RATING_SLOTS, "star", classNames)}
       data-fill={fill}
       onMouseMove={editable ? (e) => setHover(pointerValue(e, i)) : undefined}
       onClick={
@@ -211,9 +220,9 @@ export const KapiRating = ({
           : undefined
       }
     >
-      <Star size={px} strokeWidth={2} className="kapi-rating__base" aria-hidden="true" />
+      <Star size={px} strokeWidth={2} {...slot(RATING_SLOTS, "base", classNames)} aria-hidden="true" />
       {fill !== "empty" && (
-        <span className="kapi-rating__fill" style={{ width: fill === "half" ? "50%" : "100%" }}>
+        <span {...slot(RATING_SLOTS, "fill", classNames)} style={{ width: fill === "half" ? "50%" : "100%" }}>
           <Star size={px} strokeWidth={2} fill="currentColor" aria-hidden="true" />
         </span>
       )}

@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import { KapiTag } from "../display/KapiTag";
 import { KapiPopover } from "../overlays/KapiPopover";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 import {
@@ -23,6 +22,9 @@ import {
   type KapiFacetOption
 } from "./facetedSearchLogic";
 import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
+import { slot } from "../slotsLogic";
+import { FACETED_SEARCH_SLOTS } from "./facetedSearchSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import "./KapiFacetedSearch.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -105,6 +107,9 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   operatorLte: "menor o igual que"
 };
 
+/** Partes de `KapiFacetedSearch` que acepta `classNames`. */
+export type KapiFacetedSearchClassNames = KapiClassNames<"facetedSearch">;
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del buscador. */
@@ -131,6 +136,8 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   onClearAll?: (() => void) | undefined;
   /** Textos fijos (clave `facetedSearch`). */
   labels?: KapiLabelsOverride<KapiFacetedSearchLabels> | undefined;
+  /** Clases por parte: `classNames={{ option: "mi-opcion" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiFacetedSearchClassNames | undefined;
 };
 
 /**
@@ -151,6 +158,7 @@ export function KapiFacetedSearch({
   reloadKey,
   labels,
   className,
+  classNames,
   onMouseDown,
   "aria-label": ariaLabel,
   ref,
@@ -353,7 +361,7 @@ export function KapiFacetedSearch({
     <div
       {...rest}
       ref={barRefs}
-      className={joinClasses("kapi-facets", className)}
+      {...slot(FACETED_SEARCH_SLOTS, "root", classNames, className)}
       role="search"
       aria-label={ariaLabel ?? tx.region}
       onMouseDown={(e) => {
@@ -366,7 +374,7 @@ export function KapiFacetedSearch({
         }
       }}
     >
-      <Search className="kapi-facets__icon" size={15} aria-hidden />
+      <Search {...slot(FACETED_SEARCH_SLOTS, "icon", classNames)} size={15} aria-hidden />
       {chips.map((chip) => (
         <KapiTag
           key={chip.key}
@@ -387,7 +395,7 @@ export function KapiFacetedSearch({
         </KapiTag>
       )}
       {dating && pending ? (
-        <span className="kapi-facets__date" onKeyDownCapture={onDateKeyDown}>
+        <span {...slot(FACETED_SEARCH_SLOTS, "date", classNames)} onKeyDownCapture={onDateKeyDown}>
           {pending.kind === "dateRange" ? (
             <KapiDateRangePicker
               ref={dateRef}
@@ -413,7 +421,7 @@ export function KapiFacetedSearch({
       ) : (
         <input
           ref={inputRef}
-          className="kapi-facets__input"
+          {...slot(FACETED_SEARCH_SLOTS, "input", classNames)}
           type="text"
           role="combobox"
           autoComplete="off"
@@ -443,7 +451,7 @@ export function KapiFacetedSearch({
       {onClearAll && chips.length > 0 && (
         <button
           type="button"
-          className="kapi-facets__clear"
+          {...slot(FACETED_SEARCH_SLOTS, "clear", classNames)}
           onClick={() => {
             onClearAll();
             reset();
@@ -491,7 +499,12 @@ export function KapiFacetedSearch({
               role="option"
               aria-selected={i === active}
               aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
-              className={`kapi-facets__opt${i === active ? " kapi-facets__opt--active" : ""}`}
+              {...slot(
+                FACETED_SEARCH_SLOTS,
+                "option",
+                classNames,
+                i === active && "kapi-facets__opt--active"
+              )}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => select(item)}
@@ -506,16 +519,16 @@ export function KapiFacetedSearch({
                 <>
                   <span>{item.option.label}</span>
                   {item.option.count !== undefined && (
-                    <span className="kapi-facets__count" aria-hidden="true">
+                    <span {...slot(FACETED_SEARCH_SLOTS, "count", classNames)} aria-hidden="true">
                       {item.option.count}
                     </span>
                   )}
                 </>
               ) : (
                 <span>
-                  <span className="kapi-facets__facet">{item.facet.label}</span>
+                  <span {...slot(FACETED_SEARCH_SLOTS, "facet", classNames)}>{item.facet.label}</span>
                   {item.facet.kind !== "flag" && (
-                    <span className="kapi-facets__hint">
+                    <span {...slot(FACETED_SEARCH_SLOTS, "hint", classNames)}>
                       {" "}
                       · {item.facet.kind === "text" ? tx.typeValue : tx.pickValue}
                     </span>

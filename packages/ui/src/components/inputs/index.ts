@@ -3,11 +3,23 @@
 export { KapiButton, buttonClasses } from "./KapiButton";
 export { KapiCopyButton, DEFAULT_COPY_BUTTON_LABELS, COPY_FEEDBACK_MS } from "./KapiCopyButton";
 export type { KapiCopyButtonLabels, KapiCopyButtonProps } from "./KapiCopyButton";
-export type { KapiButtonAppearance, KapiButtonProps, KapiButtonSize, KapiButtonTone } from "./KapiButton";
+export type {
+  KapiButtonAppearance,
+  KapiButtonClassNames,
+  KapiButtonProps,
+  KapiButtonSize,
+  KapiButtonTone
+} from "./KapiButton";
 export { KapiIconButton } from "./KapiIconButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
 export { KapiInput, DEFAULT_INPUT_LABELS } from "./KapiInput";
-export type { KapiInputLabels, KapiInputProps, KapiInputSize, KapiTextareaProps } from "./KapiInput";
+export type {
+  KapiInputClassNames,
+  KapiInputLabels,
+  KapiInputProps,
+  KapiInputSize,
+  KapiTextareaProps
+} from "./KapiInput";
 export { KapiInputGroup, useKapiInputGroup } from "./KapiInputGroup";
 export type { KapiInputGroupProps, KapiInputGroupAddonProps, KapiInputGroupSize } from "./KapiInputGroup";
 export { KapiField, useKapiField } from "./KapiField";
@@ -16,16 +28,21 @@ export { fieldControlProps } from "./fieldLogic";
 export { KapiCheckbox } from "./KapiCheckbox";
 export type { KapiCheckboxProps } from "./KapiCheckbox";
 export { DEFAULT_PIN_INPUT_LABELS, KapiPinInput } from "./KapiPinInput";
-export type { KapiPinInputLabels, KapiPinInputProps } from "./KapiPinInput";
+export type { KapiPinInputClassNames, KapiPinInputLabels, KapiPinInputProps } from "./KapiPinInput";
 export type { KapiPinInputType } from "./pinInputLogic";
 export { KapiRadio } from "./KapiRadio";
 export type { KapiRadioProps } from "./KapiRadio";
 export { KapiSwitch } from "./KapiSwitch";
-export type { KapiSwitchProps } from "./KapiSwitch";
+export type { KapiSwitchClassNames, KapiSwitchProps } from "./KapiSwitch";
 export { KapiChecklist, DEFAULT_CHECKLIST_LABELS, CHECKLIST_SEARCH_THRESHOLD } from "./KapiChecklist";
-export type { KapiChecklistItem, KapiChecklistLabels, KapiChecklistProps } from "./KapiChecklist";
+export type {
+  KapiChecklistClassNames,
+  KapiChecklistItem,
+  KapiChecklistLabels,
+  KapiChecklistProps
+} from "./KapiChecklist";
 export { KapiCheckCard } from "./KapiCheckCard";
-export type { KapiCheckCardProps } from "./KapiCheckCard";
+export type { KapiCheckCardClassNames, KapiCheckCardProps } from "./KapiCheckCard";
 export { KapiSelect, DEFAULT_SELECT_LABELS } from "./KapiSelect";
 export type { KapiSelectLabels, KapiSelectRenderContext } from "./KapiSelect";
 export type {
@@ -74,9 +91,10 @@ export {
   parseCurrency
 } from "./maskLogic";
 export { KapiFileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./KapiFileUpload";
-export type { KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload";
+export type { KapiFileUploadClassNames, KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload";
 export { KapiSegmented } from "./KapiSegmented";
 export type {
+  KapiSegmentedClassNames,
   KapiSegmentedTone,
   KapiSegmentedItem,
   KapiSegmentedProps,
@@ -86,23 +104,37 @@ export type {
 export { KapiTextarea } from "./KapiTextarea";
 export type { KapiTextareaFieldProps } from "./KapiTextarea";
 export { KapiSlider } from "./KapiSlider";
-export type { KapiSliderProps, KapiSliderTone } from "./KapiSlider";
+export type { KapiSliderClassNames, KapiSliderProps, KapiSliderTone } from "./KapiSlider";
 export { KapiNumberStepper, DEFAULT_NUMBER_STEPPER_LABELS } from "./KapiNumberStepper";
-export type { KapiNumberStepperProps, KapiNumberStepperLabels } from "./KapiNumberStepper";
+export type {
+  KapiNumberStepperClassNames,
+  KapiNumberStepperProps,
+  KapiNumberStepperLabels
+} from "./KapiNumberStepper";
 export { KapiTagInput, DEFAULT_TAG_INPUT_LABELS } from "./KapiTagInput";
-export type { KapiTagInputProps, KapiTagInputLabels, KapiTagInputSize } from "./KapiTagInput";
+export type {
+  KapiTagInputClassNames,
+  KapiTagInputProps,
+  KapiTagInputLabels,
+  KapiTagInputSize
+} from "./KapiTagInput";
 export { KapiRating, DEFAULT_RATING_LABELS } from "./KapiRating";
-export type { KapiRatingLabels, KapiRatingProps, KapiRatingSize } from "./KapiRating";
+export type { KapiRatingClassNames, KapiRatingLabels, KapiRatingProps, KapiRatingSize } from "./KapiRating";
 export { KapiAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./KapiAutocomplete";
 export type {
+  KapiAutocompleteClassNames,
   KapiAutocompleteLabels,
   KapiAutocompleteProps,
   KapiAutocompleteRenderContext
 } from "./KapiAutocomplete";
 export { KapiSearchChip, DEFAULT_SEARCH_CHIP_LABELS } from "./KapiSearchChip";
-export type { KapiSearchChipLabels, KapiSearchChipProps } from "./KapiSearchChip";
+export type { KapiSearchChipClassNames, KapiSearchChipLabels, KapiSearchChipProps } from "./KapiSearchChip";
 export { KapiFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./KapiFacetedSearch";
-export type { KapiFacetedSearchLabels, KapiFacetedSearchProps } from "./KapiFacetedSearch";
+export type {
+  KapiFacetedSearchClassNames,
+  KapiFacetedSearchLabels,
+  KapiFacetedSearchProps
+} from "./KapiFacetedSearch";
 export { parseDateRangeValue } from "./facetedSearchLogic";
 export type {
   KapiFacet,

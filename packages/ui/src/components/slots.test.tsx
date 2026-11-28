@@ -1,4 +1,4 @@
-import { act, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
@@ -25,6 +25,22 @@ import { KapiRail } from "./layout/KapiRail";
 import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
 import { KapiSelect } from "./inputs/KapiSelect";
+import { KapiAutocomplete } from "./inputs/KapiAutocomplete";
+import { KapiButton } from "./inputs/KapiButton";
+import { KapiCheckCard } from "./inputs/KapiCheckCard";
+import { KapiChecklist } from "./inputs/KapiChecklist";
+import { KapiFacetedSearch } from "./inputs/KapiFacetedSearch";
+import type { KapiFacet } from "./inputs/facetedSearchLogic";
+import { KapiFileUpload } from "./inputs/KapiFileUpload";
+import { KapiInput } from "./inputs/KapiInput";
+import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
+import { KapiPinInput } from "./inputs/KapiPinInput";
+import { KapiRating } from "./inputs/KapiRating";
+import { KapiSearchChip } from "./inputs/KapiSearchChip";
+import { KapiSegmented } from "./inputs/KapiSegmented";
+import { KapiSlider } from "./inputs/KapiSlider";
+import { KapiSwitch } from "./inputs/KapiSwitch";
+import { KapiTagInput } from "./inputs/KapiTagInput";
 import { KapiTable } from "./data/KapiTable";
 import { KapiAlert } from "./feedback/KapiAlert";
 import { KapiCountdown } from "./feedback/KapiCountdown";
@@ -134,6 +150,23 @@ const HEAT_VALUES = [
   [1, 5],
   [3, 9]
 ];
+
+const CHECKLIST_ITEMS = [
+  { id: "a", label: "Alta", text: "Alta", description: "Crea el legajo" },
+  { id: "b", label: "Baja", text: "Baja" }
+];
+const FACETS: KapiFacet[] = [
+  {
+    key: "estado",
+    label: "Estado",
+    kind: "list",
+    options: [{ value: "pend", label: "Pendiente", count: 4 }],
+    apply: () => {}
+  }
+];
+const DATE_FACETS: KapiFacet[] = [{ key: "desde", label: "Fecha desde", kind: "date", apply: () => {} }];
+/** Un archivo que se "pega" en la zona: es la única puerta que no necesita un diálogo del sistema. */
+const unArchivo = (name: string) => new File(["x"], name, { type: "image/png" });
 
 type Fixture = {
   /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
@@ -1044,6 +1077,230 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           </KapiShell>
         ),
         after: () => aCelular()
+      }
+    ]
+  }),
+  autocomplete: (m) => ({
+    // El menú se abre al enfocar: con texto que coincide sale la marca del resaltado, sin ninguna
+    // coincidencia sale el aviso de vacío, y el spinner sólo existe en el modo asíncrono mientras el
+    // pedido no volvió (en el modo con `options` no hay nada que esperar).
+    renders: [
+      {
+        ui: (
+          <KapiAutocomplete aria-label="Unidad" options={["Ana", "Beto"]} defaultValue="an" classNames={m} />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await waitFor(() =>
+            expect(container.ownerDocument.querySelector('[data-slot="autocomplete-menu"]')).not.toBeNull()
+          );
+        }
+      },
+      {
+        ui: <KapiAutocomplete aria-label="Unidad" options={[]} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await waitFor(() =>
+            expect(container.ownerDocument.querySelector('[data-slot="autocomplete-status"]')).not.toBeNull()
+          );
+        }
+      },
+      {
+        // Un `loadOptions` que nunca resuelve deja el componente cargando: el texto tiene que venir
+        // de arranque, porque con la búsqueda vacía el loader no pide nada y no hay spinner.
+        ui: (
+          <KapiAutocomplete
+            aria-label="Unidad"
+            defaultValue="an"
+            loadOptions={() => new Promise<readonly string[]>(() => {})}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="autocomplete-spinner"]')).not.toBeNull()
+          );
+        }
+      }
+    ]
+  }),
+  button: (m) => ({
+    // Las dos partes existen sólo con `loading`: sin él el botón dibuja sus hijos pelados.
+    renders: [
+      {
+        ui: (
+          <KapiButton loading classNames={m}>
+            Guardar
+          </KapiButton>
+        )
+      }
+    ]
+  }),
+  checkCard: (m) => ({
+    renders: [
+      {
+        ui: <KapiCheckCard label="Mensual" description="Se cobra cada mes" checked classNames={m} />
+      }
+    ]
+  }),
+  checklist: (m) => ({
+    // `empty` y la lista se excluyen: o hay ítems visibles, o está el aviso de vacío.
+    renders: [
+      {
+        ui: (
+          <KapiChecklist
+            aria-label="Trámites"
+            items={CHECKLIST_ITEMS}
+            defaultValue={["a"]}
+            label="Trámites"
+            selectAll
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: <KapiChecklist aria-label="Trámites" items={[]} label="Trámites" selectAll classNames={m} />
+      }
+    ]
+  }),
+  facetedSearch: (m) => ({
+    // Tres estados distintos de la misma barra: el menú con las facetas, el menú con las opciones de
+    // una faceta elegida, y el hueco de la fecha (que cierra el menú).
+    renders: [
+      {
+        ui: (
+          <KapiFacetedSearch
+            facets={FACETS}
+            chips={[{ key: "e", label: "Estado", value: "Pendiente", onRemove: () => {} }]}
+            onText={() => {}}
+            onClearAll={() => {}}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await waitFor(() => expect(within(container).getByText("Estado")).toBeInTheDocument());
+        }
+      },
+      {
+        ui: <KapiFacetedSearch facets={FACETS} chips={[]} onText={() => {}} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await user.click(within(container).getByText("Estado"));
+          await waitFor(() => expect(within(container).getByText("Pendiente")).toBeInTheDocument());
+        }
+      },
+      {
+        ui: <KapiFacetedSearch facets={DATE_FACETS} chips={[]} onText={() => {}} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await user.click(within(container).getByText("Fecha desde"));
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="facetedSearch-date"]')).not.toBeNull()
+          );
+        }
+      }
+    ]
+  }),
+  fileUpload: (m) => ({
+    // La lista de archivos no existe hasta que hay alguno: se pegan, que es la única de las tres
+    // puertas (elegir, arrastrar, pegar) que no abre un diálogo del sistema.
+    renders: [
+      {
+        ui: <KapiFileUpload paste progress={() => 40} classNames={m} />,
+        after: async ({ container }) => {
+          fireEvent.paste(within(container).getByRole("button"), {
+            clipboardData: { files: [unArchivo("acta.png")], items: [], types: ["Files"] }
+          });
+          await waitFor(() => expect(within(container).getByText("acta.png")).toBeInTheDocument());
+        }
+      }
+    ]
+  }),
+  input: (m) => ({
+    // El atajo y el botón de limpiar se excluyen por definición: el `<kbd>` sólo se dibuja con el
+    // campo vacío y el botón sólo con valor.
+    renders: [
+      {
+        ui: (
+          <KapiInput
+            aria-label="Monto"
+            type="password"
+            startIcon={<span>$</span>}
+            endIcon={<span>i</span>}
+            prefix="ARS"
+            suffix="kg"
+            reveal
+            clearable
+            value="x"
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: <KapiInput aria-label="Buscar" shortcut="/" value="" onChange={() => {}} classNames={m} />
+      }
+    ]
+  }),
+  numberStepper: (m) => ({
+    renders: [{ ui: <KapiNumberStepper label="Cantidad" defaultValue={2} classNames={m} /> }]
+  }),
+  pinInput: (m) => ({
+    renders: [{ ui: <KapiPinInput label="Código" length={4} classNames={m} /> }]
+  }),
+  rating: (m) => ({
+    // `fill` sólo existe en las estrellas llenas: con 0 no hay ninguna.
+    renders: [{ ui: <KapiRating aria-label="Calificación" value={3} classNames={m} /> }]
+  }),
+  searchChip: (m) => ({
+    // El botón de limpiar aparece sólo con valor.
+    renders: [{ ui: <KapiSearchChip aria-label="Buscar" defaultValue="ana" classNames={m} /> }]
+  }),
+  segmented: (m) => ({
+    // `variant="both"` dibuja ícono y texto; el contador necesita `count`. Con `variant="icon"` el
+    // botón quedaría dentro de un `KapiTooltip`, que no hace falta para medir las partes.
+    renders: [
+      {
+        ui: (
+          <KapiSegmented
+            aria-label="Vista"
+            variant="both"
+            items={[
+              { id: "a", label: "Activos", icon: <span>•</span>, count: 4 },
+              { id: "b", label: "Todos", icon: <span>•</span> }
+            ]}
+            defaultValue="a"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  slider: (m) => ({
+    // La fila de arriba existe con `label` o con `showValue`; el `<output>` sólo con `showValue`.
+    renders: [{ ui: <KapiSlider label="Zoom" showValue defaultValue={40} classNames={m} /> }]
+  }),
+  switch: (m) => ({
+    renders: [{ ui: <KapiSwitch label="Notificaciones" classNames={m} /> }]
+  }),
+  tagInput: (m) => ({
+    // El mensaje de rechazo lo dibuja un valor que `validate` no acepta.
+    renders: [
+      {
+        ui: (
+          <KapiTagInput
+            aria-label="Correos"
+            defaultValue={["ana@x.com"]}
+            validate={(t) => (t.includes("@") ? null : "Ingresa un correo válido")}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.type(within(container).getByRole("textbox"), "nope{Enter}");
+          await waitFor(() => expect(within(container).getByRole("alert")).toBeInTheDocument());
+        }
       }
     ]
   })

@@ -2,7 +2,13 @@ import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
 import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { SWITCH_SLOTS } from "./switchSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import "./checkControl.css";
+
+/** Partes de `KapiSwitch` que acepta `classNames`. */
+export type KapiSwitchClassNames = KapiClassNames<"switch">;
 
 export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "children"> & {
   /**
@@ -12,6 +18,8 @@ export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
   label?: ReactNode | undefined;
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
+  /** Clases por parte: `classNames={{ track: "mi-pista" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiSwitchClassNames | undefined;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
 };
@@ -25,6 +33,7 @@ export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 export const KapiSwitch = ({
   label,
   className,
+  classNames,
   ref,
   invalid,
   id,
@@ -45,7 +54,7 @@ export const KapiSwitch = ({
   const control = (
     <>
       <input ref={ref} type="checkbox" role="switch" {...rest} {...a11y} required={required} />
-      <span className="kapi-switch__track" />
+      <span {...slot(SWITCH_SLOTS, "track", classNames)} />
     </>
   );
   // Sin texto, el marcado de siempre: el `<label>` es el propio interruptor.
