@@ -71,6 +71,50 @@ export type KapiTreeLoad =
  * `nodes` para el `useMemo` de los nodos visibles cuando no hay cargas en vuelo, que es el caso de
  * todo árbol que no usa `loadChildren`.
  */
+/**
+ * Deshace lo que `withLoadedChildren` AGREGÓ en materia de carga, y sólo eso: devuelve el `loading`
+ * de cada nodo al que tenía el consumidor.
+ *
+ * Existe porque reordenar necesita las dos cosas a la vez. El movimiento tiene que buscarse contra
+ * el árbol PROYECTADO —un hijo que vino de `loadChildren` existe sólo ahí, y buscarlo contra los
+ * `nodes` del consumidor lo haría invisible: `moveSibling` devolvería `null` y la tecla no haría
+ * nada—, pero lo que se le entrega al consumidor no puede llevar el `loading` del componente: él lo
+ * guarda en sus `nodes` y entonces la proyección lo respeta para siempre, con el spinner y el
+ * `aria-busy` encendidos al lado de hijos que ya cargaron.
+ *
+ * Los hijos cargados SÍ viajan. No son estado transitorio: son los datos que el consumidor acaba de
+ * reordenar, y sin ellos el reordenamiento no significaría nada.
+ */
+export const withoutProjectedLoading = <T, Id extends string>(
+  nodes: readonly KapiTreeNode<T, Id>[],
+  loads: ReadonlyMap<string, KapiTreeLoad>,
+  original: ReadonlyMap<string, KapiTreeNode<T, Id>>
+): KapiTreeNode<T, Id>[] =>
+  nodes.map((node) => {
+    const children =
+      node.children === undefined ? undefined : withoutProjectedLoading(node.children, loads, original);
+    // Sólo se toca el `loading` que puso la proyección; el que trajo el consumidor se respeta.
+    const propio = loads.get(node.id)?.status === "loading" ? original.get(node.id)?.loading : node.loading;
+    const { loading: _descartado, ...resto } = node;
+    return {
+      ...resto,
+      ...(children === undefined ? {} : { children }),
+      ...(propio === undefined ? {} : { loading: propio })
+    } as KapiTreeNode<T, Id>;
+  });
+
+/** Indexa un árbol por id, para poder comparar un nodo proyectado con el que mandó el consumidor. */
+export const indexById = <T, Id extends string>(
+  nodes: readonly KapiTreeNode<T, Id>[],
+  into: Map<string, KapiTreeNode<T, Id>> = new Map()
+): Map<string, KapiTreeNode<T, Id>> => {
+  for (const node of nodes) {
+    into.set(node.id, node);
+    if (node.children) indexById(node.children, into);
+  }
+  return into;
+};
+
 export const withLoadedChildren = <T, Id extends string>(
   nodes: readonly KapiTreeNode<T, Id>[],
   loads: ReadonlyMap<string, KapiTreeLoad>

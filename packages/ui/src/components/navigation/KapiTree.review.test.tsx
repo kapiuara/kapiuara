@@ -102,6 +102,46 @@ describe("KapiTree · lo que encontró la revisión", () => {
     expect(movido).not.toHaveProperty("loading", true);
   });
 
+  it("reordenar un hijo que vino de `loadChildren` funciona, aunque no esté en `nodes`", async () => {
+    const HIJOS: KapiTreeNode[] = [
+      { id: "ing", label: "Ingeniería" },
+      { id: "eco", label: "Ciencias Económicas" }
+    ];
+    let entregado: KapiTreeNode[] | null = null;
+
+    const Controlado = () => {
+      const [nodes, setNodes] = useState<KapiTreeNode[]>([
+        { id: "fac", label: "Facultades", hasChildren: true }
+      ]);
+      return (
+        <KapiTree
+          aria-label="Units"
+          nodes={nodes}
+          loadChildren={() => Promise.resolve(HIJOS)}
+          onReorder={(next: readonly KapiTreeNode[]) => {
+            entregado = next as KapiTreeNode[];
+            setNodes(next as KapiTreeNode[]);
+          }}
+        />
+      );
+    };
+
+    const { user } = renderKapi(<Controlado />);
+    await expand(user, "Facultades");
+    await screen.findByRole("treeitem", { name: "Ingeniería" });
+
+    item("Ingeniería").focus();
+    await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+
+    /* Un hijo cargado existe SÓLO en la proyección: el consumidor nunca lo tuvo en sus `nodes`. Si
+       el movimiento se busca contra `nodes`, el nodo no aparece, `moveSibling` devuelve null y
+       Alt+Flecha no hace absolutamente nada. Los hijos cargados SÍ tienen que viajar al consumidor
+       —si no, reordenarlos no significa nada—; lo que no puede viajar es el `loading`. */
+    await waitFor(() => expect(entregado).not.toBeNull());
+    const padre = entregado!.find((n) => n.id === "fac");
+    expect(padre?.children?.map((c) => c.id)).toEqual(["eco", "ing"]);
+  });
+
   it("salir del campo de renombrar con Tab deja ir el foco fuera del árbol", async () => {
     const onRename = vi.fn();
     const { user } = renderKapi(

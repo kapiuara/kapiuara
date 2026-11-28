@@ -25,6 +25,8 @@ import {
   moveSibling,
   treeKeyAction,
   withLoadedChildren,
+  withoutProjectedLoading,
+  indexById,
   type KapiTreeLoad,
   type KapiTreeNode,
   type KapiTreeReorderDetail
@@ -391,15 +393,18 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (onReorder && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       const delta = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
       const node = delta === 0 || tabStop === null ? undefined : byId.get(tabStop)?.node;
-      /* Se mueve sobre `nodes` (lo del consumidor) y NO sobre `resolved` (la proyección con los
-         hijos cargados y los `loading` que agrega el componente). Si se entregara la proyección, el
-         consumidor la guardaría en sus propios `nodes` —como dicen el README y el demo— y
-         `withLoadedChildren` después respetaría ese `node.loading`: el spinner no se apagaría nunca.
-         El estado de carga es del componente y no se le devuelve a nadie. */
-      const movimiento = node && !node.disabled ? moveSibling(nodes, node.id, delta) : null;
+      /* Se BUSCA sobre `resolved` y se ENTREGA sin el `loading` de la proyección: las dos cosas, y
+         por motivos opuestos.
+         Buscar contra `nodes` no alcanza: un hijo que vino de `loadChildren` existe sólo en la
+         proyección, así que `moveSibling` no lo encontraría y Alt+Flecha sobre él no haría nada.
+         Entregar la proyección tal cual tampoco: el consumidor la guarda en sus `nodes` —como dicen
+         el README y el demo— y después la proyección respeta ese `loading`, dejando el spinner y el
+         `aria-busy` encendidos para siempre. Los hijos cargados sí viajan: son el dato que se acaba
+         de reordenar. */
+      const movimiento = node && !node.disabled ? moveSibling(resolved, node.id, delta) : null;
       if (movimiento && node) {
         event.preventDefault();
-        onReorder(movimiento.nodes, movimiento.detail);
+        onReorder(withoutProjectedLoading(movimiento.nodes, loads, indexById(nodes)), movimiento.detail);
         setMoved(
           tx.moved
             .replace("{label}", node.label)
