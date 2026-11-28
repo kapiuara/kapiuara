@@ -13,7 +13,9 @@ import {
   type KapiTreeNode,
   moveSibling,
   withLoadedChildren,
-  type KapiTreeLoad
+  type KapiTreeLoad,
+  withoutProjectedLoading,
+  indexById
 } from "./treeLogic";
 
 const NODES: KapiTreeNode[] = [
@@ -373,5 +375,57 @@ describe("moveSibling", () => {
     expect(ARBOL).toEqual(copia);
     // `bib` no está en la rama que cambió, así que es el MISMO objeto.
     expect(r.nodes[1]).toBe(ARBOL[1]);
+  });
+});
+
+describe("withoutProjectedLoading", () => {
+  const CARGANDO = new Map([["fac", { status: "loading" } as const]]);
+
+  it("saca el `loading` que puso la proyección", () => {
+    const proyectado = [{ id: "fac", label: "Facultades", loading: true }];
+    const original = indexById([{ id: "fac", label: "Facultades" }]);
+    expect(withoutProjectedLoading(proyectado, CARGANDO, original)[0]).not.toHaveProperty("loading");
+  });
+
+  it("respeta el `loading` que puso el consumidor", () => {
+    const proyectado = [{ id: "fac", label: "Facultades", loading: true }];
+    // El consumidor lo marcó él mismo: no es estado del componente y no se toca.
+    const original = indexById([{ id: "fac", label: "Facultades", loading: true }]);
+    expect(withoutProjectedLoading(proyectado, CARGANDO, original)[0]?.loading).toBe(true);
+  });
+
+  it("los hijos cargados viajan: son el dato que se reordenó, no estado transitorio", () => {
+    const proyectado = [
+      { id: "fac", label: "Facultades", loading: true, children: [{ id: "ing", label: "Ing" }] }
+    ];
+    const original = indexById([{ id: "fac", label: "Facultades" }]);
+    const salida = withoutProjectedLoading(proyectado, CARGANDO, original);
+    expect(salida[0]?.children?.map((c) => c.id)).toEqual(["ing"]);
+  });
+
+  it("limpia también en profundidad, no sólo en la raíz", () => {
+    const loads = new Map([["ing", { status: "loading" } as const]]);
+    const proyectado = [
+      { id: "fac", label: "Facultades", children: [{ id: "ing", label: "Ing", loading: true }] }
+    ];
+    const original = indexById([{ id: "fac", label: "Facultades", children: [{ id: "ing", label: "Ing" }] }]);
+    const salida = withoutProjectedLoading(proyectado, loads, original);
+    expect(salida[0]?.children?.[0]).not.toHaveProperty("loading");
+  });
+
+  it("un nodo sin carga en vuelo pasa igual", () => {
+    const proyectado = [{ id: "bib", label: "Biblioteca" }];
+    const salida = withoutProjectedLoading(proyectado, CARGANDO, indexById(proyectado));
+    expect(salida[0]).toMatchObject({ id: "bib", label: "Biblioteca" });
+  });
+});
+
+describe("indexById", () => {
+  it("indexa en profundidad", () => {
+    const idx = indexById([
+      { id: "fac", label: "F", children: [{ id: "ing", label: "I" }] },
+      { id: "bib", label: "B" }
+    ]);
+    expect([...idx.keys()].sort()).toEqual(["bib", "fac", "ing"]);
   });
 });
