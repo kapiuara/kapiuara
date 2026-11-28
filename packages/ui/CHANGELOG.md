@@ -21,6 +21,19 @@
 
   Suma `labels.error` y `labels.retry` a `KapiTreeLabels`.
 
+- **`KapiTree` con `onReorder`**: `Alt+↑` / `Alt+↓` mueven el nodo enfocado entre sus hermanos. El
+  árbol propone el orden nuevo y el consumidor lo aplica, como con `selectedIds`; el detalle trae
+  `node`, `from`, `to`, `parentId` y `total`. Al llegar al borde del nivel NO pasa al nivel de
+  arriba: sacar un nodo de su padre no es reordenar, y en un árbol de permisos o de carpetas eso es
+  destructivo. Un nodo `disabled` no se mueve, y sin `onReorder` las teclas no hacen nada y el
+  evento llega entero a la app.
+
+  El movimiento se anuncia en una región viva (`labels.moved`). El foco se queda en el mismo nodo
+  con el mismo nombre, así que sin el anuncio el reordenamiento es invisible para un lector de
+  pantalla. WCAG 2.2 · 2.5.7 pide una alternativa a arrastrar; acá el teclado es el único camino.
+
+  Suma el tipo `KapiTreeReorderDetail` y `labels.moved` a `KapiTreeLabels`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
