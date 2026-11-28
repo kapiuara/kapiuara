@@ -45,6 +45,23 @@ export const nombresPublicos = (program, entryFile) => {
   );
 };
 
+/**
+ * El cuerpo de una sección `##` del README, hasta el próximo `##`.
+ *
+ * Tira si el encabezado no está, en vez de devolver vacío: una sección renombrada tiene que poner
+ * el gate en rojo y no dejarlo mirando una cadena vacía, que pasaría en verde sin haber mirado nada.
+ */
+export const seccion = (md, encabezado) => {
+  const ini = md.indexOf(`\n${encabezado}`);
+  if (ini === -1) throw new Error(`el README no tiene «${encabezado}»`);
+  const cuerpo = md.slice(ini + encabezado.length + 1);
+  const fin = cuerpo.indexOf("\n## ");
+  const texto = fin === -1 ? cuerpo : cuerpo.slice(0, fin);
+  // Un piso, igual que el de `nombrados`: si el recorte sale raquítico, algo se rompió.
+  if (texto.length < 500) throw new Error(`«${encabezado}» salió de ${texto.length} caracteres`);
+  return texto;
+};
+
 describe("cobertura del README", () => {
   it("nombra todos los componentes públicos", { timeout: 60_000 }, () => {
     const program = createProgramFromConfig(join(SRC, "index.ts"), join(PKG, "tsconfig.json"));
@@ -52,11 +69,24 @@ describe("cobertura del README", () => {
     expect(components.length).toBeGreaterThan(0);
 
     const readme = readFileSync(join(PKG, "README.md"), "utf8");
+    /* Sólo el «Inventario de componentes», no el README entero.
+     *
+     * Medido: con el README entero este gate no podía fallar para nada que apareciera en alguna
+     * frase de prosa. Se sacó a mano la entrada de `KapiStat` del inventario y pasó en verde,
+     * porque el nombre seguía escrito en otra sección. El mensaje de abajo dice «agregalos al
+     * Inventario» desde el primer día, pero lo que medía era cualquier mención en cualquier parte,
+     * así que un componente nuevo nombrado al pasar en un ejemplo quedaba fuera de la lista y el
+     * gate lo dejaba ir: justo el caso que el gate existe para cazar.
+     *
+     * El inventario es donde alguien se entera de que un componente existe. Una mención suelta en
+     * un ejemplo de otra sección no cumple esa función, porque a esa sección se llega buscando otra
+     * cosa. */
+    const inventario = seccion(readme, "## Inventario de componentes");
     // Con backticks y límite de palabra: `KapiCard` no se da por nombrado porque exista
     // `KapiCardHeader`.
     const ausentes = components
       .map((c) => c.name)
-      .filter((name) => !new RegExp(`\`${name}\\b`).test(readme));
+      .filter((name) => !new RegExp(`\`${name}\\b`).test(inventario));
 
     expect(ausentes, "agregalos al «Inventario de componentes» del README").toEqual([]);
   });
