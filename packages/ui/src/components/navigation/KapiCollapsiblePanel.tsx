@@ -15,6 +15,9 @@ import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import { COLLAPSIBLE_PANEL_SLOTS } from "./collapsiblePanelSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiCollapsiblePanelLabels = {
   /** Botón de plegar (sin `collapseLabel`). */
@@ -37,7 +40,12 @@ export type KapiCollapsiblePanelSide = "left" | "right";
  * Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. El
  * `onToggle` nativo se omite a propósito: así un `onToggle` viejo (hoy `onCollapsedChange`) no compila.
  */
+/** Partes de `KapiCollapsiblePanel` que acepta `classNames`. */
+export type KapiCollapsiblePanelClassNames = KapiClassNames<"collapsiblePanel">;
+
 export type KapiCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiCollapsiblePanelClassNames | undefined;
   /** Ref al `<aside>` raíz del panel. */
   ref?: Ref<HTMLElement> | undefined;
   /** Contenido del panel expandido (cuerpo scrolleable). */
@@ -91,6 +99,7 @@ export const KapiCollapsiblePanel = ({
   "aria-label": ariaLabelProp,
   labels,
   className,
+  classNames,
   style: styleProp,
   ...rest
 }: KapiCollapsiblePanelProps) => {
@@ -129,17 +138,24 @@ export const KapiCollapsiblePanel = ({
   return (
     <aside
       {...rest}
-      className={joinClasses(`kapi-cpanel kapi-cpanel--${side}`, isCollapsed && "is-collapsed", className)}
+      {...slot(
+        COLLAPSIBLE_PANEL_SLOTS,
+        "root",
+        classNames,
+        `kapi-cpanel--${side}`,
+        isCollapsed && "is-collapsed",
+        className
+      )}
       style={style}
       aria-label={ariaLabel}
     >
       {isCollapsed ? (
-        <div className="kapi-cpanel__strip">
+        <div {...slot(COLLAPSIBLE_PANEL_SLOTS, "strip", classNames)}>
           <KapiTooltip label={expandLabel} prefer={tooltipSideFor(side)}>
             <button
               ref={foldRef}
               type="button"
-              className="kapi-cpanel__fold"
+              {...slot(COLLAPSIBLE_PANEL_SLOTS, "fold", classNames)}
               onClick={toggle}
               aria-label={expandLabel}
             >
@@ -150,19 +166,19 @@ export const KapiCollapsiblePanel = ({
         </div>
       ) : (
         <>
-          <div className="kapi-cpanel__head">
-            <div className="kapi-cpanel__header">{header}</div>
+          <div {...slot(COLLAPSIBLE_PANEL_SLOTS, "head", classNames)}>
+            <div {...slot(COLLAPSIBLE_PANEL_SLOTS, "header", classNames)}>{header}</div>
             <button
               ref={foldRef}
               type="button"
-              className="kapi-cpanel__fold"
+              {...slot(COLLAPSIBLE_PANEL_SLOTS, "fold", classNames)}
               onClick={toggle}
               aria-label={collapseLabel}
             >
               <FoldIcon className="kapi-flip-rtl" size={15} strokeWidth={2} />
             </button>
           </div>
-          <div className="kapi-cpanel__body">{children}</div>
+          <div {...slot(COLLAPSIBLE_PANEL_SLOTS, "body", classNames)}>{children}</div>
         </>
       )}
     </aside>

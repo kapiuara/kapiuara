@@ -4,7 +4,9 @@ import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import "./navigation.css";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { ACCORDION_SLOTS } from "./accordionSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 /** Sección de `KapiAccordion`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiAccordionItem<Id extends string = string> = {
@@ -15,10 +17,15 @@ export type KapiAccordionItem<Id extends string = string> = {
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. `Id` se infiere de `items`. */
+/** Partes de `KapiAccordion` que acepta `classNames`. */
+export type KapiAccordionClassNames = KapiClassNames<"accordion">;
+
 export type KapiAccordionProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"
 > & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiAccordionClassNames | undefined;
   /** Ref al `<div>` raíz del acordeón. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Secciones, en orden; cada una con `id`, título, contenido y `disabled` opcional. */
@@ -57,6 +64,7 @@ export function KapiAccordion<Id extends string = string>({
   defaultOpenIds = [],
   onOpenIdsChange,
   className,
+  classNames,
   ...rest
 }: KapiAccordionProps<Id>) {
   const uid = useId();
@@ -70,7 +78,7 @@ export function KapiAccordion<Id extends string = string>({
   const toggle = (id: Id) => setOpenIds(toggleOpenId(open, id, single));
 
   return (
-    <div {...rest} className={joinClasses("kapi-accordion", className)}>
+    <div {...rest} {...slot(ACCORDION_SLOTS, "root", classNames, className)}>
       {items.map((it) => {
         const isOpen = open.includes(it.id);
         const btnId = `${uid}-b-${it.id}`;
@@ -78,13 +86,13 @@ export function KapiAccordion<Id extends string = string>({
         return (
           <div
             key={it.id}
-            className={isOpen ? "kapi-accordion__item kapi-accordion__item--open" : "kapi-accordion__item"}
+            {...slot(ACCORDION_SLOTS, "item", classNames, isOpen && "kapi-accordion__item--open")}
           >
-            <h3 className="kapi-accordion__heading">
+            <h3 {...slot(ACCORDION_SLOTS, "heading", classNames)}>
               <button
                 type="button"
                 id={btnId}
-                className="kapi-accordion__trigger"
+                {...slot(ACCORDION_SLOTS, "trigger", classNames)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 disabled={it.disabled}
@@ -92,18 +100,23 @@ export function KapiAccordion<Id extends string = string>({
                 onKeyDown={onTriggerKeyDown}
               >
                 <span className="kapi-accordion__title">{it.title}</span>
-                <ChevronDown className="kapi-accordion__chevron" size={18} strokeWidth={2} aria-hidden />
+                <ChevronDown
+                  {...slot(ACCORDION_SLOTS, "chevron", classNames)}
+                  size={18}
+                  strokeWidth={2}
+                  aria-hidden
+                />
               </button>
             </h3>
             <div
               id={panelId}
               role="region"
               aria-labelledby={btnId}
-              className="kapi-accordion__region"
+              {...slot(ACCORDION_SLOTS, "region", classNames)}
               inert={!isOpen}
             >
               <div className="kapi-accordion__clip">
-                <div className="kapi-accordion__content">{it.content}</div>
+                <div {...slot(ACCORDION_SLOTS, "content", classNames)}>{it.content}</div>
               </div>
             </div>
           </div>

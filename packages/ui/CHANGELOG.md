@@ -67,6 +67,21 @@
 
   Suma el tipo `KapiTreeClassNames`.
 
+- **Seis componentes de navegación más entran al catálogo de partes**: `KapiAccordion`,
+  `KapiCollapsiblePanel`, `KapiFilterChips`, `KapiSteps`, `KapiTabs` y `KapiWizard`. La lista de
+  bloques pendientes baja de 58 a 50.
+
+  `KapiWizard` declara partes DISTINTAS para cada orientación (`steps`/`step` en horizontal,
+  `rail`/`verticalStep`/`dot` en vertical) en vez de las mismas con otro estilo: compartir nombre
+  haría que retocar una tocara la otra.
+
+  `KapiSteps` y `KapiFilterChips` no declaran `root` porque su clase raíz la arma una receta según
+  orientación y tamaño; `className` sigue llegando ahí igual.
+
+  Suma los tipos `KapiAccordionClassNames`, `KapiCollapsiblePanelClassNames`,
+  `KapiFilterChipsClassNames`, `KapiStepsClassNames`, `KapiTabsClassNames` y
+  `KapiWizardClassNames`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
