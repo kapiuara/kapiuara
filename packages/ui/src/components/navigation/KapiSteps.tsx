@@ -12,6 +12,9 @@ import {
   type KapiStepsOrientation,
   type KapiStepsSize
 } from "./stepsLogic";
+import { slot } from "../slotsLogic";
+import { STEPS_SLOTS } from "./stepsSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type { KapiStepStatus, KapiStepsOrientation, KapiStepsSize } from "./stepsLogic";
 
@@ -52,10 +55,15 @@ export const DEFAULT_STEPS_LABELS: KapiStepsLabels = {
  * `string | SyntheticEvent` y el consumidor no puede usar el id sin castear. Un evento `select`
  * sobre un `<ol>` no significa nada, así que no se pierde nada.
  */
+/** Partes de `KapiSteps` que acepta `classNames`. */
+export type KapiStepsClassNames = KapiClassNames<"steps">;
+
 export type KapiStepsProps<Id extends string = string> = Omit<
   OlHTMLAttributes<HTMLOListElement>,
   "children" | "onSelect"
 > & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiStepsClassNames | undefined;
   /** Pasos del circuito, en orden. */
   steps: readonly KapiStep<Id>[];
   /** Id del paso actual: los anteriores quedan completos y los siguientes pendientes (salvo `status` explícito). */
@@ -95,6 +103,7 @@ export function KapiSteps<Id extends string = string>({
   labels,
   onSelect,
   className,
+  classNames,
   ref,
   ...rest
 }: KapiStepsProps<Id>) {
@@ -115,15 +124,15 @@ export function KapiSteps<Id extends string = string>({
         // y el marcador queda afuera porque es `aria-hidden`.
         const contenido = (
           <>
-            <span className="kapi-steps__head">
-              <span id={markerId} className="kapi-steps__marker" aria-hidden="true">
+            <span {...slot(STEPS_SLOTS, "head", classNames)}>
+              <span id={markerId} {...slot(STEPS_SLOTS, "marker", classNames)} aria-hidden="true">
                 {status === "complete" ? <Check {...ICON} /> : status === "error" ? <X {...ICON} /> : i + 1}
               </span>
             </span>
             {/* Espacio de TEXTO entre el número y la etiqueta: axe compara el texto del DOM, no el
                 layout, y "3A la firma" no era sub-cadena del nombre. No se renderiza (flex). */}{" "}
-            <span className="kapi-steps__body">
-              <span id={labelId} className="kapi-steps__label">
+            <span {...slot(STEPS_SLOTS, "body", classNames)}>
+              <span id={labelId} {...slot(STEPS_SLOTS, "label", classNames)}>
                 {step.label}
               </span>
               <span id={srId} className="kapi-steps__sr">
@@ -135,7 +144,7 @@ export function KapiSteps<Id extends string = string>({
                   sub-cadena del nombre accesible. Un nodo de sólo espacios no se renderiza acá. */}
               {step.description != null && " "}
               {step.description != null && (
-                <span id={descId} className="kapi-steps__desc">
+                <span id={descId} {...slot(STEPS_SLOTS, "description", classNames)}>
                   {step.description}
                 </span>
               )}
@@ -145,7 +154,7 @@ export function KapiSteps<Id extends string = string>({
         return (
           <li
             key={step.id}
-            className={`kapi-steps__item is-${status}`}
+            {...slot(STEPS_SLOTS, "item", classNames, `is-${status}`)}
             // Va en el `<li>` y no en el botón: el paso actual lo es dentro de la lista, y moverlo
             // al botón lo ataría a que el paso sea apretable.
             aria-current={i === currentIndex ? "step" : undefined}
@@ -153,7 +162,7 @@ export function KapiSteps<Id extends string = string>({
             {onSelect ? (
               <button
                 type="button"
-                className="kapi-steps__btn"
+                {...slot(STEPS_SLOTS, "button", classNames)}
                 disabled={step.disabled}
                 /*
                  * El nombre se compone con `aria-labelledby`, NO dejando que el botón lo derive de

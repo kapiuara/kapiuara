@@ -4,9 +4,11 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
 import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
-import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import { WIZARD_SLOTS } from "./wizardSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiWizardStep = {
   title: string;
@@ -41,7 +43,12 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
+/** Partes de `KapiWizard` que acepta `classNames`. */
+export type KapiWizardClassNames = KapiClassNames<"wizard">;
+
 export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiWizardClassNames | undefined;
   /** Ref al `<div>` raíz del asistente. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
@@ -96,6 +103,7 @@ export const KapiWizard = ({
   defaultStep = 0,
   onStepChange,
   className,
+  classNames,
   ...rest
 }: KapiWizardProps) => {
   const tx = useLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
@@ -151,7 +159,7 @@ export const KapiWizard = ({
   };
 
   const nav = (
-    <div className="kapi-wz__nav">
+    <div {...slot(WIZARD_SLOTS, "nav", classNames)}>
       <KapiButton onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)} disabled={pending}>
         {i === 0 ? (
           orLabel(cancelLabel, tx.cancel)
@@ -178,36 +186,42 @@ export const KapiWizard = ({
   );
 
   const pane = (
-    <div className="kapi-wz__pane" key={i}>
+    <div {...slot(WIZARD_SLOTS, "pane", classNames)} key={i}>
       {current.content}
     </div>
   );
 
   if (orientation === "vertical") {
     return (
-      <div {...rest} className={joinClasses("kapi-wz kapi-wz--v", className)}>
-        <div className="kapi-wz__rail">
+      <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, "kapi-wz--v", className)}>
+        <div {...slot(WIZARD_SLOTS, "rail", classNames)}>
           {steps.map((s, idx) => (
             <button
               key={`${idx}-${s.title}`}
               type="button"
-              className={`kapi-wz__vstep${idx === i ? " is-on" : ""}`}
+              {...slot(WIZARD_SLOTS, "verticalStep", classNames, idx === i && "is-on")}
               aria-current={idx === i ? "step" : undefined}
               onClick={() => jump(idx)}
             >
               <span
-                className={`kapi-step__dot${idx < i ? " kapi-step__dot--done" : ""}${idx === i ? " kapi-step__dot--on" : ""}`}
+                {...slot(
+                  WIZARD_SLOTS,
+                  "dot",
+                  classNames,
+                  idx < i && "kapi-step__dot--done",
+                  idx === i && "kapi-step__dot--on"
+                )}
               >
                 {idx < i ? <Check size={13} strokeWidth={3} /> : idx + 1}
               </span>
-              <span className="kapi-wz__vlabel">
+              <span {...slot(WIZARD_SLOTS, "verticalLabel", classNames)}>
                 <b>{s.title}</b>
                 {s.desc && <span>{s.desc}</span>}
               </span>
             </button>
           ))}
         </div>
-        <div className="kapi-wz__main">
+        <div {...slot(WIZARD_SLOTS, "main", classNames)}>
           {pane}
           {nav}
         </div>
@@ -216,19 +230,21 @@ export const KapiWizard = ({
   }
 
   return (
-    <div {...rest} className={joinClasses("kapi-wz", className)}>
-      <div className="kapi-wz__steps">
+    <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, className)}>
+      <div {...slot(WIZARD_SLOTS, "steps", classNames)}>
         {steps.map((s, idx) => (
           <button
             key={`${idx}-${s.title}`}
             type="button"
-            className={`kapi-wz__step${idx === i ? " is-on" : ""}${idx < i ? " is-done" : ""}`}
+            {...slot(WIZARD_SLOTS, "step", classNames, idx === i && "is-on", idx < i && "is-done")}
             aria-current={idx === i ? "step" : undefined}
             onClick={() => jump(idx)}
           >
-            <span className="kapi-wz__num">{idx < i ? <Check size={16} strokeWidth={3} /> : idx + 1}</span>
-            <span className="kapi-wz__st">{s.title}</span>
-            {s.desc && <span className="kapi-wz__ss">{s.desc}</span>}
+            <span {...slot(WIZARD_SLOTS, "number", classNames)}>
+              {idx < i ? <Check size={16} strokeWidth={3} /> : idx + 1}
+            </span>
+            <span {...slot(WIZARD_SLOTS, "stepTitle", classNames)}>{s.title}</span>
+            {s.desc && <span {...slot(WIZARD_SLOTS, "stepSubtitle", classNames)}>{s.desc}</span>}
           </button>
         ))}
       </div>

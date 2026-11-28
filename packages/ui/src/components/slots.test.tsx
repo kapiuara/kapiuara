@@ -11,6 +11,12 @@ import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
 import { KapiTree } from "./navigation/KapiTree";
+import { KapiAccordion } from "./navigation/KapiAccordion";
+import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
+import { KapiFilterChips } from "./navigation/KapiFilterChips";
+import { KapiSteps } from "./navigation/KapiSteps";
+import { KapiTabs } from "./navigation/KapiTabs";
+import { KapiWizard } from "./navigation/KapiWizard";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
@@ -621,6 +627,133 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       ]
     };
   },
+  accordion: (m) => ({
+    // Con un ítem abierto salen la región y su contenido; cerrado no se dibujan.
+    renders: [
+      {
+        ui: (
+          <KapiAccordion
+            items={[
+              { id: "a", title: "Inscripción", content: <p>Cómo inscribirse</p> },
+              { id: "b", title: "Becas", content: <p>Requisitos</p> }
+            ]}
+            defaultOpenIds={["a"]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  collapsiblePanel: (m) => ({
+    // Las dos caras del panel se excluyen: `strip` sólo existe plegado, `head`/`body` sólo abierto.
+    renders: [
+      {
+        ui: (
+          <KapiCollapsiblePanel header={<b>Detalle</b>} aria-label="Detalle" classNames={m}>
+            <p>Cuerpo</p>
+          </KapiCollapsiblePanel>
+        )
+      },
+      {
+        ui: (
+          <KapiCollapsiblePanel
+            collapsed
+            header={<b>Detalle</b>}
+            strip={<span>Avisos</span>}
+            aria-label="Detalle"
+            classNames={m}
+          >
+            <p>Cuerpo</p>
+          </KapiCollapsiblePanel>
+        )
+      }
+    ]
+  }),
+  filterPill: (m) => ({
+    // El contador sólo se dibuja con `count`.
+    renders: [
+      {
+        ui: (
+          <KapiFilterChips
+            aria-label="Filtrar"
+            items={[
+              { id: "todo", label: "Todo", count: 12 },
+              { id: "mio", label: "Míos" }
+            ]}
+            defaultValue="todo"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  steps: (m) => ({
+    // `button` necesita `onSelect` (sin él los pasos no son clickeables) y `description` un `description`.
+    renders: [
+      {
+        ui: (
+          <KapiSteps
+            aria-label="Circuito"
+            steps={[
+              { id: "ini", label: "Iniciado", description: "Ya se cargó" },
+              { id: "rev", label: "En revisión" }
+            ]}
+            current="rev"
+            onSelect={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  tabs: (m) => ({
+    // El número de la pestaña sale sólo con `count`.
+    renders: [
+      {
+        ui: (
+          <KapiTabs
+            aria-label="Secciones"
+            items={[
+              { id: "docs", label: "Documentos", count: 3 },
+              { id: "hist", label: "Historial" }
+            ]}
+            value="docs"
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  wizard: (m) => ({
+    /* Las dos orientaciones dibujan partes DISTINTAS, no las mismas movidas: en horizontal la barra
+       es `steps`/`step`, en vertical es `rail`/`verticalStep`/`dot`. Hacen falta los dos renders. */
+    renders: [
+      {
+        ui: (
+          <KapiWizard
+            steps={[
+              { title: "Datos", desc: "Quién sos", content: <p>Uno</p> },
+              { title: "Adjuntos", content: <p>Dos</p> }
+            ]}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: (
+          <KapiWizard
+            orientation="vertical"
+            steps={[
+              { title: "Datos", desc: "Quién sos", content: <p>Uno</p> },
+              { title: "Adjuntos", content: <p>Dos</p> }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
   splitModal: (m) => ({
     // Con `aside` abierto salen el panel lateral y su cabecera; `split` y las partes de la tarjeta
     // principal salen de cualquier render.

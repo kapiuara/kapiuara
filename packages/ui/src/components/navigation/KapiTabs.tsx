@@ -16,12 +16,14 @@ import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
-import { joinClasses } from "../rootProps";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useDuplicateValueWarning, useMutedControlWarning } from "../inputs/misuseWarnings";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { renderSlot, type KapiRender } from "../renderSlot";
+import { slot } from "../slotsLogic";
+import { TABS_SLOTS } from "./tabsSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -57,10 +59,15 @@ export type KapiTabsSize = "sm" | "md";
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
  * `items` (o del `onChange`), sin escribir el argumento de tipo.
  */
+/** Partes de `KapiTabs` que acepta `classNames`. */
+export type KapiTabsClassNames = KapiClassNames<"tabs">;
+
 export type KapiTabsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
 > & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiTabsClassNames | undefined;
   /** Ref al `<div>` raíz de las pestañas. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional (mismo nombre que en `KapiSegmented`/`KapiFilterChips`). */
@@ -95,6 +102,7 @@ export function KapiTabs<Id extends string = string>({
   defaultValue,
   onChange,
   className,
+  classNames,
   idBase,
   disabled = false,
   size = "md",
@@ -177,14 +185,14 @@ export function KapiTabs<Id extends string = string>({
     <div
       {...rest}
       ref={tablistRef}
-      className={joinClasses("kapi-tabs", "kapi-fade-x", size === "sm" && "kapi-tabs--sm", className)}
+      {...slot(TABS_SLOTS, "root", classNames, "kapi-fade-x", size === "sm" && "kapi-tabs--sm", className)}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
       role="tablist"
       aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
     >
-      <span ref={indicatorRef} className="kapi-tabs__indicator" aria-hidden="true" />
+      <span ref={indicatorRef} {...slot(TABS_SLOTS, "indicator", classNames)} aria-hidden="true" />
       {tabs.map((t) => {
         const on = t.id === value;
         const content = (
@@ -194,7 +202,7 @@ export function KapiTabs<Id extends string = string>({
             {t.count !== undefined && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Documentos 3»). */}{" "}
-                <span className="kapi-tabs__count">{formatCount(t.count, formatLocale)}</span>
+                <span {...slot(TABS_SLOTS, "count", classNames)}>{formatCount(t.count, formatLocale)}</span>
               </>
             )}
           </>

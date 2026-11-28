@@ -12,6 +12,9 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { logicalKeyOf } from "../../hooks/directionLogic";
+import { slot } from "../slotsLogic";
+import { FILTER_PILL_SLOTS } from "./filterChipsSlots";
+import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiFilterChipsLabels = {
   /** Nombre accesible del grupo. */
@@ -24,10 +27,15 @@ export const DEFAULT_FILTER_CHIPS_LABELS: KapiFilterChipsLabels = { group: "Filt
  * Atributos nativos (`id`, `style`, `data-*`…) van al `role="group"`; `aria-label` gana sobre `labels.group`.
  * `Id` se infiere de `items` (o del `onChange`).
  */
+/** Partes de `KapiFilterChips` que acepta `classNames`. */
+export type KapiFilterChipsClassNames = KapiClassNames<"filterPill">;
+
 export type KapiFilterChipsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
 > & {
+  /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiFilterChipsClassNames | undefined;
   /** Ref al `<div>` raíz de los chips. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
@@ -59,6 +67,7 @@ export function KapiFilterChips<Id extends string = string>({
   disabled = false,
   labels,
   className,
+  classNames,
   "aria-label": ariaLabelAttr,
   ...rest
 }: KapiFilterChipsProps<Id>) {
@@ -113,7 +122,7 @@ export function KapiFilterChips<Id extends string = string>({
           */}
           {it.count != null && " "}
           {it.count != null && (
-            <span className="kapi-filterpill__count" aria-hidden>
+            <span {...slot(FILTER_PILL_SLOTS, "count", classNames)} aria-hidden>
               {it.count}
             </span>
           )}

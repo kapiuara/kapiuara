@@ -75,7 +75,6 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
 const PENDING_BLOCKS: readonly string[] = [
   "kapi-ac",
   "kapi-accesscard",
-  "kapi-accordion",
   "kapi-acct",
   "kapi-actcol",
   "kapi-annotation",
@@ -87,7 +86,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-checklist",
   "kapi-comment",
   "kapi-composer",
-  "kapi-cpanel",
   "kapi-ctxitem",
   "kapi-ctxlist",
   "kapi-ctxmenu",
@@ -103,13 +101,11 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-facets",
   "kapi-file",
   "kapi-file-viewer",
-  "kapi-filterpill",
   "kapi-inputbox",
   "kapi-inputgroup",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
   "kapi-masonry",
-  "kapi-navbadge",
   "kapi-pin",
   "kapi-panelgroup",
   "kapi-rating",
@@ -118,21 +114,17 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-seg",
   "kapi-slider",
   "kapi-statcard",
-  "kapi-step",
   "kapi-stepper",
-  "kapi-steps",
   "kapi-switch",
   "kapi-tablefilter",
   "kapi-tablefoot",
   "kapi-tabletools",
-  "kapi-tabs",
   "kapi-tag",
   "kapi-taginput",
   "kapi-timeline",
   "kapi-tip",
   "kapi-truncate",
-  "kapi-upload",
-  "kapi-wz"
+  "kapi-upload"
 ];
 
 /**
@@ -148,6 +140,15 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   kapisel__sr: "texto sólo para lectores de pantalla",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
+  "kapi-accordion__clip":
+    "igual que `kapi-collapse__clip`, del que copia el CSS exacto (`min-height: 0; overflow: hidden`): existe sólo para que la fila del grid pueda llegar a 0fr, y retocarlo rompería la animación",
+  "kapi-accordion__title":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el título hereda del botón, `.kapi-accordion__trigger`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte que se retoca es `trigger`",
+  "kapi-cpanel__stripbtn":
+    "lo dibuja `KapiCollapsiblePanelStripButton`, un componente aparte que el consumidor usa él mismo y que ya recibe su propio `className`: `classNames` del panel nunca le llegaría",
+  "kapi-navbadge__sr": "texto sólo para lectores de pantalla",
+  "kapi-steps__sr":
+    "texto sólo para lectores de pantalla (dice el estado del paso, que visualmente se ve por la forma del marcador)",
   "kapi-tree__sr":
     "texto sólo para lectores de pantalla (el estado de carga, el error de un nodo y la región viva de los movimientos); retocarlo rompería el recorte que lo mantiene invisible",
   "kapi-tree__pad":
@@ -707,6 +708,55 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     retry: "kapi-tree__retry",
     rename: "kapi-tree__rename",
     actions: "kapi-tree__dots"
+  },
+  accordion: {
+    root: "kapi-accordion",
+    item: "kapi-accordion__item",
+    heading: "kapi-accordion__heading",
+    trigger: "kapi-accordion__trigger",
+    chevron: "kapi-accordion__chevron",
+    region: "kapi-accordion__region",
+    content: "kapi-accordion__content"
+  },
+  collapsiblePanel: {
+    root: "kapi-cpanel",
+    strip: "kapi-cpanel__strip",
+    fold: "kapi-cpanel__fold",
+    head: "kapi-cpanel__head",
+    header: "kapi-cpanel__header",
+    body: "kapi-cpanel__body"
+  },
+  filterPill: {
+    count: "kapi-filterpill__count"
+  },
+  steps: {
+    item: "kapi-steps__item",
+    button: "kapi-steps__btn",
+    head: "kapi-steps__head",
+    marker: "kapi-steps__marker",
+    body: "kapi-steps__body",
+    label: "kapi-steps__label",
+    description: "kapi-steps__desc"
+  },
+  tabs: {
+    root: "kapi-tabs",
+    indicator: "kapi-tabs__indicator",
+    count: "kapi-tabs__count"
+  },
+  wizard: {
+    root: "kapi-wz",
+    nav: "kapi-wz__nav",
+    pane: "kapi-wz__pane",
+    main: "kapi-wz__main",
+    steps: "kapi-wz__steps",
+    step: "kapi-wz__step",
+    number: "kapi-wz__num",
+    stepTitle: "kapi-wz__st",
+    stepSubtitle: "kapi-wz__ss",
+    rail: "kapi-wz__rail",
+    verticalStep: "kapi-wz__vstep",
+    verticalLabel: "kapi-wz__vlabel",
+    dot: "kapi-step__dot"
   }
 };
 

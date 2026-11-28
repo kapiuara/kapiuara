@@ -94,6 +94,12 @@ import { SHAPE_SHEET_SLOTS } from "./overlays/shapeSheetSlots";
 import { OFFCANVAS_SLOTS } from "./overlays/offcanvasSlots";
 import { SPLIT_MODAL_SLOTS } from "./overlays/splitModalSlots";
 import { TREE_SLOTS } from "./navigation/treeSlots";
+import { ACCORDION_SLOTS } from "./navigation/accordionSlots";
+import { COLLAPSIBLE_PANEL_SLOTS } from "./navigation/collapsiblePanelSlots";
+import { FILTER_PILL_SLOTS } from "./navigation/filterChipsSlots";
+import { STEPS_SLOTS } from "./navigation/stepsSlots";
+import { TABS_SLOTS } from "./navigation/tabsSlots";
+import { WIZARD_SLOTS } from "./navigation/wizardSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -140,7 +146,13 @@ export const KAPI_SLOTS = {
   shapeSheet: SHAPE_SHEET_SLOTS.parts,
   offcanvas: OFFCANVAS_SLOTS.parts,
   splitModal: SPLIT_MODAL_SLOTS.parts,
-  tree: TREE_SLOTS.parts
+  tree: TREE_SLOTS.parts,
+  accordion: ACCORDION_SLOTS.parts,
+  collapsiblePanel: COLLAPSIBLE_PANEL_SLOTS.parts,
+  filterPill: FILTER_PILL_SLOTS.parts,
+  steps: STEPS_SLOTS.parts,
+  tabs: TABS_SLOTS.parts,
+  wizard: WIZARD_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */
