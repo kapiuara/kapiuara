@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react";
+import { act, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
@@ -10,6 +10,8 @@ import { KapiCodeBlock } from "./display/KapiCodeBlock";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
+import { KapiTree } from "./navigation/KapiTree";
+import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
 import { KapiRail } from "./layout/KapiRail";
@@ -559,6 +561,66 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  tree: (m) => {
+    const NODOS: KapiTreeNode[] = [
+      {
+        id: "fac",
+        label: "Facultades",
+        children: [{ id: "ing", label: "Ingeniería" }]
+      },
+      // Con `loading` sale el spinner; con `hasChildren` el nodo es expandible y tiene chevron.
+      { id: "car", label: "Carreras", hasChildren: true, loading: true }
+    ];
+    return {
+      renders: [
+        // Expandido: raíz, grupo, nodo, fila, chevron y etiqueta, más el spinner del que carga.
+        { ui: <KapiTree aria-label="Unidades" nodes={NODOS} defaultExpandedIds={["fac"]} classNames={m} /> },
+        {
+          // El botón de reintentar sólo existe después de que una carga falle.
+          ui: (
+            <KapiTree
+              aria-label="Unidades"
+              nodes={[{ id: "fac", label: "Facultades", hasChildren: true }]}
+              loadChildren={() => Promise.reject(new Error("502"))}
+              classNames={m}
+            />
+          ),
+          after: async ({ user, container }) => {
+            within(container).getByRole("treeitem", { name: "Facultades" }).focus();
+            await user.keyboard("{ArrowRight}");
+            await waitFor(() => expect(container.querySelector('[data-slot="tree-retry"]')).not.toBeNull());
+          }
+        },
+        {
+          // El campo de renombrar aparece con F2.
+          ui: (
+            <KapiTree
+              aria-label="Unidades"
+              nodes={[{ id: "fac", label: "Facultades" }]}
+              onRename={() => {}}
+              classNames={m}
+            />
+          ),
+          after: async ({ user, container }) => {
+            within(container).getByRole("treeitem", { name: "Facultades" }).focus();
+            await user.keyboard("{F2}");
+            await waitFor(() => expect(container.querySelector('[data-slot="tree-rename"]')).not.toBeNull());
+          }
+        },
+        {
+          // El botón de acciones necesita que el nodo tenga alguna.
+          ui: (
+            <KapiTree
+              aria-label="Unidades"
+              nodes={[{ id: "fac", label: "Facultades" }]}
+              nodeActions={() => [{ label: "Borrar" }]}
+              classNames={m}
+            />
+          )
+        }
+      ]
+    };
+  },
   splitModal: (m) => ({
     // Con `aside` abierto salen el panel lateral y su cabecera; `split` y las partes de la tarjeta
     // principal salen de cualquier render.

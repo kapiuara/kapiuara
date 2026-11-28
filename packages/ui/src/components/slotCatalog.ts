@@ -93,6 +93,7 @@ import { MENU_BUTTON_SLOTS } from "./overlays/menuButtonSlots";
 import { SHAPE_SHEET_SLOTS } from "./overlays/shapeSheetSlots";
 import { OFFCANVAS_SLOTS } from "./overlays/offcanvasSlots";
 import { SPLIT_MODAL_SLOTS } from "./overlays/splitModalSlots";
+import { TREE_SLOTS } from "./navigation/treeSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -138,7 +139,8 @@ export const KAPI_SLOTS = {
   menuButton: MENU_BUTTON_SLOTS.parts,
   shapeSheet: SHAPE_SHEET_SLOTS.parts,
   offcanvas: OFFCANVAS_SLOTS.parts,
-  splitModal: SPLIT_MODAL_SLOTS.parts
+  splitModal: SPLIT_MODAL_SLOTS.parts,
+  tree: TREE_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

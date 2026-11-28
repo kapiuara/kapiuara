@@ -695,13 +695,16 @@ El catálogo completo (componente → partes → clase) es `KAPI_SLOTS`, exporta
 `KapiClassNames<"card">` o el alias por componente (`KapiCardClassNames`…). Una parte mal escrita es un
 error de compilación. El demo «Personalizar por partes» muestra el mismo componente con tres identidades.
 
-**Cubiertos hoy:** `KapiCard` (`root`, `header`, `title`, `actions`, `body`, `footer`), `KapiModal`
-(`overlay`, `root`, `header`, `title`, `subtitle`, `close`, `body`, `footer`), `KapiTable` (`root`,
-`toolbar`, `scrollArea`, `table`, `datasetNotice`, `pagination`), `KapiSelect` (disparador y menú, 20
-partes), `KapiShell` (`root`, `content`, `reopen`), `KapiRail` y `KapiPageHeader`. El resto de los
-componentes **todavía no declara partes**: `slotCoverage.test.ts` lleva la lista exacta de lo que falta
-(`PENDING_BLOCKS`) y sólo puede achicarse. Hasta que un componente figure, sus clases internas siguen sin
-ser contrato.
+**Cubiertos hoy: 44 componentes**, entre ellos `KapiCard`, `KapiModal`, `KapiTable`, `KapiSelect`,
+`KapiTree`, `KapiShell`, `KapiRail` y `KapiPageHeader`. **La lista de verdad no está acá: es
+`KAPI_SLOTS`**, que se exporta y lleva componente → parte → clase. Una lista a mano en un README se
+queda vieja sin que nada lo note; el catálogo no puede, porque `slotCoverage.test.ts` lo fija nombre por
+nombre.
+
+Lo que **todavía no declara partes** son 58 bloques, y están nombrados uno por uno en `PENDING_BLOCKS`
+dentro de `slotCoverage.test.ts`. Esa lista **sólo puede achicarse**: un bloque que ya quedó cubierto, o
+que dejó de dibujar partes, pone el gate en rojo. Hasta que un componente figure en el catálogo, sus
+clases internas **no son contrato** y pueden cambiar sin aviso.
 
 **Qué cuenta como cambio de API.** Quitar o renombrar una parte, o cambiar su clase interna, es un
 breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre y no se conserva el nombre

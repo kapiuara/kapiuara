@@ -130,7 +130,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-taginput",
   "kapi-timeline",
   "kapi-tip",
-  "kapi-tree",
   "kapi-truncate",
   "kapi-upload",
   "kapi-wz"
@@ -149,6 +148,10 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   kapisel__sr: "texto sólo para lectores de pantalla",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
+  "kapi-tree__sr":
+    "texto sólo para lectores de pantalla (el estado de carga, el error de un nodo y la región viva de los movimientos); retocarlo rompería el recorte que lo mantiene invisible",
+  "kapi-tree__pad":
+    "relleno de la virtualización: dos `<li aria-hidden>` con el alto en px que reservan el espacio de los nodos que no se dibujan; retocarlo desalinea el scroll",
   "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
   "kapi-bubble__time":
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la hora hereda su aspecto de `.kapi-bubble__meta`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `time` y se retoca por ahí",
@@ -691,6 +694,19 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     asideClose: "kapi-modal__x",
     asideBody: "kapi-modal__body",
     asideFooter: "kapi-modal__foot"
+  },
+  tree: {
+    root: "kapi-tree",
+    group: "kapi-tree__group",
+    item: "kapi-tree__item",
+    row: "kapi-tree__row",
+    toggle: "kapi-tree__toggle",
+    chevron: "kapi-tree__chevron",
+    label: "kapi-tree__label",
+    spinner: "kapi-tree__spinner",
+    retry: "kapi-tree__retry",
+    rename: "kapi-tree__rename",
+    actions: "kapi-tree__dots"
   }
 };
 
