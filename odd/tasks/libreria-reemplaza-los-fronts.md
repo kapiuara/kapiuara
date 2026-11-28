@@ -682,7 +682,27 @@ usuario.
           esta máquina (revertido el lock, 26/26). RDD: `assess` dio `risk: medium`,
           `review_due: false` por **`under_budget`**, así que la rodaja sigue pendiente de review
           hasta que un commit siguiente alcance el presupuesto; el borde revisado NO avanza.
-      - **FALTAN 3:** reordenar accesible por teclado, rename inline, menú por nodo.
+      - **FEATURE 2 DE 4 HECHA (2026-11-28, `9bf5c16f`): reordenar por teclado.** Ruta: **inline**.
+        - `Alt+Flechas`, el hueco limpio: el keydown ya descartaba Alt/Ctrl/Meta, así que no choca
+          con ninguna de las diez teclas del patrón (que no define teclas para reordenar).
+        - `moveSibling` en `treeLogic.ts` mueve entre HERMANOS y devuelve `null` en el borde del
+          nivel en vez de subir de nivel. Es la decisión, no un detalle: sacar un nodo de su padre
+          no es reordenar, y en un árbol de permisos o carpetas es destructivo.
+        - El movimiento **se anuncia** en una región viva hermana del `<ul>` (un `<span>` adentro de
+          `role="tree"` no es hijo válido del rol). Sin el anuncio la feature es invisible para un
+          lector de pantalla: el foco queda en el mismo nodo con el mismo nombre.
+        - 10 tests de componente + 6 de lógica pura. **VERIFICADO MUTANDO, y destapó dos tests
+          vacuos míos:** (1) sacar `focusNode` no rompía nada porque los `<li>` llevan
+          `key={node.id}` y React mueve el nodo del DOM — se borró la llamada y el test ahora
+          documenta de qué depende (mutar la `key` al índice lo pone en rojo); (2) el test de «no se
+          come Alt+Flechas» leía `defaultPrevented` de la prop `onKeyDown`, que corre ANTES de que
+          el árbol decida, y quedaba verde con el componente tirando un `TypeError`.
+        - `KapiTreeReorderDetail` al barril, con su línea de `publicApi.test.ts` y el conteo del
+          grupo (567 → 568) en el mismo commit. Baseline nueva `light-estructura-arbol-p3`, mirada.
+        - `pnpm check` 5352/5353 (mismo rojo del lock). RDD: la rodaja acumulada desde `6c88630c`
+          da `risk: medium`, `review_due: false` por **`under_budget`** a 1115 líneas; el borde
+          revisado sigue sin avanzar.
+      - **FALTAN 2:** rename inline, menú por nodo.
 - [x] **T21 Los chicos pedidos por la wiki.** CERRADA (2026-11-23, `644e4ad`). `KapiShortcutsHelp` (la ayuda "?" que lista lo
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
