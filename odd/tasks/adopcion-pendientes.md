@@ -41,11 +41,14 @@ Last local checks on the branch head (CI repeated them on the PR): `pnpm check` 
 - `value` without `onChange` on `KapiSelect`/`KapiTabs`: silently read-only.
 - Patterns to follow: `data/useRowKeyWarning.ts` (per instance) and the deferred checks in `overlays/dialogStore.ts`, `feedback/toastStore.ts` and `hooks/kapiRoot.ts` (once, checked on the next tick to avoid false positives).
 
-### S23: minor defects
-- `KapiNumberStepper` accepts `Infinity`, `0x1F`, and `2.5` with `step={1}`.
-- A native `<form>` reset does not reset `KapiSelect`.
-- Two unscoped CSS rules: `[dir="rtl"]` / `[dir="ltr"]` set `--kapi-inline-sign` on any element of the host page (`src/styles/kapi.css`). Scoping them must keep `dir` on `<html>` or `<body>` working (the value is inherited into `.kapi`), so `.kapi[dir]` alone is not enough.
-- With a `name`, masked inputs submit the masked text (`$ 1.234,50`, `12.345.678`); the README FormData table does not say so.
+### S23: minor defects — ALL FOUR MEASURED ON 2026-11-28, NONE STILL OPEN
+
+Each one was checked against the code instead of being taken from this list. The list was stale on all four.
+
+- ~~`KapiNumberStepper` accepts `Infinity`, `0x1F`, and `2.5` with `step={1}`.~~ **Fixed.** `numberStepLogic.ts` gates the text through `DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/` before `Number()`, which rejects `0x1F`, `0b101`, `Infinity` and `1e99`, then `Number.isFinite` as a second belt; `snapToStep` lands a typed `2.5` on the `step={1}` grid. The module's own comment records the old behaviour ("Antes sólo se descartaba `NaN`").
+- ~~A native `<form>` reset does not reset `KapiSelect`.~~ **Fixed.** `KapiSelect.tsx:448` wires `useFormReset`, and `formReset.test.tsx` has the case "KapiSelect vuelve a vacío" plus the whole family and "un control CONTROLADO no se toca".
+- ~~Two unscoped CSS rules: `[dir="rtl"]` / `[dir="ltr"]`.~~ **Not a defect: a measured, documented tradeoff.** The rules carry no `.kapi` prefix on purpose, because declaring the token on every element with `dir` lets INHERITANCE pick, which is the only thing that takes the nearest `dir`. Descendant scoping was tried and gives wrong results: two ancestors with different `dir` tie and the lower block wins, not the nearest. The price — a host element with `dir` gets a custom property that paints nothing — is declared as an explicit exception in `tokensSource.test.ts` (whose leak gate would otherwise flag it) and both directions are measured by `visual/rtl.spec.ts`. Scoping them would trade a property that paints nothing for wrong RTL rendering.
+- ~~With a `name`, masked inputs submit the masked text.~~ **False.** Probed with a real `FormData`: `KapiCurrencyInput` sends `1234.5`, `KapiDniInput` sends `12345678` and `KapiCuitInput` sends `20123456789` — exactly what the README table promises. The mask lives on the visible `type="text"` input, which carries no `name`; the raw value travels in a sibling hidden input.
 
 ### From the block 2 verifier (advisories, present on the baseline too)
 - In a bare `.kapi` (no `KapiShell`/`KapiRoot`), an overlay open on the first render portals to `<body>` first, because the root is not in the document yet; it then moves and reopens.
