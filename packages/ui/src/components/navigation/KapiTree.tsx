@@ -22,10 +22,12 @@ import {
   TREE_KEYS,
   resolveTabStop,
   toggleSelectedId,
+  moveSibling,
   treeKeyAction,
   withLoadedChildren,
   type KapiTreeLoad,
-  type KapiTreeNode
+  type KapiTreeNode,
+  type KapiTreeReorderDetail
 } from "./treeLogic";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
@@ -47,12 +49,15 @@ export type KapiTreeLabels = {
   error: string;
   /** Texto del botón que vuelve a pedir los hijos de un nodo que falló. */
   retry: string;
+  /** Anuncio de un nodo que se movió. `{label}` es su nombre, `{n}` la posición y `{total}` el nivel. */
+  moved: string;
 };
 
 export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
   loading: "Cargando…",
   error: "No se pudieron cargar los elementos de este nodo.",
-  retry: "Reintentar"
+  retry: "Reintentar",
+  moved: "{label}: posición {n} de {total}"
 };
 
 /**
@@ -89,6 +94,12 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   loadChildren?:
     | ((node: KapiTreeNode<T, Id>, context: KapiAsyncResourceContext) => Promise<KapiTreeNode<T, Id>[]>)
     | undefined;
+  /**
+   * Habilita reordenar con el teclado: `Alt+Flechas` mueve el nodo enfocado entre sus hermanos y
+   * llama a esto con el árbol nuevo y el detalle del movimiento. El árbol no es dueño de `nodes`, así
+   * que el consumidor aplica lo que recibe. Sin esta prop, `Alt+Flechas` no hace nada.
+   */
+  onReorder?: ((nodes: KapiTreeNode<T, Id>[], detail: KapiTreeReorderDetail<T, Id>) => void) | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
   selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
@@ -139,6 +150,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   onExpandedIdsChange,
   onExpand,
   loadChildren,
+  onReorder,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
@@ -173,6 +185,9 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const typeahead = useTypeahead(TYPEAHEAD_MS);
 
   /* ---- `loadChildren`: una carga por nodo, con su propio aborto ---- */
+  /* El anuncio de un movimiento. Vive en una región viva propia, hermana del `<ul>`: un `<span>`
+     adentro de `role="tree"` no es un hijo válido del rol y axe lo marca. */
+  const [moved, setMoved] = useState("");
   const [loads, setLoads] = useState<ReadonlyMap<string, KapiTreeLoad>>(() => new Map());
   const aborters = useRef(new Map<string, AbortController>());
   /* El cleanup corre al desmontar y nada más (sin deps), así que aborta lo que quedó en vuelo. No hay
@@ -308,6 +323,30 @@ export function KapiTree<T = unknown, Id extends string = string>({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    /* Reordenar va ANTES del descarte de modificadores, que es lo que deja libre a `Alt+Flechas`:
+       ninguna de las diez teclas del patrón las usa. Si no hay movimiento posible (el borde del
+       nivel, un nodo deshabilitado, o nadie pidió reordenar) no se llama a `preventDefault` y el
+       atajo sigue siendo de la app. */
+    if (onReorder && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const delta = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+      const node = delta === 0 || tabStop === null ? undefined : byId.get(tabStop)?.node;
+      const movimiento = node && !node.disabled ? moveSibling(resolved, node.id, delta) : null;
+      if (movimiento && node) {
+        event.preventDefault();
+        onReorder(movimiento.nodes, movimiento.detail);
+        setMoved(
+          tx.moved
+            .replace("{label}", node.label)
+            .replace("{n}", String(movimiento.detail.to + 1))
+            .replace("{total}", String(movimiento.detail.total))
+        );
+        /* No hace falta reenfocar: los `<li>` llevan `key={node.id}`, así que React MUEVE el nodo del
+           DOM en vez de recrearlo y el foco se queda con él. Comprobado mutando en los dos sentidos:
+           agregar un `focusNode` acá no cambia ningún test, y pasar la `key` al índice pone en rojo
+           el test del foco. Lo que sostiene esto es la `key`, no una llamada. */
+      }
+    }
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const current = tabStop;
     if (current === null) return;
@@ -317,7 +356,17 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (!onItem && (activates || isTypeaheadKey(event.key))) return;
     if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
-      const action = treeKeyAction({ key: logicalKeyOf(event), nodes, visible, focusId: current, expanded });
+      /* `resolved` y no `nodes`: desde que hay hijos cargados, el árbol de verdad es el proyectado.
+         Hoy da lo mismo —`nodes` se usa sólo para los hermanos raíz de `*`, y una raíz con
+         `hasChildren` es expandible en los dos— pero mezclar los dos árboles es el tipo de
+         diferencia que no se nota hasta que alguien use `nodes` para otra cosa acá. */
+      const action = treeKeyAction({
+        key: logicalKeyOf(event),
+        nodes: resolved,
+        visible,
+        focusId: current,
+        expanded
+      });
       if (!action) return;
       switch (action.type) {
         case "focus":
@@ -506,19 +555,28 @@ export function KapiTree<T = unknown, Id extends string = string>({
     })();
 
   return (
-    <ul
-      {...rest}
-      role="tree"
-      aria-multiselectable={multiple || undefined}
-      ref={virtual ? mergedRef : ref}
-      className={joinClasses("kapi-tree", virtual && "kapi-tree--virtual", className)}
-      style={virtual ? { maxHeight, ...style } : style}
-      {...(tabStopDrawn ? {} : { tabIndex: 0 })}
-      onKeyDown={handleKeyDown}
-      onFocus={handleFocus}
-      onScroll={virtual ? list.onScroll : undefined}
-    >
-      {virtual ? renderWindow() : renderNodes(resolved)}
-    </ul>
+    <>
+      <ul
+        {...rest}
+        role="tree"
+        aria-multiselectable={multiple || undefined}
+        ref={virtual ? mergedRef : ref}
+        className={joinClasses("kapi-tree", virtual && "kapi-tree--virtual", className)}
+        style={virtual ? { maxHeight, ...style } : style}
+        {...(tabStopDrawn ? {} : { tabIndex: 0 })}
+        onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
+        onScroll={virtual ? list.onScroll : undefined}
+      >
+        {virtual ? renderWindow() : renderNodes(resolved)}
+      </ul>
+      {/* Siempre en el DOM, aunque vacía: una región viva que se monta junto con su texto no se
+          anuncia, porque el lector no tenía nada que observar. Y fuera del `<ul>`, porque los hijos
+          válidos de `role="tree"` son `treeitem` y `group`. `position: absolute` la saca del flujo,
+          así no se vuelve un ítem del flex o del grid del consumidor. */}
+      <span className="kapi-tree__sr" aria-live="polite">
+        {moved}
+      </span>
+    </>
   );
 }

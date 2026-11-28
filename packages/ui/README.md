@@ -1670,6 +1670,36 @@ const [nodes] = useState<KapiTreeNode[]>([
   estado de error, así que un subárbol que falló se queda ahí pareciendo vacío. Para código nuevo, `loadChildren`.
 - El estado de las cargas lo guarda el componente, no `nodes`: tus `nodes` son tuyos y no hay que escribirles banderas.
 
+## Árbol: reordenar con el teclado (`onReorder`)
+
+```tsx
+const [nodes, setNodes] = useState(UNIDADES);
+
+<KapiTree
+  aria-label="Unidades"
+  nodes={nodes}
+  onReorder={(next, { node, from, to, parentId, total }) => {
+    setNodes(next);
+    api.guardarOrden(parentId, next);
+  }}
+/>;
+```
+
+- `Alt+↑` / `Alt+↓` mueven el nodo enfocado **entre sus hermanos**. Sin `onReorder` las teclas no hacen nada y
+  el evento llega entero a la app: `Alt+Flechas` es un atajo que un consumidor puede estar usando.
+- Al llegar al primero o al último de su nivel **no pasa al nivel de arriba**: un «mover abajo» que saca al nodo
+  de su padre no es un reordenamiento, es una mudanza que nadie pidió. En un árbol de permisos o de carpetas, eso
+  es destructivo.
+- El árbol no es dueño de `nodes`: propone el orden nuevo y el consumidor lo aplica, como con `selectedIds`. El
+  `detail` trae `node`, `from`, `to`, `parentId` y `total`, que alcanza para persistir el cambio sin recorrer el
+  árbol de nuevo.
+- Un nodo `disabled` no se mueve.
+- **El movimiento se anuncia** en una región viva (`labels.moved`, «{label}: posición {n} de {total}»). No es un
+  extra: el foco se queda en el mismo nodo con el mismo nombre, así que sin el anuncio alguien que no ve la
+  pantalla no se entera de nada.
+- WCAG 2.2 · 2.5.7 (Dragging Movements) pide una alternativa a arrastrar. Acá el teclado no es la alternativa, es
+  el único camino.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx

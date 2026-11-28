@@ -11,6 +11,7 @@ import {
   toggleSelectedId,
   treeKeyAction,
   type KapiTreeNode,
+  moveSibling,
   withLoadedChildren,
   type KapiTreeLoad
 } from "./treeLogic";
@@ -319,5 +320,58 @@ describe("withLoadedChildren", () => {
     const out = withLoadedChildren(NODES, loads);
     expect(out[0]).toBe(NODES[0]);
     expect(out[1]).toBe(NODES[1]);
+  });
+});
+
+describe("moveSibling", () => {
+  const ARBOL: KapiTreeNode[] = [
+    {
+      id: "fac",
+      label: "Facultades",
+      children: [
+        { id: "ing", label: "Ingeniería" },
+        { id: "eco", label: "Económicas" },
+        { id: "sal", label: "Salud" }
+      ]
+    },
+    { id: "bib", label: "Biblioteca" }
+  ];
+  const ids = (nodes: readonly KapiTreeNode[]): string[] =>
+    nodes.flatMap((n) => [n.id, ...ids(n.children ?? [])]);
+
+  it("moves a node one place among its siblings and reports what moved", () => {
+    const r = moveSibling(ARBOL, "ing", 1);
+    expect(ids(r!.nodes)).toEqual(["fac", "eco", "ing", "sal", "bib"]);
+    expect(r!.detail).toMatchObject({ from: 0, to: 1, parentId: "fac", total: 3 });
+    expect(r!.detail.node.id).toBe("ing");
+  });
+
+  it("moves it the other way too", () => {
+    expect(ids(moveSibling(ARBOL, "sal", -1)!.nodes)).toEqual(["fac", "ing", "sal", "eco", "bib"]);
+  });
+
+  it("returns null at the edges of the level instead of changing the parent", () => {
+    /* Es la decisión de diseño, no un detalle: un "mover abajo" que al llegar al último hermano
+       saca al nodo de su padre no es un reordenamiento, es una mudanza que nadie pidió. */
+    expect(moveSibling(ARBOL, "ing", -1)).toBeNull();
+    expect(moveSibling(ARBOL, "sal", 1)).toBeNull();
+  });
+
+  it("moves a root among roots, with parentId null", () => {
+    const r = moveSibling(ARBOL, "bib", -1);
+    expect(ids(r!.nodes)).toEqual(["bib", "fac", "ing", "eco", "sal"]);
+    expect(r!.detail).toMatchObject({ parentId: null, from: 1, to: 0, total: 2 });
+  });
+
+  it("returns null for an id that is not in the tree", () => {
+    expect(moveSibling(ARBOL, "nada", 1)).toBeNull();
+  });
+
+  it("does not mutate, and keeps the identity of the branches it did not touch", () => {
+    const copia = JSON.parse(JSON.stringify(ARBOL)) as KapiTreeNode[];
+    const r = moveSibling(ARBOL, "ing", 1)!;
+    expect(ARBOL).toEqual(copia);
+    // `bib` no está en la rama que cambió, así que es el MISMO objeto.
+    expect(r.nodes[1]).toBe(ARBOL[1]);
   });
 });

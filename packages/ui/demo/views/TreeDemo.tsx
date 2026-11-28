@@ -89,6 +89,32 @@ const LazyTree = () => {
   );
 };
 
+/* Reordenar: el árbol propone el orden nuevo y el consumidor lo aplica. Es el patrón de siempre, el
+   árbol no es dueño de `nodes`. */
+const ReorderTree = () => {
+  const [nodes, setNodes] = useState<KapiTreeNode[]>(UNITS);
+  const [ultimo, setUltimo] = useState("");
+
+  return (
+    <>
+      <KapiTree
+        aria-label="Unidades reordenables"
+        nodes={nodes}
+        defaultExpandedIds={["rectorado"]}
+        onReorder={(next, detail) => {
+          setNodes(next);
+          setUltimo(`${detail.node.label}: ${detail.from + 1} → ${detail.to + 1} de ${detail.total}`);
+        }}
+      />
+      <p className="kapi-muted" style={{ marginTop: 8 }}>
+        Enfoca un nodo y usa <span className="kapi-kbd">Alt</span> + <span className="kapi-kbd">↑</span> /{" "}
+        <span className="kapi-kbd">↓</span>. Se mueve entre sus hermanos y no cambia de nivel.{" "}
+        {ultimo ? `Último: ${ultimo}` : ""}
+      </p>
+    </>
+  );
+};
+
 export const TreeDemo = () => {
   const [selected, setSelected] = useState<string[]>(["ing-sistemas"]);
   const [multi, setMulti] = useState<string[]>([]);
@@ -147,6 +173,12 @@ export const TreeDemo = () => {
             10.000 nodos con <code>virtual</code>: sólo se dibujan los que están a la vista. Prueba End, * o
             escribir para saltar a un nodo lejano.
           </p>
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Reordenar con el teclado (Alt + flechas)">
+        <div style={{ maxWidth: 420 }}>
+          <ReorderTree />
         </div>
       </DemoCard>
 

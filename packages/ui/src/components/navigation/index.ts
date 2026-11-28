@@ -42,7 +42,7 @@ export { KapiAccordion } from "./KapiAccordion";
 export type { KapiAccordionItem, KapiAccordionProps } from "./KapiAccordion";
 export { KapiTree, DEFAULT_TREE_LABELS } from "./KapiTree";
 export type { KapiTreeLabels, KapiTreeProps } from "./KapiTree";
-export type { KapiTreeNode } from "./treeLogic";
+export type { KapiTreeNode, KapiTreeReorderDetail } from "./treeLogic";
 export { KapiFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./KapiFilterChips";
 export type { KapiFilterChipsLabels, KapiFilterChipsProps } from "./KapiFilterChips";
 export type { KapiFilterChipItem, KapiFilterChipTone } from "./filterChipsLogic";

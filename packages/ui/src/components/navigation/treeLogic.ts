@@ -100,6 +100,61 @@ export const withLoadedChildren = <T, Id extends string>(
   return cambio ? proyectados : nodes;
 };
 
+/** Lo que un reordenamiento movió, con lo necesario para persistirlo y para anunciarlo. */
+export type KapiTreeReorderDetail<T = unknown, Id extends string = string> = {
+  /** El nodo que se movió. */
+  node: KapiTreeNode<T, Id>;
+  /** Posición que tenía entre sus hermanos, desde 0. */
+  from: number;
+  /** Posición nueva entre sus hermanos, desde 0. */
+  to: number;
+  /** El padre dentro del que se movió, o `null` si es una raíz. */
+  parentId: Id | null;
+  /** Cuántos hermanos hay en ese nivel, contándolo a él. Es el «de N» del anuncio. */
+  total: number;
+};
+
+/**
+ * Mueve un nodo `delta` lugares entre sus HERMANOS, y devuelve el árbol nuevo con el detalle.
+ *
+ * `null` cuando no se puede mover: el id no existe, o el destino cae fuera del nivel. Que el borde
+ * devuelva `null` en lugar de pasar al nivel de arriba es la decisión importante: un «mover abajo»
+ * que al llegar al último hermano saca al nodo de su padre reordena algo que el usuario no pidió, y
+ * en un árbol de permisos o de carpetas eso no es un reordenamiento, es una mudanza.
+ *
+ * No muta: copia sólo la rama por la que baja, así el resto del árbol conserva su identidad.
+ */
+export const moveSibling = <T, Id extends string>(
+  nodes: readonly KapiTreeNode<T, Id>[],
+  id: Id,
+  delta: number
+): { nodes: KapiTreeNode<T, Id>[]; detail: KapiTreeReorderDetail<T, Id> } | null => {
+  type Resultado = { nodes: KapiTreeNode<T, Id>[]; detail: KapiTreeReorderDetail<T, Id> };
+  const enNivel = (lista: readonly KapiTreeNode<T, Id>[], parentId: Id | null): Resultado | null => {
+    const from = lista.findIndex((n) => n.id === id);
+    if (from !== -1) {
+      const to = from + delta;
+      if (to < 0 || to >= lista.length) return null;
+      const node = lista[from]!;
+      const movido = [...lista];
+      movido.splice(from, 1);
+      movido.splice(to, 0, node);
+      return { nodes: movido, detail: { node, from, to, parentId, total: lista.length } };
+    }
+    for (let i = 0; i < lista.length; i += 1) {
+      const padre = lista[i]!;
+      if (padre.children === undefined) continue;
+      const bajo = enNivel(padre.children, padre.id);
+      if (bajo === null) continue;
+      const copia = [...lista];
+      copia[i] = { ...padre, children: bajo.nodes };
+      return { nodes: copia, detail: bajo.detail };
+    }
+    return null;
+  };
+  return enNivel(nodes, null);
+};
+
 /** Aplana el árbol en el orden visual: sólo entran los hijos de nodos expandidos (con todos sus ancestros abiertos). */
 export const flattenVisible = (
   nodes: ReadonlyArray<KapiTreeNode>,
