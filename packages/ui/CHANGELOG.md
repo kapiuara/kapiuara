@@ -46,6 +46,17 @@
 
   Suma `labels.rename` a `KapiTreeLabels`.
 
+- **`KapiTree` con `nodeActions`**: un menú de acciones por nodo, con los mismos `KapiMenuItem` que
+  `KapiContextMenu` y el menú de fila de `KapiTable`. Un arreglo vacío no dibuja el botón, y un nodo
+  `disabled` tampoco lo tiene.
+
+  El botón sigue al nodo enfocado con el mismo tabindex itinerante que los nodos, así el árbol sigue
+  siendo UNA parada de tabulación: con un botón tabulable por fila, cruzar un árbol de 10.000 nodos
+  serían 10.000 Tabs. Abierto con el teclado el menú cuelga del botón, porque un Enter sobre un
+  botón genera un click sin coordenadas y posicionar con eso lo manda a la esquina de la pantalla.
+
+  Suma `labels.actions` a `KapiTreeLabels`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

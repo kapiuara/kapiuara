@@ -1718,6 +1718,32 @@ const [nodes, setNodes] = useState(UNIDADES);
 - Mientras se edita, el nodo conserva su nombre accesible: la etiqueta sigue en el DOM aunque no se vea, porque el
   `aria-labelledby` del `treeitem` apunta a ella.
 
+## Árbol: menú de acciones por nodo (`nodeActions`)
+
+```tsx
+<KapiTree
+  aria-label="Unidades"
+  nodes={nodes}
+  nodeActions={(node) => [
+    { label: "Renombrar", onClick: () => renombrar(node) },
+    { sep: true },
+    { label: "Borrar", tone: "danger", onClick: () => borrar(node) }
+  ]}
+/>
+```
+
+- Devuelve `KapiMenuItem[]`, los mismos ítems que `KapiContextMenu` y el menú de fila de `KapiTable`: acciones,
+  separadores (`{ sep: true }`) y encabezados.
+- Un arreglo vacío no dibuja el botón, y un nodo `disabled` tampoco lo tiene (coherente con renombrar y
+  reordenar: si el nodo no es accionable, no se le ofrecen acciones).
+- **El botón sigue al nodo enfocado**, con el mismo tabindex itinerante que los nodos, así el árbol sigue siendo
+  UNA parada de tabulación: con un botón tabulable por fila, cruzar un árbol de 10.000 nodos serían 10.000 Tabs.
+  Se llega al nodo con las flechas y a su menú con Tab.
+- Abierto con el teclado, el menú cuelga del botón y no de la esquina de la pantalla: un Enter sobre un botón
+  genera un click sin coordenadas, y posicionar con eso manda el menú lejos del nodo que lo abrió.
+- Su nombre accesible nombra al nodo (`labels.actions`, «Acciones de {label}»): «Más acciones» repetido por fila
+  no le sirve a nadie que navegue por lista de botones.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx
