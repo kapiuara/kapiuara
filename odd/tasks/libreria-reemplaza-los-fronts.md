@@ -613,11 +613,54 @@ usuario.
         de dominio, ni del costo. Un invariante fuerte da la sensación de cobertura que una mirada
         de afuera desarma.
 
-- [ ] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
+- [~] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
       `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
       teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
       **auditar el roving tabindex contra el patrón WAI-ARIA Tree**: hay manejo de `tabIndex` (2
       sitios) pero no está medido contra WCAG 2.2.
+      - **LA AUDITORÍA ESTÁ HECHA (2026-11-28) Y SALIÓ LIMPIA.** Medida contra la página del APG
+        leída entera, no de memoria. El roving tabindex no tiene nada que corregir, así que lo que
+        queda de T20 son las cuatro features y no un arreglo de accesibilidad.
+        - **Las diez teclas del patrón están todas**, con el comportamiento exacto que pide el APG:
+          Abajo/Arriba mueven sin abrir ni cerrar; Derecha abre sin mover el foco si está cerrado y
+          baja al primer hijo si está abierto, y no hace nada en una hoja; Izquierda cierra si está
+          abierto y sube al padre si no, y no hace nada en una raíz cerrada; Home/End; Enter y
+          Espacio seleccionan; `*` expande los hermanos del nivel (el APG lo marca **opcional** y
+          está); type-ahead con `matchTypeahead` (el APG lo **recomienda** para todo árbol).
+        - **Multi-selección: sigue el modelo RECOMENDADO del APG**, el que no exige mantener un
+          modificador: Espacio alterna el nodo enfocado. `Shift+Abajo/Arriba`, `Shift+Espacio`,
+          `Ctrl+Shift+Home/End` y `Ctrl+A` están marcados **opcionales** en la página, en los DOS
+          modelos. No son un hueco.
+        - **Foco al entrar: exacto.** `resolveTabStop` devuelve el nodo enfocado si está visible; su
+          ancestro visible más cercano si se ocultó al colapsar (un extra sensato, mantiene la parada
+          de tabulación adentro del árbol); si no, el **primer seleccionado**; y si no, el primero.
+          Es literalmente lo que pide el APG para árboles de selección simple y múltiple.
+        - **`aria-level`, `aria-setsize` y `aria-posinset`**: el APG los exige SÓLO cuando el set
+          completo no está en el DOM por carga dinámica o scroll. `KapiTree` los declara siempre, y
+          eso quiere decir que `loadChildren` ya nace cumpliendo esa cláusula condicional.
+        - **WCAG 2.2 · 2.4.11 Focus Not Obscured: pasa.** `focusNode` llama a
+          `list.scrollToIndex(index)` en modo virtual y, si el nodo todavía no está dibujado, deja
+          `pendingFocus` para enfocarlo después del render. No hay forma de enfocar un nodo invisible.
+        - **WCAG 2.2 · 2.5.8 Target Size: pasa.** `.kapi-tree__row` tiene `min-height:
+          var(--kapi-ctl-h-sm)`, que vale 32px por default, 28px en compacto y 36px en cómodo: los
+          tres por encima de los 24px del criterio.
+        - **WCAG 2.2 · 2.5.7 Dragging Movements**: todavía no aplica porque no hay drag. Aplica a la
+          feature de reordenar, y el enunciado ya la pide por teclado, así que nace cumpliéndolo.
+        - Una nota, no un defecto: el APG dice usar `aria-selected` **o** `aria-checked` y nunca los
+          dos, y llama «convención recomendada» a `aria-selected` para selección simple y
+          `aria-checked` para múltiple. `KapiTree` usa `aria-selected` en los dos casos, que la
+          espec permite; no es la convención recomendada para múltiple.
+      - **Y el motor async NO se reusa, medido:** `useAsyncResource` y `useAsyncLoader` modelan UN
+        recurso con una clave que cambia (un `query`, un `slot`), no N cargas concurrentes
+        independientes, y no se puede llamar un hook por nodo. Lo que sí se reusa es la firma
+        (`AsyncLoaderContext = { signal: AbortSignal }`, así `loadChildren(node, { signal })` es la
+        misma forma que el `fetcher` de `useAsyncResource`) y su disciplina de aborto. Vale decirlo
+        porque L de T22 avisa que dos implementaciones de la misma carrera son dos lugares donde
+        arreglar el mismo bug: acá no es la misma carrera.
+      - **Lo que `loadChildren` arregla de verdad**, y es más que azúcar: hoy no existe estado de
+        **error**. El contrato de `onExpand` dice textual que «si la carga falla, el consumidor tiene
+        que volver a poner `loading: false` (sin `children`)», o sea que el fallo se maneja hilvanando
+        flags en el estado del consumidor y sin nada que lo muestre.
 - [x] **T21 Los chicos pedidos por la wiki.** CERRADA (2026-11-23, `644e4ad`). `KapiShortcutsHelp` (la ayuda "?" que lista lo
       registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
       ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
