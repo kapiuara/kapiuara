@@ -245,7 +245,17 @@ describe("las baselines no quedaron viejas", () => {
     const ahora = currentFingerprint(UI_DIR, TOKENS);
     const comoArreglarlo = [
       "",
-      "Las baselines visuales se sacaron con OTRO CSS o con otro demo.",
+      "Las baselines visuales se sacaron con OTRO CSS, otro demo u otro lockfile.",
+      "",
+      /* El lockfile va nombrado porque es la entrada que cambia por motivos que NO son de
+         renderizado, y entonces el aviso manda a buscar donde no está. Medido acá: `pnpm` se
+         autogestiona cuando el binario global no es el de `packageManager`, y al hacerlo agrega
+         `@pnpm/exe` al lock —incluso con `--frozen-lockfile`, que no debería escribir—. El gate se
+         pone rojo sin que nadie haya tocado una línea de CSS, y el mensaje viejo mandaba a revisar
+         el CSS y el demo. Entra en la huella a propósito, porque una dependencia distinta puede
+         cambiar lo que se dibuja; lo que faltaba era decirlo. */
+      "Antes de sacar fotos nuevas, mirá `git status`: si lo único que cambió es el lockfile,",
+      "revertilo y esto queda verde solo, sin gastar una corrida con Docker.",
       "",
       "  pnpm --filter @kapiuara/ui test:visual",
       "",
