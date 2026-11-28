@@ -801,7 +801,36 @@ usuario.
           clases del mismo elemento cuya parte es `columnsMenu`, que lleva CUATRO clases de bloque.
         - `kapi-tabletools__chip` no existe suelta: el CSS sólo define `__chip--icon`, un modificador
           del chip compartido.
-      - **FALTAN 47 bloques.** Por carpeta: `inputs` 16, `display` 11, `layout` 11, `data` 5
+      - **LOTE 9 (2026-11-28, `aed40130`): quince de `inputs`**, 74 partes, **delegado** (trigger de
+        escritor: límite de contexto del padre). La lista baja de **47 a 32** y `publicApi.test.ts`
+        de 576 a **591**. Verificado con un spot check propio: re-corrí una de sus mutaciones
+        (`taginput.item` a mano) y reproduce.
+        - **`kapi-dp` quedó pendiente, único de los dieciséis**: lo dibujan cinco archivos y tres
+          componentes públicos comparten el bloque a propósito (`CLAUDE.md` ya lo documenta).
+        - **`input` declara `startIcon`/`endIcon` y `prefix`/`suffix` como partes separadas con la
+          MISMA clase interna**: son los nombres de las props que las dibujan, y es la paridad 1 a 1
+          con `leftSection`/`rightSection` de Mantine. Precedente: `splitModal.header`/`asideHeader`.
+        - **Dos clases más se descubrieron probándolas**: `kapi-facets__menu` (la dibuja un
+          `KapiPopover`, que no reenvía `data-*`) y `kapi-upload__progress` (un `KapiProgress` que
+          pone su `slot()` DESPUÉS de `{...rest}`). Ya van tres lotes seguidos con este hallazgo:
+          **conviene declarar y correr `slots.test.tsx` antes de razonar si una clase es parte.**
+        - **`kapi-facets__empty` fue a `DEFERRED_ELEMENTS`, que no es lo mismo que no ser parte**: sí
+          es retocable, pero sólo existe con el menú vacío, y en ese estado el `role="listbox"` queda
+          sin hijos y axe falla con `aria-required-children`. Es un **defecto de accesibilidad
+          preexistente de `KapiFacetedSearch`**, anotado para arreglar aparte.
+      - **REVISIÓN DE `gentle-ai` SOBRE T20 (2026-11-28, arreglos en `97c676f2`).** Lentes
+        readability, resilience y reliability; aprobada con siete hallazgos, ninguno bloqueante.
+        **Cuatro eran defectos reales y los cuatro salían de COMBINAR features escritas por
+        separado**, que es exactamente lo que un archivo de tests por feature no encuentra:
+        (1) un `loadChildren` no-async que tira dejaba el nodo cargando para siempre; (2) plegar un
+        nodo que falló no olvidaba el error, **y mi propio comentario decía que sí**; (3) `onReorder`
+        devolvía la proyección interna y el consumidor se guardaba `loading: true` para siempre;
+        (4) el `onBlur` del rename robaba el foco de vuelta y no se podía salir del árbol con Tab.
+        Más un defecto que causé mecánicamente en siete archivos: insertar el alias `ClassNames` con
+        un script lo metió ENTRE el JSDoc y el `Props` que documentaba. **Una línea en blanco entre
+        el JSDoc y el tipo también lo desengancha, y prettier no lo arregla ni lo reporta.**
+      - **FALTAN 32 bloques.** Por carpeta: `display` 11, `layout` 11, `data` 5, `navigation` 5
+        (compartidos entre carpetas), `inputs` 1 (`kapi-dp`), `overlays` 2.
         (`evcal` con 25 partes va solo; `actcol`, `cell`, `expandcol`, `tablefoot` necesitan enhebrar
         `classNames` hasta `KapiTableRow`/`tableCells`/`KapiPaginationFooter`), `navigation` 5
         (compartidos entre carpetas), `overlays` 2.
