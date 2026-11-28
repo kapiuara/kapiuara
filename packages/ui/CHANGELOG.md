@@ -34,6 +34,18 @@
 
   Suma el tipo `KapiTreeReorderDetail` y `labels.moved` a `KapiTreeLabels`.
 
+- **`KapiTree` con `onRename`**: `F2` abre un campo en el lugar con el nombre del nodo ya
+  seleccionado; Enter y salir del campo confirman, Escape cancela. No se llama con un nombre vacío
+  ni con el mismo de antes, y un nodo `disabled` no se renombra.
+
+  El campo se queda con TODAS sus teclas: sin eso, escribir dispara el type-ahead del árbol, `Home`
+  salta al primer nodo y las flechas mueven el foco fuera de lo que se está escribiendo; y el
+  Escape que cancela subiría al modal que contiene al árbol y lo cerraría entero. Mientras se edita,
+  la etiqueta sigue en el DOM aunque no se vea, porque el `aria-labelledby` del `treeitem` apunta a
+  ella y si no el nodo se quedaría sin nombre accesible justo mientras se lo renombra.
+
+  Suma `labels.rename` a `KapiTreeLabels`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

@@ -89,8 +89,14 @@ const LazyTree = () => {
   );
 };
 
-/* Reordenar: el árbol propone el orden nuevo y el consumidor lo aplica. Es el patrón de siempre, el
-   árbol no es dueño de `nodes`. */
+/** Cambia el nombre de un nodo a cualquier profundidad, sin mutar. */
+const renombrar = (nodes: KapiTreeNode[], id: string, label: string): KapiTreeNode[] =>
+  nodes.map((n) =>
+    n.id === id ? { ...n, label } : n.children ? { ...n, children: renombrar(n.children, id, label) } : n
+  );
+
+/* Editar: el árbol propone el cambio y el consumidor lo aplica. Es el patrón de siempre, el árbol no
+   es dueño de `nodes`. */
 const ReorderTree = () => {
   const [nodes, setNodes] = useState<KapiTreeNode[]>(UNITS);
   const [ultimo, setUltimo] = useState("");
@@ -105,10 +111,15 @@ const ReorderTree = () => {
           setNodes(next);
           setUltimo(`${detail.node.label}: ${detail.from + 1} → ${detail.to + 1} de ${detail.total}`);
         }}
+        onRename={(node, next) => {
+          setNodes((lista) => renombrar(lista, node.id, next));
+          setUltimo(`${node.label} → ${next}`);
+        }}
       />
       <p className="kapi-muted" style={{ marginTop: 8 }}>
-        Enfoca un nodo y usa <span className="kapi-kbd">Alt</span> + <span className="kapi-kbd">↑</span> /{" "}
-        <span className="kapi-kbd">↓</span>. Se mueve entre sus hermanos y no cambia de nivel.{" "}
+        Enfoca un nodo. <span className="kapi-kbd">Alt</span> + <span className="kapi-kbd">↑</span> /{" "}
+        <span className="kapi-kbd">↓</span> lo mueve entre sus hermanos, sin cambiar de nivel;{" "}
+        <span className="kapi-kbd">F2</span> lo renombra (Enter confirma, Escape cancela).{" "}
         {ultimo ? `Último: ${ultimo}` : ""}
       </p>
     </>
@@ -176,7 +187,7 @@ export const TreeDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="Reordenar con el teclado (Alt + flechas)">
+      <DemoCard title="Editar con el teclado: mover (Alt + flechas) y renombrar (F2)">
         <div style={{ maxWidth: 420 }}>
           <ReorderTree />
         </div>

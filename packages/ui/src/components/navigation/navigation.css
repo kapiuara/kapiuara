@@ -459,6 +459,20 @@
     /* No empuja al label: queda pegado al error y la fila sigue leyéndose de izquierda a derecha. */
     flex: 0 0 auto;
   }
+  /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
+     se queda con el espacio sobrante, así el nodo no salta al entrar y salir de la edición. */
+  .kapi-tree__rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    color: var(--kapi-ink);
+    background: var(--kapi-surface);
+    border: 1px solid var(--kapi-primary);
+    border-radius: var(--kapi-radius-ctl-sm);
+    padding-block: 0;
+    padding-inline: var(--kapi-space-1);
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+  }
   .kapi-tree__sr {
     position: absolute;
     width: 1px;
