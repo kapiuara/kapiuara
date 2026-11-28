@@ -36,13 +36,13 @@ export const DEFAULT_COLLAPSIBLE_PANEL_LABELS: KapiCollapsiblePanelLabels = {
 
 export type KapiCollapsiblePanelSide = "left" | "right";
 
+/** Partes de `KapiCollapsiblePanel` que acepta `classNames`. */
+export type KapiCollapsiblePanelClassNames = KapiClassNames<"collapsiblePanel">;
+
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. El
  * `onToggle` nativo se omite a propósito: así un `onToggle` viejo (hoy `onCollapsedChange`) no compila.
  */
-/** Partes de `KapiCollapsiblePanel` que acepta `classNames`. */
-export type KapiCollapsiblePanelClassNames = KapiClassNames<"collapsiblePanel">;
-
 export type KapiCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiCollapsiblePanelClassNames | undefined;

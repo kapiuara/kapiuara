@@ -45,10 +45,10 @@ export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
   region: TABLE_FILTER_REGION
 };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 /** Partes de `KapiTableFilter` que acepta `classNames`. */
 export type KapiTableFilterClassNames = KapiClassNames<"tableFilter">;
 
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
   /** Clases por parte: `classNames={{ field: "mio" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiTableFilterClassNames | undefined;

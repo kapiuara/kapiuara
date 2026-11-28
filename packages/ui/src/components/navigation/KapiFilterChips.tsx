@@ -23,13 +23,13 @@ export type KapiFilterChipsLabels = {
 
 export const DEFAULT_FILTER_CHIPS_LABELS: KapiFilterChipsLabels = { group: "Filtros" };
 
+/** Partes de `KapiFilterChips` que acepta `classNames`. */
+export type KapiFilterChipsClassNames = KapiClassNames<"filterPill">;
+
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van al `role="group"`; `aria-label` gana sobre `labels.group`.
  * `Id` se infiere de `items` (o del `onChange`).
  */
-/** Partes de `KapiFilterChips` que acepta `classNames`. */
-export type KapiFilterChipsClassNames = KapiClassNames<"filterPill">;
-
 export type KapiFilterChipsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
