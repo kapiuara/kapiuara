@@ -32,26 +32,32 @@ aprobó, y pushear `feature/20129..20132-sql-nativo-pg` (91 commits), `qa/integr
 
 ## Tareas
 
-- [ ] **T1 (S4) Notas de la 0.28.0 y bump.** Sección del CHANGELOG para los 13 commits y
+- [x] **T1 (S4) Notas de la 0.28.0 y bump.** Sección del CHANGELOG para los 13 commits y
       `packages/ui/package.json` a `0.28.0`. Ruta: inline. Gate: `format:check` dentro de
       `pnpm check`.
-- [ ] **T2 (S1, S4) El gate completo, a mano.** `pnpm check` + `pnpm build` + `check:package` de
+      **Evidencia:** Hecho. Commit `0500532e` en `main`.
+- [x] **T2 (S1, S4) El gate completo, a mano.** `pnpm check` + `pnpm build` + `check:package` de
       `ui` y de `access`/`tokens` + `build:demo`. A mano porque las Actions están sin cuota desde el
       21/11. Tomar los dos slots del lock: la máquina es compartida y con uno solo los tests
       sensibles al tiempo fallan por timeout, no por aserción.
-- [ ] **T3 (S1) Publicar y taggear.** `pnpm publish` desde el directorio del paquete (no
+      **Evidencia:** Hecho, verde: tsc 0 · lint 0 · format 0 · 5320 tests en 462 archivos · build · los dos `check:package` · `build:demo`. Corrido SIN pnpm: el sello visual incluye `pnpm-lock.yaml` y pnpm 12 reescribe el lock en cada invocación, así que el gate se pone rojo con un mensaje de «baselines viejas» que es falso positivo.
+- [x] **T3 (S1) Publicar y taggear.** `pnpm publish` desde el directorio del paquete (no
       `pnpm --filter … publish`), tag `ui-v0.28.0`, push de `main` y del tag por SSH (el PAT no
       tiene escritura sobre el repo). Verificar contra el registry, no contra la línea de éxito:
       `npm publish` devuelve `PUT 202` y la versión tarda en ser consumible.
-- [ ] **T4 (S2) Los tres demos chicos a 0.28.0.** `DEMO-portal` (1 call site),
+      **Evidencia:** Hecho y verificado contra el registry: `dist-tags.latest` = 0.28.0 a los 115 s (404 en 22 sondeos de 5 s, después 200), `dist.shasum` 9cca68fb7ca7ee2bf4c4cf598f5cee71e8f97448 idéntico al tarball de `pnpm pack` local. `main` en `0500532e`, tag `ui-v0.28.0`, ambos pusheados por SSH.
+- [x] **T4 (S2) Los tres demos chicos a 0.28.0.** `DEMO-portal` (1 call site),
       `wiki-ucu/demo-kapiuara` (4), `ucugestion-v2` (2 `KapiDropdown` + 3 `variant`). Los tres
       tienen una subida a `^0.21.0` empezada y sin commitear: se construye sobre eso.
-- [ ] **T5 (S3) `ucu/portal` a 0.28.0.** 2 `KapiButton` con `variant` de color. Hay trabajo sin
+      **Evidencia:** Hecho. `DEMO-portal`: sin cambio de código, build verde. `wiki-ucu`: `6606413 ref #20403`. `ucugestion-v2`: `3c230ff`.
+- [x] **T5 (S3) `ucu/portal` a 0.28.0.** 2 `KapiButton` con `variant` de color. Hay trabajo sin
       commitear de otra sesión (`Perfil.jsx` 226 líneas, `docker/frontend.Dockerfile`): se preserva.
-- [ ] **T6 (S2) `DEMO-ucugestion` a 0.28.0.** El caro: 251 `variant` de color (128 `KapiAlert`,
+      **Evidencia:** Hecho. `c1702c9 ref #20430`. Los 2 `KapiButton` + un `variant="soft"` que NUNCA fue válido en ninguna versión y no tenía CSS. Se preservó el trabajo previo (`Perfil.jsx`, `docker/frontend.Dockerfile`). Lint: 2 errores previos en `public/tema-inicial.js`, archivo no tocado. Tests: 2 fallas en `UsuarioDetalle.test.jsx` medidas tres veces y son flakes por carga (suite completa a carga 13/16 → 2 fallas; el archivo solo → 12/12; suite a carga 11.44 → 1 falla, timeout).
+- [x] **T6 (S2) `DEMO-ucugestion` a 0.28.0.** El caro: 251 `variant` de color (128 `KapiAlert`,
       82 `KapiButton`, 34 `KapiBadge`, 7 `KapiConfirm`), 129 `KapiDropdown` en 38 archivos, 64
       `align` `left`/`right`, 157 `color=`, 1 `status="err"`. Hay 18 archivos modificados sin
       commitear (450 líneas): la subida de `^0.11.0` a `^0.21.0` a medio hacer.
+      **Evidencia:** Hecho. `a74e992` (adopción de clases, prerrequisito) + `2ed3f59` (migración). 93 archivos, 1890 líneas de autor, size:exception: el pin cambia una vez y los 93 rompen juntos, ningún corte intermedio compila. Verde: tsc 0 · oxlint 0 · build · 369 clases 0 sin definición · 36 archivos de filtros en URL sin doble escritura.
 
 ## Log
 
@@ -77,3 +83,20 @@ aprobó, y pushear `feature/20129..20132-sql-nativo-pg` (91 commits), `qa/integr
   huérfano. No lo es: `KapiTableToolbar.tsx:213` dibuja `.kapi-dropdown` a mano y reusa su menú, y
   el comentario de `overlays.css:6` lo dice explícito. El gate incluso tiene una prueba que caza
   justo eso (`las excepciones siguen siendo ciertas`), y pasa.
+- L6 (2026-11-28) **Tres roturas de la migración que el typecheck NO podía ver.** En
+  `DEMO-ucugestion`, los 266 errores de `tsc` se bajaron a 0 guiando los arreglos por la salida de
+  `tsc` (archivo, línea, columna), no por `grep`. Pero quedaban tres clases de rotura que compilan:
+  (1) envolver `options` con `String(o)` arregla 84 sitios y ROMPE los dos donde el array ya traía
+  objetos, porque `String(objeto)` es un string válido y renderiza `[object Object]`
+  (`opcionesComision()` dejaba el selector de comisiones inservible); (2) en modo chip el rótulo es
+  `chipLabel`, y `label` existe igual pero envuelve el select en un `KapiField`: 29 chips quedaron
+  con `label` y cambiaban la maqueta sin cambiar el tipo; (3) `onChange` emite `string | null` y
+  varios sitios coalescían el valor COMPARADO en vez del que se pasa, con lo que el centinela
+  «todas» dejaba de matchear. Las tres se cazaron auditando el diff contra los `.d.ts`, no con el
+  compilador. **Un typecheck verde no es una migración verificada.**
+- L7 (2026-11-28) **Un script que arregla a ciegas se arregla a sí mismo encima.** Dos veces mi
+  propio fixer produjo errores de sintaxis (`<(KapiInput ?? "")`, `(onChange ?? "")=`) porque la
+  columna que da `tsc` apuntaba al NOMBRE de la prop, no al identificador con el tipo malo. Peor: el
+  `tsc -b` se detiene en el error de sintaxis, así que el conteo bajó a 4 y parecía progreso cuando
+  en realidad quedaban 31. Hay que chequear `TS1xxx` aparte antes de leer el conteo como avance.
+
