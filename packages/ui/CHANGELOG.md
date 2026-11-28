@@ -1,5 +1,26 @@
 # Changelog — @kapiuara/ui
 
+## 0.29.0
+
+### Agregado
+
+- **`KapiTree` con `loadChildren`**: el árbol se encarga del ciclo completo de los hijos diferidos.
+  Se le pasa `loadChildren(node, { signal })`, y él muestra el spinner y el `aria-busy` mientras
+  carga, guarda los hijos cuando llegan, y si falla muestra el error del nodo con un botón para
+  reintentar. El pedido se aborta por el `signal` al cerrar el nodo y al desmontar el árbol.
+
+  `onExpand` ya existía, pero devuelve el ciclo entero al consumidor: hay que poner `loading: true`
+  en el nodo, mezclar los hijos en los propios `nodes` y —según su propia documentación— «volver a
+  poner `loading: false` (sin `children`)» cuando falla, porque **no hay estado de error**. Así, un
+  subárbol que no cargó se queda ahí pareciendo vacío, que es exactamente lo que un usuario lee como
+  «no hay nada acá». Con `loadChildren` el estado de las cargas lo guarda el componente: los `nodes`
+  del consumidor son suyos y no hay que escribirles banderas.
+
+  Con las dos props puestas gana `loadChildren` y `onExpand` no se llama, para que un consumidor a
+  mitad de la migración no dispare dos cargas. Sin `loadChildren`, `onExpand` sigue igual que antes.
+
+  Suma `labels.error` y `labels.retry` a `KapiTreeLabels`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

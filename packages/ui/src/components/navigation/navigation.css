@@ -444,6 +444,21 @@
   .kapi-tree__spinner {
     flex: none;
   }
+  /*
+   * El botón de reintentar no debe crecer la fila.
+   *
+   * `.kapi-tree__row` tiene `min-height: var(--kapi-ctl-h-sm)` y un `KapiButton size="sm"` mide
+   * exactamente eso, así que con su padding vertical la fila pasaría a ser más alta que las demás y
+   * el árbol quedaría con una fila desalineada justo cuando algo falló. Se le baja el alto al hueco
+   * que deja el padding de la fila (`--kapi-space-1` arriba y abajo) y se le saca el mínimo propio.
+   */
+  .kapi-tree__retry {
+    min-height: 0;
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    padding-block: 0;
+    /* No empuja al label: queda pegado al error y la fila sigue leyéndose de izquierda a derecha. */
+    flex: 0 0 auto;
+  }
   .kapi-tree__sr {
     position: absolute;
     width: 1px;

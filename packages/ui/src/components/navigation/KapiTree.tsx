@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -22,6 +23,8 @@ import {
   resolveTabStop,
   toggleSelectedId,
   treeKeyAction,
+  withLoadedChildren,
+  type KapiTreeLoad,
   type KapiTreeNode
 } from "./treeLogic";
 import "./navigation.css";
@@ -33,14 +36,24 @@ import { useVirtualList } from "../../hooks/useVirtualList";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiAsyncResourceContext } from "../../hooks/useAsyncResource";
+import { KapiButton } from "../inputs/KapiButton";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiTreeLabels = {
   /** Descripción de un nodo mientras carga sus hijos. */
   loading: string;
+  /** Descripción de un nodo cuyos hijos no se pudieron cargar. */
+  error: string;
+  /** Texto del botón que vuelve a pedir los hijos de un nodo que falló. */
+  retry: string;
 };
 
-export const DEFAULT_TREE_LABELS: KapiTreeLabels = { loading: "Cargando…" };
+export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
+  loading: "Cargando…",
+  error: "No se pudieron cargar los elementos de este nodo.",
+  retry: "Reintentar"
+};
 
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<ul role="tree">`. `T` (el `data` de los
@@ -65,6 +78,17 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * nodo pueda reintentar al expandirse de nuevo.
    */
   onExpand?: ((node: KapiTreeNode<T, Id>) => void) | undefined;
+  /**
+   * Trae los hijos de un nodo diferido y deja que el árbol maneje el ciclo entero: muestra el spinner y
+   * `aria-busy` mientras carga, guarda los hijos cuando llegan, y si falla muestra el error del nodo con
+   * un botón para reintentar. La carga se **aborta** por el `signal` al colapsar el nodo y al desmontar.
+   *
+   * Es la forma preferida sobre `onExpand`, que delega el ciclo al consumidor y no tiene estado de error.
+   * Si están las dos, gana ésta y `onExpand` no se llama.
+   */
+  loadChildren?:
+    | ((node: KapiTreeNode<T, Id>, context: KapiAsyncResourceContext) => Promise<KapiTreeNode<T, Id>[]>)
+    | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
   selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
@@ -114,6 +138,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   defaultExpandedIds,
   onExpandedIdsChange,
   onExpand,
+  loadChildren,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
@@ -147,7 +172,61 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const items = useRef(new Map<string, HTMLElement>());
   const typeahead = useTypeahead(TYPEAHEAD_MS);
 
-  const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
+  /* ---- `loadChildren`: una carga por nodo, con su propio aborto ---- */
+  const [loads, setLoads] = useState<ReadonlyMap<string, KapiTreeLoad>>(() => new Map());
+  const aborters = useRef(new Map<string, AbortController>());
+  /* El cleanup corre al desmontar y nada más (sin deps), así que aborta lo que quedó en vuelo. No hay
+     `setLoads` acá: el componente se va, y escribirle estado a un árbol desmontado avisa en consola. */
+  useEffect(
+    () => () => {
+      aborters.current.forEach((a) => a.abort());
+      aborters.current.clear();
+    },
+    []
+  );
+  const writeLoad = (id: string, load: KapiTreeLoad | null) =>
+    setLoads((prev) => {
+      const next = new Map(prev);
+      if (load === null) next.delete(id);
+      else next.set(id, load);
+      return next;
+    });
+  const startLoad = (node: Node) => {
+    if (!loadChildren) return;
+    aborters.current.get(node.id)?.abort();
+    const aborter = new AbortController();
+    aborters.current.set(node.id, aborter);
+    writeLoad(node.id, { status: "loading" });
+    loadChildren(node, { signal: aborter.signal }).then(
+      (children) => {
+        /* Sólo escribe la carga VIGENTE. Una abortada ya no le interesa a nadie —el nodo se colapsó o el
+           árbol se fue— y escribirla reviviría hijos que el usuario cerró. */
+        if (aborter.signal.aborted) return;
+        aborters.current.delete(node.id);
+        writeLoad(node.id, { status: "done", children });
+      },
+      () => {
+        /* Un aborto llega por acá como rechazo, y NO es un error que mostrar: no falló nada, se canceló.
+           Dejarlo pasar pondría un «Reintentar» en un nodo que el usuario acaba de cerrar. */
+        if (aborter.signal.aborted) return;
+        aborters.current.delete(node.id);
+        writeLoad(node.id, { status: "error" });
+      }
+    );
+  };
+  /** Corta la carga de un nodo y la olvida, así volver a expandirlo la pide de nuevo. */
+  const dropLoad = (id: string) => {
+    const aborter = aborters.current.get(id);
+    if (aborter === undefined) return;
+    aborter.abort();
+    aborters.current.delete(id);
+    writeLoad(id, null);
+  };
+
+  // Los hijos cargados y el `loading` entran al árbol antes de aplanarlo, así el render no distingue de
+  // dónde salieron (ver `withLoadedChildren`).
+  const resolved = useMemo(() => withLoadedChildren(nodes, loads), [nodes, loads]);
+  const visible = useMemo(() => flattenVisible(resolved, expanded), [resolved, expanded]);
   const tabStop = resolveTabStop(nodes, visible, focusId, selected);
   // Índice visible de cada nodo: los ids del DOM salen de acá (un `node.id` con espacios rompería
   // `aria-labelledby`/`aria-describedby`, que son listas separadas por espacios).
@@ -159,7 +238,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
   /** Aplica los expandidos y pide los hijos de los nodos abiertos que todavía no los tienen. */
   const setExpanded = (next: Id[], opened: Node[]) => {
     commitExpanded(next);
-    opened.filter(needsChildren).forEach((n) => onExpand?.(n));
+    // `loadChildren` gana: con las dos puestas, un consumidor que está migrando dispararía dos cargas.
+    opened.filter(needsChildren).forEach((n) => (loadChildren ? startLoad(n) : onExpand?.(n)));
   };
 
   const canToggle = (node: Node) => !node.disabled && isExpandable(node);
@@ -169,6 +249,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
   };
   const collapseNode = (node: Node) => {
     if (!canToggle(node) || !expanded.includes(node.id)) return;
+    // Nadie espera ya esos hijos: se corta el pedido en vuelo y se olvida el error, si hubo.
+    if (loads.get(node.id)?.status !== "done") dropLoad(node.id);
     setExpanded(
       expanded.filter((id) => id !== node.id),
       []
@@ -293,8 +375,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const isOpen = expandable && expanded.includes(node.id);
     const isSelected = selected.includes(node.id);
     const loading = expandable && node.loading === true;
+    const failed = loads.get(node.id)?.status === "error";
     const labelId = `${uid}-l-${info.index}`;
     const loadingId = `${uid}-w-${info.index}`;
+    const errorId = `${uid}-e-${info.index}`;
     return (
       /*
        * El `<li>` es un envoltorio SIN rol y el `treeitem` es el div de adentro, que contiene sólo
@@ -324,7 +408,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
             isOpen && "kapi-tree__item--open"
           )}
           aria-labelledby={labelId}
-          aria-describedby={loading ? loadingId : undefined}
+          aria-describedby={loading ? loadingId : failed ? errorId : undefined}
           aria-level={info.level}
           aria-setsize={info.setSize}
           aria-posinset={info.posInSet}
@@ -362,6 +446,28 @@ export function KapiTree<T = unknown, Id extends string = string>({
                 <span id={loadingId} className="kapi-tree__sr">
                   {tx.loading}
                 </span>
+              </>
+            )}
+            {failed && (
+              <>
+                {/* El texto del error va a `aria-describedby` del treeitem, no al botón: quien escucha el
+                    nodo se entera de que falló, y el botón se anuncia por lo que hace. */}
+                <span id={errorId} className="kapi-tree__sr">
+                  {tx.error}
+                </span>
+                <KapiButton
+                  tone="danger"
+                  variant="ghost"
+                  size="sm"
+                  className="kapi-tree__retry"
+                  /* El clic no debe seleccionar el nodo: la fila entera es un `onClick` que selecciona. */
+                  onClick={(event: MouseEvent) => {
+                    event.stopPropagation();
+                    startLoad(node);
+                  }}
+                >
+                  {tx.retry}
+                </KapiButton>
               </>
             )}
           </div>
@@ -412,7 +518,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
       onFocus={handleFocus}
       onScroll={virtual ? list.onScroll : undefined}
     >
-      {virtual ? renderWindow() : renderNodes(nodes)}
+      {virtual ? renderWindow() : renderNodes(resolved)}
     </ul>
   );
 }
