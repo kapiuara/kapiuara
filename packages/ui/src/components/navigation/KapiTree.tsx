@@ -30,7 +30,9 @@ import {
   type KapiTreeReorderDetail
 } from "./treeLogic";
 import "./navigation.css";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { TREE_SLOTS } from "./treeSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import { useTypeahead } from "../../hooks/useTypeahead";
 import { isTypeaheadKey, TYPEAHEAD_MS } from "../overlays/menuKeyboardLogic";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -42,6 +44,9 @@ import type { KapiAsyncResourceContext } from "../../hooks/useAsyncResource";
 import { KapiButton } from "../inputs/KapiButton";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { logicalKeyOf } from "../../hooks/directionLogic";
+
+/** Partes de `KapiTree` que acepta `classNames`. */
+export type KapiTreeClassNames = KapiClassNames<"tree">;
 
 export type KapiTreeLabels = {
   /** Descripción de un nodo mientras carga sus hijos. */
@@ -120,6 +125,8 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * de tabulación.
    */
   nodeActions?: ((node: KapiTreeNode<T, Id>) => readonly KapiMenuItem[]) | undefined;
+  /** Clases por parte: `classNames={{ row: "mi-fila" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiTreeClassNames | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
   selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
@@ -173,6 +180,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   onReorder,
   onRename,
   nodeActions,
+  classNames,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
@@ -502,8 +510,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
           role="treeitem"
           data-tree-id={node.id}
           data-vindex={vindex}
-          className={joinClasses(
-            "kapi-tree__item",
+          {...slot(
+            TREE_SLOTS,
+            "item",
+            classNames,
             isSelected && "kapi-tree__item--selected",
             isOpen && "kapi-tree__item--open"
           )}
@@ -519,29 +529,36 @@ export function KapiTree<T = unknown, Id extends string = string>({
           tabIndex={tabStop === node.id ? 0 : -1}
         >
           <div
-            className="kapi-tree__row"
+            {...slot(TREE_SLOTS, "row", classNames)}
             style={{ "--kapi-tree-level": info.level } as CSSProperties}
             onClick={() => select(node)}
           >
             {expandable ? (
               <span
-                className="kapi-tree__toggle"
+                {...slot(TREE_SLOTS, "toggle", classNames)}
                 aria-hidden="true"
                 onClick={(event: MouseEvent) => {
                   event.stopPropagation();
                   toggleNode(node);
                 }}
               >
-                <ChevronRight className="kapi-tree__chevron kapi-flip-rtl" size={16} strokeWidth={2.2} />
+                <ChevronRight
+                  {...slot(TREE_SLOTS, "chevron", classNames, "kapi-flip-rtl")}
+                  size={16}
+                  strokeWidth={2.2}
+                />
               </span>
             ) : (
-              <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
+              <span
+                {...slot(TREE_SLOTS, "toggle", classNames, "kapi-tree__toggle--leaf")}
+                aria-hidden="true"
+              />
             )}
             {/* La etiqueta NO se desmonta al editar: `aria-labelledby` del treeitem apunta acá, y
                 sin ella el nodo se queda sin nombre accesible justo mientras se lo renombra. */}
             <span
               id={labelId}
-              className={editing ? "kapi-tree__sr" : "kapi-tree__label"}
+              {...(editing ? { className: "kapi-tree__sr" } : slot(TREE_SLOTS, "label", classNames))}
               aria-hidden={editing || undefined}
             >
               {renderLabel ? renderLabel(node) : node.label}
@@ -549,7 +566,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
             {editing && (
               <input
                 ref={renameField}
-                className="kapi-tree__rename"
+                {...slot(TREE_SLOTS, "rename", classNames)}
                 defaultValue={node.label}
                 aria-label={tx.rename}
                 /* El campo se queda con TODAS sus teclas. Sin esto, escribir dispara el type-ahead
@@ -580,7 +597,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
             )}
             {loading && (
               <>
-                <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
+                <span
+                  {...slot(TREE_SLOTS, "spinner", classNames, "kapi-spinner kapi-spinner--sm")}
+                  aria-hidden="true"
+                />
                 <span id={loadingId} className="kapi-tree__sr">
                   {tx.loading}
                 </span>
@@ -597,7 +617,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
                   tone="danger"
                   variant="ghost"
                   size="sm"
-                  className="kapi-tree__retry"
+                  {...slot(TREE_SLOTS, "retry", classNames)}
                   /* El clic no debe seleccionar el nodo: la fila entera es un `onClick` que selecciona. */
                   onClick={(event: MouseEvent) => {
                     event.stopPropagation();
@@ -611,7 +631,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
             {acciones.length > 0 && (
               <button
                 type="button"
-                className="kapi-tree__dots"
+                {...slot(TREE_SLOTS, "actions", classNames)}
                 /* Itinerante como los nodos: con un botón tabulable por fila, cruzar un árbol de
                    10.000 nodos serían 10.000 Tabs. Se llega al nodo con las flechas y al botón con
                    Tab. */
@@ -638,7 +658,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
         </div>
         {/* Virtual: los hijos van en la lista plana, no anidados. */}
         {vindex === undefined && isOpen && node.children?.length ? (
-          <ul role="group" className="kapi-tree__group">
+          <ul role="group" {...slot(TREE_SLOTS, "group", classNames)}>
             {renderNodes(node.children)}
           </ul>
         ) : null}
@@ -676,7 +696,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
         role="tree"
         aria-multiselectable={multiple || undefined}
         ref={virtual ? mergedRef : ref}
-        className={joinClasses("kapi-tree", virtual && "kapi-tree--virtual", className)}
+        {...slot(TREE_SLOTS, "root", classNames, virtual && "kapi-tree--virtual", className)}
         style={virtual ? { maxHeight, ...style } : style}
         {...(tabStopDrawn ? {} : { tabIndex: 0 })}
         onKeyDown={handleKeyDown}

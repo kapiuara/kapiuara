@@ -57,6 +57,16 @@
 
   Suma `labels.actions` a `KapiTreeLabels`.
 
+- **`KapiTree` entra al catálogo de partes** (`classNames`, `data-slot`): `root`, `group`, `item`,
+  `row`, `toggle`, `chevron`, `label`, `spinner`, `retry`, `rename` y `actions`. Con esto sus clases
+  internas pasan a ser contrato, y la lista de bloques pendientes baja de 59 a 58.
+
+  `item` y `row` son partes distintas a propósito: el alto, el padding y el fondo viven en `row`,
+  mientras que el foco y la selección se leen de `item`. Y `toggle` (el área clickeable) es más
+  grande que `chevron` (el ícono) para llegar al mínimo táctil, así que también son dos cosas.
+
+  Suma el tipo `KapiTreeClassNames`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
