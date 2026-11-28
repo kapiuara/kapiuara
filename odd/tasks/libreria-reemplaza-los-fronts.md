@@ -763,6 +763,35 @@ usuario.
         fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
         `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
 - [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
+      - **LOTE 6 (2026-11-28, `f1513e02`): `KapiTree`**, 11 partes. La lista baja de **59 a 58** y
+        `publicApi.test.ts` de 567 a **569**. Se hizo este y no otro porque las tres features recién
+        agregadas (`retry`, `rename`, `actions`) le sumaron clases a un bloque que NO declaraba
+        partes: sin esto quedaban como deuda silenciosa.
+        - **`item` y `row` son partes separadas**: el alto, el padding y el fondo viven en `row`; el
+          foco y la selección se leen de `item`. Y **`toggle` (área clickeable) ≠ `chevron` (ícono)**:
+          el área es más grande a propósito, para el mínimo táctil.
+        - No son partes `kapi-tree__sr` (texto de lector de pantalla) ni `kapi-tree__pad` (relleno de
+          la virtualización: retocarlo desalinea el scroll).
+        - **Se corrigió la lista «Cubiertos hoy» del README**, que nombraba 7 componentes cuando el
+          catálogo ya tenía 44: había quedado vieja sin que nada lo notara. Ahora apunta a
+          `KAPI_SLOTS`, que el gate fija nombre por nombre y no puede mentir.
+      - **LOTE 7 (2026-11-28, `4c5aa507`): seis de `navigation`**, `KapiAccordion`,
+        `KapiCollapsiblePanel`, `KapiFilterChips`, `KapiSteps`, `KapiTabs` y `KapiWizard`. La lista
+        baja de **58 a 50** y `publicApi.test.ts` de 569 a **575**.
+        - **El corte del lote no fue por tamaño sino por una propiedad real**: son los bloques cuyo
+          dueño es UN componente público que recibe `classNames` directo. `kapi-ctxlist` y
+          `kapi-ctxrec` quedaron afuera porque los dibujan componentes internos (`CtxSlidingList`,
+          `ItemView`) y cablearlos exige enhebrar `classNames` por dentro de `KapiContextPanel` y
+          `KapiPanelGroup` — que ya caen en el grupo de bloques compartidos entre carpetas.
+        - **`KapiWizard` declara partes distintas por orientación** (`steps`/`step` vs
+          `rail`/`verticalStep`/`dot`): no es la misma barra movida, son dos dibujos.
+        - **`KapiSteps` y `KapiFilterChips` no declaran `root`**: su clase raíz la arma una receta
+          según orientación y tamaño. Precedente: `confirm` y `shortcutsHelp` tampoco lo tienen.
+        - **El gate rechazó `kapi-accordion__title`** cuando la declaré como parte, porque ningún CSS
+          del paquete la estiliza (hereda del botón). Es justo para lo que está su regla 4.
+      - **FALTAN 50 bloques.** Por carpeta: `inputs` 16, `display` 11, `layout` 11, `data` 8,
+        `navigation` 5 (los compartidos: `ctxitem`, `ctxlist`, `ctxpanel`, `ctxrec`, `panelgroup`),
+        `overlays` 2 (`ctxmenu`, `tip`).
       **LOTE 5 HECHO (2026-11-27): los nueve bloques de `overlays`**, nueve componentes
       (`commandPalette` 13, `imageViewer` 9, `shapeSheet` 7, `confirm` 4, `viewport` 3, `loading` 3,
       `menuButton` 2, más `offcanvas` 17 y `splitModal` 15). **73 partes**, la lista baja de **68 a
