@@ -852,8 +852,27 @@ usuario.
           `--correction-lines={{value}}` está en `submission.argument_tokens`, no en `arguments`; y
           una revisión committed-only no ve la corrección en el árbol de trabajo
           (`corrected_candidate_unavailable`): hay que commitearla y recuperar el linaje.
-      - **FALTAN 32 bloques.** Por carpeta: `display` 11, `layout` 11, `data` 5, `navigation` 5
-        (compartidos entre carpetas), `inputs` 1 (`kapi-dp`), `overlays` 2.
+      - **FALTAN 32 bloques.** Mapa MEDIDO el 2026-11-28 contra el CSS y los `.tsx`, que corrige
+        tres carpetas que este documento tenía mal de arrastre: `display` 11 (todos de dueño único),
+        `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
+        (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
+        - **`kapi-inputgroup` tiene UN solo elemento** (`__addon`, en `KapiInputGroup.tsx` vía
+          `inputGroupAddonClasses`): es el más barato de los 32.
+        - **`kapi-dp` NO está deferido por diseño, y esto corrige la conclusión del lote 9.** Lo
+          dibujan `KapiCalendarGrid` (interno) y los tres públicos, con 29 elementos en el CSS. La
+          salida es el **precedente exacto del lote 5**: `KapiOffcanvas` y `KapiSplitModal` reusan
+          las clases `kapi-modal__*` y cada uno quedó con **tabla propia**. La condición que lo hizo
+          seguro allá se cumple acá: **ninguno de los cuatro archivos emite `data-slot` ni usa
+          `slot()` hoy** (medido: cero en los cuatro), así que el único costo —que un
+          `[data-slot="dp-*"]` no alcance a los tres— cae sobre algo que nadie pudo haber usado, y
+          `.kapi-dp__*` los sigue alcanzando. Queda como trabajo de **enhebrado** al grid interno,
+          la misma forma que `actcol`/`cell`/`expandcol`/`tablefoot` de `data`.
+      - **El release ya está verificado como viable** (2026-11-28): `0.28.0` responde HTTP 200 en
+        npm —prueba de que `NPM_TOKEN` existe y el workflow funcionó— y `0.29.0` da 404, así que la
+        versión está libre. El camino es subir la versión en `packages/ui/package.json`, pushear, y
+        taggear `ui-v0.29.0`: el workflow valida que el tag coincida con el `package.json` y que la
+        versión no esté publicada. `gh secret list` da 404 por la limitación conocida del PAT, no
+        por el release.
         (`evcal` con 25 partes va solo; `actcol`, `cell`, `expandcol`, `tablefoot` necesitan enhebrar
         `classNames` hasta `KapiTableRow`/`tableCells`/`KapiPaginationFooter`), `navigation` 5
         (compartidos entre carpetas), `overlays` 2.
