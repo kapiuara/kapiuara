@@ -4,9 +4,14 @@ import { fileKind, fileNameFromUrl, isSafeFileUrl, type KapiFileKind } from "../
 import { useObjectUrl } from "../../hooks/useObjectUrl";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { buttonClasses } from "../inputs/KapiButton";
-import { joinClasses } from "../rootProps";
 import "./KapiFileViewer.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { FILE_VIEWER_SLOTS } from "./fileViewerSlots";
+
+/** Partes de `KapiFileViewer` que acepta `classNames` (`root`, `bar`, `name`, `actions`, `body`, `frame`, `image`, `fallback`, `fallbackIcon`, `fallbackName`, `fallbackText`). */
+export type KapiFileViewerClassNames = KapiClassNames<"fileViewer">;
 
 export type KapiFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> & {
   /**
@@ -38,6 +43,8 @@ export type KapiFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   labels?: KapiLabelsOverride<KapiFileViewerLabels> | undefined;
   /** Ref al contenedor raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (`root`, `bar`, `name`, `actions`, `body`, `frame`, `image`, `fallback`, `fallbackIcon`, `fallbackName`, `fallbackText`). Se suman a las propias. */
+  classNames?: KapiFileViewerClassNames | undefined;
 };
 
 export type KapiFileViewerLabels = {
@@ -92,6 +99,7 @@ export function KapiFileViewer({
   toolbar = true,
   labels,
   className,
+  classNames,
   style,
   ref,
   ...rest
@@ -116,10 +124,15 @@ export function KapiFileViewer({
     ) : null;
 
   const unsupported = (
-    <div className="kapi-file-viewer__fallback">
-      <FileText size={32} strokeWidth={1.6} className="kapi-file-viewer__fallback-icon" aria-hidden />
-      {name && <p className="kapi-file-viewer__fallback-name">{name}</p>}
-      <p className="kapi-file-viewer__fallback-text">{tx.unsupported}</p>
+    <div {...slot(FILE_VIEWER_SLOTS, "fallback", classNames)}>
+      <FileText
+        size={32}
+        strokeWidth={1.6}
+        {...slot(FILE_VIEWER_SLOTS, "fallbackIcon", classNames)}
+        aria-hidden
+      />
+      {name && <p {...slot(FILE_VIEWER_SLOTS, "fallbackName", classNames)}>{name}</p>}
+      <p {...slot(FILE_VIEWER_SLOTS, "fallbackText", classNames)}>{tx.unsupported}</p>
       {downloadLink()}
     </div>
   );
@@ -128,14 +141,19 @@ export function KapiFileViewer({
   if (url) {
     if (kind === "pdf") {
       body = (
-        <object className="kapi-file-viewer__frame" type="application/pdf" data={url} aria-label={label}>
+        <object
+          {...slot(FILE_VIEWER_SLOTS, "frame", classNames)}
+          type="application/pdf"
+          data={url}
+          aria-label={label}
+        >
           {unsupported}
         </object>
       );
     } else if (kind === "image") {
-      body = <img className="kapi-file-viewer__img" src={url} alt={label} />;
+      body = <img {...slot(FILE_VIEWER_SLOTS, "image", classNames)} src={url} alt={label} />;
     } else if (kind === "text") {
-      body = <iframe className="kapi-file-viewer__frame" src={url} title={label} sandbox="" />;
+      body = <iframe {...slot(FILE_VIEWER_SLOTS, "frame", classNames)} src={url} title={label} sandbox="" />;
     } else {
       body = unsupported;
     }
@@ -145,13 +163,13 @@ export function KapiFileViewer({
     <div
       {...rest}
       ref={ref}
-      className={joinClasses("kapi-file-viewer", `kapi-file-viewer--${kind}`, className)}
+      {...slot(FILE_VIEWER_SLOTS, "root", classNames, `kapi-file-viewer--${kind}`, className)}
       style={rootStyle}
     >
       {toolbar && (
-        <div className="kapi-file-viewer__bar">
-          <span className="kapi-file-viewer__name">{name ?? label}</span>
-          <span className="kapi-file-viewer__actions">
+        <div {...slot(FILE_VIEWER_SLOTS, "bar", classNames)}>
+          <span {...slot(FILE_VIEWER_SLOTS, "name", classNames)}>{name ?? label}</span>
+          <span {...slot(FILE_VIEWER_SLOTS, "actions", classNames)}>
             {typeof src === "string" && url && (
               <a
                 className={buttonClasses({ size: "sm", variant: "ghost" })}
@@ -167,7 +185,7 @@ export function KapiFileViewer({
           </span>
         </div>
       )}
-      <div className="kapi-file-viewer__body">{body}</div>
+      <div {...slot(FILE_VIEWER_SLOTS, "body", classNames)}>{body}</div>
     </div>
   );
 }

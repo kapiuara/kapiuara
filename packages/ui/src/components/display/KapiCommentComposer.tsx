@@ -12,10 +12,15 @@ import { KapiTextarea } from "../inputs/KapiTextarea";
 import { assignRef, joinIds } from "../inputs/fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
 import { useSubmitDraft } from "../../hooks/useSubmitDraft";
 import { isSubmitShortcut } from "./commentLogic";
 import "./KapiComment.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { COMMENT_COMPOSER_SLOTS } from "./commentComposerSlots";
+
+/** Partes de `KapiCommentComposer` que acepta `classNames` (`root`, `input`, `foot`, `hint`). */
+export type KapiCommentComposerClassNames = KapiClassNames<"commentComposer">;
 
 export type KapiCommentComposerLabels = {
   /** Nombre accesible del textarea si no hay `KapiField`, `aria-label` ni `aria-labelledby`. */
@@ -68,6 +73,8 @@ export type KapiCommentComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaE
   labels?: KapiLabelsOverride<KapiCommentComposerLabels> | undefined;
   /** Ref al `<textarea>`. */
   ref?: Ref<HTMLTextAreaElement> | undefined;
+  /** Clases por parte (`root`, `input`, `foot`, `hint`). Se suman a las propias. */
+  classNames?: KapiCommentComposerClassNames | undefined;
 };
 
 /**
@@ -84,6 +91,7 @@ export const KapiCommentComposer = ({
   required,
   disabled,
   className,
+  classNames,
   style,
   labels,
   ref,
@@ -117,14 +125,19 @@ export const KapiCommentComposer = ({
   const named = ariaLabel !== undefined || ariaLabelledBy !== undefined || field !== null;
 
   return (
-    <div className={joinClasses("kapi-composer", className)} style={style}>
+    <div {...slot(COMMENT_COMPOSER_SLOTS, "root", classNames, className)} style={style}>
       <KapiTextarea
         {...rest}
         ref={(el) => {
           boxRef.current = el;
           assignRef(ref, el);
         }}
-        className="kapi-composer__input"
+        /*
+         * La parte declara `null` y la clase se escribe acá: `.kapi-composer__input` no la estiliza
+         * ningún CSS del paquete (el textarea hereda de `.kapi-textarea`), así que no puede ser el
+         * valor de la parte, pero se sigue emitiendo por si alguna app la apunta desde afuera.
+         */
+        {...slot(COMMENT_COMPOSER_SLOTS, "input", classNames, "kapi-composer__input")}
         autosize
         maxRows={8}
         rows={2}
@@ -139,8 +152,8 @@ export const KapiCommentComposer = ({
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
       />
-      <div className="kapi-composer__foot">
-        <span id={hintId} className="kapi-composer__hint">
+      <div {...slot(COMMENT_COMPOSER_SLOTS, "foot", classNames)}>
+        <span id={hintId} {...slot(COMMENT_COMPOSER_SLOTS, "hint", classNames)}>
           {tx.shortcut}
         </span>
         <KapiButton

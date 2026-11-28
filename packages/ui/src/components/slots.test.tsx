@@ -46,6 +46,17 @@ import { KapiAlert } from "./feedback/KapiAlert";
 import { KapiCountdown } from "./feedback/KapiCountdown";
 import { KapiEmpty } from "./feedback/KapiEmpty";
 import { KapiAvatarGroup } from "./display/KapiAvatarGroup";
+import { KapiAnnotation } from "./display/KapiAnnotation";
+import { KapiBadge } from "./display/KapiBadge";
+import { KapiComment } from "./display/KapiComment";
+import { KapiCommentComposer } from "./display/KapiCommentComposer";
+import { KapiDescriptionList } from "./display/KapiDescriptionList";
+import { KapiFileItem } from "./display/KapiFileItem";
+import { KapiFileViewer } from "./display/KapiFileViewer";
+import { KapiStat } from "./display/KapiStat";
+import { KapiTag } from "./display/KapiTag";
+import { KapiTimeline } from "./display/KapiTimeline";
+import { KapiTruncate } from "./display/KapiTruncate";
 import { KapiMessageBubble } from "./chat/KapiMessageBubble";
 import { KapiComposer } from "./chat/KapiComposer";
 import { KapiChatDivider } from "./chat/KapiChatDivider";
@@ -1303,6 +1314,170 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         }
       }
     ]
+  }),
+
+  annotation: (m) => ({
+    /*
+     * Dos renders: el popover (que es el único modo con `pop`/`title`/`body`) abierto con el mouse
+     * sobre el envoltorio, y el tooltip, donde la raíz es el término envuelto por `KapiTooltip`.
+     */
+    renders: [
+      {
+        ui: (
+          <KapiAnnotation info="Sigla" popover={{ title: "CUIT", body: "Clave única" }} classNames={m}>
+            CUIT
+          </KapiAnnotation>
+        ),
+        after: ({ container }) => {
+          fireEvent.mouseEnter(container.querySelector(".kapi-annotation-wrap")!);
+        }
+      },
+      {
+        ui: (
+          <KapiAnnotation info="Clave única" classNames={m}>
+            CUIT
+          </KapiAnnotation>
+        )
+      }
+    ]
+  }),
+  badge: (m) => ({
+    // `dot` sólo se dibuja con la prop.
+    renders: [
+      {
+        ui: (
+          <KapiBadge dot tone="danger" classNames={m}>
+            3
+          </KapiBadge>
+        )
+      }
+    ]
+  }),
+  comment: (m) => ({
+    /*
+     * `meta`, `actions` y `replies` existen sólo con su prop (o con hijos). La respuesta anidada
+     * recibe el mismo `classNames` a propósito: es otro `KapiComment`, así que emite las mismas
+     * partes, y sin la marca el barrido de abajo la contaría como una raíz sin retocar.
+     */
+    renders: [
+      {
+        ui: (
+          <KapiComment
+            author="Ana"
+            date="2026-03-12T10:00:00.000Z"
+            now={new Date("2026-03-12T10:05:00.000Z")}
+            meta="editado"
+            actions={<button type="button">Responder</button>}
+            body="Falta la constancia."
+            classNames={m}
+          >
+            <KapiComment author="Beto" body="La subo hoy." classNames={m} />
+          </KapiComment>
+        )
+      }
+    ]
+  }),
+  commentComposer: (m) => ({
+    renders: [{ ui: <KapiCommentComposer aria-label="Comentario" onSubmit={() => {}} classNames={m} /> }]
+  }),
+  descriptionList: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiDescriptionList
+            items={[
+              { label: "Legajo", value: "12345" },
+              { label: "Carrera", value: "Ingeniería" }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  fileItem: (m) => ({
+    // Va dentro de un `<ul>` porque es un `<li>`; `status` y `actions` necesitan su prop.
+    renders: [
+      {
+        ui: (
+          <ul>
+            <KapiFileItem
+              name="constancia.pdf"
+              mimeType="application/pdf"
+              size={1536}
+              date="2026-03-12T10:00:00.000Z"
+              details={["Constancia"]}
+              status={<span>Verificado</span>}
+              actions={<button type="button">Quitar</button>}
+              classNames={m}
+            />
+          </ul>
+        )
+      }
+    ]
+  }),
+  fileViewer: (m) => ({
+    /*
+     * Tres renders, porque el cuerpo tiene tres formas: el PDF dibuja `frame` y, dentro del
+     * `<object>`, las cuatro partes del aviso alternativo; la imagen dibuja `image`; y un tipo que
+     * el navegador no muestra dibuja el aviso suelto.
+     */
+    renders: [
+      { ui: <KapiFileViewer src="/doc.pdf" fileName="constancia.pdf" classNames={m} /> },
+      { ui: <KapiFileViewer src="/foto.png" fileName="foto.png" classNames={m} /> },
+      { ui: <KapiFileViewer src="/datos.zip" fileName="datos.zip" classNames={m} /> }
+    ]
+  }),
+  stat: (m) => ({
+    // `body` existe sólo con `icon`: sin ícono el contenido es hijo directo de la raíz.
+    renders: [
+      {
+        ui: (
+          <KapiStat
+            label="Inscriptos"
+            value="128"
+            note="+12 esta semana"
+            icon={<span>•</span>}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  tag: (m) => ({
+    // `icon` y `remove` existen sólo con su prop.
+    renders: [
+      {
+        ui: (
+          <KapiTag icon={<span>•</span>} onRemove={() => {}} classNames={m}>
+            Becado
+          </KapiTag>
+        )
+      }
+    ]
+  }),
+  timeline: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiTimeline
+            items={[
+              { text: "Presentado", date: "12 mar 2026", tone: "success" },
+              { text: "En revisión", date: "13 mar 2026" }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  truncate: (m) => ({
+    /*
+     * `text` siempre; la raíz también. El envoltorio del tooltip no es una parte (`KapiTooltip` no
+     * reenvía `data-*`), así que no hace falta forzar el estado truncado: en jsdom `scrollWidth` es 0
+     * y el tooltip no se monta.
+     */
+    renders: [{ ui: <KapiTruncate text="Un nombre muy largo que no entra" classNames={m} /> }]
   })
 };
 

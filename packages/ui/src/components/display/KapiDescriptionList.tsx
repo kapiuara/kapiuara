@@ -1,5 +1,11 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import "./display.css";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { DESCRIPTION_LIST_SLOTS } from "./descriptionListSlots";
+
+/** Partes de `KapiDescriptionList` que acepta `classNames` (`root`, `item`, `label`, `value`). */
+export type KapiDescriptionListClassNames = KapiClassNames<"descriptionList">;
 
 export type KapiDescriptionItem = {
   label: ReactNode;
@@ -16,6 +22,8 @@ export type KapiDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "c
   columns?: number | undefined;
   /** `true`: etiqueta a la izquierda y valor a la derecha, en la misma línea. */
   inline?: boolean | undefined;
+  /** Clases por parte (`root`, `item`, `label`, `value`). Se suman a las propias. */
+  classNames?: KapiDescriptionListClassNames | undefined;
 };
 
 /** Clases de la lista. Pura y exportada. */
@@ -31,6 +39,7 @@ export function KapiDescriptionList({
   columns = 1,
   inline = false,
   className,
+  classNames,
   style,
   ...rest
 }: KapiDescriptionListProps) {
@@ -38,13 +47,13 @@ export function KapiDescriptionList({
   return (
     <dl
       {...rest}
-      className={descriptionListClasses({ inline, className })}
+      {...slot(DESCRIPTION_LIST_SLOTS, "root", classNames, descriptionListClasses({ inline, className }))}
       style={{ ...style, "--kapi-dl-cols": cols } as CSSProperties}
     >
       {items.map((it, i) => (
-        <div key={i} className="kapi-dl__item">
-          <dt className="kapi-dl__label">{it.label}</dt>
-          <dd className="kapi-dl__value">{it.value}</dd>
+        <div key={i} {...slot(DESCRIPTION_LIST_SLOTS, "item", classNames)}>
+          <dt {...slot(DESCRIPTION_LIST_SLOTS, "label", classNames)}>{it.label}</dt>
+          <dd {...slot(DESCRIPTION_LIST_SLOTS, "value", classNames)}>{it.value}</dd>
         </div>
       ))}
     </dl>

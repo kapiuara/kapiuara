@@ -110,6 +110,21 @@
 
   Suma los tipos `Kapi<X>ClassNames` de los quince.
 
+- **Los once componentes de `display` declaran sus partes**, 61 en total: `KapiAnnotation`,
+  `KapiBadge`, `KapiComment`, `KapiCommentComposer`, `KapiDescriptionList`, `KapiFileItem`,
+  `KapiFileViewer`, `KapiStat`, `KapiTag`, `KapiTimeline` y `KapiTruncate`. La lista de bloques
+  pendientes baja de 21.
+
+  El bloque CSS de `KapiCommentComposer` es `kapi-composer`, pero su clave en `data-slot` es
+  `commentComposer`: `composer` ya es `KapiComposer`, de la familia de chat, y un nombre de
+  componente no puede significar dos cosas.
+
+  `KapiFileItem` usa **una sola parte `name`** para el texto y para el botón que abre el archivo:
+  es el mismo elemento con un modificador. Y `KapiFileViewer` agrupa en `frame` el `<object>` del
+  PDF y el `<iframe>` del texto, que son el mismo marco.
+
+  Suma los tipos `Kapi<X>ClassNames` de los once.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

@@ -116,6 +116,17 @@ import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 import { SLIDER_SLOTS } from "./inputs/sliderSlots";
 import { SWITCH_SLOTS } from "./inputs/switchSlots";
 import { TAG_INPUT_SLOTS } from "./inputs/tagInputSlots";
+import { ANNOTATION_SLOTS } from "./display/annotationSlots";
+import { BADGE_SLOTS } from "./display/badgeSlots";
+import { COMMENT_SLOTS } from "./display/commentSlots";
+import { COMMENT_COMPOSER_SLOTS } from "./display/commentComposerSlots";
+import { DESCRIPTION_LIST_SLOTS } from "./display/descriptionListSlots";
+import { FILE_ITEM_SLOTS } from "./display/fileItemSlots";
+import { FILE_VIEWER_SLOTS } from "./display/fileViewerSlots";
+import { STAT_SLOTS } from "./display/statSlots";
+import { TAG_SLOTS } from "./display/tagSlots";
+import { TIMELINE_SLOTS } from "./display/timelineSlots";
+import { TRUNCATE_SLOTS } from "./display/truncateSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -184,7 +195,18 @@ export const KAPI_SLOTS = {
   segmented: SEGMENTED_SLOTS.parts,
   slider: SLIDER_SLOTS.parts,
   switch: SWITCH_SLOTS.parts,
-  tagInput: TAG_INPUT_SLOTS.parts
+  tagInput: TAG_INPUT_SLOTS.parts,
+  annotation: ANNOTATION_SLOTS.parts,
+  badge: BADGE_SLOTS.parts,
+  comment: COMMENT_SLOTS.parts,
+  commentComposer: COMMENT_COMPOSER_SLOTS.parts,
+  descriptionList: DESCRIPTION_LIST_SLOTS.parts,
+  fileItem: FILE_ITEM_SLOTS.parts,
+  fileViewer: FILE_VIEWER_SLOTS.parts,
+  stat: STAT_SLOTS.parts,
+  tag: TAG_SLOTS.parts,
+  timeline: TIMELINE_SLOTS.parts,
+  truncate: TRUNCATE_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */
