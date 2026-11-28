@@ -16,10 +16,10 @@ export type KapiAccordionItem<Id extends string = string> = {
   disabled?: boolean | undefined;
 };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. `Id` se infiere de `items`. */
 /** Partes de `KapiAccordion` que acepta `classNames`. */
 export type KapiAccordionClassNames = KapiClassNames<"accordion">;
 
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. `Id` se infiere de `items`. */
 export type KapiAccordionProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"

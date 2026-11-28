@@ -55,13 +55,13 @@ export type KapiTabItem<Id extends string = string> = {
 /** Escala de las pestañas: `sm` para barras compactas, `md` la de siempre (mismo vocabulario que `KapiSegmentedSize`). */
 export type KapiTabsSize = "sm" | "md";
 
+/** Partes de `KapiTabs` que acepta `classNames`. */
+export type KapiTabsClassNames = KapiClassNames<"tabs">;
+
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
  * `items` (o del `onChange`), sin escribir el argumento de tipo.
  */
-/** Partes de `KapiTabs` que acepta `classNames`. */
-export type KapiTabsClassNames = KapiClassNames<"tabs">;
-
 export type KapiTabsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"

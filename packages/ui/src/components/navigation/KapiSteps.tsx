@@ -46,6 +46,9 @@ export const DEFAULT_STEPS_LABELS: KapiStepsLabels = {
   error: "Con error"
 };
 
+/** Partes de `KapiSteps` que acepta `classNames`. */
+export type KapiStepsClassNames = KapiClassNames<"steps">;
+
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<ol>`. `Id` se infiere de `steps`,
  * sin escribir el argumento de tipo.
@@ -55,9 +58,6 @@ export const DEFAULT_STEPS_LABELS: KapiStepsLabels = {
  * `string | SyntheticEvent` y el consumidor no puede usar el id sin castear. Un evento `select`
  * sobre un `<ol>` no significa nada, así que no se pierde nada.
  */
-/** Partes de `KapiSteps` que acepta `classNames`. */
-export type KapiStepsClassNames = KapiClassNames<"steps">;
-
 export type KapiStepsProps<Id extends string = string> = Omit<
   OlHTMLAttributes<HTMLOListElement>,
   "children" | "onSelect"

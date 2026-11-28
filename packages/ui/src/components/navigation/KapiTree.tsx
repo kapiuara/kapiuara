@@ -214,17 +214,17 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const items = useRef(new Map<string, HTMLElement>());
   const typeahead = useTypeahead(TYPEAHEAD_MS);
 
-  /* ---- `loadChildren`: una carga por nodo, con su propio aborto ---- */
-  /* El anuncio de un movimiento. Vive en una región viva propia, hermana del `<ul>`: un `<span>`
-     adentro de `role="tree"` no es un hijo válido del rol y axe lo marca. */
+  /* El anuncio de un movimiento (`onReorder`). Vive en una región viva propia, hermana del `<ul>`:
+     un `<span>` adentro de `role="tree"` no es un hijo válido del rol y axe lo marca. */
   const [moved, setMoved] = useState("");
-  /* Renombrar: el id en edición, el ref al campo para enfocarlo al abrir, y una bandera para que
-     `onBlur` sepa si viene de un Escape. Enter y Escape hacen `blur()` y confirmar/cancelar pasa
-     SIEMPRE por `onBlur`: con un camino por tecla más el de salir del campo, un Enter confirmaría
-     dos veces. */
-  /* El menú de acciones es UNO solo, no uno por nodo: se portalea igual y montar N menús cerrados
-     es puro peso. Guarda el nodo para que la acción elegida sepa sobre cuál se la pidió. */
+  /* El menú de acciones (`nodeActions`) es UNO solo, no uno por nodo: se portalea igual y montar N
+     menús cerrados es puro peso. Guarda el nodo para que la acción elegida sepa sobre cuál se la
+     pidió. */
   const [actionsAt, setActionsAt] = useState<{ x: number; y: number; node: Node } | null>(null);
+  /* Renombrar (`onRename`): el id en edición, el ref al campo para enfocarlo al abrir, y una
+     bandera para que `onBlur` sepa si viene de un Escape. Enter y Escape hacen `blur()` y
+     confirmar/cancelar pasa SIEMPRE por `onBlur`: con un camino por tecla más el de salir del
+     campo, un Enter confirmaría dos veces. */
   const [renaming, setRenaming] = useState<string | null>(null);
   const renameField = useRef<HTMLInputElement>(null);
   const renameCancelled = useRef(false);
@@ -236,6 +236,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     // Seleccionado: renombrar casi siempre es reemplazar, no corregir una letra.
     el.select();
   }, [renaming]);
+  /* `loadChildren`: una carga por nodo, cada una con su propio aborto. */
   const [loads, setLoads] = useState<ReadonlyMap<string, KapiTreeLoad>>(() => new Map());
   const aborters = useRef(new Map<string, AbortController>());
   /* El cleanup corre al desmontar y nada más (sin deps), así que aborta lo que quedó en vuelo. No hay
@@ -260,29 +261,40 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const aborter = new AbortController();
     aborters.current.set(node.id, aborter);
     writeLoad(node.id, { status: "loading" });
-    loadChildren(node, { signal: aborter.signal }).then(
-      (children) => {
-        /* Sólo escribe la carga VIGENTE. Una abortada ya no le interesa a nadie —el nodo se colapsó o el
+    /* `Promise.resolve().then(...)` y no la llamada pelada: un `loadChildren` que NO es async y tira
+       al validar (antes de armar el pedido) tiraría SINCRÓNICAMENTE desde acá. La excepción se
+       escaparía del handler de teclado o de click, el nodo quedaría con el spinner y `aria-busy`
+       para siempre —`needsChildren` ve `loading: true` y no vuelve a pedir— y no habría ni error ni
+       «Reintentar». El README promete que un throw se trata como error, y así lo cumple. */
+    Promise.resolve()
+      .then(() => loadChildren(node, { signal: aborter.signal }))
+      .then(
+        (children) => {
+          /* Sólo escribe la carga VIGENTE. Una abortada ya no le interesa a nadie —el nodo se colapsó o el
            árbol se fue— y escribirla reviviría hijos que el usuario cerró. */
-        if (aborter.signal.aborted) return;
-        aborters.current.delete(node.id);
-        writeLoad(node.id, { status: "done", children });
-      },
-      () => {
-        /* Un aborto llega por acá como rechazo, y NO es un error que mostrar: no falló nada, se canceló.
+          if (aborter.signal.aborted) return;
+          aborters.current.delete(node.id);
+          writeLoad(node.id, { status: "done", children });
+        },
+        () => {
+          /* Un aborto llega por acá como rechazo, y NO es un error que mostrar: no falló nada, se canceló.
            Dejarlo pasar pondría un «Reintentar» en un nodo que el usuario acaba de cerrar. */
-        if (aborter.signal.aborted) return;
-        aborters.current.delete(node.id);
-        writeLoad(node.id, { status: "error" });
-      }
-    );
+          if (aborter.signal.aborted) return;
+          aborters.current.delete(node.id);
+          writeLoad(node.id, { status: "error" });
+        }
+      );
   };
   /** Corta la carga de un nodo y la olvida, así volver a expandirlo la pide de nuevo. */
   const dropLoad = (id: string) => {
     const aborter = aborters.current.get(id);
-    if (aborter === undefined) return;
-    aborter.abort();
-    aborters.current.delete(id);
+    /* Se borra la entrada HAYA O NO aborter. En el camino de rechazo el aborter ya se borró, así que
+       salir temprano acá dejaba el error puesto: la fila cerrada se quedaba con el «Reintentar» y con
+       su `aria-describedby`, y ese botón cargaba hijos en un nodo que seguía cerrado. */
+    if (aborter !== undefined) {
+      aborter.abort();
+      aborters.current.delete(id);
+    }
     writeLoad(id, null);
   };
 
@@ -379,7 +391,12 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (onReorder && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       const delta = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
       const node = delta === 0 || tabStop === null ? undefined : byId.get(tabStop)?.node;
-      const movimiento = node && !node.disabled ? moveSibling(resolved, node.id, delta) : null;
+      /* Se mueve sobre `nodes` (lo del consumidor) y NO sobre `resolved` (la proyección con los
+         hijos cargados y los `loading` que agrega el componente). Si se entregara la proyección, el
+         consumidor la guardaría en sus propios `nodes` —como dicen el README y el demo— y
+         `withLoadedChildren` después respetaría ese `node.loading`: el spinner no se apagaría nunca.
+         El estado de carga es del componente y no se le devuelve a nadie. */
+      const movimiento = node && !node.disabled ? moveSibling(nodes, node.id, delta) : null;
       if (movimiento && node) {
         event.preventDefault();
         onReorder(movimiento.nodes, movimiento.detail);
@@ -589,7 +606,15 @@ export function KapiTree<T = unknown, Id extends string = string>({
                   setRenaming(null);
                   // Vacío no es un nombre, y el mismo de antes no es un cambio: nada que persistir.
                   if (!cancelado && next !== "" && next !== node.label) onRename?.(node, next);
-                  focusNode(node.id);
+                  /* Se devuelve el foco al nodo SÓLO si no se está yendo a otra parte. Llamarlo
+                     siempre hacía que el árbol se robara el foco de vuelta: con Tab no se podía
+                     salir, y clickear un control de afuera lo perdía. Con Enter y con Escape el
+                     campo se va por `blur()`, sin destino, y ahí sí corresponde volver al nodo. */
+                  const destino = event.relatedTarget;
+                  const seVa =
+                    destino instanceof globalThis.Node &&
+                    event.currentTarget.closest('[role="tree"]')?.contains(destino) !== true;
+                  if (!seVa) focusNode(node.id);
                 }}
                 // La fila entera selecciona al clickearla; editar el texto no es elegir el nodo.
                 onClick={(event: MouseEvent) => event.stopPropagation()}

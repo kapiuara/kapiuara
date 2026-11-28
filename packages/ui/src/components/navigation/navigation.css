@@ -459,8 +459,6 @@
     /* No empuja al label: queda pegado al error y la fila sigue leyéndose de izquierda a derecha. */
     flex: 0 0 auto;
   }
-  /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
-     se queda con el espacio sobrante, así el nodo no salta al entrar y salir de la edición. */
   /* El botón de acciones no agranda la fila ni empuja la etiqueta: se queda al final, del alto que
      deja el padding de la fila. */
   .kapi-tree__dots {
@@ -481,6 +479,8 @@
     background: var(--kapi-surface-2);
     color: var(--kapi-ink);
   }
+  /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
+     se queda con el espacio sobrante, así el nodo no salta al entrar y salir de la edición. */
   .kapi-tree__rename {
     flex: 1 1 auto;
     min-width: 0;

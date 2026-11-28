@@ -42,10 +42,10 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
   validating: "Validando…"
 };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 /** Partes de `KapiWizard` que acepta `classNames`. */
 export type KapiWizardClassNames = KapiClassNames<"wizard">;
 
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiWizardClassNames | undefined;
