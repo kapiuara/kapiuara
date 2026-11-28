@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MoreHorizontal } from "lucide-react";
 import {
   flattenVisible,
   isExpandable,
@@ -40,6 +40,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiAsyncResourceContext } from "../../hooks/useAsyncResource";
 import { KapiButton } from "../inputs/KapiButton";
+import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiTreeLabels = {
@@ -53,6 +54,8 @@ export type KapiTreeLabels = {
   moved: string;
   /** Nombre accesible del campo que renombra un nodo. */
   rename: string;
+  /** Nombre accesible del botón de acciones de un nodo. `{label}` es el nombre del nodo. */
+  actions: string;
 };
 
 export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
@@ -60,7 +63,8 @@ export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
   error: "No se pudieron cargar los elementos de este nodo.",
   retry: "Reintentar",
   moved: "{label}: posición {n} de {total}",
-  rename: "Nuevo nombre"
+  rename: "Nuevo nombre",
+  actions: "Acciones de {label}"
 };
 
 /**
@@ -109,6 +113,13 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * de antes. Sin esta prop, `F2` no hace nada.
    */
   onRename?: ((node: KapiTreeNode<T, Id>, next: string) => void) | undefined;
+  /**
+   * Acciones de cada nodo, en un menú que abre un botón en su fila. Devolver un arreglo vacío (o no
+   * pasar la prop) no dibuja el botón; un nodo `disabled` tampoco lo tiene. El botón sigue al nodo
+   * enfocado con el mismo tabindex itinerante que los nodos, así el árbol sigue siendo UNA parada
+   * de tabulación.
+   */
+  nodeActions?: ((node: KapiTreeNode<T, Id>) => readonly KapiMenuItem[]) | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
   selectedIds?: readonly NoInfer<Id>[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
@@ -161,6 +172,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   loadChildren,
   onReorder,
   onRename,
+  nodeActions,
   selectedIds,
   defaultSelectedIds,
   onSelectedIdsChange,
@@ -202,6 +214,9 @@ export function KapiTree<T = unknown, Id extends string = string>({
      `onBlur` sepa si viene de un Escape. Enter y Escape hacen `blur()` y confirmar/cancelar pasa
      SIEMPRE por `onBlur`: con un camino por tecla más el de salir del campo, un Enter confirmaría
      dos veces. */
+  /* El menú de acciones es UNO solo, no uno por nodo: se portalea igual y montar N menús cerrados
+     es puro peso. Guarda el nodo para que la acción elegida sepa sobre cuál se la pidió. */
+  const [actionsAt, setActionsAt] = useState<{ x: number; y: number; node: Node } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const renameField = useRef<HTMLInputElement>(null);
   const renameCancelled = useRef(false);
@@ -459,6 +474,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const loading = expandable && node.loading === true;
     const failed = loads.get(node.id)?.status === "error";
     const editing = renaming === node.id;
+    // Un nodo deshabilitado no se renombra ni se mueve; tampoco se le ofrecen acciones.
+    const acciones = node.disabled ? [] : (nodeActions?.(node) ?? []);
     const labelId = `${uid}-l-${info.index}`;
     const loadingId = `${uid}-w-${info.index}`;
     const errorId = `${uid}-e-${info.index}`;
@@ -591,6 +608,32 @@ export function KapiTree<T = unknown, Id extends string = string>({
                 </KapiButton>
               </>
             )}
+            {acciones.length > 0 && (
+              <button
+                type="button"
+                className="kapi-tree__dots"
+                /* Itinerante como los nodos: con un botón tabulable por fila, cruzar un árbol de
+                   10.000 nodos serían 10.000 Tabs. Se llega al nodo con las flechas y al botón con
+                   Tab. */
+                tabIndex={tabStop === node.id ? 0 : -1}
+                aria-label={tx.actions.replace("{label}", node.label)}
+                onClick={(event: MouseEvent) => {
+                  // La fila entera selecciona: abrir el menú de un nodo no es elegir el nodo.
+                  event.stopPropagation();
+                  const caja = event.currentTarget.getBoundingClientRect();
+                  /* Un Enter sobre un botón genera un click SIN coordenadas. Posicionar el menú con
+                     eso lo manda a la esquina de la pantalla, lejos del nodo que lo abrió. */
+                  const desdeTeclado = event.clientX === 0 && event.clientY === 0;
+                  setActionsAt({
+                    x: desdeTeclado ? caja.left : event.clientX,
+                    y: desdeTeclado ? caja.bottom : event.clientY,
+                    node
+                  });
+                }}
+              >
+                <MoreHorizontal size={16} strokeWidth={2} />
+              </button>
+            )}
           </div>
         </div>
         {/* Virtual: los hijos van en la lista plana, no anidados. */}
@@ -649,6 +692,15 @@ export function KapiTree<T = unknown, Id extends string = string>({
       <span className="kapi-tree__sr" aria-live="polite">
         {moved}
       </span>
+      {actionsAt !== null && (
+        <KapiContextMenu
+          open
+          x={actionsAt.x}
+          y={actionsAt.y}
+          items={nodeActions?.(actionsAt.node) ?? []}
+          onClose={() => setActionsAt(null)}
+        />
+      )}
     </>
   );
 }

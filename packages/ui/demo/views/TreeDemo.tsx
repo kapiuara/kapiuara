@@ -115,12 +115,18 @@ const ReorderTree = () => {
           setNodes((lista) => renombrar(lista, node.id, next));
           setUltimo(`${node.label} → ${next}`);
         }}
+        nodeActions={(node) => [
+          { label: "Renombrar", onClick: () => setUltimo(`Renombrar ${node.label}`) },
+          { label: "Duplicar", onClick: () => setUltimo(`Duplicar ${node.label}`) },
+          { sep: true },
+          { label: "Borrar", tone: "danger", onClick: () => setUltimo(`Borrar ${node.label}`) }
+        ]}
       />
       <p className="kapi-muted" style={{ marginTop: 8 }}>
         Enfoca un nodo. <span className="kapi-kbd">Alt</span> + <span className="kapi-kbd">↑</span> /{" "}
         <span className="kapi-kbd">↓</span> lo mueve entre sus hermanos, sin cambiar de nivel;{" "}
-        <span className="kapi-kbd">F2</span> lo renombra (Enter confirma, Escape cancela).{" "}
-        {ultimo ? `Último: ${ultimo}` : ""}
+        <span className="kapi-kbd">F2</span> lo renombra (Enter confirma, Escape cancela), y{" "}
+        <span className="kapi-kbd">Tab</span> llega a su menú de acciones. {ultimo ? `Último: ${ultimo}` : ""}
       </p>
     </>
   );
@@ -187,7 +193,7 @@ export const TreeDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="Editar con el teclado: mover (Alt + flechas) y renombrar (F2)">
+      <DemoCard title="Editar con el teclado: mover (Alt + flechas), renombrar (F2) y menú por nodo">
         <div style={{ maxWidth: 420 }}>
           <ReorderTree />
         </div>

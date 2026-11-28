@@ -461,6 +461,26 @@
   }
   /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
      se queda con el espacio sobrante, así el nodo no salta al entrar y salir de la edición. */
+  /* El botón de acciones no agranda la fila ni empuja la etiqueta: se queda al final, del alto que
+     deja el padding de la fila. */
+  .kapi-tree__dots {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    color: var(--kapi-ink-soft);
+    background: none;
+    border: 0;
+    border-radius: var(--kapi-radius-ctl-sm);
+    cursor: pointer;
+  }
+  .kapi-tree__dots:hover {
+    background: var(--kapi-surface-2);
+    color: var(--kapi-ink);
+  }
   .kapi-tree__rename {
     flex: 1 1 auto;
     min-width: 0;
