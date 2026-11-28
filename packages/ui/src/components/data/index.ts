@@ -69,7 +69,11 @@ export type {
   KapiTableSortValue
 } from "./KapiTable";
 export { KapiTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiTableFilter";
-export type { KapiTableFilterProps, KapiTableFilterLabels } from "./KapiTableFilter";
+export type {
+  KapiTableFilterClassNames,
+  KapiTableFilterProps,
+  KapiTableFilterLabels
+} from "./KapiTableFilter";
 export { KapiPagination } from "./KapiPagination";
 export type { KapiPaginationLabels, KapiPaginationProps } from "./KapiPagination";
 export { computePagination, paginateRows, sortRowsByColumn } from "./tableLogic";

@@ -186,6 +186,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
             typeof action.disabled === "function" ? action.disabled(context()) : action.disabled === true
           }
           onRun={(handler) => onRun(action.id, handler)}
+          classNames={classNames}
         />
       ))}
       {refresh && (
@@ -200,13 +201,13 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
           ) : (
             <RefreshCw size={14} strokeWidth={2.2} />
           )}
-          <span className="kapi-strong kapi-tabletools__label">{text.refresh}</span>
+          <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{text.refresh}</span>
         </button>
       )}
       {onExportCsv && (
         <button type="button" className="kapi-filterchip kapi-tabletools__chip--icon" onClick={onExportCsv}>
           <Download size={14} strokeWidth={2.2} />
-          <span className="kapi-strong kapi-tabletools__label">{text.exportCsv}</span>
+          <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{text.exportCsv}</span>
         </button>
       )}
       {columnMenu && (
@@ -220,20 +221,28 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
             aria-expanded={toggleOpen}
           >
             <Columns3 size={14} strokeWidth={2.2} />
-            <span className="kapi-strong kapi-tabletools__label">{text.columns}</span>
+            <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{text.columns}</span>
             <ChevronDown
               size={14}
               strokeWidth={2.2}
               color="var(--kapi-muted-2)"
-              className="kapi-tabletools__chevron"
+              {...slot(TABLE_SLOTS, "toolbarChevron", classNames)}
             />
           </button>
           {toggleOpen && (
             <>
-              <div className="kapi-dropdown__backdrop" onClick={() => closeColumnsPanel(false)} />
+              <div
+                {...slot(TABLE_SLOTS, "columnsBackdrop", classNames)}
+                onClick={() => closeColumnsPanel(false)}
+              />
               <div
                 ref={columnsPanelRef}
-                className={`kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsSide === "top" ? "up" : "down"} kapi-tabletools__menu kapi-tabletools__columns`}
+                {...slot(
+                  TABLE_SLOTS,
+                  "columnsMenu",
+                  classNames,
+                  `kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsSide === "top" ? "up" : "down"} kapi-tabletools__columns`
+                )}
                 style={{ maxHeight: columnsMaxHeight }}
                 role="dialog"
                 aria-label={text.columns}
@@ -294,12 +303,14 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
   action,
   busy,
   disabled,
-  onRun
+  onRun,
+  classNames
 }: {
   action: KapiTableAction<T, K>;
   busy: boolean;
   disabled: boolean;
   onRun: (handler: KapiTableActionHandler<T, K>) => void;
+  classNames: KapiTableClassNames | undefined;
 }) {
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const icon = busy ? (
@@ -322,7 +333,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
         }}
       >
         {icon}
-        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
+        <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{action.label}</span>
       </button>
     );
   }
@@ -352,12 +363,12 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
         }}
       >
         {icon}
-        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
+        <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{action.label}</span>
         <ChevronDown
           size={14}
           strokeWidth={2.2}
           color="var(--kapi-muted-2)"
-          className="kapi-tabletools__chevron"
+          {...slot(TABLE_SLOTS, "toolbarChevron", classNames)}
         />
       </button>
       {menuAt && (
