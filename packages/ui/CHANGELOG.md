@@ -152,6 +152,19 @@
   `KapiPanelListClassNames`, `KapiMiniNavItemClassNames`, `KapiContextMenuClassNames` y
   `KapiPanelListProps`.
 
+- **Los cinco bloques que faltaban de `data` declaran sus partes**, 45 en total: `KapiEventCalendar`
+  (26 partes, el más grande del catálogo), `KapiPagination`, `KapiDataTable` y seis partes nuevas de
+  `KapiTable` (`expandButton`, `cell`, `cellValue`, `cellCopy`, `rowActions`, `rowMenuButton`).
+  **Quedan 3 bloques sin declarar.**
+
+  `KapiDataTable` gana `classNames` por primera vez.
+
+  **`KapiPagination` lleva el nombre del marcado**, con el mismo tipo de costo que
+  `KapiContextMenu`: dentro de un `KapiTable` sus partes se alcanzan por
+  `[data-slot="pagination-button"]` y por la clase, no por `classNames`.
+
+  Suma `KapiEventCalendarClassNames`, `KapiDataTableClassNames` y `KapiPaginationClassNames`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

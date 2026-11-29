@@ -11,6 +11,26 @@ import { readCell, stickySideOf, type KapiTableColumnWidths, type KapiTableSortS
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumn } from "./tableTypes";
 import { copyText } from "../inputs/copyLogic";
+import type { KapiSlotAttrs } from "../slotsLogic";
+
+/**
+ * Partes de la celda que presta el componente público que dibuja la tabla, ya resueltas con
+ * `slot()`.
+ *
+ * Es obligatorio y no tiene default a propósito: este renderer es interno y lo comparten dos
+ * dueños públicos (`KapiTable`, vía `KapiTableRow`, y `KapiDataTable`). Si el `data-slot` saliera
+ * de acá, los dos dirían lo mismo y el consumidor no sabría cuál componente dibujó el elemento;
+ * si tuviera un default, un dueño nuevo se olvidaría de pasarlo y perdería `classNames` en
+ * silencio. Sin default, el compilador lo reclama.
+ */
+export type KapiCellSlots = {
+  /** El envoltorio de la celda copiable (`.kapi-cell`). */
+  cell: KapiSlotAttrs;
+  /** El contenido de la celda, al lado del botón de copiar. */
+  value: KapiSlotAttrs;
+  /** El botón de copiar el valor. */
+  copy: KapiSlotAttrs;
+};
 
 /**
  * Copia el valor de una celda y avisa SÓLO si el portapapeles lo aceptó.
@@ -92,7 +112,9 @@ export const renderCell = <T,>(
   c: KapiTableColumn<T>,
   r: T,
   text: Pick<KapiTableLabels, "copy">,
-  onCopy: ((value: unknown) => void) | undefined
+  onCopy: ((value: unknown) => void) | undefined,
+  /** Partes del componente público dueño de la tabla. */
+  slots: KapiCellSlots
 ): ReactNode => {
   const crudo = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
   /*
@@ -113,11 +135,11 @@ export const renderCell = <T,>(
   if (!c.copyable) return content;
   const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
   return (
-    <span className="kapi-cell">
-      <span className="kapi-cell__v">{content}</span>
+    <span {...slots.cell}>
+      <span {...slots.value}>{content}</span>
       <button
         type="button"
-        className="kapi-cell__copy"
+        {...slots.copy}
         aria-label={text.copy}
         onClick={(e) => {
           e.stopPropagation();
@@ -207,6 +229,8 @@ export const bodyCell = <T,>(
   widths: KapiTableColumnWidths,
   text: Pick<KapiTableLabels, "copy">,
   onCopy: ((value: unknown) => void) | undefined,
+  /** Partes del componente público dueño de la tabla. */
+  slots: KapiCellSlots,
   /** Columnas que ocupa la celda (`rowColSpans`); sin él, una. */
   colSpan?: number
 ) => (
@@ -218,6 +242,6 @@ export const bodyCell = <T,>(
     style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
     data-label={typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined}
   >
-    {renderCell(c, row, text, onCopy)}
+    {renderCell(c, row, text, onCopy, slots)}
   </td>
 );

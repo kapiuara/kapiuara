@@ -72,16 +72,7 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
  * Bloques con partes de clase propia que todavía NO declaran sus slots. Es la lista de lo que falta,
  * y sólo puede achicarse: cada bloque que se cubre sale de acá en el mismo commit.
  */
-const PENDING_BLOCKS: readonly string[] = [
-  "kapi-actcol",
-  "kapi-cell",
-  "kapi-dp",
-  "kapi-evcal",
-  "kapi-expandcol",
-  "kapi-inputgroup",
-  "kapi-tablefoot",
-  "kapi-tip"
-];
+const PENDING_BLOCKS: readonly string[] = ["kapi-dp", "kapi-inputgroup", "kapi-tip"];
 
 /**
  * Elementos de bloques ya cubiertos que NO son una parte que un consumidor quiera retocar, con el
@@ -135,6 +126,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
   "kapi-heatmap__cellwrap":
     "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); `KapiTooltip` no reenvía `data-*`. La marca visible es `cell`",
+  "kapi-actcol__dots":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el botón ⋯ hereda de `.kapi-actcol__in button`, que es la regla que dibuja los controles de la columna de acciones). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `rowMenuButton` de `table` y se retoca por ahí. Mismo caso que `kapi-menubtn__chevron`",
   "kapi-menubtn__chevron":
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la flecha hereda tamaño y color del botón). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `chevron` y se retoca por ahí",
   "kapi-menubtn__menu":
@@ -449,7 +442,58 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     scrollArea: null,
     table: "kapi-table2",
     datasetNotice: "kapi-table__dataset",
+    expandButton: "kapi-expandcol__btn",
+    cell: "kapi-cell",
+    cellValue: "kapi-cell__v",
+    cellCopy: "kapi-cell__copy",
+    rowActions: "kapi-actcol__in",
+    rowMenuButton: null,
     pagination: "kapi-tablefoot"
+  },
+  dataTable: {
+    root: "kapi-table-shell",
+    scrollArea: null,
+    table: "kapi-table2",
+    cell: "kapi-cell",
+    cellValue: "kapi-cell__v",
+    cellCopy: "kapi-cell__copy",
+    rowActions: "kapi-actcol__in"
+  },
+  pagination: {
+    root: "kapi-tablefoot",
+    left: "kapi-tablefoot__l",
+    pageSize: "kapi-tablefoot__size",
+    right: "kapi-tablefoot__r",
+    button: "kapi-tablefoot__btn",
+    page: "kapi-tablefoot__page"
+  },
+  eventCalendar: {
+    root: "kapi-evcal",
+    head: "kapi-evcal__head",
+    nav: "kapi-evcal__nav",
+    title: "kapi-evcal__title",
+    grid: "kapi-evcal__grid",
+    row: "kapi-evcal__row",
+    weekday: "kapi-evcal__wd",
+    day: "kapi-evcal__day",
+    dayNumber: "kapi-evcal__daynum",
+    event: "kapi-evcal__ev",
+    eventDot: "kapi-evcal__dot",
+    eventTitle: "kapi-evcal__ev-title",
+    eventRange: "kapi-evcal__ev-range",
+    eventDetail: "kapi-evcal__ev-detail",
+    more: "kapi-evcal__more",
+    empty: "kapi-evcal__empty",
+    list: "kapi-evcal__list",
+    listItem: "kapi-evcal__li",
+    listDate: "kapi-evcal__li-date",
+    year: "kapi-evcal__year",
+    mini: "kapi-evcal__mini",
+    miniTitle: "kapi-evcal__mini-title",
+    miniGrid: "kapi-evcal__mini-grid",
+    miniDay: "kapi-evcal__mini-day",
+    popover: "kapi-evcal__pop",
+    popoverTitle: "kapi-evcal__pop-title"
   },
   select: {
     root: null,

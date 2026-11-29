@@ -1,7 +1,9 @@
 import type { HTMLAttributes } from "react";
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiSelect } from "../inputs/KapiSelect";
-import { mergeClasses } from "../slotsLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { PAGINATION_SLOTS } from "./paginationSlots";
 import type { KapiPaginationInfo } from "./tableLogic";
 import "./KapiTable.css";
 
@@ -27,6 +29,8 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Botones de primera y última página. */
   showEdges: boolean;
   labels: KapiPaginationFooterLabels;
+  /** Clases por parte; sólo las pasa `KapiPagination` (ver `paginationSlots.ts`). */
+  classNames?: KapiClassNames<"pagination"> | undefined;
 };
 
 /**
@@ -48,16 +52,20 @@ export function KapiPaginationFooter({
   showEdges,
   labels,
   className,
+  classNames,
   ...rest
 }: Props) {
   return (
-    <Root {...rest} className={mergeClasses("kapi-tablefoot", className)}>
-      <div className="kapi-tablefoot__l">
+    /* `{...rest}` va DESPUÉS de la raíz para que, embutido en un `KapiTable`, gane el `data-slot`
+       del contenedor (`table-pagination`): la excepción deliberada que documenta la cabecera de
+       `slotCatalog.ts`. `slot()` sólo trae `className` y `data-slot`, así que no pisa nada más. */
+    <Root {...slot(PAGINATION_SLOTS, "root", classNames, className)} {...rest}>
+      <div {...slot(PAGINATION_SLOTS, "left", classNames)}>
         <span>
           {info.from}–{info.to} {labels.of} {total}
         </span>
         {pageSizeOptions && onPageSizeChange && (
-          <div className="kapi-tablefoot__size">
+          <div {...slot(PAGINATION_SLOTS, "pageSize", classNames)}>
             <span>{labels.rowsPerPage}</span>
             <KapiSelect
               size="sm"
@@ -72,11 +80,11 @@ export function KapiPaginationFooter({
           </div>
         )}
       </div>
-      <div className="kapi-tablefoot__r">
+      <div {...slot(PAGINATION_SLOTS, "right", classNames)}>
         {showEdges && (
           <button
             type="button"
-            className="kapi-tablefoot__btn"
+            {...slot(PAGINATION_SLOTS, "button", classNames)}
             aria-label={labels.firstPage}
             aria-disabled={info.canPrev ? undefined : true}
             onClick={() => {
@@ -88,7 +96,7 @@ export function KapiPaginationFooter({
         )}
         <button
           type="button"
-          className="kapi-tablefoot__btn"
+          {...slot(PAGINATION_SLOTS, "button", classNames)}
           aria-label={labels.prevPage}
           aria-disabled={info.canPrev ? undefined : true}
           onClick={() => {
@@ -97,12 +105,12 @@ export function KapiPaginationFooter({
         >
           <ChevronLeft className="kapi-flip-rtl" size={16} strokeWidth={2} />
         </button>
-        <span className="kapi-tablefoot__page" aria-live="polite">
+        <span {...slot(PAGINATION_SLOTS, "page", classNames)} aria-live="polite">
           {info.page} / {info.totalPages}
         </span>
         <button
           type="button"
-          className="kapi-tablefoot__btn"
+          {...slot(PAGINATION_SLOTS, "button", classNames)}
           aria-label={labels.nextPage}
           aria-disabled={info.canNext ? undefined : true}
           onClick={() => {
@@ -114,7 +122,7 @@ export function KapiPaginationFooter({
         {showEdges && (
           <button
             type="button"
-            className="kapi-tablefoot__btn"
+            {...slot(PAGINATION_SLOTS, "button", classNames)}
             aria-label={labels.lastPage}
             aria-disabled={info.canNext ? undefined : true}
             onClick={() => {

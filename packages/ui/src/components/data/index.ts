@@ -1,5 +1,6 @@
 export { KapiEventCalendar, DEFAULT_EVENT_CALENDAR_LABELS } from "./KapiEventCalendar";
 export type {
+  KapiEventCalendarClassNames,
   KapiEventCalendarProps,
   KapiEventCalendarLabels,
   KapiEventCalendarView,
@@ -41,7 +42,7 @@ export type {
   KapiSheetHeaderCellProps
 } from "./KapiSheet";
 export { KapiDataTable } from "./KapiDataTable";
-export type { KapiDataTableProps } from "./KapiDataTable";
+export type { KapiDataTableClassNames, KapiDataTableProps } from "./KapiDataTable";
 export type {
   KapiTableCellValue,
   KapiTableColumn,
@@ -75,7 +76,7 @@ export type {
   KapiTableFilterLabels
 } from "./KapiTableFilter";
 export { KapiPagination } from "./KapiPagination";
-export type { KapiPaginationLabels, KapiPaginationProps } from "./KapiPagination";
+export type { KapiPaginationClassNames, KapiPaginationLabels, KapiPaginationProps } from "./KapiPagination";
 export { computePagination, paginateRows, sortRowsByColumn } from "./tableLogic";
 export type { KapiPaginationInfo, KapiPaginationInput, KapiTableSortColumn } from "./tableLogic";
 export { filterRows, filterSearchColumns, normalizeFilterText, buildCsv, csvCell } from "./tableLogic";

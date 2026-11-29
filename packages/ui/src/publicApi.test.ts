@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (616)
+  // Tipos y componentes con prefijo Kapi (619)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -645,6 +645,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCuitInputProps",
   "KapiCurrencyInputProps",
   "KapiCustomTheme",
+  "KapiDataTableClassNames",
   "KapiDataTableProps",
   "KapiDatePart",
   "KapiDatePattern",
@@ -707,6 +708,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiGrowOrigin",
   "KapiGrowRect",
   "KapiCalendarEvent",
+  "KapiEventCalendarClassNames",
   "KapiEventCalendarLabels",
   "KapiHotkeyInfo",
   "KapiEventCalendarProps",
@@ -777,6 +779,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiOnlineStoreOptions",
   "KapiOverlayPortalProps",
   "KapiPageHeaderProps",
+  "KapiPaginationClassNames",
   "KapiPaginationInfo",
   "KapiPaginationInput",
   "KapiPaginationLabels",
