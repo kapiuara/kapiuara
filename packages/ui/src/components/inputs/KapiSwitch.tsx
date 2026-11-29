@@ -50,6 +50,7 @@ export const KapiSwitch = ({
   ...rest
 }: KapiSwitchProps) => {
   const helpId = useId();
+  const labelId = useId();
   const hasHelp = help != null;
   const a11y = nativeFieldProps(useKapiField(), {
     id,
@@ -60,9 +61,15 @@ export const KapiSwitch = ({
     ariaInvalid,
     ariaRequired
   });
+  /*
+   * Mismo filo que en la casilla: con ayuda, el `<label>` envuelve etiqueta Y ayuda, así que el
+   * nombre accesible se las comería a las dos y el lector diría la ayuda dos veces (una como
+   * nombre, otra como descripción). Nombrar la etiqueta a mano lo corta. Sin ayuda no se escribe.
+   */
+  const nombre = hasHelp ? { "aria-labelledby": labelId } : {};
   const control = (
     <>
-      <input ref={ref} type="checkbox" role="switch" {...rest} {...a11y} required={required} />
+      <input ref={ref} type="checkbox" role="switch" {...rest} {...a11y} {...nombre} required={required} />
       <span {...slot(SWITCH_SLOTS, "track", classNames)} />
     </>
   );
@@ -73,7 +80,7 @@ export const KapiSwitch = ({
       <span className="kapi-switch">{control}</span>
       {hasHelp ? (
         <span {...slot(SWITCH_SLOTS, "text", classNames)}>
-          {label}
+          <span id={labelId}>{label}</span>
           <span {...slot(SWITCH_SLOTS, "help", classNames)} id={helpId}>
             {help}
           </span>
