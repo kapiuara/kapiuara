@@ -1,5 +1,26 @@
 # Changelog — @kapiuara/ui
 
+## 0.30.0 (sin publicar)
+
+### Agregado
+
+- **La densidad de raíz ahora llega a las filas de tabla.** `density` prometía en su JSDoc «qué tan
+  apretados o holgados son los controles» y cumplía sólo eso: movía los tres `--kapi-ctl-h*` y una
+  tabla no se enteraba, porque su sangría de celda estaba clavada en `13px`. Una pantalla
+  administrativa que pedía `compact` se quedaba con las tablas igual de holgadas, que es justo
+  donde más se nota. Nuevo token `--kapi-row-y`, **10 / 13 / 16 px** por densidad.
+
+  **El default no cambia**, así que ninguna tabla se mueve si no pedís densidad: 454/454 pruebas
+  visuales en verde, cero baselines resselladas.
+
+### Cambiado
+
+- **El codemod ya no aborta una familia `Table` por `verticalSpacing`.** La descarta **avisando**
+  que la densidad se pide una vez en `KapiRoot` y la toman todas las tablas. Medido en el piloto de
+  `portal`, esas 15 apariciones bloqueaban **191 call sites**. `horizontalSpacing` sigue sin
+  equivalente —ese eje no tiene token— y su mensaje, que decía que «la única densidad alternativa
+  es `density="card"`», quedó corregido.
+
 ## 0.29.0
 
 ### Agregado
