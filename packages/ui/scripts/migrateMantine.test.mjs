@@ -596,10 +596,10 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
   it("un `Text` que no viene de @mantine/core no se toca", () => {
     // Con otro import de Mantine en el archivo, para que el codemod llegue a mirarlo (sin Mantine sale antes).
     const src =
-      'import { Group } from "@mantine/core";\nimport { Text } from "./ui/Text";\nexport const A = () => <Group><Text size="sm" c="dimmed">x</Text></Group>;\n';
+      'import { Badge } from "@mantine/core";\nimport { Text } from "./ui/Text";\nexport const A = () => <Badge><Text size="sm" c="dimmed">x</Text></Badge>;\n';
     const r = migrateMantine(src, { filename: "a.jsx" });
     expect(r.text).toBe(src);
-    expect(r.report.map((e) => e.component)).toEqual(["Group"]);
+    expect(r.report.map((e) => e.component)).toEqual(["Badge"]);
   });
 
   it("`Typography.Text` de otra librería, `Textarea` y `TextInput` no son `Text`", () => {
@@ -612,10 +612,10 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 
   it("un `Box` de MUI no se confunde con el de Mantine", () => {
     const src =
-      'import { Group } from "@mantine/core";\nimport { Box } from "@mui/material";\n<Group><Box p="md" /></Group>;\n';
+      'import { Badge } from "@mantine/core";\nimport { Box } from "@mui/material";\n<Badge><Box p="md" /></Badge>;\n';
     const r = migrateMantine(src, { filename: "a.jsx" });
     expect(r.text).toBe(src);
-    expect(r.report.map((e) => e.component)).toEqual(["Group"]);
+    expect(r.report.map((e) => e.component)).toEqual(["Badge"]);
   });
 
   it("texto, comentarios y strings que parecen JSX no se tocan", () => {
@@ -644,12 +644,12 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 describe("imports", () => {
   it("conserva lo de Mantine que sigue en uso y lo lista como pendiente", () => {
     const r = migrateMantine(
-      'import { Text, Group, Button } from "@mantine/core";\nconst x = <Group><Text size="xs">x</Text><Button /></Group>;\n',
+      'import { Text, Badge, Button } from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Button /></Badge>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import { Group, Button } from "@mantine/core";');
+    expect(r.text).toContain('import { Badge, Button } from "@mantine/core";');
     expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
-    expect(r.remaining).toEqual(["Group", "Button"]);
+    expect(r.remaining).toEqual(["Badge", "Button"]);
   });
 
   it("si un `Text` queda sin traducir en el archivo, el import de Text se queda", () => {
@@ -685,10 +685,10 @@ describe("imports", () => {
 
   it("un import en varias líneas sigue en varias líneas (mismo sangrado y coma final): el diff no se ensucia", () => {
     const r = migrateMantine(
-      'import {\n  Group,\n  Text,\n  Button,\n} from "@mantine/core";\nconst x = <Group><Text size="xs">x</Text><Button /></Group>;\n',
+      'import {\n  Badge,\n  Text,\n  Button,\n} from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Button /></Badge>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import {\n  Group,\n  Button,\n} from "@mantine/core";');
+    expect(r.text).toContain('import {\n  Badge,\n  Button,\n} from "@mantine/core";');
   });
 
   it("respeta CRLF", () => {
@@ -707,14 +707,14 @@ describe("imports", () => {
 });
 
 describe("reporte y tolerancia", () => {
-  it("inventaría lo que no cubre (Group, Button…) con archivo y línea, sin tocarlo", () => {
-    const r = run("<Group>\n  <Button />\n</Group>;\n", 'import { Group, Button } from "@mantine/core";\n');
+  it("inventaría lo que no cubre (Badge, Button…) con archivo y línea, sin tocarlo", () => {
+    const r = run("<Badge>\n  <Button />\n</Badge>;\n", 'import { Badge, Button } from "@mantine/core";\n');
     const un = r.report.filter((e) => e.level === "unsupported");
     expect(un.map((e) => [e.component, e.line])).toEqual([
-      ["Group", 2],
+      ["Badge", 2],
       ["Button", 3]
     ]);
-    expect(un[0].suggestion).toMatch(/KapiCluster/);
+    expect(un[0].suggestion).toMatch(/KapiBadge/);
     expect(r.changed).toBe(false);
   });
 
@@ -819,5 +819,37 @@ describe("las tablas de verdad no se duplican: se atan a sus fuentes", () => {
       ["lg", 18],
       ["xl", 20]
     ]);
+  });
+});
+
+describe("Group y Stack", () => {
+  const L = 'import { Group, Stack } from "@mantine/core";\n';
+
+  // El gap sale en PÍXELES, no en un token de Kapi: `md` de Mantine son 16px exactos y el
+  // objetivo al migrar un front es que no se mueva nada. Un token de la escala de Kapi sería
+  // una suposición sobre cuánto mide.
+  it("traduce el vocabulario de alineación, que no es el mismo que el de CSS", () => {
+    const r = run('<Group justify="space-between" align="flex-start" gap="md" />', L);
+    expect(r.text).toContain('<KapiCluster justify="between" align="start" gap={16} />');
+    expect(r.converted).toBe(1);
+    expect(r.report).toEqual([]);
+  });
+
+  it("`wrap` de Mantine es una cadena y en Kapi es un booleano", () => {
+    expect(run('<Group wrap="nowrap" />', L).text).toContain("<KapiCluster wrap={false} />");
+    expect(run('<Group wrap="wrap" />', L).text).toContain("<KapiCluster />");
+  });
+
+  it("Stack mantiene gap y align y cambia el import", () => {
+    const r = run('<Stack gap="lg" align="center" />', L);
+    expect(r.text).toContain('<KapiStack gap={20} align="center" />');
+    expect(r.text).toContain('import { KapiStack } from "@kapiuara/ui";');
+  });
+
+  it("no toca el elemento cuando hay una prop de margen: no hay dónde ponerla", () => {
+    const r = run('<Stack gap="md" mt="lg" />', L);
+    expect(r.text).toContain("<Stack");
+    expect(r.converted).toBe(0);
+    expect(r.report.some((x) => /mt/.test(x.message))).toBe(true);
   });
 });
