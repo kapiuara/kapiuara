@@ -15,11 +15,25 @@ export const RAW_HEIGHT_REASONS: Record<string, string> = {
     "Geometría que no es un control: mínimo de contenido (una celda de calendario, las filas de un textarea), asa de resize, ancho de scrollbar, separador, botón flotante (FAB) o tarjeta de marca del rail. Pertenece al layout, no a la escala de controles.",
   "follow-up":
     "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: ver T7 en odd/tasks/libreria-reemplaza-los-fronts.md.",
+  "mantine-compat":
+    "Un valor de MANTINE, no de Kapi. La hoja opt-in `mantine-compat.css` existe para que un front " +
+    "migrado conserve su aspecto anterior, así que por definición sus medidas NO salen de los tokens " +
+    "de este design system ni deben escalar con `density`: tienen que seguir al sistema que se está " +
+    "dejando atrás, o la migración cambia el diseño, que es justo lo que la hoja viene a evitar. " +
+    "Está acotada a la clase que escribe el codemod, y se borra cuando el proyecto adopta el aspecto " +
+    "de Kapi.",
   "wcag-target":
     'El piso de 24px de tamaño de destino de WCAG 2.5.8. NO es un tamaño del design system: es una constante del estándar, y por eso NO debe derivar de --kapi-ctl-h*. Si derivara, `density="compact"` lo bajaría de 24 y rompería el criterio justo donde el espacio ya es escaso, que es donde más importa. Va sobre el elemento CLICKEABLE, no sobre su variante de sólo lectura: un chip que no se puede tocar no es un destino y estirarlo sólo gasta alto.'
 };
 
 export const RAW_HEIGHTS: Record<string, string> = {
+  "styles/mantine-compat.css::.kapi .kapi-btn.kapi-from-mantine": "mantine-compat",
+  "styles/mantine-compat.css::.kapi .kapi-textarea.kapi-from-mantine": "mantine-compat",
+  "styles/mantine-compat.css::.kapi .kapi-textarea--sm.kapi-from-mantine": "mantine-compat",
+  "styles/mantine-compat.css::.kapi .kapi-inputbox.kapi-from-mantine": "mantine-compat",
+  "styles/mantine-compat.css::.kapi .kapi-inputbox--sm.kapi-from-mantine": "mantine-compat",
+  'styles/mantine-compat.css::.kapi .kapi-check.kapi-from-mantine input[type="checkbox"]': "mantine-compat",
+  "styles/mantine-compat.css::.kapi .kapi-alert.kapi-from-mantine .kapi-alert__ico": "mantine-compat",
   "styles/shell.css::.kapi-ctxslot__reopen": "follow-up",
   "styles/kapi.css::*::-webkit-scrollbar": "fixed-geometry",
   "styles/kapi.css::.kapi-upload__ico": "glyph",

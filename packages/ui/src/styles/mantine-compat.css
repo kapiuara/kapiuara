@@ -1,0 +1,297 @@
+/*
+ * COMPATIBILIDAD CON MANTINE — hoja OPT-IN.
+ *
+ * Kapi TIENE los componentes de Mantine, pero no los DIBUJA igual. Eso no importa cuando se
+ * arranca de cero; importa cuando hay que migrar un front existente sin que el diseño cambie,
+ * que es el caso en el que esta hoja sirve: devuelve a los componentes migrados el aspecto que
+ * tenían con Mantine, para que la migración se pueda hacer y revisar por partes.
+ *
+ * Cómo se usa:
+ *
+ *   1. Migrar marcando lo convertido:
+ *        migrate-mantine src --mark-class=kapi-from-mantine
+ *   2. Importar esta hoja DESPUÉS de los estilos de Kapi:
+ *        import "@kapiuara/ui/mantine-compat.css";
+ *
+ * Por qué hace falta la marca y no alcanza con la clase de la librería: un front a medio migrar
+ * tiene componentes de las DOS librerías conviviendo, así que cualquier regla escrita contra
+ * `.kapi-btn` o `.kapi-alert` pisa también lo que YA era de Kapi y no se quería tocar. Medido:
+ * una regla sobre `.kapi-btn--sm` agrandó de 32px a 36px un botón preexistente y corrió la
+ * página entera. La marca acota el alcance a lo que acaba de convertir el codemod.
+ *
+ * Todos los valores de acá están MEDIDOS comparando estilos computados en los dos estados, no
+ * estimados ni sacados de la documentación. Cada bloque dice dónde se midió.
+ *
+ * Esta hoja es un puente, no un destino: cuando el proyecto adopte el aspecto de Kapi, se saca
+ * la marca y se saca esta hoja.
+ *
+ * Lo que Kapi hace distinto y se repite en todos los bloques, por si sirve de mapa:
+ *   - pesa más: 600/700 donde Mantine escribe 400 (campo, etiqueta de casilla, ayuda);
+ *   - achica medio punto la letra (13 / 12.5 / 11.5 contra 16 / 14 / 12);
+ *   - redondea más (10/8/6px contra píldora o 4px);
+ *   - y apaga los bordes y los textos secundarios a lavanda, donde Mantine usa grises.
+ */
+
+/*
+ * EL BOTÓN `sm` DE MANTINE NO EXISTE EN KAPI. Medido sobre 7 botones de cuatro pantallas:
+ * Mantine dibuja 36px de alto, padding `0 18px` (12px del lado del icono), peso 600, píldora
+ * y 14px de letra. Kapi tiene 32px en `sm` y 40px en el tamaño normal: ninguno cae en 36.
+ * Por eso esto NO se arregla eligiendo otro `size`, y va como anulación.
+ *
+ * El selector es `.kapi-from-mantine`, la marca que el codemod pone en TODO lo que convierte. Hace
+ * falta porque el Portal ya tenía KapiButton y KapiAlert propios antes de migrar, y una regla
+ * por clase de la librería los pisaba: el "Volver al valor por defecto" de Parámetros pasaba
+ * de 32px a 36px y corría la página entera.
+ */
+.kapi .kapi-btn.kapi-from-mantine {
+  min-height: 36px;
+  padding: 0 18px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 999px;
+  /* Mantine separaba icono y texto 10px; Kapi usa 7. */
+  gap: 10px;
+  /* Mantine fijaba el interlineado en el botón; Kapi hereda el del cuerpo y el texto caía 1px. */
+  line-height: 14px;
+}
+
+/* Con icono, `leftSection` dejaba 12px a la izquierda en vez de 18px. Kapi lo pone como `svg`
+   hijo directo, así que la condición se escribe sobre eso: no hay un modificador que lo marque. */
+.kapi .kapi-btn.kapi-from-mantine:has(> svg:first-child) {
+  padding-inline-start: 12px;
+}
+
+/*
+ * KAPICHECKBOX CONTRA EL `Checkbox` DE MANTINE. Medido en /admin/contrasenas: la casilla de Kapi
+ * es un punto más chica y más redondeada, y la etiqueta va medio punto más chica. Con la cuenta
+ * del ancho total cierra: 20 de casilla + 12 de separación + la etiqueta en 14px dan los 131 de
+ * Mantine, contra los 121 que daba Kapi.
+ */
+.kapi .kapi-check.kapi-from-mantine {
+  font-size: 14px;
+  gap: 12px;
+  /* Sin esto la fila mide 22px en vez de 20: Kapi aplica su proporción de interlineado al texto
+     de 14px (21.7px) y eso manda sobre la casilla de 20. */
+  line-height: 20px;
+  /* Y Kapi escribe la etiqueta en negrita (700); Mantine la deja en peso normal, que es lo que
+     ensanchaba el texto y lo corría respecto de la línea base. */
+  font-weight: 400;
+}
+
+.kapi .kapi-check.kapi-from-mantine input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  /* Kapi dibuja el borde en lavanda clarísimo (231,227,244), que sobre blanco casi no se ve.
+     Mantine usa un gris (123,135,148) que sí llega al contraste mínimo de un control. */
+  border-color: rgb(123, 135, 148);
+}
+
+/*
+ * KAPIINPUT CONTRA `TextInput`/`Textarea` DE MANTINE. Medido en /login (tamaño `md`) y en
+ * /admin/usuarios (tamaño `sm`): Mantine dibuja campos de píldora con más alto, más relleno y
+ * más letra que Kapi. Ninguno de los tres tamaños de Kapi cae en los valores de Mantine, así
+ * que esto no se arregla eligiendo otro `size`.
+ *
+ *            alto   relleno   radio    letra   etiqueta
+ *   md       42/40  14/12     999/10   16/13   16-600 / 12.5-700
+ *   sm       36/32  12/10     999/8    14/12.5 14-600 / 12.5-700
+ *
+ * El orden importa: la regla de `--sm` va DESPUÉS de la base porque pesan lo mismo (0,3,0).
+ */
+.kapi .kapi-input.kapi-from-mantine,
+.kapi .kapi-textarea.kapi-from-mantine {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+
+.kapi .kapi-input--sm.kapi-from-mantine,
+.kapi .kapi-textarea--sm.kapi-from-mantine {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/*
+ * `KapiInput` se dibuja de DOS formas y hay que cubrir las dos: suelto es `<input class="kapi-input">`,
+ * pero en cuanto lleva icono, prefijo o botón de limpiar pasa a ser `<div class="kapi-inputbox">` con
+ * el campo real adentro como `.kapi-inputbox__control`. La marca queda en el envoltorio, así que las
+ * reglas de `.kapi-input` no lo tocaban y esos campos quedaban en 38px contra los 42 de Mantine.
+ * El relleno se pisa por la variable que la propia librería expone.
+ */
+.kapi .kapi-inputbox.kapi-from-mantine {
+  height: 42px;
+  border-radius: 999px;
+  --kapi-inputbox-pad: 14px;
+}
+
+.kapi .kapi-inputbox--sm.kapi-from-mantine {
+  height: 36px;
+  --kapi-inputbox-pad: 12px;
+  /* Mantine dibuja el icono en 16px también en el tamaño chico; Kapi lo baja a 14. */
+  --kapi-inputbox-ico: 16px;
+}
+
+.kapi .kapi-inputbox.kapi-from-mantine .kapi-inputbox__control {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.kapi .kapi-inputbox--sm.kapi-from-mantine .kapi-inputbox__control {
+  font-size: 14px;
+}
+
+.kapi .kapi-inputbox.kapi-from-mantine .kapi-inputbox__control::placeholder {
+  color: rgb(107, 116, 128);
+  opacity: 1;
+}
+
+/* El texto de sugerencia: Kapi lo tiñe de violeta (102,99,133) y Mantine lo deja gris. Es el
+   grueso de la diferencia que quedaba, porque hay texto de sugerencia en casi todos los campos. */
+.kapi .kapi-input.kapi-from-mantine::placeholder,
+.kapi .kapi-textarea.kapi-from-mantine::placeholder {
+  color: rgb(107, 116, 128);
+  opacity: 1;
+}
+
+/* Mantine fija el interlineado al alto de la caja de contenido (42 menos los dos bordes), y
+   escribe el contenido en peso normal: Kapi usa 600 y eso ensancha el texto, que es lo que se
+   veía corrido en la comparación. */
+.kapi .kapi-input.kapi-from-mantine,
+.kapi .kapi-textarea.kapi-from-mantine {
+  font-weight: 400;
+}
+
+.kapi .kapi-input.kapi-from-mantine {
+  line-height: 40px;
+}
+
+.kapi .kapi-input--sm.kapi-from-mantine {
+  line-height: 34px;
+}
+
+/*
+ * La separación entre la etiqueta y el campo no es una decisión de diseño de Mantine: es un
+ * efecto de su marcado. Mantine envuelve el campo en un BLOQUE con la etiqueta en `inline-block`,
+ * así que la etiqueta vive dentro de una caja de línea que mide el interlineado del envoltorio
+ * (24.8px, de su letra de 16px). Kapi usa flex, que no tiene caja de línea, y además agrega 6px
+ * de `gap` propios.
+ *
+ * De ahí que el sobrante dependa del tamaño y no sea una constante:
+ *   md  etiqueta de 16px -> 25px de alto, llena la caja de línea      -> sobra 0
+ *   sm  etiqueta de 14px -> 22px de alto dentro de la misma caja de 25 -> sobran 3
+ *
+ * No se copia el número, se copia el MECANISMO, y el navegador calcula la caja de línea solo para
+ * cada tamaño. Fijar el valor medido fallaba: los 3px de `sm` dejaban `metodos-auth` 3px largo.
+ * Se reproduce la estructura entera, no un valor: envoltorio en bloque, etiqueta `inline-block`
+ * y control a ancho completo. Las tres cosas juntas, porque en flex el control se estiraba solo
+ * y al pasar a bloque hay que pedírselo.
+ */
+.kapi .kapi-field:has(> .kapi-input.kapi-from-mantine),
+.kapi .kapi-field:has(> .kapi-inputbox.kapi-from-mantine),
+.kapi .kapi-field:has(> .kapi-textarea.kapi-from-mantine) {
+  gap: 0;
+}
+
+/* Se queda en flex, porque hace falta REORDENAR: Mantine pone la ayuda ENTRE la etiqueta y el
+   campo, y Kapi la manda debajo. Eso no se arregla con un valor, hay que mover la pieza. La caja
+   de línea se reproduce dándole a la etiqueta el interlineado del envoltorio: así ocupa 25px
+   cualquiera sea su tamaño de letra, igual que cuando Mantine la mete en su línea. */
+.kapi .kapi-field:has(> .kapi-input.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-inputbox.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-textarea.kapi-from-mantine) > label {
+  line-height: 24.8px;
+  order: -2;
+}
+
+/* La ayuda: Mantine la escribe en 12px/14.4 gris, y antes del campo. */
+.kapi .kapi-field:has(> .kapi-input.kapi-from-mantine) > .kapi-help,
+.kapi .kapi-field:has(> .kapi-inputbox.kapi-from-mantine) > .kapi-help,
+.kapi .kapi-field:has(> .kapi-textarea.kapi-from-mantine) > .kapi-help {
+  order: -1;
+  font-size: 12px;
+  line-height: 14.4px;
+  /* Y en peso normal: Kapi la escribe en semibold, que es lo que ensancha el renglón. Es la
+     tercera vez que aparece lo mismo (campo, checkbox y ayuda): Kapi pesa más que Mantine. */
+  font-weight: 400;
+  color: rgb(73, 80, 87);
+  margin-bottom: 5px;
+}
+
+/* La etiqueta no lleva clase propia: es un `<label>` suelto dentro de `.kapi-field`, así que se
+   la alcanza por el campo que envuelve. Sólo las migradas, de ahí el `:has()` con la marca. */
+.kapi .kapi-field:has(> .kapi-input.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-inputbox.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-textarea.kapi-from-mantine) > label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kapi .kapi-field:has(> .kapi-input--sm.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-inputbox--sm.kapi-from-mantine) > label,
+.kapi .kapi-field:has(> .kapi-textarea--sm.kapi-from-mantine) > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/*
+ * KAPIALERT CONTRA EL `Alert` DE MANTINE, medido en /admin/metodos-auth: Mantine usa 16px de
+ * relleno en los cuatro lados y radio 14px; Kapi usa 13px/15px y radio 12px. La alerta quedaba
+ * 13px más baja y eso corría TODO el formulario que lleva debajo (35597 píxeles de diferencia).
+ */
+.kapi .kapi-alert.kapi-from-mantine {
+  padding: 16px;
+  border-radius: 14px;
+  /* Mantine separaba el icono del texto con 16px de margen; Kapi usa un gap de 11px. */
+  gap: 16px;
+  /* Y traía un borde TRANSPARENTE de 1px: no se ve, pero ocupa. Sin él la alerta medía 75px en
+     vez de 77 y su contenido arrancaba un píxel más arriba, así que TODO el formulario de abajo
+     quedaba corrido un píxel. */
+  border: 1px solid transparent;
+}
+
+/* Y el mensaje: Kapi lo escribe en 12.5px/18.1 y Mantine lo dejaba en el texto del cuerpo,
+   14px/21.7. Con dos renglones eso son los 7px que faltaban (43 contra 38 de alto). */
+/*
+ * El `variant="default"` de Mantine era el botón blanco con borde gris y texto NEGRO; el
+ * equivalente neutro de Kapi usa su propio borde lila y un gris azulado. Los migrados neutros
+ * son los únicos que no llevan clase de tono, así que se los apunta por ausencia.
+ * Valores medidos en /admin/sesiones sobre el botón "Actualizar".
+ */
+.kapi
+  .kapi-btn.kapi-from-mantine:not([class*="kapi-btn--primary"]):not([class*="kapi-btn--ghost-"]):not(
+    [class*="kapi-btn--tonal-"]
+  ):not([class*="kapi-btn--outline-"]):not([class*="kapi-btn--danger"]) {
+  border-color: rgb(206, 212, 218);
+  color: rgb(0, 0, 0);
+}
+
+/* El icono de Kapi ocupa 19px y el de Mantine 20, así que el cuerpo quedaba 3px más ancho y el
+   texto cortaba el renglón en otra palabra. Con 20px la cuenta cierra exacta:
+   574 − 2 (borde) − 32 (relleno) − 20 (icono) − 16 (gap) = 504, que es lo que medía Mantine. */
+.kapi .kapi-alert.kapi-from-mantine .kapi-alert__ico {
+  width: 20px;
+  height: 20px;
+}
+
+.kapi .kapi-alert.kapi-from-mantine .kapi-alert__msg {
+  font-size: 14px;
+  line-height: 21.7px;
+  margin-top: 0;
+  /* Kapi escribe el mensaje en semibold y Mantine en regular. Pesa más ancho, así que el texto
+     cortaba el renglón en otra palabra y toda la alerta salía marcada. */
+  font-weight: 400;
+  /* Y el color: Kapi tiñe el mensaje con el tono de la alerta; Mantine lo dejaba en el color de
+     texto del tema. Medido en /admin/metodos-auth: rgb(0,0,0) contra rgb(88,85,119). */
+  color: var(--mantine-color-text);
+}
+
+/* El icono sí va teñido, pero con otro tramo de la rampa que el que usa Kapi.
+   Medido: rgb(11,62,134) contra rgb(27,100,159). Sólo el tono `info` aparece en las pantallas
+   que cubre el gate; si algún día se ve una alerta de otro tono, se mide y se agrega igual. */
+.kapi .kapi-alert--info.kapi-from-mantine .kapi-alert__ico {
+  color: rgb(11, 62, 134);
+}
