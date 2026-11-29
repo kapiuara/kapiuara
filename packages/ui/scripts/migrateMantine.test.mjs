@@ -16,8 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 const M = 'import { Text, Title, Anchor, Box, Table } from "@mantine/core";\n';
 // El cuerpo va envuelto en un fragmento: hermanos sueltos no son JSX válido.
-const run = (body, header = M, filename = "x.jsx") =>
-  migrateMantine(`${header}const x = <>${body}</>;\n`, { filename });
+const run = (body, header = M, opts = {}) =>
+  migrateMantine(`${header}const x = <>${body}</>;\n`, { filename: "x.jsx", ...opts });
 
 describe("Text", () => {
   it("traduce el vocabulario uno a uno y cambia el import", () => {
@@ -950,5 +950,94 @@ describe("`default` de Mantine es el botón neutro", () => {
 
   it("los demás aspectos sí lo reciben", () => {
     expect(run('<Button variant="filled" />', L).text).toContain('tone="primary"');
+  });
+});
+
+describe("campos de formulario", () => {
+  const L = 'import { TextInput, Textarea, Checkbox, Skeleton } from "@mantine/core";\n';
+
+  it("TextInput: `description` es `help` y el tamaño por defecto se escribe", () => {
+    const r = run('<TextInput label="Mail" description="Tu correo" required />', L);
+    expect(r.text).toContain('<KapiInput size="sm" label="Mail" help="Tu correo" required />');
+  });
+
+  it("TextInput: las secciones laterales cambian de nombre", () => {
+    expect(run("<TextInput leftSection={<X />} />", L).text).toContain("startIcon={<X />}");
+    expect(run("<TextInput rightSection={<X />} />", L).text).toContain("endIcon={<X />}");
+  });
+
+  it("TextInput: `withAsterisk` es `required`", () => {
+    expect(run("<TextInput withAsterisk />", L).text).toContain("required");
+  });
+
+  it("Textarea sale como KapiTextarea", () => {
+    expect(run('<Textarea label="Notas" />', L).text).toContain('<KapiTextarea size="sm" label="Notas" />');
+  });
+
+  it("Checkbox conserva label y estado", () => {
+    expect(run('<Checkbox label="Activo" checked onChange={f} />', L).text).toContain(
+      '<KapiCheckbox label="Activo" checked onChange={f} />'
+    );
+  });
+
+  it("Skeleton: alto, ancho y radio pasan tal cual", () => {
+    expect(run("<Skeleton height={20} width={100} />", L).text).toContain(
+      "<KapiSkeleton height={20} width={100} />"
+    );
+  });
+
+  it("Skeleton: `circle` de Mantine es un radio de píldora", () => {
+    expect(run("<Skeleton circle height={40} />", L).text).toContain('radius="999px"');
+  });
+});
+
+describe("la clase propia de un campo", () => {
+  const L = 'import { TextInput } from "@mantine/core";\n';
+
+  // Mantine cuelga `className` del envoltorio externo del campo; Kapi lo cuelga del control
+  // interno y expone el envoltorio como `fieldClassName`. Traducirlo literal mueve la clase de
+  // elemento y rompe cualquier regla de layout escrita contra ella.
+  it("viaja a `fieldClassName` cuando hay etiqueta, que es cuando hay envoltorio", () => {
+    const r = run('<TextInput className="filtro" label="Buscar" />', L);
+    expect(r.text).toContain('fieldClassName="filtro"');
+    expect(r.text).not.toContain('className="filtro"');
+  });
+
+  // Sin etiqueta no hay envoltorio que estilar y `fieldClassName` se descarta en silencio, así
+  // que la clase tiene que quedarse en el control o desaparece del documento.
+  it("sin etiqueta se queda en `className`, porque no hay envoltorio", () => {
+    const r = run('<TextInput className="filtro" placeholder="Buscar" />', L);
+    expect(r.text).toContain('className="filtro"');
+    expect(r.text).not.toContain("fieldClassName");
+  });
+
+  it("la marca de migración queda en el control, no en el envoltorio", () => {
+    const r = run('<TextInput className="filtro" label="Buscar" />', L, { markClass: "marca" });
+    expect(r.text).toContain('fieldClassName="filtro"');
+    expect(r.text).toContain('className="marca"');
+  });
+
+  it("sin clase propia, la marca sigue yendo al control", () => {
+    const r = run("<TextInput />", L, { markClass: "marca" });
+    expect(r.text).toContain('className="marca"');
+    expect(r.text).not.toContain("fieldClassName");
+  });
+});
+
+describe("el checkbox con descripción", () => {
+  const L = 'import { Checkbox } from "@mantine/core";\n';
+
+  // `KapiCheckbox` sólo acepta `label` y las props nativas: no tiene ranura para una descripción.
+  // Traducirlo igual deja el texto como nodo suelto dentro del `<label>`, que no reserva alto y
+  // se desborda sobre lo que sigue. Medido: la raíz queda en 20px donde Mantine mide 68.
+  it("no se migra, y se avisa", () => {
+    const r = run('<Checkbox label="Superadmin" description="Control total." />', L);
+    expect(r.text).toContain("<Checkbox");
+    expect(r.text).not.toContain("KapiCheckbox");
+    expect(r.report.some((x) => x.prop === "description" && x.component === "Checkbox")).toBe(true);
+  });
+
+  it("sin descripción se migra normal", () => {
+    expect(run('<Checkbox label="Activo" />', L).text).toContain("<KapiCheckbox");
   });
 });

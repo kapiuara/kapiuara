@@ -422,6 +422,102 @@ const buttonTranslator = (ctx) => {
   };
 };
 
+/**
+ * Los campos de Mantine (`TextInput`, `Textarea`) contra `KapiInput` y `KapiTextarea`. Kapi ya
+ * trae la etiqueta, la ayuda y el error en el propio campo, así que no hace falta envolverlo.
+ * `sm` se escribe porque es lo que Mantine dibuja sin que se lo pidan y Kapi no.
+ */
+const fieldTranslator = (kapi) => (ctx) => {
+  const handlers = {
+    description: (v, c, attr) => to(`help${attr.getText(c.sf).slice("description".length)}`),
+    leftSection: (v, c, attr) => to(`startIcon${attr.getText(c.sf).slice("leftSection".length)}`),
+    rightSection: (v, c, attr) => to(`endIcon${attr.getText(c.sf).slice("rightSection".length)}`),
+    // `withAsterisk` es el nombre largo de `required` en Mantine: marcan lo mismo.
+    withAsterisk: (v) => (v.kind === "bool" && v.value ? to("required") : to()),
+    // Mantine cuelga `className` del envoltorio externo del campo; Kapi lo cuelga del control
+    // interno y expone el envoltorio como `fieldClassName`. Traducirlo literal mueve la clase de
+    // elemento, así que una regla de layout escrita contra ella deja de alcanzar lo que medía.
+    // ...pero sólo cuando hay etiqueta: sin ella Kapi no dibuja envoltorio y `fieldClassName` se
+    // descarta en silencio, así que la clase desaparecería del documento. Sin etiqueta NO se
+    // registra manejador: el atributo pasa intacto por la lista de abajo y así no se emite una
+    // edición que se solape con la que agrega la marca de migración.
+    ...(ctx.has("label")
+      ? {
+          className: (v, c, attr) =>
+            to(`fieldClassName${attr.getText(c.sf).slice("className".length)}`)
+        }
+      : {}),
+    size: (v) =>
+      v.kind === "string" && ["sm", "md", "lg"].includes(v.value)
+        ? to(`size="${v.value}"`)
+        : flag("`size` no es `sm`, `md` ni `lg`", "Kapi tiene tres tamaños de campo.")
+  };
+  return {
+    name: kapi,
+    mueveClassName: ctx.has("label"),
+    add: ctx.has("size") ? "" : 'size="sm"',
+    ...translateAttributes(
+      ctx,
+      handlers,
+      new Set([
+        "className", "label", "required", "error", "placeholder", "value", "defaultValue", "disabled",
+        "readOnly", "type", "name", "autoComplete", "autoFocus", "maxLength", "minLength",
+        "inputMode", "pattern", "rows", "minRows", "maxRows", "form"
+      ])
+    )
+  };
+};
+
+/**
+ * `Checkbox` de Mantine contra `KapiCheckbox`. El vocabulario coincide salvo en un punto:
+ * `KapiCheckbox` sólo acepta `label` y las props nativas, no tiene ranura para una descripción.
+ * Traducirla igual deja el texto como nodo suelto dentro del `<label>`, que no reserva alto y se
+ * desborda sobre lo que sigue (medido: la raíz queda en 20px donde Mantine mide 68), así que se
+ * avisa y el elemento se deja como está.
+ */
+const checkboxTranslator = (ctx) => ({
+  name: "KapiCheckbox",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      description: () =>
+        flag(
+          "`description` no tiene equivalente en KapiCheckbox",
+          "KapiCheckbox no dibuja descripción: el texto quedaría suelto dentro de la etiqueta."
+        )
+    },
+    new Set(["label", "checked", "defaultChecked", "indeterminate", "disabled", "readOnly", "value", "name", "required", "error"])
+  )
+});
+
+/** `Skeleton` de Mantine contra `KapiSkeleton`. */
+const skeletonTranslator = (ctx) => {
+  const handlers = {
+    // `circle` de Mantine redondea del todo; Kapi lo pide como radio.
+    circle: (v) =>
+      v.kind === "bool" && v.value
+        ? to('radius="999px"')
+        : flag("`circle` no es un booleano literal", 'Escribe `radius="999px"`.'),
+    radius: (v) =>
+      v.kind === "number"
+        ? to(`radius="${v.value}px"`)
+        : v.kind === "string"
+          ? to(`radius="${NAMED_RADIUS.get(v.value) ?? v.value}"`)
+          : flag("`radius` no es un literal", "Escribe el radio como largo CSS.")
+  };
+  return { name: "KapiSkeleton", add: "", ...translateAttributes(ctx, handlers, new Set(["width", "height", "visible", "animate"])) };
+};
+
+/** Radios con nombre del tema por defecto de Mantine, en px. */
+const NAMED_RADIUS = new Map([
+  ["xs", "2px"],
+  ["sm", "4px"],
+  ["md", "8px"],
+  ["lg", "16px"],
+  ["xl", "32px"]
+]);
+
 /* ───────────────────────── traductores por componente ───────────────────────── */
 
 const PASSTHROUGH = (name, extra) =>
@@ -796,6 +892,10 @@ const REGISTRY = {
     Stack: { translate: flexTranslator("KapiStack", false) },
     Alert: { translate: alertTranslator },
     Button: { translate: buttonTranslator },
+    TextInput: { translate: fieldTranslator("KapiInput") },
+    Textarea: { translate: fieldTranslator("KapiTextarea") },
+    Checkbox: { translate: checkboxTranslator },
+    Skeleton: { translate: skeletonTranslator },
     Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
     "Table.Thead": {
       translate: sectionTranslator("KapiSheetHead"),
@@ -1301,12 +1401,18 @@ export const migrateMantine = (source, { filename = "input.jsx", markClass = "" 
     replacedIdents.add(info.tag.ident);
     const nameNode = opening.tagName;
     const atributos = opening.attributes.properties;
+    // Cuando el traductor se llevó la clase propia al envoltorio (`fieldClassName`), ya no hay
+    // un `className` al que pegarle la marca: hay que escribir uno nuevo para el control.
     const claseExistente =
       markClass &&
+      !plan.mueveClassName &&
       atributos.find(
         (a) => ts.isJsxAttribute(a) && attrName(a) === "className" && a.initializer && ts.isStringLiteral(a.initializer)
       );
-    const marcaSuelta = markClass && !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className");
+    const marcaSuelta =
+      markClass &&
+      (plan.mueveClassName ||
+        !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className"));
     const extra = [plan.add, marcaSuelta ? `className="${markClass}"` : ""].filter(Boolean).join(" ");
     edits.push({
       start: nameNode.getStart(sf),
