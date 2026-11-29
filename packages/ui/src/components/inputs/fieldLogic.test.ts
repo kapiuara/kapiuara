@@ -184,13 +184,31 @@ describe("resolveFieldMessage", () => {
   it("con error, el mensaje es el error y el campo queda inválido", () => {
     expect(resolveFieldMessage("Falta el nombre", "Hasta 50", undefined, undefined)).toEqual({
       message: "Falta el nombre",
+      description: "Hasta 50",
       invalid: true,
       status: "err"
     });
   });
 
-  it("el error reemplaza a la pista, no se muestran los dos", () => {
-    expect(resolveFieldMessage("Falta", "Hasta 50", undefined, undefined).message).toBe("Falta");
+  /*
+   * Antes este test exigía lo contrario —que el error reemplazara a la pista— y se cambió a
+   * propósito: "Hasta 50" no deja de ser cierto porque el campo esté mal, es exactamente lo que
+   * hay que volver a leer para corregirlo. El error manda el estado, el color y el `role="alert"`;
+   * la pista se sigue dibujando arriba, en gris.
+   */
+  it("el error no se come la pista: viaja como `description`", () => {
+    const r = resolveFieldMessage("Falta", "Hasta 50", undefined, undefined);
+    expect(r.message).toBe("Falta");
+    expect(r.description).toBe("Hasta 50");
+  });
+
+  it("sin error no hay `description`, así la pista no se dibuja dos veces", () => {
+    expect(resolveFieldMessage(undefined, "Hasta 50", undefined, undefined)).toEqual({
+      message: "Hasta 50",
+      description: undefined,
+      invalid: undefined,
+      status: undefined
+    });
   });
 
   /*

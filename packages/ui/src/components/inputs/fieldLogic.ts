@@ -182,6 +182,14 @@ export const resolveValidation = (
  * visible —un `aria-invalid` sin mensaje— sin que nada falle. Toda librería de formularios entrega un
  * MENSAJE y no un booleano, así que esa traducción caía en cada campo de cada pantalla.
  *
+ * `description` es la ayuda que SOBREVIVE al error, y es lo único que los dibuja a los dos. Antes
+ * se elegía uno: con error puesto la ayuda desaparecía, así que el campo escondía las
+ * instrucciones de formato justo en el momento en que el usuario más las necesita, que es cuando
+ * se equivocó. "Sin guiones, 11 dígitos" no deja de ser cierto porque el CUIT esté mal; es
+ * exactamente lo que hay que volver a leer. Ahora el error manda el estado, el color y el
+ * `role="alert"`, y la ayuda se sigue dibujando arriba, en gris. Sin error `description` es
+ * `undefined` y se dibuja uno solo: ninguna ayuda se duplica.
+ *
  * `invalid={false}` NO apaga un error que se está mostrando: dejaría el mensaje en gris y sin alerta,
  * que es el agujero que esta prop cierra. Un error que React no pinta (`true`, `""`, `null`) no marca
  * nada, y eso lo decide `present`, no una regla nueva.
@@ -191,7 +199,12 @@ export const resolveFieldMessage = (
   help: ReactNode,
   invalid: boolean | undefined,
   status: KapiFieldStatus | undefined
-): { message: ReactNode; invalid: boolean | undefined; status: KapiFieldVisualStatus | undefined } =>
+): {
+  message: ReactNode;
+  description: ReactNode;
+  invalid: boolean | undefined;
+  status: KapiFieldVisualStatus | undefined;
+} =>
   present(error)
-    ? { message: error, ...resolveValidation(true, status) }
-    : { message: help, ...resolveValidation(invalid, status) };
+    ? { message: error, description: help, ...resolveValidation(true, status) }
+    : { message: help, description: undefined, ...resolveValidation(invalid, status) };

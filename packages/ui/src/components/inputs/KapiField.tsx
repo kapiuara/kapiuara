@@ -105,21 +105,30 @@ export const KapiField = ({
   ...rest
 }: KapiFieldProps) => {
   const autoId = useId();
-  const { message: help, status } = resolveFieldMessage(error, helpProp, invalidProp, statusProp);
+  const {
+    message: help,
+    description,
+    status
+  } = resolveFieldMessage(error, helpProp, invalidProp, statusProp);
   const hasHelp = present(help);
+  const hasDescription = present(description);
   const { controlId, labelId, helpId } = fieldIds({ htmlFor, autoId, helpId: helpIdProp, hasHelp });
+  /* `aria-describedby` acepta una LISTA, así que con error y ayuda se anuncian los dos, en el mismo
+     orden en que se leen: primero la instrucción, después el motivo del rechazo. */
+  const descriptionId = hasDescription ? `${helpId}-desc` : undefined;
+  const describedBy = descriptionId ? `${descriptionId} ${helpId}` : helpId;
   const hasLabel = label != null;
   const ctx = useMemo<KapiFieldContextValue>(
     () =>
       fieldContextValue({
         controlId,
         labelId: hasLabel ? labelId : undefined,
-        helpId,
+        helpId: describedBy,
         required,
         status,
         readOnly
       }),
-    [controlId, labelId, hasLabel, helpId, required, status, readOnly]
+    [controlId, labelId, hasLabel, describedBy, required, status, readOnly]
   );
 
   return (
@@ -139,6 +148,13 @@ export const KapiField = ({
           </label>
         )}
         {children}
+        {/* La ayuda que sobrevive al error: va ANTES del mensaje rojo, para que se lea primero la
+            instrucción y después el motivo del rechazo. Sin error no existe. */}
+        {hasDescription ? (
+          <span id={descriptionId} className={helpClasses(undefined)}>
+            {description}
+          </span>
+        ) : null}
         {hasHelp ? (
           <span
             id={helpId}

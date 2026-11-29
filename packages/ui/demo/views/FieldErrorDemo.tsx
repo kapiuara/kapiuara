@@ -19,7 +19,7 @@ import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
 /**
- * `error` es el motivo por el que un campo está mal, y reemplaza a la pista.
+ * `error` es el motivo por el que un campo está mal. Se suma a la pista, no la reemplaza.
  *
  * Esta vista tiene ruta propia en el catálogo a propósito: así la regresión visual la fotografía en
  * claro y en oscuro, y el gate de contraste de axe mira el rojo del error en los dos temas. Metida
@@ -42,13 +42,14 @@ export function FieldErrorDemo() {
   return (
     <DemoPage
       title="Errores de campo"
-      subtitle="El motivo por el que un campo está mal: reemplaza a la pista, lo marca inválido e interrumpe. La librería no valida —el motor lo elige la app—; esto es la presentación del resultado."
+      subtitle="El motivo por el que un campo está mal: se suma a la pista, lo marca inválido e interrumpe. La librería no valida —el motor lo elige la app—; esto es la presentación del resultado."
     >
-      <DemoCard title="El error reemplaza a la pista">
+      <DemoCard title="El error se suma a la pista">
         <KapiText size="sm" muted>
           Un campo tiene una pista (<code className="kapi-code">help</code>) y, cuando algo está mal, un
-          motivo (<code className="kapi-code">error</code>). El motivo ocupa el lugar de la pista, se pinta en
-          rojo, lleva ícono e interrumpe al lector de pantalla.
+          motivo (<code className="kapi-code">error</code>). El motivo se pinta en rojo, lleva ícono e
+          interrumpe al lector de pantalla, y la pista SIGUE ahí: «Hasta 50 caracteres» no deja de ser cierto
+          porque el campo esté mal, es justo lo que hay que volver a leer para corregirlo.
         </KapiText>
         <KapiGrid min={240} gap={4}>
           <KapiInput label="Sin error" help="Hasta 50 caracteres" defaultValue="Ana Pérez" />
