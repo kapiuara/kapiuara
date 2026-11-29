@@ -880,7 +880,35 @@ usuario.
           correcta.** Mis dos primeros tests miraban el elemento equivocado —`KapiCountdown` envuelve
           en `KapiTooltip`, así que `firstElementChild` es el wrapper—. Lección: al verificar un
           `data-slot` hay que apuntar al elemento por rol o selector, nunca por posición.
-      - **FALTAN 21 bloques.** Mapa MEDIDO el 2026-11-28 contra el CSS y los `.tsx`, que corrige
+      - **LOTE 11 (2026-11-28, `96568ca2`): SIETE de los once de `layout`**, 48 partes,
+        **delegado**. La lista baja de **21 a 14** y `publicApi.test.ts` de 602 a **609**.
+        - **Paró en cuatro bloques y estuvo bien que parara: la superficie que le derivé estaba
+          mal.** `ctxmenu`, `ctxitem`, `ctxpanel` y `panelgroup` se dibujan desde `navigation/` y
+          `overlays/`, que no estaban autorizadas, y **un bloque no se puede sacar de
+          `PENDING_BLOCKS` a medias**: la regla 1 exige que toda clase `kapi-x__*` dibujada en
+          cualquier archivo esté en el catálogo o en `NOT_A_SLOT`, y mandar ahí clases que sí son
+          retocables sería escribir un motivo falso. Reportó las rutas en vez de editar fuera de la
+          lista, que es exactamente lo que tiene que hacer un escritor acotado.
+        - **MI ERROR, y la lección es del método:** derivé la superficie con un grep del texto
+          crudo, que **matchea comentarios**. De ahí salieron dos datos falsos: que
+          `KapiContextSlot.tsx` dibuja `kapi-panelgroup` (lo nombra sólo dentro de un comentario, y
+          el escáner del gate quita comentarios antes de barrer) y que `menuList.tsx` vive en
+          `navigation/` cuando está en `overlays/`. **Para derivar una superficie hay que medir con
+          los comentarios quitados y verificar que cada ruta exista en el disco.**
+        - **`divider` no declara `root` por un motivo NUEVO**: no es que una receta arme la clase,
+          es que tiene **dos raíces distintas** según lleve texto o no. Un `data-slot` que apareciera
+          sólo en una de las dos formas contesta mal la pregunta del atributo.
+        - **`notificationBell` separa `root` del `panel`** portaleado: son dos árboles del DOM y no
+          se alcanzan uno desde el otro.
+        - **HALLAZGO DEL CONTRATO, verificado en mi spot check: las reglas del gate no se solapan.**
+          Una clase **mal escrita** en un `<x>Slots.ts` NO la caza `slots.test.tsx` —el elemento
+          recibe igual la clase que diga la tabla: 90 tests en verde con el typo puesto— y la caza
+          **sólo la regla 4**, que exige que cada clase del catálogo exista en algún CSS. Hay que
+          correr las dos, y una mutación de clase que sólo mire el test de DOM no mide nada.
+        - Se quitó un comentario **mentiroso** de `PENDING_BLOCKS` ("Los tres gráficos se convierten
+          juntos"): ya estaban en el catálogo y el comentario había quedado colgado delante de otro
+          bloque. Un comentario desactualizado en una lista de excepciones miente dos veces.
+      - **FALTAN 14 bloques.** Mapa REMEDIDO el 2026-11-28 sin comentarios contra el CSS y los `.tsx`, que corrige
         tres carpetas que este documento tenía mal de arrastre: `display` **cerrado en el lote 10**,
         `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
         (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
