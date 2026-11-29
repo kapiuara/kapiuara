@@ -1322,6 +1322,35 @@ usuario.
       > O sea que **Kapi no modela el espaciado de fila en ningún nivel**, ni de raíz ni por tabla.
       > La decisión no es «por tabla o de raíz»: es si el sistema incorpora ese eje.
 
+      **RESUELTO el 2026-11-29. El sistema incorpora el eje, de raíz.** Commits `887c3d01` (el
+      token) y `b1bb9210` (el codemod).
+
+      - **`--kapi-row-y`: 10 / 13 / 16 px** por densidad, y la celda de `.kapi-table2` lo lee en
+        vez del `13px` clavado. **El default no se mueve**, así que no cambia una sola baseline de
+        quien no pida densidad: 454/454 visuales en verde.
+      - **La decisión es de la app, no de cada tabla**, que es la diferencia con Mantine: se pide
+        una vez en la raíz y la toman todas las tablas. Un override por tabla era la otra opción y
+        se descartó: devuelve la decisión a los 15 lugares de los que el design system la sacó.
+      - **El codemod descarta `verticalSpacing` AVISANDO** en vez de abortar la familia. Eso
+        **desbloquea los 191 call sites**. El aviso dice que pase `density` a `KapiRoot`; un drop
+        silencioso dejaría la tabla con otra densidad sin que nadie se entere.
+      - `horizontalSpacing` **sigue bloqueando**: ese eje no tiene token. Su mensaje viejo decía que
+        «la única densidad alternativa es `density="card"`», que ya era falso, y quedó corregido.
+
+      **Dos cosas que el repo ya tenía y que hicieron el trabajo:**
+
+      1. **`densityScale.test.mjs` exigía que un token del bloque de densidad lo lea alguien** —su
+         comentario decía que «un token más acá sin que los controles lo lean dejaría una UI a medio
+         densificar»—. Agregar `--kapi-row-y` lo puso en rojo solo, que era el RED correcto.
+      2. **El techo de bytes del CSS base.** Subirlo está declarado como una decisión, no como un
+         trámite. Se subió 100 bytes con el motivo escrito: no es un estilo nuevo, es una regla de
+         la base que pasa a leer un token, y esa regla vive ahí por necesidad.
+
+      **Y un filo del método que volví a comer**: restaurar con `git checkout <archivo>` después de
+      mutar un CSS revierte el archivo **entero** y se lleva puesto el trabajo sin commitear. Pasó
+      con `tokens.css` y `kapi.css` a la vez. El repo ya lo tenía anotado en T3. Se restaura con el
+      inverso puntual o con una copia previa, nunca con `checkout`.
+
       **El piloto encontró DOS defectos del codemod, los dos arreglados** (ver T14 y el log L9).
       Ninguno salía de leer el código: salieron de correr la suite de `portal`, que pasó de 354
       verdes a 4 rotos con el codemod original, con 0 errores reportados.
