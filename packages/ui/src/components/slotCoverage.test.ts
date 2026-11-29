@@ -73,27 +73,18 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
  * y sólo puede achicarse: cada bloque que se cubre sale de acá en el mismo commit.
  */
 const PENDING_BLOCKS: readonly string[] = [
-  "kapi-accesscard",
-  "kapi-acct",
   "kapi-actcol",
-  "kapi-bell",
   "kapi-cell",
   "kapi-ctxitem",
   "kapi-ctxlist",
   "kapi-ctxmenu",
   "kapi-ctxpanel",
   "kapi-ctxrec",
-  "kapi-ctxslot",
-  "kapi-divider-labeled",
   "kapi-dp",
   "kapi-evcal",
   "kapi-expandcol",
   "kapi-inputgroup",
-  // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
-  // dejaría tres componentes hermanos con contratos distintos.
-  "kapi-masonry",
   "kapi-panelgroup",
-  "kapi-scroll-area",
   "kapi-tablefoot",
   "kapi-tip"
 ];
@@ -111,6 +102,9 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   kapisel__sr: "texto sólo para lectores de pantalla",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
+  "kapi-accesscard__sr":
+    "texto sólo para lectores de pantalla (el aviso de pestaña nueva del enlace con `newTab`)",
+  "kapi-bell__sr": "texto sólo para lectores de pantalla (la marca «Sin leer» de cada notificación)",
   "kapi-accordion__clip":
     "igual que `kapi-collapse__clip`, del que copia el CSS exacto (`min-height: 0; overflow: hidden`): existe sólo para que la fila del grid pueda llegar a 0fr, y retocarlo rompería la animación",
   "kapi-accordion__title":
@@ -310,6 +304,68 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     actions: "kapi-panelcard__actions",
     body: "kapi-card__body",
     footer: "kapi-card__foot"
+  },
+  accessCard: {
+    root: "kapi-accesscard",
+    icon: "kapi-accesscard__icon",
+    text: "kapi-accesscard__txt",
+    title: "kapi-accesscard__title",
+    description: "kapi-accesscard__desc",
+    affordance: "kapi-accesscard__go"
+  },
+  accountMenu: {
+    root: "kapi-acct",
+    backdrop: "kapi-acct__backdrop",
+    head: "kapi-acct__head",
+    avatar: "kapi-acct__av",
+    who: "kapi-acct__who",
+    name: "kapi-acct__name",
+    email: "kapi-acct__mail",
+    body: "kapi-acct__body",
+    item: "kapi-acct__item",
+    label: "kapi-acct__label",
+    badge: "kapi-acct__badge",
+    separator: "kapi-acct__sep",
+    row: "kapi-acct__row",
+    rowLabel: "kapi-acct__rowlabel",
+    segmented: "kapi-acct__seg"
+  },
+  contextSlot: {
+    root: "kapi-ctxslot",
+    resize: "kapi-ctxslot__resize",
+    inner: "kapi-ctxslot__inner",
+    reopen: "kapi-ctxslot__reopen",
+    backdrop: "kapi-ctxslot__backdrop"
+  },
+  divider: {
+    text: "kapi-divider-labeled__text"
+  },
+  masonry: {
+    root: "kapi-masonry",
+    item: "kapi-masonry__item"
+  },
+  notificationBell: {
+    root: "kapi-bell",
+    badge: "kapi-bell__badge",
+    panel: "kapi-bell__panel",
+    head: "kapi-bell__head",
+    title: "kapi-bell__title",
+    link: "kapi-bell__link",
+    state: "kapi-bell__state",
+    list: "kapi-bell__list",
+    item: "kapi-bell__item",
+    icon: "kapi-bell__icon",
+    body: "kapi-bell__body",
+    itemTitle: "kapi-bell__itemtitle",
+    description: "kapi-bell__desc",
+    date: "kapi-bell__date",
+    dot: "kapi-bell__dot",
+    foot: "kapi-bell__foot"
+  },
+  scrollArea: {
+    root: "kapi-scroll-area",
+    viewport: "kapi-scroll-area__viewport",
+    edge: "kapi-scroll-area__edge"
   },
   modal: {
     overlay: "kapi-modal-overlay",

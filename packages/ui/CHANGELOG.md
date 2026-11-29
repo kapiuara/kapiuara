@@ -125,6 +125,19 @@
 
   Suma los tipos `Kapi<X>ClassNames` de los once.
 
+- **Siete componentes de `layout` declaran sus partes**, 48 en total: `KapiAccessCard`,
+  `KapiNotificationBell`, `KapiDivider`, `KapiMasonry`, `KapiScrollArea`, `KapiContextSlot` y
+  `KapiAccountMenu`. La lista de bloques pendientes baja a 14.
+
+  `KapiNotificationBell` separa `root` (el botón) de `panel` (el popover portaleado): son dos
+  árboles del DOM y no se alcanzan uno desde el otro.
+
+  `KapiDivider` **no declara `root`**, y no porque una receta arme la clase: tiene dos raíces
+  distintas según lleve texto o no, y un `data-slot` que apareciera sólo en una de las dos formas
+  contestaría mal la pregunta que el atributo existe para contestar.
+
+  Suma los tipos `Kapi<X>ClassNames` de los siete.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

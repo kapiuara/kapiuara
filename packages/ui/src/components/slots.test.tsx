@@ -19,8 +19,14 @@ import { KapiTabs } from "./navigation/KapiTabs";
 import { KapiWizard } from "./navigation/KapiWizard";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
+import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiAccountMenu } from "./layout/KapiAccountMenu";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
+import { KapiDivider } from "./layout/KapiDivider";
+import { KapiMasonry } from "./layout/KapiMasonry";
+import { KapiNotificationBell } from "./layout/KapiNotificationBell";
+import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
 import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
@@ -131,6 +137,41 @@ hotkeyRegistry.register({ combo: "mod+k", description: "Buscar", group: "Navegac
 
 // El store de toasts es global al módulo: lo que deja un fixture lo vería el siguiente test.
 afterEach(() => act(() => toastStore.getSnapshot().forEach((t) => toastStore.remove(t.id))));
+
+/*
+ * Geometría simulada para `KapiScrollArea`: en jsdom `clientWidth`/`scrollWidth` valen 0, así que
+ * no habría ningún borde con más contenido y las zonas de paginado (la parte `edge`) no se
+ * dibujarían nunca. Se simula con getters en el prototipo, igual que en `KapiScrollArea.test.tsx`, y
+ * tiene que estar puesta ANTES del render porque la primera medición es sincrónica en el layout
+ * effect — de ahí que la llame el fixture y no un `after`. Con `scrollLeft` en 0 sobra contenido
+ * sólo al final, que es la zona que alcanza para la parte.
+ */
+const SCROLL_GEO = { clientWidth: 200, scrollWidth: 1000, clientHeight: 100, scrollHeight: 500 } as const;
+const conGeometriaDeScroll = () => {
+  for (const key of Object.keys(SCROLL_GEO) as Array<keyof typeof SCROLL_GEO>)
+    Object.defineProperty(HTMLElement.prototype, key, {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("kapi-scroll-area__viewport") ? SCROLL_GEO[key] : 0;
+      }
+    });
+};
+// Repone el getter de jsdom (devuelve 0) para no contaminar al resto del archivo.
+afterEach(() => {
+  for (const key of Object.keys(SCROLL_GEO))
+    Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => 0 });
+});
+
+const BELL_NOW = new Date("2026-03-12T12:00:00.000Z");
+const BELL_ITEMS = [
+  {
+    id: "a",
+    title: "Recordatorio",
+    description: "Vence mañana",
+    date: "2026-03-12T11:00:00.000Z",
+    icon: <span>•</span>
+  }
+];
 
 const BAR_CATS = ["Ene", "Feb", "Mar"];
 const BAR_SERIES = [
@@ -896,6 +937,94 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  accessCard: (m) => ({
+    // Con `href` sale como `<a>`; `description` y el chevron (sin `external`) completan las partes.
+    renders: [
+      {
+        ui: (
+          <KapiAccessCard
+            icon={<span>•</span>}
+            title="Trámites"
+            description="Seguimiento de expedientes"
+            href="/tramites"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  accountMenu: (m) => ({
+    // `badge` pide `notificationsCount > 0`; el separador y la fila de tema son ítems fijos.
+    renders: [
+      {
+        ui: (
+          <KapiAccountMenu
+            open
+            onClose={() => {}}
+            user={{ name: "Ana Pérez", email: "ana@ucu.edu.uy", role: "Administración" }}
+            notificationsCount={3}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  contextSlot: (m) => ({
+    // `resize` existe sólo con `resizable`, abierto y en escritorio; `reopen` sale con el modo plegado
+    // por defecto (`hidden`).
+    renders: [
+      {
+        ui: (
+          <KapiContextSlot title="Filtros" resizable defaultOpen classNames={m}>
+            panel
+          </KapiContextSlot>
+        )
+      }
+    ]
+  }),
+  divider: (m) => ({
+    // El rótulo existe sólo en la forma horizontal con `label`.
+    renders: [{ ui: <KapiDivider label="o" classNames={m} /> }]
+  }),
+  masonry: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiMasonry classNames={m}>
+            <div>uno</div>
+            <div>dos</div>
+          </KapiMasonry>
+        )
+      }
+    ]
+  }),
+  notificationBell: (m) => ({
+    /*
+     * Dos renders: `state` ocupa el LUGAR de la lista (cargando o vacío), así que no puede salir en
+     * el mismo que `list`. El primero abre el panel con una notificación sin leer, con ícono, bajada
+     * y fecha (de ahí `icon`, `body`, `itemTitle`, `description`, `date` y `dot`), más los dos
+     * botones de texto y el pie; el segundo sólo el aviso de carga. `now` fijo: la fecha es relativa.
+     */
+    renders: [
+      {
+        ui: (
+          <KapiNotificationBell
+            defaultOpen
+            items={BELL_ITEMS}
+            now={BELL_NOW}
+            onMarkAllRead={() => {}}
+            onViewAll={() => {}}
+            classNames={m}
+          />
+        )
+      },
+      { ui: <KapiNotificationBell defaultOpen loading items={[]} now={BELL_NOW} classNames={m} /> }
+    ]
+  }),
+  scrollArea: (m) => {
+    conGeometriaDeScroll();
+    return { renders: [{ ui: <KapiScrollArea classNames={m}>contenido ancho</KapiScrollArea> }] };
+  },
   modal: (m) => ({
     renders: [
       {

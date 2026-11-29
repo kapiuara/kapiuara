@@ -1,9 +1,14 @@
 import { Children, isValidElement, type CSSProperties, type HTMLAttributes, type Ref } from "react";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
 import { gapValue, gridColumns, type KapiGap } from "./layoutPrimitives";
+import { MASONRY_SLOTS } from "./masonrySlots";
 import { MASONRY_ROW_UNIT } from "./masonryLogic";
 import { useMasonrySpans } from "./useMasonrySpans";
 import "./KapiMasonry.css";
+
+/** Partes de `KapiMasonry` que acepta `classNames` (`root`, `item`). */
+export type KapiMasonryClassNames = KapiClassNames<"masonry">;
 
 export type KapiMasonryProps = HTMLAttributes<HTMLDivElement> & {
   /** Separación entre ítems, en los dos ejes: número = px, string = largo CSS. Default 12px. */
@@ -19,6 +24,11 @@ export type KapiMasonryProps = HTMLAttributes<HTMLDivElement> & {
   rowUnit?: number | undefined;
   /** Ref al contenedor de la grilla. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /**
+   * Clases por parte (`root`, `item`): `classNames={{ item: "mi-celda" }}`. Se suman a las propias,
+   * sin reemplazarlas. Cada parte además lleva `data-slot="masonry-<parte>"`.
+   */
+  classNames?: KapiMasonryClassNames | undefined;
 };
 
 /**
@@ -38,6 +48,7 @@ export function KapiMasonry({
   cols,
   rowUnit = MASONRY_ROW_UNIT,
   className,
+  classNames,
   style,
   children,
   ref,
@@ -59,14 +70,14 @@ export function KapiMasonry({
     <div
       {...rest}
       ref={ref}
-      className={joinClasses("kapi-masonry", measured && "is-measured", className)}
+      {...slot(MASONRY_SLOTS, "root", classNames, measured && "is-measured", className)}
       style={gridStyle}
     >
       {items.map((child, index) => (
         <div
           key={isValidElement(child) && child.key !== null ? child.key : index}
           ref={register(index)}
-          className="kapi-masonry__item"
+          {...slot(MASONRY_SLOTS, "item", classNames)}
           style={{ gridRowEnd: `span ${spans[index] ?? 1}` }}
         >
           {child}

@@ -19,7 +19,9 @@ import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { assignRef, focusLeaves } from "../inputs/fieldLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { KapiOverlayPortal } from "../overlays/overlayPortal";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { NOTIFICATION_BELL_SLOTS } from "./notificationBellSlots";
 import {
   NOTIFICATION_BELL_PLACEMENT,
   badgeText,
@@ -75,6 +77,9 @@ export const DEFAULT_NOTIFICATION_BELL_LABELS: KapiNotificationBellLabels = {
   loading: "Cargando notificaciones…"
 };
 
+/** Partes de `KapiNotificationBell` que acepta `classNames` (el botón y el panel; ver `notificationBellSlots.ts`). */
+export type KapiNotificationBellClassNames = KapiClassNames<"notificationBell">;
+
 type OwnKeys = "children" | "type" | "onChange" | "onSelect" | "defaultValue" | "value";
 
 /** Los atributos nativos (`className`, `style`, `id`, `onClick`, `aria-label`…) van al botón de la campana. */
@@ -111,6 +116,12 @@ export type KapiNotificationBellProps<Id extends string = string> = Omit<
   now?: Date | undefined;
   /** Ref al botón de la campana. */
   ref?: Ref<HTMLButtonElement> | undefined;
+  /**
+   * Clases por parte (`root`, `badge`, `panel`, `item`…): `classNames={{ panel: "mi-panel" }}`. Se
+   * suman a las propias, sin reemplazarlas. Cada parte además lleva
+   * `data-slot="notificationBell-<parte>"`.
+   */
+  classNames?: KapiNotificationBellClassNames | undefined;
 };
 
 const ITEM_SELECTOR = "[data-menu-index]";
@@ -139,6 +150,7 @@ export function KapiNotificationBell<Id extends string = string>({
   now: nowProp,
   ref,
   className,
+  classNames,
   onClick,
   "aria-label": ariaLabel,
   ...rest
@@ -236,7 +248,7 @@ export function KapiNotificationBell<Id extends string = string>({
           assignRef(ref, el);
         }}
         type="button"
-        className={joinClasses("kapi-bell", className)}
+        {...slot(NOTIFICATION_BELL_SLOTS, "root", classNames, className)}
         aria-label={ariaLabel ?? bellTriggerLabel(tx.title, unread, tx.unread)}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -249,7 +261,7 @@ export function KapiNotificationBell<Id extends string = string>({
       >
         <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
         {badge && (
-          <span className="kapi-bell__badge" aria-hidden="true">
+          <span {...slot(NOTIFICATION_BELL_SLOTS, "badge", classNames)} aria-hidden="true">
             {badge}
           </span>
         )}
@@ -262,30 +274,34 @@ export function KapiNotificationBell<Id extends string = string>({
             role="dialog"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="kapi-bell__panel"
+            {...slot(NOTIFICATION_BELL_SLOTS, "panel", classNames)}
             style={placeStyle}
             onKeyDown={onPanelKeyDown}
             onBlur={onPanelBlur}
           >
-            <div className="kapi-bell__head">
-              <h2 id={titleId} className="kapi-bell__title">
+            <div {...slot(NOTIFICATION_BELL_SLOTS, "head", classNames)}>
+              <h2 id={titleId} {...slot(NOTIFICATION_BELL_SLOTS, "title", classNames)}>
                 {tx.title}
               </h2>
               {onMarkAllRead && unread > 0 && !loading && (
-                <button type="button" className="kapi-bell__link" onClick={markAll}>
+                <button
+                  type="button"
+                  {...slot(NOTIFICATION_BELL_SLOTS, "link", classNames)}
+                  onClick={markAll}
+                >
                   {tx.markAllRead}
                 </button>
               )}
             </div>
             {loading ? (
-              <div className="kapi-bell__state" role="status">
+              <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)} role="status">
                 <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" />
                 {tx.loading}
               </div>
             ) : items.length === 0 ? (
-              <div className="kapi-bell__state">{emptyMessage ?? tx.empty}</div>
+              <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)}>{emptyMessage ?? tx.empty}</div>
             ) : (
-              <ul className="kapi-bell__list" aria-labelledby={titleId}>
+              <ul {...slot(NOTIFICATION_BELL_SLOTS, "list", classNames)} aria-labelledby={titleId}>
                 {items.map((item, index) => {
                   const dateTime = item.date === undefined ? null : notificationDateTime(item.date);
                   const select = (e: ReactMouseEvent<HTMLElement>) => {
@@ -295,28 +311,32 @@ export function KapiNotificationBell<Id extends string = string>({
                   const content = (
                     <>
                       {item.icon && (
-                        <span className="kapi-bell__icon" aria-hidden="true">
+                        <span {...slot(NOTIFICATION_BELL_SLOTS, "icon", classNames)} aria-hidden="true">
                           {item.icon}
                         </span>
                       )}
-                      <span className="kapi-bell__body">
-                        <span className="kapi-bell__itemtitle">{item.title}</span>
-                        {item.description && <span className="kapi-bell__desc">{item.description}</span>}
+                      <span {...slot(NOTIFICATION_BELL_SLOTS, "body", classNames)}>
+                        <span {...slot(NOTIFICATION_BELL_SLOTS, "itemTitle", classNames)}>{item.title}</span>
+                        {item.description && (
+                          <span {...slot(NOTIFICATION_BELL_SLOTS, "description", classNames)}>
+                            {item.description}
+                          </span>
+                        )}
                         {dateTime !== null && (
-                          <time className="kapi-bell__date" dateTime={dateTime}>
+                          <time {...slot(NOTIFICATION_BELL_SLOTS, "date", classNames)} dateTime={dateTime}>
                             {formatRelativeTime(item.date!, now, locale)}
                           </time>
                         )}
                       </span>
                       {!item.read && (
-                        <span className="kapi-bell__dot">
+                        <span {...slot(NOTIFICATION_BELL_SLOTS, "dot", classNames)}>
                           <span className="kapi-bell__sr">{tx.unreadItem}</span>
                         </span>
                       )}
                     </>
                   );
                   const itemProps = {
-                    className: joinClasses("kapi-bell__item", !item.read && "is-unread"),
+                    ...slot(NOTIFICATION_BELL_SLOTS, "item", classNames, !item.read && "is-unread"),
                     "data-menu-index": index,
                     onClick: select
                   };
@@ -337,10 +357,10 @@ export function KapiNotificationBell<Id extends string = string>({
               </ul>
             )}
             {onViewAll && (
-              <div className="kapi-bell__foot">
+              <div {...slot(NOTIFICATION_BELL_SLOTS, "foot", classNames)}>
                 <button
                   type="button"
-                  className="kapi-bell__link"
+                  {...slot(NOTIFICATION_BELL_SLOTS, "link", classNames)}
                   onClick={() => {
                     onViewAll();
                     closeAndReturn();

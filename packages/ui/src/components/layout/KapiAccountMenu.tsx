@@ -23,7 +23,10 @@ import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { isActionMenuItem, submenuKeyAction, type MenuActionItem } from "../overlays/menuButtonLogic";
 import { MenuEntry, useMenuSubmenus } from "../overlays/menuList";
 import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { ACCOUNT_MENU_SLOTS } from "./accountMenuSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import "../overlays/overlays.css";
 import "./KapiAccountMenu.css";
@@ -39,6 +42,9 @@ export type KapiAccountMenuUser = {
   /** Pisa las iniciales calculadas desde `name`. */
   initials?: string | undefined;
 };
+
+/** Partes de `KapiAccountMenu` que acepta `classNames` (la cabecera del usuario, los ítems fijos y la fila de tema). */
+export type KapiAccountMenuClassNames = KapiClassNames<"accountMenu">;
 
 /** Ítems fijos del menú de cuenta, para ocultarlos con `hideBuiltins`. */
 export type KapiAccountMenuBuiltin = "notifications" | "profile" | "config" | "theme" | "logout";
@@ -80,6 +86,12 @@ export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
    * elemento que tenía el foco al abrir (normalmente el botón que lo abrió).
    */
   triggerRef?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * Clases por parte (`root`, `head`, `item`, `label`…): `classNames={{ item: "mi-fila" }}`. Se suman
+   * a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="accountMenu-<parte>"`.
+   * Los ítems de `items` los dibuja el renderer compartido de menús y no reciben estas clases.
+   */
+  classNames?: KapiAccountMenuClassNames | undefined;
 };
 
 export type KapiAccountMenuLabels = {
@@ -110,17 +122,22 @@ export const DEFAULT_ACCOUNT_MENU_LABELS: KapiAccountMenuLabels = {
 
 const ICON = { size: 18, strokeWidth: 1.8 } as const;
 
-type SegProps = { label: string; children: ReactNode };
+type SegProps = {
+  label: string;
+  children: ReactNode;
+  /** Las clases por parte del menú: la fila es suya (`row`, `rowLabel`, `segmented`), no de otro componente. */
+  classNames?: KapiAccountMenuClassNames | undefined;
+};
 
 /** Fila de opciones exclusivas (tema, fuente): `group` nombrado por su etiqueta, con `menuitemradio`. */
-const SegRow = ({ label, children }: SegProps) => {
+const SegRow = ({ label, children, classNames }: SegProps) => {
   const labelId = useId();
   return (
-    <div className="kapi-acct__row" role="group" aria-labelledby={labelId}>
-      <span id={labelId} className="kapi-acct__rowlabel">
+    <div {...slot(ACCOUNT_MENU_SLOTS, "row", classNames)} role="group" aria-labelledby={labelId}>
+      <span id={labelId} {...slot(ACCOUNT_MENU_SLOTS, "rowLabel", classNames)}>
         {label}
       </span>
-      <div className="kapi-acct__seg">{children}</div>
+      <div {...slot(ACCOUNT_MENU_SLOTS, "segmented", classNames)}>{children}</div>
     </div>
   );
 };
@@ -155,6 +172,7 @@ export function KapiAccountMenu({
   ref,
   triggerRef,
   className,
+  classNames,
   style
 }: KapiAccountMenuProps) {
   const { preference, setPreference } = useKapiTheme();
@@ -263,7 +281,7 @@ export function KapiAccountMenu({
         No lo "corrijas" mirando el nombre de la clase.
       */}
       <div
-        className="kapi-acct__backdrop"
+        {...slot(ACCOUNT_MENU_SLOTS, "backdrop", classNames)}
         data-closing={closing || undefined}
         onClick={() => onClose("outside")}
         aria-hidden="true"
@@ -271,7 +289,7 @@ export function KapiAccountMenu({
       <div
         ref={menuRefs}
         id={id}
-        className={joinClasses("kapi-acct", className)}
+        {...slot(ACCOUNT_MENU_SLOTS, "root", classNames, className)}
         style={style}
         role="menu"
         data-closing={closing || undefined}
@@ -279,27 +297,33 @@ export function KapiAccountMenu({
         aria-label={tx.menu}
         onKeyDown={onMenuKeyDown}
       >
-        <div className="kapi-acct__head">
-          <span className="kapi-acct__av">{user.initials ?? initialsFrom(user.name)}</span>
-          <div className="kapi-acct__who">
-            <div className="kapi-acct__name">{user.name}</div>
-            <div className="kapi-acct__mail">{user.role ? `${user.email} · ${user.role}` : user.email}</div>
+        <div {...slot(ACCOUNT_MENU_SLOTS, "head", classNames)}>
+          <span {...slot(ACCOUNT_MENU_SLOTS, "avatar", classNames)}>
+            {user.initials ?? initialsFrom(user.name)}
+          </span>
+          <div {...slot(ACCOUNT_MENU_SLOTS, "who", classNames)}>
+            <div {...slot(ACCOUNT_MENU_SLOTS, "name", classNames)}>{user.name}</div>
+            <div {...slot(ACCOUNT_MENU_SLOTS, "email", classNames)}>
+              {user.role ? `${user.email} · ${user.role}` : user.email}
+            </div>
           </div>
         </div>
-        <div className="kapi-acct__body">
+        <div {...slot(ACCOUNT_MENU_SLOTS, "body", classNames)}>
           {shows("notifications") && (
             <button
               type="button"
               role="menuitem"
               {...itemProps()}
-              className="kapi-acct__item"
+              {...slot(ACCOUNT_MENU_SLOTS, "item", classNames)}
               onClick={act(onNotifications)}
             >
-              <span className="kapi-acct__label">
+              <span {...slot(ACCOUNT_MENU_SLOTS, "label", classNames)}>
                 <Bell {...ICON} color="var(--kapi-ink-3)" />
                 {tx.notifications}
               </span>
-              {notificationsCount > 0 && <span className="kapi-acct__badge">{notificationsCount}</span>}
+              {notificationsCount > 0 && (
+                <span {...slot(ACCOUNT_MENU_SLOTS, "badge", classNames)}>{notificationsCount}</span>
+              )}
             </button>
           )}
           {shows("profile") && (
@@ -307,10 +331,10 @@ export function KapiAccountMenu({
               type="button"
               role="menuitem"
               {...itemProps()}
-              className="kapi-acct__item"
+              {...slot(ACCOUNT_MENU_SLOTS, "item", classNames)}
               onClick={act(onProfile)}
             >
-              <span className="kapi-acct__label">
+              <span {...slot(ACCOUNT_MENU_SLOTS, "label", classNames)}>
                 <User {...ICON} color="var(--kapi-ink-3)" />
                 {tx.profile}
               </span>
@@ -321,17 +345,20 @@ export function KapiAccountMenu({
               type="button"
               role="menuitem"
               {...itemProps()}
-              className="kapi-acct__item"
+              {...slot(ACCOUNT_MENU_SLOTS, "item", classNames)}
               onClick={act(onConfig)}
             >
-              <span className="kapi-acct__label">
+              <span {...slot(ACCOUNT_MENU_SLOTS, "label", classNames)}>
                 <Settings {...ICON} color="var(--kapi-ink-3)" />
                 {tx.config}
               </span>
             </button>
           )}
           {customItems.map((it, i) => {
-            if (it.sep) return <div key={`s${i}`} role="separator" className="kapi-acct__sep" />;
+            if (it.sep)
+              return (
+                <div key={`s${i}`} role="separator" {...slot(ACCOUNT_MENU_SLOTS, "separator", classNames)} />
+              );
             if (!isActionMenuItem(it))
               return (
                 <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
@@ -355,7 +382,7 @@ export function KapiAccountMenu({
             );
           })}
           {shows("theme") && (
-            <SegRow label={tx.theme}>
+            <SegRow label={tx.theme} classNames={classNames}>
               {themeOptions.map((o) => (
                 <button
                   key={o.key}
@@ -371,16 +398,16 @@ export function KapiAccountMenu({
               ))}
             </SegRow>
           )}
-          {shows("logout") && <div role="separator" className="kapi-acct__sep" />}
+          {shows("logout") && <div role="separator" {...slot(ACCOUNT_MENU_SLOTS, "separator", classNames)} />}
           {shows("logout") && (
             <button
               type="button"
               role="menuitem"
               {...itemProps()}
-              className="kapi-acct__item kapi-acct__item--danger"
+              {...slot(ACCOUNT_MENU_SLOTS, "item", classNames, "kapi-acct__item--danger")}
               onClick={act(onLogout)}
             >
-              <span className="kapi-acct__label">
+              <span {...slot(ACCOUNT_MENU_SLOTS, "label", classNames)}>
                 <LogOut {...ICON} color="var(--kapi-danger)" />
                 {tx.logout}
               </span>
