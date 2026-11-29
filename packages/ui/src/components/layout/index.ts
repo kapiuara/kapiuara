@@ -22,7 +22,11 @@ export type {
   KapiRailZone
 } from "./KapiRail";
 export { KapiContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./KapiContextSlot";
-export type { KapiContextSlotProps, KapiContextSlotLabels } from "./KapiContextSlot";
+export type {
+  KapiContextSlotClassNames,
+  KapiContextSlotProps,
+  KapiContextSlotLabels
+} from "./KapiContextSlot";
 export {
   KapiPanelDivider,
   KapiPanelHint,
@@ -35,10 +39,11 @@ export type { KapiPanelItemProps, KapiPanelSearchProps } from "./KapiPanelParts"
 export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
 export type { KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";
-export type { KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
+export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";
 export type {
   KapiAccountMenuBuiltin,
+  KapiAccountMenuClassNames,
   KapiAccountMenuProps,
   KapiAccountMenuUser,
   KapiAccountMenuLabels
@@ -46,12 +51,13 @@ export type {
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {
   KapiNotification,
+  KapiNotificationBellClassNames,
   KapiNotificationBellLabels,
   KapiNotificationBellProps
 } from "./KapiNotificationBell";
 export { NOTIFICATION_BELL_PLACEMENT } from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
-export type { KapiAccessCardProps } from "./KapiAccessCard";
+export type { KapiAccessCardClassNames, KapiAccessCardProps } from "./KapiAccessCard";
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";
@@ -67,9 +73,9 @@ export type { KapiClusterProps } from "./KapiCluster";
 export { KapiGrid } from "./KapiGrid";
 export type { KapiGridProps } from "./KapiGrid";
 export { KapiMasonry } from "./KapiMasonry";
-export type { KapiMasonryProps } from "./KapiMasonry";
+export type { KapiMasonryClassNames, KapiMasonryProps } from "./KapiMasonry";
 export type { KapiGap, KapiAlign, KapiClusterAlign, KapiClusterJustify } from "./layoutPrimitives";
 export { KapiPageHeader } from "./KapiPageHeader";
 export type { KapiPageHeaderClassNames, KapiPageHeaderProps } from "./KapiPageHeader";
 export { KapiScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./KapiScrollArea";
-export type { KapiScrollAreaLabels, KapiScrollAreaProps } from "./KapiScrollArea";
+export type { KapiScrollAreaClassNames, KapiScrollAreaLabels, KapiScrollAreaProps } from "./KapiScrollArea";

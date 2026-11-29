@@ -9,11 +9,17 @@ import {
 } from "./accessCardLogic";
 import "./KapiAccessCard.css";
 import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { ACCESS_CARD_SLOTS } from "./accessCardSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useToneLook } from "../../hooks/useToneFamilies";
+
+/** Partes de `KapiAccessCard` que acepta `classNames` (`root`, `icon`, `text`, `title`, `description`, `affordance`). */
+export type KapiAccessCardClassNames = KapiClassNames<"accessCard">;
 
 /** `className`/`style`/`id` van al enlace o al botón de la card. */
 type CommonProps = KapiRootProps & {
@@ -33,6 +39,12 @@ type CommonProps = KapiRootProps & {
   external?: boolean | undefined;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
+  /**
+   * Clases por parte (`root`, `icon`, `text`, `title`, `description`, `affordance`):
+   * `classNames={{ icon: "mi-recuadro" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
+   * además lleva `data-slot="accessCard-<parte>"`.
+   */
+  classNames?: KapiAccessCardClassNames | undefined;
 };
 
 export type KapiAccessCardProps = CommonProps &
@@ -67,6 +79,7 @@ export const KapiAccessCard = ({
   newTab,
   onClick,
   className,
+  classNames,
   style,
   id,
   ref,
@@ -77,24 +90,39 @@ export const KapiAccessCard = ({
   const rootRef = useMergedRefs<HTMLElement>(ref);
   // Una familia sin registrar vuelve `undefined` y la card cae en su primario, no sin color.
   const look = useToneLook("KapiAccessCard", tone);
-  const classes = accessCardClasses({ tone: look.tone, className });
+  const rootSlot = slot(
+    ACCESS_CARD_SLOTS,
+    "root",
+    classNames,
+    accessCardClasses({ tone: look.tone, className })
+  );
   /* La clase `--family` sola no pinta nada: los colores llegan por los slots locales. Van en los
      DOS elementos posibles (`<a>` y `<div role="button">`), que es por donde se escapó la primera
      versión: la clase estaba y la card quedaba sin color. */
   const rootStyle = look.style ? { ...look.style, ...style } : style;
   const body = (
     <>
-      <span className="kapi-accesscard__icon" aria-hidden="true">
+      <span {...slot(ACCESS_CARD_SLOTS, "icon", classNames)} aria-hidden="true">
         {icon}
       </span>
-      <span className="kapi-accesscard__txt">
-        <span className="kapi-accesscard__title">{title}</span>
-        {description !== undefined && <span className="kapi-accesscard__desc">{description}</span>}
+      <span {...slot(ACCESS_CARD_SLOTS, "text", classNames)}>
+        <span {...slot(ACCESS_CARD_SLOTS, "title", classNames)}>{title}</span>
+        {description !== undefined && (
+          <span {...slot(ACCESS_CARD_SLOTS, "description", classNames)}>{description}</span>
+        )}
       </span>
       {accessCardAffordance(external) === "external" ? (
-        <ExternalLink className="kapi-accesscard__go kapi-accesscard__go--ext" size={16} aria-hidden="true" />
+        <ExternalLink
+          {...slot(ACCESS_CARD_SLOTS, "affordance", classNames, "kapi-accesscard__go--ext")}
+          size={16}
+          aria-hidden="true"
+        />
       ) : (
-        <ChevronRight className="kapi-accesscard__go kapi-flip-rtl" size={16} aria-hidden="true" />
+        <ChevronRight
+          {...slot(ACCESS_CARD_SLOTS, "affordance", classNames, "kapi-flip-rtl")}
+          size={16}
+          aria-hidden="true"
+        />
       )}
     </>
   );
@@ -103,7 +131,7 @@ export const KapiAccessCard = ({
     return (
       <a
         ref={rootRef}
-        className={classes}
+        {...rootSlot}
         style={rootStyle}
         id={id}
         href={href}
@@ -125,7 +153,7 @@ export const KapiAccessCard = ({
   return (
     <div
       ref={rootRef}
-      className={classes}
+      {...rootSlot}
       style={rootStyle}
       id={id}
       role="button"

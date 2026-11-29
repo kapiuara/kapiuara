@@ -32,10 +32,16 @@ import {
 } from "../navigation/contextPanelLogic";
 import { KapiPanelMiniContext, type KapiPanelMiniState } from "../navigation/panelMini";
 import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../navigation/panelMiniLogic";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CONTEXT_SLOT_SLOTS } from "./contextSlotSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
+
+/** Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`, `backdrop`). */
+export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
 export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
@@ -90,6 +96,12 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   "aria-label"?: string | undefined;
   /** Textos de plegar/desplegar. */
   labels?: KapiLabelsOverride<KapiContextSlotLabels> | undefined;
+  /**
+   * Clases por parte (`root`, `resize`, `inner`, `reopen`, `backdrop`):
+   * `classNames={{ backdrop: "mi-cortina" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
+   * además lleva `data-slot="contextSlot-<parte>"`.
+   */
+  classNames?: KapiContextSlotClassNames | undefined;
 };
 
 /**
@@ -125,6 +137,7 @@ export const KapiContextSlot = ({
   "aria-label": ariaLabelProp,
   labels,
   className,
+  classNames,
   style,
   id,
   ref
@@ -265,8 +278,10 @@ export const KapiContextSlot = ({
       <div
         ref={slotRefs}
         id={id}
-        className={joinClasses(
-          "kapi-ctxslot",
+        {...slot(
+          CONTEXT_SLOT_SLOTS,
+          "root",
+          classNames,
           right && "kapi-ctxslot--right",
           !isOpen && "is-collapsed",
           resizing && "is-resizing",
@@ -278,7 +293,7 @@ export const KapiContextSlot = ({
       >
         {resizable && isOpen && !mobile && (
           <div
-            className="kapi-ctxslot__resize"
+            {...slot(CONTEXT_SLOT_SLOTS, "resize", classNames)}
             role="separator"
             aria-orientation="vertical"
             aria-label={tx.resize}
@@ -299,7 +314,7 @@ export const KapiContextSlot = ({
             región de un acordeón abierto hacen exactamente eso. Medido en Chromium sobre el build:
             con el panel en 44px y `visibility: hidden` en el interior, los 19 controles seguían
             recibiendo foco. En mini no va, porque ahí el interior ES la tira visible. */}
-        <div className="kapi-ctxslot__inner" inert={!isOpen && !mini}>
+        <div {...slot(CONTEXT_SLOT_SLOTS, "inner", classNames)} inert={!isOpen && !mini}>
           <aside className="kapi-ctxpanel" aria-label={ariaLabel}>
             <div className="kapi-ctxpanel__head">
               <span>{title}</span>
@@ -323,7 +338,7 @@ export const KapiContextSlot = ({
         {!gone && !cedido && (
           <button
             type="button"
-            className="kapi-paneltoggle kapi-ctxslot__reopen"
+            {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={expand}
             aria-label={tx.expand}
           >
@@ -332,7 +347,11 @@ export const KapiContextSlot = ({
         )}
       </div>
       {/* Sólo visible en móvil (drawer): tocar afuera pliega el panel. */}
-      <div className="kapi-ctxslot__backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
+      <div
+        {...slot(CONTEXT_SLOT_SLOTS, "backdrop", classNames)}
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+      />
     </>
   );
 };

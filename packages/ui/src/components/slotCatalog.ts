@@ -51,6 +51,13 @@
  */
 
 import { CARD_SLOTS } from "./layout/cardSlots";
+import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
+import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
+import { CONTEXT_SLOT_SLOTS } from "./layout/contextSlotSlots";
+import { DIVIDER_SLOTS } from "./layout/dividerSlots";
+import { MASONRY_SLOTS } from "./layout/masonrySlots";
+import { NOTIFICATION_BELL_SLOTS } from "./layout/notificationBellSlots";
+import { SCROLL_AREA_SLOTS } from "./layout/scrollAreaSlots";
 import { CODE_BLOCK_SLOTS } from "./display/codeBlockSlots";
 import { DIFF_SLOTS } from "./display/diffSlots";
 import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
@@ -131,6 +138,13 @@ import { TRUNCATE_SLOTS } from "./display/truncateSlots";
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
   card: CARD_SLOTS.parts,
+  accessCard: ACCESS_CARD_SLOTS.parts,
+  accountMenu: ACCOUNT_MENU_SLOTS.parts,
+  contextSlot: CONTEXT_SLOT_SLOTS.parts,
+  divider: DIVIDER_SLOTS.parts,
+  masonry: MASONRY_SLOTS.parts,
+  notificationBell: NOTIFICATION_BELL_SLOTS.parts,
+  scrollArea: SCROLL_AREA_SLOTS.parts,
   codeBlock: CODE_BLOCK_SLOTS.parts,
   diff: DIFF_SLOTS.parts,
   highlight: HIGHLIGHT_SLOTS.parts,

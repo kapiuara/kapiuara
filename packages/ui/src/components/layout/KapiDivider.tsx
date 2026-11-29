@@ -1,8 +1,14 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { DIVIDER_SLOTS } from "./dividerSlots";
 import "./KapiDivider.css";
 
 export type KapiDividerOrientation = "horizontal" | "vertical";
+
+/** Partes de `KapiDivider` que acepta `classNames` (hoy sólo `text`, el rótulo del centro). */
+export type KapiDividerClassNames = KapiClassNames<"divider">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al separador. */
 export type KapiDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -23,6 +29,11 @@ export type KapiDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> 
   dashed?: boolean | undefined;
   /** Clase del separador. */
   className?: string | undefined;
+  /**
+   * Clases por parte: `classNames={{ text: "mi-rotulo" }}`, el texto centrado de la forma con
+   * `label`. Se suma a las propias, sin reemplazarlas, y la parte lleva `data-slot="divider-text"`.
+   */
+  classNames?: KapiDividerClassNames | undefined;
 };
 
 /** Clases del divisor. Pura y exportada. */
@@ -46,6 +57,7 @@ export function KapiDivider({
   dashed = false,
   label,
   className,
+  classNames,
   ...rest
 }: KapiDividerProps) {
   if (orientation === "horizontal" && label != null) {
@@ -54,7 +66,7 @@ export function KapiDivider({
     return (
       <div {...rest} role="separator" className={joinClasses("kapi-divider-labeled", className)}>
         <span className={linea} aria-hidden />
-        <span className="kapi-divider-labeled__text">{label}</span>
+        <span {...slot(DIVIDER_SLOTS, "text", classNames)}>{label}</span>
         <span className={linea} aria-hidden />
       </div>
     );

@@ -3,7 +3,9 @@ import "./KapiScrollArea.css";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import type { KapiScrollAxis } from "../../hooks/scrollEdgesLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { SCROLL_AREA_SLOTS } from "./scrollAreaSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 /** Textos de los controles de paginado (nombre accesible de las zonas de borde). */
@@ -13,6 +15,9 @@ export type KapiScrollAreaLabels = {
   /** Zona del borde final: scrollea un page hacia adelante. */
   next: string;
 };
+
+/** Partes de `KapiScrollArea` que acepta `classNames` (`root`, `viewport`, `edge`). */
+export type KapiScrollAreaClassNames = KapiClassNames<"scrollArea">;
 
 export const DEFAULT_SCROLL_AREA_LABELS: KapiScrollAreaLabels = {
   previous: "Ver contenido anterior",
@@ -40,6 +45,11 @@ export type KapiScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   ref?: Ref<HTMLDivElement> | undefined;
   /** Textos de los controles de paginado. */
   labels?: KapiLabelsOverride<KapiScrollAreaLabels> | undefined;
+  /**
+   * Clases por parte (`root`, `viewport`, `edge`): `classNames={{ viewport: "mi-zona" }}`. Se suman
+   * a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="scrollArea-<parte>"`.
+   */
+  classNames?: KapiScrollAreaClassNames | undefined;
 };
 
 /**
@@ -53,6 +63,7 @@ export function KapiScrollArea({
   fade = true,
   paging = true,
   className,
+  classNames,
   viewportRef,
   ref,
   labels,
@@ -71,10 +82,10 @@ export function KapiScrollArea({
   );
 
   return (
-    <div {...rest} ref={ref} className={joinClasses("kapi-scroll-area", className)} data-axis={axis}>
+    <div {...rest} ref={ref} {...slot(SCROLL_AREA_SLOTS, "root", classNames, className)} data-axis={axis}>
       <div
         ref={setViewport}
-        className={joinClasses("kapi-scroll-area__viewport", fade && `kapi-fade-${axis}`)}
+        {...slot(SCROLL_AREA_SLOTS, "viewport", classNames, fade && `kapi-fade-${axis}`)}
         data-edge-start={edges.start ? "" : undefined}
         data-edge-end={edges.end ? "" : undefined}
         tabIndex={0}
@@ -86,7 +97,7 @@ export function KapiScrollArea({
           type="button"
           tabIndex={-1}
           aria-label={tx.previous}
-          className="kapi-scroll-area__edge kapi-scroll-area__edge--start"
+          {...slot(SCROLL_AREA_SLOTS, "edge", classNames, "kapi-scroll-area__edge--start")}
           onClick={() => scrollByPage(-1)}
         />
       )}
@@ -95,7 +106,7 @@ export function KapiScrollArea({
           type="button"
           tabIndex={-1}
           aria-label={tx.next}
-          className="kapi-scroll-area__edge kapi-scroll-area__edge--end"
+          {...slot(SCROLL_AREA_SLOTS, "edge", classNames, "kapi-scroll-area__edge--end")}
           onClick={() => scrollByPage(1)}
         />
       )}
