@@ -13,11 +13,6 @@
     width: 300px;
     max-width: 100%;
   }
-  .trm-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--kapi-space-6);
-  }
 
   /* Contenedor que scrollea en horizontal si no entra (segmented, tabs) */
   .trm-scroll-x {
@@ -52,6 +47,8 @@
     border: none;
     cursor: pointer;
   }
+  /* NO se borra al convertir el div de `TramiteDetailView` a `KapiCluster`: la misma clase la
+     llevan tres `<span>` de `TramitesHomeView` y `TramitesListView`, que no son primitivas. */
   .trm-tags {
     display: flex;
     align-items: center;
@@ -150,11 +147,6 @@
   }
 
   /* Detalle */
-  .trm-detail__title {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-3);
-  }
   .trm-detail__title .kapi-title {
     margin: 0;
     overflow-wrap: anywhere;
@@ -165,7 +157,8 @@
     gap: var(--kapi-space-8);
     align-items: start;
   }
-  .trm-detail__main,
+  /* Sólo el aside: el main es un `KapiStack`, que ya da la columna, el gap y el `min-width`.
+     El aside es un `<aside>` y la primitiva dibuja un `<div>`, así que no se puede convertir. */
   .trm-detail__aside {
     display: flex;
     flex-direction: column;
@@ -182,23 +175,11 @@
   .trm-section.kapi-card {
     padding: var(--kapi-space-9) var(--kapi-space-10);
   }
-  .trm-section__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--kapi-space-4);
-    flex-wrap: wrap;
-  }
   .trm-h2 {
     margin: 0;
     font-size: var(--kapi-fs-md);
     font-weight: 800;
     color: var(--kapi-ink);
-  }
-  .trm-actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-4);
   }
   .trm-actions .kapi-btn,
   .trm-section > .kapi-btn {
