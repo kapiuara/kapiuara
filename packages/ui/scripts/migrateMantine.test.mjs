@@ -15,6 +15,9 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 const M = 'import { Text, Title, Anchor, Box, Table } from "@mantine/core";\n';
+
+/** Cabecera con UN solo import de Mantine, para los traductores que se prueban sueltos. */
+const M2 = (nombre) => `import { ${nombre} } from "@mantine/core";\n`;
 // El cuerpo va envuelto en un fragmento: hermanos sueltos no son JSX válido.
 const run = (body, header = M, opts = {}) =>
   migrateMantine(`${header}const x = <>${body}</>;\n`, { filename: "x.jsx", ...opts });
@@ -596,10 +599,10 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
   it("un `Text` que no viene de @mantine/core no se toca", () => {
     // Con otro import de Mantine en el archivo, para que el codemod llegue a mirarlo (sin Mantine sale antes).
     const src =
-      'import { Badge } from "@mantine/core";\nimport { Text } from "./ui/Text";\nexport const A = () => <Badge><Text size="sm" c="dimmed">x</Text></Badge>;\n';
+      'import { ThemeIcon } from "@mantine/core";\nimport { Text } from "./ui/Text";\nexport const A = () => <ThemeIcon><Text size="sm" c="dimmed">x</Text></ThemeIcon>;\n';
     const r = migrateMantine(src, { filename: "a.jsx" });
     expect(r.text).toBe(src);
-    expect(r.report.map((e) => e.component)).toEqual(["Badge"]);
+    expect(r.report.map((e) => e.component)).toEqual(["ThemeIcon"]);
   });
 
   it("`Typography.Text` de otra librería, `Textarea` y `TextInput` no son `Text`", () => {
@@ -612,10 +615,10 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 
   it("un `Box` de MUI no se confunde con el de Mantine", () => {
     const src =
-      'import { Badge } from "@mantine/core";\nimport { Box } from "@mui/material";\n<Badge><Box p="md" /></Badge>;\n';
+      'import { ThemeIcon } from "@mantine/core";\nimport { Box } from "@mui/material";\n<ThemeIcon><Box p="md" /></ThemeIcon>;\n';
     const r = migrateMantine(src, { filename: "a.jsx" });
     expect(r.text).toBe(src);
-    expect(r.report.map((e) => e.component)).toEqual(["Badge"]);
+    expect(r.report.map((e) => e.component)).toEqual(["ThemeIcon"]);
   });
 
   it("texto, comentarios y strings que parecen JSX no se tocan", () => {
@@ -644,12 +647,12 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 describe("imports", () => {
   it("conserva lo de Mantine que sigue en uso y lo lista como pendiente", () => {
     const r = migrateMantine(
-      'import { Text, Badge, Code } from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Code /></Badge>;\n',
+      'import { Text, ThemeIcon, Code } from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Code /></ThemeIcon>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import { Badge, Code } from "@mantine/core";');
+    expect(r.text).toContain('import { ThemeIcon, Code } from "@mantine/core";');
     expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
-    expect(r.remaining).toEqual(["Badge", "Code"]);
+    expect(r.remaining).toEqual(["ThemeIcon", "Code"]);
   });
 
   it("si un `Text` queda sin traducir en el archivo, el import de Text se queda", () => {
@@ -685,10 +688,10 @@ describe("imports", () => {
 
   it("un import en varias líneas sigue en varias líneas (mismo sangrado y coma final): el diff no se ensucia", () => {
     const r = migrateMantine(
-      'import {\n  Badge,\n  Text,\n  Code,\n} from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Code /></Badge>;\n',
+      'import {\n  ThemeIcon,\n  Text,\n  Code,\n} from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Code /></ThemeIcon>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import {\n  Badge,\n  Code,\n} from "@mantine/core";');
+    expect(r.text).toContain('import {\n  ThemeIcon,\n  Code,\n} from "@mantine/core";');
   });
 
   it("respeta CRLF", () => {
@@ -707,14 +710,17 @@ describe("imports", () => {
 });
 
 describe("reporte y tolerancia", () => {
-  it("inventaría lo que no cubre (Badge, Code…) con archivo y línea, sin tocarlo", () => {
-    const r = run("<Badge>\n  <Code />\n</Badge>;\n", 'import { Badge, Code } from "@mantine/core";\n');
+  it("inventaría lo que no cubre (ThemeIcon, Code…) con archivo y línea, sin tocarlo", () => {
+    const r = run(
+      "<ThemeIcon>\n  <Code />\n</ThemeIcon>;\n",
+      'import { ThemeIcon, Code } from "@mantine/core";\n'
+    );
     const un = r.report.filter((e) => e.level === "unsupported");
     expect(un.map((e) => [e.component, e.line])).toEqual([
-      ["Badge", 2],
+      ["ThemeIcon", 2],
       ["Code", 3]
     ]);
-    expect(un[0].suggestion).toMatch(/KapiBadge/);
+    expect(un[0].suggestion).toMatch(/KapiIconTile/);
     expect(r.changed).toBe(false);
   });
 
@@ -863,7 +869,7 @@ describe("Alert y Button", () => {
     expect(run('<Alert color="warn" />', L).text).toContain('<KapiAlert tone="warning" />');
   });
 
-  it("Alert: `variant=\"light\"` es el único aspecto que Kapi dibuja, así que sobra", () => {
+  it('Alert: `variant="light"` es el único aspecto que Kapi dibuja, así que sobra', () => {
     expect(run('<Alert color="info" variant="light" />', L).text).toContain('<KapiAlert tone="info" />');
   });
 
@@ -873,8 +879,12 @@ describe("Alert y Button", () => {
   });
 
   it("Button: `leftSection` es `icon` y `rightSection` es `endIcon`", () => {
-    expect(run("<Button leftSection={<X />} />", L).text).toContain('<KapiButton size="sm" tone="primary" icon={<X />} />');
-    expect(run("<Button rightSection={<X />} />", L).text).toContain('<KapiButton size="sm" tone="primary" endIcon={<X />} />');
+    expect(run("<Button leftSection={<X />} />", L).text).toContain(
+      '<KapiButton size="sm" tone="primary" icon={<X />} />'
+    );
+    expect(run("<Button rightSection={<X />} />", L).text).toContain(
+      '<KapiButton size="sm" tone="primary" endIcon={<X />} />'
+    );
   });
 
   it("Button: un tamaño que Kapi no tiene bloquea el elemento en vez de aproximarlo", () => {
@@ -889,7 +899,7 @@ describe("el tamaño por defecto del botón", () => {
 
   // El default de Mantine es `sm` y el de Kapi es `md`: un botón sin `size` cambiaba de 36px
   // a 40px al migrar, y eso corre todo lo que tiene debajo. Hay que escribirlo.
-  it("un botón sin `size` sale con `size=\"sm\"`, que es lo que Mantine dibujaba", () => {
+  it('un botón sin `size` sale con `size="sm"`, que es lo que Mantine dibujaba', () => {
     expect(run("<Button />", L).text).toContain('<KapiButton size="sm" tone="primary" />');
   });
 
@@ -1039,5 +1049,88 @@ describe("el checkbox con descripción", () => {
 
   it("sin descripción se migra normal", () => {
     expect(run('<Checkbox label="Activo" />', L).text).toContain("<KapiCheckbox");
+  });
+});
+
+describe("la grilla simple", () => {
+  it("`spacing` es el `gap` de Kapi y `cols` sobrevive", () => {
+    const r = run('<SimpleGrid cols={3} spacing="md">x</SimpleGrid>', M2("SimpleGrid"));
+    expect(r.text).toContain("<KapiGrid cols={3} gap={16}>");
+  });
+
+  it("un `cols` por breakpoint no se adivina: se marca", () => {
+    const r = run("<SimpleGrid cols={{ base: 1, md: 3 }}>x</SimpleGrid>", M2("SimpleGrid"));
+    expect(r.report[0].suggestion).toMatch(/min/);
+    expect(r.text).toContain("<SimpleGrid");
+  });
+
+  it("`spacing` con un número en string se marca: el navegador lo descarta", () => {
+    const r = run('<SimpleGrid spacing="4">x</SimpleGrid>', M2("SimpleGrid"));
+    expect(r.report[0].message).toMatch(/número en string/);
+  });
+});
+
+describe("el panel que se pliega", () => {
+  it("`in` pasa a llamarse `open`", () => {
+    const r = run("<Collapse in={abierto}>x</Collapse>", M2("Collapse"));
+    expect(r.text).toContain("<KapiCollapse open={abierto}>");
+  });
+
+  it("la duración no se traduce: en Kapi es intrínseca", () => {
+    const r = run("<Collapse in={a} transitionDuration={200}>x</Collapse>", M2("Collapse"));
+    expect(r.report[0].suggestion).toMatch(/--kapi-dur/);
+  });
+});
+
+describe("el tooltip", () => {
+  it("`position` pasa a `prefer` y la flecha se descarta", () => {
+    const r = run('<Tooltip label="Borrar" position="right" withArrow>x</Tooltip>', M2("Tooltip"));
+    expect(r.text).toContain('<KapiTooltip label="Borrar" prefer="right">');
+  });
+
+  it("un lado con alineación no se adivina", () => {
+    const r = run('<Tooltip label="x" position="top-start">y</Tooltip>', M2("Tooltip"));
+    expect(r.report[0].message).toMatch(/lado simple/);
+  });
+});
+
+describe("la pastilla", () => {
+  it("el color de Mantine se traduce al tono de Kapi", () => {
+    const r = run('<Badge color="red" variant="filled">Baja</Badge>', M2("Badge"));
+    expect(r.text).toContain('<KapiBadge tone="danger" variant="solid">');
+  });
+
+  /* `teal` es éxito porque es lo que significa en el tema de Mantine, no porque sea "igual". */
+  it("`teal` es éxito, no un color suelto", () => {
+    const r = run('<Badge color="teal">Alta</Badge>', M2("Badge"));
+    expect(r.text).toContain('<KapiBadge tone="success">');
+  });
+
+  it("un color de paleta sin intención clara se marca", () => {
+    const r = run('<Badge color="grape">x</Badge>', M2("Badge"));
+    expect(r.report[0].message).toMatch(/tono conocido/);
+  });
+});
+
+describe("el separador y el interruptor", () => {
+  it('`variant="dashed"` es el booleano `dashed` de Kapi', () => {
+    const r = run('<Divider variant="dashed" label="O bien" />', M2("Divider"));
+    expect(r.text).toContain('<KapiDivider dashed label="O bien" />');
+  });
+
+  it('`variant="solid"` no escribe nada: ya es el default', () => {
+    const r = run('<Divider variant="solid" />', M2("Divider"));
+    expect(r.text).toContain("<KapiDivider />");
+  });
+
+  it("el texto adentro del riel no tiene equivalente", () => {
+    const r = run('<Switch label="Activo" onLabel="SÍ" />', M2("Switch"));
+    expect(r.report[0].message).toMatch(/onLabel/);
+    expect(r.text).toContain("<Switch");
+  });
+
+  it("un interruptor corriente pasa entero", () => {
+    const r = run('<Switch label="Activo" checked={v} onChange={f} />', M2("Switch"));
+    expect(r.text).toContain('<KapiSwitch label="Activo" checked={v} onChange={f} />');
   });
 });

@@ -114,6 +114,7 @@ const SUGGEST = {
   Center: "KapiCenter (aplica un gap de 12px por defecto)",
   Button: "KapiButton",
   Badge: "KapiBadge",
+  ThemeIcon: "KapiIconTile (el ícono va en la prop `icon`, no como hijo)",
   Alert: "KapiAlert",
   Card: "KapiCard",
   Modal: "KapiModal",
@@ -315,15 +316,17 @@ const FLEX_ALIGN = new Map([
   ["baseline", "baseline"]
 ]);
 
-const enumHandler = (prop, tabla, extra = "") => (v) =>
-  v.kind === "string" && tabla.has(v.value)
-    ? tabla.get(v.value) === "start" && prop === "justify"
-      ? to() // `start` es el valor por defecto de Kapi: escribirlo es ruido.
-      : to(`${prop}="${tabla.get(v.value)}"`)
-    : flag(
-        `\`${prop}\` no es un valor conocido`,
-        `Kapi acepta ${[...new Set(tabla.values())].map((x) => `\`${x}\``).join(", ")}.${extra}`
-      );
+const enumHandler =
+  (prop, tabla, extra = "") =>
+  (v) =>
+    v.kind === "string" && tabla.has(v.value)
+      ? tabla.get(v.value) === "start" && prop === "justify"
+        ? to() // `start` es el valor por defecto de Kapi: escribirlo es ruido.
+        : to(`${prop}="${tabla.get(v.value)}"`)
+      : flag(
+          `\`${prop}\` no es un valor conocido`,
+          `Kapi acepta ${[...new Set(tabla.values())].map((x) => `\`${x}\``).join(", ")}.${extra}`
+        );
 
 /**
  * `Group` y `Stack` de Mantine contra `KapiCluster` y `KapiStack`. El `gap` sale en PÍXELES
@@ -343,7 +346,7 @@ const flexTranslator = (kapi, esFila) => (ctx) => {
               ? v.value === "nowrap"
                 ? to("wrap={false}")
                 : to()
-              : flag("`wrap` no es \"wrap\" ni \"nowrap\"", "Kapi lo escribe como booleano: `wrap={false}`.")
+              : flag('`wrap` no es "wrap" ni "nowrap"', "Kapi lo escribe como booleano: `wrap={false}`.")
         }
       : {})
   };
@@ -389,7 +392,7 @@ const alertTranslator = (ctx) => {
     variant: (v) =>
       v.kind === "string" && v.value === "light"
         ? to()
-        : flag("`variant` no es \"light\"", "KapiAlert tiene un único aspecto: quita la prop.")
+        : flag('`variant` no es "light"', "KapiAlert tiene un único aspecto: quita la prop.")
   };
   return { name: "KapiAlert", add: "", ...translateAttributes(ctx, handlers, new Set(["icon"])) };
 };
@@ -406,7 +409,10 @@ const buttonTranslator = (ctx) => {
     size: (v) =>
       v.kind === "string" && ["sm", "md", "lg"].includes(v.value)
         ? to(`size="${v.value}"`)
-        : flag("`size` no es `sm`, `md` ni `lg`", "KapiButton tiene tres tamaños: elige el más cercano a mano."),
+        : flag(
+            "`size` no es `sm`, `md` ni `lg`",
+            "KapiButton tiene tres tamaños: elige el más cercano a mano."
+          ),
     leftSection: (v, c, attr) => to(`icon${attr.getText(c.sf).slice("leftSection".length)}`),
     rightSection: (v, c, attr) => to(`endIcon${attr.getText(c.sf).slice("rightSection".length)}`)
   };
@@ -443,8 +449,7 @@ const fieldTranslator = (kapi) => (ctx) => {
     // edición que se solape con la que agrega la marca de migración.
     ...(ctx.has("label")
       ? {
-          className: (v, c, attr) =>
-            to(`fieldClassName${attr.getText(c.sf).slice("className".length)}`)
+          className: (v, c, attr) => to(`fieldClassName${attr.getText(c.sf).slice("className".length)}`)
         }
       : {}),
     size: (v) =>
@@ -460,9 +465,27 @@ const fieldTranslator = (kapi) => (ctx) => {
       ctx,
       handlers,
       new Set([
-        "className", "label", "required", "error", "placeholder", "value", "defaultValue", "disabled",
-        "readOnly", "type", "name", "autoComplete", "autoFocus", "maxLength", "minLength",
-        "inputMode", "pattern", "rows", "minRows", "maxRows", "form"
+        "className",
+        "label",
+        "required",
+        "error",
+        "placeholder",
+        "value",
+        "defaultValue",
+        "disabled",
+        "readOnly",
+        "type",
+        "name",
+        "autoComplete",
+        "autoFocus",
+        "maxLength",
+        "minLength",
+        "inputMode",
+        "pattern",
+        "rows",
+        "minRows",
+        "maxRows",
+        "form"
       ])
     )
   };
@@ -487,7 +510,18 @@ const checkboxTranslator = (ctx) => ({
           "KapiCheckbox no dibuja descripción: el texto quedaría suelto dentro de la etiqueta."
         )
     },
-    new Set(["label", "checked", "defaultChecked", "indeterminate", "disabled", "readOnly", "value", "name", "required", "error"])
+    new Set([
+      "label",
+      "checked",
+      "defaultChecked",
+      "indeterminate",
+      "disabled",
+      "readOnly",
+      "value",
+      "name",
+      "required",
+      "error"
+    ])
   )
 });
 
@@ -506,7 +540,11 @@ const skeletonTranslator = (ctx) => {
           ? to(`radius="${NAMED_RADIUS.get(v.value) ?? v.value}"`)
           : flag("`radius` no es un literal", "Escribe el radio como largo CSS.")
   };
-  return { name: "KapiSkeleton", add: "", ...translateAttributes(ctx, handlers, new Set(["width", "height", "visible", "animate"])) };
+  return {
+    name: "KapiSkeleton",
+    add: "",
+    ...translateAttributes(ctx, handlers, new Set(["width", "height", "visible", "animate"]))
+  };
 };
 
 /** Radios con nombre del tema por defecto de Mantine, en px. */
@@ -881,6 +919,181 @@ const colTranslator = (ctx) => {
   return { name: "KapiCol", add: "", ...result };
 };
 
+/*
+ * `SimpleGrid` de Mantine reparte en columnas fijas; `KapiGrid` reparte por ancho mínimo y acepta
+ * `cols` cuando se lo pedís explícito. `spacing` es el `gap` de Kapi, con el mismo filo del número
+ * en string: `spacing="4"` compila y el navegador lo descarta en silencio.
+ */
+const simpleGridTranslator = (ctx) => ({
+  name: "KapiGrid",
+  add: "",
+  ...translateAttributes(ctx, {
+    spacing: spacingHandler("gap"),
+    verticalSpacing: () =>
+      flag(
+        "`verticalSpacing` no tiene equivalente",
+        "`KapiGrid` usa un solo `gap` para las dos direcciones."
+      ),
+    cols: (v) =>
+      v.kind === "number"
+        ? to(`cols={${v.value}}`)
+        : flag(
+            "`cols` no es un número literal",
+            "Si es un objeto por breakpoint, `KapiGrid` lo resuelve con `min`: quita `cols`."
+          )
+  })
+});
+
+/* `in` es el estado abierto de Mantine; en Kapi todo panel que se abre usa `open`. */
+const collapseTranslator = (ctx) => ({
+  name: "KapiCollapse",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      in: (v, c, attr) => to(`open${attr.getText(c.sf).slice("in".length)}`),
+      transitionDuration: () =>
+        flag(
+          "`transitionDuration` no tiene equivalente",
+          "La duración de Kapi es intrínseca al componente y sale de `--kapi-dur-*`."
+        )
+    },
+    new Set(["children"])
+  )
+});
+
+/* `KapiCenter` ya centra en los dos ejes: `inline` no agrega nada. */
+const centerTranslator = (ctx) => ({
+  name: "KapiCenter",
+  add: "",
+  ...translateAttributes(ctx, { inline: () => to() }, new Set(["className", "style", "children"]))
+});
+
+/** Lados de tooltip de Mantine que Kapi nombra igual, sin el sufijo de alineación. */
+const TOOLTIP_SIDE = new Map([
+  ["top", "top"],
+  ["bottom", "bottom"],
+  ["left", "left"],
+  ["right", "right"]
+]);
+
+/* `label` es el texto de la burbuja en los dos; lo que cambia es cómo se nombra el lado. */
+const tooltipTranslator = (ctx) => ({
+  name: "KapiTooltip",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      position: (v) =>
+        v.kind === "string" && TOOLTIP_SIDE.has(v.value)
+          ? to(`prefer="${TOOLTIP_SIDE.get(v.value)}"`)
+          : flag(
+              "`position` no es un lado simple",
+              "Kapi lo llama `prefer` y acepta top, bottom, left y right."
+            ),
+      withArrow: () => to()
+    },
+    new Set(["label", "disabled", "openDelay", "multiline", "children"])
+  )
+});
+
+/*
+ * Paleta de Mantine → `KapiTone`. Mantine nombra COLORES (`red`, `teal`) y Kapi nombra INTENCIONES
+ * (`danger`, `success`), así que la traducción es una decisión, no un renombre: `red` es peligro y
+ * `teal` es éxito porque es lo que significan en el tema por defecto de Mantine, no porque sean
+ * "el mismo color". El rojo de Kapi se llama `danger`; `error` no existe, se borró.
+ */
+const PALETA_A_TONO = new Map([
+  ["red", "danger"],
+  ["error", "danger"],
+  ["danger", "danger"],
+  ["green", "success"],
+  ["teal", "success"],
+  ["success", "success"],
+  ["yellow", "warning"],
+  ["orange", "warning"],
+  ["warn", "warning"],
+  ["warning", "warning"],
+  ["blue", "info"],
+  ["cyan", "info"],
+  ["info", "info"],
+  ["gray", "neutral"],
+  ["grey", "neutral"]
+]);
+
+/* `color` de Mantine es el token semántico que Kapi llama `tone`. */
+const badgeTranslator = (ctx) => ({
+  name: "KapiBadge",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      color: (v) =>
+        v.kind === "string" && PALETA_A_TONO.has(v.value)
+          ? to(`tone="${PALETA_A_TONO.get(v.value)}"`)
+          : flag(
+              "`color` no es un tono conocido",
+              `Kapi acepta ${[...new Set(PALETA_A_TONO.values())].join(", ")}.`
+            ),
+      variant: (v) =>
+        v.kind === "string" && ["light", "filled", "outline", "default"].includes(v.value)
+          ? to(`variant="${v.value === "filled" ? "solid" : "subtle"}"`)
+          : flag("`variant` no es conocido", "Kapi tiene `subtle` y `solid`.")
+    },
+    new Set(["size", "children", "className"])
+  )
+});
+
+/* El separador. `my`/`mb` son márgenes de Mantine que en Kapi los pone el layout que lo contiene. */
+const dividerTranslator = (ctx) => ({
+  name: "KapiDivider",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      variant: (v) =>
+        v.kind === "string" && v.value === "dashed"
+          ? to("dashed")
+          : v.kind === "string" && v.value === "solid"
+            ? to()
+            : flag("`variant` no es `solid` ni `dashed`", "Kapi sólo distingue esas dos."),
+      labelPosition: () =>
+        flag("`labelPosition` no tiene equivalente", "`KapiDivider` centra el texto siempre.")
+    },
+    new Set(["label", "orientation", "className"])
+  )
+});
+
+/* El interruptor: Kapi lo trata como control de formulario y le pide la etiqueta por `label`. */
+const switchTranslator = (ctx) => ({
+  name: "KapiSwitch",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      description: () =>
+        flag(
+          "`description` no tiene equivalente en KapiSwitch",
+          "Envolvelo en un `KapiField` con `help`, o ponelo como texto aparte."
+        ),
+      onLabel: () => flag("`onLabel` no tiene equivalente", "Kapi no escribe texto adentro del riel."),
+      offLabel: () => flag("`offLabel` no tiene equivalente", "Kapi no escribe texto adentro del riel.")
+    },
+    new Set([
+      "label",
+      "checked",
+      "defaultChecked",
+      "onChange",
+      "disabled",
+      "readOnly",
+      "name",
+      "value",
+      "required",
+      "className"
+    ])
+  )
+});
+
 /** Registro: fuente → ruta del componente → { traductor, nombre en Kapi, familia }. */
 const REGISTRY = {
   [MANTINE]: {
@@ -896,6 +1109,13 @@ const REGISTRY = {
     Textarea: { translate: fieldTranslator("KapiTextarea") },
     Checkbox: { translate: checkboxTranslator },
     Skeleton: { translate: skeletonTranslator },
+    SimpleGrid: { translate: simpleGridTranslator },
+    Collapse: { translate: collapseTranslator },
+    Center: { translate: centerTranslator },
+    Tooltip: { translate: tooltipTranslator },
+    Badge: { translate: badgeTranslator },
+    Divider: { translate: dividerTranslator },
+    Switch: { translate: switchTranslator },
     Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
     "Table.Thead": {
       translate: sectionTranslator("KapiSheetHead"),
@@ -1407,12 +1627,15 @@ export const migrateMantine = (source, { filename = "input.jsx", markClass = "" 
       markClass &&
       !plan.mueveClassName &&
       atributos.find(
-        (a) => ts.isJsxAttribute(a) && attrName(a) === "className" && a.initializer && ts.isStringLiteral(a.initializer)
+        (a) =>
+          ts.isJsxAttribute(a) &&
+          attrName(a) === "className" &&
+          a.initializer &&
+          ts.isStringLiteral(a.initializer)
       );
     const marcaSuelta =
       markClass &&
-      (plan.mueveClassName ||
-        !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className"));
+      (plan.mueveClassName || !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className"));
     const extra = [plan.add, marcaSuelta ? `className="${markClass}"` : ""].filter(Boolean).join(" ");
     edits.push({
       start: nameNode.getStart(sf),
