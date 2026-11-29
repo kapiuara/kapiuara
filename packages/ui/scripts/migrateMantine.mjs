@@ -350,6 +350,78 @@ const flexTranslator = (kapi, esFila) => (ctx) => {
   return { name: kapi, add: "", ...translateAttributes(ctx, handlers) };
 };
 
+/*
+ * Mantine nombra el aspecto de un botón con `variant` y un vocabulario propio; Kapi usa otro.
+ * `default` de Mantine NO es el relleno sólido: es el botón blanco con borde, o sea `outline`.
+ * Confundirlos es el error que más se cuela al migrar a mano, porque el nombre suena a "normal".
+ */
+const BUTTON_VARIANT = new Map([
+  ["filled", "solid"],
+  ["light", "tonal"],
+  ["outline", "outline"],
+  ["default", "outline"],
+  ["subtle", "ghost"],
+  ["transparent", "ghost"]
+]);
+
+/** `warn` abreviado en el tema de Mantine contra el nombre entero del tono en Kapi. */
+const TONE = new Map([
+  ["danger", "danger"],
+  ["warn", "warning"],
+  ["warning", "warning"],
+  ["info", "info"],
+  ["success", "success"]
+]);
+
+const toneHandler = (comp) => (v) =>
+  v.kind === "string" && TONE.has(v.value)
+    ? to(`tone="${TONE.get(v.value)}"`)
+    : flag(
+        `\`color\` no es un tono de ${comp}`,
+        "Kapi sólo tiene `info`, `success`, `warning` y `danger`: un color suelto se escribe con una clase."
+      );
+
+/** `Alert` de Mantine contra `KapiAlert`. */
+const alertTranslator = (ctx) => {
+  const handlers = {
+    color: toneHandler("KapiAlert"),
+    // KapiAlert dibuja un solo aspecto, y es el de `light`. Pedirlo es redundante, no un bloqueo.
+    variant: (v) =>
+      v.kind === "string" && v.value === "light"
+        ? to()
+        : flag("`variant` no es \"light\"", "KapiAlert tiene un único aspecto: quita la prop.")
+  };
+  return { name: "KapiAlert", add: "", ...translateAttributes(ctx, handlers, new Set(["icon"])) };
+};
+
+/** `Button` de Mantine contra `KapiButton`. */
+const buttonTranslator = (ctx) => {
+  const handlers = {
+    variant: (v) =>
+      v.kind === "string" && BUTTON_VARIANT.has(v.value)
+        ? to(`variant="${BUTTON_VARIANT.get(v.value)}"`)
+        : flag("`variant` no es un aspecto conocido", "Kapi tiene `solid`, `tonal`, `outline` y `ghost`."),
+    color: toneHandler("KapiButton"),
+    // Kapi tiene tres tamaños, no cinco. `xs` y `xl` no se aproximan solos: cambiarían el diseño.
+    size: (v) =>
+      v.kind === "string" && ["sm", "md", "lg"].includes(v.value)
+        ? to(`size="${v.value}"`)
+        : flag("`size` no es `sm`, `md` ni `lg`", "KapiButton tiene tres tamaños: elige el más cercano a mano."),
+    leftSection: (v, c, attr) => to(`icon${attr.getText(c.sf).slice("leftSection".length)}`),
+    rightSection: (v, c, attr) => to(`endIcon${attr.getText(c.sf).slice("rightSection".length)}`)
+  };
+  return {
+    name: "KapiButton",
+    add: [
+      ctx.has("size") ? "" : 'size="sm"',
+      ctx.has("color") || ctx.valorDe("variant") === "default" ? "" : 'tone="primary"'
+    ]
+      .filter(Boolean)
+      .join(" "),
+    ...translateAttributes(ctx, handlers, new Set(["type", "disabled", "loading", "form", "name", "value"]))
+  };
+};
+
 /* ───────────────────────── traductores por componente ───────────────────────── */
 
 const PASSTHROUGH = (name, extra) =>
@@ -448,7 +520,11 @@ const makeCtx = (sf, imports, opening, comp) => ({
   opening,
   comp,
   routing: undefined,
-  has: (n) => opening.attributes.properties.some((a) => ts.isJsxAttribute(a) && attrName(a) === n)
+  has: (n) => opening.attributes.properties.some((a) => ts.isJsxAttribute(a) && attrName(a) === n),
+  valorDe: (n) => {
+    const a = opening.attributes.properties.find((x) => ts.isJsxAttribute(x) && attrName(x) === n);
+    return a && a.initializer && ts.isStringLiteral(a.initializer) ? a.initializer.text : undefined;
+  }
 });
 
 /** `component` de las primitivas de texto/caja: `as`, `render` para un router, o bloqueo. */
@@ -718,6 +794,8 @@ const REGISTRY = {
     Box: { translate: boxTranslator },
     Group: { translate: flexTranslator("KapiCluster", true) },
     Stack: { translate: flexTranslator("KapiStack", false) },
+    Alert: { translate: alertTranslator },
+    Button: { translate: buttonTranslator },
     Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
     "Table.Thead": {
       translate: sectionTranslator("KapiSheetHead"),
@@ -884,7 +962,7 @@ const parseErrors = (sf) => sf.parseDiagnostics ?? [];
  * `report` lista, con línea y columna, lo que NO se tradujo (`untranslated`), lo que no cubre este
  * codemod (`unsupported`), avisos de lo que sí se tradujo pero conviene mirar (`note`) y errores (`error`).
  */
-export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
+export const migrateMantine = (source, { filename = "input.jsx", markClass = "" } = {}) => {
   const unchanged = (report = [], extra = {}) => ({
     text: source,
     changed: false,
@@ -1222,11 +1300,25 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
     needed.add(plan.name);
     replacedIdents.add(info.tag.ident);
     const nameNode = opening.tagName;
+    const atributos = opening.attributes.properties;
+    const claseExistente =
+      markClass &&
+      atributos.find(
+        (a) => ts.isJsxAttribute(a) && attrName(a) === "className" && a.initializer && ts.isStringLiteral(a.initializer)
+      );
+    const marcaSuelta = markClass && !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className");
+    const extra = [plan.add, marcaSuelta ? `className="${markClass}"` : ""].filter(Boolean).join(" ");
     edits.push({
       start: nameNode.getStart(sf),
       end: nameNode.end,
-      text: `${plan.name}${plan.add ? ` ${plan.add}` : ""}`
+      text: `${plan.name}${extra ? ` ${extra}` : ""}`
     });
+    if (claseExistente)
+      edits.push({
+        start: claseExistente.initializer.getStart(sf),
+        end: claseExistente.initializer.end,
+        text: `"${claseExistente.initializer.text} ${markClass}"`
+      });
     if (closing) {
       replacedIdents.add(resolveTag(closing.tagName, imports)?.ident);
       edits.push({ start: closing.tagName.getStart(sf), end: closing.tagName.end, text: plan.name });
