@@ -44,6 +44,10 @@ import { KapiFacetedSearch } from "./inputs/KapiFacetedSearch";
 import type { KapiFacet } from "./inputs/facetedSearchLogic";
 import { KapiFileUpload } from "./inputs/KapiFileUpload";
 import { KapiInput } from "./inputs/KapiInput";
+import { KapiInputGroup } from "./inputs/KapiInputGroup";
+import { KapiCalendar } from "./inputs/KapiCalendar";
+import { KapiDatePicker } from "./inputs/KapiDatePicker";
+import { KapiDateRangePicker } from "./inputs/KapiDateRangePicker";
 import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
 import { KapiPinInput } from "./inputs/KapiPinInput";
 import { KapiRating } from "./inputs/KapiRating";
@@ -100,6 +104,7 @@ import { KapiMenuButton } from "./overlays/KapiMenuButton";
 import { KapiShapeSheet } from "./overlays/KapiShapeSheet";
 import { KapiOffcanvas } from "./overlays/KapiOffcanvas";
 import { KapiSplitModal } from "./overlays/KapiSplitModal";
+import { KapiTooltip } from "./overlays/KapiTooltip";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
 import { slotName } from "./slotsLogic";
@@ -216,6 +221,9 @@ const COPY_COLUMNS = [{ key: "name" as const, label: "Nombre", copyable: true }]
 
 /* Mes fijo: ni el calendario ni su captura dependen de la fecha de hoy. */
 const EVCAL_MONTH = new Date(2026, 10, 1);
+
+/* Mes fijo del calendario y los dos pickers (noviembre de 2026): nada depende de la fecha de hoy. */
+const DP_MONTH = new Date(2026, 10, 1);
 const EVCAL_EVENTS: KapiCalendarEvent[] = [
   { id: "a", title: "Mesa de examen", start: new Date(2026, 10, 10), slot: 2, detail: "Aula 3" },
   { id: "b", title: "Inscripción", start: new Date(2026, 10, 10), end: new Date(2026, 10, 12), slot: 3 },
@@ -1822,6 +1830,82 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
      * y el tooltip no se monta.
      */
     renders: [{ ui: <KapiTruncate text="Un nombre muy largo que no entra" classNames={m} /> }]
+  }),
+  tooltip: (m) => ({
+    /* La burbuja está en el DOM aunque esté cerrada (es un `popover="manual"`), así que no hace
+       falta abrirlo: lo que se mide es el marcado, no la visibilidad. */
+    renders: [
+      {
+        ui: (
+          <KapiTooltip label="Ayuda" classNames={m}>
+            <button type="button">?</button>
+          </KapiTooltip>
+        )
+      }
+    ]
+  }),
+  inputGroup: (m) => ({
+    /* La única parte es el segmento estático, y lo monta el consumidor: su `classNames` llega por
+       el contexto del grupo, no por su `className`. */
+    renders: [
+      {
+        ui: (
+          <KapiInputGroup aria-label="Monto" classNames={m}>
+            <KapiInputGroup.Addon>$</KapiInputGroup.Addon>
+            <KapiInput aria-label="Valor" />
+          </KapiInputGroup>
+        )
+      }
+    ]
+  }),
+  calendar: (m) => ({
+    // Siempre visible: las siete partes salen de un solo render.
+    renders: [{ ui: <KapiCalendar defaultMonth={DP_MONTH} classNames={m} /> }]
+  }),
+  datePicker: (m) => ({
+    renders: [
+      {
+        /* `variant="chip"` dibuja la etiqueta de adentro del campo y `mode="datetime"` las columnas
+           de hora; el calendario y el pie sólo existen con el popover abierto. */
+        ui: (
+          <KapiDatePicker
+            mode="datetime"
+            variant="chip"
+            chipLabel="Fecha"
+            defaultValue={DP_MONTH}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(within(container).getByRole("button", { name: "Abrir selector" }));
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="datePicker-popover"]')).not.toBeNull()
+          );
+        }
+      }
+    ]
+  }),
+  dateRangePicker: (m) => ({
+    renders: [
+      {
+        /* Abierto y con UNA sola punta elegida: la fila de punta abierta (`openEnded`) sólo existe
+           en ese estado, que es el que hace la pregunta «¿desde el 10 en adelante o hasta el 10?». */
+        ui: (
+          <KapiDateRangePicker
+            variant="chip"
+            chipLabel="Período"
+            defaultValue={{ from: DP_MONTH, to: null }}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(within(container).getByRole("button", { name: "Abrir selector" }));
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="dateRangePicker-open-ended"]')).not.toBeNull()
+          );
+        }
+      }
+    ]
   })
 };
 

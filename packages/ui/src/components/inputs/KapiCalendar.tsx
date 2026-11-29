@@ -6,8 +6,13 @@ import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { localizedCalendarLabels, monthTitle, sameDay, type KapiCalendarLabels } from "./datePickerLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
+import { CALENDAR_SLOTS } from "./calendarSlots";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
 import "./KapiDatePicker.css";
+
+/** Partes de `KapiCalendar` que acepta `classNames`. */
+export type KapiCalendarClassNames = KapiClassNames<"calendar">;
 
 type OwnProps = {
   /** Día elegido (controlado). `null` = sin elegir. */
@@ -31,6 +36,8 @@ type OwnProps = {
   weekStartsOn?: KapiWeekday | undefined;
   /** Ref al contenedor del calendario. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte: `classNames={{ day: "mi-dia" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiCalendarClassNames | undefined;
 };
 
 export type KapiCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, keyof OwnProps> & OwnProps;
@@ -56,6 +63,7 @@ export const KapiCalendar = ({
   labels,
   weekStartsOn,
   className,
+  classNames,
   ref,
   ...rest
 }: KapiCalendarProps) => {
@@ -72,20 +80,20 @@ export const KapiCalendar = ({
   const shiftMonth = (delta: number) => goToMonth(new Date(view.getFullYear(), view.getMonth() + delta, 1));
 
   return (
-    <div {...rest} ref={ref} className={joinClasses("kapi-cal", "kapi-dp__cal", className)}>
-      <div className="kapi-dp__head">
+    <div {...rest} ref={ref} {...slot(CALENDAR_SLOTS, "root", classNames, "kapi-cal", className)}>
+      <div {...slot(CALENDAR_SLOTS, "header", classNames)}>
         <button
           type="button"
-          className="kapi-dp__nav"
+          {...slot(CALENDAR_SLOTS, "nav", classNames)}
           aria-label={tx.prevMonth}
           onClick={() => shiftMonth(-1)}
         >
           <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
         </button>
-        <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
+        <span {...slot(CALENDAR_SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
         <button
           type="button"
-          className="kapi-dp__nav"
+          {...slot(CALENDAR_SLOTS, "nav", classNames)}
           aria-label={tx.nextMonth}
           onClick={() => shiftMonth(1)}
         >
@@ -93,6 +101,11 @@ export const KapiCalendar = ({
         </button>
       </div>
       <KapiCalendarGrid
+        slots={{
+          grid: slot(CALENDAR_SLOTS, "grid", classNames),
+          weekday: slot(CALENDAR_SLOTS, "weekday", classNames),
+          day: slot(CALENDAR_SLOTS, "day", classNames)
+        }}
         view={view}
         onViewChange={goToMonth}
         labels={tx}

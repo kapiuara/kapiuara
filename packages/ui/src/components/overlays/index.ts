@@ -5,7 +5,7 @@ export type { KapiMenuItemTone } from "../tone";
 export { KapiMenuButton } from "./KapiMenuButton";
 export type { KapiMenuButtonClassNames, KapiMenuButtonProps } from "./KapiMenuButton";
 export { KapiTooltip } from "./KapiTooltip";
-export type { KapiTooltipProps, KapiTooltipSide } from "./KapiTooltip";
+export type { KapiTooltipClassNames, KapiTooltipProps, KapiTooltipSide } from "./KapiTooltip";
 export { KapiPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./KapiPhotoView";
 export type { KapiPhotoViewLabels, KapiPhotoViewProps } from "./KapiPhotoView";
 export { KapiShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./KapiShapeSheet";

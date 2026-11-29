@@ -21,7 +21,12 @@ export type {
   KapiTextareaProps
 } from "./KapiInput";
 export { KapiInputGroup, useKapiInputGroup } from "./KapiInputGroup";
-export type { KapiInputGroupProps, KapiInputGroupAddonProps, KapiInputGroupSize } from "./KapiInputGroup";
+export type {
+  KapiInputGroupClassNames,
+  KapiInputGroupProps,
+  KapiInputGroupAddonProps,
+  KapiInputGroupSize
+} from "./KapiInputGroup";
 export { KapiField, useKapiField } from "./KapiField";
 export type { KapiFieldContextValue, KapiFieldProps, KapiFieldStatus } from "./KapiField";
 export { fieldControlProps } from "./fieldLogic";
@@ -67,11 +72,12 @@ export type {
   KapiDatePattern,
   KapiDatePickerVariant
 } from "./datePickerLogic";
-export type { KapiCalendarProps } from "./KapiCalendar";
-export type { KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
+export type { KapiCalendarClassNames, KapiCalendarProps } from "./KapiCalendar";
+export type { KapiDatePickerClassNames, KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";
 export type {
   KapiDateRange,
+  KapiDateRangePickerClassNames,
   KapiDateRangePickerProps,
   KapiDateRangePickerLabels
 } from "./KapiDateRangePicker";

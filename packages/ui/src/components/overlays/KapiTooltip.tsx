@@ -15,11 +15,17 @@ import { placePopover } from "./popoverLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import "./overlays.css";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { TOOLTIP_SLOTS } from "./tooltipSlots";
+import type { KapiClassNames } from "../slotCatalog";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { winOf } from "../../hooks/ownerDocument";
+
+/** Partes de `KapiTooltip` que acepta `classNames`. */
+export type KapiTooltipClassNames = KapiClassNames<"tooltip">;
 
 /** Lado físico de la burbuja (el que se dibuja y el que elige el motor). */
 type TooltipPhysicalSide = "right" | "left" | "top" | "bottom";
@@ -47,6 +53,8 @@ type KapiTooltipBase = KapiRootProps<HTMLSpanElement> & {
    * dejan de abrirlo y cerrarlo. Sin ella, lo maneja el componente.
    */
   opened?: boolean | undefined;
+  /** Clases por parte: `classNames={{ bubble: "mi-burbuja" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiTooltipClassNames | undefined;
 };
 
 /**
@@ -205,6 +213,7 @@ export const KapiTooltip = ({
   openDelay = 0,
   opened,
   className,
+  classNames,
   style,
   id,
   ref: refProp
@@ -421,7 +430,7 @@ export const KapiTooltip = ({
   const burbuja = (
     <span
       ref={bubbleRef}
-      className={joinClasses("kapi-tip__bubble", multiline && "kapi-tip__bubble--multiline")}
+      {...slot(TOOLTIP_SLOTS, "bubble", classNames, multiline && "kapi-tip__bubble--multiline")}
       role="tooltip"
       id={tipId}
       popover="manual"
@@ -435,7 +444,7 @@ export const KapiTooltip = ({
     return (
       <span
         id={id}
-        className={joinClasses("kapi-tip", className)}
+        {...slot(TOOLTIP_SLOTS, "root", classNames, className)}
         style={style}
         ref={wrapRefs}
         data-side={side}
@@ -462,7 +471,7 @@ export const KapiTooltip = ({
   return (
     <span
       id={id}
-      className={joinClasses("kapi-tip", className)}
+      {...slot(TOOLTIP_SLOTS, "root", classNames, className)}
       style={style}
       ref={wrapRefs}
       data-side={side}

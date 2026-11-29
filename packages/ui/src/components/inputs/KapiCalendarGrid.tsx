@@ -13,7 +13,27 @@ import {
 import { useKapiLocale, useKapiWeekStart } from "../locale/KapiLocaleProvider";
 import type { KapiWeekday } from "../locale/localeLogic";
 import { logicalKeyOf } from "../../hooks/directionLogic";
+import { mergeClasses, type KapiSlotAttrs } from "../slotsLogic";
 import "./KapiDatePicker.css";
+
+/**
+ * Partes del calendario que le presta el componente público dueño, ya resueltas con `slot()`.
+ *
+ * Es OBLIGATORIO y no tiene default a propósito: esta grilla es interna y la comparten tres dueños
+ * públicos (`KapiCalendar`, `KapiDatePicker` y `KapiDateRangePicker`), cada uno con su propia tabla
+ * sobre las mismas clases `kapi-dp__*`. Si el `data-slot` saliera de acá, los tres dirían lo mismo y
+ * el consumidor no sabría qué componente dibujó el día; con un default, un dueño nuevo perdería
+ * `classNames` en silencio. Sin default, el compilador le reclama el enhebrado. Mismo patrón que
+ * `CtxSlidingListSlots` y `KapiCellSlots`.
+ */
+export type KapiCalendarGridSlots = {
+  /** La grilla entera (`role="grid"`). */
+  grid: KapiSlotAttrs;
+  /** Cada encabezado de día de la semana (`role="columnheader"`). */
+  weekday: KapiSlotAttrs;
+  /** Cada día (`role="gridcell"`); la grilla le suma sus modificadores y `dayClassName`. */
+  day: KapiSlotAttrs;
+};
 
 export type KapiCalendarGridProps = {
   /** Mes visible (cualquier día del mes). */
@@ -37,6 +57,8 @@ export type KapiCalendarGridProps = {
   onDayHover?: ((date: Date | null) => void) | undefined;
   /** Primer día de la semana (0 = domingo … 6 = sábado); sin valor, el del provider o lunes. */
   weekStartsOn?: KapiWeekday | undefined;
+  /** Partes del componente público dueño de la grilla, ya resueltas. */
+  slots: KapiCalendarGridSlots;
 };
 
 /**
@@ -57,7 +79,8 @@ export const KapiCalendarGrid = ({
   dayClassName,
   onPick,
   onDayHover,
-  weekStartsOn: weekStartsOnProp
+  weekStartsOn: weekStartsOnProp,
+  slots
 }: KapiCalendarGridProps) => {
   const weekStartsOn = useKapiWeekStart(weekStartsOnProp);
   // Nombre accesible de cada día: `Intl` con un locale no castellano; molde con `labels` si no.
@@ -98,7 +121,7 @@ export const KapiCalendarGrid = ({
   return (
     <div
       ref={gridRef}
-      className="kapi-dp__grid"
+      {...slots.grid}
       role="grid"
       aria-label={monthTitle(view, labels.months)}
       onKeyDown={onKeyDown}
@@ -106,7 +129,7 @@ export const KapiCalendarGrid = ({
     >
       <div role="row" className="kapi-dp__row">
         {weekdays.map((w, i) => (
-          <div key={i} role="columnheader" className="kapi-dp__wd" aria-label={weekdayNames[i]}>
+          <div key={i} role="columnheader" {...slots.weekday} aria-label={weekdayNames[i]}>
             {w}
           </div>
         ))}
@@ -122,14 +145,13 @@ export const KapiCalendarGrid = ({
               aria-label={calendarDayLabel(c.date, labels, locale)}
               aria-selected={isSelected(c.date)}
               aria-current={sameDay(c.date, today) ? "date" : undefined}
-              className={[
-                "kapi-dp__day",
+              {...slots.day}
+              className={mergeClasses(
+                slots.day.className,
                 c.out && "kapi-dp__day--out",
                 sameDay(c.date, today) && "kapi-dp__day--today",
                 dayClassName?.(c.date)
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              )}
               onMouseEnter={onDayHover ? () => onDayHover(c.date) : undefined}
               onFocus={() => {
                 setActive(c.date);

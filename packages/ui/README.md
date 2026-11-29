@@ -695,17 +695,22 @@ El catálogo completo (componente → partes → clase) es `KAPI_SLOTS`, exporta
 `KapiClassNames<"card">` o el alias por componente (`KapiCardClassNames`…). Una parte mal escrita es un
 error de compilación. El demo «Personalizar por partes» muestra el mismo componente con tres identidades.
 
-**Cubiertos hoy: 93 componentes**, entre ellos `KapiCard`, `KapiModal`, `KapiTable`, `KapiSelect`,
+**Cubiertos hoy: los 98 componentes con partes retocables**, entre ellos `KapiCard`, `KapiModal`, `KapiTable`, `KapiSelect`,
 `KapiTree`, `KapiTabs`, `KapiAccordion`, `KapiSteps`, `KapiWizard`, `KapiInput`, `KapiButton`,
 `KapiSegmented`, `KapiFileUpload`, `KapiChecklist`, `KapiShell`, `KapiRail` y `KapiPageHeader`. **La lista de verdad no está acá: es
 `KAPI_SLOTS`**, que se exporta y lleva componente → parte → clase. Una lista a mano en un README se
 queda vieja sin que nada lo note; el catálogo no puede, porque `slotCoverage.test.ts` lo fija nombre por
 nombre.
 
-Lo que **todavía no declara partes** son 3 bloques, y están nombrados uno por uno en `PENDING_BLOCKS`
-dentro de `slotCoverage.test.ts`. Esa lista **sólo puede achicarse**: un bloque que ya quedó cubierto, o
-que dejó de dibujar partes, pone el gate en rojo. Hasta que un componente figure en el catálogo, sus
-clases internas **no son contrato** y pueden cambiar sin aviso.
+**Ya no queda ningún bloque sin declarar**: `PENDING_BLOCKS` en `slotCoverage.test.ts` está vacío, y el
+gate lo mantiene así —esa lista sólo puede achicarse, nunca crecer—. Si agregás un componente con partes
+retocables, el gate te va a pedir su tabla antes de dejarte mergear.
+
+Lo que sí hay son dos listas de excepciones, cada entrada con su motivo escrito: `NOT_A_SLOT` para
+elementos que no son una parte que alguien quiera retocar (envoltorios estructurales, texto sólo para
+lectores de pantalla, clases vestigiales que ningún CSS estiliza, y elementos que ya llevan el
+`data-slot` de otro componente), y `DEFERRED_ELEMENTS` para los pocos que esperan un arreglo aparte.
+Las dos también sólo pueden achicarse.
 
 **Qué cuenta como cambio de API.** Quitar o renombrar una parte, o cambiar su clase interna, es un
 breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre y no se conserva el nombre

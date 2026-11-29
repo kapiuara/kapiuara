@@ -165,6 +165,23 @@
 
   Suma `KapiEventCalendarClassNames`, `KapiDataTableClassNames` y `KapiPaginationClassNames`.
 
+- **EL CATÁLOGO DE SLOTS QUEDA COMPLETO: 98 componentes, 716 partes, ningún bloque pendiente.** Los
+  tres últimos declaran sus partes: `KapiTooltip`, `KapiInputGroup`, y la familia del calendario
+  (`KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker`, 43 partes entre los tres).
+
+  Desde esta versión **todo componente con partes retocables acepta `classNames` por partes y emite
+  `data-slot`**, y el gate impide que vuelva a haber bloques sin declarar.
+
+  **Un cambio de comportamiento a tener en cuenta:** el envoltorio que `KapiTooltip` dibuja ahora
+  emite `data-slot="tooltip"` donde antes no emitía ninguno. Eso afecta a los cinco lugares que lo
+  montan como envoltorio (`KapiTruncate` y los cuatro gráficos): sus clases
+  `kapi-truncate__tip`, `kapi-barchart__slot`, `kapi-linechart__dotwrap`,
+  `kapi-scatterchart__dotwrap` y `kapi-heatmap__cellwrap` se siguen alcanzando por clase, y ahora
+  también por `[data-slot="tooltip"]` dentro del componente.
+
+  Suma `KapiTooltipClassNames`, `KapiInputGroupClassNames`, `KapiCalendarClassNames`,
+  `KapiDatePickerClassNames` y `KapiDateRangePickerClassNames`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de
