@@ -32,6 +32,15 @@
 
 ### Cambiado
 
+- **El error ya no se come la ayuda.** `resolveFieldMessage` elegía uno de los dos: con `error`
+  puesto, el `help` desaparecía. O sea que el campo escondía las instrucciones de formato justo en
+  el momento en que el usuario más las necesita, que es cuando se equivocó: `"Sin guiones, 11
+dígitos"` no deja de ser cierto porque el CUIT esté mal, es exactamente lo que hay que volver a
+  leer. Ahora se dibujan los dos —la pista en gris arriba, el error con su color y su
+  `role="alert"` abajo— y `aria-describedby` los nombra a los dos, en ese orden. Idea tomada de
+  Mantine, que trata `description` y `error` como independientes. **Cambia lo que se ve** en todo
+  campo que pase `help` y `error` a la vez: crece una línea al aparecer el error.
+
 - **`fieldClassName` ya no se descarta en silencio.** Sin etiqueta ni ayuda no se dibujaba envoltorio
   y la clase no se aplicaba en ningún lado: una prop que a veces no hace nada es peor que una que no
   existe. Ahora pedirla alcanza para que el envoltorio exista. No rompe a nadie: antes era un no-op.

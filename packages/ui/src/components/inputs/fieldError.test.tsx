@@ -72,7 +72,15 @@ describe("`error` en todos los controles con campo propio", () => {
       const { container } = renderKapi(render({ error: "Falta el nombre", help: "Hasta 50 caracteres" }));
       const mensaje = screen.getByText("Falta el nombre");
       expect(mensaje).toHaveAttribute("role", "alert");
-      expect(screen.queryByText("Hasta 50 caracteres")).not.toBeInTheDocument();
+      /*
+       * La pista SIGUE ahí. Antes este test exigía lo contrario —que el error la reemplazara— y se
+       * cambió a propósito: "Hasta 50 caracteres" no deja de ser cierto porque el campo esté mal,
+       * es exactamente lo que hay que volver a leer para corregirlo. Esconder la instrucción justo
+       * cuando el usuario se equivocó es el peor momento para esconderla. El error se sigue
+       * distinguiendo: es el único con `role="alert"` y con el color de alerta.
+       */
+      const pista = screen.getByText("Hasta 50 caracteres");
+      expect(pista).not.toHaveAttribute("role", "alert");
       expect(container.querySelector("[aria-invalid='true']")).not.toBeNull();
       expect(await axe(container)).toHaveNoViolations();
     });

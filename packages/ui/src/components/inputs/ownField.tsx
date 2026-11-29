@@ -61,6 +61,7 @@ export const useOwnField = ({
   const autoId = useId();
   const {
     message: help,
+    description,
     status,
     invalid: resolvedInvalid
   } = resolveFieldMessage(error, helpProp, invalid, statusProp);
@@ -72,11 +73,14 @@ export const useOwnField = ({
   const wraps = label != null || present(help) || fieldClassName != null;
   const controlId = id ?? (wraps ? autoId : context?.controlId);
   const helpId = present(help) ? `${controlId}-help` : undefined;
+  /* Con error Y ayuda se dibujan los DOS, así que el control describe a los dos: `aria-describedby`
+     acepta una lista. Ver `resolveFieldMessage`. */
+  const describedBy = helpId && present(description) ? `${helpId}-desc ${helpId}` : helpId;
   const field = wraps
     ? fieldContextValue({
         controlId: controlId ?? autoId,
         labelId: label != null ? `${controlId}-label` : undefined,
-        helpId,
+        helpId: describedBy,
         required,
         status,
         readOnly
@@ -88,7 +92,8 @@ export const useOwnField = ({
         label={label}
         htmlFor={controlId}
         required={required}
-        help={help}
+        help={helpProp}
+        error={error}
         helpId={helpId}
         invalid={resolvedInvalid}
         status={status === "err" ? undefined : status}
@@ -100,5 +105,15 @@ export const useOwnField = ({
     ) : (
       control
     );
-  return { wraps, field, outer: wraps ? null : context, controlId, autoId, helpId, wrap };
+  /* Lo que sale como `helpId` es la LISTA, porque es lo que el control pone en `aria-describedby`.
+     El `helpId` pelado sigue siendo el `id` del mensaje y se le pasa aparte al `KapiField`. */
+  return {
+    wraps,
+    field,
+    outer: wraps ? null : context,
+    controlId,
+    autoId,
+    helpId: describedBy,
+    wrap
+  };
 };
