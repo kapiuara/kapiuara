@@ -35,6 +35,7 @@
     "./base.css": "./dist/css/base.css",
     "./host.css": "./dist/host.css",
     "./prose.css": "./dist/prose.css",
+    "./mantine-compat.css": "./dist/mantine-compat.css",
     "./package.json": "./package.json"
   },
   "imports": {
