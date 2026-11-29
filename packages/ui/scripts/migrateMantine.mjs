@@ -1094,6 +1094,106 @@ const switchTranslator = (ctx) => ({
   )
 });
 
+/*
+ * `PasswordInput` de Mantine es un componente aparte; en Kapi es el mismo campo con `type` y el
+ * botón del ojo pedido explícito (`reveal`). Se escribe el `reveal` siempre: Mantine lo dibuja por
+ * defecto y omitirlo sacaría un botón que el usuario ya tenía.
+ */
+const passwordTranslator = (ctx) => {
+  const base = fieldTranslator("KapiInput")(ctx);
+  return {
+    ...base,
+    add: [base.add, 'type="password"', "reveal"].filter(Boolean).join(" ")
+  };
+};
+
+/*
+ * `Code` en línea NO es un componente de Kapi, y es a propósito: `.kapi-code` es una CLASE porque
+ * no lleva lógica (ver CLAUDE.md). O sea que la traducción es a HTML pelado con la clase, y el
+ * import de Mantine desaparece sin ganar uno nuevo. `block` es otra cosa: ése sí es
+ * `KapiCodeBlock`, con su botón de copiar y su resaltado, así que no se adivina.
+ */
+const codeTranslator = (ctx) => ({
+  name: "code",
+  add: 'className="kapi-code"',
+  ...translateAttributes(
+    ctx,
+    {
+      block: () =>
+        flag(
+          "`block` es otro componente, no otra prop",
+          "El bloque de código de Kapi es `KapiCodeBlock`, con copiar y resaltado."
+        ),
+      color: () => flag("`color` no tiene equivalente", "`.kapi-code` sale de los tokens del tema."),
+      className: () =>
+        flag("ya hay una `className` propia", "`.kapi-code` es una clase: únela a mano con la tuya.")
+    },
+    new Set(["children"])
+  )
+});
+
+/*
+ * El select. Mantine entrega `data` (strings u objetos) y Kapi `options` con `value`/`label`, así
+ * que sólo se traduce el nombre: convertir la forma del arreglo exigiría leer su contenido, que
+ * casi siempre viene de una variable.
+ */
+const selectTranslator = (ctx) => {
+  const base = fieldTranslator("KapiSelect")(ctx);
+  return {
+    ...base,
+    ...translateAttributes(
+      ctx,
+      {
+        data: () =>
+          flag(
+            "`data` se llama `options` y lleva `{ value, label }`",
+            "Renombra la prop y, si pasás strings sueltos, mapealos a objetos."
+          ),
+        searchable: (v, c, attr) => to(`searchable${attr.getText(c.sf).slice("searchable".length)}`),
+        clearable: (v, c, attr) => to(`clearable${attr.getText(c.sf).slice("clearable".length)}`),
+        nothingFoundMessage: () =>
+          flag(
+            "`nothingFoundMessage` se configura por locale",
+            "Kapi lo saca de `DEFAULT_SELECT_LABELS` o del `KapiLocaleProvider`."
+          )
+      },
+      new Set([
+        "label",
+        "value",
+        "defaultValue",
+        "onChange",
+        "placeholder",
+        "disabled",
+        "required",
+        "error",
+        "name",
+        "multiple",
+        "className"
+      ])
+    )
+  };
+};
+
+/*
+ * El avatar. Kapi pide el NOMBRE y saca las iniciales solo; Mantine recibe las iniciales ya hechas
+ * como hijo. Por eso `children` se marca: dos letras sueltas no dicen de qué nombre salieron.
+ */
+const avatarTranslator = (ctx) => ({
+  name: "KapiAvatar",
+  add: "",
+  ...translateAttributes(
+    ctx,
+    {
+      color: (v) =>
+        v.kind === "string" && PALETA_A_TONO.has(v.value)
+          ? to(`tone="${PALETA_A_TONO.get(v.value)}"`)
+          : flag("`color` no es un tono conocido", "Kapi acepta los tonos semánticos."),
+      radius: () => flag("`radius` no tiene equivalente", "El avatar de Kapi es siempre circular.")
+    },
+    new Set(["src", "alt", "size", "name", "initials", "className"])
+  )
+});
+
 /** Registro: fuente → ruta del componente → { traductor, nombre en Kapi, familia }. */
 const REGISTRY = {
   [MANTINE]: {
@@ -1116,6 +1216,10 @@ const REGISTRY = {
     Badge: { translate: badgeTranslator },
     Divider: { translate: dividerTranslator },
     Switch: { translate: switchTranslator },
+    PasswordInput: { translate: passwordTranslator },
+    Code: { translate: codeTranslator },
+    Select: { translate: selectTranslator },
+    Avatar: { translate: avatarTranslator },
     Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
     "Table.Thead": {
       translate: sectionTranslator("KapiSheetHead"),
