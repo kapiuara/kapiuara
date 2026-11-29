@@ -1044,18 +1044,18 @@ describe("la clase propia de un campo", () => {
 describe("el checkbox con descripción", () => {
   const L = 'import { Checkbox } from "@mantine/core";\n';
 
-  // `KapiCheckbox` sólo acepta `label` y las props nativas: no tiene ranura para una descripción.
-  // Traducirlo igual deja el texto como nodo suelto dentro del `<label>`, que no reserva alto y
-  // se desborda sobre lo que sigue. Medido: la raíz queda en 20px donde Mantine mide 68.
-  it("no se migra, y se avisa", () => {
+  /*
+   * Antes este test exigía NO migrar, y era correcto entonces: `KapiCheckbox` sólo aceptaba `label`,
+   * así que la descripción quedaba como nodo suelto dentro del `<label>`, sin reservar alto y
+   * desbordando sobre lo que seguía (medido: la raíz en 20px donde Mantine mide 68).
+   * Se cambió a propósito porque el hueco se cerró: `KapiCheckbox` ahora tiene `help`, en su propia
+   * pila dentro de la etiqueta y anunciado por `aria-describedby`.
+   */
+  it("se migra: `description` pasa a `help`", () => {
     const r = run('<Checkbox label="Superadmin" description="Control total." />', L);
-    expect(r.text).toContain("<Checkbox");
-    expect(r.text).not.toContain("KapiCheckbox");
-    expect(r.report.some((x) => x.prop === "description" && x.component === "Checkbox")).toBe(true);
-  });
-
-  it("sin descripción se migra normal", () => {
-    expect(run('<Checkbox label="Activo" />', L).text).toContain("<KapiCheckbox");
+    expect(r.text).toContain("<KapiCheckbox");
+    expect(r.text).toContain('help="Control total."');
+    expect(r.report).toEqual([]);
   });
 });
 
@@ -1277,5 +1277,40 @@ describe("las style props de Mantine", () => {
   it("con un `style` ya escrito se marca en vez de fusionar a ciegas", () => {
     const r = run('<Text mt="md" style={{ color: "red" }}>x</Text>', M2("Text"));
     expect(r.report[0].message).toMatch(/style/);
+  });
+});
+
+describe("`description` ya no es un hueco", () => {
+  /*
+   * Antes se marcaba porque ni `KapiCheckbox` ni `KapiSwitch` dibujaban descripción. Ahora los dos
+   * tienen `help`, dentro de la misma etiqueta y anunciado por `aria-describedby`, así que la
+   * traducción es directa. Este test estaba escrito al revés y se cambió a propósito.
+   */
+  it("en la casilla pasa a `help`", () => {
+    const r = run('<Checkbox label="Avisos" description="Por mail." />', M2("Checkbox"));
+    expect(r.text).toContain("<KapiCheckbox");
+    expect(r.text).toContain('help="Por mail."');
+  });
+
+  it("en el interruptor pasa a `help`", () => {
+    const r = run('<Switch label="Avisos" description="Por mail." />', M2("Switch"));
+    expect(r.text).toContain("<KapiSwitch");
+    expect(r.text).toContain('help="Por mail."');
+  });
+});
+
+describe("`fullWidth`", () => {
+  /* Kapi no tiene la prop; en Mantine es literalmente `width: 100%`, así que baja a `style`. */
+  it("baja a `style` con el ancho completo", () => {
+    const r = run("<Button fullWidth>Guardar</Button>", M2("Button"));
+    expect(r.text).toContain("<KapiButton");
+    expect(r.text).toMatch(/width:\s*"100%"/);
+  });
+
+  it("se junta con las demás style props en un solo `style`", () => {
+    const r = run('<Button fullWidth mt="md">Guardar</Button>', M2("Button"));
+    expect(r.text.match(/style=/g)).toHaveLength(1);
+    expect(r.text).toMatch(/marginTop:\s*"var\(--kapi-space-8\)"/);
+    expect(r.text).toMatch(/width:\s*"100%"/);
   });
 });

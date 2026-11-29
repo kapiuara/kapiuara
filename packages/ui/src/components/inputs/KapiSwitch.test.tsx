@@ -27,3 +27,25 @@ describe("KapiSwitch (DOM)", () => {
     expect(screen.getByRole("switch")).toBeChecked();
   });
 });
+
+describe("ayuda al lado del interruptor", () => {
+  /*
+   * Igual que `KapiCheckbox`: la descripción vive DENTRO de la etiqueta, debajo del texto, y el
+   * `<input>` la nombra por `aria-describedby`. Sin esto, migrar un `Switch` de Mantine con
+   * `description` obligaba a envolverlo en un `KapiField` sólo para alojar una línea de texto.
+   */
+  it("la ayuda se anuncia y se dibuja bajo la etiqueta", async () => {
+    const { container } = renderKapi(<KapiSwitch label="Notificaciones" help="Te avisamos por mail." />);
+    const input = screen.getByRole("switch");
+    const ayuda = screen.getByText("Te avisamos por mail.");
+    expect(input).toHaveAccessibleDescription("Te avisamos por mail.");
+    expect(container.querySelector(".kapi-switchfield")).toContainElement(ayuda);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin ayuda el marcado no cambia", () => {
+    const { container } = renderKapi(<KapiSwitch label="Notificaciones" />);
+    expect(container.querySelector(".kapi-switch__help")).toBeNull();
+    expect(screen.getByRole("switch")).not.toHaveAttribute("aria-describedby");
+  });
+});

@@ -66,3 +66,30 @@
   cursor: auto;
   user-select: text;
 }
+
+/*
+ * Interruptor CON ayuda. Mismo cambio que la casilla: el texto deja de ser una línea y pasa a ser
+ * una pila, así que el riel deja de centrarse contra ella (quedaría a media altura del renglón de
+ * abajo) para alinearse con la PRIMERA línea de la etiqueta.
+ */
+.kapi-switchfield--desc {
+  align-items: start;
+}
+
+.kapi-switchfield--desc .kapi-switch {
+  margin-top: 1px;
+}
+
+.kapi-switch__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kapi-switch__help {
+  font-weight: 400;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-muted);
+  cursor: auto;
+  user-select: text;
+}

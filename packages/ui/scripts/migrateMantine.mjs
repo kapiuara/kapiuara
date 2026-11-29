@@ -219,6 +219,13 @@ const STYLE_PROPS_EJE = new Map([
   ["py", ["paddingTop", "paddingBottom"]]
 ]);
 
+/*
+ * Props booleanas que en Mantine son puro CSS. `fullWidth` es literalmente `width: 100%`: no hay
+ * prop en Kapi porque el ancho lo decide el contenedor, pero borrarla cambiaría el dibujo. Entra
+ * por la misma pasada que las style props para no abrir un segundo `style`.
+ */
+const STYLE_PROPS_BOOL = new Map([["fullWidth", [["width", '"100%"']]]]);
+
 /** Style props que NO son espaciado: el valor viaja literal, sin pasar por la escala. */
 const STYLE_PROPS_LITERAL = new Map([
   ["w", "width"],
@@ -235,7 +242,8 @@ const STYLE_PROPS_LITERAL = new Map([
   ["opacity", "opacity"]
 ]);
 
-const esStyleProp = (n) => STYLE_PROPS.has(n) || STYLE_PROPS_EJE.has(n) || STYLE_PROPS_LITERAL.has(n);
+const esStyleProp = (n) =>
+  STYLE_PROPS.has(n) || STYLE_PROPS_EJE.has(n) || STYLE_PROPS_LITERAL.has(n) || STYLE_PROPS_BOOL.has(n);
 
 /**
  * Valor de una style prop de espaciado, ya listo para el objeto `style`.
@@ -589,11 +597,9 @@ const checkboxTranslator = (ctx) => ({
   ...translateAttributes(
     ctx,
     {
-      description: () =>
-        flag(
-          "`description` no tiene equivalente en KapiCheckbox",
-          "KapiCheckbox no dibuja descripción: el texto quedaría suelto dentro de la etiqueta."
-        )
+      // `KapiCheckbox` dibuja la descripción con `help`, dentro de la misma etiqueta y
+      // anunciada por `aria-describedby`. Antes acá había un `flag`: el hueco se cerró.
+      description: (v, c, attr) => to(`help${attr.getText(c.sf).slice("description".length)}`)
     },
     new Set([
       "label",
@@ -704,6 +710,12 @@ const translateAttributes = (ctx, handlers, extraPassthrough = new Set()) => {
       for (const attr of estilos) {
         const name = attrName(attr);
         const v = readValue(attr);
+        if (STYLE_PROPS_BOOL.has(name)) {
+          // Sólo cuenta puesta de verdad: `fullWidth={false}` no escribe nada.
+          if (v.kind === "bool" && v.value)
+            for (const [prop, valor] of STYLE_PROPS_BOOL.get(name)) entradas.push(`${prop}: ${valor}`);
+          continue;
+        }
         const literal = STYLE_PROPS_LITERAL.has(name);
         const r = literal ? valorLiteral(v) : valorEspaciado(v);
         if (r.error) {
@@ -1208,11 +1220,8 @@ const switchTranslator = (ctx) => ({
   ...translateAttributes(
     ctx,
     {
-      description: () =>
-        flag(
-          "`description` no tiene equivalente en KapiSwitch",
-          "Envolvelo en un `KapiField` con `help`, o ponelo como texto aparte."
-        ),
+      // Mismo cierre de hueco que en la casilla: `KapiSwitch` ya tiene `help`.
+      description: (v, c, attr) => to(`help${attr.getText(c.sf).slice("description".length)}`),
       onLabel: () => flag("`onLabel` no tiene equivalente", "Kapi no escribe texto adentro del riel."),
       offLabel: () => flag("`offLabel` no tiene equivalente", "Kapi no escribe texto adentro del riel.")
     },

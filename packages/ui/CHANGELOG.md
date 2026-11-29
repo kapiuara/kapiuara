@@ -4,6 +4,10 @@
 
 ### Agregado
 
+- `help` en `KapiSwitch`, igual que en la casilla: la descripción vive dentro de la misma etiqueta,
+  debajo del texto, y el `<input>` la nombra por `aria-describedby`. Cierra el último hueco que
+  obligaba a envolver un interruptor en un `KapiField` sólo para alojar una línea de texto.
+
 - **`KapiVisuallyHidden`.** Texto que sólo recibe quien usa un lector de pantalla. La clase
   `.kapi-sr-only` ya existía y el propio paquete la usaba en dos lugares, pero no estaba expuesta:
   quien la necesitaba afuera tenía que reescribir el recorte a mano, y la receta tiene filo —
