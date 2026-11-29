@@ -241,12 +241,35 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.text).toContain("<KapiSheet rowHover>");
   });
 
+  it("`verticalSpacing` ya no bloquea: la densidad es una decisión de raíz y se descarta avisando", () => {
+    const r = migrateMantine(full(' verticalSpacing="sm"'), { filename: "t.jsx" });
+
+    /* Antes abortaba la familia entera, y con ella sus hijos: 15 apariciones en `portal` dejaban
+       sin migrar 191 call sites. Desde que `--kapi-row-y` se mueve con `density`, el espaciado de
+       fila SÍ tiene equivalente; lo que cambia es dónde se decide: una vez en la raíz, no por tabla. */
+    expect(r.converted).toBeGreaterThan(0);
+    expect(r.text).toContain("<KapiSheet");
+    expect(r.text).not.toContain("verticalSpacing");
+
+    // Y se descarta AVISANDO: un drop silencioso dejaría la tabla con otra densidad sin que nadie lo sepa.
+    const notas = r.report.filter((e) => e.level === "note").map((e) => e.message);
+    expect(notas.join(" ")).toMatch(/density/);
+  });
+
+  it("`horizontalSpacing` sigue bloqueando: ese eje no tiene token", () => {
+    // El sistema no modela la sangría horizontal por densidad, así que acá no hay nada que ofrecer.
+    const r = migrateMantine(full(' horizontalSpacing="sm"'), { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+  });
+
   it("ATÓMICO: si la raíz no se puede traducir, ningún hijo se traduce (un KapiSheetRow suelto no tiene estilo)", () => {
     const r = migrateMantine(full(' verticalSpacing="sm" withTableBorder'), { filename: "t.jsx" });
     expect(r.text).toBe(full(' verticalSpacing="sm" withTableBorder'));
     expect(r.converted).toBe(0);
     const props = r.report.filter((e) => e.level === "untranslated" && e.prop).map((e) => e.prop);
-    expect(props).toEqual(["verticalSpacing", "withTableBorder"]);
+    /* `verticalSpacing` ya no está acá: desde que la densidad llega a las filas se descarta avisando.
+       El bloqueador es `withTableBorder`, y con uno solo alcanza: eso es la atomicidad. */
+    expect(props).toEqual(["withTableBorder"]);
     expect(r.report.at(-1).message).toMatch(/9/); // cuántos elementos quedaron sin tocar
   });
 
