@@ -908,7 +908,38 @@ usuario.
         - Se quitó un comentario **mentiroso** de `PENDING_BLOCKS` ("Los tres gráficos se convierten
           juntos"): ya estaban en el catálogo y el comentario había quedado colgado delante de otro
           bloque. Un comentario desactualizado en una lista de excepciones miente dos veces.
-      - **FALTAN 14 bloques.** Mapa REMEDIDO el 2026-11-28 sin comentarios contra el CSS y los `.tsx`, que corrige
+      - **LOTE 12 (2026-11-28, `31ff8672`): la familia de paneles de contexto**, los seis bloques
+        que los dos lotes anteriores no pudieron tocar porque se entrelazan en nueve archivos de
+        tres carpetas. 46 partes, el catálogo pasa de 84 a **90 componentes**, la lista baja de
+        **14 a 8** y `publicApi.test.ts` de 609 a **616**. **Delegado.**
+        - **EL LÍMITE DEL PRECEDENTE DEL LOTE 5, que hasta hoy se aplicaba sin matices.** Ese
+          precedente (tabla propia por dueño sobre la misma clase) vale cuando **cada componente
+          dibuja su propio marcado** y sólo copia la clase, como `KapiOffcanvas` y `KapiSplitModal`.
+          **No vale cuando el marcado lo dibuja un solo renderer compartido.** `kapi-ctxmenu` lo
+          dibuja `MenuList`/`MenuEntry` para `KapiContextMenu`, `KapiMenuButton` y los `items` de
+          `KapiAccountMenu`: tres tablas le pondrían tres `data-slot` distintos al MISMO elemento,
+          o sea tres selectores para pintar "los ítems de mis menús". Queda **una** tabla con el
+          nombre del marcado y el **costo escrito en su cabecera**: en `KapiMenuButton` y en los
+          `items` de `KapiAccountMenu` las partes se alcanzan por `[data-slot]` y por la clase, no
+          por `classNames`. Es la primera entrada del catálogo con un costo declarado.
+        - **Corrige otra premisa mía: `MiniNavItem` NO es interno.** Sale del barril como
+          `KapiMiniNavItem` (`navigation/index.ts:80`), así que le corresponde tabla propia y no
+          enhebrado. Yo lo había listado como interno. **Verificado en mi spot check.** Van dos
+          lotes seguidos donde el escritor corrige el mapa que le di: la lección es que la
+          superficie hay que derivarla midiendo, y el barril es parte de la medición.
+        - **Patrón nuevo para enhebrar, y es mejor que el anterior:** al interno se le pasan los
+          `KapiSlotAttrs` **ya resueltos**, como prop **obligatoria sin default**. Con default, un
+          dueño nuevo pierde `classNames` en silencio; sin default, el compilador le reclama el
+          enhebrado. Lo usó `CtxSlidingList` y conviene que sea la forma por omisión de acá en más.
+        - **Siete mutaciones, cuatro de ellas de enhebrado**, una por cada cadena construida. Yo
+          re-corrí la más profunda (`MenuList` deja de pasarle a `MenuEntry`) y reproduce.
+        - **Scope documentado del gate, confirmado leyendo el escáner:** la regla 3 filtra `.tsx`
+          (`SOURCES.filter((f) => f.endsWith(".tsx"))`), a propósito, porque `slot()` sólo funciona
+          en JSX y un `.ts` que arma una clase la escribe legítimamente. Consecuencia para los
+          lotes que vienen: donde la clase la produce un `*Logic.ts` —como
+          `kapi-inputgroup__addon`— el test de DOM es el único guardián.
+      - **FALTAN 8 bloques:** `data` 5 (`cell`, `evcal`, `expandcol`, `tablefoot`, `actcol`),
+        `inputs` 2 (`dp`, `inputgroup`), `overlays` 1 (`tip`). Mapa REMEDIDO sin comentarios contra el CSS y los `.tsx`, que corrige
         tres carpetas que este documento tenía mal de arrastre: `display` **cerrado en el lote 10**,
         `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
         (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
