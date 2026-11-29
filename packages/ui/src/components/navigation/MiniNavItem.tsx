@@ -2,13 +2,18 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import "./navigation.css";
 import type { KapiTone } from "../tone";
 import { KapiTooltip } from "../overlays/KapiTooltip";
-import { joinClasses } from "../rootProps";
 import { KapiNavBadge } from "./KapiNavBadge";
 import { renderNavLink } from "./navLink";
 import type { KapiRender } from "../renderSlot";
 import { navBadgeA11yText, type KapiNavBadgeValue } from "./navBadgeLogic";
 import { useKapiPanelMini } from "./panelMini";
 import { miniInitial, miniTooltipLabel, nodeText } from "./panelMiniLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { MINI_NAV_ITEM_SLOTS } from "./miniNavItemSlots";
+
+/** Partes de `KapiMiniNavItem` que acepta `classNames` (`root`, `icon`, `initial`). */
+export type KapiMiniNavItemClassNames = KapiClassNames<"miniNavItem">;
 
 export type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Ref al `<button>` (o al elemento de `render`). */
@@ -35,6 +40,11 @@ export type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "ch
   newTab?: boolean | undefined;
   /** Aviso de pestaña nueva para lectores de pantalla. */
   newTabLabel?: string | undefined;
+  /**
+   * Clases por parte (`root`, `icon`, `initial`): `classNames={{ initial: "mi-pildora" }}`. Se
+   * suman a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="miniNavItem-<parte>"`.
+   */
+  classNames?: KapiMiniNavItemClassNames | undefined;
 };
 
 /**
@@ -57,6 +67,7 @@ export const MiniNavItem = ({
   newTab,
   newTabLabel,
   className,
+  classNames,
   disabled,
   onClick,
   ref,
@@ -66,16 +77,26 @@ export const MiniNavItem = ({
   const { tooltipSide } = useKapiPanelMini();
   const text = nodeText(label);
   const tip = miniTooltipLabel(text, navBadgeA11yText(badge, badgeLabel));
-  const cls = joinClasses("kapi-ctxitem", "kapi-ctxitem--mini", active && "kapi-ctxitem--on", className);
+  const rootSlot = (...extra: Array<string | false | undefined>) =>
+    slot(
+      MINI_NAV_ITEM_SLOTS,
+      "root",
+      classNames,
+      "kapi-ctxitem--mini",
+      active && "kapi-ctxitem--on",
+      ...extra,
+      className
+    );
+  const link = rootSlot("kapi-ctxitem--link");
   const mark =
     icon == null || icon === false ? (
-      <span className="kapi-ctxitem__initial">{initials ?? miniInitial(text)}</span>
+      <span {...slot(MINI_NAV_ITEM_SLOTS, "initial", classNames)}>{initials ?? miniInitial(text)}</span>
     ) : (
       icon
     );
   const inner = (
     <>
-      <span className="kapi-ctxitem__miniicon" aria-hidden="true">
+      <span {...slot(MINI_NAV_ITEM_SLOTS, "icon", classNames)} aria-hidden="true">
         {mark}
       </span>
       <span className="kapi-ctxitem__sr">{label}</span>
@@ -91,7 +112,9 @@ export const MiniNavItem = ({
           newTab,
           disabled,
           active,
-          className: joinClasses(cls, "kapi-ctxitem--link"),
+          className: link.className ?? "",
+          // `data-slot` va en `extra` y no en la clase: es el mismo camino que el ítem del rail.
+          extra: { "data-slot": link["data-slot"] },
           // Un `href` nativo navega solo: no recibe `onClick`. Con `render` el handler corre igual.
           onClick: render !== undefined ? onClick : undefined,
           ref: ref as Ref<HTMLElement> | undefined,
@@ -112,7 +135,7 @@ export const MiniNavItem = ({
           {...rest}
           ref={ref}
           type={type}
-          className={cls}
+          {...rootSlot()}
           disabled={disabled}
           onClick={onClick}
           aria-current={active ? "page" : undefined}

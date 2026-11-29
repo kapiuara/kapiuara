@@ -43,7 +43,10 @@ export type KapiAccountMenuUser = {
   initials?: string | undefined;
 };
 
-/** Partes de `KapiAccountMenu` que acepta `classNames` (la cabecera del usuario, los ítems fijos y la fila de tema). */
+/**
+ * Partes de `KapiAccountMenu` que acepta `classNames` (la cabecera del usuario, los ítems fijos, la
+ * fila de tema y el encabezado de sección de los `items` propios).
+ */
 export type KapiAccountMenuClassNames = KapiClassNames<"accountMenu">;
 
 /** Ítems fijos del menú de cuenta, para ocultarlos con `hideBuiltins`. */
@@ -87,9 +90,11 @@ export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
    */
   triggerRef?: RefObject<HTMLElement | null> | undefined;
   /**
-   * Clases por parte (`root`, `head`, `item`, `label`…): `classNames={{ item: "mi-fila" }}`. Se suman
-   * a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="accountMenu-<parte>"`.
-   * Los ítems de `items` los dibuja el renderer compartido de menús y no reciben estas clases.
+   * Clases por parte (`root`, `head`, `item`, `label`…, más `itemHeader` para el encabezado de
+   * sección de `items`): `classNames={{ item: "mi-fila" }}`. Se suman a las propias, sin
+   * reemplazarlas. Cada parte además lleva `data-slot="accountMenu-<parte>"`. Los ítems de `items`
+   * los dibuja el renderer compartido de menús: salen con las partes de `contextMenu` y no reciben
+   * estas clases.
    */
   classNames?: KapiAccountMenuClassNames | undefined;
 };
@@ -361,7 +366,11 @@ export function KapiAccountMenu({
               );
             if (!isActionMenuItem(it))
               return (
-                <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
+                <div
+                  key={`h${i}`}
+                  role="presentation"
+                  {...slot(ACCOUNT_MENU_SLOTS, "itemHeader", classNames)}
+                >
                   {it.header}
                 </div>
               );

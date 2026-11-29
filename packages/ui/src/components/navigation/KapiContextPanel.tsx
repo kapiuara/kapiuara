@@ -33,7 +33,10 @@ import { KapiPanelMiniContext, useKapiPanelMini, type KapiPanelMiniState } from 
 import type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
 import type { KapiTone } from "../tone";
-import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CONTEXT_PANEL_SLOTS } from "./contextPanelSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
@@ -93,6 +96,13 @@ export type KapiContextPanelSearch = {
   "aria-label"?: string | undefined;
 };
 
+/**
+ * Partes de `KapiContextPanel` y `KapiContextSections` que acepta `classNames` (`root`, `head`,
+ * `actions`, `resize`, `list`, `indicator`, `item`, `itemMain`, `recent`, `recentAvatar`,
+ * `recentText`, `recentName`, `recentDetail`).
+ */
+export type KapiContextPanelClassNames = KapiClassNames<"contextPanel">;
+
 /** `Id` (el de los ítems) se infiere de `sections`. */
 export type KapiContextSectionsProps<Id extends string = string> = {
   /** Secciones con sus ítems, en orden; cada una con etiqueta opcional. */
@@ -110,6 +120,13 @@ export type KapiContextSectionsProps<Id extends string = string> = {
   hint?: ReactNode;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
+  /**
+   * Clases por parte del cuerpo (`list`, `indicator`, `item`, `itemMain`, `recent`, `recentAvatar`,
+   * `recentText`, `recentName`, `recentDetail`): `classNames={{ item: "mi-item" }}`. Se suman a las
+   * propias, sin reemplazarlas. Cada parte además lleva `data-slot="contextPanel-<parte>"`. Con el
+   * panel plegado en modo mini los ítems los dibuja `KapiMiniNavItem`, con sus propias partes.
+   */
+  classNames?: KapiContextPanelClassNames | undefined;
 };
 
 /** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
@@ -156,9 +173,16 @@ type ItemViewProps<Id extends string> = {
   active: boolean;
   onSelect: ((id: Id) => void) | undefined;
   newTabLabel: string;
+  classNames: KapiContextPanelClassNames | undefined;
 };
 
-const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: ItemViewProps<Id>) => {
+const ItemView = <Id extends string>({
+  item,
+  active,
+  onSelect,
+  newTabLabel,
+  classNames
+}: ItemViewProps<Id>) => {
   const { mini } = useKapiPanelMini();
   const rich = item.detail !== undefined || item.initials !== undefined;
   const select = () => onSelect?.(item.id);
@@ -187,11 +211,15 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
     const recent = (
       <>
         {item.initials !== undefined && (
-          <span className="kapi-ctxrec__av kapi-ctxrec__av--tone">{item.initials}</span>
+          <span {...slot(CONTEXT_PANEL_SLOTS, "recentAvatar", classNames, "kapi-ctxrec__av--tone")}>
+            {item.initials}
+          </span>
         )}
-        <span className="kapi-ctxrec__txt">
-          <span className="kapi-ctxrec__name">{item.label}</span>
-          {item.detail !== undefined && <span className="kapi-ctxrec__sub">{item.detail}</span>}
+        <span {...slot(CONTEXT_PANEL_SLOTS, "recentText", classNames)}>
+          <span {...slot(CONTEXT_PANEL_SLOTS, "recentName", classNames)}>{item.label}</span>
+          {item.detail !== undefined && (
+            <span {...slot(CONTEXT_PANEL_SLOTS, "recentDetail", classNames)}>{item.detail}</span>
+          )}
         </span>
         <KapiNavBadge
           value={item.badge}
@@ -202,11 +230,11 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
         {item.trailing}
       </>
     );
-    const recentClass = `kapi-ctxrec${active ? " kapi-ctxrec--on" : ""}`;
+    const recentSlot = slot(CONTEXT_PANEL_SLOTS, "recent", classNames, active && "kapi-ctxrec--on");
     if (item.render !== undefined)
       return renderSlot(
         item.render,
-        { className: recentClass },
+        { ...recentSlot },
         {
           "aria-current": active ? "page" : undefined,
           "aria-disabled": item.disabled || undefined,
@@ -218,7 +246,7 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
     return (
       <button
         type="button"
-        className={recentClass}
+        {...recentSlot}
         aria-current={active ? "page" : undefined}
         disabled={item.disabled}
         onClick={select}
@@ -229,16 +257,25 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
   }
 
   if (item.href !== undefined || item.render !== undefined) {
+    const link = slot(
+      CONTEXT_PANEL_SLOTS,
+      "item",
+      classNames,
+      "kapi-ctxitem--link",
+      active && "kapi-ctxitem--on"
+    );
     return renderNavLink({
       render: item.render,
       href: item.href,
       newTab: item.newTab,
       disabled: item.disabled,
       active,
-      className: `kapi-ctxitem kapi-ctxitem--link${active ? " kapi-ctxitem--on" : ""}`,
+      className: link.className ?? "",
+      // `data-slot` va aparte de la clase, igual que en el ítem del rail.
+      extra: { "data-slot": link["data-slot"] },
       children: (
         <>
-          <span className="kapi-ctxitem__main">
+          <span {...slot(CONTEXT_PANEL_SLOTS, "itemMain", classNames)}>
             {item.icon}
             {item.label}
           </span>
@@ -259,12 +296,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
   return (
     <button
       type="button"
-      className={`kapi-ctxitem${active ? " kapi-ctxitem--on" : ""}`}
+      {...slot(CONTEXT_PANEL_SLOTS, "item", classNames, active && "kapi-ctxitem--on")}
       aria-current={active ? "page" : undefined}
       disabled={item.disabled}
       onClick={select}
     >
-      <span className="kapi-ctxitem__main">
+      <span {...slot(CONTEXT_PANEL_SLOTS, "itemMain", classNames)}>
         {item.icon}
         {item.label}
       </span>
@@ -286,7 +323,8 @@ export const KapiContextSections = <Id extends string = string>({
   onSelect,
   search,
   hint,
-  labels
+  labels,
+  classNames
 }: KapiContextSectionsProps<Id>) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   return (
@@ -307,7 +345,13 @@ export const KapiContextSections = <Id extends string = string>({
         <div key={section.id} className="kapi-ctxsection">
           {idx > 0 && <div className="kapi-ctxdivider" />}
           {section.label && <div className="kapi-ct">{section.label}</div>}
-          <CtxSlidingList active={activeIdIn(section.items, activeId)}>
+          <CtxSlidingList
+            active={activeIdIn(section.items, activeId)}
+            slots={{
+              list: slot(CONTEXT_PANEL_SLOTS, "list", classNames),
+              indicator: slot(CONTEXT_PANEL_SLOTS, "indicator", classNames)
+            }}
+          >
             {section.items.map((item) => (
               <ItemView
                 key={item.id}
@@ -315,6 +359,7 @@ export const KapiContextSections = <Id extends string = string>({
                 active={item.id === activeId}
                 onSelect={onSelect}
                 newTabLabel={link.newTab}
+                classNames={classNames}
               />
             ))}
           </CtxSlidingList>
@@ -359,6 +404,7 @@ export const KapiContextPanel = <Id extends string = string>({
   "aria-label": ariaLabelProp,
   labels,
   className,
+  classNames,
   style,
   id,
   ref,
@@ -462,7 +508,10 @@ export const KapiContextPanel = <Id extends string = string>({
       <aside
         ref={ref}
         id={id}
-        className={joinClasses(
+        {...slot(
+          CONTEXT_PANEL_SLOTS,
+          "root",
+          classNames,
           ctxPanelClasses({ side, collapsed: true }),
           mini && "is-mini kapi-navmini",
           className
@@ -481,7 +530,7 @@ export const KapiContextPanel = <Id extends string = string>({
         </button>
         {mini && (
           <KapiPanelMiniContext.Provider value={miniState}>
-            <KapiContextSections {...body} labels={labels} />
+            <KapiContextSections {...body} labels={labels} classNames={classNames} />
           </KapiPanelMiniContext.Provider>
         )}
       </aside>
@@ -492,14 +541,14 @@ export const KapiContextPanel = <Id extends string = string>({
     <aside
       ref={asideRefs}
       id={id}
-      className={joinClasses(ctxPanelClasses({ side, resizing }), className)}
+      {...slot(CONTEXT_PANEL_SLOTS, "root", classNames, ctxPanelClasses({ side, resizing }), className)}
       aria-label={ariaLabel}
       data-resizable={resizable || undefined}
       style={resizable && liveWidth !== null ? { ...style, width: liveWidth } : style}
     >
       {resizable && (
         <div
-          className="kapi-ctxpanel__resize"
+          {...slot(CONTEXT_PANEL_SLOTS, "resize", classNames)}
           role="separator"
           aria-orientation="vertical"
           aria-label={tx.resize}
@@ -514,9 +563,9 @@ export const KapiContextPanel = <Id extends string = string>({
           onKeyDown={onHandleKey}
         />
       )}
-      <div className="kapi-ctxpanel__head">
+      <div {...slot(CONTEXT_PANEL_SLOTS, "head", classNames)}>
         <span>{title}</span>
-        <div className="kapi-ctxpanel__actions">
+        <div {...slot(CONTEXT_PANEL_SLOTS, "actions", classNames)}>
           {actions}
           {canCollapse({ collapsed, defaultCollapsed, onCollapsedChange }) && (
             <button
@@ -531,7 +580,7 @@ export const KapiContextPanel = <Id extends string = string>({
           )}
         </div>
       </div>
-      <KapiContextSections {...body} labels={labels} />
+      <KapiContextSections {...body} labels={labels} classNames={classNames} />
     </aside>
   );
 };

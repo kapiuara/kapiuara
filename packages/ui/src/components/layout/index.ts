@@ -35,7 +35,13 @@ export {
   KapiPanelList,
   KapiPanelSearch
 } from "./KapiPanelParts";
-export type { KapiPanelItemProps, KapiPanelSearchProps } from "./KapiPanelParts";
+export type {
+  KapiPanelItemClassNames,
+  KapiPanelItemProps,
+  KapiPanelListClassNames,
+  KapiPanelListProps,
+  KapiPanelSearchProps
+} from "./KapiPanelParts";
 export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
 export type { KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";

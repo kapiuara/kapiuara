@@ -15,6 +15,9 @@ import { useTypeahead } from "../../hooks/useTypeahead";
 import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CONTEXT_MENU_SLOTS } from "./contextMenuSlots";
 import { renderSlot, type SlotProps } from "../renderSlot";
 import type { KapiMenuItemTone } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
@@ -42,14 +45,19 @@ export const SUBMENU_HOVER_MS = 200;
 /** Submenú al costado del ítem padre (derecha, o izquierda si no entra), alineado a su borde superior. */
 const SUBMENU_PLACEMENT = { side: "right", align: "start", offset: 4, flip: "auto", shift: true } as const;
 
-/** Clases de un ítem accionable (compartidas por KapiContextMenu y KapiMenuButton). */
+/**
+ * Clases de un ítem accionable (compartidas por KapiContextMenu y KapiMenuButton).
+ *
+ * La clase base sale de la tabla de partes y no de un literal: así el gate de cobertura no la lee
+ * como una parte escrita a mano, y renombrarla es un solo lugar.
+ */
 export const menuItemClass = (item: {
   tone?: KapiMenuItemTone | undefined;
   disabled?: boolean | undefined;
   current?: boolean | undefined;
 }): string =>
   joinClasses(
-    "kapi-ctxmenu__item",
+    CONTEXT_MENU_SLOTS.parts.item,
     item.tone === "danger" && "is-danger",
     item.disabled && "is-disabled",
     item.current && "is-current"
@@ -77,6 +85,11 @@ export type MenuListProps = {
   style?: CSSProperties | undefined;
   "aria-label"?: string | undefined;
   "aria-labelledby"?: string | undefined;
+  /**
+   * Clases por parte del menú contextual, que le pasa su dueño público. El renderer es uno solo
+   * para los tres menús, así que las partes son las de `contextMenu` (ver `contextMenuSlots.ts`).
+   */
+  classNames?: KapiClassNames<"contextMenu"> | undefined;
 };
 
 /** Submenú abierto (índice del ítem padre) y su pedido de foco (`0`: abierto con hover, sin foco). */
@@ -161,6 +174,7 @@ export const MenuList = ({
   ref,
   id,
   className,
+  classNames,
   style,
   "aria-label": ariaLabel,
   "aria-labelledby": labelledBy
@@ -233,10 +247,13 @@ export const MenuList = ({
       onKeyDown={onKeyDown}
     >
       {items.map((it, i) => {
-        if (it.sep) return <div key={`s${i}`} role="separator" className="kapi-ctxmenu__sep" />;
+        if (it.sep)
+          return (
+            <div key={`s${i}`} role="separator" {...slot(CONTEXT_MENU_SLOTS, "separator", classNames)} />
+          );
         if ("header" in it)
           return (
-            <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
+            <div key={`h${i}`} role="presentation" {...slot(CONTEXT_MENU_SLOTS, "header", classNames)}>
               {it.header}
             </div>
           );
@@ -249,6 +266,7 @@ export const MenuList = ({
             newTabLabel={link.newTab}
             onActivate={onActivate}
             onClose={onClose}
+            classNames={classNames}
           />
         );
       })}
@@ -270,6 +288,8 @@ export type MenuEntryProps = {
   onClose: MenuListProps["onClose"];
   onEnter: () => void;
   onLeave: () => void;
+  /** Clases por parte que le pasa el menú dueño (partes de `contextMenu`). */
+  classNames?: KapiClassNames<"contextMenu"> | undefined;
 };
 
 /**
@@ -289,7 +309,8 @@ export const MenuEntry = ({
   onActivate,
   onClose,
   onEnter,
-  onLeave
+  onLeave,
+  classNames
 }: MenuEntryProps) => {
   const itemId = useId();
   const descId = useId();
@@ -337,7 +358,14 @@ export const MenuEntry = ({
     "aria-haspopup": subItems ? ("menu" as const) : undefined,
     "aria-expanded": subItems ? subOpen : undefined,
     "aria-label": ariaLabel,
-    className: joinClasses(menuItemClass(item), checkable && "is-checkable", subOpen && "is-open"),
+    ...slot(
+      CONTEXT_MENU_SLOTS,
+      "item",
+      classNames,
+      menuItemClass(item),
+      checkable && "is-checkable",
+      subOpen && "is-open"
+    ),
     onClick,
     onMouseEnter: onEnter,
     onMouseLeave: onLeave
@@ -346,7 +374,7 @@ export const MenuEntry = ({
   const content = (
     <>
       {checkable && (
-        <span className="kapi-ctxmenu__check" aria-hidden="true">
+        <span {...slot(CONTEXT_MENU_SLOTS, "check", classNames)} aria-hidden="true">
           {item.checked === true &&
             (role === "menuitemradio" ? (
               <Circle size={8} fill="currentColor" strokeWidth={0} />
@@ -357,10 +385,11 @@ export const MenuEntry = ({
       )}
       {item.icon}
       {item.description !== undefined ? (
-        <span className="kapi-ctxmenu__text">
-          <span className="kapi-ctxmenu__label">{item.label}</span>
+        <span {...slot(CONTEXT_MENU_SLOTS, "text", classNames)}>
+          {/* La clase vestigial va como extra: no la estiliza ningún CSS, pero se sigue emitiendo. */}
+          <span {...slot(CONTEXT_MENU_SLOTS, "label", classNames, "kapi-ctxmenu__label")}>{item.label}</span>
           {/* Oculta del nombre: llega como descripción (aria-describedby). */}
-          <span id={descId} className="kapi-ctxmenu__desc" aria-hidden="true">
+          <span id={descId} {...slot(CONTEXT_MENU_SLOTS, "description", classNames)} aria-hidden="true">
             {item.description}
           </span>
         </span>
@@ -374,13 +403,13 @@ export const MenuEntry = ({
         </>
       )}
       {item.shortcut !== undefined && (
-        <kbd className="kapi-ctxmenu__kbd" aria-hidden="true">
+        <kbd {...slot(CONTEXT_MENU_SLOTS, "shortcut", classNames)} aria-hidden="true">
           {item.shortcut}
         </kbd>
       )}
       {subItems && (
         <ChevronRight
-          className="kapi-ctxmenu__chev kapi-flip-rtl"
+          {...slot(CONTEXT_MENU_SLOTS, "chevron", classNames, "kapi-flip-rtl")}
           size={15}
           strokeWidth={2.2}
           aria-hidden="true"
@@ -432,6 +461,7 @@ export const MenuEntry = ({
           onBack={onBackFromSub}
           onActivate={onActivate}
           onClose={onClose}
+          classNames={classNames}
         />
       )}
     </div>
@@ -447,6 +477,7 @@ type SubmenuProps = {
   onBack: () => void;
   onActivate: MenuListProps["onActivate"];
   onClose: MenuListProps["onClose"];
+  classNames?: KapiClassNames<"contextMenu"> | undefined;
 };
 
 /** Submenú: el mismo renderer, `fixed` al costado del ítem padre con el motor único de posición. */
@@ -458,7 +489,8 @@ const Submenu = ({
   focusRequest,
   onBack,
   onActivate,
-  onClose
+  onClose,
+  classNames
 }: SubmenuProps) => {
   const { style } = usePlacement({
     open: true,
@@ -472,6 +504,7 @@ const Submenu = ({
       ref={menuRef}
       items={items}
       className="kapi-ctxmenu kapi-ctxmenu--sub"
+      classNames={classNames}
       style={style}
       aria-labelledby={labelledBy}
       focusRequest={focusRequest}

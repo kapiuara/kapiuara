@@ -21,6 +21,7 @@ export type {
 export type { ResolvedSteps as KapiResolvedSteps } from "./stepsLogic";
 export { KapiContextPanel, KapiContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./KapiContextPanel";
 export type {
+  KapiContextPanelClassNames,
   KapiContextPanelItem,
   KapiContextPanelProps,
   KapiContextPanelLabels,
@@ -77,13 +78,13 @@ export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
  * y se guarda la herramienta.
  */
 export { MiniNavItem as KapiMiniNavItem } from "./MiniNavItem";
-export type { MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
+export type { KapiMiniNavItemClassNames, MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
 export { KapiNavBadge } from "./KapiNavBadge";
 export type { KapiNavBadgeProps } from "./KapiNavBadge";
 export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX } from "./navBadgeLogic";
 export type { KapiNavBadgeValue, KapiNavBadgeView } from "./navBadgeLogic";
 export { KapiPanelGroup } from "./KapiPanelGroup";
-export type { KapiPanelGroupItem, KapiPanelGroupProps } from "./KapiPanelGroup";
+export type { KapiPanelGroupClassNames, KapiPanelGroupItem, KapiPanelGroupProps } from "./KapiPanelGroup";
 export { PANEL_GROUP_COUNT_MAX } from "./panelGroupLogic";
 export type { KapiContextPanelSide } from "./contextPanelLogic";
 export { KapiToc, DEFAULT_TOC_LABELS } from "./KapiToc";

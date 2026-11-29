@@ -15,6 +15,9 @@ import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
 import type { KapiTone } from "../tone";
 import "./navigation.css";
 import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { PANEL_GROUP_SLOTS } from "./panelGroupSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 /** Subítem de `KapiPanelGroup`. `Id` acota los ids (p. ej. una unión de literales). */
@@ -53,6 +56,12 @@ export type KapiPanelGroupItem<Id extends string = string> = {
 };
 
 /**
+ * Partes de `KapiPanelGroup` que acepta `classNames` (`root`, `head`, `label`, `count`, `chevron`,
+ * `body`, `list`, `indicator`, `item`, `itemMain`).
+ */
+export type KapiPanelGroupClassNames = KapiClassNames<"panelGroup">;
+
+/**
  * `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems.
  * `Id` se infiere de `items`.
  */
@@ -85,11 +94,24 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   "aria-label"?: string | undefined;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
+  /**
+   * Clases por parte (`root`, `head`, `label`, `count`, `chevron`, `body`, `list`, `indicator`,
+   * `item`, `itemMain`): `classNames={{ head: "mi-cabecera" }}`. Se suman a las propias, sin
+   * reemplazarlas. Cada parte además lleva `data-slot="panelGroup-<parte>"`. Con el panel plegado en
+   * modo mini la cabecera la dibuja `KapiMiniNavItem`, que tiene sus propias partes.
+   */
+  classNames?: KapiPanelGroupClassNames | undefined;
 };
 
-const Count = ({ value }: { value?: number | undefined }) => {
+const Count = ({
+  value,
+  classNames
+}: {
+  value?: number | undefined;
+  classNames?: KapiPanelGroupClassNames | undefined;
+}) => {
   const text = formatCount(value);
-  return text === null ? null : <span className="kapi-panelgroup__count">{text}</span>;
+  return text === null ? null : <span {...slot(PANEL_GROUP_SLOTS, "count", classNames)}>{text}</span>;
 };
 
 type SubItemProps<Id extends string> = {
@@ -97,25 +119,36 @@ type SubItemProps<Id extends string> = {
   active: boolean;
   onSelect: ((id: Id) => void) | undefined;
   newTabLabel: string;
+  classNames: KapiPanelGroupClassNames | undefined;
 };
 
-const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: SubItemProps<Id>) => {
-  const cls = `kapi-ctxitem${active ? " kapi-ctxitem--on" : ""}`;
+const SubItem = <Id extends string>({
+  item,
+  active,
+  onSelect,
+  newTabLabel,
+  classNames
+}: SubItemProps<Id>) => {
+  const itemSlot = (...extra: Array<string | false | undefined>) =>
+    slot(PANEL_GROUP_SLOTS, "item", classNames, active && "kapi-ctxitem--on", ...extra);
   const main = (
-    <span className="kapi-ctxitem__main">
+    <span {...slot(PANEL_GROUP_SLOTS, "itemMain", classNames)}>
       {item.icon}
       {item.label}
     </span>
   );
 
   if (item.href !== undefined || item.render !== undefined) {
+    const link = itemSlot("kapi-ctxitem--link");
     return renderNavLink({
       render: item.render,
       href: item.href,
       newTab: item.newTab,
       disabled: item.disabled,
       active,
-      className: `${cls} kapi-ctxitem--link`,
+      className: link.className ?? "",
+      // `data-slot` va aparte de la clase, igual que en el ítem del rail.
+      extra: { "data-slot": link["data-slot"] },
       children: (
         <>
           {main}
@@ -125,7 +158,7 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
             label={item.badgeLabel}
             max={NAV_BADGE_PANEL_MAX}
           />
-          <Count value={item.count} />
+          <Count value={item.count} classNames={classNames} />
           {item.external && <ExternalLink className="kapi-ctxitem__ext" size={14} aria-hidden="true" />}
           {item.newTab && <span className="kapi-ctxitem__sr">{newTabLabel}</span>}
         </>
@@ -136,7 +169,7 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
   return (
     <button
       type="button"
-      className={cls}
+      {...itemSlot()}
       aria-current={active ? "page" : undefined}
       disabled={item.disabled}
       onClick={() => onSelect?.(item.id)}
@@ -148,7 +181,7 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
         label={item.badgeLabel}
         max={NAV_BADGE_PANEL_MAX}
       />
-      <Count value={item.count} />
+      <Count value={item.count} classNames={classNames} />
     </button>
   );
 };
@@ -171,6 +204,7 @@ export function KapiPanelGroup<Id extends string = string>({
   defaultOpen = false,
   onOpenChange,
   className,
+  classNames,
   style,
   id,
   ref,
@@ -188,7 +222,12 @@ export function KapiPanelGroup<Id extends string = string>({
   const { mini, expand } = useKapiPanelMini();
   if (mini)
     return (
-      <div ref={ref} className={panelGroupClasses({ open: false, className })} style={style} id={id}>
+      <div
+        ref={ref}
+        {...slot(PANEL_GROUP_SLOTS, "root", classNames, panelGroupClasses({ open: false, className }))}
+        style={style}
+        id={id}
+      >
         <MiniNavItem
           label={label}
           icon={icon}
@@ -205,23 +244,28 @@ export function KapiPanelGroup<Id extends string = string>({
     );
 
   return (
-    <div ref={ref} className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
+    <div
+      ref={ref}
+      {...slot(PANEL_GROUP_SLOTS, "root", classNames, panelGroupClasses({ open: isOpen, className }))}
+      style={style}
+      id={id}
+    >
       <button
         type="button"
         id={headId}
-        className="kapi-panelgroup__head"
+        {...slot(PANEL_GROUP_SLOTS, "head", classNames)}
         aria-expanded={isOpen}
         aria-controls={bodyId}
         onClick={toggle}
       >
-        <span className="kapi-panelgroup__label">
+        <span {...slot(PANEL_GROUP_SLOTS, "label", classNames)}>
           {icon}
           {label}
         </span>
         <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
-        <Count value={count} />
+        <Count value={count} classNames={classNames} />
         <ChevronRight
-          className="kapi-panelgroup__chevron kapi-flip-rtl"
+          {...slot(PANEL_GROUP_SLOTS, "chevron", classNames, "kapi-flip-rtl")}
           size={16}
           strokeWidth={2}
           aria-hidden="true"
@@ -232,11 +276,17 @@ export function KapiPanelGroup<Id extends string = string>({
         role="region"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : headId}
-        className="kapi-panelgroup__body"
+        {...slot(PANEL_GROUP_SLOTS, "body", classNames)}
         inert={!isOpen}
       >
         <div className="kapi-panelgroup__clip">
-          <CtxSlidingList active={activeIdIn(items, activeId)}>
+          <CtxSlidingList
+            active={activeIdIn(items, activeId)}
+            slots={{
+              list: slot(PANEL_GROUP_SLOTS, "list", classNames),
+              indicator: slot(PANEL_GROUP_SLOTS, "indicator", classNames)
+            }}
+          >
             {items.map((item) => (
               <SubItem
                 key={item.id}
@@ -244,6 +294,7 @@ export function KapiPanelGroup<Id extends string = string>({
                 active={item.id === activeId}
                 onSelect={onSelect}
                 newTabLabel={link.newTab}
+                classNames={classNames}
               />
             ))}
           </CtxSlidingList>

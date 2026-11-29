@@ -9,14 +9,19 @@ import { defineSlots } from "../slotsLogic";
  * `backdrop` es HERMANO de la raíz, no descendiente (sólo se ve en celular, donde el panel es un
  * drawer), así que un selector bajado de `root` no lo alcanza y por eso es una parte propia.
  *
- * La cabecera del panel (`.kapi-ctxpanel__head` y `.kapi-ctxpanel__actions`) NO se declara acá: ese
- * bloque lo comparte con `KapiContextPanel` y sigue en `PENDING_BLOCKS`. Declararlo desde este lado
- * obligaría a convertir también ese componente, que vive en otra carpeta.
+ * `panel`/`head`/`actions` son el panel que el slot dibuja adentro y su cabecera. Llevan clases del
+ * bloque `kapi-ctxpanel`, que también dibuja `KapiContextPanel` con su propia tabla
+ * (`contextPanel-head`, `contextPanel-actions`): misma clase, `data-slot` propio, porque el
+ * elemento lo dibuja este componente y no el otro. Es el precedente de `offcanvas-head` y
+ * `splitModal-head` con las clases de `kapi-modal__*`.
  */
 export const CONTEXT_SLOT_SLOTS = defineSlots("contextSlot", {
   root: "kapi-ctxslot",
   resize: "kapi-ctxslot__resize",
   inner: "kapi-ctxslot__inner",
   reopen: "kapi-ctxslot__reopen",
-  backdrop: "kapi-ctxslot__backdrop"
+  backdrop: "kapi-ctxslot__backdrop",
+  panel: "kapi-ctxpanel",
+  head: "kapi-ctxpanel__head",
+  actions: "kapi-ctxpanel__actions"
 } as const);

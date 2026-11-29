@@ -23,6 +23,11 @@ import { KapiAccessCard } from "./layout/KapiAccessCard";
 import { KapiAccountMenu } from "./layout/KapiAccountMenu";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
+import { KapiPanelItem, KapiPanelList } from "./layout/KapiPanelParts";
+import { KapiContextPanel } from "./navigation/KapiContextPanel";
+import { MiniNavItem } from "./navigation/MiniNavItem";
+import { KapiPanelGroup } from "./navigation/KapiPanelGroup";
+import { KapiContextMenu } from "./overlays/KapiContextMenu";
 import { KapiDivider } from "./layout/KapiDivider";
 import { KapiMasonry } from "./layout/KapiMasonry";
 import { KapiNotificationBell } from "./layout/KapiNotificationBell";
@@ -955,6 +960,8 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   accountMenu: (m) => ({
     // `badge` pide `notificationsCount > 0`; el separador y la fila de tema son ítems fijos.
+    // `itemHeader` sale de un `header` en `items` (los ítems en sí los dibuja el renderer
+    // compartido y salen con las partes de `contextMenu`).
     renders: [
       {
         ui: (
@@ -963,6 +970,108 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             onClose={() => {}}
             user={{ name: "Ana Pérez", email: "ana@ucu.edu.uy", role: "Administración" }}
             notificationsCount={3}
+            items={[{ header: "Atajos" }, { label: "Ayuda" }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  panelItem: (m) => ({
+    // `lead`/`icon`/`label` existen sólo CON ícono: sin él el texto es hijo directo del ítem.
+    renders: [
+      {
+        ui: (
+          <KapiPanelList>
+            <KapiPanelItem icon={<span>•</span>} classNames={m}>
+              Listado
+            </KapiPanelItem>
+          </KapiPanelList>
+        )
+      }
+    ]
+  }),
+  panelList: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiPanelList classNames={m}>
+            <KapiPanelItem active>Listado</KapiPanelItem>
+          </KapiPanelList>
+        )
+      }
+    ]
+  }),
+  miniNavItem: (m) => ({
+    // Sin `icon` se dibuja la inicial; `icon` (el recuadro) va siempre.
+    renders: [{ ui: <MiniNavItem label="Desarrollo" classNames={m} /> }]
+  }),
+  contextPanel: (m) => ({
+    // `resize` pide `resizable`; el ítem "reciente" (bloque `kapi-ctxrec`) pide `detail`/`initials`.
+    renders: [
+      {
+        ui: (
+          <KapiContextPanel
+            title="Trámites"
+            actions={<button type="button">Nuevo</button>}
+            resizable
+            activeId="altas"
+            sections={[
+              {
+                id: "s1",
+                label: "Gestión",
+                items: [
+                  { id: "altas", label: "Altas" },
+                  { id: "ana", label: "Ana Pérez", detail: "Hace 2 días", initials: "AP" }
+                ]
+              }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  panelGroup: (m) => ({
+    // `count` sale del contador de la cabecera; `body`/`list`/`item` piden el grupo abierto.
+    renders: [
+      {
+        ui: (
+          <KapiPanelGroup
+            label="Expedientes"
+            count={92}
+            icon={<span>•</span>}
+            defaultOpen
+            activeId="abiertos"
+            items={[{ id: "abiertos", label: "Abiertos", count: 12 }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  contextMenu: (m) => ({
+    /*
+     * Un solo render con todas las formas de ítem: encabezado, separador, ítem con atajo y
+     * descripción (`text`/`label`/`description`/`shortcut`), ítem marcable (`check`) y uno con
+     * submenú (`chevron`). El renderer de ítems es compartido, así que estas partes son las mismas
+     * que emiten `KapiMenuButton` y los `items` de `KapiAccountMenu`.
+     */
+    renders: [
+      {
+        ui: (
+          <KapiContextMenu
+            open
+            x={10}
+            y={10}
+            onClose={() => {}}
+            items={[
+              { header: "Archivo" },
+              { sep: true },
+              { label: "Copiar", shortcut: "Control+C", description: "Copia la fila" },
+              { label: "Ver columnas", checked: false },
+              { label: "Exportar", items: [{ label: "CSV" }] }
+            ]}
             classNames={m}
           />
         )
