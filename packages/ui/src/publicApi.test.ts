@@ -472,7 +472,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (619)
+  // Tipos y componentes con prefijo Kapi (624)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1092,6 +1092,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPanelItemClassNames",
   "KapiPanelListClassNames",
   "KapiPanelListProps",
+  "KapiCalendarClassNames",
+  "KapiDatePickerClassNames",
+  "KapiDateRangePickerClassNames",
+  "KapiInputGroupClassNames",
+  "KapiTooltipClassNames",
 
   // Opciones y resultados de hooks, que siguen el nombre del hook (24)
   "UseAsyncResourceOptions",

@@ -32,7 +32,6 @@ import {
 } from "./datePickerLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { useOwnField } from "./ownField";
-import { joinClasses } from "../rootProps";
 import { resolveChipLabel } from "./selectLogic";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -40,6 +39,9 @@ import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useFormReset } from "../../hooks/useFormReset";
 import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
+import { DATE_PICKER_SLOTS } from "./datePickerSlots";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./KapiDatePicker.css";
@@ -47,6 +49,9 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { activeHTMLElementOf } from "../../hooks/ownerDocument";
 
 export type { KapiDatePickerMode };
+
+/** Partes de `KapiDatePicker` que acepta `classNames`. */
+export type KapiDatePickerClassNames = KapiClassNames<"datePicker">;
 
 export type KapiDatePickerProps = {
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
@@ -106,6 +111,8 @@ export type KapiDatePickerProps = {
   name?: string | undefined;
   /** Clase del envoltorio (campo + calendario). */
   className?: string | undefined;
+  /** Clases por parte: `classNames={{ day: "mi-dia" }}`. Se suman a las propias, no las reemplazan. */
+  classNames?: KapiDatePickerClassNames | undefined;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
   style?: CSSProperties | undefined;
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
@@ -163,6 +170,7 @@ export const KapiDatePicker = ({
   id,
   name,
   className,
+  classNames,
   style,
   "aria-label": ariaLabel,
   labels,
@@ -292,19 +300,24 @@ export const KapiDatePicker = ({
 
   return own.wrap(
     <div
-      className={["kapi-dp", chip && "kapi-dp--chip", readOnly && "kapi-dp--readonly", className]
-        .filter(Boolean)
-        .join(" ")}
+      {...slot(
+        DATE_PICKER_SLOTS,
+        "root",
+        classNames,
+        chip && "kapi-dp--chip",
+        readOnly && "kapi-dp--readonly",
+        className
+      )}
       style={style}
       ref={rootWithReset}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
+      <div {...slot(DATE_PICKER_SLOTS, "field", classNames, chip && "kapi-filterchip")} ref={fieldRef}>
         {chip && icon}
         {label && (
-          <label className="kapi-dp__label" htmlFor={inputId}>
+          <label {...slot(DATE_PICKER_SLOTS, "label", classNames)} htmlFor={inputId}>
             {label}:
           </label>
         )}
@@ -315,7 +328,13 @@ export const KapiDatePicker = ({
           }}
           {...a11y}
           {...(chip ? { size: chipFieldSize(hint) } : {})}
-          className={joinClasses("kapi-input", "kapi-dp__input", a11y["aria-invalid"] && "kapi-input--err")}
+          {...slot(
+            DATE_PICKER_SLOTS,
+            "input",
+            classNames,
+            "kapi-input",
+            a11y["aria-invalid"] && "kapi-input--err"
+          )}
           value={text}
           placeholder={hint}
           disabled={disabled}
@@ -341,7 +360,7 @@ export const KapiDatePicker = ({
         />
         <button
           type="button"
-          className="kapi-dp__toggle"
+          {...slot(DATE_PICKER_SLOTS, "toggle", classNames)}
           disabled={disabled || readOnly}
           aria-label={tx.openPicker}
           aria-expanded={open}
@@ -355,7 +374,7 @@ export const KapiDatePicker = ({
       {open && !disabled && !readOnly && (
         <div
           ref={popRef}
-          className={`kapi-dp__pop${popSide === "top" ? " kapi-dp__pop--up" : ""}`}
+          {...slot(DATE_PICKER_SLOTS, "popover", classNames, popSide === "top" && "kapi-dp__pop--up")}
           onKeyDown={(e) => {
             if (e.key !== "Escape") return;
             e.preventDefault();
@@ -363,20 +382,20 @@ export const KapiDatePicker = ({
           }}
         >
           {showCal && (
-            <div className="kapi-dp__cal">
-              <div className="kapi-dp__head">
+            <div {...slot(DATE_PICKER_SLOTS, "calendar", classNames)}>
+              <div {...slot(DATE_PICKER_SLOTS, "header", classNames)}>
                 <button
                   type="button"
-                  className="kapi-dp__nav"
+                  {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
                   aria-label={tx.prevMonth}
                   onClick={() => shiftMonth(-1)}
                 >
                   <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
                 </button>
-                <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
+                <span {...slot(DATE_PICKER_SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
                 <button
                   type="button"
-                  className="kapi-dp__nav"
+                  {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
                   aria-label={tx.nextMonth}
                   onClick={() => shiftMonth(1)}
                 >
@@ -384,6 +403,11 @@ export const KapiDatePicker = ({
                 </button>
               </div>
               <KapiCalendarGrid
+                slots={{
+                  grid: slot(DATE_PICKER_SLOTS, "grid", classNames),
+                  weekday: slot(DATE_PICKER_SLOTS, "weekday", classNames),
+                  day: slot(DATE_PICKER_SLOTS, "day", classNames)
+                }}
                 weekStartsOn={weekStartsOn}
                 view={view}
                 onViewChange={setView}
@@ -394,10 +418,10 @@ export const KapiDatePicker = ({
                 dayClassName={(d) => sameDay(d, sel) && "kapi-dp__day--sel"}
                 onPick={pickDay}
               />
-              <div className="kapi-dp__foot">
+              <div {...slot(DATE_PICKER_SLOTS, "footer", classNames)}>
                 <button
                   type="button"
-                  className="kapi-dp__link"
+                  {...slot(DATE_PICKER_SLOTS, "link", classNames)}
                   onClick={() => {
                     commit(null);
                     setOpen(false);
@@ -407,7 +431,7 @@ export const KapiDatePicker = ({
                 </button>
                 <button
                   type="button"
-                  className="kapi-dp__link"
+                  {...slot(DATE_PICKER_SLOTS, "link", classNames)}
                   onClick={() => {
                     // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
                     const d = new Date();
@@ -422,26 +446,36 @@ export const KapiDatePicker = ({
             </div>
           )}
           {showTime && (
-            <div className="kapi-dp__time">
-              <div className="kapi-dp__time-cols">
-                <div className="kapi-dp__time-col">
+            <div {...slot(DATE_PICKER_SLOTS, "time", classNames)}>
+              <div {...slot(DATE_PICKER_SLOTS, "timeColumns", classNames)}>
+                <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
                   {HOURS.map((h) => (
                     <button
                       key={h}
                       type="button"
-                      className={`kapi-dp__time-opt${sel?.getHours() === h ? " kapi-dp__time-opt--sel" : ""}`}
+                      {...slot(
+                        DATE_PICKER_SLOTS,
+                        "timeOption",
+                        classNames,
+                        sel?.getHours() === h && "kapi-dp__time-opt--sel"
+                      )}
                       onClick={() => pickTime(h, null)}
                     >
                       {pad(h)}
                     </button>
                   ))}
                 </div>
-                <div className="kapi-dp__time-col">
+                <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
                   {minuteOptions(minuteStep, sel?.getMinutes()).map((m) => (
                     <button
                       key={m}
                       type="button"
-                      className={`kapi-dp__time-opt${sel?.getMinutes() === m ? " kapi-dp__time-opt--sel" : ""}`}
+                      {...slot(
+                        DATE_PICKER_SLOTS,
+                        "timeOption",
+                        classNames,
+                        sel?.getMinutes() === m && "kapi-dp__time-opt--sel"
+                      )}
                       onClick={() => pickTime(null, m)}
                     >
                       {pad(m)}

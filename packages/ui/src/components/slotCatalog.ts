@@ -83,6 +83,11 @@ import { DATA_TABLE_SLOTS } from "./data/dataTableSlots";
 import { PAGINATION_SLOTS } from "./data/paginationSlots";
 import { EVENT_CALENDAR_SLOTS } from "./data/eventCalendarSlots";
 import { SELECT_SLOTS } from "./inputs/selectSlots";
+import { CALENDAR_SLOTS } from "./inputs/calendarSlots";
+import { DATE_PICKER_SLOTS } from "./inputs/datePickerSlots";
+import { DATE_RANGE_PICKER_SLOTS } from "./inputs/dateRangePickerSlots";
+import { INPUT_GROUP_SLOTS } from "./inputs/inputGroupSlots";
+import { TOOLTIP_SLOTS } from "./overlays/tooltipSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
 import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
@@ -179,6 +184,11 @@ export const KAPI_SLOTS = {
   pagination: PAGINATION_SLOTS.parts,
   eventCalendar: EVENT_CALENDAR_SLOTS.parts,
   select: SELECT_SLOTS.parts,
+  calendar: CALENDAR_SLOTS.parts,
+  datePicker: DATE_PICKER_SLOTS.parts,
+  dateRangePicker: DATE_RANGE_PICKER_SLOTS.parts,
+  inputGroup: INPUT_GROUP_SLOTS.parts,
+  tooltip: TOOLTIP_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,
   pageheader: PAGEHEADER_SLOTS.parts,

@@ -5,7 +5,11 @@ import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { DEFAULT_CALENDAR_LABELS, sameDay } from "./datePickerLogic";
+import { CALENDAR_SLOTS } from "./calendarSlots";
+import { slot } from "../slotsLogic";
 
+/* La grilla es interna y recibe sus partes ya resueltas del dueño público (prop obligatoria sin
+   default): acá hace de dueño `KapiCalendar`, que es el más chico de los tres. */
 /* Mes y día elegido fijos (noviembre de 2026): nada depende de la fecha de hoy. */
 const NOV = new Date(2026, 10, 1);
 const PICKED = new Date(2026, 10, 10);
@@ -22,6 +26,11 @@ const Grid = ({
   const [view, setView] = useState(initial);
   return (
     <KapiCalendarGrid
+      slots={{
+        grid: slot(CALENDAR_SLOTS, "grid"),
+        weekday: slot(CALENDAR_SLOTS, "weekday"),
+        day: slot(CALENDAR_SLOTS, "day")
+      }}
       view={view}
       onViewChange={(d) => {
         setView(d);

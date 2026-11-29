@@ -2,9 +2,15 @@ import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode
 import type { KapiFieldStatus } from "./KapiField";
 import { resolveValidation } from "./fieldLogic";
 import { inputGroupAddonClasses, inputGroupClasses, type KapiInputGroupSize } from "./inputGroupLogic";
+import { INPUT_GROUP_SLOTS } from "./inputGroupSlots";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
 import "./KapiInputGroup.css";
 
 export type { KapiInputGroupSize };
+
+/** Partes de `KapiInputGroup` que acepta `classNames`. */
+export type KapiInputGroupClassNames = KapiClassNames<"inputGroup">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la caja `role="group"` (el rol es propio). */
 export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
@@ -18,6 +24,11 @@ export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   status?: KapiFieldStatus | undefined;
   /** Controles y adornos del grupo (`KapiInput`, `KapiSelect`, `KapiInputGroupAddon`…), en orden. */
   children: ReactNode;
+  /**
+   * Clases por parte: `classNames={{ addon: "mi-addon" }}`. Se suman a las propias, no las
+   * reemplazan. Llega a los `KapiInputGroup.Addon` del grupo por el contexto, no por su `className`.
+   */
+  classNames?: KapiInputGroupClassNames | undefined;
 };
 
 export type KapiInputGroupAddonProps = {
@@ -27,19 +38,39 @@ export type KapiInputGroupAddonProps = {
   children: ReactNode;
 };
 
-type KapiInputGroupContextValue = { size?: KapiInputGroupSize | undefined };
+type KapiInputGroupContextValue = {
+  size?: KapiInputGroupSize | undefined;
+  /** `classNames.addon` del grupo: el addon lo monta el consumidor y no hay prop por donde pasárselo. */
+  addonClassName?: string | undefined;
+};
 
 const InputGroupContext = createContext<KapiInputGroupContextValue | null>(null);
 
-/** Lo que el grupo le pasa a los controles de adentro (el tamaño); `null` fuera de un grupo. */
+/**
+ * Lo que el grupo le pasa a sus hijos (el tamaño para los controles, la clase de la parte `addon`
+ * para los segmentos estáticos); `null` fuera de un grupo.
+ */
 export const useKapiInputGroup = (): KapiInputGroupContextValue | null => useContext(InputGroupContext);
 
 /** Segmento estático del grupo: texto o ícono ("https://", "$", una lupa). */
-const KapiInputGroupAddon = ({ decorative = false, className, children }: KapiInputGroupAddonProps) => (
-  <span className={inputGroupAddonClasses(className)} aria-hidden={decorative || undefined}>
-    {children}
-  </span>
-);
+const KapiInputGroupAddon = ({ decorative = false, className, children }: KapiInputGroupAddonProps) => {
+  // El `classNames` del grupo viaja por el contexto; fuera de un grupo no hay ninguno y la parte
+  // igual sale con su `data-slot` y su clase.
+  const group = useKapiInputGroup();
+  return (
+    <span
+      {...slot(
+        INPUT_GROUP_SLOTS,
+        "addon",
+        { addon: group?.addonClassName },
+        inputGroupAddonClasses(className)
+      )}
+      aria-hidden={decorative || undefined}
+    >
+      {children}
+    </span>
+  );
+};
 
 /**
  * Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores
@@ -54,11 +85,15 @@ export const KapiInputGroup = ({
   invalid,
   status: statusProp,
   className,
+  classNames,
   children,
   ...rest
 }: KapiInputGroupProps) => {
   const { status } = resolveValidation(invalid, statusProp);
-  const ctx = useMemo<KapiInputGroupContextValue>(() => ({ size }), [size]);
+  // Contra el VALOR de la parte, no contra el objeto: una app escribe `classNames` en línea y
+  // memoizar contra su identidad re-renderizaría todos los controles del grupo en cada render.
+  const addonClassName = classNames?.addon;
+  const ctx = useMemo<KapiInputGroupContextValue>(() => ({ size, addonClassName }), [size, addonClassName]);
   return (
     <InputGroupContext.Provider value={ctx}>
       <div {...rest} role="group" className={inputGroupClasses({ size, status, className })}>

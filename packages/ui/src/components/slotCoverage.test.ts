@@ -71,8 +71,14 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
 /**
  * Bloques con partes de clase propia que todavía NO declaran sus slots. Es la lista de lo que falta,
  * y sólo puede achicarse: cada bloque que se cubre sale de acá en el mismo commit.
+ *
+ * ESTÁ VACÍA desde el lote 14 (los últimos tres fueron `kapi-dp`, `kapi-inputgroup` y `kapi-tip`):
+ * no queda ningún bloque con partes sin declarar. Se deja la lista —y no se borra el mecanismo—
+ * porque es la única salida legítima para un bloque nuevo que entre con partes y todavía no se
+ * convierta; la regla 2 la mantiene honesta en los dos sentidos (un bloque ya cubierto que se
+ * agregue acá falla, y uno pendiente que se cubra también).
  */
-const PENDING_BLOCKS: readonly string[] = ["kapi-dp", "kapi-inputgroup", "kapi-tip"];
+const PENDING_BLOCKS: readonly string[] = [];
 
 /**
  * Elementos de bloques ya cubiertos que NO son una parte que un consumidor quiera retocar, con el
@@ -116,16 +122,18 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-tree__pad":
     "relleno de la virtualización: dos `<li aria-hidden>` con el alto en px que reservan el espacio de los nodos que no se dibujan; retocarlo desalinea el scroll",
   "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
+  "kapi-dp__row":
+    'la fila de la grilla de días (`role="row"`): su única regla CSS es `display: contents`, o sea que NO genera caja. Un consumidor no tiene nada que retocar ahí (el navegador descarta todo lo que no se herede) y cambiarle el `display` saca a los días de la grilla, que es lo que alinea las columnas con los encabezados. Las partes son `grid` y `day`',
   "kapi-bubble__time":
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la hora hereda su aspecto de `.kapi-bubble__meta`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `time` y se retoca por ahí",
   "kapi-barchart__slot":
-    "wrapper de `KapiTooltip` que lleva el dato de la columna como custom properties (`--kapi-chart-slot`, `--kapi-chart-y`) y reparte el ancho entre barras; `KapiTooltip` no reenvía `data-*`, así que no podría llevar `data-slot`, y retocarlo rompería la geometría. La marca visible es `bar`",
+    'wrapper de `KapiTooltip` que lleva el dato de la columna como custom properties (`--kapi-chart-slot`, `--kapi-chart-y`) y reparte el ancho entre barras; desde el lote 14 ese elemento lleva el `data-slot` del tooltip (`tooltip`) y `KapiTooltip` sigue sin reenviar `data-*` (sus props son `KapiRootProps`, no hay `{...rest}`), así que no puede llevar el del gráfico: un elemento lleva uno solo. Retocarlo además rompería la geometría. La marca visible es `bar`, y el envoltorio se alcanza con `[data-slot="tooltip"]` dentro del gráfico',
   "kapi-linechart__dotwrap":
-    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
+    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del gráfico. Retocarlo desplaza el punto del dato. La marca visible es `dot`",
   "kapi-scatterchart__dotwrap":
-    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; `KapiTooltip` no reenvía `data-*` y retocarlo desplaza el punto del dato. La marca visible es `dot`",
+    "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del gráfico. Retocarlo desplaza el punto del dato. La marca visible es `dot`",
   "kapi-heatmap__cellwrap":
-    "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); `KapiTooltip` no reenvía `data-*`. La marca visible es `cell`",
+    "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del heatmap. La marca visible es `cell`",
   "kapi-actcol__dots":
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (el botón ⋯ hereda de `.kapi-actcol__in button`, que es la regla que dibuja los controles de la columna de acciones). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `rowMenuButton` de `table` y se retoca por ahí. Mismo caso que `kapi-menubtn__chevron`",
   "kapi-menubtn__chevron":
@@ -149,7 +157,7 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-timeline__dot":
     "no existe suelta: el CSS sólo define sus modificadores de tono (`kapi-timeline__dot--danger`, `--family`…). La clase que de verdad dibuja el punto es la primitiva `.kapi-tl-dot` de `kapi.css`, y ésa es la que declara la parte `dot`. Mismo caso que `kapi-tabletools__chip`",
   "kapi-truncate__tip":
-    "el envoltorio del tooltip: lo dibuja `KapiTooltip`, que sólo reenvía `className`/`style`/`id`, no `data-*`, así que no podría llevar `data-slot`. Se alcanza con `.kapi-truncate__tip`, que sigue siendo contrato de hecho (`.kapi .kapi-tip.kapi-truncate__tip`)",
+    'el envoltorio del tooltip: lo dibuja `KapiTooltip`, que sólo recibe `className`/`style`/`id` y no reenvía `data-*`. Desde el lote 14 ese elemento lleva el `data-slot` del propio tooltip (`tooltip`), así que no puede llevar también el de `truncate`: un elemento lleva uno solo. Se alcanza con `.kapi-truncate__tip` —que sigue siendo contrato de hecho (`.kapi .kapi-tip.kapi-truncate__tip`)— y con `[data-slot="tooltip"]` dentro del componente',
   "kapi-ctxitem__ext":
     "ícono de enlace externo (↗), dentro del ítem: se retoca desde `item`/`itemMain`. Mismo criterio que `kapi-rail__ext`",
   "kapi-ctxitem__sr":
@@ -204,7 +212,18 @@ describe("override por partes: cobertura", () => {
   it("las excepciones siguen siendo ciertas (la lista de pendientes sólo se achica)", () => {
     const stale: string[] = [];
     for (const block of PENDING_BLOCKS) {
-      const live = [...drawn.keys()].filter((c) => blockOf(c) === block && !catalogClasses.has(c));
+      /*
+       * «Sin declarar» NO incluye las clases ya justificadas: una clase en `NOT_A_SLOT` o en
+       * `DEFERRED_ELEMENTS` tiene su motivo escrito y no es nada pendiente. Sin este filtro, un
+       * bloque entero YA cubierto se podía volver a meter en la lista mientras le quedara UN
+       * elemento justificado, y eso apaga la regla 1 para TODO el bloque sin que nada falle.
+       * Medido al cerrar el catálogo (lote 14): `kapi-tip` y `kapi-inputgroup` se cazaban, y
+       * `kapi-dp` no, porque su fila (`kapi-dp__row`) está en `NOT_A_SLOT`.
+       */
+      const live = [...drawn.keys()].filter(
+        (c) =>
+          blockOf(c) === block && !catalogClasses.has(c) && !(c in NOT_A_SLOT) && !(c in DEFERRED_ELEMENTS)
+      );
       if (live.length === 0)
         stale.push(`  ${block}: ya no dibuja partes sin declarar; sacalo de PENDING_BLOCKS`);
     }
@@ -1117,6 +1136,62 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   truncate: {
     root: "kapi-truncate",
     text: "kapi-truncate__text"
+  },
+  tooltip: {
+    root: "kapi-tip",
+    bubble: "kapi-tip__bubble"
+  },
+  inputGroup: {
+    addon: "kapi-inputgroup__addon"
+  },
+  calendar: {
+    root: "kapi-dp__cal",
+    header: "kapi-dp__head",
+    nav: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    grid: "kapi-dp__grid",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day"
+  },
+  datePicker: {
+    root: "kapi-dp",
+    field: "kapi-dp__field",
+    label: "kapi-dp__label",
+    input: "kapi-dp__input",
+    toggle: "kapi-dp__toggle",
+    popover: "kapi-dp__pop",
+    calendar: "kapi-dp__cal",
+    header: "kapi-dp__head",
+    nav: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    grid: "kapi-dp__grid",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day",
+    footer: "kapi-dp__foot",
+    link: "kapi-dp__link",
+    time: "kapi-dp__time",
+    timeColumns: "kapi-dp__time-cols",
+    timeColumn: "kapi-dp__time-col",
+    timeOption: "kapi-dp__time-opt"
+  },
+  dateRangePicker: {
+    root: "kapi-dp",
+    field: "kapi-dp__field",
+    label: "kapi-dp__label",
+    input: "kapi-dp__input",
+    toggle: "kapi-dp__toggle",
+    popover: "kapi-dp__pop",
+    calendar: "kapi-dp__cal",
+    header: "kapi-dp__head",
+    nav: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    grid: "kapi-dp__grid",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day",
+    footer: "kapi-dp__foot",
+    link: "kapi-dp__link",
+    hint: "kapi-dp__hint",
+    openEnded: "kapi-dp__open"
   }
 };
 
