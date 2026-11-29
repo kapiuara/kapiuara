@@ -1,4 +1,5 @@
 import {
+  KapiBreadcrumb,
   KapiChatDivider,
   KapiChatThread,
   KapiCluster,
@@ -30,9 +31,7 @@ export const ChatView = () => {
     <KapiStack gap="var(--kapi-space-7)" fill className="chatscr">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
-          <div className="kapi-breadcrumb">
-            Chat · <b>Mensajería</b>
-          </div>
+          <KapiBreadcrumb items={[{ label: "Chat" }, { label: "Mensajería" }]} />
           <h1 className="kapi-title">{contact?.name}</h1>
           <p className="kapi-muted chatscr__sub">{contact?.subtitle}</p>
         </div>

@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ChevronLeft, Info } from "lucide-react";
 import {
+  KapiBreadcrumb,
   KapiButton,
   KapiCheckbox,
   KapiCluster,
@@ -416,13 +417,22 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
   return (
     <KapiStack gap="var(--kapi-space-7)" fill>
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
-        <div className="scr__crumb kapi-breadcrumb">
-          <button type="button" className="kapi-link" onClick={() => ctx.go(SCREEN_GROUP, "personas")}>
-            <ChevronLeft size={14} strokeWidth={2.4} />
-            Personas
-          </button>
-          · {d.persona.nombre} · <b>{especialidad}</b>
-        </div>
+        <KapiBreadcrumb
+          className="scr__crumb"
+          items={[
+            {
+              label: (
+                <>
+                  <ChevronLeft size={14} strokeWidth={2.4} aria-hidden />
+                  Personas
+                </>
+              ),
+              onClick: () => ctx.go(SCREEN_GROUP, "personas")
+            },
+            { label: d.persona.nombre },
+            { label: especialidad }
+          ]}
+        />
         <div className="scr__railtoggle">{ctx.demoChrome}</div>
       </KapiCluster>
 

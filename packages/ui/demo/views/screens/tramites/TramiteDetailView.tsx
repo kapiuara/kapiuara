@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SearchX, ChevronLeft, Copy, FileDown, FolderPlus, Forward, Ban, MoreHorizontal } from "lucide-react";
 import {
   KapiAlert,
+  KapiBreadcrumb,
   KapiEmpty,
   KapiButton,
   KapiCluster,
@@ -122,12 +123,20 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div className="trm-detail__title">
-          <div className="scr__crumb kapi-breadcrumb">
-            <button type="button" className="kapi-link" onClick={() => go(TRAMITES_SECTIONS.listado)}>
-              <ChevronLeft size={14} strokeWidth={2.2} aria-hidden /> Trámites
-            </button>
-            · <b>{t.numero}</b>
-          </div>
+          <KapiBreadcrumb
+            className="scr__crumb"
+            items={[
+              {
+                label: (
+                  <>
+                    <ChevronLeft size={14} strokeWidth={2.2} aria-hidden /> Trámites
+                  </>
+                ),
+                onClick: () => go(TRAMITES_SECTIONS.listado)
+              },
+              { label: t.numero }
+            ]}
+          />
           <h1 className="kapi-title">{t.asunto}</h1>
           <div className="trm-tags">
             <span className="trm-num">{t.numero}</span>
