@@ -938,8 +938,35 @@ usuario.
           en JSX y un `.ts` que arma una clase la escribe legítimamente. Consecuencia para los
           lotes que vienen: donde la clase la produce un `*Logic.ts` —como
           `kapi-inputgroup__addon`— el test de DOM es el único guardián.
-      - **FALTAN 8 bloques:** `data` 5 (`cell`, `evcal`, `expandcol`, `tablefoot`, `actcol`),
-        `inputs` 2 (`dp`, `inputgroup`), `overlays` 1 (`tip`). Mapa REMEDIDO sin comentarios contra el CSS y los `.tsx`, que corrige
+      - **LOTE 13 (2026-11-28, `bad38ab5`): los cinco de `data`**, 45 partes, **delegado**. El
+        catálogo pasa a **93 componentes y 670 partes**, la lista baja de **8 a 3** y
+        `publicApi.test.ts` de 616 a **619**. `kapi-evcal` son 26 partes, el bloque más grande.
+        - **EL CRITERIO DE LOS COMPARTIDOS YA ES UNA PREGUNTA OPERATIVA, no un caso a caso:**
+          **¿el renderer interno PUEDE recibir las partes ya resueltas del dueño?** Si sí, tabla por
+          dueño (`renderCell`/`bodyCell` las reciben como prop obligatoria sin default, así que
+          `table.cellCopy` y `dataTable.cellCopy` comparten clase con `data-slot` propio). Si no,
+          una tabla con el nombre del marcado y el costo escrito (`kapi-tablefoot` → `pagination`).
+          Esto unifica los precedentes de los lotes 5, 12 y 13 en una sola decisión.
+        - Una tabla única para las celdas habría dejado `classNames` **sin puerta de entrada** y
+          habría obligado a inventar una segunda prop (`cellClassNames`), un patrón que el repo no
+          tiene. Ése es el costo que la pregunta operativa detecta.
+        - **Corrige una tercera premisa mía: `KapiDataTable` NO tenía tabla.** Le dije que
+          probablemente las partes se sumaban a la que ya existía; midió y `TABLE_SLOTS` lo importa
+          sólo `KapiTable.tsx`. Lo convirtió, que es lo correcto: es público y es aditivo.
+        - **AGUJERO DE TEST QUE ENCONTRÉ YO MUTANDO, y es el aporte más útil del commit.** El
+          escritor memoizó `rowSlots` contra los VALORES de `classNames` y no contra el objeto —lo
+          correcto, porque una app lo escribe inline y memoizar contra su identidad re-renderizaría
+          todas las filas— y reportó que `KapiTable.rowMemo.test.tsx` quedaba verde. Es cierto,
+          **pero no porque el test lo proteja**: muté las deps al objeto y los SEIS tests siguieron
+          verdes, porque **ninguno pasa `classNames`** y con la prop en `undefined` la dependencia
+          queda estable sola. Agregué el séptimo, con un host de `classNames` **inline**
+          deliberadamente fuera de una prop para que nadie lo ice a una constante. Con el memo roto
+          es el único de los siete que cae. **Lección de método: "el test quedó verde" no prueba que
+          el test cubra el caso; sólo lo prueba mutar el código que debería hacerlo fallar.**
+        - Dos datos nuevos del gate: una clase que además figura en `styles/rawHeights.ts` tiene
+          cobertura DOBLE ante un typo (reglas 1 y 4); y la regla 3 sólo junta clases con `__`, así
+          que una clase plana de bloque no la reclama nadie.
+      - **FALTAN 3 bloques:** `kapi-dp`, `kapi-inputgroup`, `kapi-tip`. Mapa REMEDIDO sin comentarios
         tres carpetas que este documento tenía mal de arrastre: `display` **cerrado en el lote 10**,
         `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
         (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
