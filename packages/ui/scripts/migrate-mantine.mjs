@@ -1,12 +1,16 @@
 // Migra los call sites de Mantine / reactstrap de un front a @kapiuara/ui.
 //
-//   pnpm migrate-mantine <ruta> [--dry-run] [--diff] [--verbose]
+//   pnpm migrate-mantine <ruta> [--dry-run] [--diff] [--verbose] [--mark-class=<clase>]
 //
 //   <ruta>       un archivo o una carpeta (relativa a donde corriste el comando). Corre sobre código de
 //                CUALQUIER repo: no necesita git ni la estructura de éste, y sólo escribe dentro de <ruta>.
 //   --dry-run    no escribe nada: cuenta y reporta lo que haría.
 //   --diff       muestra el diff unificado de cada archivo que cambiaría.
 //   --verbose    lista cada uso sin cubrir (por defecto sólo se cuentan por componente).
+//   --mark-class marca con esa clase CADA elemento convertido. Un front a medio migrar tiene
+//                componentes de las dos librerías conviviendo y no se parecen píxel a píxel:
+//                sin la marca, el CSS que conserva el aspecto viejo pisa también lo que ya
+//                era de Kapi.
 //
 // Lo que no puede traducir lo reporta con archivo, línea y sugerencia, y deja ese elemento como estaba.
 // Después: corre el formateador del front (los imports se reescriben en una línea) y su suite.
@@ -18,10 +22,12 @@ import { listSourceFiles, migrateMantine, unifiedDiff } from "./migrateMantine.m
 const args = argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith("--")));
 const known = new Set(["--dry-run", "--diff", "--verbose"]);
-const unknown = [...flags].filter((f) => !known.has(f));
+const markFlag = argv.find((a) => a.startsWith("--mark-class="));
+const markClass = markFlag ? markFlag.slice("--mark-class=".length) : "";
+const unknown = [...flags].filter((f) => !known.has(f) && !f.startsWith("--mark-class="));
 const paths = args.filter((a) => !a.startsWith("--"));
 if (paths.length !== 1 || unknown.length > 0) {
-  stderr.write("uso: pnpm migrate-mantine <ruta> [--dry-run] [--diff] [--verbose]\n");
+  stderr.write("uso: pnpm migrate-mantine <ruta> [--dry-run] [--diff] [--verbose] [--mark-class=<clase>]\n");
   if (unknown.length > 0) stderr.write(`flags desconocidos: ${unknown.join(", ")}\n`);
   exit(2);
 }
@@ -47,7 +53,7 @@ const notes = [];
 
 for (const file of files) {
   const source = readFileSync(file, "utf8");
-  const result = migrateMantine(source, { filename: file });
+  const result = migrateMantine(source, { filename: file, markClass });
   totals.files += 1;
   const lines = [];
   for (const e of result.report) {

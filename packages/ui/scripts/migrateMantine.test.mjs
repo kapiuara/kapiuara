@@ -644,12 +644,12 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 describe("imports", () => {
   it("conserva lo de Mantine que sigue en uso y lo lista como pendiente", () => {
     const r = migrateMantine(
-      'import { Text, Badge, Button } from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Button /></Badge>;\n',
+      'import { Text, Badge, Code } from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Code /></Badge>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import { Badge, Button } from "@mantine/core";');
+    expect(r.text).toContain('import { Badge, Code } from "@mantine/core";');
     expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
-    expect(r.remaining).toEqual(["Badge", "Button"]);
+    expect(r.remaining).toEqual(["Badge", "Code"]);
   });
 
   it("si un `Text` queda sin traducir en el archivo, el import de Text se queda", () => {
@@ -685,10 +685,10 @@ describe("imports", () => {
 
   it("un import en varias líneas sigue en varias líneas (mismo sangrado y coma final): el diff no se ensucia", () => {
     const r = migrateMantine(
-      'import {\n  Badge,\n  Text,\n  Button,\n} from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Button /></Badge>;\n',
+      'import {\n  Badge,\n  Text,\n  Code,\n} from "@mantine/core";\nconst x = <Badge><Text size="xs">x</Text><Code /></Badge>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import {\n  Badge,\n  Button,\n} from "@mantine/core";');
+    expect(r.text).toContain('import {\n  Badge,\n  Code,\n} from "@mantine/core";');
   });
 
   it("respeta CRLF", () => {
@@ -707,12 +707,12 @@ describe("imports", () => {
 });
 
 describe("reporte y tolerancia", () => {
-  it("inventaría lo que no cubre (Badge, Button…) con archivo y línea, sin tocarlo", () => {
-    const r = run("<Badge>\n  <Button />\n</Badge>;\n", 'import { Badge, Button } from "@mantine/core";\n');
+  it("inventaría lo que no cubre (Badge, Code…) con archivo y línea, sin tocarlo", () => {
+    const r = run("<Badge>\n  <Code />\n</Badge>;\n", 'import { Badge, Code } from "@mantine/core";\n');
     const un = r.report.filter((e) => e.level === "unsupported");
     expect(un.map((e) => [e.component, e.line])).toEqual([
       ["Badge", 2],
-      ["Button", 3]
+      ["Code", 3]
     ]);
     expect(un[0].suggestion).toMatch(/KapiBadge/);
     expect(r.changed).toBe(false);
@@ -851,5 +851,104 @@ describe("Group y Stack", () => {
     expect(r.text).toContain("<Stack");
     expect(r.converted).toBe(0);
     expect(r.report.some((x) => /mt/.test(x.message))).toBe(true);
+  });
+});
+
+describe("Alert y Button", () => {
+  const L = 'import { Alert, Button } from "@mantine/core";\n';
+
+  it("Alert: `color` pasa a ser `tone` y `warn` se escribe entero", () => {
+    const r = run('<Alert color="danger" title="x" />', L);
+    expect(r.text).toContain('<KapiAlert tone="danger" title="x" />');
+    expect(run('<Alert color="warn" />', L).text).toContain('<KapiAlert tone="warning" />');
+  });
+
+  it("Alert: `variant=\"light\"` es el único aspecto que Kapi dibuja, así que sobra", () => {
+    expect(run('<Alert color="info" variant="light" />', L).text).toContain('<KapiAlert tone="info" />');
+  });
+
+  it("Button: traduce el vocabulario de aspecto, que no se llama igual", () => {
+    const r = run('<Button variant="light" color="danger" size="sm" loading />', L);
+    expect(r.text).toContain('<KapiButton variant="tonal" tone="danger" size="sm" loading />');
+  });
+
+  it("Button: `leftSection` es `icon` y `rightSection` es `endIcon`", () => {
+    expect(run("<Button leftSection={<X />} />", L).text).toContain('<KapiButton size="sm" tone="primary" icon={<X />} />');
+    expect(run("<Button rightSection={<X />} />", L).text).toContain('<KapiButton size="sm" tone="primary" endIcon={<X />} />');
+  });
+
+  it("Button: un tamaño que Kapi no tiene bloquea el elemento en vez de aproximarlo", () => {
+    const r = run('<Button size="xs" />', L);
+    expect(r.text).toContain("<Button");
+    expect(r.converted).toBe(0);
+  });
+});
+
+describe("el tamaño por defecto del botón", () => {
+  const L = 'import { Button } from "@mantine/core";\n';
+
+  // El default de Mantine es `sm` y el de Kapi es `md`: un botón sin `size` cambiaba de 36px
+  // a 40px al migrar, y eso corre todo lo que tiene debajo. Hay que escribirlo.
+  it("un botón sin `size` sale con `size=\"sm\"`, que es lo que Mantine dibujaba", () => {
+    expect(run("<Button />", L).text).toContain('<KapiButton size="sm" tone="primary" />');
+  });
+
+  it("si ya trae `size`, se respeta y no se duplica", () => {
+    const r = run('<Button size="lg" />', L);
+    expect(r.text).toContain('<KapiButton tone="primary" size="lg" />');
+    expect(r.text).not.toContain('size="sm"');
+  });
+});
+
+describe("el aspecto por defecto del botón", () => {
+  const L = 'import { Button } from "@mantine/core";\n';
+
+  // Mantine dibuja `filled` con el color primario cuando no le dicen nada; Kapi no. Sin
+  // escribirlo, el botón principal de cada formulario salía blanco con borde en vez de sólido.
+  it("un botón sin `color` sale con el tono primario, que es lo que Mantine dibujaba", () => {
+    expect(run("<Button />", L).text).toContain('<KapiButton size="sm" tone="primary" />');
+  });
+
+  it("si ya trae `variant`, se respeta", () => {
+    expect(run('<Button variant="subtle" />', L).text).toContain('variant="ghost"');
+  });
+});
+
+describe("marca de migración", () => {
+  const L = 'import { Button, Alert } from "@mantine/core";\n';
+  const marca = (body, header = L) =>
+    migrateMantine(`${header}const x = <>${body}</>;\n`, { filename: "x.jsx", markClass: "ucu-mantine" });
+
+  // Un front a medio migrar tiene componentes de las dos librerías conviviendo, y no se
+  // parecen píxel a píxel. Sin una marca, cualquier regla CSS que arregle lo migrado pisa
+  // también lo que ya era de Kapi.
+  it("pone la clase en lo que convierte", () => {
+    expect(marca("<Alert />").text).toContain('<KapiAlert className="ucu-mantine" />');
+  });
+
+  it("la suma a la clase que ya había en vez de duplicar el atributo", () => {
+    const r = marca('<Alert className="propia" />');
+    expect(r.text).toContain('className="propia ucu-mantine"');
+    expect(r.text.match(/className=/g)).toHaveLength(1);
+  });
+
+  it("sin la opción no agrega nada", () => {
+    expect(run("<Alert />", L).text).not.toContain("className");
+  });
+});
+
+describe("`default` de Mantine es el botón neutro", () => {
+  const L = 'import { Button } from "@mantine/core";\n';
+
+  // `variant="default"` de Mantine ignora `color`: es el botón blanco con borde gris, no uno
+  // teñido. Ponerle `tone="primary"` le pintaba el borde del color de marca.
+  it("no recibe el tono primario", () => {
+    const r = run('<Button variant="default" />', L);
+    expect(r.text).toContain('variant="outline"');
+    expect(r.text).not.toContain('tone="primary"');
+  });
+
+  it("los demás aspectos sí lo reciben", () => {
+    expect(run('<Button variant="filled" />', L).text).toContain('tone="primary"');
   });
 });
