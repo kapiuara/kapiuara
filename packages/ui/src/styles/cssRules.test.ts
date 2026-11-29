@@ -90,8 +90,16 @@ const BASE_DIR = join(SRC, "styles");
  * comentario del encabezado se paga solo: deja escrito que `top: 0` se mide desde el borde interno
  * del padding del scroller, que es lo que hizo fallar dos intentos de "compensar" el layout.
  * Medido después: 107.345.
+ *
+ * Subido a 107.500 el 2026-11-29, y el motivo importa porque el techo existe para empujar los
+ * estilos nuevos a su hoja co-locada. Esto no es un estilo nuevo: es que el padding de celda de
+ * `.kapi-table2` pasó de un `13px` clavado a `var(--kapi-row-y)`, para que la densidad de raíz
+ * llegue a las filas (densityRows.test.ts). Esa regla vive en la base por necesidad —la tabla la
+ * comparten varios componentes— así que no hay hoja a la que mudarla. Son 13 bytes del token y
+ * una línea de comentario; sin el comentario entraba, pero una regla que lee un token sin decir
+ * por qué es exactamente lo que después nadie entiende. Medido después: 107.447.
  */
-const BASE_MAX_BYTES = 107_400;
+const BASE_MAX_BYTES = 107_500;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
