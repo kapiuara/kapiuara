@@ -852,8 +852,36 @@ usuario.
           `--correction-lines={{value}}` está en `submission.argument_tokens`, no en `arguments`; y
           una revisión committed-only no ve la corrección en el árbol de trabajo
           (`corrected_candidate_unavailable`): hay que commitearla y recuperar el linaje.
-      - **FALTAN 32 bloques.** Mapa MEDIDO el 2026-11-28 contra el CSS y los `.tsx`, que corrige
-        tres carpetas que este documento tenía mal de arrastre: `display` 11 (todos de dueño único),
+      - **LOTE 10 (2026-11-28, `28549a62`): los once de `display`**, 61 partes, **delegado**
+        (trigger de escritor: límite de contexto del padre). La lista baja de **32 a 21** y
+        `publicApi.test.ts` de 591 a **602**. Todos de dueño único, así que fue el más mecánico;
+        igual salieron cinco decisiones que no lo eran.
+        - **`commentComposer`, no `composer`: el nombre de componente en `data-slot` es un espacio
+          de nombres único.** El bloque CSS es `kapi-composer`, pero `composer` ya es `KapiComposer`
+          (familia de chat, bloque `kapi-chatcomposer`). Primera vez que el catálogo choca por
+          nombre y no por clase; la clave la decide el componente, no el bloque CSS.
+        - **`KapiBadge` conserva `{...rest}` ÚLTIMO, al revés de la regla general de passthrough.**
+          `KapiCountdown` le pone encima su propio `slot(COUNTDOWN_SLOTS, "root")`; si el `slot()`
+          del badge fuera después, pisaría ese `data-slot` y `countdown-root` quedaría sin marca.
+          Es la excepción ya documentada para `KapiViewport`. **Verificado en mi spot check**: el
+          elemento embebido lleva `data-slot="countdown"` y no aparece ningún `badge`.
+        - **`timeline.dot` vale `kapi-tl-dot`, no `kapi-timeline__dot`**: la clase BEM no existe
+          suelta en ningún CSS, sólo sus modificadores de tono, así que la regla 4 la habría
+          rechazado. La que dibuja el punto es la primitiva `.kapi-tl-dot`. Caso nuevo: no es
+          vestigial ni ajena, es que el BEM nunca se escribió solo.
+        - **Tres partes con `null` por clase COMPARTIDA, que no es lo mismo que vestigial**:
+          `stat.label` (`.kapi-ct`, que también dibujan `KapiContextPanel` y `KapiPanelParts`) y
+          `timeline.text`/`date` (`.kapi-strong`/`.kapi-muted`). Declararlas como valor haría creer
+          que esas primitivas son contrato de un solo componente, y la regla 3 alcanzaría a los
+          otros dueños. Las partes igual quedan direccionables.
+        - Una parte puede agrupar dos elementos cuando son el mismo: `fileViewer.frame` (el
+          `<object>` del PDF y el `<iframe>` del texto) y `fileItem.name` (texto y botón).
+        - **Mi spot check encontró que su explicación del mecanismo era imprecisa pero la decisión
+          correcta.** Mis dos primeros tests miraban el elemento equivocado —`KapiCountdown` envuelve
+          en `KapiTooltip`, así que `firstElementChild` es el wrapper—. Lección: al verificar un
+          `data-slot` hay que apuntar al elemento por rol o selector, nunca por posición.
+      - **FALTAN 21 bloques.** Mapa MEDIDO el 2026-11-28 contra el CSS y los `.tsx`, que corrige
+        tres carpetas que este documento tenía mal de arrastre: `display` **cerrado en el lote 10**,
         `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
         (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
         - **`kapi-inputgroup` tiene UN solo elemento** (`__addon`, en `KapiInputGroup.tsx` vía
