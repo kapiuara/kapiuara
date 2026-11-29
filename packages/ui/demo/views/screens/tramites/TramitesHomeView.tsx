@@ -5,6 +5,7 @@ import {
   KapiButton,
   KapiCluster,
   KapiEmpty,
+  KapiGrid,
   KapiInput,
   KapiNotificationBell,
   KapiSegmented,
@@ -178,7 +179,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
         </KapiCluster>
       </KapiCluster>
 
-      <div className="trm-stats">
+      <KapiGrid min={200}>
         <KapiStat
           label="Te toca a ti"
           value={grupos.toca.length}
@@ -207,7 +208,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           tone="success"
           icon={<CheckCircle2 size={18} />}
         />
-      </div>
+      </KapiGrid>
 
       <div className="trm-scroll-x">
         <KapiSegmented<TramitesBandeja>

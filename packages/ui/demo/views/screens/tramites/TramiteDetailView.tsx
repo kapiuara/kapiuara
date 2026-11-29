@@ -122,7 +122,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
   return (
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
-        <div className="trm-detail__title">
+        <KapiStack gap="var(--kapi-space-3)" className="trm-detail__title">
           <KapiBreadcrumb
             className="scr__crumb"
             items={[
@@ -138,17 +138,17 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
             ]}
           />
           <h1 className="kapi-title">{t.asunto}</h1>
-          <div className="trm-tags">
+          <KapiCluster gap="var(--kapi-space-3)">
             <span className="trm-num">{t.numero}</span>
             <EstadoBadge t={t} />
             <DemoradoTag t={t} />
             <KapiTag size="sm">{TIPOS[t.tipo].categoria}</KapiTag>
-          </div>
-        </div>
+          </KapiCluster>
+        </KapiStack>
       </KapiCluster>
 
       <div className="trm-detail">
-        <div className="trm-detail__main">
+        <KapiStack gap="var(--kapi-space-7)" className="trm-detail__main">
           <div className="trm-scroll-x">
             <KapiTabs<Tab>
               items={tabs}
@@ -170,11 +170,11 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
           <KapiTabPanel idBase={TABS_ID} tabId="firmas" active={tab === "firmas"}>
             <FirmasTab t={t} />
           </KapiTabPanel>
-        </div>
+        </KapiStack>
 
         <aside className="trm-detail__aside" aria-label="Acciones y datos clave">
           <section className="kapi-card trm-section">
-            <div className="trm-section__head">
+            <KapiCluster justify="between" gap="var(--kapi-space-4)">
               <h2 className="trm-h2">Acciones</h2>
               <KapiMenuButton
                 label="Más"
@@ -214,9 +214,9 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                   }
                 ]}
               />
-            </div>
+            </KapiCluster>
             {transiciones.length ? (
-              <div className="trm-actions">
+              <KapiStack gap="var(--kapi-space-4)" className="trm-actions">
                 {transiciones.map((tr) => (
                   <KapiButton
                     key={tr.to}
@@ -226,7 +226,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                     {tr.label}
                   </KapiButton>
                 ))}
-              </div>
+              </KapiStack>
             ) : (
               <KapiAlert tone="success" title="Trámite finalizado">
                 Quedó «{def.label}». Ya no admite cambios de estado.
