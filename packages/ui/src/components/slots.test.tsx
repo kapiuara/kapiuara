@@ -1664,7 +1664,8 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     renders: [{ ui: <KapiSlider label="Zoom" showValue defaultValue={40} classNames={m} /> }]
   }),
   switch: (m) => ({
-    renders: [{ ui: <KapiSwitch label="Notificaciones" classNames={m} /> }]
+    // Con `help`: `text` y `help` sólo existen cuando hay descripción, igual que en la casilla.
+    renders: [{ ui: <KapiSwitch label="Notificaciones" help="Te avisamos por mail." classNames={m} /> }]
   }),
   tagInput: (m) => ({
     // El mensaje de rechazo lo dibuja un valor que `validate` no acepta.

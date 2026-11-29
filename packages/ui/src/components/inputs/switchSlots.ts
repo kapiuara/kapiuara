@@ -11,5 +11,12 @@ import { defineSlots } from "../slotsLogic";
  * `<input>` está recortado para que lo lea el teclado pero no se dibuje.
  */
 export const SWITCH_SLOTS = defineSlots("switch", {
-  track: "kapi-switch__track"
+  track: "kapi-switch__track",
+  /*
+   * `text` sólo aparece CON ayuda: sin ella la etiqueta es un nodo de texto suelto y no hace falta
+   * la pila. `label` no es parte porque no tiene estilo propio; declarar una clase sin regla es una
+   * promesa que el paquete no cumple.
+   */
+  text: "kapi-switch__txt",
+  help: "kapi-switch__help"
 } as const);

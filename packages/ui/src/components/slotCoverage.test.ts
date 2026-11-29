@@ -1052,7 +1052,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     input: "kapi-slider__input"
   },
   switch: {
-    track: "kapi-switch__track"
+    track: "kapi-switch__track",
+    text: "kapi-switch__txt",
+    help: "kapi-switch__help"
   },
   tagInput: {
     box: "kapi-taginput__box",
