@@ -238,8 +238,51 @@ para no mezclar, pero conviene unificarlo.
         24 primitivas (`KapiStack` 13, `KapiCluster` 11), 122 divs -> 98, y **90 líneas de CSS
         borradas con cero agregadas**: 14 reglas enteras y 6 podadas a lo que la primitiva no da.
         `pnpm check` verde (2754 tests) y `test:visual` 283/283 con **cero baselines movidas**.
-  - [ ] Lote 3 · las pantallas con `.scr` / `scr__head`. **Bloqueado**: necesita decidir el slot
-        de migas de `KapiPageHeader` y aceptar que mueve el píxel.
+  - [x] **Lote 3 · las pantallas con `.scr` / `scr__head`. Cerrado el 2026-11-29.** Ruta:
+        **inline**, por el mismo motivo que el lote 2 (comparten `screens.css`). Dos commits:
+        `536ead73` las migas, `ef3729b9` los contenedores.
+
+        **EL BLOQUEO ESTABA MAL PLANTEADO, en sus dos premisas.** Decía que había que decidir el
+        slot de migas de `KapiPageHeader` y aceptar que mueve el píxel.
+
+        1. **`KapiPageHeader` no era el componente.** `scr__head` no es una cabecera de página: es
+           un `KapiCluster` con una miga y el toggle del demo, sin título. El componente que
+           corresponde es `KapiBreadcrumb` a secas, y **dos pantallas del demo ya lo usaban así**
+           (`ResponsableView`, `InscripcionView`): el precedente estaba en el repo.
+        2. **No había nada que decidir sobre el slot.** `KapiBreadcrumbItem.label` es `ReactNode`,
+           así que el chevron de vuelta y el `<b>` del nivel actual entran sin perder nada. Y
+           `KapiBreadcrumb` dibuja **exactamente** lo que las seis pantallas escribían a mano: el
+           mismo separador ` · `, el mismo `<button className="kapi-link">` y el mismo `<b>` final.
+
+        **Lo que SÍ movió el píxel, y no era lo anunciado.** Cuatro de las seis migas quedaron
+        idénticas. Las dos con chevron de vuelta crecieron 3px de alto, que empujaban la pantalla
+        entera: **la línea base de un `inline-flex` es la de su primer ítem, y ahí ese ítem es un
+        SVG**, que no tiene línea base propia y la toma de su borde inferior. Bajado a 1px con
+        `vertical-align: middle`; se sellaron 5 baselines, todas de esas dos pantallas.
+
+        **Y un detalle que habría movido el píxel en silencio:** `.scr__head > div { min-width: 0 }`
+        dejó de alcanzar la miga al pasar de `<div>` a `<nav>`. Sin eso un nivel largo no se puede
+        encoger y desborda la cabecera. El selector ahora nombra también al `nav`.
+
+        **ME COMÍ EL MISMO BUG QUE EL LOTE 1: borré CSS que otra pantalla seguía usando.** Al
+        convertir el `<div className="trm-tags">` borré su regla, y la misma clase la llevan **tres
+        `<span>`** de `TramitesHomeView` y `TramitesListView`. La prueba visual lo cazó (una
+        columna de la tabla corrida), no el gate de CSS muerto, **que no puede verlo: la clase
+        sigue usada, así que su CSS no está muerto**.
+
+        > **La regla que faltaba:** verificar que la clase aparece una sola vez **como `<div>`** no
+        > prueba que se use una sola vez. Hay que contar **todas** las apariciones de la clase,
+        > sobre cualquier etiqueta, antes de borrar su regla.
+
+        Segundo commit: `TramiteDetailView` de 8 divs a 3, 3 reglas borradas enteras, 2 podadas a
+        su regla hija y 1 acotada al `<aside>` (la primitiva dibuja un `<div>`, así que un
+        `<aside>` no se convierte). **454/454 visuales con cero baselines movidas.**
+
+        **Lo que NO se convierte, y por qué:** `trm-scroll-x` (overflow), `trm-filters`
+        (`flex: none` sobre el hijo, no es contenedor), `trm-cell`, `trm-form` (el lote 1 ya revirtió
+        seis de éstas por el hueco responsive), y los `<div>` pelados que envuelven miga+título+bajada
+        dentro de `scr__head`: son bloques sin layout propio, y un `KapiStack` cambiaría el colapso
+        de márgenes del `h1` y el `p`.
 - [x] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos. **Cerrada el 2026-11-27.**
       10 clases, 64 líneas en 5 hojas, y **cero baselines movidas** en las 454 pruebas visuales:
       eso es lo que prueba que estaban muertas. Ruta: **delegada** (trigger de escritor, 5 CSS más
