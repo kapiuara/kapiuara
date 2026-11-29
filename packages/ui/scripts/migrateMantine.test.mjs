@@ -1186,3 +1186,21 @@ describe("el select y el avatar", () => {
     expect(r.report[0].message).toMatch(/radius/);
   });
 });
+
+describe("un elemento del host no se importa", () => {
+  /*
+   * `<code>` lo resuelve JSX solo. Pedirlo al import de la librería rompe el build con
+   * «Missing export: code», que es lo que pasó al migrar el portal.
+   */
+  it("`Code` no agrega `code` al import de @kapiuara/ui", () => {
+    const r = run("<Code>x</Code>", M2("Code"));
+    expect(r.text).toContain("<code");
+    expect(r.text).not.toMatch(/import \{[^}]*\bcode\b/);
+  });
+
+  it("si en el mismo archivo hay un componente de verdad, ese sí se importa", () => {
+    const r = run("<Center><Code>x</Code></Center>", 'import { Center, Code } from "@mantine/core";\n');
+    expect(r.text).toMatch(/import \{ KapiCenter \} from "@kapiuara\/ui"/);
+    expect(r.text).not.toMatch(/import \{[^}]*\bcode\b/);
+  });
+});

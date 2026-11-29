@@ -1721,7 +1721,9 @@ export const migrateMantine = (source, { filename = "input.jsx", markClass = "" 
   const needed = new Set();
   for (const info of accepted) {
     const { plan, opening, closing } = info;
-    needed.add(plan.name);
+    // Un nombre en minúscula es un elemento del HOST (`<code>`), no un componente: JSX lo
+    // resuelve solo, y pedirlo al import de la librería rompe el build con «Missing export».
+    if (/^[A-Z]/.test(plan.name)) needed.add(plan.name);
     replacedIdents.add(info.tag.ident);
     const nameNode = opening.tagName;
     const atributos = opening.attributes.properties;
