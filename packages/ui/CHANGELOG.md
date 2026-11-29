@@ -32,6 +32,10 @@
 
 ### Cambiado
 
+- `KapiInput` manda `style` a donde ya mandaba `className`: con adornos, a la CAJA. Antes el estilo
+  bajaba al `<input>` de adentro, así que un `marginBottom` del consumidor quedaba encerrado y la
+  página no crecía. La misma intención terminaba en dos elementos distintos según la prop.
+
 - **El error ya no se come la ayuda.** `resolveFieldMessage` elegía uno de los dos: con `error`
   puesto, el `help` desaparecía. O sea que el campo escondía las instrucciones de formato justo en
   el momento en que el usuario más las necesita, que es cuando se equivocó: `"Sin guiones, 11

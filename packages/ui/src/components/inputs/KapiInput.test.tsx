@@ -151,3 +151,30 @@ describe("KapiInput con label/help/status (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("`style` acompaña a `className`", () => {
+  /*
+   * Con adornos, `KapiInput` se dibuja como caja y `className` va a la caja porque es la que se ve
+   * y ocupa el lugar. `style` viajaba al `<input>` de adentro, así que un `marginBottom` quedaba
+   * encerrado y la página no crecía: la misma intención del consumidor terminaba en dos elementos
+   * distintos según la prop. Apareció migrando el portal (16px de alto perdidos en /admin/contrasenas).
+   */
+  it("con adornos, el estilo va a la caja, igual que la clase", () => {
+    const { container } = renderKapi(
+      <KapiInput reveal aria-label="Clave" style={{ marginBottom: 16 }} className="mia" />
+    );
+    const caja = container.querySelector(".kapi-inputbox") as HTMLElement;
+    expect(caja).toHaveClass("mia");
+    expect(caja.style.marginBottom).toBe("16px");
+    expect((container.querySelector("input") as HTMLElement).style.marginBottom).toBe("");
+  });
+
+  it("sin adornos no hay caja: los dos van al control", () => {
+    const { container } = renderKapi(
+      <KapiInput aria-label="Nombre" style={{ marginBottom: 16 }} className="mia" />
+    );
+    const input = container.querySelector("input") as HTMLElement;
+    expect(input).toHaveClass("mia");
+    expect(input.style.marginBottom).toBe("16px");
+  });
+});
