@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye, FolderPlus, Plus, RefreshCw, SearchX, ServerCrash, Shuffle } from "lucide-react";
 import {
   KapiAlert,
+  KapiBreadcrumb,
   KapiButton,
   KapiCluster,
   KapiEmpty,
@@ -344,9 +345,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
-          <div className="kapi-breadcrumb">
-            Trámites · <b>Listado</b>
-          </div>
+          <KapiBreadcrumb items={[{ label: "Trámites" }, { label: "Listado" }]} />
           <h1 className="kapi-title">Todos los trámites</h1>
         </div>
         <KapiCluster gap="var(--kapi-space-4)">

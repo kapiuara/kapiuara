@@ -6,21 +6,26 @@
   .scr__tabs {
     flex: none;
   }
-  .scr__head > div {
+  /* El `> nav` es la miga: `KapiBreadcrumb` dibuja un `<nav>`, no un `<div>`, y sin esto un
+     nivel largo no se puede encoger y desborda la cabecera. */
+  .scr__head > div,
+  .scr__head > nav {
     min-width: 0;
   }
-  .scr__crumb {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-3);
-    flex-wrap: wrap;
-  }
+  /* El layout lo da `KapiBreadcrumb`: es un `<nav>` en flujo inline, y el separador ` · ` que
+     dibuja el componente sólo conserva sus espacios ahí. Con `display: flex` cada nivel sería un
+     ítem propio y los espacios del separador se recortarían, pegando los niveles entre sí. */
   .scr__crumb .kapi-link {
     padding: 0;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: var(--kapi-space-1);
+    /* La línea base de un `inline-flex` es la de su primer ítem, y acá ese ítem es el chevron:
+       un SVG sin línea base propia, que la toma de su borde inferior. Eso sube la caja respecto
+       del texto y le agrega 3px de alto a la línea, que empujan la pantalla entera hacia abajo.
+       `middle` la saca de la línea base y la centra. */
+    vertical-align: middle;
   }
 
   /* Filtros */

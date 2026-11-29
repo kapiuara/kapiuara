@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, UserCog } from "lucide-react";
 import {
+  KapiBreadcrumb,
   KapiButton,
   KapiCluster,
   KapiSearchChip,
@@ -203,9 +204,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
     <KapiStack gap="var(--kapi-space-7)" fill className="scr">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
-          <div className="kapi-breadcrumb">
-            Gestión · <b>Personas</b>
-          </div>
+          <KapiBreadcrumb items={[{ label: "Gestión" }, { label: "Personas" }]} />
           <h1 className="kapi-title">Personas</h1>
         </div>
         <KapiCluster gap="var(--kapi-space-4)">

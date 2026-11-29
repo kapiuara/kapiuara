@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { AlarmClock, CheckCircle2, Hourglass, Inbox, Plus, Search } from "lucide-react";
 import {
+  KapiBreadcrumb,
   KapiButton,
   KapiCluster,
   KapiEmpty,
@@ -135,9 +136,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     <KapiStack gap="var(--kapi-space-7)" fill className="trm">
       <KapiCluster justify="between" gap="var(--kapi-space-6)" className="scr__head">
         <div>
-          <div className="kapi-breadcrumb">
-            Trámites · <b>Mi trabajo</b>
-          </div>
+          <KapiBreadcrumb items={[{ label: "Trámites" }, { label: "Mi trabajo" }]} />
           <h1 className="kapi-title">Hola, Nicolás</h1>
           <p className="kapi-muted trm-sub">
             Tienes {grupos.toca.length} trámites esperando tu acción y {grupos.demorados.length} demorados en
