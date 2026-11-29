@@ -291,6 +291,65 @@ const spacingHandler = (target) => (v) => {
   );
 };
 
+/*
+ * Mantine escribe la alineación con el vocabulario de CSS (`flex-start`, `space-between`) y Kapi
+ * con el suyo, más corto. Traducirlo es la mitad del trabajo de migrar un layout, y hacerlo a
+ * mano en decenas de archivos es justo donde se cuelan los errores.
+ */
+const FLEX_JUSTIFY = new Map([
+  ["flex-start", "start"],
+  ["start", "start"],
+  ["center", "center"],
+  ["flex-end", "end"],
+  ["end", "end"],
+  ["space-between", "between"]
+]);
+
+const FLEX_ALIGN = new Map([
+  ["flex-start", "start"],
+  ["start", "start"],
+  ["center", "center"],
+  ["flex-end", "end"],
+  ["end", "end"],
+  ["stretch", "stretch"],
+  ["baseline", "baseline"]
+]);
+
+const enumHandler = (prop, tabla, extra = "") => (v) =>
+  v.kind === "string" && tabla.has(v.value)
+    ? tabla.get(v.value) === "start" && prop === "justify"
+      ? to() // `start` es el valor por defecto de Kapi: escribirlo es ruido.
+      : to(`${prop}="${tabla.get(v.value)}"`)
+    : flag(
+        `\`${prop}\` no es un valor conocido`,
+        `Kapi acepta ${[...new Set(tabla.values())].map((x) => `\`${x}\``).join(", ")}.${extra}`
+      );
+
+/**
+ * `Group` y `Stack` de Mantine contra `KapiCluster` y `KapiStack`. El `gap` sale en PÍXELES
+ * exactos y no en un token de la escala de Kapi: al migrar un front lo que no se puede mover es
+ * el diseño, y un token sería una suposición sobre cuánto mide.
+ */
+const flexTranslator = (kapi, esFila) => (ctx) => {
+  const handlers = {
+    gap: spacingHandler("gap"),
+    align: enumHandler("align", FLEX_ALIGN),
+    ...(esFila
+      ? {
+          justify: enumHandler("justify", FLEX_JUSTIFY),
+          // En Mantine es una cadena de CSS; en Kapi, un booleano. `wrap` ya es el default.
+          wrap: (v) =>
+            v.kind === "string" && ["wrap", "nowrap"].includes(v.value)
+              ? v.value === "nowrap"
+                ? to("wrap={false}")
+                : to()
+              : flag("`wrap` no es \"wrap\" ni \"nowrap\"", "Kapi lo escribe como booleano: `wrap={false}`.")
+        }
+      : {})
+  };
+  return { name: kapi, add: "", ...translateAttributes(ctx, handlers) };
+};
+
 /* ───────────────────────── traductores por componente ───────────────────────── */
 
 const PASSTHROUGH = (name, extra) =>
@@ -657,6 +716,8 @@ const REGISTRY = {
     Title: { translate: textFamily("Title", "KapiTitle") },
     Anchor: { translate: textFamily("Anchor", "KapiAnchor") },
     Box: { translate: boxTranslator },
+    Group: { translate: flexTranslator("KapiCluster", true) },
+    Stack: { translate: flexTranslator("KapiStack", false) },
     Table: { translate: tableRootTranslator, family: "mantine-table", role: "root", slot: true },
     "Table.Thead": {
       translate: sectionTranslator("KapiSheetHead"),
