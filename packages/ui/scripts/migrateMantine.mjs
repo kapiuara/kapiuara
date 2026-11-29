@@ -525,8 +525,7 @@ const sectionTranslator = (kapi) => (ctx) => ({ name: kapi, add: "", ...translat
 
 const tableRootTranslator = (ctx) => {
   const sug = {
-    verticalSpacing: 'La única densidad alternativa es `density="card"`: no hay espaciado por eje.',
-    horizontalSpacing: 'La única densidad alternativa es `density="card"`: no hay espaciado por eje.',
+    horizontalSpacing: "Sin equivalente: la sangría horizontal de celda no se mueve con la densidad.",
     withTableBorder: "KapiSheet ya dibuja su propia superficie y borde.",
     withColumnBorders: "Sin equivalente: usa CSS sobre las celdas.",
     withRowBorders: "Sin equivalente: usa CSS sobre las filas.",
@@ -555,12 +554,21 @@ const tableRootTranslator = (ctx) => {
   };
   for (const [name, text] of Object.entries(sug))
     handlers[name] = () => flag(`la prop \`${name}\` no tiene equivalente exacto`, text);
+  handlers.verticalSpacing = () => to();
   const result = translateAttributes(ctx, handlers);
   // Mantine no hace cebra por defecto y KapiSheet sí.
   const add = ctx.has("striped") ? "" : "striped={false}";
   const notes = [];
   if (ctx.has("className") || ctx.has("style"))
     notes.push("`className`/`style` de la tabla ahora caen en el contenedor con scroll, no en el <table>.");
+  /* `verticalSpacing` se descarta, no bloquea: el espaciado de fila SÍ tiene equivalente desde que
+     `--kapi-row-y` se mueve con la densidad, pero se decide una vez en la raíz y no por tabla. Se
+     avisa porque un drop silencioso dejaría la tabla con otra densidad sin que nadie se entere. */
+  if (ctx.has("verticalSpacing"))
+    notes.push(
+      "`verticalSpacing` descartada: en Kapi el alto de fila es una decisión de la app, no de cada tabla. " +
+        'Pasa `density="compact"` (o `"comfortable"`) a KapiRoot y lo toman TODAS las tablas.'
+    );
   return { name: "KapiSheet", add, ...result, notes };
 };
 
