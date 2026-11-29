@@ -1,4 +1,10 @@
-import type { InputHTMLAttributes, ReactNode, Ref } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { CHECK_SLOTS } from "./checkSlots";
+
+/** Partes de un control de marcar que acepta `classNames` (sólo la forma con `help`). */
+export type KapiCheckClassNames = KapiClassNames<"check">;
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
 import "./checkControl.css";
@@ -9,6 +15,14 @@ export type KapiCheckControlProps = Omit<
 > & {
   /** Texto al lado del control. Sin `label`, pasa `aria-label`. */
   label?: ReactNode;
+  /**
+   * Una línea que explica qué hace marcar esto. Patrón corriente de los formularios de permisos:
+   * casilla, etiqueta corta y la aclaración debajo. Se ata al control con `aria-describedby`, así
+   * que un lector de pantalla la lee junto con la etiqueta y no como un texto suelto aparte.
+   */
+  help?: ReactNode;
+  /** Clases por parte de la forma con descripción: `classNames={{ help: "mi-ayuda" }}`. */
+  classNames?: KapiCheckClassNames | undefined;
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
   /** Ref al `<input>`. */
@@ -16,7 +30,8 @@ export type KapiCheckControlProps = Omit<
 };
 
 /** Clases del `<label>` `.kapi-check`. Pura y exportada para testear. */
-export const checkClasses = (className = ""): string => ["kapi-check", className].filter(Boolean).join(" ");
+export const checkClasses = (className = "", hasHelp = false): string =>
+  ["kapi-check", hasHelp && "kapi-check--desc", className].filter(Boolean).join(" ");
 
 /**
  * Base interna de KapiCheckbox y KapiRadio: `<label class="kapi-check"><input/>texto</label>`. `className` va a la etiqueta.
@@ -26,6 +41,8 @@ export const checkClasses = (className = ""): string => ["kapi-check", className
 export const createCheckControl = (type: "checkbox" | "radio", displayName: string) => {
   const Control = ({
     label,
+    help,
+    classNames,
     className,
     ref,
     invalid,
@@ -36,9 +53,11 @@ export const createCheckControl = (type: "checkbox" | "radio", displayName: stri
     "aria-required": ariaRequired,
     ...rest
   }: KapiCheckControlProps) => {
+    const helpId = useId();
+    const hasHelp = help != null;
     const a11y = nativeFieldProps(useKapiField(), {
       id,
-      describedBy,
+      describedBy: [describedBy, hasHelp ? helpId : undefined].filter(Boolean).join(" ") || undefined,
       invalid,
       required,
       ariaInvalid,
@@ -46,9 +65,18 @@ export const createCheckControl = (type: "checkbox" | "radio", displayName: stri
       takeId: type !== "radio"
     });
     return (
-      <label className={checkClasses(className)}>
+      <label className={checkClasses(className, hasHelp)}>
         <input ref={ref} type={type} {...rest} {...a11y} required={required} />
-        {label}
+        {hasHelp ? (
+          <span {...slot(CHECK_SLOTS, "text", classNames)}>
+            {label}
+            <span {...slot(CHECK_SLOTS, "help", classNames)} id={helpId}>
+              {help}
+            </span>
+          </span>
+        ) : (
+          label
+        )}
       </label>
     );
   };

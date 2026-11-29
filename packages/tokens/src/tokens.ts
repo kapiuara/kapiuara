@@ -9,6 +9,7 @@ export type KapiTokenName =
   | "--kapi-line"
   | "--kapi-soft"
   | "--kapi-border"
+  | "--kapi-border-control"
   | "--kapi-divider"
   | "--kapi-tab"
   | "--kapi-sk-base"
@@ -178,6 +179,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-line": "#ece8f7",
   "--kapi-soft": "#faf9fe",
   "--kapi-border": "#e7e3f4",
+  /** El borde de un CONTROL (casilla, radio, interruptor) no es decoración: es el único indicio de que ahí hay algo que se puede tocar, y WCAG 1.4.11 le pide 3:1 contra lo que tenga al lado. `--kapi-border` no sirve: está derivado para separar superficies, donde 1.2:1 alcanza, y sobre blanco da 1.13:1. Este sale del decorativo caminando hacia `--kapi-ink` sólo hasta cruzar el 3:1, así que conserva el tono del tema en vez de ser un gris ajeno. Claro 3.04:1. */
+  "--kapi-border-control": "#8e899f",
   "--kapi-divider": "#f2eff9",
   "--kapi-tab": "#eeedf3",
   "--kapi-sk-base": "#e9e6f3",
@@ -408,6 +411,7 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-line": "#322d45",
   "--kapi-soft": "#241f33",
   "--kapi-border": "#3a3450",
+  "--kapi-border-control": "#716c84",
   "--kapi-divider": "#2a2539",
   "--kapi-tab": "#2a2539",
   "--kapi-sk-base": "#2a2539",

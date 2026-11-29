@@ -43,6 +43,8 @@ import { KapiChecklist } from "./inputs/KapiChecklist";
 import { KapiFacetedSearch } from "./inputs/KapiFacetedSearch";
 import type { KapiFacet } from "./inputs/facetedSearchLogic";
 import { KapiFileUpload } from "./inputs/KapiFileUpload";
+import { KapiCheckbox } from "./inputs/KapiCheckbox";
+import { KapiField } from "./inputs/KapiField";
 import { KapiInput } from "./inputs/KapiInput";
 import { KapiInputGroup } from "./inputs/KapiInputGroup";
 import { KapiCalendar } from "./inputs/KapiCalendar";
@@ -1578,6 +1580,22 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           });
           await waitFor(() => expect(within(container).getByText("acta.png")).toBeInTheDocument());
         }
+      }
+    ]
+  }),
+  check: (m) => ({
+    // Las dos partes existen SÓLO con `help`: sin descripción la etiqueta es texto directo.
+    renders: [{ ui: <KapiCheckbox label="Superadmin" help="Control total." classNames={m} /> }]
+  }),
+  field: (m) => ({
+    // `required` es la única parte; la etiqueta y la ayuda se alcanzan por elemento o por receta.
+    renders: [
+      {
+        ui: (
+          <KapiField label="Mail" htmlFor="campo-mail" required classNames={m}>
+            <input id="campo-mail" />
+          </KapiField>
+        )
       }
     ]
   }),

@@ -4,6 +4,43 @@
 
 ### Agregado
 
+- **`KapiVisuallyHidden`.** Texto que sólo recibe quien usa un lector de pantalla. La clase
+  `.kapi-sr-only` ya existía y el propio paquete la usaba en dos lugares, pero no estaba expuesta:
+  quien la necesitaba afuera tenía que reescribir el recorte a mano, y la receta tiene filo —
+  `display: none` y `visibility: hidden` sacan el texto también del árbol de accesibilidad, así que
+  nadie lo recibe. Sirve para lo que el diseño ya dice visualmente y el marcado no: el texto de un
+  botón que sólo muestra un ícono, la unidad de un número, a qué columna pertenece una acción de
+  fila. Para lo contrario —decoración que el lector NO debe anunciar— sigue yendo `aria-hidden`.
+
+- **`help` en `KapiCheckbox` y `KapiRadio`.** Una línea que explica qué habilita marcar la casilla,
+  atada al control con `aria-describedby`. Patrón corriente de los formularios de permisos. Antes no
+  había ranura: ese texto terminaba como nodo suelto dentro del `<label>`, que no reserva alto y se
+  desbordaba sobre lo que seguía. Con descripción la casilla se alinea con la PRIMERA línea de la
+  etiqueta, no con el centro de la pila. Nuevas partes `check.text` y `check.help` para `classNames`.
+
+- **`--kapi-border-control`, el borde de un control que se ve.** El borde de una casilla sin marcar
+  es el único indicio de que ahí hay algo que se puede tocar, y WCAG 1.4.11 le pide **3:1**. Usaba
+  `--kapi-border`, que está derivado para separar superficies (tarjetas, divisores) donde 1.2:1
+  alcanza: medido sobre blanco daba **1.13:1** y la casilla casi desaparecía. El token nuevo sale del
+  decorativo caminando hacia `--kapi-ink` sólo hasta cruzar el 3:1, así que conserva el tono del tema
+  en vez de ser un gris ajeno. Claro **3.04:1**, oscuro **3.08:1**, verificado en los cinco temas de
+  `themeDeriveLogic.test.ts`.
+
+- **El asterisco de obligatorio es un elemento propio** (`.kapi-field__req`, parte `field.required`).
+  Salía como nodo de texto suelto dentro del `<label>`, así que no había forma de pintarlo,
+  espaciarlo ni cambiarlo sin tocar el texto de la etiqueta entera.
+
+### Cambiado
+
+- **`fieldClassName` ya no se descarta en silencio.** Sin etiqueta ni ayuda no se dibujaba envoltorio
+  y la clase no se aplicaba en ningún lado: una prop que a veces no hace nada es peor que una que no
+  existe. Ahora pedirla alcanza para que el envoltorio exista. No rompe a nadie: antes era un no-op.
+
+- **El asterisco de obligatorio sale del nombre accesible.** Su elemento lleva `aria-hidden`, así que
+  un campo "Nombre" obligatorio ahora se anuncia `"Nombre"` y no `"Nombre *"`. Lo que comunica la
+  obligatoriedad es `aria-required`, que no cambió; el asterisco siempre fue decoración y repetirlo
+  en el nombre sólo estorbaba. Si tenés una prueba que busca por `name: "X *"`, saca el ` *`.
+
 - **La densidad de raíz ahora llega a las filas de tabla.** `density` prometía en su JSDoc «qué tan
   apretados o holgados son los controles» y cumplía sólo eso: movía los tres `--kapi-ctl-h*` y una
   tabla no se enteraba, porque su sangría de celda estaba clavada en `13px`. Una pantalla

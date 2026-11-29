@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (154)
+  // Componentes, contextos y constantes con prefijo Kapi (155)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -172,6 +172,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTour",
   "KapiTree",
   "KapiTruncate",
+  "KapiVisuallyHidden",
   "KapiTypingIndicator",
   "KapiUnsavedBar",
   "KapiViewport",
@@ -472,7 +473,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (624)
+  // Tipos y componentes con prefijo Kapi (625)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1029,6 +1030,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTreeNode",
   "KapiTreeProps",
   "KapiTruncateProps",
+  "KapiVisuallyHiddenProps",
   "KapiTypingIndicatorLabels",
   "KapiTypingIndicatorClassNames",
   "KapiTypingIndicatorProps",

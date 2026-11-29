@@ -141,6 +141,8 @@ import { CHECK_CARD_SLOTS } from "./inputs/checkCardSlots";
 import { CHECKLIST_SLOTS } from "./inputs/checklistSlots";
 import { FACETED_SEARCH_SLOTS } from "./inputs/facetedSearchSlots";
 import { FILE_UPLOAD_SLOTS } from "./inputs/fileUploadSlots";
+import { CHECK_SLOTS } from "./inputs/checkSlots";
+import { FIELD_SLOTS } from "./inputs/fieldSlots";
 import { INPUT_SLOTS } from "./inputs/inputSlots";
 import { NUMBER_STEPPER_SLOTS } from "./inputs/numberStepperSlots";
 import { PIN_INPUT_SLOTS } from "./inputs/pinInputSlots";
@@ -242,6 +244,8 @@ export const KAPI_SLOTS = {
   checklist: CHECKLIST_SLOTS.parts,
   facetedSearch: FACETED_SEARCH_SLOTS.parts,
   fileUpload: FILE_UPLOAD_SLOTS.parts,
+  check: CHECK_SLOTS.parts,
+  field: FIELD_SLOTS.parts,
   input: INPUT_SLOTS.parts,
   numberStepper: NUMBER_STEPPER_SLOTS.parts,
   pinInput: PIN_INPUT_SLOTS.parts,

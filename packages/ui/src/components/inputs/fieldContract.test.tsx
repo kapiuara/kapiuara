@@ -483,3 +483,70 @@ describe("contrato de campo: revisión (DOM)", () => {
     expect(created).not.toHaveBeenCalled();
   });
 });
+
+describe("el asterisco de obligatorio es un elemento propio", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /*
+   * Salía como nodo de texto suelto dentro del `<label>`, así que no había forma de pintarlo,
+   * espaciarlo ni ocultarlo sin tocar la etiqueta entera. Encontrado migrando un front que lo
+   * quería rojo: no existía selector que lo alcanzara.
+   */
+  it("se puede alcanzar por CSS sin tocar el texto de la etiqueta", () => {
+    renderKapi(
+      <KapiField label="Mail" required>
+        <input />
+      </KapiField>
+    );
+    const marca = document.querySelector(".kapi-field__req");
+    expect(marca).not.toBeNull();
+    expect(marca?.textContent).toContain("*");
+  });
+
+  /* Es decoración: quien usa lector de pantalla ya recibe `aria-required` en el control. */
+  it("no se lo anuncia dos veces a un lector de pantalla", () => {
+    renderKapi(
+      <KapiField label="Mail" required>
+        <input />
+      </KapiField>
+    );
+    expect(document.querySelector(".kapi-field__req")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("sin `required` no se dibuja nada", () => {
+    renderKapi(
+      <KapiField label="Mail">
+        <input />
+      </KapiField>
+    );
+    expect(document.querySelector(".kapi-field__req")).toBeNull();
+  });
+});
+
+describe("la casilla con descripción", () => {
+  /*
+   * `KapiCheckbox` sólo aceptaba `label`, y es un patrón corriente de formulario de permisos:
+   * casilla, etiqueta corta y una línea que explica qué habilita. Sin ranura, ese texto quedaba
+   * como nodo suelto dentro del `<label>`, que no reserva alto y se desborda sobre lo que sigue.
+   */
+  it("dibuja la descripción y la ata al control", () => {
+    renderKapi(<KapiCheckbox label="Superadmin" help="Control total del panel." />);
+    const ayuda = document.querySelector(".kapi-check__help");
+    expect(ayuda?.textContent).toBe("Control total del panel.");
+    const caja = screen.getByRole("checkbox");
+    expect(caja.getAttribute("aria-describedby")).toBe(ayuda?.id);
+  });
+
+  it("sin descripción, la etiqueta sigue siendo texto directo", () => {
+    renderKapi(<KapiCheckbox label="Activo" />);
+    expect(document.querySelector(".kapi-check__help")).toBeNull();
+    expect(screen.getByLabelText("Activo")).toBeInTheDocument();
+  });
+
+  it("no tiene hallazgos de accesibilidad", async () => {
+    const { container } = renderKapi(<KapiCheckbox label="Superadmin" help="Control total." />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
