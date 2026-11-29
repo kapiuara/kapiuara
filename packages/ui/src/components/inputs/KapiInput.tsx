@@ -219,7 +219,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
    */
   const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
+  const { style, ...restoSinEstilo } = rest as InputHTMLAttributes<HTMLInputElement>;
+  const inputRest = restoSinEstilo as InputHTMLAttributes<HTMLInputElement>;
   /*
    * Deshabilitar el campo TAPA la contraseña.
    *
@@ -291,12 +292,17 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   const control = multiline ? (
     <textarea
       ref={ref as Ref<HTMLTextAreaElement>}
-      {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+      {...(restoSinEstilo as TextareaHTMLAttributes<HTMLTextAreaElement>)}
       {...a11y}
+      style={style}
     />
   ) : adorned ? (
     <div
       className={inputBoxClasses({ size, status, disabled: inputRest.disabled, className })}
+      /* `style` acompaña a `className`: con adornos los dos van a la CAJA, que es la que se ve y
+         ocupa el lugar. Si el estilo bajaba al `<input>`, un margen del consumidor quedaba
+         encerrado adentro y la página no crecía. */
+      style={style}
       onMouseDown={focusFromBox}
     >
       {present(startIcon) && (
@@ -359,7 +365,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
       )}
     </div>
   ) : (
-    <input ref={ref as Ref<HTMLInputElement>} {...inputRest} {...a11y} />
+    <input ref={ref as Ref<HTMLInputElement>} {...inputRest} {...a11y} style={style} />
   );
 
   return own.wrap(control);
