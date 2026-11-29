@@ -15,6 +15,9 @@ import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { DATA_TABLE_SLOTS } from "./dataTableSlots";
 import {
   actColClass,
   ariaSortOf,
@@ -54,6 +57,9 @@ import type {
 import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
 import { winOf } from "../../hooks/ownerDocument";
+
+/** Clases por parte de la tabla de datos (ver `slotCatalog.ts`). */
+export type KapiDataTableClassNames = KapiClassNames<"dataTable">;
 
 export type KapiDataTableProps<
   T,
@@ -111,6 +117,8 @@ export type KapiDataTableProps<
   onCopy?: ((value: unknown) => void) | undefined;
   /** Columna de acciones al final: contenido por fila (botones, enlaces). */
   actions?: ((row: T) => ReactNode) | undefined;
+  /** Clases por parte: `classNames={{ cellCopy: "mi-copiar" }}`. Se suman a las propias. */
+  classNames?: KapiDataTableClassNames | undefined;
 } & KapiTableRowHooks<T>;
 
 const NO_WIDTHS: KapiTableColumnWidths = {};
@@ -146,6 +154,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   onRowClick,
   getRowProps,
   className,
+  classNames,
   style,
   id
 }: KapiDataTableProps<T, K>) {
@@ -223,6 +232,14 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(wrapRef, columns);
 
   const colSpan = columns.length + (hasActions ? 1 : 0);
+
+  /* Las partes de la celda copiable, resueltas acá: el renderer es compartido con `KapiTable` y el
+     `data-slot` lo pone el dueño (ver `KapiCellSlots` en `tableCells.tsx`). */
+  const cellSlots = {
+    cell: slot(DATA_TABLE_SLOTS, "cell", classNames),
+    value: slot(DATA_TABLE_SLOTS, "cellValue", classNames),
+    copy: slot(DATA_TABLE_SLOTS, "cellCopy", classNames)
+  };
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
 
@@ -270,27 +287,42 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
       ref={ref}
       id={id}
       style={style}
-      className={joinClasses(
-        "kapi-table-shell",
-        card && "kapi-table-shell--card",
-        fill && "kapi-table-shell--fill",
-        mobileCards && "kapi-table-shell--cards",
-        className
+      {...slot(
+        DATA_TABLE_SLOTS,
+        "root",
+        classNames,
+        joinClasses(
+          "kapi-table-shell",
+          card && "kapi-table-shell--card",
+          fill && "kapi-table-shell--fill",
+          mobileCards && "kapi-table-shell--cards",
+          className
+        )
       )}
     >
       {/* Región con scroll: sin tabIndex un teclado no puede recorrerla si las filas no tienen foco. */}
       <div
         ref={wrapRef}
-        className={tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })}
+        {...slot(
+          DATA_TABLE_SLOTS,
+          "scrollArea",
+          classNames,
+          tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })
+        )}
         tabIndex={0}
         style={fill ? undefined : { maxHeight }}
         onScroll={(e) => medirBordes(e.currentTarget)}
       >
         <table
-          className={joinClasses(
-            "kapi-table2",
-            density === "card" && "kapi-table2--card",
-            rowHover && "kapi-table2--hover"
+          {...slot(
+            DATA_TABLE_SLOTS,
+            "table",
+            classNames,
+            joinClasses(
+              "kapi-table2",
+              density === "card" && "kapi-table2--card",
+              rowHover && "kapi-table2--hover"
+            )
           )}
         >
           <thead>
@@ -323,10 +355,10 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             {!loading &&
               shownRows.map((r, index) => (
                 <tr key={claveDe(r) as Key} {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}>
-                  {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy))}
+                  {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy, cellSlots))}
                   {hasActions && (
                     <td className={actColClass(layout)}>
-                      <div className="kapi-actcol__in">{actions?.(r)}</div>
+                      <div {...slot(DATA_TABLE_SLOTS, "rowActions", classNames)}>{actions?.(r)}</div>
                     </td>
                   )}
                 </tr>

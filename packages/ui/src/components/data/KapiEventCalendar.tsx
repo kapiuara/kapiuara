@@ -6,7 +6,9 @@ import { useKapiLocale, useKapiWeekStart, useLabels } from "../locale/KapiLocale
 import type { KapiWeekday } from "../locale/localeLogic";
 import { calendarNames, monthTitle, sameDay, weekdayOrder } from "../inputs/datePickerLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { EVENT_CALENDAR_SLOTS } from "./eventCalendarSlots";
 import {
   aDia,
   correrMes,
@@ -21,6 +23,9 @@ import {
 import "./KapiEventCalendar.css";
 
 export type { KapiCalendarEvent };
+
+/** Clases por parte del calendario de eventos (ver `slotCatalog.ts`). */
+export type KapiEventCalendarClassNames = KapiClassNames<"eventCalendar">;
 
 /** Qué se está mirando. */
 export type KapiEventCalendarView = "month" | "list" | "year";
@@ -83,6 +88,8 @@ export type KapiEventCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "onSel
   onEventClick?: ((event: KapiCalendarEvent) => void) | undefined;
   /** Reemplaza textos propios (i18n). */
   labels?: KapiLabelsOverride<KapiEventCalendarLabels> | undefined;
+  /** Clases por parte: `classNames={{ day: "mi-dia" }}`. Se suman a las propias. */
+  classNames?: KapiEventCalendarClassNames | undefined;
   /**
    * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
@@ -119,6 +126,7 @@ export const KapiEventCalendar = ({
   maxPerDay = 2,
   onEventClick,
   labels,
+  classNames,
   weekStartsOn: weekStartsOnProp,
   className,
   ref,
@@ -173,14 +181,16 @@ export const KapiEventCalendar = ({
     const dias = duracionEnDias(e);
     const contenido = (
       <>
-        <span className="kapi-evcal__dot" aria-hidden="true" />
-        <span className="kapi-evcal__ev-title">{e.title}</span>
+        <span {...slot(EVENT_CALENDAR_SLOTS, "eventDot", classNames)} aria-hidden="true" />
+        <span {...slot(EVENT_CALENDAR_SLOTS, "eventTitle", classNames)}>{e.title}</span>
         {lista && dias > 1 && (
-          <span className="kapi-evcal__ev-range">
+          <span {...slot(EVENT_CALENDAR_SLOTS, "eventRange", classNames)}>
             {text.range.replace("{from}", fechaCorta(e.start)).replace("{to}", fechaCorta(e.end ?? e.start))}
           </span>
         )}
-        {lista && e.detail && <span className="kapi-evcal__ev-detail">{e.detail}</span>}
+        {lista && e.detail && (
+          <span {...slot(EVENT_CALENDAR_SLOTS, "eventDetail", classNames)}>{e.detail}</span>
+        )}
       </>
     );
     // Sin `onEventClick` NO se dibuja un botón: un control que no hace nada igual recibe foco y
@@ -188,8 +198,10 @@ export const KapiEventCalendar = ({
     return onEventClick ? (
       <button
         type="button"
-        className={joinClasses(
-          "kapi-evcal__ev",
+        {...slot(
+          EVENT_CALENDAR_SLOTS,
+          "event",
+          classNames,
           lista && "kapi-evcal__ev--list",
           sigue && "kapi-evcal__ev--sigue"
         )}
@@ -200,7 +212,10 @@ export const KapiEventCalendar = ({
         {contenido}
       </button>
     ) : (
-      <span className={joinClasses("kapi-evcal__ev", lista && "kapi-evcal__ev--list")} style={pinta(e)}>
+      <span
+        {...slot(EVENT_CALENDAR_SLOTS, "event", classNames, lista && "kapi-evcal__ev--list")}
+        style={pinta(e)}
+      >
         {contenido}
       </span>
     );
@@ -210,9 +225,9 @@ export const KapiEventCalendar = ({
   const densidad = diasConEventos(events, mes.getFullYear());
 
   return (
-    <div {...rest} ref={ref} className={joinClasses("kapi-evcal", className)}>
-      <div className="kapi-evcal__head">
-        <div className="kapi-evcal__nav">
+    <div {...rest} ref={ref} {...slot(EVENT_CALENDAR_SLOTS, "root", classNames, className)}>
+      <div {...slot(EVENT_CALENDAR_SLOTS, "head", classNames)}>
+        <div {...slot(EVENT_CALENDAR_SLOTS, "nav", classNames)}>
           <button
             type="button"
             className="kapi-btn kapi-btn--icon"
@@ -231,7 +246,7 @@ export const KapiEventCalendar = ({
           </button>
           {/* `aria-live`: al cambiar de mes con los botones, el único cambio es este título. Sin
               esto un lector de pantalla no se entera de que navegó. */}
-          <h3 className="kapi-evcal__title" aria-live="polite">
+          <h3 {...slot(EVENT_CALENDAR_SLOTS, "title", classNames)} aria-live="polite">
             {vista === "year" ? String(mes.getFullYear()) : monthTitle(mes, nombres.months)}
           </h3>
         </div>
@@ -239,16 +254,24 @@ export const KapiEventCalendar = ({
       </div>
 
       {vista === "month" ? (
-        <div className="kapi-evcal__grid" role="table" aria-label={monthTitle(mes, nombres.months)}>
-          <div className="kapi-evcal__row kapi-evcal__row--head" role="row">
+        <div
+          {...slot(EVENT_CALENDAR_SLOTS, "grid", classNames)}
+          role="table"
+          aria-label={monthTitle(mes, nombres.months)}
+        >
+          <div {...slot(EVENT_CALENDAR_SLOTS, "row", classNames, "kapi-evcal__row--head")} role="row">
             {encabezados.map((w, i) => (
-              <div key={i} className="kapi-evcal__wd" role="columnheader">
+              <div key={i} {...slot(EVENT_CALENDAR_SLOTS, "weekday", classNames)} role="columnheader">
                 <abbr title={nombresDia[i]}>{w}</abbr>
               </div>
             ))}
           </div>
           {semanasDelMes(mes, weekStartsOn).map((semana) => (
-            <div key={semana[0]!.date.toISOString()} className="kapi-evcal__row" role="row">
+            <div
+              key={semana[0]!.date.toISOString()}
+              {...slot(EVENT_CALENDAR_SLOTS, "row", classNames)}
+              role="row"
+            >
               {semana.map((celda) => {
                 const delDia = eventosDelDia(events, celda.date);
                 const { visibles, resto } = visiblesYResto(delDia, maxPerDay);
@@ -257,13 +280,15 @@ export const KapiEventCalendar = ({
                   <div
                     key={id}
                     role="cell"
-                    className={joinClasses(
-                      "kapi-evcal__day",
+                    {...slot(
+                      EVENT_CALENDAR_SLOTS,
+                      "day",
+                      classNames,
                       celda.out && "is-out",
                       sameDay(celda.date, hoy) && "is-today"
                     )}
                   >
-                    <span className="kapi-evcal__daynum">{celda.day}</span>
+                    <span {...slot(EVENT_CALENDAR_SLOTS, "dayNumber", classNames)}>{celda.day}</span>
                     {visibles.map((e) => (
                       <Evento
                         key={e.id}
@@ -274,7 +299,7 @@ export const KapiEventCalendar = ({
                     {resto > 0 && (
                       <button
                         type="button"
-                        className="kapi-evcal__more"
+                        {...slot(EVENT_CALENDAR_SLOTS, "more", classNames)}
                         onClick={(ev) => {
                           anclaRef.current = ev.currentTarget;
                           setMasDe(celda.date);
@@ -290,17 +315,17 @@ export const KapiEventCalendar = ({
           ))}
         </div>
       ) : vista === "year" ? (
-        <div className="kapi-evcal__year">
+        <div {...slot(EVENT_CALENDAR_SLOTS, "year", classNames)}>
           {Array.from({ length: 12 }, (_, m) => {
             const mesDelAnio = new Date(mes.getFullYear(), m, 1);
             return (
-              <div key={m} className="kapi-evcal__mini">
+              <div key={m} {...slot(EVENT_CALENDAR_SLOTS, "mini", classNames)}>
                 {/* El título del mini-mes es un botón: ver el año sirve para encontrar DÓNDE
                     pasa algo, y de ahí uno quiere entrar. Sin esto hay que volver a las flechas
                     y contar meses. */}
                 <button
                   type="button"
-                  className="kapi-evcal__mini-title"
+                  {...slot(EVENT_CALENDAR_SLOTS, "miniTitle", classNames)}
                   onClick={() => {
                     irA(mesDelAnio);
                     cambiarVista("month");
@@ -308,7 +333,7 @@ export const KapiEventCalendar = ({
                 >
                   {nombres.months[m]}
                 </button>
-                <div className="kapi-evcal__mini-grid">
+                <div {...slot(EVENT_CALENDAR_SLOTS, "miniGrid", classNames)}>
                   {semanasDelMes(mesDelAnio, weekStartsOn)
                     .flat()
                     .map((celda) => {
@@ -316,8 +341,10 @@ export const KapiEventCalendar = ({
                       return (
                         <span
                           key={celda.date.toISOString()}
-                          className={joinClasses(
-                            "kapi-evcal__mini-day",
+                          {...slot(
+                            EVENT_CALENDAR_SLOTS,
+                            "miniDay",
+                            classNames,
                             celda.out && "is-out",
                             marca && "has-events"
                           )}
@@ -339,12 +366,12 @@ export const KapiEventCalendar = ({
           })}
         </div>
       ) : delMes.length === 0 ? (
-        <p className="kapi-evcal__empty kapi-muted">{text.empty}</p>
+        <p {...slot(EVENT_CALENDAR_SLOTS, "empty", classNames, "kapi-muted")}>{text.empty}</p>
       ) : (
-        <ul className="kapi-evcal__list">
+        <ul {...slot(EVENT_CALENDAR_SLOTS, "list", classNames)}>
           {delMes.map((e) => (
-            <li key={e.id} className="kapi-evcal__li">
-              <span className="kapi-evcal__li-date">{fechaCorta(e.start)}</span>
+            <li key={e.id} {...slot(EVENT_CALENDAR_SLOTS, "listItem", classNames)}>
+              <span {...slot(EVENT_CALENDAR_SLOTS, "listDate", classNames)}>{fechaCorta(e.start)}</span>
               <Evento e={e} lista />
             </li>
           ))}
@@ -360,8 +387,10 @@ export const KapiEventCalendar = ({
           onClose={() => setMasDe(null)}
           aria-label={text.moreTitle.replace("{date}", fechaCorta(masDe))}
         >
-          <div className="kapi-evcal__pop">
-            <p className="kapi-evcal__pop-title">{text.moreTitle.replace("{date}", fechaCorta(masDe))}</p>
+          <div {...slot(EVENT_CALENDAR_SLOTS, "popover", classNames)}>
+            <p {...slot(EVENT_CALENDAR_SLOTS, "popoverTitle", classNames)}>
+              {text.moreTitle.replace("{date}", fechaCorta(masDe))}
+            </p>
             {eventosDelDia(events, masDe).map((e) => (
               <Evento key={e.id} e={e} lista />
             ))}

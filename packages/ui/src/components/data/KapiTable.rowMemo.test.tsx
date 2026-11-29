@@ -49,10 +49,50 @@ function Host({ onRowClick }: { onRowClick?: (row: Row) => void }) {
   );
 }
 
+/**
+ * Igual que `Host` pero con `classNames` INLINE, que es como lo escribe una app.
+ *
+ * Va aparte y no como prop de `Host` porque lo que se mide es justamente que el objeto literal se
+ * recree en cada render: ponerlo detrás de una prop opcional invitaría a izarlo a una constante y
+ * el test dejaría de medir lo que dice medir.
+ */
+function HostConClassNames() {
+  const [tick, setTick] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setTick((t) => t + 1)}>
+        Render {tick}
+      </button>
+      <KapiTable
+        columns={[countingColumn]}
+        rows={rows}
+        onCopy={() => undefined}
+        classNames={{ cell: "x-cell", cellValue: "x-value", cellCopy: "x-copy" }}
+      />
+    </>
+  );
+}
+
 describe("KapiTable memo de filas con props inline", () => {
   it("re-renderizar el padre con callbacks inline nuevos no re-renderiza filas", async () => {
     renders.clear();
     const { user } = renderKapi(<Host />);
+    const before = total();
+    expect(before).toBeGreaterThanOrEqual(rows.length);
+    await user.click(screen.getByRole("button", { name: /Render/ }));
+    await user.click(screen.getByRole("button", { name: /Render/ }));
+    expect(total() - before).toBe(0);
+  });
+
+  it("`classNames` inline tampoco re-renderiza filas", async () => {
+    /* Las partes que recibe cada fila se derivan de `classNames`, así que si se memoizaran contra
+       el OBJETO en vez de contra sus valores, una app que escribe `classNames={{…}}` inline —la
+       forma normal— recrearía esas partes en cada render y volvería a dibujar TODAS las filas.
+       Es la regresión que este archivo existe para impedir, y los otros tests no la ven: ninguno
+       pasa `classNames`, así que con la prop en `undefined` la dependencia queda estable sola.
+       (Comprobado mutando: con las deps apuntando al objeto, los seis tests seguían verdes.) */
+    renders.clear();
+    const { user } = renderKapi(<HostConClassNames />);
     const before = total();
     expect(before).toBeGreaterThanOrEqual(rows.length);
     await user.click(screen.getByRole("button", { name: /Render/ }));

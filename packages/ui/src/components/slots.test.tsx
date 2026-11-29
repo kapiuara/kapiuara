@@ -53,6 +53,9 @@ import { KapiSlider } from "./inputs/KapiSlider";
 import { KapiSwitch } from "./inputs/KapiSwitch";
 import { KapiTagInput } from "./inputs/KapiTagInput";
 import { KapiTable } from "./data/KapiTable";
+import { KapiDataTable } from "./data/KapiDataTable";
+import { KapiPagination } from "./data/KapiPagination";
+import { KapiEventCalendar, type KapiCalendarEvent } from "./data/KapiEventCalendar";
 import { KapiAlert } from "./feedback/KapiAlert";
 import { KapiCountdown } from "./feedback/KapiCountdown";
 import { KapiEmpty } from "./feedback/KapiEmpty";
@@ -206,6 +209,17 @@ const HEAT_COLS = ["AM", "PM"];
 const HEAT_VALUES = [
   [1, 5],
   [3, 9]
+];
+
+/** Columna copiable: es lo único que dibuja el envoltorio de celda (`cell`/`cellValue`/`cellCopy`). */
+const COPY_COLUMNS = [{ key: "name" as const, label: "Nombre", copyable: true }];
+
+/* Mes fijo: ni el calendario ni su captura dependen de la fecha de hoy. */
+const EVCAL_MONTH = new Date(2026, 10, 1);
+const EVCAL_EVENTS: KapiCalendarEvent[] = [
+  { id: "a", title: "Mesa de examen", start: new Date(2026, 10, 10), slot: 2, detail: "Aula 3" },
+  { id: "b", title: "Inscripción", start: new Date(2026, 10, 10), end: new Date(2026, 10, 12), slot: 3 },
+  { id: "c", title: "Consejo", start: new Date(2026, 10, 10) }
 ];
 
 const CHECKLIST_ITEMS = [
@@ -1196,6 +1210,98 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             expect(container.querySelector('[data-slot="table-columns-menu"]')).not.toBeNull()
           );
         }
+      },
+      {
+        /* Las partes que dibuja la fila: `renderSubComponent` dibuja el botón de expandir, una
+           columna `copyable` el envoltorio de celda, y `actions`/`rowMenu` la columna de acciones
+           con su botón ⋯. */
+        ui: (
+          <KapiTable
+            columns={COPY_COLUMNS}
+            rows={rows}
+            keyField="id"
+            renderSubComponent={(r) => <span>Detalle de {r.name}</span>}
+            actions={() => <button type="button">Ver</button>}
+            rowMenu={() => [{ id: "del", label: "Borrar", onAction: () => {} }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  dataTable: (m) => ({
+    // Una columna copiable dibuja el envoltorio de celda; `actions` dibuja la caja de acciones.
+    renders: [
+      {
+        ui: (
+          <KapiDataTable
+            columns={COPY_COLUMNS}
+            rows={rows}
+            keyField="id"
+            actions={() => <button type="button">Ver</button>}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  pagination: (m) => ({
+    // `pageSizeOptions` + `onPageSizeChange` dibujan la caja del tamaño de página.
+    renders: [
+      {
+        ui: (
+          <KapiPagination
+            page={2}
+            pageSize={10}
+            total={50}
+            onPageChange={() => {}}
+            pageSizeOptions={[10, 20]}
+            onPageSizeChange={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  eventCalendar: (m) => ({
+    renders: [
+      {
+        /* Mes con «+N»: con el popover abierto entran también las partes del evento en su forma de
+           lista (`eventRange` con el evento de varios días, `eventDetail` con el que trae `detail`). */
+        ui: (
+          <KapiEventCalendar
+            events={EVCAL_EVENTS}
+            month={EVCAL_MONTH}
+            maxPerDay={2}
+            onEventClick={() => {}}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, baseElement }) => {
+          await user.click(within(baseElement).getByRole("button", { name: /más/ }));
+          await waitFor(() =>
+            expect(baseElement.querySelector('[data-slot="eventCalendar-popover"]')).not.toBeNull()
+          );
+        }
+      },
+      {
+        // Vista de lista: el `<ul>`, su ítem y la fecha de cada línea.
+        ui: <KapiEventCalendar events={EVCAL_EVENTS} month={EVCAL_MONTH} defaultView="list" classNames={m} />
+      },
+      {
+        // Un mes sin nada agendado: es lo único que dibuja el aviso de vacío.
+        ui: (
+          <KapiEventCalendar
+            events={EVCAL_EVENTS}
+            month={new Date(2026, 0, 1)}
+            defaultView="list"
+            classNames={m}
+          />
+        )
+      },
+      {
+        // Vista de año: los doce mini-meses.
+        ui: <KapiEventCalendar events={EVCAL_EVENTS} month={EVCAL_MONTH} defaultView="year" classNames={m} />
       }
     ]
   }),

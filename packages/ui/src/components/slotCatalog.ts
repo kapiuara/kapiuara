@@ -42,6 +42,19 @@
  *     props propias para que el consumidor no pise rol, ARIA ni handlers: acá sólo `data-slot` va al revés,
  *     y sólo en el componente que se espera embebido. Un elemento tiene un único `data-slot`: la parte
  *     queda con el nombre del contenedor y deja de ser direccionable como `viewport-root`.
+ *
+ *     El otro caso es `KapiPaginationFooter` (interno, el pie que comparten `KapiPagination` y
+ *     `KapiTable`): pone su `root` antes de `{...rest}`, así que suelto dice `pagination` y dentro de
+ *     una tabla dice `table-pagination`. Sus partes de adentro siguen siendo `pagination-*` en los dos
+ *     casos, porque las dibuja el mismo código.
+ *
+ *   - **Un renderer interno compartido por varios dueños públicos recibe las partes RESUELTAS.** El
+ *     dueño le pasa los `KapiSlotAttrs` de `slot()` como prop OBLIGATORIA sin default
+ *     (`CtxSlidingList`, `KapiCellSlots` de `tableCells.tsx`, `TableRowSlots`): así el `data-slot`
+ *     sigue diciendo qué componente dibujó el elemento, y un dueño nuevo no puede olvidarse el
+ *     enhebrado —con un default perdería `classNames` en silencio; sin él, el compilador lo reclama—.
+ *     Cuando el renderer NO puede recibirlas (no reenvía `data-*`, como `MenuList`), queda UNA tabla
+ *     con el nombre del marcado y el costo escrito en su cabecera (`contextMenu`).
  *   - La parte va en camelCase; en el DOM se emite en kebab-case.
  *   - El valor es la clase interna que ya tenía esa parte, o `null` si no tenía ninguna (la parte
  *     sólo se vuelve direccionable). Ni el CSS ni los nombres de clase se tocan: sólo se declaran.
@@ -66,6 +79,9 @@ import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
 import { TOC_SLOTS } from "./navigation/tocSlots";
 import { MODAL_SLOTS } from "./overlays/modalSlots";
 import { TABLE_SLOTS } from "./data/tableSlots";
+import { DATA_TABLE_SLOTS } from "./data/dataTableSlots";
+import { PAGINATION_SLOTS } from "./data/paginationSlots";
+import { EVENT_CALENDAR_SLOTS } from "./data/eventCalendarSlots";
 import { SELECT_SLOTS } from "./inputs/selectSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
@@ -159,6 +175,9 @@ export const KAPI_SLOTS = {
   toc: TOC_SLOTS.parts,
   modal: MODAL_SLOTS.parts,
   table: TABLE_SLOTS.parts,
+  dataTable: DATA_TABLE_SLOTS.parts,
+  pagination: PAGINATION_SLOTS.parts,
+  eventCalendar: EVENT_CALENDAR_SLOTS.parts,
   select: SELECT_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,

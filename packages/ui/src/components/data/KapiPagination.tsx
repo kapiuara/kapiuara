@@ -3,6 +3,10 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { computePagination } from "./tableLogic";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+
+/** Clases por parte del pie de paginación (ver `slotCatalog.ts`). */
+export type KapiPaginationClassNames = KapiClassNames<"pagination">;
 
 export type KapiPaginationLabels = {
   /** Texto antes del selector de tamaño de página. */
@@ -53,6 +57,8 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   showEdges?: boolean | undefined;
   /** Textos fijos (clave `pagination`). */
   labels?: KapiLabelsOverride<KapiPaginationLabels> | undefined;
+  /** Clases por parte: `classNames={{ button: "mi-boton" }}`. Se suman a las propias. */
+  classNames?: KapiPaginationClassNames | undefined;
 };
 
 /**
@@ -69,6 +75,7 @@ export function KapiPagination({
   onPageSizeChange,
   showEdges = true,
   labels,
+  classNames,
   className,
   "aria-label": ariaLabel,
   ...rest
@@ -94,6 +101,7 @@ export function KapiPagination({
       onPageSizeChange={onPageSizeChange}
       showEdges={showEdges}
       labels={text}
+      classNames={classNames}
     />
   );
 }

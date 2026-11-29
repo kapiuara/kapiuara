@@ -91,7 +91,7 @@ import type {
 } from "./tableTypes";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useShallowStable } from "../../hooks/shallowStable";
-import { TableRow, type RowHandlers } from "./KapiTableRow";
+import { TableRow, type RowHandlers, type TableRowSlots } from "./KapiTableRow";
 import { TableFooter } from "./KapiTableFooter";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
@@ -518,6 +518,34 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     : [];
   const colSpan = visibleColumns.length + (selectable ? 1 : 0) + (hasActions ? 1 : 0) + (expandable ? 1 : 0);
 
+  /*
+   * Las partes que dibuja la fila, resueltas una vez acá y prestadas a `TableRow`.
+   *
+   * Las dependencias son los VALORES de `classNames`, no el objeto: una app escribe
+   * `classNames={{ … }}` inline, así que su identidad cambia en cada render y memoizar contra ella
+   * volvería a re-renderizar todas las filas (lo que `KapiTable.rowMemo.test.tsx` mide).
+   */
+  const rowSlots = useMemo<TableRowSlots>(
+    () => ({
+      cell: {
+        cell: slot(TABLE_SLOTS, "cell", classNames),
+        value: slot(TABLE_SLOTS, "cellValue", classNames),
+        copy: slot(TABLE_SLOTS, "cellCopy", classNames)
+      },
+      expandButton: slot(TABLE_SLOTS, "expandButton", classNames),
+      rowActions: slot(TABLE_SLOTS, "rowActions", classNames),
+      rowMenuButton: slot(TABLE_SLOTS, "rowMenuButton", classNames, "kapi-actcol__dots")
+    }),
+    [
+      classNames?.cell,
+      classNames?.cellValue,
+      classNames?.cellCopy,
+      classNames?.expandButton,
+      classNames?.rowActions,
+      classNames?.rowMenuButton
+    ]
+  );
+
   /* ---- virtualización (motor compartido: useVirtualList) ---- */
   const rowKeys = useMemo(
     () => (autoHeight ? bodyRows.map((r) => claveDe(r) as VirtualKey) : undefined),
@@ -902,6 +930,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     renderSubComponent={renderSubComponent}
                     colSpan={colSpan}
                     handlers={rowHandlers}
+                    slots={rowSlots}
                   />
                 );
               })}

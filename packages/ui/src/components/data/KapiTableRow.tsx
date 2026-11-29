@@ -1,7 +1,8 @@
 /* Fila del body de KapiTable (selección, expansión, acciones y menú ⋯). */
 import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
-import { actColClass, bodyCell, type StickyLayout } from "./tableCells";
+import { actColClass, bodyCell, type KapiCellSlots, type StickyLayout } from "./tableCells";
+import type { KapiSlotAttrs } from "../slotsLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
 import type { KapiTableColumn } from "./tableTypes";
@@ -15,6 +16,24 @@ import { winOf } from "../../hooks/ownerDocument";
 import { rowColSpans } from "./tableSpanLogic";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
+
+/**
+ * Partes que le presta `KapiTable`, ya resueltas con `slot()`.
+ *
+ * Obligatorio y sin default, como `KapiCellSlots`: la fila es interna, y si el `data-slot` saliera
+ * de acá dejaría de decir qué componente dibujó el elemento. Sin default, un dueño nuevo no puede
+ * olvidarse el enhebrado: el compilador lo reclama.
+ */
+export type TableRowSlots = {
+  /** Partes de cada celda copiable, para el renderer compartido. */
+  cell: KapiCellSlots;
+  /** El botón que abre la subfila. */
+  expandButton: KapiSlotAttrs;
+  /** La caja que alinea los controles de la columna de acciones. */
+  rowActions: KapiSlotAttrs;
+  /** El botón ⋯ que abre el menú de la fila. */
+  rowMenuButton: KapiSlotAttrs;
+};
 
 export type RowHandlers<T, Id> = {
   activate: (id: Id, shift: boolean) => void;
@@ -57,6 +76,8 @@ type TableRowProps<T, Id> = {
   renderSubComponent: ((row: T) => ReactNode) | undefined;
   colSpan: number;
   handlers: RowHandlers<T, Id>;
+  /** Partes de `KapiTable` que dibuja la fila. */
+  slots: TableRowSlots;
 };
 
 /**
@@ -89,7 +110,8 @@ function TableRowImpl<T, Id>({
   hasRowMenu,
   renderSubComponent,
   colSpan,
-  handlers
+  handlers,
+  slots
 }: TableRowProps<T, Id>) {
   /* Con `onRowClick` el clic abre la fila y la selección queda en el checkbox: un mismo clic no puede
      abrir y tildar a la vez. */
@@ -153,7 +175,7 @@ function TableRowImpl<T, Id>({
           <td className="kapi-expandcol">
             <button
               type="button"
-              className="kapi-expandcol__btn"
+              {...slots.expandButton}
               aria-label={text.expandRow}
               aria-expanded={open}
               onClick={() => handlers.toggleExpanded(id)}
@@ -167,16 +189,18 @@ function TableRowImpl<T, Id>({
           </td>
         )}
         {columns.map((c, i) =>
-          spans?.[i] === 0 ? null : bodyCell(c, i, r, layout, widths, text, handlers.copy, spans?.[i])
+          spans?.[i] === 0
+            ? null
+            : bodyCell(c, i, r, layout, widths, text, handlers.copy, slots.cell, spans?.[i])
         )}
         {hasActions && (
           <td className={actColClass(layout)}>
-            <div className="kapi-actcol__in">
+            <div {...slots.rowActions}>
               {actions ? actions(r) : null}
               {hasRowMenu && (
                 <button
                   type="button"
-                  className="kapi-actcol__dots"
+                  {...slots.rowMenuButton}
                   aria-label={text.moreActions}
                   onClick={(e) => handlers.openMenu(e, r)}
                 >
