@@ -54,6 +54,7 @@ export const createCheckControl = (type: "checkbox" | "radio", displayName: stri
     ...rest
   }: KapiCheckControlProps) => {
     const helpId = useId();
+    const labelId = useId();
     const hasHelp = help != null;
     const a11y = nativeFieldProps(useKapiField(), {
       id,
@@ -64,12 +65,20 @@ export const createCheckControl = (type: "checkbox" | "radio", displayName: stri
       ariaRequired,
       takeId: type !== "radio"
     });
+    /*
+     * Con ayuda, el `<label>` envuelve etiqueta Y ayuda, así que el nombre accesible saldría
+     * «Superadmin Control total.» — y como `aria-describedby` apunta a la ayuda, el lector la diría
+     * DOS veces, una como nombre y otra como descripción. Nombrar la etiqueta a mano corta eso: el
+     * nombre es lo que NOMBRA al control y la ayuda es lo que lo explica. Sin ayuda no se escribe:
+     * el `<label>` ya nombra bien y un atributo de más es ruido.
+     */
+    const nombre = hasHelp ? { "aria-labelledby": labelId } : {};
     return (
       <label className={checkClasses(className, hasHelp)}>
-        <input ref={ref} type={type} {...rest} {...a11y} required={required} />
+        <input ref={ref} type={type} {...rest} {...a11y} {...nombre} required={required} />
         {hasHelp ? (
           <span {...slot(CHECK_SLOTS, "text", classNames)}>
-            {label}
+            <span id={labelId}>{label}</span>
             <span {...slot(CHECK_SLOTS, "help", classNames)} id={helpId}>
               {help}
             </span>

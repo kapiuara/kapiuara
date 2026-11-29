@@ -4,6 +4,11 @@
 
 ### Agregado
 
+- La ayuda de casilla, radio e interruptor ya no se mete en el NOMBRE del control. Vive dentro del
+  mismo `<label>`, así que el nombre accesible salía «Superadmin Control total.» y, como
+  `aria-describedby` apunta a lo mismo, el lector la decía dos veces: una como nombre y otra como
+  descripción. Ahora la etiqueta se nombra explícitamente y la ayuda queda sólo como descripción.
+
 - `help` en `KapiSwitch`, igual que en la casilla: la descripción vive dentro de la misma etiqueta,
   debajo del texto, y el `<input>` la nombra por `aria-describedby`. Cierra el último hueco que
   obligaba a envolver un interruptor en un `KapiField` sólo para alojar una línea de texto.

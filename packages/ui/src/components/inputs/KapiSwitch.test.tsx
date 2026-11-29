@@ -49,3 +49,13 @@ describe("ayuda al lado del interruptor", () => {
     expect(screen.getByRole("switch")).not.toHaveAttribute("aria-describedby");
   });
 });
+
+describe("la ayuda del interruptor no se mete en el nombre", () => {
+  /* Mismo filo que en la casilla: el texto está dentro del `<label>` y se leería dos veces. */
+  it("el nombre es la etiqueta y la ayuda sólo la descripción", () => {
+    renderKapi(<KapiSwitch label="Avisos" help="Por mail." />);
+    const s = screen.getByRole("switch");
+    expect(s).toHaveAccessibleName("Avisos");
+    expect(s).toHaveAccessibleDescription("Por mail.");
+  });
+});

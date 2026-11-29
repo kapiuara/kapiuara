@@ -539,10 +539,24 @@ describe("la casilla con descripción", () => {
     expect(caja.getAttribute("aria-describedby")).toBe(ayuda?.id);
   });
 
+  /*
+   * El texto vive dentro del `<label>`, así que sin decir nada el nombre accesible sale
+   * «Superadmin Control total.» y, como `aria-describedby` apunta a lo mismo, el lector lo lee DOS
+   * veces: una como nombre y otra como descripción. El nombre es lo que NOMBRA al control; la
+   * ayuda es lo que lo explica.
+   */
+  it("la ayuda no se mete en el nombre: nombra la etiqueta y describe la ayuda", () => {
+    renderKapi(<KapiCheckbox label="Superadmin" help="Control total." />);
+    const caja = screen.getByRole("checkbox");
+    expect(caja).toHaveAccessibleName("Superadmin");
+    expect(caja).toHaveAccessibleDescription("Control total.");
+  });
+
   it("sin descripción, la etiqueta sigue siendo texto directo", () => {
     renderKapi(<KapiCheckbox label="Activo" />);
     expect(document.querySelector(".kapi-check__help")).toBeNull();
     expect(screen.getByLabelText("Activo")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).not.toHaveAttribute("aria-labelledby");
   });
 
   it("no tiene hallazgos de accesibilidad", async () => {
