@@ -762,7 +762,9 @@ usuario.
         ejemplo de react-router 7 (`render` para el `Link`, `activeId` + `onSelect` con la URL como
         fuente de verdad), las dos trampas silenciosas, y el patrón con un cliente OpenAPI usando
         `useAsyncResource` y `aria-busy` en la zona que carga (no en el indicador).
-- [~] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.**
+- [x] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.** CERRADA el
+  2026-11-28: el catálogo quedó completo en **98 componentes y 716 partes**, `PENDING_BLOCKS` vacío,
+  y el gate impide que vuelva a crecer. Catorce lotes, nueve de ellos delegados.
       - **LOTE 6 (2026-11-28, `f1513e02`): `KapiTree`**, 11 partes. La lista baja de **59 a 58** y
         `publicApi.test.ts` de 567 a **569**. Se hizo este y no otro porque las tres features recién
         agregadas (`retry`, `rename`, `actions`) le sumaron clases a un bloque que NO declaraba
@@ -966,7 +968,36 @@ usuario.
         - Dos datos nuevos del gate: una clase que además figura en `styles/rawHeights.ts` tiene
           cobertura DOBLE ante un typo (reglas 1 y 4); y la regla 3 sólo junta clases con `__`, así
           que una clase plana de bloque no la reclama nadie.
-      - **FALTAN 3 bloques:** `kapi-dp`, `kapi-inputgroup`, `kapi-tip`. Mapa REMEDIDO sin comentarios
+      - **LOTE 14 (2026-11-28, `487d034e`): LOS TRES ÚLTIMOS. `PENDING_BLOCKS` QUEDA VACÍO.**
+        `kapi-tip` (2 partes), `kapi-inputgroup` (1) y `kapi-dp` (43 entre los tres públicos del
+        calendario). El catálogo cierra en **98 componentes y 716 partes**; `publicApi.test.ts` en
+        **624**. **Delegado.**
+        - **`kapi-dp` fue tabla por dueño**, y la lección es sobre la pregunta operativa misma: **se
+          resuelve mirando las PROPS del renderer interno, no su visibilidad.** `KapiCalendarGrid`
+          es interno pero recibe las partes resueltas igual, así que corresponde tabla por dueño.
+        - **UN AGUJERO DE REGRESIÓN EN LA REGLA 2 DEL GATE**, que salió de la mutación que pedí para
+          el cierre (volver a meter un bloque ya declarado en `PENDING_BLOCKS`). La regla
+          preguntaba si al bloque le quedaba alguna clase dibujada fuera del catálogo, y **una clase
+          en `NOT_A_SLOT` contaba como "sin declarar"**. `kapi-dp` tiene `kapi-dp__row` ahí, así que
+          se podía volver a meter el bloque **entero** en la lista —lo que **apaga la regla 1 para
+          todas sus clases**— sin que nada fallara. Con la lista vacía, ésa era la única vía de
+          regresión que quedaba. Arreglado: `live` excluye `NOT_A_SLOT` y `DEFERRED_ELEMENTS`.
+          **Verificado por mí en las dos direcciones**: con el arreglo el gate se pone rojo, con el
+          filtro viejo los 5 tests pasaban.
+        - **CINCO MOTIVOS DE `NOT_A_SLOT` QUEDABAN FALSOS** al convertir `KapiTooltip`: decían que
+          no podía llevar `data-slot` porque no reenvía `data-*`, y ahora lleva el suyo. Reescritos
+          los cinco. **Lección general: convertir un componente que otros montan como parte propia
+          puede volver falsos los motivos escritos de otras entradas, y el gate sigue verde** — los
+          motivos son prosa que nada verifica, así que al convertir hay que releer las entradas que
+          nombran al componente.
+        - Dos datos nuevos: un enhebrado que viaja por un **contexto con campo opcional** no lo
+          protege el compilador (ahí el test de DOM es el único guardián, igual que cuando la clase
+          la produce un `.ts`); y borrar la prop `slots` del dueño falla en `tsc`, que es exactamente
+          lo que compra el "sin default".
+        - Editó un archivo fuera de su superficie (`KapiCalendarGrid.test.tsx`, +9 líneas) **y lo
+          reportó**: la prop obligatoria sin default rompe el typecheck de su único call site, y el
+          test del grid no estaba en la lista que le di. Aceptado. **La derivación por dibujantes no
+          incluye los tests de los internos que cambian de firma.**
         tres carpetas que este documento tenía mal de arrastre: `display` **cerrado en el lote 10**,
         `layout` 11, `data` 5, `navigation` **2** (no 5: `ctxlist`, `ctxrec`), `overlays` **1**
         (no 2: `tip`), `inputs` 2 (`kapi-dp` y `kapi-inputgroup`, que no figuraba).
