@@ -1739,10 +1739,19 @@ export const migrateMantine = (source, { filename = "input.jsx", markClass = "" 
           a.initializer &&
           ts.isStringLiteral(a.initializer)
       );
+    // Si el traductor escribió una `className` propia (`Code` → `.kapi-code`), la marca se FUSIONA
+    // adentro en vez de entrar como segundo atributo: dos `className` son JSX inválido y React se
+    // queda con el último, así que la clase de Kapi se perdía entera.
+    const claseDelPlan = plan.add ? /className="([^"]*)"/.exec(plan.add) : null;
+    const planConMarca =
+      claseDelPlan && markClass
+        ? plan.add.replace(claseDelPlan[0], `className="${claseDelPlan[1]} ${markClass}"`)
+        : plan.add;
     const marcaSuelta =
       markClass &&
+      !claseDelPlan &&
       (plan.mueveClassName || !atributos.some((a) => ts.isJsxAttribute(a) && attrName(a) === "className"));
-    const extra = [plan.add, marcaSuelta ? `className="${markClass}"` : ""].filter(Boolean).join(" ");
+    const extra = [planConMarca, marcaSuelta ? `className="${markClass}"` : ""].filter(Boolean).join(" ");
     edits.push({
       start: nameNode.getStart(sf),
       end: nameNode.end,

@@ -1204,3 +1204,21 @@ describe("un elemento del host no se importa", () => {
     expect(r.text).not.toMatch(/import \{[^}]*\bcode\b/);
   });
 });
+
+describe("la marca se fusiona con la clase del traductor", () => {
+  /*
+   * `Code` traduce a `<code className="kapi-code">`. Si la marca entra como SEGUNDO atributo
+   * `className`, el JSX es inválido y React se queda con el último: `kapi-code` se pierde entera.
+   * Pasó migrando el portal y corrió columnas de tabla enteras.
+   */
+  it("`Code` con marca sale con UNA sola `className`, con las dos clases", () => {
+    const r = run("<Code>x</Code>", M2("Code"), { markClass: "ucu-mantine" });
+    expect(r.text).toContain('<code className="kapi-code ucu-mantine">');
+    expect(r.text.match(/className=/g)).toHaveLength(1);
+  });
+
+  it("sin marca, la clase del traductor queda sola", () => {
+    const r = run("<Code>x</Code>", M2("Code"));
+    expect(r.text).toContain('<code className="kapi-code">');
+  });
+});
