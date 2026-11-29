@@ -104,6 +104,7 @@ export type KapiTokenName =
   | "--kapi-ctl-h-sm"
   | "--kapi-ctl-h"
   | "--kapi-ctl-h-lg"
+  | "--kapi-row-y"
   | "--kapi-tap"
   | "--kapi-scroll-fade"
   | "--kapi-mask-opaque"
@@ -298,6 +299,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-ctl-h-sm": "32px",
   "--kapi-ctl-h": "40px",
   "--kapi-ctl-h-lg": "48px",
+  /** Sangría vertical de una celda de tabla. Es el mismo eje que los altos de control —qué tan apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token: densityRows.test.ts comprueba que la celda lo lea y que se mueva con la densidad. */
+  "--kapi-row-y": "13px",
   /** Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e íconos llegan a este tamaño (WCAG 2.5.5). */
   "--kapi-tap": "44px",
   /** Fade de bordes de un scroller (KapiScrollArea, KapiTabs): ancho del degradé y de la zona de click-para-paginar. La máscara sólo usa el canal alfa: el color es irrelevante (sin override oscuro). */

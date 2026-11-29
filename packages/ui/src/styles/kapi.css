@@ -2410,7 +2410,8 @@
   }
   .kapi-table2 th,
   .kapi-table2 td {
-    padding: 13px var(--kapi-space-9);
+    /* La sangría sale del token: así `density` llega a las filas (ver tokens.css). */
+    padding: var(--kapi-row-y) var(--kapi-space-9);
     text-align: start;
     white-space: nowrap;
     vertical-align: middle;

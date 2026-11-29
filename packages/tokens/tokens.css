@@ -177,6 +177,11 @@
   --kapi-ctl-h-sm: 32px;
   --kapi-ctl-h: 40px;
   --kapi-ctl-h-lg: 48px;
+
+  /* Sangría vertical de una celda de tabla. Es el mismo eje que los altos de control —qué tan
+     apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token:
+     densityRows.test.ts comprueba que la celda lo lea y que se mueva con la densidad. */
+  --kapi-row-y: 13px;
   /* Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e
      íconos llegan a este tamaño (WCAG 2.5.5). */
   --kapi-tap: 44px;
@@ -405,16 +410,20 @@
    inline, así que el CSS del consumidor le sigue ganando. `default` no tiene bloque: es el de
    arriba. Sólo se mueven estos tres, porque son los que ya usan los controles (botón, input,
    select, grupo, stepper, tag input, buscador facetado, composer del chat): un token más acá sin
-   que los controles lo lean dejaría una UI a medio densificar, y lo caza densityScale.test.mjs.
+   que nadie lo lea dejaría una UI a medio densificar, y lo caza densityScale.test.mjs. A los tres
+   se suma `--kapi-row-y`, la sangría de fila de tabla: mismo eje, pero una tabla no es un control,
+   así que no entra en la escala sm/md/lg.
    Con :where() la especificidad baja a la de `.kapi`: el piso táctil de touch.css (que lleva
    `.kapi[data-density]`) le gana siempre, sin depender del orden de las hojas. */
 .kapi:where([data-density="compact"]) {
   --kapi-ctl-h-sm: 28px;
   --kapi-ctl-h: 32px;
   --kapi-ctl-h-lg: 40px;
+  --kapi-row-y: 10px;
 }
 .kapi:where([data-density="comfortable"]) {
   --kapi-ctl-h-sm: 36px;
   --kapi-ctl-h: 44px;
   --kapi-ctl-h-lg: 52px;
+  --kapi-row-y: 16px;
 }

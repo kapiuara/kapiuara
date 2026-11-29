@@ -22,16 +22,21 @@ const px = (value) => Number(/^(\d+)px$/.exec(value)?.[1]);
 describe("la escala de densidad de tokens.css", () => {
   const blocks = densityBlocks(css);
   const { light } = parseTokensCss(css);
+  /* Los tres altos de control son UNA escala (sm < md < lg). `--kapi-row-y` va con ellos en el
+     mismo eje —qué tan apretada está la interfaz— pero no es parte de esa escala: una tabla no es
+     un control. Por eso se ordena contra su propia base y no entra en la comparación sm/md/lg. */
   const scale = ["--kapi-ctl-h-sm", "--kapi-ctl-h", "--kapi-ctl-h-lg"];
+  const ROW_Y = "--kapi-row-y";
+  const movidos = [...scale, ROW_Y];
 
   it("define exactamente las dos densidades que no son la de base", () => {
     expect(Object.keys(blocks).sort()).toEqual(["comfortable", "compact"]);
   });
 
   it.each(["compact", "comfortable"])(
-    "%s mueve los tres tamaños de control, ni uno menos (un token que falta deja una UI a medio densificar sin avisar)",
+    "%s mueve los tres tamaños de control y la sangría de fila, ni uno menos (un token que falta deja una UI a medio densificar sin avisar)",
     (name) => {
-      expect(Object.keys(blocks[name]).sort()).toEqual([...scale].sort());
+      expect(Object.keys(blocks[name]).sort()).toEqual([...movidos].sort());
     }
   );
 
@@ -41,8 +46,8 @@ describe("la escala de densidad de tokens.css", () => {
   });
 
   it("ordena compact < default < comfortable en cada tamaño, y sm < md < lg dentro de cada densidad", () => {
-    const base = Object.fromEntries(light.filter(({ name }) => scale.includes(name)).map((t) => [t.name, t.value]));
-    for (const name of scale) {
+    const base = Object.fromEntries(light.filter(({ name }) => movidos.includes(name)).map((t) => [t.name, t.value]));
+    for (const name of movidos) {
       expect(px(blocks.compact[name]), name).toBeLessThan(px(base[name]));
       expect(px(blocks.comfortable[name]), name).toBeGreaterThan(px(base[name]));
     }
