@@ -134,6 +134,22 @@ describe("rampa de tinta", () => {
         }
       }
     });
+
+    /*
+     * El borde de un CONTROL no es decoración: es el único indicio de que ahí hay algo que se
+     * puede tocar. WCAG 1.4.11 le pide 3:1 contra lo que tenga al lado, y `--kapi-border` no sirve
+     * para eso: está derivado para separar superficies (tarjetas, divisores), donde 1.2:1 alcanza.
+     * Encontrado midiendo una casilla real: rgb(231,227,244) sobre blanco da 1.2:1.
+     */
+    it(`el borde de control pasa 3:1 sobre las superficies donde se apoya: ${label}`, () => {
+      const derived = deriveTheme(theme);
+      for (const surface of ["--kapi-card", "--kapi-bg"] as const) {
+        expect(
+          contrastRatio(c(derived["--kapi-border-control"]), c(derived[surface])),
+          `borde de control sobre ${surface}`
+        ).toBeGreaterThanOrEqual(3);
+      }
+    });
   }
 
   it("cada escalón queda igual o más cerca del fondo que el anterior", () => {

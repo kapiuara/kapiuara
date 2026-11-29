@@ -60,8 +60,10 @@ describe("useFieldErrors (DOM con KapiInput y KapiSelect)", () => {
   it("el error aparece al salir del campo o al intentar enviar, y se va al corregirlo", async () => {
     let valid = 0;
     const { user, container } = renderKapi(<Form onValid={() => (valid += 1)} />);
-    const nombre = screen.getByRole("textbox", { name: "Nombre *" });
-    const convenio = screen.getByRole("combobox", { name: "Convenio *" });
+    // Sin el asterisco: es decoración y su elemento lleva `aria-hidden`, así que no entra al nombre
+    // accesible. Lo que un lector de pantalla anuncia como obligatorio es `aria-required`.
+    const nombre = screen.getByRole("textbox", { name: "Nombre" });
+    const convenio = screen.getByRole("combobox", { name: "Convenio" });
     // Recién montado: nada en rojo, la ayuda propia del select a la vista.
     expect(screen.queryByRole("alert")).toBeNull();
     expect(nombre).not.toHaveAttribute("aria-invalid", "true");

@@ -51,6 +51,8 @@ export type { KapiTextElement, KapiTextProps } from "./KapiText";
 export { KapiTitle } from "./KapiTitle";
 export type { KapiTitleProps } from "./KapiTitle";
 export { KapiAnchor } from "./KapiAnchor";
+export { KapiVisuallyHidden } from "./KapiVisuallyHidden";
+export type { KapiVisuallyHiddenProps } from "./KapiVisuallyHidden";
 export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
 export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTitleLevel } from "./textLogic";
 export { KapiHighlight } from "./KapiHighlight";

@@ -8,6 +8,13 @@ import {
   type Ref
 } from "react";
 import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { FIELD_SLOTS } from "./fieldSlots";
+
+/** Partes de `KapiField` que acepta `classNames`. */
+export type KapiFieldClassNames = KapiClassNames<"field">;
+import "./inputsExtra.css";
 import {
   fieldContextValue,
   fieldIds,
@@ -28,6 +35,8 @@ export type { KapiFieldContextValue, KapiFieldStatus, KapiFieldVisualStatus };
 export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz del campo. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte: `classNames={{ required: "mi-asterisco" }}`. */
+  classNames?: KapiFieldClassNames | undefined;
   /** Texto de la etiqueta. */
   label?: ReactNode | undefined;
   /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */
@@ -81,6 +90,7 @@ export const helpClasses = (status?: KapiFieldVisualStatus): string =>
  * `aria-invalid` y `aria-required`; no hace falta cablear ids a mano.
  */
 export const KapiField = ({
+  classNames,
   label,
   htmlFor,
   required = false,
@@ -118,7 +128,14 @@ export const KapiField = ({
         {label != null && (
           <label id={labelId} htmlFor={controlId}>
             {label}
-            {required && " *"}
+            {/* Elemento propio y no un nodo de texto suelto, para que se pueda pintar o
+                  espaciar sin tocar el texto de la etiqueta. `aria-hidden` porque es decoración:
+                  el control ya lleva `aria-required` y anunciarlo dos veces sólo estorba. */}
+            {required && (
+              <span {...slot(FIELD_SLOTS, "required", classNames)} aria-hidden="true">
+                {"*"}
+              </span>
+            )}
           </label>
         )}
         {children}

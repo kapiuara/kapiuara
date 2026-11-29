@@ -6,6 +6,7 @@ import { KapiChatList } from "../chat/KapiChatList";
 import { KapiCommandPalette } from "../overlays/KapiCommandPalette";
 import { pickerIsChip } from "./datePickerLogic";
 import { fieldContextValue, resolveReadOnly } from "./fieldLogic";
+import { KapiInput } from "./KapiInput";
 import { KapiAutocomplete } from "./KapiAutocomplete";
 import { KapiChecklist } from "./KapiChecklist";
 import { KapiDatePicker } from "./KapiDatePicker";
@@ -387,5 +388,25 @@ describe("S11 · disabled y size en KapiSegmented", () => {
     expect(group).toHaveAttribute("aria-disabled", "true");
     expect(group).toHaveClass("kapi-seg--sm");
     for (const radio of within(group).getAllByRole("radio")) expect(radio).toBeDisabled();
+  });
+});
+
+describe("`fieldClassName` sin etiqueta", () => {
+  /*
+   * Antes se descartaba en silencio: sin etiqueta ni ayuda no había envoltorio, así que la clase
+   * no se aplicaba en ningún lado y el consumidor no se enteraba. Una prop que a veces no hace
+   * nada es peor que una que no existe. Encontrado migrando un front: una regla de `flex` escrita
+   * contra esa clase dejó de alcanzar nada y la fila de filtros se dejó de repartir.
+   */
+  it("crea el envoltorio, porque pedir estilarlo es pedir que exista", () => {
+    renderKapi(<KapiInput fieldClassName="filtro" placeholder="Buscar" />);
+    const envoltorio = document.querySelector(".kapi-field.filtro");
+    expect(envoltorio).not.toBeNull();
+    expect(envoltorio?.querySelector("input")).not.toBeNull();
+  });
+
+  it("sin la prop no se agrega ningún envoltorio de más", () => {
+    renderKapi(<KapiInput placeholder="Buscar" />);
+    expect(document.querySelector(".kapi-field")).toBeNull();
   });
 });

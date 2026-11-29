@@ -1754,7 +1754,7 @@
     flex: none;
     width: 19px;
     height: 19px;
-    border: 1.5px solid var(--kapi-border);
+    border: 1.5px solid var(--kapi-border-control);
     background: var(--kapi-card);
     border-radius: var(--kapi-radius-check);
     cursor: pointer;

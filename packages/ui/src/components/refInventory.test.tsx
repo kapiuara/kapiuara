@@ -155,6 +155,7 @@ const {
   KapiTour,
   KapiTree,
   KapiTruncate,
+  KapiVisuallyHidden,
   KapiTypingIndicator,
   KapiUnsavedBar,
   KapiWizard
@@ -579,6 +580,14 @@ const entries: Record<string, Entry> = {
     lands: { selector: "textarea" }
   },
   KapiTruncate: { render: (r) => <KapiTruncate {...P} ref={r} text="Corto" />, tag: "SPAN" },
+  KapiVisuallyHidden: {
+    render: (r) => (
+      <KapiVisuallyHidden {...P} ref={r}>
+        Oculto
+      </KapiVisuallyHidden>
+    ),
+    tag: "SPAN"
+  },
   KapiText: { render: (r) => <KapiText {...P} ref={r} />, tag: "P" },
   KapiTitle: { render: (r) => <KapiTitle {...P} ref={r} />, tag: "H2" },
   KapiAnchor: { render: (r) => <KapiAnchor {...P} ref={r} href="#x" />, tag: "A" },

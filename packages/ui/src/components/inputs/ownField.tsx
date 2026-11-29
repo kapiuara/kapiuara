@@ -64,7 +64,12 @@ export const useOwnField = ({
     status,
     invalid: resolvedInvalid
   } = resolveFieldMessage(error, helpProp, invalid, statusProp);
-  const wraps = label != null || present(help);
+  /*
+   * `fieldClassName` cuenta como motivo para envolver. Antes no: sin etiqueta ni ayuda no había
+   * envoltorio y la clase se descartaba en silencio, así que la prop a veces no hacía nada y el
+   * consumidor no se enteraba. Pedir estilar el envoltorio es pedir que el envoltorio exista.
+   */
+  const wraps = label != null || present(help) || fieldClassName != null;
   const controlId = id ?? (wraps ? autoId : context?.controlId);
   const helpId = present(help) ? `${controlId}-help` : undefined;
   const field = wraps

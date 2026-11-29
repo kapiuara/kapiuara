@@ -175,6 +175,15 @@ const COLOR_KEYS = Object.keys(BASE_COLORS.light) as ColorKey[];
 /** Minimum contrast the ink ramp keeps against every surface that carries text. */
 const INK_RAMP_MIN_CONTRAST = 4.5;
 
+/*
+ * Minimum contrast the border of a CONTROL keeps against the surfaces it sits on. A control's
+ * border is not decoration: it is the only sign that there is something there to operate, so WCAG
+ * 1.4.11 asks 3:1 for it, not the 4.5:1 of text. `--kapi-border` cannot serve here — it is derived
+ * to separate surfaces (cards, dividers), where 1.2:1 is plenty and anything stronger would draw
+ * lines the design does not want.
+ */
+const CONTROL_BORDER_MIN_CONTRAST = 3;
+
 /* How far each step of the ink ramp travels from `ink` toward `bg`, in percent of `bg`. The cap by
    contrast can only reduce these. */
 const INK_RAMP_STEPS = {
@@ -225,6 +234,20 @@ const toward = (
   for (let pct = requested; pct > 0; pct--) {
     const candidate = mixColors(bg, ink, pct);
     if (surfaces.every((s) => contrastRatio(candidate, s) >= INK_RAMP_MIN_CONTRAST)) return candidate;
+  }
+  return ink;
+};
+
+/**
+ * The border of a control, pulled from the decorative border toward `ink` only as far as it needs
+ * to clear 3:1 on every surface it can sit on. Walking from the decorative value (instead of
+ * picking a fixed gray) keeps it in the theme's own hue, so a warm or tinted theme gets a warm
+ * control border rather than a foreign gray dropped on top.
+ */
+const controlBorder = (border: KapiRgbColor, ink: KapiRgbColor, surfaces: KapiRgbColor[]): KapiRgbColor => {
+  for (let pct = 100; pct >= 0; pct--) {
+    const candidate = mixColors(border, ink, pct);
+    if (surfaces.every((s) => contrastRatio(candidate, s) >= CONTROL_BORDER_MIN_CONTRAST)) return candidate;
   }
   return ink;
 };
@@ -287,6 +310,7 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
     out["--kapi-surface"] = hex(surface);
     out["--kapi-soft"] = hex(soft);
     out["--kapi-border"] = hex(border);
+    out["--kapi-border-control"] = hex(controlBorder(border, ink, [card, bg, surface]));
     out["--kapi-divider"] = hex(mixColors(line, card, 50));
     out["--kapi-tab"] = hex(tab);
     out["--kapi-sk-base"] = hex(mixColors(bg, ink, 94));

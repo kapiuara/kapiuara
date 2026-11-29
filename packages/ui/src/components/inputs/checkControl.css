@@ -37,3 +37,32 @@
   color: var(--kapi-ink-2);
   cursor: pointer;
 }
+
+/*
+ * Casilla CON descripción. Cambian dos cosas respecto de la casilla pelada: el texto deja de ser
+ * una línea y pasa a ser una pila, y la casilla deja de centrarse contra esa pila (quedaría a la
+ * altura del renglón de abajo) para alinearse con la PRIMERA línea de la etiqueta.
+ */
+.kapi-check--desc {
+  align-items: start;
+}
+
+.kapi-check--desc .kapi-check input {
+  margin-top: 1px;
+}
+
+.kapi-check__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* La descripción es contexto, no un segundo título: baja de peso y de tono, y se deja seleccionar
+   aunque la etiqueta sea un `<label>` (si no, arrastrar sobre el texto marca la casilla). */
+.kapi-check__help {
+  font-weight: 400;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-muted);
+  cursor: auto;
+  user-select: text;
+}

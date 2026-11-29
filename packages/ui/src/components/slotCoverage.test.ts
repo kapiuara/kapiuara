@@ -1004,6 +1004,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     name: "kapi-upload__name",
     size: "kapi-upload__size"
   },
+  check: {
+    text: "kapi-check__txt",
+    help: "kapi-check__help"
+  },
+  field: {
+    required: "kapi-field__req"
+  },
   input: {
     control: "kapi-inputbox__control",
     startIcon: "kapi-inputbox__icon",
