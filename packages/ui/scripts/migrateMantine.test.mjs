@@ -103,12 +103,17 @@ describe("Text", () => {
     expect(r.text).toContain('<KapiText key={k} className="a" style={{ color: "x" }} aria-live="polite"');
   });
 
-  it("márgenes y props de estilo no existen en Kapi: el elemento queda entero y se reporta por qué", () => {
+  /*
+   * Las style props viajan a `style`. Antes este test exigía lo contrario —que el elemento quedara
+   * entero— y se cambió a propósito: Kapi no las tiene porque el espaciado vive en los tokens, pero
+   * BORRARLAS cambia el dibujo y DEJAR el elemento sin migrar frena la migración entera. Un `mb` de
+   * Mantine cae exacto en un token de Kapi (16px = `--kapi-space-8`), así que se traduce y se ve.
+   */
+  it("las props de estilo viajan a `style` con el token que mide lo mismo", () => {
     const r = run('<Text size="sm" c="dimmed" mb="md">x</Text>');
-    expect(r.text).toContain('<Text size="sm" c="dimmed" mb="md">x</Text>');
-    expect(r.report).toHaveLength(1);
-    expect(r.report[0]).toMatchObject({ level: "untranslated", prop: "mb", component: "Text" });
-    expect(r.report[0].suggestion).toMatch(/gap/);
+    expect(r.text).toContain("<KapiText");
+    expect(r.text).toMatch(/marginBottom:\s*"var\(--kapi-space-8\)"/);
+    expect(r.report).toEqual([]);
   });
 
   it("props desconocidas, spread y referencias a Mantine se reportan", () => {
@@ -276,11 +281,12 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.report.at(-1).message).toMatch(/9/); // cuántos elementos quedaron sin tocar
   });
 
+  /* `w` ya no bloquea: viaja a `style`. El atomismo se prueba con una prop que sigue sin traducción. */
   it("ATÓMICO al revés: una celda con una prop sin equivalente deja intacta toda la tabla", () => {
-    const src = full("", "<Table.Td w={120}>a</Table.Td>");
+    const src = full("", '<Table.Td variant="gradient">a</Table.Td>');
     const r = migrateMantine(src, { filename: "t.jsx" });
     expect(r.text).toBe(src);
-    expect(r.report[0]).toMatchObject({ prop: "w", component: "Table.Td" });
+    expect(r.report[0]).toMatchObject({ prop: "variant", component: "Table.Td" });
   });
 
   it("Table.Caption y un Table.Td sin su Table a la vista se reportan", () => {
@@ -852,11 +858,12 @@ describe("Group y Stack", () => {
     expect(r.text).toContain('import { KapiStack } from "@kapiuara/ui";');
   });
 
-  it("no toca el elemento cuando hay una prop de margen: no hay dónde ponerla", () => {
+  /* El margen ya no frena la migración: `gap` es prop propia y `mt` baja a `style`. */
+  it("el `gap` va como prop y el margen baja a `style`", () => {
     const r = run('<Stack gap="md" mt="lg" />', L);
-    expect(r.text).toContain("<Stack");
-    expect(r.converted).toBe(0);
-    expect(r.report.some((x) => /mt/.test(x.message))).toBe(true);
+    expect(r.text).toContain("<KapiStack");
+    expect(r.text).toMatch(/marginTop:\s*"var\(--kapi-space-10\)"/);
+    expect(r.converted).toBe(1);
   });
 });
 
@@ -1220,5 +1227,55 @@ describe("la marca se fusiona con la clase del traductor", () => {
   it("sin marca, la clase del traductor queda sola", () => {
     const r = run("<Code>x</Code>", M2("Code"));
     expect(r.text).toContain('<code className="kapi-code">');
+  });
+});
+
+describe("las style props de Mantine", () => {
+  /*
+   * Kapi no tiene `mt`/`p`/`w` y es a propósito: el espaciado vive en los tokens, no en cada
+   * elemento. Pero borrarlas cambiaría el dibujo, así que viajan a `style`. Todas juntas en UNO:
+   * un `style` por prop sería el atributo repetido, el mismo defecto que tuvo `className`.
+   */
+  it("junta varias en un solo `style`", () => {
+    const r = run('<Text mt="md" mb="sm">x</Text>', M2("Text"));
+    expect(r.text).toContain("<KapiText");
+    expect(r.text.match(/style=/g)).toHaveLength(1);
+    expect(r.text).toMatch(/marginTop:\s*"var\(--kapi-space-8\)"/);
+    expect(r.text).toMatch(/marginBottom:\s*"var\(--kapi-space-6\)"/);
+  });
+
+  /* La escala de Mantine cae exacta en la de Kapi: 10/12/16/20px = space 5/6/8/10. */
+  it("traduce la escala a los tokens que miden lo mismo", () => {
+    const r = run('<Text mt="xs">x</Text>', M2("Text"));
+    expect(r.text).toMatch(/marginTop:\s*"var\(--kapi-space-5\)"/);
+  });
+
+  it("`xl` no tiene token: la escala de Kapi no llega a 32px", () => {
+    const r = run('<Text mt="xl">x</Text>', M2("Text"));
+    expect(r.report[0].message).toMatch(/xl/);
+  });
+
+  it("un número pasa tal cual: React le pone los px", () => {
+    const r = run("<Text mt={4}>x</Text>", M2("Text"));
+    expect(r.text).toMatch(/marginTop:\s*4/);
+  });
+
+  it("`mx` y `my` son dos propiedades cada una", () => {
+    const r = run('<Text my="md">x</Text>', M2("Text"));
+    expect(r.text).toMatch(/marginTop:\s*"var\(--kapi-space-8\)"/);
+    expect(r.text).toMatch(/marginBottom:\s*"var\(--kapi-space-8\)"/);
+  });
+
+  /* Una prop de verdad le gana a un `style` suelto: `ta` ya tiene handler en `Text` (`align`). */
+  it("una prop propia le gana al `style`; lo que no tiene prop viaja ahí", () => {
+    const r = run('<Text ta="center" w="100%">x</Text>', M2("Text"));
+    expect(r.text).toContain('align="center"');
+    expect(r.text).toMatch(/width:\s*"100%"/);
+  });
+
+  /* Con un `style` propio no se adivina el orden de precedencia: se marca. */
+  it("con un `style` ya escrito se marca en vez de fusionar a ciegas", () => {
+    const r = run('<Text mt="md" style={{ color: "red" }}>x</Text>', M2("Text"));
+    expect(r.report[0].message).toMatch(/style/);
   });
 });

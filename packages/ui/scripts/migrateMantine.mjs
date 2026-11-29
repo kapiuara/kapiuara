@@ -179,6 +179,91 @@ const readValue = (attr) => {
   return { kind: "expr" };
 };
 
+/*
+ * Style props de Mantine (`mt`, `p`, `w`, `ta`…). Kapi no las tiene y es deliberado: el espaciado
+ * vive en los tokens y en los componentes de layout, no suelto en cada elemento. Pero BORRARLAS
+ * cambiaría el dibujo, así que viajan a `style`, todas juntas en uno solo: un `style` por prop
+ * sería el atributo repetido, el mismo defecto que tuvo `className` con `Code`.
+ */
+const ESPACIO_MANTINE_A_KAPI = new Map([
+  // Medido: la escala de Mantine cae exacta en la de Kapi. xl (32px) no tiene token y se marca.
+  ["xs", "5"], // 10px
+  ["sm", "6"], // 12px
+  ["md", "8"], // 16px
+  ["lg", "10"] // 20px
+]);
+
+/** Una style prop → una propiedad CSS. */
+const STYLE_PROPS = new Map([
+  ["m", "margin"],
+  ["mt", "marginTop"],
+  ["mb", "marginBottom"],
+  ["ml", "marginLeft"],
+  ["mr", "marginRight"],
+  ["ms", "marginInlineStart"],
+  ["me", "marginInlineEnd"],
+  ["p", "padding"],
+  ["pt", "paddingTop"],
+  ["pb", "paddingBottom"],
+  ["pl", "paddingLeft"],
+  ["pr", "paddingRight"],
+  ["ps", "paddingInlineStart"],
+  ["pe", "paddingInlineEnd"]
+]);
+
+/** Una style prop → DOS propiedades (los ejes). */
+const STYLE_PROPS_EJE = new Map([
+  ["mx", ["marginInlineStart", "marginInlineEnd"]],
+  ["my", ["marginTop", "marginBottom"]],
+  ["px", ["paddingInlineStart", "paddingInlineEnd"]],
+  ["py", ["paddingTop", "paddingBottom"]]
+]);
+
+/** Style props que NO son espaciado: el valor viaja literal, sin pasar por la escala. */
+const STYLE_PROPS_LITERAL = new Map([
+  ["w", "width"],
+  ["h", "height"],
+  ["miw", "minWidth"],
+  ["mih", "minHeight"],
+  ["maw", "maxWidth"],
+  ["mah", "maxHeight"],
+  ["ta", "textAlign"],
+  ["tt", "textTransform"],
+  ["fs", "fontStyle"],
+  ["fw", "fontWeight"],
+  ["lh", "lineHeight"],
+  ["opacity", "opacity"]
+]);
+
+const esStyleProp = (n) => STYLE_PROPS.has(n) || STYLE_PROPS_EJE.has(n) || STYLE_PROPS_LITERAL.has(n);
+
+/**
+ * Valor de una style prop de espaciado, ya listo para el objeto `style`.
+ * Devuelve `{ texto }` o `{ error }` cuando la escala no llega.
+ */
+const valorEspaciado = (v) => {
+  if (v.kind === "string") {
+    const token = ESPACIO_MANTINE_A_KAPI.get(v.value);
+    if (token) return { texto: `"var(--kapi-space-${token})"` };
+    return {
+      error: `\`${v.value}\` no tiene token de espaciado equivalente`,
+      consejo:
+        v.value === "xl"
+          ? "La escala de Kapi llega a 28px (`--kapi-space-14`); 32px no existe. Elegí uno o escribí el valor."
+          : "Usá un token `--kapi-space-*` o un número."
+    };
+  }
+  if (v.kind === "number") return { texto: String(v.value) };
+  return { error: "el valor no es una constante", consejo: "Escribí el valor o pasalo por `style`." };
+};
+
+/** Valor literal (no espaciado): el texto que ya tenía, entrecomillado si era string. */
+const valorLiteral = (v) => {
+  if (v.kind === "string") return { texto: JSON.stringify(v.value) };
+  if (v.kind === "number") return { texto: String(v.value) };
+  return { error: "el valor no es una constante", consejo: "Escribí el valor o pasalo por `style`." };
+};
+
 const flag = (message, suggestion) => ({ flag: message, suggestion });
 const to = (...attrs) => ({ to: attrs });
 
@@ -581,6 +666,8 @@ const translateAttributes = (ctx, handlers, extraPassthrough = new Set()) => {
   const produced = new Map();
   const block = (node, prop, message, suggestion) => blockers.push({ node, prop, message, suggestion });
   const consumed = new Set();
+  // Style props ya resueltas por la pasada de abajo: el bucle principal no las vuelve a tocar.
+  const yaResueltos = new Set();
   const props = ctx.opening.attributes.properties;
 
   // Props de ruteo que viajan al `render` cuando `component={Link}`.
@@ -589,6 +676,55 @@ const translateAttributes = (ctx, handlers, extraPassthrough = new Set()) => {
     for (const a of props)
       if (ts.isJsxAttribute(a) && routing.names.includes(attrName(a)) && a !== routing.componentAttr)
         consumed.add(a);
+  }
+
+  /*
+   * Pasada previa de style props. Van todas juntas a UN solo `style`: la primera lo escribe entero
+   * y las demás se borran. Una por atributo dejaría `style` repetido, que es JSX inválido y React
+   * se queda con el último — el mismo defecto que tuvo `className`.
+   */
+  // Sólo las que el componente NO traduce por su cuenta: `KapiBox` ya convierte `p`/`px`/`py` en
+  // `pad`/`padX`/`padY`, y una prop de verdad siempre le gana a un `style` suelto.
+  const estilos = props.filter(
+    (a) => ts.isJsxAttribute(a) && esStyleProp(attrName(a)) && !handlers[attrName(a)]
+  );
+  if (estilos.length > 0) {
+    const yaTieneStyle = props.some((a) => ts.isJsxAttribute(a) && attrName(a) === "style");
+    if (yaTieneStyle) {
+      block(
+        estilos[0],
+        attrName(estilos[0]),
+        "hay style props y un `style` propio a la vez: no se sabe cuál gana",
+        "Juntá las style props dentro del `style` que ya escribiste."
+      );
+      for (const a of estilos) yaResueltos.add(a);
+    } else {
+      const entradas = [];
+      let roto = false;
+      for (const attr of estilos) {
+        const name = attrName(attr);
+        const v = readValue(attr);
+        const literal = STYLE_PROPS_LITERAL.has(name);
+        const r = literal ? valorLiteral(v) : valorEspaciado(v);
+        if (r.error) {
+          block(attr, name, r.error, r.consejo);
+          roto = true;
+          continue;
+        }
+        const destinos = literal
+          ? [STYLE_PROPS_LITERAL.get(name)]
+          : STYLE_PROPS_EJE.has(name)
+            ? STYLE_PROPS_EJE.get(name)
+            : [STYLE_PROPS.get(name)];
+        for (const d of destinos) entradas.push(`${d}: ${r.texto}`);
+      }
+      if (!roto && entradas.length > 0) {
+        produced.set("style", estilos[0]);
+        actions.set(estilos[0], { replace: `style={{ ${entradas.join(", ")} }}` });
+        for (const a of estilos.slice(1)) actions.set(a, { remove: true });
+      }
+      for (const a of estilos) yaResueltos.add(a);
+    }
   }
 
   for (const attr of props) {
@@ -601,6 +737,7 @@ const translateAttributes = (ctx, handlers, extraPassthrough = new Set()) => {
       );
       continue;
     }
+    if (yaResueltos.has(attr)) continue;
     const name = attrName(attr);
     const source = attr.getText(ctx.sf);
     if (/mantine/i.test(source)) {
