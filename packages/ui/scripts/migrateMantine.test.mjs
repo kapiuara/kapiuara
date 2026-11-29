@@ -647,12 +647,12 @@ describe("el substring y el falso amigo (lección de renameBrand: capybara → k
 describe("imports", () => {
   it("conserva lo de Mantine que sigue en uso y lo lista como pendiente", () => {
     const r = migrateMantine(
-      'import { Text, ThemeIcon, Code } from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Code /></ThemeIcon>;\n',
+      'import { Text, ThemeIcon, Paper } from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Paper /></ThemeIcon>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import { ThemeIcon, Code } from "@mantine/core";');
+    expect(r.text).toContain('import { ThemeIcon, Paper } from "@mantine/core";');
     expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
-    expect(r.remaining).toEqual(["ThemeIcon", "Code"]);
+    expect(r.remaining).toEqual(["ThemeIcon", "Paper"]);
   });
 
   it("si un `Text` queda sin traducir en el archivo, el import de Text se queda", () => {
@@ -688,10 +688,10 @@ describe("imports", () => {
 
   it("un import en varias líneas sigue en varias líneas (mismo sangrado y coma final): el diff no se ensucia", () => {
     const r = migrateMantine(
-      'import {\n  ThemeIcon,\n  Text,\n  Code,\n} from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Code /></ThemeIcon>;\n',
+      'import {\n  ThemeIcon,\n  Text,\n  Paper,\n} from "@mantine/core";\nconst x = <ThemeIcon><Text size="xs">x</Text><Paper /></ThemeIcon>;\n',
       { filename: "a.jsx" }
     );
-    expect(r.text).toContain('import {\n  ThemeIcon,\n  Code,\n} from "@mantine/core";');
+    expect(r.text).toContain('import {\n  ThemeIcon,\n  Paper,\n} from "@mantine/core";');
   });
 
   it("respeta CRLF", () => {
@@ -710,15 +710,15 @@ describe("imports", () => {
 });
 
 describe("reporte y tolerancia", () => {
-  it("inventaría lo que no cubre (ThemeIcon, Code…) con archivo y línea, sin tocarlo", () => {
+  it("inventaría lo que no cubre (ThemeIcon, Paper…) con archivo y línea, sin tocarlo", () => {
     const r = run(
-      "<ThemeIcon>\n  <Code />\n</ThemeIcon>;\n",
-      'import { ThemeIcon, Code } from "@mantine/core";\n'
+      "<ThemeIcon>\n  <Paper />\n</ThemeIcon>;\n",
+      'import { ThemeIcon, Paper } from "@mantine/core";\n'
     );
     const un = r.report.filter((e) => e.level === "unsupported");
     expect(un.map((e) => [e.component, e.line])).toEqual([
       ["ThemeIcon", 2],
-      ["Code", 3]
+      ["Paper", 3]
     ]);
     expect(un[0].suggestion).toMatch(/KapiIconTile/);
     expect(r.changed).toBe(false);
@@ -1132,5 +1132,57 @@ describe("el separador y el interruptor", () => {
   it("un interruptor corriente pasa entero", () => {
     const r = run('<Switch label="Activo" checked={v} onChange={f} />', M2("Switch"));
     expect(r.text).toContain('<KapiSwitch label="Activo" checked={v} onChange={f} />');
+  });
+});
+
+describe("la contraseña y el código en línea", () => {
+  it("`PasswordInput` es el campo de Kapi con `type` y el ojo pedido explícito", () => {
+    const r = run('<PasswordInput label="Clave" />', M2("PasswordInput"));
+    expect(r.text).toContain("<KapiInput");
+    expect(r.text).toContain('type="password"');
+    expect(r.text).toContain("reveal");
+  });
+
+  /* Mantine dibuja el ojo por defecto: omitirlo le sacaría al usuario un botón que ya tenía. */
+  it("el ojo se escribe siempre, porque en Mantine venía puesto", () => {
+    const r = run('<PasswordInput label="Clave" required />', M2("PasswordInput"));
+    expect(r.text).toMatch(/reveal/);
+  });
+
+  /* `.kapi-code` es una CLASE, no un componente: la traducción es a HTML pelado. */
+  it('`Code` en línea es `<code className="kapi-code">`, sin componente nuevo', () => {
+    const r = run("<Code>npm run dev</Code>", M2("Code"));
+    expect(r.text).toContain('<code className="kapi-code">npm run dev</code>');
+    expect(r.text).not.toContain("@mantine/core");
+  });
+
+  it("`Code block` es otro componente y no se adivina", () => {
+    const r = run("<Code block>x</Code>", M2("Code"));
+    expect(r.report[0].suggestion).toMatch(/KapiCodeBlock/);
+    expect(r.text).toContain("<Code block>");
+  });
+});
+
+describe("el select y el avatar", () => {
+  it("`data` no se traduce sola: la forma del arreglo es otra", () => {
+    const r = run('<Select label="País" data={PAISES} />', M2("Select"));
+    expect(r.report[0].message).toMatch(/options/);
+  });
+
+  it("un select sin `data` pasa entero", () => {
+    const r = run('<Select label="País" value={v} onChange={f} clearable />', M2("Select"));
+    expect(r.text).toContain("<KapiSelect");
+    expect(r.text).toContain("clearable");
+  });
+
+  /* Kapi saca las iniciales del nombre; dos letras sueltas no dicen de qué nombre salieron. */
+  it("el color del avatar se traduce al tono", () => {
+    const r = run('<Avatar color="blue" name="Ana Pérez" />', M2("Avatar"));
+    expect(r.text).toContain('<KapiAvatar tone="info" name="Ana Pérez" />');
+  });
+
+  it("`radius` no tiene equivalente: el avatar de Kapi es circular", () => {
+    const r = run('<Avatar radius="sm" name="Ana" />', M2("Avatar"));
+    expect(r.report[0].message).toMatch(/radius/);
   });
 });
