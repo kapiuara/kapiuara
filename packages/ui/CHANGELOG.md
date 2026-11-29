@@ -138,6 +138,20 @@
 
   Suma los tipos `Kapi<X>ClassNames` de los siete.
 
+- **La familia de paneles de contexto declara sus partes**, 46 en total: `KapiContextPanel`,
+  `KapiPanelGroup`, `KapiPanelItem`, `KapiPanelList`, `KapiMiniNavItem` y `KapiContextMenu`, más
+  partes nuevas en `KapiContextSlot` y `KapiAccountMenu`. La lista de bloques pendientes baja a 8.
+
+  **`KapiContextMenu` lleva el nombre del marcado y no uno por componente**, y esto tiene una
+  consecuencia que conviene conocer: los ítems de un menú los dibuja un renderer compartido con
+  `KapiMenuButton` y con los `items` de `KapiAccountMenu`. Darle un nombre por dueño le pondría tres
+  `data-slot` distintos al mismo marcado. En esos dos casos las partes se alcanzan por
+  `[data-slot="context-menu-item"]` y por la clase, **no** por `classNames`.
+
+  Suma `KapiContextPanelClassNames`, `KapiPanelGroupClassNames`, `KapiPanelItemClassNames`,
+  `KapiPanelListClassNames`, `KapiMiniNavItemClassNames`, `KapiContextMenuClassNames` y
+  `KapiPanelListProps`.
+
 ## 0.28.0
 
 Cuatro lotes del catálogo de partes: **27 componentes** entran con **234 partes**, y la lista de

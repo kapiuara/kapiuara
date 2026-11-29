@@ -40,7 +40,10 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
 
-/** Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`, `backdrop`). */
+/**
+ * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
+ * `backdrop`, `panel`, `head`, `actions`).
+ */
 export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
@@ -97,7 +100,7 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Textos de plegar/desplegar. */
   labels?: KapiLabelsOverride<KapiContextSlotLabels> | undefined;
   /**
-   * Clases por parte (`root`, `resize`, `inner`, `reopen`, `backdrop`):
+   * Clases por parte (`root`, `resize`, `inner`, `reopen`, `backdrop`, `panel`, `head`, `actions`):
    * `classNames={{ backdrop: "mi-cortina" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
    * además lleva `data-slot="contextSlot-<parte>"`.
    */
@@ -315,10 +318,10 @@ export const KapiContextSlot = ({
             con el panel en 44px y `visibility: hidden` en el interior, los 19 controles seguían
             recibiendo foco. En mini no va, porque ahí el interior ES la tira visible. */}
         <div {...slot(CONTEXT_SLOT_SLOTS, "inner", classNames)} inert={!isOpen && !mini}>
-          <aside className="kapi-ctxpanel" aria-label={ariaLabel}>
-            <div className="kapi-ctxpanel__head">
+          <aside {...slot(CONTEXT_SLOT_SLOTS, "panel", classNames)} aria-label={ariaLabel}>
+            <div {...slot(CONTEXT_SLOT_SLOTS, "head", classNames)}>
               <span>{title}</span>
-              <div className="kapi-ctxpanel__actions">
+              <div {...slot(CONTEXT_SLOT_SLOTS, "actions", classNames)}>
                 {actions}
                 <button
                   type="button"

@@ -13,6 +13,9 @@ import { MenuList } from "./menuList";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CONTEXT_MENU_SLOTS } from "./contextMenuSlots";
 import type { KapiMenuItemTone } from "../tone";
 import type { KapiRender } from "../renderSlot";
 
@@ -106,6 +109,15 @@ export type KapiMenuItem =
       items?: KapiMenuItem[] | undefined;
     };
 
+/**
+ * Partes del menú que acepta `classNames` (`backdrop`, `item`, `header`, `separator`, `check`,
+ * `text`, `label`, `description`, `shortcut`, `chevron`). El marcado de los ítems lo dibuja el
+ * renderer compartido de todos los menús, así que estas partes son también las que emiten
+ * `KapiMenuButton` y los `items` propios de `KapiAccountMenu`; el porqué está en
+ * `contextMenuSlots.ts`.
+ */
+export type KapiContextMenuClassNames = KapiClassNames<"contextMenu">;
+
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
 export type KapiContextMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta el menú (controlado). Con `false` no se monta nada. */
@@ -122,6 +134,12 @@ export type KapiContextMenuProps = KapiRootProps<HTMLDivElement> & {
   "aria-label"?: string | undefined;
   /** Textos fijos (clave `contextMenu`). */
   labels?: KapiLabelsOverride<KapiContextMenuLabels> | undefined;
+  /**
+   * Clases por parte (`backdrop`, `item`, `header`, `separator`, `check`, `text`, `label`,
+   * `description`, `shortcut`, `chevron`): `classNames={{ item: "mi-item" }}`. Se suman a las
+   * propias, sin reemplazarlas. Cada parte además lleva `data-slot="contextMenu-<parte>"`.
+   */
+  classNames?: KapiContextMenuClassNames | undefined;
 };
 
 export type KapiContextMenuLabels = { menu: string };
@@ -144,6 +162,7 @@ const ContextMenuList = ({
   items,
   onClose,
   className,
+  classNames,
   style,
   id,
   ref,
@@ -185,7 +204,7 @@ const ContextMenuList = ({
   return (
     <>
       <div
-        className="kapi-ctxmenu__backdrop"
+        {...slot(CONTEXT_MENU_SLOTS, "backdrop", classNames)}
         onMouseDown={() => onClose("outside")}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -197,6 +216,7 @@ const ContextMenuList = ({
         ref={menuRefs}
         id={id}
         className={joinClasses("kapi-ctxmenu", className)}
+        classNames={classNames}
         style={{ ...style, left, top, width: MENU_WIDTH }}
         aria-label={ariaLabel ?? tx.menu}
         items={items}

@@ -9,6 +9,10 @@ import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
 import { useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { PANEL_ITEM_SLOTS } from "./panelItemSlots";
+import { PANEL_LIST_SLOTS } from "./panelListSlots";
 import { renderSlot, type KapiRender } from "../renderSlot";
 import "./KapiPanelParts.css";
 // `kapi-ctxsearch--input` vive acá; la caja `kapi-ctxsearch` está en la base, que va siempre.
@@ -76,14 +80,35 @@ export const KapiPanelSearch = ({
   );
 };
 
-/** Lista vertical de ítems del panel. Atributos nativos al contenedor `.kapi-ctxlist`. */
-export const KapiPanelList = ({
-  children,
-  ...rest
-}: Omit<DivProps, "children"> & {
+/** Partes de `KapiPanelList` que acepta `classNames` (`root`, `indicator`). */
+export type KapiPanelListClassNames = KapiClassNames<"panelList">;
+
+/** `className`/`style`/`id` van al contenedor `.kapi-ctxlist`. */
+export type KapiPanelListProps = Omit<DivProps, "children"> & {
   /** Ítems de la lista (`KapiPanelItem`). */
   children: ReactNode;
-}) => <CtxSlidingList {...rest}>{children}</CtxSlidingList>;
+  /**
+   * Clases por parte (`root`, `indicator`): `classNames={{ indicator: "mi-pildora" }}`. Se suman a
+   * las propias, sin reemplazarlas. Cada parte además lleva `data-slot="panelList-<parte>"`.
+   */
+  classNames?: KapiPanelListClassNames | undefined;
+};
+
+/** Lista vertical de ítems del panel. Atributos nativos al contenedor `.kapi-ctxlist`. */
+export const KapiPanelList = ({ children, className, classNames, ...rest }: KapiPanelListProps) => (
+  <CtxSlidingList
+    {...rest}
+    slots={{
+      list: slot(PANEL_LIST_SLOTS, "root", classNames, className),
+      indicator: slot(PANEL_LIST_SLOTS, "indicator", classNames)
+    }}
+  >
+    {children}
+  </CtxSlidingList>
+);
+
+/** Partes de `KapiPanelItem` que acepta `classNames` (`root`, `lead`, `icon`, `label`). */
+export type KapiPanelItemClassNames = KapiClassNames<"panelItem">;
 
 export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Ref al `<button>` del ítem (o al elemento de `render`). */
@@ -110,6 +135,13 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   icon?: ReactNode;
   /** Texto del ítem. */
   children: ReactNode;
+  /**
+   * Clases por parte (`root`, `lead`, `icon`, `label`): `classNames={{ label: "mi-texto" }}`. Se
+   * suman a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="panelItem-<parte>"`.
+   * Con el panel plegado en modo mini el ítem lo dibuja `KapiMiniNavItem`, que tiene sus propias
+   * partes; `className` sí llega a los dos.
+   */
+  classNames?: KapiPanelItemClassNames | undefined;
 };
 
 /** Ítem de navegación del panel contextual. `aria-current` sale de `active`; `icon` va antes del texto. */
@@ -121,6 +153,7 @@ export const KapiPanelItem = ({
   badgeLabel,
   icon,
   className,
+  classNames,
   type = "button",
   children,
   render,
@@ -147,17 +180,17 @@ export const KapiPanelItem = ({
         badgeLabel={badgeLabel}
       />
     );
-  const cls = joinClasses("kapi-ctxitem", active && "kapi-ctxitem--on", className);
+  const rootSlot = slot(PANEL_ITEM_SLOTS, "root", classNames, active && "kapi-ctxitem--on", className);
   const content = (
     <>
       {icon == null || icon === false ? (
         children
       ) : (
-        <span className="kapi-ctxitem__lead">
-          <span className="kapi-ctxitem__icon" aria-hidden="true">
+        <span {...slot(PANEL_ITEM_SLOTS, "lead", classNames)}>
+          <span {...slot(PANEL_ITEM_SLOTS, "icon", classNames)} aria-hidden="true">
             {icon}
           </span>
-          <span className="kapi-ctxitem__label">{children}</span>
+          <span {...slot(PANEL_ITEM_SLOTS, "label", classNames)}>{children}</span>
         </span>
       )}
       <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
@@ -169,7 +202,7 @@ export const KapiPanelItem = ({
   if (render !== undefined)
     return renderSlot(
       render,
-      { ...rest, className: cls },
+      { ...rest, ...rootSlot },
       {
         "aria-current": active ? "page" : undefined,
         "aria-disabled": disabled || undefined,
@@ -185,7 +218,7 @@ export const KapiPanelItem = ({
       ref={ref}
       type={type}
       disabled={disabled}
-      className={cls}
+      {...rootSlot}
       aria-current={active ? "page" : undefined}
     >
       {content}

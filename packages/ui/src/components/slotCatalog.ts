@@ -54,6 +54,8 @@ import { CARD_SLOTS } from "./layout/cardSlots";
 import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
 import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
 import { CONTEXT_SLOT_SLOTS } from "./layout/contextSlotSlots";
+import { PANEL_ITEM_SLOTS } from "./layout/panelItemSlots";
+import { PANEL_LIST_SLOTS } from "./layout/panelListSlots";
 import { DIVIDER_SLOTS } from "./layout/dividerSlots";
 import { MASONRY_SLOTS } from "./layout/masonrySlots";
 import { NOTIFICATION_BELL_SLOTS } from "./layout/notificationBellSlots";
@@ -92,6 +94,7 @@ import { BULK_BAR_SLOTS } from "./feedback/bulkBarSlots";
 import { OFFLINE_BANNER_SLOTS } from "./feedback/offlineBannerSlots";
 import { UNSAVED_BAR_SLOTS } from "./feedback/unsavedBarSlots";
 import { COMMAND_PALETTE_SLOTS } from "./overlays/commandPaletteSlots";
+import { CONTEXT_MENU_SLOTS } from "./overlays/contextMenuSlots";
 import { CONFIRM_SLOTS } from "./overlays/confirmSlots";
 import { VIEWPORT_SLOTS } from "./overlays/viewportSlots";
 import { IMAGE_VIEWER_SLOTS } from "./overlays/imageViewerSlots";
@@ -100,6 +103,9 @@ import { MENU_BUTTON_SLOTS } from "./overlays/menuButtonSlots";
 import { SHAPE_SHEET_SLOTS } from "./overlays/shapeSheetSlots";
 import { OFFCANVAS_SLOTS } from "./overlays/offcanvasSlots";
 import { SPLIT_MODAL_SLOTS } from "./overlays/splitModalSlots";
+import { CONTEXT_PANEL_SLOTS } from "./navigation/contextPanelSlots";
+import { MINI_NAV_ITEM_SLOTS } from "./navigation/miniNavItemSlots";
+import { PANEL_GROUP_SLOTS } from "./navigation/panelGroupSlots";
 import { TREE_SLOTS } from "./navigation/treeSlots";
 import { ACCORDION_SLOTS } from "./navigation/accordionSlots";
 import { COLLAPSIBLE_PANEL_SLOTS } from "./navigation/collapsiblePanelSlots";
@@ -141,6 +147,8 @@ export const KAPI_SLOTS = {
   accessCard: ACCESS_CARD_SLOTS.parts,
   accountMenu: ACCOUNT_MENU_SLOTS.parts,
   contextSlot: CONTEXT_SLOT_SLOTS.parts,
+  panelItem: PANEL_ITEM_SLOTS.parts,
+  panelList: PANEL_LIST_SLOTS.parts,
   divider: DIVIDER_SLOTS.parts,
   masonry: MASONRY_SLOTS.parts,
   notificationBell: NOTIFICATION_BELL_SLOTS.parts,
@@ -179,6 +187,7 @@ export const KAPI_SLOTS = {
   offlineBanner: OFFLINE_BANNER_SLOTS.parts,
   unsavedBar: UNSAVED_BAR_SLOTS.parts,
   commandPalette: COMMAND_PALETTE_SLOTS.parts,
+  contextMenu: CONTEXT_MENU_SLOTS.parts,
   confirm: CONFIRM_SLOTS.parts,
   viewport: VIEWPORT_SLOTS.parts,
   imageViewer: IMAGE_VIEWER_SLOTS.parts,
@@ -188,6 +197,9 @@ export const KAPI_SLOTS = {
   offcanvas: OFFCANVAS_SLOTS.parts,
   splitModal: SPLIT_MODAL_SLOTS.parts,
   tree: TREE_SLOTS.parts,
+  contextPanel: CONTEXT_PANEL_SLOTS.parts,
+  miniNavItem: MINI_NAV_ITEM_SLOTS.parts,
+  panelGroup: PANEL_GROUP_SLOTS.parts,
   accordion: ACCORDION_SLOTS.parts,
   collapsiblePanel: COLLAPSIBLE_PANEL_SLOTS.parts,
   filterPill: FILTER_PILL_SLOTS.parts,

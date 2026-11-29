@@ -11,9 +11,13 @@ import { defineSlots } from "../slotsLogic";
  * su etiqueta y el grupo de botones. Los botones de adentro no son una parte: su única clase es el
  * `on` del elegido, un estado, y se alcanzan desde `segmented`.
  *
- * Los ítems que el consumidor pasa en `items` los dibuja `MenuEntry`, el renderer compartido de
- * todos los menús, con las clases `kapi-ctxmenu__*`: ese bloque sigue en `PENDING_BLOCKS` y no se
- * declara desde acá, porque lo dibujan archivos de otra carpeta.
+ * `itemHeader` es el encabezado de sección de los `items` propios, y es el único elemento del
+ * bloque `kapi-ctxmenu` que dibuja ESTE componente: lleva la misma clase que `contextMenu.header`
+ * bajo su propio `data-slot`, como `offcanvas-head` con las clases de `kapi-modal__*`.
+ *
+ * Los ítems en sí los dibuja `MenuEntry`, el renderer compartido de todos los menús, y salen con
+ * las partes de `contextMenu` (`data-slot="contextMenu-item"`…): el `data-slot` nombra a quien
+ * dibujó el elemento, y acá no es este componente. El porqué largo está en `contextMenuSlots.ts`.
  */
 export const ACCOUNT_MENU_SLOTS = defineSlots("accountMenu", {
   root: "kapi-acct",
@@ -30,5 +34,6 @@ export const ACCOUNT_MENU_SLOTS = defineSlots("accountMenu", {
   separator: "kapi-acct__sep",
   row: "kapi-acct__row",
   rowLabel: "kapi-acct__rowlabel",
-  segmented: "kapi-acct__seg"
+  segmented: "kapi-acct__seg",
+  itemHeader: "kapi-ctxmenu__header"
 } as const);

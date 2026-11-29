@@ -75,16 +75,10 @@ const blockOf = (cls: string): string => cls.split("__")[0]!;
 const PENDING_BLOCKS: readonly string[] = [
   "kapi-actcol",
   "kapi-cell",
-  "kapi-ctxitem",
-  "kapi-ctxlist",
-  "kapi-ctxmenu",
-  "kapi-ctxpanel",
-  "kapi-ctxrec",
   "kapi-dp",
   "kapi-evcal",
   "kapi-expandcol",
   "kapi-inputgroup",
-  "kapi-panelgroup",
   "kapi-tablefoot",
   "kapi-tip"
 ];
@@ -163,6 +157,16 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "no existe suelta: el CSS sólo define sus modificadores de tono (`kapi-timeline__dot--danger`, `--family`…). La clase que de verdad dibuja el punto es la primitiva `.kapi-tl-dot` de `kapi.css`, y ésa es la que declara la parte `dot`. Mismo caso que `kapi-tabletools__chip`",
   "kapi-truncate__tip":
     "el envoltorio del tooltip: lo dibuja `KapiTooltip`, que sólo reenvía `className`/`style`/`id`, no `data-*`, así que no podría llevar `data-slot`. Se alcanza con `.kapi-truncate__tip`, que sigue siendo contrato de hecho (`.kapi .kapi-tip.kapi-truncate__tip`)",
+  "kapi-ctxitem__ext":
+    "ícono de enlace externo (↗), dentro del ítem: se retoca desde `item`/`itemMain`. Mismo criterio que `kapi-rail__ext`",
+  "kapi-ctxitem__sr":
+    "texto sólo para lectores de pantalla (la etiqueta del ítem en modo mini, donde la reemplaza el ícono, y el aviso de pestaña nueva); retocarlo rompería el recorte que lo mantiene invisible",
+  "kapi-panelgroup__clip":
+    "igual que `kapi-collapse__clip`, del que copia el CSS exacto (`min-height: 0; overflow: hidden`): existe sólo para que la fila del grid pueda llegar a 0fr, y retocarlo rompería la animación",
+  "kapi-ctxmenu__label":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el texto del ítem hereda de `.kapi-ctxmenu__item`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `label` de `contextMenu` y se retoca por ahí. Mismo caso que `kapi-menubtn__chevron`",
+  "kapi-ctxmenu__subwrap":
+    'envoltorio estructural (`role="none"`) que agrupa al ítem con su submenú: no lo estiliza ningún CSS del paquete y el submenú lo posiciona `usePlacement`. El ítem es la parte `item`',
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -328,14 +332,72 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     separator: "kapi-acct__sep",
     row: "kapi-acct__row",
     rowLabel: "kapi-acct__rowlabel",
-    segmented: "kapi-acct__seg"
+    segmented: "kapi-acct__seg",
+    itemHeader: "kapi-ctxmenu__header"
   },
   contextSlot: {
     root: "kapi-ctxslot",
     resize: "kapi-ctxslot__resize",
     inner: "kapi-ctxslot__inner",
     reopen: "kapi-ctxslot__reopen",
-    backdrop: "kapi-ctxslot__backdrop"
+    backdrop: "kapi-ctxslot__backdrop",
+    panel: "kapi-ctxpanel",
+    head: "kapi-ctxpanel__head",
+    actions: "kapi-ctxpanel__actions"
+  },
+  panelItem: {
+    root: "kapi-ctxitem",
+    lead: "kapi-ctxitem__lead",
+    icon: "kapi-ctxitem__icon",
+    label: "kapi-ctxitem__label"
+  },
+  panelList: {
+    root: "kapi-ctxlist",
+    indicator: "kapi-ctxlist__indicator"
+  },
+  contextPanel: {
+    root: "kapi-ctxpanel",
+    head: "kapi-ctxpanel__head",
+    actions: "kapi-ctxpanel__actions",
+    resize: "kapi-ctxpanel__resize",
+    list: "kapi-ctxlist",
+    indicator: "kapi-ctxlist__indicator",
+    item: "kapi-ctxitem",
+    itemMain: "kapi-ctxitem__main",
+    recent: "kapi-ctxrec",
+    recentAvatar: "kapi-ctxrec__av",
+    recentText: "kapi-ctxrec__txt",
+    recentName: "kapi-ctxrec__name",
+    recentDetail: "kapi-ctxrec__sub"
+  },
+  miniNavItem: {
+    root: "kapi-ctxitem",
+    icon: "kapi-ctxitem__miniicon",
+    initial: "kapi-ctxitem__initial"
+  },
+  panelGroup: {
+    root: "kapi-panelgroup",
+    head: "kapi-panelgroup__head",
+    label: "kapi-panelgroup__label",
+    count: "kapi-panelgroup__count",
+    chevron: "kapi-panelgroup__chevron",
+    body: "kapi-panelgroup__body",
+    list: "kapi-ctxlist",
+    indicator: "kapi-ctxlist__indicator",
+    item: "kapi-ctxitem",
+    itemMain: "kapi-ctxitem__main"
+  },
+  contextMenu: {
+    backdrop: "kapi-ctxmenu__backdrop",
+    item: "kapi-ctxmenu__item",
+    header: "kapi-ctxmenu__header",
+    separator: "kapi-ctxmenu__sep",
+    check: "kapi-ctxmenu__check",
+    text: "kapi-ctxmenu__text",
+    label: null,
+    description: "kapi-ctxmenu__desc",
+    shortcut: "kapi-ctxmenu__kbd",
+    chevron: "kapi-ctxmenu__chev"
   },
   divider: {
     text: "kapi-divider-labeled__text"
