@@ -1303,9 +1303,24 @@ usuario.
       **272 elementos traducidos**. Una sola prop sin equivalente condiciona **191 call sites**.
       `portal` usa sólo tres props de `<Table>`: `verticalSpacing` (15), `highlightOnHover` (14) y
       `striped` (5); las dos últimas ya tienen equivalente. Y los valores de `verticalSpacing` son
-      `"sm"` (14) y `"xs"` (1), o sea una densidad — que en Kapi es una decisión de raíz
-      (`density`), no una prop por tabla. **Es una decisión de diseño con 191 call sites colgando,
-      no un bug del codemod.**
+      `"sm"` (14) y `"xs"` (1), o sea una densidad. **Es una decisión de diseño con 191 call
+      sites colgando, no un bug del codemod.**
+
+      > **CORRECCIÓN (2026-11-29), y cambia la decisión.** Arriba decía que eso «en Kapi es una
+      > decisión de raíz (`density`), no una prop por tabla». **Las dos mitades son falsas.**
+      > Medido en el código:
+      >
+      > - **La densidad de raíz no llegaría tampoco.** Su JSDoc dice que mueve «los tres tamaños de
+      >   control (`--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`)», y `tokens.css:411`
+      >   confirma que `data-density` sólo redefine esos tres. **No toca las filas de una tabla.**
+      > - **El padding de fila no es un token: está fijo**, `padding: 13px var(--kapi-space-9)` en
+      >   `KapiTable.css:20`.
+      > - **`KapiTable` SÍ tiene una prop `density`, pero es otro eje**: `"default" | "card"`, un
+      >   look de listado con filas *blandas y espaciadas*, y el JSDoc de `KapiSheet` aclara que «no
+      >   es la densidad» de la raíz. Va en la dirección contraria a `verticalSpacing`.
+      >
+      > O sea que **Kapi no modela el espaciado de fila en ningún nivel**, ni de raíz ni por tabla.
+      > La decisión no es «por tabla o de raíz»: es si el sistema incorpora ese eje.
 
       **El piloto encontró DOS defectos del codemod, los dos arreglados** (ver T14 y el log L9).
       Ninguno salía de leer el código: salieron de correr la suite de `portal`, que pasó de 354
