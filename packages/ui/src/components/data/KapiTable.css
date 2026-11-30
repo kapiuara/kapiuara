@@ -327,6 +327,41 @@
   outline-offset: -2px;
 }
 
+/* La tira numerada (`variant="numbered"`), entre las flechas. Los números reusan
+   `.kapi-tablefoot__btn`: es el mismo control, con texto en vez de ícono. */
+.kapi-tablefoot__pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 var(--kapi-space-2);
+}
+.kapi-tablefoot__pages .kapi-tablefoot__btn {
+  /* Con tres dígitos un cuadrado deja el número pegado al borde: ancho mínimo y aire. */
+  width: auto;
+  min-width: calc(var(--kapi-ctl-h-sm) - 4px);
+  padding: 0 var(--kapi-space-2);
+  font-size: var(--kapi-fs-sm);
+  font-weight: 600;
+}
+/* La página actual. `aria-current` y no una clase: el estado ya está en el DOM para
+   quien usa lector, y pintarlo desde ahí impide que las dos versiones se separen. */
+.kapi-tablefoot__btn[aria-current="page"] {
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
+}
+.kapi-tablefoot__btn[aria-current="page"]:hover {
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
+}
+.kapi-tablefoot__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--kapi-ctl-h-sm) - 4px);
+  color: var(--kapi-muted);
+  user-select: none;
+}
+
 /* Densidad "card": filas blandas tipo listado. Anidado en .kapi para ganarle en
    especificidad a las bases de kapi.css. El gap entre filas es un borde del color de
    la card (no border-spacing), así header y columnas sticky siguen siendo opacos. */

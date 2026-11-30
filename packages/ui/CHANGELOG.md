@@ -1,8 +1,27 @@
 # Changelog — @kapiuara/ui
 
-## 0.30.0
+## 0.31.0
 
 ### Agregado
+
+- **`KapiPagination` dibuja también la tira numerada**, con `variant="numbered"`.
+
+  Hasta acá sólo sabía escribir un rango con flechas («1–10 de 42», ‹ ›), que sirve para
+  recorrer de a una página pero no para SALTAR a la 7. La tira numerada es el control que
+  esperaba todo front que llega desde otra librería, y no había ninguno: el Portal UCU llegó al
+  final de su migración con cinco pantallas que paginan y ni una podía migrar.
+
+  Es la misma API: `page`, `pageSize` y `total` en FILAS. La cantidad de páginas se deriva, así
+  que las dos variantes se intercambian sin tocar el cableado. `siblings` (vecinos de la actual)
+  y `boundaries` (fijas en cada extremo) controlan el ancho de la tira; con `siblings={0}` entra
+  en un teléfono. La página actual se marca con `aria-current="page"` —no con una clase— y de
+  ahí sale el pintado, así que lo que ve quien mira y lo que oye quien usa lector no se pueden
+  separar. El salto («…») va `aria-hidden`: es decoración entre números.
+
+  Dos partes nuevas para `classNames`: `pages` (la tira) y `gap` (el salto).
+
+- **`showRange`** apaga el resumen «1–10 de 42» de la izquierda. Una pantalla que ya dice
+  cuántos resultados hay no necesita que el paginador lo repita.
 
 - **Cambio de contrato**: el panel de `KapiContextSlot` se llama como su título.
 
@@ -144,6 +163,10 @@ dígitos"` no deja de ser cierto porque el CUIT esté mal, es exactamente lo que
   un campo "Nombre" obligatorio ahora se anuncia `"Nombre"` y no `"Nombre *"`. Lo que comunica la
   obligatoriedad es `aria-required`, que no cambió; el asterisco siempre fue decoración y repetirlo
   en el nombre sólo estorbaba. Si tenés una prueba que busca por `name: "X *"`, saca el ` *`.
+
+## 0.30.0
+
+### Agregado
 
 - **La densidad de raíz ahora llega a las filas de tabla.** `density` prometía en su JSDoc «qué tan
   apretados o holgados son los controles» y cumplía sólo eso: movía los tres `--kapi-ctl-h*` y una

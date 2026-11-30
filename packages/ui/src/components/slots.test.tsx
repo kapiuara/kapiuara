@@ -1271,6 +1271,20 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
+      },
+      {
+        /* `pages` y `gap` son de la tira numerada, y el salto sólo aparece con páginas de sobra:
+           20 páginas con la actual en el medio. En `variant="range"` no existen. */
+        ui: (
+          <KapiPagination
+            variant="numbered"
+            page={10}
+            pageSize={10}
+            total={200}
+            onPageChange={() => {}}
+            classNames={m}
+          />
+        )
       }
     ]
   }),

@@ -484,7 +484,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     pageSize: "kapi-tablefoot__size",
     right: "kapi-tablefoot__r",
     button: "kapi-tablefoot__btn",
-    page: "kapi-tablefoot__page"
+    page: "kapi-tablefoot__page",
+    pages: "kapi-tablefoot__pages",
+    gap: "kapi-tablefoot__gap"
   },
   eventCalendar: {
     root: "kapi-evcal",

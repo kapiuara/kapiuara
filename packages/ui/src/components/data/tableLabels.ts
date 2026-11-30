@@ -25,6 +25,8 @@ export type KapiTableLabels = {
   prevPage: string;
   nextPage: string;
   lastPage: string;
+  /** Prefijo del nombre accesible de cada número cuando el pie va numerado: "Página 7". */
+  page: string;
   expandRow: string;
   /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
   expandColumn: string;
@@ -94,6 +96,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   prevPage: "Página anterior",
   nextPage: "Página siguiente",
   lastPage: "Última página",
+  page: "Página",
   expandRow: "Expandir fila",
   expandColumn: "Expandir",
   columns: "Columnas",

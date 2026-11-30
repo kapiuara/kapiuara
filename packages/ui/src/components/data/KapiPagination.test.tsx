@@ -165,3 +165,64 @@ describe("KapiPagination (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('KapiPagination variant="numbered"', () => {
+  const numerada = (page: number, onPageChange = vi.fn()) =>
+    renderKapi(
+      <KapiPagination variant="numbered" page={page} pageSize={10} total={200} onPageChange={onPageChange} />
+    );
+
+  it("dibuja un botón por página visible y marca la actual con aria-current", () => {
+    numerada(1);
+    expect(screen.getByRole("button", { name: "Página 1" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Página 2" })).not.toHaveAttribute("aria-current");
+    // 20 páginas: la tira muestra 1..5 y la última, no las veinte.
+    expect(screen.queryByRole("button", { name: "Página 12" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Página 20" })).toBeInTheDocument();
+  });
+
+  it("avisa la página elegida", async () => {
+    const onPageChange = vi.fn();
+    const { user } = numerada(1, onPageChange);
+    await user.click(screen.getByRole("button", { name: "Página 3" }));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it("clickear la página actual no avisa de nuevo", async () => {
+    const onPageChange = vi.fn();
+    const { user } = numerada(1, onPageChange);
+    await user.click(screen.getByRole("button", { name: "Página 1" }));
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it("el salto no se lee: es decoración entre números", () => {
+    const { container } = numerada(10);
+    const salto = container.querySelector(".kapi-tablefoot__gap");
+    expect(salto).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("sin accesibilidad rota", async () => {
+    const { container } = numerada(10);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("el rango sigue siendo el default y no dibuja números", () => {
+    renderKapi(<KapiPagination page={1} pageSize={10} total={200} onPageChange={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Página 2" })).toBeNull();
+    expect(screen.getByText("1 / 20")).toBeInTheDocument();
+  });
+});
+
+describe("KapiPagination showRange", () => {
+  it("por defecto dibuja el resumen del rango", () => {
+    renderKapi(<KapiPagination page={1} pageSize={10} total={42} onPageChange={vi.fn()} />);
+    expect(screen.getByText(/1–10 de 42/)).toBeInTheDocument();
+  });
+
+  it("showRange={false} lo saca sin tocar los controles", () => {
+    renderKapi(<KapiPagination showRange={false} page={1} pageSize={10} total={42} onPageChange={vi.fn()} />);
+    expect(screen.queryByText(/1–10 de 42/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Página siguiente" })).toBeInTheDocument();
+    expect(screen.getByText("1 / 5")).toBeInTheDocument();
+  });
+});
