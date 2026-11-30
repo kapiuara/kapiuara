@@ -21,6 +21,17 @@
 }
 
 /* Checkbox deshabilitado (fila no seleccionable) */
+/*
+ * Deshabilitado: se atenúa el control ENTERO, no sólo la caja. Con la caja al 40% y el texto a
+ * pleno, la mitad del control dice «no se puede» y la otra mitad dice «sí»; lo que se lee primero
+ * es el texto. La etiqueta baja menos que la caja porque tiene que seguir siendo legible: un
+ * requisito deshabilitado se sigue leyendo, sólo no se toca.
+ */
+.kapi .kapi-check:has(input:disabled) {
+  color: var(--kapi-muted);
+  cursor: not-allowed;
+}
+
 .kapi-check input[type="checkbox"]:disabled {
   opacity: 0.4;
   cursor: not-allowed;

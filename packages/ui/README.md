@@ -305,6 +305,17 @@ todos. Lo que sí conviene es que cada app lo escriba UNA vez en un chasis propi
 pantallas; si cada una elige su orden, dos listados que se abren uno después del otro se leen
 distinto. `demo/views/screens/` muestra uno armado.
 
+## Personalizar
+
+Tres puertas, de la más barata a la más cara: **tokens** `--kapi-*` (o `brandTheme`, que los
+escribe inline), **`classNames`** para ponerle tu clase a una parte, y **CSS propio**.
+
+Si vas por el CSS propio, leé [`docs/personalizar.md`](./docs/personalizar.md) ANTES de escribir
+una regla: el CSS base se escribe entero bajo `.kapi`, así que cada regla base pesa (0,2,0) y una
+regla tuya de una sola clase **pierde siempre**, esté escrita después o no. Hay que escribir
+`.kapi .mi-clase`. Es lo primero que necesita saber quien quiera personalizarla y es lo que más
+tiempo hace perder cuando no se sabe.
+
 ## Inventario de componentes
 
 Todos los componentes que exporta el paquete, por área. Las props de cada uno están en la vista
