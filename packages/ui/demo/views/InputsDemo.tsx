@@ -612,6 +612,31 @@ export const InputsDemo = () => {
               </span>
             </div>
 
+            {/*
+              Con ayuda la pila cambia de forma: la casilla deja de centrarse contra el bloque
+              entero y se alinea con la PRIMERA línea de la etiqueta. Está en el catálogo porque
+              esa alineación estuvo rota y no la vio nadie — ninguna captura la fijaba.
+            */}
+            <div className="kapi-gal__sub">Con ayuda</div>
+            <div className="kapi-gal__row">
+              <KapiCheckbox
+                label="Superadmin"
+                defaultChecked
+                help="Reparte este acceso, edita los parámetros del sistema y activa mantenimiento."
+              />
+              <KapiRadio
+                name="plan"
+                label="Plan anual"
+                defaultChecked
+                help="Se cobra una vez al año y sale un 20% menos que el mensual."
+              />
+              <KapiSwitch
+                label="Avisos por mail"
+                defaultChecked
+                help="Te avisamos de cada movimiento en tu legajo."
+              />
+            </div>
+
             <div className="kapi-gal__sub">Selección tipo caja</div>
             <div className="kapi-stacklist">
               {BOX_OPTS.map((o) => (

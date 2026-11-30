@@ -43,11 +43,18 @@
  * una línea y pasa a ser una pila, y la casilla deja de centrarse contra esa pila (quedaría a la
  * altura del renglón de abajo) para alinearse con la PRIMERA línea de la etiqueta.
  */
-.kapi-check--desc {
+/*
+ * Scopeadas bajo `.kapi` A PROPÓSITO: la base de `.kapi-check` vive en `styles/kapi.css`, que se
+ * escribe entera bajo `.kapi` para no tocar el host. Sin ese prefijo esta modificadora pesa
+ * (0,1,0) contra una base de (0,2,0) y no hace nada, por más que esté escrita después.
+ */
+.kapi .kapi-check--desc {
   align-items: start;
 }
 
-.kapi-check--desc .kapi-check input {
+/* El `<input>` es hijo DIRECTO de la modificadora, no de un `.kapi-check` anidado: no existe tal
+   cosa, la modificadora ES el `.kapi-check`. */
+.kapi .kapi-check--desc > input {
   margin-top: 1px;
 }
 

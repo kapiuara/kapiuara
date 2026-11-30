@@ -4,6 +4,18 @@
 
 ### Agregado
 
+- La regresión visual fotografía TODAS las pestañas del catálogo, no sólo la que abre sola.
+  Medido: 8 vistas con pestañas y 18 pestañas que ninguna captura miraba nunca — casillas, radios,
+  interruptores, fechas, sliders y archivos entre ellas. El gate decía 454 capturas y la mitad del
+  catálogo no entraba. Son 86 capturas nuevas; ninguna existente cambió.
+
+- La alineación de casilla y radio CON ayuda nunca se aplicó. `styles/kapi.css` se escribe entera
+  bajo `.kapi`, así que `.kapi .kapi-check { align-items: center }` (0,2,0) le ganaba a
+  `.kapi-check--desc { align-items: start }` (0,1,0) por más que estuviera escrita después. La
+  casilla se dibujaba centrada contra todo el bloque de ayuda en vez de alinearse con la primera
+  línea de la etiqueta. Un test nuevo (`scripts/cssEspecificidad.test.mjs`) compara propiedad
+  contra propiedad y falla cuando una modificadora pelea una que su base ya fija con más peso.
+
 - La ayuda de casilla, radio e interruptor ya no se mete en el NOMBRE del control. Vive dentro del
   mismo `<label>`, así que el nombre accesible salía «Superadmin Control total.» y, como
   `aria-describedby` apunta a lo mismo, el lector la decía dos veces: una como nombre y otra como
