@@ -1,9 +1,6 @@
 /* KapiTable: estilos nuevos (sorting, relleno de virtualización). Las bases viven en styles/kapi.css; los estados
    indeterminado y deshabilitado del checkbox, en inputs/checkControl.css. */
 
-.kapi-check--block {
-  display: flex;
-}
 .kapi-table2 .kapi-table-pad {
   padding: 0;
 }
