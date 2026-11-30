@@ -23,6 +23,13 @@
 - **`showRange`** apaga el resumen «1–10 de 42» de la izquierda. Una pantalla que ya dice
   cuántos resultados hay no necesita que el paginador lo repita.
 
+### Corregido
+
+- **Un botón dibujado como enlace ya no sale subrayado.** `render={<Link/>}` produce un `<a>`, y
+  `.kapi-btn` no apagaba el subrayado del navegador: todo botón-enlace aparecía subrayado y cada
+  consumidor se escribía la misma línea de CSS. No hay botón subrayado en ningún diseño, así que
+  lo apaga la clase.
+
 - **Cambio de contrato**: el panel de `KapiContextSlot` se llama como su título.
 
   El `<aside>` es un landmark, así que necesita nombre, y el nombre caía SIEMPRE en la constante

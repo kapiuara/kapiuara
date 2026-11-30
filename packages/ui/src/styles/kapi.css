@@ -454,6 +454,9 @@
     justify-content: center;
     gap: 7px;
     cursor: pointer;
+    /* Un botón dibujado con `render={<Link/>}` es un `<a>`, y el navegador lo subraya. No hay
+       botón subrayado en ningún diseño: la clase lo apaga para las dos formas. */
+    text-decoration: none;
   }
   .kapi-btn--primary {
     background: var(--kapi-primary);

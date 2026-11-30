@@ -34,10 +34,9 @@ consumidor se escribe su propia clase.
    `<div class="kapi-inputbox">` con el campo adentro como `.kapi-inputbox__control`. Quien
    escriba CSS contra `.kapi-input` no toca la segunda forma y no hay nada que se lo diga.
 
-4. **Un botón que se dibuja como enlace queda subrayado.** `KapiButton render={<Link/>}` emite
-   `<a class="kapi-btn">`, y `.kapi-btn` no apaga el subrayado del navegador. El `Button` de Mantine
-   sí lo apagaba, así que todo botón-enlace del consumidor aparece subrayado al migrar. Es una línea
-   de CSS en la librería (`text-decoration: none`), y hoy la escribe cada consumidor.
+4. ~~**Un botón que se dibuja como enlace queda subrayado.**~~ **ARREGLADO en 0.31.0**:
+   `.kapi-btn` apaga el subrayado. `render={<Link/>}` emite un `<a>` y el navegador lo subrayaba,
+   así que cada consumidor escribía la misma línea de CSS.
 
 5. **`KapiTooltip` no tiene flecha.** Mantine traía `withArrow` + `arrowSize`, y el globo sin flecha
    no apunta a nada cuando hay varios disparadores cerca. No hay prop equivalente ni forma de
@@ -54,13 +53,24 @@ consumidor se escribe su propia clase.
    estructura interna: el día que el botón deje de ser `.kapi-btn`, el consumidor se rompe sin aviso.
    Falta un `triggerClassName`, como el `fieldClassName` de los campos.
 
-8. **El chevron de `KapiMenuButton` mide `size={15} strokeWidth={2.2}` y no se corrige por CSS.**
-   El default de `lucide-react` es 16 / 2, así que un consumidor que ya dibujaba el suyo con lucide
-   cambia de ancho al migrar — un píxel de glifo, que con el grupo anclado a la derecha corre todo
-   lo que tiene al lado. Y **no se arregla con CSS**: `stroke-width` en un SVG se escala con el
-   viewBox, así que pisarlo adelgaza el trazo y empeora la diferencia (medido: 166 → 646 píxeles).
-   La única salida hoy es `chevron={false}` y dibujar el ícono a mano. Debería aceptar el tamaño, o
-   usar los defaults de lucide.
+8. **`KapiIconButton` no acepta `variant` ni `tone`, y eso lo vuelve una trampa.** Dibuja siempre
+   `.kapi-btn .kapi-btn--icon`, o sea con fondo y borde. Un botón de ícono sin fondo —el de tema en
+   una cabecera, por ejemplo— **sí se puede**, pero con `KapiButton iconOnly variant="ghost"`, que
+   no es donde nadie lo busca: el componente que se llama "botón de ícono" es el que no puede. O
+   acepta las mismas props de aspecto, o sobra.
+
+9. **No había paginación numerada.** `KapiPagination` sólo dibujaba un rango con flechas, que
+   sirve para avanzar de a una página pero no para saltar a la 7. **ARREGLADO en 0.31.0** con
+   `variant="numbered"`. Lo encontró un front con cinco pantallas que paginan y ninguna podía
+   migrar.
+
+10. **El chevron de `KapiMenuButton` mide `size={15} strokeWidth={2.2}` y no se corrige por CSS.**
+    El default de `lucide-react` es 16 / 2, así que un consumidor que ya dibujaba el suyo con lucide
+    cambia de ancho al migrar — un píxel de glifo, que con el grupo anclado a la derecha corre todo
+    lo que tiene al lado. Y **no se arregla con CSS**: `stroke-width` en un SVG se escala con el
+    viewBox, así que pisarlo adelgaza el trazo y empeora la diferencia (medido: 166 → 646 píxeles).
+    La única salida hoy es `chevron={false}` y dibujar el ícono a mano. Debería aceptar el tamaño, o
+    usar los defaults de lucide.
 
 ## Contraste
 
