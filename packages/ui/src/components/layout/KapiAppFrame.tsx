@@ -48,6 +48,40 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    */
   contentLabel?: string | undefined;
   /**
+   * Lo PRIMERO del DOM, antes de la cabecera y fuera del layout.
+   *
+   * Para lo que tiene que estar antes que todo lo demás en orden de lectura y de tabulación: un
+   * enlace de «saltar al contenido», un aviso de sesión por vencer, una barra de modo prueba.
+   * No lleva estilo propio: lo pone quien lo usa.
+   */
+  before?: ReactNode;
+  /**
+   * `id` del contenido. Hace falta cuando algo tiene que apuntarlo: un enlace de saltar al
+   * contenido (`href="#contenido"`), un `aria-controls`, un ancla. El `id` suelto del
+   * componente va a la raíz, que no es lo que ese enlace quiere.
+   */
+  contentId?: string | undefined;
+  /**
+   * Cómo se sostienen la cabecera y los paneles.
+   *
+   * - `"flow"` (default): son hermanos de un flex y el `<main>` es el ÚNICO que scrollea. El
+   *   documento mide la ventana. Es el modelo más simple y no hay que compensar con relleno
+   *   nada que salga del flujo.
+   * - `"fixed"`: están en `position: fixed` y scrollea el DOCUMENTO; el contenido se corre con
+   *   relleno para dejarles lugar. Hace falta cuando algo necesita que el documento tenga el
+   *   alto real del contenido — una captura `fullPage`, imprimir, un `scrollIntoView` del host
+   *   o un ancla `#id`. En `flow` esas cosas ven una página del alto de la ventana.
+   *
+   * @default "flow"
+   */
+  layout?: "flow" | "fixed" | undefined;
+  /**
+   * Ancho del panel izquierdo. SÓLO en `layout="fixed"`: ahí el marco tiene que saberlo para
+   * correr el contenido, porque un elemento fijo no empuja a nadie. En `flow` lo decide el
+   * panel y el marco no necesita enterarse.
+   */
+  panelWidth?: KapiGap | undefined;
+  /**
    * Elemento del contenido. `main` es lo correcto cuando el marco ES la página, y por eso es el
    * default. Un `<main>` NO puede ir dentro de otro landmark: si el marco vive adentro de una
    * página que ya tiene el suyo —un panel embebido, una vista de catálogo, un widget—, poné
@@ -96,6 +130,10 @@ export function KapiAppFrame({
   contentPadding,
   contentLabel,
   contentAs: Contenido = "main",
+  layout = "flow",
+  panelWidth,
+  before,
+  contentId,
   className,
   classNames,
   style,
@@ -103,9 +141,11 @@ export function KapiAppFrame({
 }: KapiAppFrameProps) {
   const alto = gapValue(headerHeight);
   const relleno = gapValue(contentPadding);
+  const anchoPanel = gapValue(panelWidth);
   const vars = {
     ...(alto === undefined ? {} : { "--kapi-frame-header": alto }),
-    ...(relleno === undefined ? {} : { "--kapi-frame-pad": relleno })
+    ...(relleno === undefined ? {} : { "--kapi-frame-pad": relleno }),
+    ...(anchoPanel === undefined ? {} : { "--kapi-frame-panel": anchoPanel })
   } as Record<string, string>;
 
   return (
@@ -116,15 +156,19 @@ export function KapiAppFrame({
         FRAME_SLOTS,
         "root",
         classNames,
-        header == null ? `kapi-frame--sin-cabecera ${className ?? ""}`.trim() : className
+        layout === "fixed" && "kapi-frame--fijo",
+        header == null && "kapi-frame--sin-cabecera",
+        className
       )}
       style={{ ...vars, ...style }}
     >
+      {before}
       {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
       <div {...slot(FRAME_SLOTS, "body", classNames)}>
         {panel}
         <Contenido
           {...slot(FRAME_SLOTS, "content", classNames)}
+          {...(contentId === undefined ? {} : { id: contentId })}
           tabIndex={-1}
           {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
         >

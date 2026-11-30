@@ -81,6 +81,45 @@ describe("KapiAppFrame", () => {
     expect(container.querySelector("section")?.getAttribute("aria-label")).toBe("Panel");
   });
 
+  it('`layout="fixed"` marca la raíz, que es lo que cambia el modelo entero', () => {
+    const { container } = render(
+      <KapiAppFrame layout="fixed" panelWidth={240} headerHeight={64} header={<span>x</span>}>
+        y
+      </KapiAppFrame>
+    );
+    const raiz = container.querySelector<HTMLElement>(".kapi-frame");
+    expect(raiz?.className).toContain("kapi-frame--fijo");
+    // El ancho del panel SÓLO viaja en este modo: un elemento fijo no empuja a nadie, así que
+    // el marco tiene que saberlo para correr el contenido con relleno.
+    expect(raiz?.style.getPropertyValue("--kapi-frame-panel")).toBe("240px");
+  });
+
+  it("en flujo no marca nada, que es el default", () => {
+    const { container } = render(<KapiAppFrame>x</KapiAppFrame>);
+    expect(container.querySelector(".kapi-frame")?.className).not.toContain("kapi-frame--fijo");
+  });
+
+  it("`before` va PRIMERO en el DOM, antes de la cabecera", () => {
+    // Es lo que necesita un enlace de «saltar al contenido»: ser el primer foco de la página.
+    // Si queda después de la cabecera ya hay que tabular por media app para llegar.
+    const { container } = render(
+      <KapiAppFrame before={<a href="#c">Saltar</a>} header={<button type="button">b</button>}>
+        x
+      </KapiAppFrame>
+    );
+    expect(container.querySelector("a, button")?.textContent).toBe("Saltar");
+  });
+
+  it("`contentId` va al contenido, no a la raíz: es lo que apunta el enlace de salto", () => {
+    const { container } = render(
+      <KapiAppFrame contentId="contenido" id="marco">
+        x
+      </KapiAppFrame>
+    );
+    expect(container.querySelector("main")?.id).toBe("contenido");
+    expect(container.querySelector(".kapi-frame")?.id).toBe("marco");
+  });
+
   it("acepta los dos paneles y los pone de cada lado del contenido", () => {
     const { container } = render(
       <KapiAppFrame panel={<nav>izq</nav>} panelRight={<aside>der</aside>}>
