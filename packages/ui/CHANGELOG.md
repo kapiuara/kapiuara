@@ -4,6 +4,17 @@
 
 ### Agregado
 
+- **Un control deshabilitado ahora se ve deshabilitado entero.** `.kapi-check` atenuaba la caja
+  al 40% y dejaba la etiqueta a pleno: la mitad del control decía «no se puede» y la otra mitad
+  decía «sí», y lo que se lee primero es el texto. Ahora la etiqueta baja a `--kapi-muted` —menos
+  que la caja, porque un requisito deshabilitado se sigue leyendo— y el cursor es `not-allowed`
+  en todo el control.
+
+- **`docs/personalizar.md`**: cómo personalizar la librería y, sobre todo, la trampa que cuesta
+  una tarde. El CSS base se escribe entero bajo `.kapi`, así que cada regla base pesa (0,2,0) y
+  una regla de una sola clase escrita por quien consume **pierde siempre**, esté escrita después
+  o no. Hay que escribir `.kapi .mi-clase`. Estaba en el código y en ningún texto.
+
 - **`pnpm migrate-kapi <ruta>`**: un codemod para los renombres de la PROPIA librería, no sólo
   para migrar desde Mantine. Aplica la tabla de «Quitado (rompe)» de la 0.26.0 y la 0.27.0: el
   `variant` combinado de `KapiButton`/`KapiMenuButton` separado en `tone` + `variant` (las 24
