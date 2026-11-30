@@ -34,6 +34,34 @@ consumidor se escribe su propia clase.
    `<div class="kapi-inputbox">` con el campo adentro como `.kapi-inputbox__control`. Quien
    escriba CSS contra `.kapi-input` no toca la segunda forma y no hay nada que se lo diga.
 
+4. **Un botón que se dibuja como enlace queda subrayado.** `KapiButton render={<Link/>}` emite
+   `<a class="kapi-btn">`, y `.kapi-btn` no apaga el subrayado del navegador. El `Button` de Mantine
+   sí lo apagaba, así que todo botón-enlace del consumidor aparece subrayado al migrar. Es una línea
+   de CSS en la librería (`text-decoration: none`), y hoy la escribe cada consumidor.
+
+5. **`KapiTooltip` no tiene flecha.** Mantine traía `withArrow` + `arrowSize`, y el globo sin flecha
+   no apunta a nada cuando hay varios disparadores cerca. No hay prop equivalente ni forma de
+   agregarla por CSS sin conocer la colocación resuelta, que la decide el componente.
+
+6. **`KapiTooltip` envuelve al disparador en un `span.kapi-tip` `inline-flex`.** Mantine clonaba el
+   hijo y le ponía los handlers encima, sin nodo nuevo. Con el `span` en el medio, un hijo que era
+   flex item de su contenedor deja de serlo: donde se estiraba, ahora mide su contenido. El
+   consumidor lo descubre por el layout roto, no por la API. Si el envoltorio es necesario, debería
+   heredar la participación en el flex del padre, o exponerse como `wrapperClassName`.
+
+7. **`KapiMenuButton` no expone ranura para su `<button>` interno.** `className` cae en la raíz, así
+   que ajustar el disparador obliga a escribir `.mi-clase .kapi-btn`, que es acoplarse a la
+   estructura interna: el día que el botón deje de ser `.kapi-btn`, el consumidor se rompe sin aviso.
+   Falta un `triggerClassName`, como el `fieldClassName` de los campos.
+
+8. **El chevron de `KapiMenuButton` mide `size={15} strokeWidth={2.2}` y no se corrige por CSS.**
+   El default de `lucide-react` es 16 / 2, así que un consumidor que ya dibujaba el suyo con lucide
+   cambia de ancho al migrar — un píxel de glifo, que con el grupo anclado a la derecha corre todo
+   lo que tiene al lado. Y **no se arregla con CSS**: `stroke-width` en un SVG se escala con el
+   viewBox, así que pisarlo adelgaza el trazo y empeora la diferencia (medido: 166 → 646 píxeles).
+   La única salida hoy es `chevron={false}` y dibujar el ícono a mano. Debería aceptar el tamaño, o
+   usar los defaults de lucide.
+
 ## Contraste
 
 El borde de la casilla sin marcar es `rgb(231, 227, 244)` sobre blanco: ~1.2:1, muy por debajo del
