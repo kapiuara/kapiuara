@@ -12,6 +12,7 @@ import { renderKapi } from "../test/renderKapi";
 
 const {
   KapiAccessCard,
+  KapiAppFrame,
   KapiAccordion,
   KapiAccountMenu,
   KapiAlert,
@@ -820,6 +821,7 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiAccessCard {...P} ref={r} icon={null} title="Ir" href="/x" />,
     tag: "A"
   },
+  KapiAppFrame: { render: (r) => <KapiAppFrame {...P} ref={r} />, tag: "DIV" },
   KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
   KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
   KapiCodeBlock: { render: (r) => <KapiCodeBlock {...P} code="x" ref={r} />, tag: "FIGURE" },

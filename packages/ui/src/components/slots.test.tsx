@@ -33,6 +33,7 @@ import { KapiMasonry } from "./layout/KapiMasonry";
 import { KapiNotificationBell } from "./layout/KapiNotificationBell";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
+import { KapiAppFrame } from "./layout/KapiAppFrame";
 import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
 import { KapiSelect } from "./inputs/KapiSelect";
@@ -1391,6 +1392,22 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             onChange={() => {}}
             classNames={m}
           />
+        )
+      }
+    ]
+  }),
+  frame: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiAppFrame
+            classNames={m}
+            header={<span>Cabecera</span>}
+            headerHeight={52}
+            panel={<nav aria-label="Secciones">panel</nav>}
+          >
+            <p>Una página con cabecera y panel.</p>
+          </KapiAppFrame>
         )
       }
     ]

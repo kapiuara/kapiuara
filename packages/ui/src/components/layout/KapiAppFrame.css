@@ -1,0 +1,57 @@
+/*
+ * El marco de una app con cabecera y panel lateral.
+ *
+ * Son cuatro reglas y existe porque CADA consumidor las venía reescribiendo con su propio
+ * prefijo. Medido sobre cuatro apps reales: dos usaban el `AppShell` de Mantine con 240px de
+ * barra y 68 de riel —el mismo número, escrito dos veces por separado—, una se escribió el
+ * layout a mano dejando un comentario de por qué `KapiShell` no le servía, y la cuarta usaba
+ * 258px. Cuatro anchos distintos porque ningún componente era dueño de esa decisión.
+ *
+ * Lo que lo hace reutilizable donde `KapiShell` no lo era: NO es dueño del panel. Le pasás el
+ * que quieras —un `KapiContextSlot`, un `KapiRail`, tu propia navegación— y el marco sólo
+ * resuelve dónde va. `KapiShell` trae su propio riel y su propio panel, y por eso el que
+ * necesita otra cosa termina escribiéndose el layout entero.
+ *
+ * Es flujo normal, no posición fija: el panel y el contenido son hermanos de un flex. Eso
+ * evita tener que compensar con relleno lo que un elemento fijo saca del flujo, que es de
+ * dónde salían los `calc(var(--navbar-offset) + var(--padding))` del marco que reemplaza.
+ */
+.kapi .kapi-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--kapi-bg);
+}
+
+/* `flex: none` y no una altura suelta: con `flex: 1` en el cuerpo, la cabecera se encogería
+   cuando el contenido empuja. */
+.kapi .kapi-frame__header {
+  flex: none;
+  height: var(--kapi-frame-header, auto);
+}
+
+/*
+ * `min-height: 0` es la línea que no se puede sacar. Un hijo de flex arranca con
+ * `min-height: auto`, que le impide achicarse por debajo de su contenido: sin esto el cuerpo
+ * crece con el contenido en vez de dejar scrollear al `__content`, y el panel lateral se
+ * estira hasta el largo de la página más larga.
+ */
+.kapi .kapi-frame__body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* `min-width: 0` por lo mismo que el `min-height` de arriba, pero en el otro eje: sin esto una
+   tabla ancha o una línea de código larga ensanchan el contenido y empujan al panel fuera. */
+.kapi .kapi-frame__content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--kapi-frame-pad, var(--kapi-space-8));
+}
+
+/* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */
+.kapi .kapi-frame--sin-cabecera .kapi-frame__body {
+  flex: 1;
+}
