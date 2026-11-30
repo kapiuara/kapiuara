@@ -55,3 +55,57 @@
 .kapi .kapi-frame--sin-cabecera .kapi-frame__body {
   flex: 1;
 }
+
+/* ---------------------------------------------------------------------------
+   `layout="fixed"`: cabecera y paneles en posición fija, scrollea el DOCUMENTO.
+
+   Hace falta cuando algo necesita que el documento tenga el alto REAL del
+   contenido: una captura `fullPage`, imprimir, un `scrollIntoView` del host, un
+   ancla `#id`. En el modo de flujo todo eso ve una página del alto de la
+   ventana, porque el único que scrollea es el `<main>`.
+
+   El precio es el que paga cualquier elemento fijo: no empuja a nadie, así que
+   hay que correr el contenido con relleno. Por eso acá —y sólo acá— el marco
+   necesita saber el ancho del panel.
+
+   Los valores salen del CSS compilado de `@mantine/core`, que es de donde venían
+   dos de los cuatro consumidores que escribieron esto a mano.
+   --------------------------------------------------------------------------- */
+.kapi .kapi-frame--fijo {
+  display: block;
+  min-height: 100dvh;
+}
+
+.kapi .kapi-frame--fijo > .kapi-frame__header {
+  position: fixed;
+  top: 0;
+  inset-inline-start: var(--kapi-frame-panel, 0px);
+  inset-inline-end: 0;
+  z-index: 100;
+}
+
+.kapi .kapi-frame--fijo > .kapi-frame__body {
+  display: block;
+  min-height: 0;
+}
+
+/*
+ * El panel, hijo directo del cuerpo. `> *` y no una clase propia porque el panel lo pone quien
+ * consume: puede ser un `KapiContextSlot`, un `KapiRail` o un `<nav>` pelado, y el marco no
+ * puede saber su clase. El `:not()` deja afuera al contenido, que es su hermano.
+ */
+.kapi .kapi-frame--fijo > .kapi-frame__body > *:not(.kapi-frame__content) {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  width: var(--kapi-frame-panel, auto);
+  height: 100dvh;
+  z-index: 101;
+}
+
+.kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content {
+  overflow-y: visible;
+  min-height: 100dvh;
+  padding-inline-start: calc(var(--kapi-frame-panel, 0px) + var(--kapi-frame-pad, var(--kapi-space-8)));
+  padding-top: calc(var(--kapi-frame-header, 0px) + var(--kapi-frame-pad, var(--kapi-space-8)));
+}

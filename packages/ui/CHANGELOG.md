@@ -29,9 +29,15 @@
   entero. Los dos siguen existiendo: `KapiShell` para el marco opinado de Kapi, `KapiAppFrame`
   para armarlo con las piezas que quieras.
 
-  Es flujo normal, no posición fija: el panel y el contenido son hermanos de un flex y el
-  `<main>` es el único que scrollea, así que no hay que compensar con relleno lo que un elemento
-  fijo saca del flujo.
+  Trae los dos modelos, porque los cuatro consumidores usaban los dos. `layout="flow"` (default)
+  los hace hermanos de un flex y deja que scrollee sólo el `<main>`: el documento mide la
+  ventana. `layout="fixed"` los pone en posición fija y deja que scrollee el DOCUMENTO, que es
+  lo que hace falta cuando algo necesita el alto real del contenido — una captura `fullPage`,
+  imprimir, un `scrollIntoView` o un ancla `#id`.
+
+  Además `before` (lo primero del DOM, para un enlace de «saltar al contenido»), `contentId`
+  (para que ese enlace tenga a quién apuntar) y `contentAs` (un `<main>` no puede ir dentro de
+  otro landmark, así que un marco embebido va con `section` o `div`).
 
 - **Un control deshabilitado ahora se ve deshabilitado entero.** `.kapi-check` atenuaba la caja
   al 40% y dejaba la etiqueta a pleno: la mitad del control decía «no se puede» y la otra mitad
