@@ -4,6 +4,35 @@
 
 ### Agregado
 
+- **Cambio de contrato**: el panel de `KapiContextSlot` se llama como su título.
+
+  El `<aside>` es un landmark, así que necesita nombre, y el nombre caía SIEMPRE en la constante
+  `labels.region` («Panel contextual»): el `title` que escribe quien consume no entraba. Dos
+  consecuencias: con dos paneles en una pantalla quedaban dos landmarks idénticos —`axe` lo marca
+  con `landmark-unique`— y quien usa lector oía «Panel contextual» mientras quien ve leía
+  «Secciones». Ahora lo nombra su propio título vía `aria-labelledby`, que además no puede
+  desincronizarse del texto porque es el mismo nodo.
+
+  `labels.region` sigue vivo para un `title` que no es texto (un ícono, un nodo sin palabras),
+  donde apuntar ahí daría un nombre vacío. Un `aria-label` explícito gana como siempre.
+
+- **`KapiAppFrame`**: el marco de una app — cabecera arriba, panel(es) al costado, contenido en
+  el medio. Son cuatro reglas de flex y existe porque CADA consumidor las venía reescribiendo con
+  su propio prefijo. Medido sobre cuatro apps reales: dos usaban `AppShell` de Mantine con 240px
+  de barra y 68 de riel —el mismo número, escrito dos veces por separado—, una se escribió el
+  layout a mano dejando un comentario de por qué `KapiShell` no le servía, y la cuarta usaba
+  258px. Cuatro anchos distintos porque ningún componente era dueño de esa decisión.
+
+  Lo que lo hace reutilizable donde `KapiShell` no lo era: **no es dueño del panel**. Le pasás el
+  que quieras —un `KapiContextSlot`, un `KapiRail`, tu propia navegación— y el marco sólo
+  resuelve dónde va. `KapiShell` trae los suyos, y el que necesita otros se escribe el layout
+  entero. Los dos siguen existiendo: `KapiShell` para el marco opinado de Kapi, `KapiAppFrame`
+  para armarlo con las piezas que quieras.
+
+  Es flujo normal, no posición fija: el panel y el contenido son hermanos de un flex y el
+  `<main>` es el único que scrollea, así que no hay que compensar con relleno lo que un elemento
+  fijo saca del flujo.
+
 - **Un control deshabilitado ahora se ve deshabilitado entero.** `.kapi-check` atenuaba la caja
   al 40% y dejaba la etiqueta a pleno: la mitad del control decía «no se puede» y la otra mitad
   decía «sí», y lo que se lee primero es el texto. Ahora la etiqueta baja a `--kapi-muted` —menos

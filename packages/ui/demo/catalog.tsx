@@ -25,6 +25,7 @@ const PropsReferenceDemo = view(() => import("./views/PropsReferenceDemo"), "Pro
 const PlaygroundDemo = view(() => import("./views/PlaygroundDemo"), "PlaygroundDemo");
 const ContextMenuDemo = view(() => import("./views/ContextMenuDemo"), "ContextMenuDemo");
 const LayoutDemo = view(() => import("./views/LayoutDemo"), "LayoutDemo");
+const AppFrameDemo = view(() => import("./views/AppFrameDemo"), "AppFrameDemo");
 const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
 const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
@@ -179,6 +180,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },
       { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> },
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
+      { id: "marco-app", label: "Marco de aplicación", render: () => <AppFrameDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
       { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },

@@ -88,6 +88,7 @@ import { DATE_PICKER_SLOTS } from "./inputs/datePickerSlots";
 import { DATE_RANGE_PICKER_SLOTS } from "./inputs/dateRangePickerSlots";
 import { INPUT_GROUP_SLOTS } from "./inputs/inputGroupSlots";
 import { TOOLTIP_SLOTS } from "./overlays/tooltipSlots";
+import { FRAME_SLOTS } from "./layout/frameSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
 import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
@@ -191,6 +192,7 @@ export const KAPI_SLOTS = {
   dateRangePicker: DATE_RANGE_PICKER_SLOTS.parts,
   inputGroup: INPUT_GROUP_SLOTS.parts,
   tooltip: TOOLTIP_SLOTS.parts,
+  frame: FRAME_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,
   pageheader: PAGEHEADER_SLOTS.parts,

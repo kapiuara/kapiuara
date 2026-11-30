@@ -421,8 +421,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (27)
+### Estructura (28)
 
+- **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
 - **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
