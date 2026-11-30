@@ -19,6 +19,8 @@ export type KapiPaginationLabels = {
   lastPage: string;
   /** Conector del rango: "1–10 de 42". */
   of: string;
+  /** Prefijo del nombre accesible de cada número en `variant="numbered"`: "Página 7". */
+  page: string;
   /** Nombre de la navegación. */
   nav: string;
 };
@@ -30,6 +32,7 @@ const DEFAULT_LABELS: KapiPaginationLabels = {
   nextPage: "Página siguiente",
   lastPage: "Última página",
   of: "de",
+  page: "Página",
   nav: "Paginación"
 };
 
@@ -55,6 +58,29 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
    * @default true
    */
   showEdges?: boolean | undefined;
+  /**
+   * Resumen "1–10 de 42" a la izquierda. Se apaga cuando la pantalla ya dice cuántos resultados
+   * hay y repetirlo sobra.
+   * @default true
+   */
+  showRange?: boolean | undefined;
+  /**
+   * `range` escribe "3 / 20" entre las flechas; `numbered` dibuja la tira de números con saltos
+   * (`1 2 3 … 20`), que es la forma habitual cuando la persona salta a una página concreta.
+   * @default "range"
+   */
+  variant?: "range" | "numbered" | undefined;
+  /**
+   * Páginas a cada lado de la actual en `numbered`. Con 0, la tira se reduce a los extremos y la
+   * actual, que es lo que entra en un teléfono.
+   * @default 1
+   */
+  siblings?: number | undefined;
+  /**
+   * Páginas fijas en cada extremo en `numbered`.
+   * @default 1
+   */
+  boundaries?: number | undefined;
   /** Textos fijos (clave `pagination`). */
   labels?: KapiLabelsOverride<KapiPaginationLabels> | undefined;
   /** Clases por parte: `classNames={{ button: "mi-boton" }}`. Se suman a las propias. */
@@ -62,7 +88,8 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
 };
 
 /**
- * Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página). Comparte el pie con la tabla.
+ * Paginador standalone (rango o tira numerada, primera/anterior/siguiente/última y tamaño de página).
+ * Comparte el pie con la tabla.
  * En los extremos, los botones que no pueden avanzar quedan `aria-disabled` (siguen enfocables e ignoran la activación)
  * para que el foco no se pierda al llegar a la primera o la última página.
  */
@@ -74,6 +101,10 @@ export function KapiPagination({
   pageSizeOptions,
   onPageSizeChange,
   showEdges = true,
+  showRange = true,
+  variant = "range",
+  siblings = 1,
+  boundaries = 1,
   labels,
   classNames,
   className,
@@ -100,6 +131,10 @@ export function KapiPagination({
       pageSizeOptions={pageSizeOptions}
       onPageSizeChange={onPageSizeChange}
       showEdges={showEdges}
+      showRange={showRange}
+      variant={variant}
+      siblings={siblings}
+      boundaries={boundaries}
       labels={text}
       classNames={classNames}
     />

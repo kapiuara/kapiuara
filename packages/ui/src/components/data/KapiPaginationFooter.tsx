@@ -4,6 +4,7 @@ import { KapiSelect } from "../inputs/KapiSelect";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { PAGINATION_SLOTS } from "./paginationSlots";
+import { pageItems } from "./paginationPagesLogic";
 import type { KapiPaginationInfo } from "./tableLogic";
 import "./KapiTable.css";
 
@@ -15,6 +16,8 @@ export type KapiPaginationFooterLabels = {
   nextPage: string;
   lastPage: string;
   of: string;
+  /** Prefijo del nombre accesible de cada número: "Página 7". */
+  page: string;
 };
 
 type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
@@ -28,6 +31,14 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   onPageSizeChange?: ((pageSize: number) => void) | undefined;
   /** Botones de primera y última página. */
   showEdges: boolean;
+  /** Resumen "1–10 de 42" a la izquierda. @default true */
+  showRange?: boolean | undefined;
+  /** `range` dibuja "3 / 20"; `numbered`, la tira de números. @default "range" */
+  variant?: "range" | "numbered" | undefined;
+  /** Vecinos a cada lado de la actual (sólo `numbered`). @default 1 */
+  siblings?: number | undefined;
+  /** Páginas fijas en cada extremo (sólo `numbered`). @default 1 */
+  boundaries?: number | undefined;
   labels: KapiPaginationFooterLabels;
   /** Clases por parte; sólo las pasa `KapiPagination` (ver `paginationSlots.ts`). */
   classNames?: KapiClassNames<"pagination"> | undefined;
@@ -50,6 +61,10 @@ export function KapiPaginationFooter({
   pageSizeOptions,
   onPageSizeChange,
   showEdges,
+  showRange = true,
+  variant = "range",
+  siblings = 1,
+  boundaries = 1,
   labels,
   className,
   classNames,
@@ -61,9 +76,11 @@ export function KapiPaginationFooter({
        `slotCatalog.ts`. `slot()` sólo trae `className` y `data-slot`, así que no pisa nada más. */
     <Root {...slot(PAGINATION_SLOTS, "root", classNames, className)} {...rest}>
       <div {...slot(PAGINATION_SLOTS, "left", classNames)}>
-        <span>
-          {info.from}–{info.to} {labels.of} {total}
-        </span>
+        {showRange && (
+          <span>
+            {info.from}–{info.to} {labels.of} {total}
+          </span>
+        )}
         {pageSizeOptions && onPageSizeChange && (
           <div {...slot(PAGINATION_SLOTS, "pageSize", classNames)}>
             <span>{labels.rowsPerPage}</span>
@@ -105,9 +122,40 @@ export function KapiPaginationFooter({
         >
           <ChevronLeft className="kapi-flip-rtl" size={16} strokeWidth={2} />
         </button>
-        <span {...slot(PAGINATION_SLOTS, "page", classNames)} aria-live="polite">
-          {info.page} / {info.totalPages}
-        </span>
+        {variant === "range" ? (
+          <span {...slot(PAGINATION_SLOTS, "page", classNames)} aria-live="polite">
+            {info.page} / {info.totalPages}
+          </span>
+        ) : (
+          <span {...slot(PAGINATION_SLOTS, "pages", classNames)}>
+            {pageItems({
+              page: info.page,
+              totalPages: info.totalPages,
+              siblings,
+              boundaries
+            }).map((item, i) =>
+              item === "gap" ? (
+                /* El salto es decoración: `aria-hidden` para que no se lea "…" entre números. */
+                <span key={`gap-${i}`} {...slot(PAGINATION_SLOTS, "gap", classNames)} aria-hidden="true">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  {...slot(PAGINATION_SLOTS, "button", classNames)}
+                  aria-label={`${labels.page} ${item}`}
+                  aria-current={item === info.page ? "page" : undefined}
+                  onClick={() => {
+                    if (item !== info.page) onPageChange(item);
+                  }}
+                >
+                  {item}
+                </button>
+              )
+            )}
+          </span>
+        )}
         <button
           type="button"
           {...slot(PAGINATION_SLOTS, "button", classNames)}
