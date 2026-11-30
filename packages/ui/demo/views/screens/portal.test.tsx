@@ -11,7 +11,9 @@ const mount = () => renderKapi(<PortalPanel ctx={ctx} />);
 describe("Portal · panel (demo, DOM)", () => {
   it("dibuja los ítems con su aviso accesible y marca el activo", () => {
     mount();
-    const panel = screen.getByRole("complementary", { name: "Panel contextual" });
+    // "Mi trabajo" y no "Panel contextual": el landmark se llama como su título, que es lo
+    // que se lee en pantalla. Antes caía en una constante y quien usaba lector oía otra cosa.
+    const panel = screen.getByRole("complementary", { name: "Mi trabajo" });
     const toca = within(panel).getByRole("button", { name: /Te toca a ti/ });
     expect(toca).toHaveAttribute("aria-current", "page");
     expect(toca).toHaveTextContent(`${bucketCount("toca")} te toca a ti`);

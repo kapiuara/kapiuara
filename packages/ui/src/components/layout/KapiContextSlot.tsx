@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -146,7 +147,22 @@ export const KapiContextSlot = ({
   ref
 }: KapiContextSlotProps) => {
   const tx = useLabels("contextSlot", DEFAULT_CONTEXT_SLOT_LABELS, labels);
-  const ariaLabel = ariaLabelProp ?? tx.region;
+  /*
+   * El `<aside>` es un landmark, así que NECESITA un nombre, y el nombre tiene que ser EL QUE SE
+   * VE. Antes caía siempre en la constante `tx.region` ("Panel contextual") y el `title` no
+   * entraba: con dos paneles en una pantalla quedaban dos landmarks idénticos —lo caza `axe` con
+   * `landmark-unique`— y quien usa lector oía «Panel contextual» mientras quien ve leía
+   * «Secciones». Ahora lo nombra su propio título vía `aria-labelledby`, que además no puede
+   * desincronizarse del texto: es el mismo nodo.
+   *
+   * Sólo cuando el título es TEXTO. `title` es un `ReactNode`, así que puede ser un ícono o un
+   * nodo sin palabras: apuntarle `aria-labelledby` ahí daría un nombre vacío, que es peor que
+   * uno genérico. En ese caso manda `labels.region`, que es traducible y para eso está.
+   */
+  const tituloId = useId();
+  const tituloEsTexto = typeof title === "string" && title.trim() !== "";
+  const nombrePorTitulo = ariaLabelProp === undefined && tituloEsTexto;
+  const ariaLabel = ariaLabelProp ?? (nombrePorTitulo ? undefined : tx.region);
   const right = side === "right";
   // Collapsing moves the panel toward its own edge; reopening points back to the content.
   const FoldIcon = right ? ChevronsRight : ChevronsLeft;
@@ -318,9 +334,12 @@ export const KapiContextSlot = ({
             con el panel en 44px y `visibility: hidden` en el interior, los 19 controles seguían
             recibiendo foco. En mini no va, porque ahí el interior ES la tira visible. */}
         <div {...slot(CONTEXT_SLOT_SLOTS, "inner", classNames)} inert={!isOpen && !mini}>
-          <aside {...slot(CONTEXT_SLOT_SLOTS, "panel", classNames)} aria-label={ariaLabel}>
+          <aside
+            {...slot(CONTEXT_SLOT_SLOTS, "panel", classNames)}
+            {...(ariaLabel === undefined ? { "aria-labelledby": tituloId } : { "aria-label": ariaLabel })}
+          >
             <div {...slot(CONTEXT_SLOT_SLOTS, "head", classNames)}>
-              <span>{title}</span>
+              <span id={tituloId}>{title}</span>
               <div {...slot(CONTEXT_SLOT_SLOTS, "actions", classNames)}>
                 {actions}
                 <button
