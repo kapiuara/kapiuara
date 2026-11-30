@@ -29,7 +29,7 @@ export const filterChipClasses = (
   [
     "kapi-filterpill",
     `kapi-filterpill--${item.tone ?? "neutral"}`,
-    size !== "md" && `kapi-filterpill--${size}`,
+    `kapi-filterpill--${size}`,
     active && "is-on"
   ]
     .filter(Boolean)

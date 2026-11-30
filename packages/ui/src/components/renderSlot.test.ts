@@ -32,8 +32,8 @@ describe("chainHandlers", () => {
 
 describe("mergeSlotProps", () => {
   it("une las clases: primero la del componente", () => {
-    const r = mergeSlotProps({ className: "kapi-btn" }, { className: "mia" });
-    expect(r["className"]).toBe("kapi-btn mia");
+    const r = mergeSlotProps({ className: "kapi-btn kapi-btn--md" }, { className: "mia" });
+    expect(r["className"]).toBe("kapi-btn kapi-btn--md mia");
   });
 
   it("funde los estilos y en un choque gana el consumidor", () => {
@@ -86,8 +86,8 @@ describe("mergeSlotProps", () => {
   });
 
   it("sin props del consumidor devuelve las propias", () => {
-    expect(mergeSlotProps({ className: "kapi-btn", id: "x" }, {})).toEqual({
-      className: "kapi-btn",
+    expect(mergeSlotProps({ className: "kapi-btn kapi-btn--md", id: "x" }, {})).toEqual({
+      className: "kapi-btn kapi-btn--md",
       id: "x"
     });
   });

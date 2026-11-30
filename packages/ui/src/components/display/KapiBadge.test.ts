@@ -6,20 +6,23 @@ const TONES: KapiTone[] = ["neutral", "primary", "success", "info", "warning", "
 
 describe("badgeClasses", () => {
   it("default: neutral, subtle, md", () => {
-    expect(badgeClasses()).toBe("kapi-badge kapi-badge--neutral");
+    expect(badgeClasses()).toBe("kapi-badge kapi-badge--neutral kapi-badge--md");
   });
   it.each(TONES)("variante %s (subtle)", (tone) => {
-    expect(badgeClasses({ tone })).toBe(`kapi-badge kapi-badge--${tone}`);
+    expect(badgeClasses({ tone })).toBe(`kapi-badge kapi-badge--${tone} kapi-badge--md`);
   });
   it.each(TONES)("variante %s (solid)", (tone) => {
-    expect(badgeClasses({ tone, variant: "solid" })).toBe(`kapi-badge kapi-badge--${tone} kapi-badge--solid`);
+    expect(badgeClasses({ tone, variant: "solid" })).toBe(
+      `kapi-badge kapi-badge--${tone} kapi-badge--solid kapi-badge--md`
+    );
   });
   it("subtle explícito no agrega clase de tono", () => {
     expect(badgeClasses({ variant: "subtle" })).not.toContain("solid");
   });
   it("size sm agrega la clase; md no", () => {
     expect(badgeClasses({ size: "sm" })).toBe("kapi-badge kapi-badge--neutral kapi-badge--sm");
-    expect(badgeClasses({ size: "md" })).not.toContain("--md");
+    // El tamaño por defecto AHORA también se lee en la clase: ver `components/sizeClass.test.tsx`.
+    expect(badgeClasses({ size: "md" })).toContain("kapi-badge--md");
   });
   it("combina todo y respeta className", () => {
     expect(badgeClasses({ tone: "danger", variant: "solid", size: "sm", className: "x" })).toBe(

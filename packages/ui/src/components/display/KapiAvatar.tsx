@@ -49,7 +49,7 @@ export const avatarClasses = ({
   [
     "kapi-avatar",
     family ? "kapi-avatar--family" : `kapi-avatar--${role}`,
-    typeof size === "string" && size !== "md" && `kapi-avatar--${size}`,
+    typeof size === "string" && `kapi-avatar--${size}`,
     className
   ]
     .filter(Boolean)

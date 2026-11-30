@@ -40,9 +40,7 @@ export const nombresPublicos = (program, entryFile) => {
   const checker = program.getTypeChecker();
   const fuente = program.getSourceFile(entryFile);
   const simbolo = fuente === undefined ? undefined : checker.getSymbolAtLocation(fuente);
-  return new Set(
-    (simbolo === undefined ? [] : checker.getExportsOfModule(simbolo)).map((s) => s.getName())
-  );
+  return new Set((simbolo === undefined ? [] : checker.getExportsOfModule(simbolo)).map((s) => s.getName()));
 };
 
 /**
@@ -104,9 +102,7 @@ describe("cobertura del README", () => {
     // nada. Hoy son 145; el piso es por abajo a propósito, para que no haya que tocarlo por cada
     // componente nuevo.
     expect(nombrados.size).toBeGreaterThan(100);
-    const fantasmas = [...nombrados].filter(
-      (n) => !publicos.has(n) && !FANTASMAS_PERMITIDOS.has(n)
-    );
+    const fantasmas = [...nombrados].filter((n) => !publicos.has(n) && !FANTASMAS_PERMITIDOS.has(n));
 
     expect(fantasmas, "el README los escribe pero `src/index.ts` no los exporta").toEqual([]);
   });

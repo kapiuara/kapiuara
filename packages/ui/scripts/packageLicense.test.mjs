@@ -39,7 +39,7 @@ const RAIZ = join(PAQUETES, "..");
 const POR_TEXTO = [
   [/^MIT License\b/m, "MIT"],
   [/^\s*Apache License\b/m, "Apache-2.0"],
-  [/^\s*GNU GENERAL PUBLIC LICENSE\b/mi, "GPL-3.0"],
+  [/^\s*GNU GENERAL PUBLIC LICENSE\b/im, "GPL-3.0"],
   [/Todos los derechos reservados|All rights reserved/i, "UNLICENSED"]
 ];
 

@@ -24,6 +24,4 @@ export const sinComentarios = (texto) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, (m, antes) => antes + " ".repeat(m.length - antes.length));
 
 /** Los módulos y paquetes que un archivo importa, sin lo que esté comentado. */
-export const idsImportados = (texto) => [
-  ...sinComentarios(texto).matchAll(DESDE)
-].map(([, id]) => id);
+export const idsImportados = (texto) => [...sinComentarios(texto).matchAll(DESDE)].map(([, id]) => id);

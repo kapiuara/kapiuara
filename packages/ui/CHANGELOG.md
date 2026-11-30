@@ -4,6 +4,15 @@
 
 ### Agregado
 
+- **Cambio de contrato**: el tamaño por DEFECTO ahora también se lee en la clase. `size="md"` no
+  emitía `kapi-btn--md`, así que una regla escrita contra esa clase no matcheaba nunca y había que
+  llegar por `:not(.kapi-btn--sm):not(.kapi-btn--lg)` — algo que sólo se descubre sondeando el DOM.
+  Peor: no era parejo, `KapiSelect` sí la emitía y había tests fijando las dos conductas. Ahora son
+  los doce componentes con tamaño, y `components/sizeClass.test.tsx` lo sostiene. `KapiIconButton`
+  queda afuera a propósito: es cuadrado y fijo, no tiene prop `size`.
+
+  Si tu CSS llegaba al tamaño por defecto con `:not(...)`, ahora podés pedirlo por su nombre.
+
 - La regresión visual fotografía TODAS las pestañas del catálogo, no sólo la que abre sola.
   Medido: 8 vistas con pestañas y 18 pestañas que ninguna captura miraba nunca — casillas, radios,
   interruptores, fechas, sliders y archivos entre ellas. El gate decía 454 capturas y la mitad del

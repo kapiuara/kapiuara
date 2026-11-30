@@ -6,9 +6,9 @@ import { ratingClasses } from "./KapiRating";
 
 describe("class builders", () => {
   it("textarea", () => {
-    expect(textareaClasses()).toBe("kapi-input kapi-textarea");
+    expect(textareaClasses()).toBe("kapi-input kapi-input--md kapi-textarea");
     expect(textareaClasses({ status: "err", autosize: true, className: "x" })).toBe(
-      "kapi-input kapi-input--err kapi-textarea kapi-textarea--auto x"
+      "kapi-input kapi-input--md kapi-input--err kapi-textarea kapi-textarea--auto x"
     );
   });
   it("slider", () => {
@@ -18,11 +18,11 @@ describe("class builders", () => {
     );
   });
   it("stepper", () => {
-    expect(stepperClasses()).toBe("kapi-stepper");
+    expect(stepperClasses()).toBe("kapi-stepper kapi-stepper--md");
     expect(stepperClasses({ size: "lg", className: "w" })).toBe("kapi-stepper kapi-stepper--lg w");
   });
   it("rating", () => {
-    expect(ratingClasses()).toBe("kapi-rating");
+    expect(ratingClasses()).toBe("kapi-rating kapi-rating--md");
     expect(ratingClasses({ size: "sm", interactive: true, disabled: true })).toBe(
       "kapi-rating kapi-rating--sm kapi-rating--interactive kapi-rating--disabled"
     );

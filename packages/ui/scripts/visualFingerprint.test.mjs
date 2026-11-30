@@ -226,7 +226,9 @@ describe("sin git el gate reclama, no adivina", () => {
         return false;
       }
     })();
-    expect(dentroDeUnRepo, `${fuera} quedó dentro de un repositorio git: este test necesita que no`).toBe(false);
+    expect(dentroDeUnRepo, `${fuera} quedó dentro de un repositorio git: este test necesita que no`).toBe(
+      false
+    );
     expect(() => currentFingerprint(fuera, TOKENS)).toThrowError(/necesita `git` y un repositorio/);
     // Y el motivo de git va EN el mensaje: un texto fijo mentiría cuando git está y se niega.
     let mensaje = "";
@@ -303,9 +305,13 @@ const sellar = (codigo, { destinoImposible = false } = {}) => {
   const usado = destinoImposible ? join(dir, "no-existe", "destino") : destino;
   let salida = 0;
   try {
-    execFileSync("sh", ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, usado], {
-      stdio: ["ignore", "ignore", "pipe"]
-    });
+    execFileSync(
+      "sh",
+      ["-c", `. "$1"; kapi_sellar_si_paso "$2" "$3" "$4"`, "sh", seal, String(codigo), origen, usado],
+      {
+        stdio: ["ignore", "ignore", "pipe"]
+      }
+    );
   } catch (error) {
     salida = error.status ?? -1;
   }

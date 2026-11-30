@@ -146,7 +146,7 @@ export const tagInputClasses = ({
 }): string =>
   joinClasses(
     "kapi-taginput",
-    size !== "md" && `kapi-taginput--${size}`,
+    `kapi-taginput--${size}`,
     invalid && "kapi-taginput--err",
     disabled && "kapi-taginput--disabled",
     readOnly && "kapi-taginput--readonly",

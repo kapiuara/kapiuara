@@ -140,13 +140,15 @@ const trackedFiles = (uiDir) => {
       { cause: error }
     );
   }
-  return salida
-    .split("\0")
-    .filter(Boolean)
-    // `isFile` hace DOS cosas: descarta el submódulo o worktree anidado, que git emite como una
-    // entrada de directorio, y descarta un archivo versionado pero BORRADO del árbol. Lo segundo
-    // es la asimetría 3 de la cabecera.
-    .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true);
+  return (
+    salida
+      .split("\0")
+      .filter(Boolean)
+      // `isFile` hace DOS cosas: descarta el submódulo o worktree anidado, que git emite como una
+      // entrada de directorio, y descarta un archivo versionado pero BORRADO del árbol. Lo segundo
+      // es la asimetría 3 de la cabecera.
+      .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true)
+  );
 };
 
 /** `true` si ese archivo puede cambiar lo que muestra una captura. Puro: decide por la ruta. */
@@ -185,7 +187,9 @@ export const fingerprintOf = (entries) => {
   // bug puesto, el mismo árbol daba dos huellas. Normalizar los finales de línea y no el separador
   // era arreglar la mitad del problema.
   const normalizadas = entries.map((e) => ({ ...e, path: posix(e.path) }));
-  for (const { path, text } of normalizadas.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
+  for (const { path, text } of normalizadas.sort((a, b) =>
+    a.path < b.path ? -1 : a.path > b.path ? 1 : 0
+  )) {
     hash.update(path);
     hash.update("\0");
     // `\r\n?`, no sólo `\r\n`: un CR solo es raro pero rompe la misma promesa de determinismo.

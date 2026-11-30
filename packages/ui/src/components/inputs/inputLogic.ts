@@ -57,7 +57,7 @@ export const inputBoxClasses = ({
 } = {}): string =>
   [
     "kapi-inputbox",
-    size !== "md" && `kapi-inputbox--${size}`,
+    `kapi-inputbox--${size}`,
     status && `kapi-inputbox--${status}`,
     disabled && "is-disabled",
     className

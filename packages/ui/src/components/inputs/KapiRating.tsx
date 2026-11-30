@@ -110,7 +110,7 @@ export const ratingClasses = ({
 } = {}): string =>
   [
     "kapi-rating",
-    size !== "md" && `kapi-rating--${size}`,
+    `kapi-rating--${size}`,
     interactive && "kapi-rating--interactive",
     disabled && "kapi-rating--disabled",
     readOnly && "kapi-rating--readonly",
