@@ -231,3 +231,35 @@ describe("KapiContextSlot collapsedMode (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiContextSlot · el landmark se llama como lo que se ve", () => {
+  it("toma su propio título como nombre accesible, no una constante", () => {
+    renderKapi(<KapiContextSlot title="Secciones">x</KapiContextSlot>);
+    // Antes caía siempre en "Panel contextual": quien usa lector oía una cosa y quien ve leía
+    // otra. Va por `aria-labelledby` al mismo nodo del título, así no pueden desincronizarse.
+    expect(screen.getByRole("complementary", { name: "Secciones" })).toBeInTheDocument();
+  });
+
+  it("dos paneles con títulos distintos son dos landmarks DISTINGUIBLES", () => {
+    renderKapi(
+      <>
+        <KapiContextSlot title="Secciones">a</KapiContextSlot>
+        <KapiContextSlot title="En esta página" side="right">
+          b
+        </KapiContextSlot>
+      </>
+    );
+    // Con el nombre fijo los dos se llamaban igual y `axe` lo marcaba con `landmark-unique`.
+    expect(screen.getByRole("complementary", { name: "Secciones" })).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "En esta página" })).toBeInTheDocument();
+  });
+
+  it("un `aria-label` explícito sigue ganando sobre el título", () => {
+    renderKapi(
+      <KapiContextSlot title="Secciones" aria-label="Navegación del sitio">
+        x
+      </KapiContextSlot>
+    );
+    expect(screen.getByRole("complementary", { name: "Navegación del sitio" })).toBeInTheDocument();
+  });
+});

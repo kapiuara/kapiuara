@@ -245,7 +245,10 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
     expect(button("Collapse side")).toBeInTheDocument();
     side.unmount();
     const slot = inEn(
-      <KapiContextSlot title="Slot" defaultOpen>
+      // Título que NO es texto: ahí el nombre de la región sale de `labels`, que es lo que este
+      // test cuida. Con un título de texto el nombre accesible es ESE texto, para que quien usa
+      // lector oiga lo mismo que se lee — lo fija `KapiContextSlot.test.tsx`.
+      <KapiContextSlot title={<span aria-hidden="true">▣</span>} defaultOpen>
         Body
       </KapiContextSlot>
     );
