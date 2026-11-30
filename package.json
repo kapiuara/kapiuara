@@ -11,6 +11,7 @@
     "check": "pnpm -r --if-present check",
     "rename-brand": "node packages/ui/scripts/rename-brand.mjs",
     "rename-prefix": "node packages/ui/scripts/rename-brand.mjs --prefix",
-    "migrate-mantine": "node packages/ui/scripts/migrate-mantine.mjs"
+    "migrate-mantine": "node packages/ui/scripts/migrate-mantine.mjs",
+    "migrate-kapi": "node packages/ui/scripts/migrate-kapi.mjs"
   }
 }
