@@ -4,6 +4,21 @@
 
 ### Agregado
 
+- **`pnpm migrate-kapi <ruta>`**: un codemod para los renombres de la PROPIA librería, no sólo
+  para migrar desde Mantine. Aplica la tabla de «Quitado (rompe)» de la 0.26.0 y la 0.27.0: el
+  `variant` combinado de `KapiButton`/`KapiMenuButton` separado en `tone` + `variant` (las 24
+  combinaciones, no los cuatro ejemplos de la tabla), el intercambio de `tone` y `variant` en
+  `KapiBadge`, los renombres de prop y de tipo, `danger: true` en ítems de menú y los valores
+  viejos `error`/`warn`/`ok`.
+
+  Existe porque en JavaScript nada frena un nombre que ya no existe: `variant="primary"` deja de
+  ser un valor conocido, el botón cae a su aspecto por defecto y lo que se ve es un contorno donde
+  había un relleno. Sin error, sin warning. Pasó migrando un consumidor y costó una bisección.
+
+  Lo ambiguo no se toca: `variant="tonal"` quería decir el tonal PRIMARIO y ahora quiere decir el
+  tonal NEUTRO, así que se reporta con archivo, línea y qué decidir en vez de cambiar un color sin
+  que nadie lo pida.
+
 - **Cambio de contrato**: el tamaño por DEFECTO ahora también se lee en la clase. `size="md"` no
   emitía `kapi-btn--md`, así que una regla escrita contra esa clase no matcheaba nunca y había que
   llegar por `:not(.kapi-btn--sm):not(.kapi-btn--lg)` — algo que sólo se descubre sondeando el DOM.
