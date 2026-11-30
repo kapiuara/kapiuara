@@ -13,9 +13,23 @@ import {
 import { useKapiLocale, useKapiWeekStart } from "../locale/KapiLocaleProvider";
 import type { KapiWeekday } from "../locale/localeLogic";
 import { logicalKeyOf } from "../../hooks/directionLogic";
+import { slot, type SlotParts, type SlotTable } from "../slotsLogic";
 import "./KapiDatePicker.css";
 
+/** Las cuatro partes que dibuja la grilla; cada componente que la usa las declara en su propia tabla. */
+export type KapiCalendarGridPart = "grid" | "row" | "weekday" | "day";
+
+/** La tabla de slots del componente que embebe la grilla (`calendar`, `datePicker` o `dateRangePicker`). */
+export type KapiCalendarGridSlots = SlotTable<
+  string,
+  SlotParts & Record<KapiCalendarGridPart, string | null>
+>;
+
 export type KapiCalendarGridProps = {
+  /** Tabla de slots del componente dueño: el `data-slot` de cada parte dice quién la dibujó. */
+  slots: KapiCalendarGridSlots;
+  /** `classNames` del componente dueño (sólo lee las partes de la grilla). */
+  classNames?: { readonly [K in KapiCalendarGridPart]?: string | undefined } | undefined;
   /** Mes visible (cualquier día del mes). */
   view: Date;
   /** Pide cambiar el mes visible (al navegar con teclado fuera de sus bordes). */
@@ -48,6 +62,8 @@ export type KapiCalendarGridProps = {
  * horizontales se espejan (ArrowLeft avanza un día).
  */
 export const KapiCalendarGrid = ({
+  slots,
+  classNames,
   view,
   onViewChange,
   labels,
@@ -98,21 +114,26 @@ export const KapiCalendarGrid = ({
   return (
     <div
       ref={gridRef}
-      className="kapi-dp__grid"
+      {...slot(slots, "grid", classNames)}
       role="grid"
       aria-label={monthTitle(view, labels.months)}
       onKeyDown={onKeyDown}
       onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}
     >
-      <div role="row" className="kapi-dp__row">
+      <div role="row" {...slot(slots, "row", classNames)}>
         {weekdays.map((w, i) => (
-          <div key={i} role="columnheader" className="kapi-dp__wd" aria-label={weekdayNames[i]}>
+          <div
+            key={i}
+            role="columnheader"
+            {...slot(slots, "weekday", classNames)}
+            aria-label={weekdayNames[i]}
+          >
             {w}
           </div>
         ))}
       </div>
       {rows.map((week) => (
-        <div key={week[0]!.date.getTime()} role="row" className="kapi-dp__row">
+        <div key={week[0]!.date.getTime()} role="row" {...slot(slots, "row", classNames)}>
           {week.map((c) => (
             <button
               key={c.date.getTime()}
@@ -122,14 +143,14 @@ export const KapiCalendarGrid = ({
               aria-label={calendarDayLabel(c.date, labels, locale)}
               aria-selected={isSelected(c.date)}
               aria-current={sameDay(c.date, today) ? "date" : undefined}
-              className={[
-                "kapi-dp__day",
+              {...slot(
+                slots,
+                "day",
+                classNames,
                 c.out && "kapi-dp__day--out",
                 sameDay(c.date, today) && "kapi-dp__day--today",
                 dayClassName?.(c.date)
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              )}
               onMouseEnter={onDayHover ? () => onDayHover(c.date) : undefined}
               onFocus={() => {
                 setActive(c.date);

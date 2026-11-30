@@ -13,6 +13,9 @@ import { searchChipClasses, searchChipName } from "./searchChipLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useControllableState } from "../../hooks/useControllableState";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SEARCH_CHIP_SLOTS as SLOTS } from "./searchChipSlots";
 import "./KapiSearchChip.css";
 
 export type KapiSearchChipLabels = {
@@ -36,6 +39,9 @@ export const DEFAULT_SEARCH_CHIP_LABELS: KapiSearchChipLabels = {
   search: "Buscar",
   clear: "Limpiar la búsqueda"
 };
+
+/** Partes de `KapiSearchChip` que acepta `classNames`: `root` (la caja), `icon` (la lupa), `input` y `clear`. */
+export type KapiSearchChipClassNames = KapiClassNames<"searchChip">;
 
 /**
  * `type`, `value`, `defaultValue` y `onChange` los redeclara el componente (controlado o sin controlar).
@@ -74,6 +80,8 @@ export type KapiSearchChipProps = Omit<
   className?: string | undefined;
   /** Estilos en línea de la caja visible. */
   style?: CSSProperties | undefined;
+  /** Clases por parte: `classNames={{ icon: "mi-lupa" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiSearchChipClassNames | undefined;
   /** Ref al `<input>` (React 19 pasa `ref` como prop). */
   ref?: Ref<HTMLInputElement> | undefined;
 };
@@ -138,6 +146,7 @@ export const KapiSearchChip = ({
   "aria-label": ariaLabel,
   labels,
   className,
+  classNames,
   style,
   ref,
   onKeyDown,
@@ -190,13 +199,17 @@ export const KapiSearchChip = ({
   };
 
   return (
-    <div className={searchChipClasses({ disabled, className })} style={style} onMouseDown={focusFromBox}>
-      <Search className="kapi-searchchip__icon" size={15} strokeWidth={1.9} aria-hidden="true" />
+    <div
+      {...slot(SLOTS, "root", classNames, searchChipClasses({ disabled, className }))}
+      style={style}
+      onMouseDown={focusFromBox}
+    >
+      <Search {...slot(SLOTS, "icon", classNames)} size={15} strokeWidth={1.9} aria-hidden="true" />
       <input
         {...inputRest}
         ref={setRefs}
         type="search"
-        className="kapi-searchchip__input"
+        {...slot(SLOTS, "input", classNames)}
         autoComplete={inputRest.autoComplete ?? "off"}
         aria-label={accessibleName}
         placeholder={placeholderText}
@@ -209,7 +222,7 @@ export const KapiSearchChip = ({
         onKeyDown={handleKeyDown}
       />
       {showClear && (
-        <button type="button" className="kapi-searchchip__clear" aria-label={tx.clear} onClick={clear}>
+        <button type="button" {...slot(SLOTS, "clear", classNames)} aria-label={tx.clear} onClick={clear}>
           <X size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}

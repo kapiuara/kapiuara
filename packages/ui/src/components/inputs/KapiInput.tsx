@@ -20,9 +20,18 @@ import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { INPUT_SLOTS as SLOTS } from "./inputSlots";
 import "./inputsExtra.css";
 
 export type KapiInputSize = "sm" | "md" | "lg";
+
+/**
+ * Partes de `KapiInput` que acepta `classNames`: `root` (la caja con adornos, o el propio `<input>`/`<textarea>`
+ * sin ellos), `control` (el `<input>` dentro de la caja), `icon`, `affix`, `reveal`, `clear` y `kbd`.
+ */
+export type KapiInputClassNames = KapiClassNames<"input">;
 
 /** Props propias del design system, comunes a input y textarea. */
 type KapiInputOwnProps = {
@@ -55,6 +64,8 @@ type KapiInputOwnProps = {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` contenedor (si lo hay). `className` va al control. */
   fieldClassName?: string | undefined;
+  /** Clases por parte: `classNames={{ clear: "mi-limpiar" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiInputClassNames | undefined;
 };
 
 /** Textos fijos del input (prop `labels`). */
@@ -179,6 +190,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     error,
     fieldClassName,
     className,
+    classNames,
     multiline,
     id,
     startIcon,
@@ -191,8 +203,11 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     shortcut,
     labels,
     ref: refProp,
+    // Un `data-slot` que llega por `rest` lo manda un componente que embebe a este y lo nombra como SU
+    // parte (`KapiChecklist`: `search`). Va al elemento raíz, que es el que recibe `className`.
+    "data-slot": dataSlot,
     ...rest
-  } = props;
+  } = props as typeof props & { "data-slot"?: string | undefined };
   // Con `multiline` es del textarea; si no, del input (lo garantizan las sobrecargas).
   const ref = refProp as Ref<HTMLInputElement | HTMLTextAreaElement> | undefined;
   const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
@@ -250,7 +265,13 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
       invalid
     }),
     required,
-    className: adorned ? "kapi-inputbox__control" : inputClasses({ size, status, num, className })
+    // Con adornos el control es el `<input>` de la caja; sin ellos es la raíz y recibe `className`.
+    ...(adorned
+      ? slot(SLOTS, "control", classNames)
+      : {
+          ...slot(SLOTS, "root", classNames, inputClasses({ size, status, num, className })),
+          ...(dataSlot ? { "data-slot": dataSlot } : {})
+        })
   };
 
   const setRefs = (el: HTMLInputElement | null) => {
@@ -282,16 +303,22 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     />
   ) : adorned ? (
     <div
-      className={inputBoxClasses({ size, status, disabled: inputRest.disabled, className })}
+      {...slot(
+        SLOTS,
+        "root",
+        classNames,
+        inputBoxClasses({ size, status, disabled: inputRest.disabled, className })
+      )}
+      {...(dataSlot ? { "data-slot": dataSlot } : {})}
       onMouseDown={focusFromBox}
     >
       {present(startIcon) && (
-        <span className="kapi-inputbox__icon" aria-hidden="true">
+        <span {...slot(SLOTS, "icon", classNames)} aria-hidden="true">
           {startIcon}
         </span>
       )}
       {present(prefix) && (
-        <span id={prefixId} className="kapi-inputbox__affix">
+        <span id={prefixId} {...slot(SLOTS, "affix", classNames)}>
           {prefix}
         </span>
       )}
@@ -307,14 +334,14 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         }}
       />
       {present(suffix) && (
-        <span id={suffixId} className="kapi-inputbox__affix">
+        <span id={suffixId} {...slot(SLOTS, "affix", classNames)}>
           {suffix}
         </span>
       )}
       {reveal && !inputRest.disabled && (
         <button
           type="button"
-          className="kapi-inputbox__reveal"
+          {...slot(SLOTS, "reveal", classNames)}
           aria-label={revealed ? tx.hide : tx.show}
           aria-pressed={revealed}
           onClick={() => setRevealed((v) => !v)}
@@ -326,7 +353,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         <button
           type="button"
           tabIndex={-1}
-          className="kapi-inputbox__clear"
+          {...slot(SLOTS, "clear", classNames)}
           aria-label={tx.clear}
           onClick={clear}
         >
@@ -334,12 +361,12 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         </button>
       )}
       {shortcut && !filled && (
-        <kbd className="kapi-inputbox__kbd" aria-hidden="true">
+        <kbd {...slot(SLOTS, "kbd", classNames)} aria-hidden="true">
           {shortcut}
         </kbd>
       )}
       {present(endIcon) && (
-        <span className="kapi-inputbox__icon" aria-hidden="true">
+        <span {...slot(SLOTS, "icon", classNames)} aria-hidden="true">
           {endIcon}
         </span>
       )}

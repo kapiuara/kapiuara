@@ -28,6 +28,9 @@ import {
   type TagRejection
 } from "./tagInputLogic";
 import { KapiTag } from "../display/KapiTag";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { TAG_INPUT_SLOTS as SLOTS } from "./tagInputSlots";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -48,6 +51,9 @@ export const DEFAULT_TAG_INPUT_LABELS: KapiTagInputLabels = {
   duplicate: "Ya está en la lista:",
   max: "Llegaste al máximo de"
 };
+
+/** Partes de `KapiTagInput` que acepta `classNames`: `root`, `box`, `tags`, `item`, `input` y `error`. */
+export type KapiTagInputClassNames = KapiClassNames<"tagInput">;
 
 /** Lo que va al `<input>` de texto y no al contenedor. */
 type InputOwnedKeys = "id" | "aria-label" | "aria-labelledby" | "aria-describedby";
@@ -120,6 +126,8 @@ export type KapiTagInputProps = Omit<
   ref?: Ref<HTMLInputElement> | undefined;
   /** Textos fijos (clave `tagInput`). */
   labels?: KapiLabelsOverride<KapiTagInputLabels> | undefined;
+  /** Clases por parte: `classNames={{ item: "mi-etiqueta" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiTagInputClassNames | undefined;
 };
 
 /** Clases del contenedor. Pura y exportada para testear. */
@@ -178,6 +186,7 @@ export function KapiTagInput({
   ref,
   labels,
   className,
+  classNames,
   onClick,
   ...rest
 }: KapiTagInputProps) {
@@ -297,15 +306,20 @@ export function KapiTagInput({
     <div
       {...rest}
       ref={rootWithReset}
-      className={tagInputClasses({ size, invalid: isInvalid, disabled, readOnly, className })}
+      {...slot(
+        SLOTS,
+        "root",
+        classNames,
+        tagInputClasses({ size, invalid: isInvalid, disabled, readOnly, className })
+      )}
       onClick={handleClick}
       onBlur={handleBlur}
     >
-      <div className="kapi-taginput__box">
+      <div {...slot(SLOTS, "box", classNames)}>
         {values.length > 0 && (
-          <ul className="kapi-taginput__tags">
+          <ul {...slot(SLOTS, "tags", classNames)}>
             {values.map((tag, i) => (
-              <li key={`${i}-${tag}`} className="kapi-taginput__item">
+              <li key={`${i}-${tag}`} {...slot(SLOTS, "item", classNames)}>
                 <KapiTag
                   tone="primary"
                   size={size === "sm" ? "sm" : "md"}
@@ -321,7 +335,7 @@ export function KapiTagInput({
         <input
           ref={setInputRef}
           type="text"
-          className="kapi-taginput__input"
+          {...slot(SLOTS, "input", classNames)}
           {...fieldControlProps(field, {
             id,
             describedBy: joinIds(error !== null && errorId, ariaDescribedBy),
@@ -341,7 +355,7 @@ export function KapiTagInput({
         />
       </div>
       {error !== null && (
-        <span id={errorId} className="kapi-taginput__error" role="alert">
+        <span id={errorId} {...slot(SLOTS, "error", classNames)} role="alert">
           {error}
         </span>
       )}

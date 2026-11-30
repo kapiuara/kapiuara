@@ -61,6 +61,10 @@ export function KapiProgress({
   const pct = clampPercent(value);
   // La base y los modificadores (tono, tamaño, forma) los arma `progressClasses`: `root` es `null`.
   const classes = progressClasses({ tone: family.tone, size, variant, className });
+  // Un `data-slot` que llega por `rest` gana: un `KapiProgress` embebido (la barra de cada archivo de
+  // `KapiFileUpload`) es una parte del componente que lo contiene, y el atributo dice cuál. Ver `slotCatalog.ts`.
+  const outerSlot = (rest as { "data-slot"?: string | undefined })["data-slot"];
+  const embeddedSlot = outerSlot ? { "data-slot": outerSlot } : {};
   const aria = {
     role: "progressbar",
     "aria-valuemin": 0,
@@ -78,6 +82,7 @@ export function KapiProgress({
       <div
         {...rest}
         {...slot(PROGRESS_SLOTS, "root", classNames, classes)}
+        {...embeddedSlot}
         style={{ ...family.style, ...rest.style }}
       >
         <div {...slot(PROGRESS_SLOTS, "ring", classNames)} style={{ width: box, height: box }} {...aria}>
@@ -111,6 +116,7 @@ export function KapiProgress({
     <div
       {...rest}
       {...slot(PROGRESS_SLOTS, "root", classNames, classes)}
+      {...embeddedSlot}
       style={{ ...family.style, ...rest.style }}
     >
       {(label || showValue) && (

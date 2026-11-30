@@ -4,7 +4,9 @@ import { Search } from "lucide-react";
 import { KapiTag } from "../display/KapiTag";
 import { KapiPopover } from "../overlays/KapiPopover";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { FACETED_SEARCH_SLOTS as SLOTS } from "./facetedSearchSlots";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 import {
@@ -105,6 +107,12 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   operatorLte: "menor o igual que"
 };
 
+/**
+ * Partes de `KapiFacetedSearch` que acepta `classNames`: `root`, `icon`, `pending`, `date`, `input`, `clear`,
+ * `empty`, `option`, `count`, `facet` y `hint`. El menú desplegable no es una parte (ver `facetedSearchSlots.ts`).
+ */
+export type KapiFacetedSearchClassNames = KapiClassNames<"facetedSearch">;
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del buscador. */
@@ -131,6 +139,8 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   onClearAll?: (() => void) | undefined;
   /** Textos fijos (clave `facetedSearch`). */
   labels?: KapiLabelsOverride<KapiFacetedSearchLabels> | undefined;
+  /** Clases por parte: `classNames={{ option: "mi-fila" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiFacetedSearchClassNames | undefined;
 };
 
 /**
@@ -151,6 +161,7 @@ export function KapiFacetedSearch({
   reloadKey,
   labels,
   className,
+  classNames,
   onMouseDown,
   "aria-label": ariaLabel,
   ref,
@@ -353,7 +364,7 @@ export function KapiFacetedSearch({
     <div
       {...rest}
       ref={barRefs}
-      className={joinClasses("kapi-facets", className)}
+      {...slot(SLOTS, "root", classNames, className)}
       role="search"
       aria-label={ariaLabel ?? tx.region}
       onMouseDown={(e) => {
@@ -366,7 +377,7 @@ export function KapiFacetedSearch({
         }
       }}
     >
-      <Search className="kapi-facets__icon" size={15} aria-hidden />
+      <Search {...slot(SLOTS, "icon", classNames)} size={15} aria-hidden />
       {chips.map((chip) => (
         <KapiTag
           key={chip.key}
@@ -381,13 +392,13 @@ export function KapiFacetedSearch({
         </KapiTag>
       ))}
       {pending && (
-        <KapiTag size="sm" tone="primary" className="kapi-facets__pending">
+        <KapiTag size="sm" tone="primary" {...slot(SLOTS, "pending", classNames, "kapi-facets__pending")}>
           {pending.label}
           {operator && operator !== "eq" ? ` ${operatorText[operator]}` : ""}:
         </KapiTag>
       )}
       {dating && pending ? (
-        <span className="kapi-facets__date" onKeyDownCapture={onDateKeyDown}>
+        <span {...slot(SLOTS, "date", classNames)} onKeyDownCapture={onDateKeyDown}>
           {pending.kind === "dateRange" ? (
             <KapiDateRangePicker
               ref={dateRef}
@@ -413,7 +424,7 @@ export function KapiFacetedSearch({
       ) : (
         <input
           ref={inputRef}
-          className="kapi-facets__input"
+          {...slot(SLOTS, "input", classNames)}
           type="text"
           role="combobox"
           autoComplete="off"
@@ -443,7 +454,7 @@ export function KapiFacetedSearch({
       {onClearAll && chips.length > 0 && (
         <button
           type="button"
-          className="kapi-facets__clear"
+          {...slot(SLOTS, "clear", classNames)}
           onClick={() => {
             onClearAll();
             reset();
@@ -467,12 +478,12 @@ export function KapiFacetedSearch({
         restoreFocus={false}
         className="kapi-facets__menu"
       >
-        {loading && <div className="kapi-facets__empty">{tx.loading}</div>}
+        {loading && <div {...slot(SLOTS, "empty", classNames)}>{tx.loading}</div>}
         {!loading && fresh?.error && (
-          <div className="kapi-facets__empty kapi-facets__empty--err">{tx.loadError}</div>
+          <div {...slot(SLOTS, "empty", classNames, "kapi-facets__empty--err")}>{tx.loadError}</div>
         )}
         {!loading && !fresh?.error && items.length === 0 && (
-          <div className="kapi-facets__empty">{tx.empty}</div>
+          <div {...slot(SLOTS, "empty", classNames)}>{tx.empty}</div>
         )}
         {!loading &&
           !fresh?.error &&
@@ -491,7 +502,7 @@ export function KapiFacetedSearch({
               role="option"
               aria-selected={i === active}
               aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
-              className={`kapi-facets__opt${i === active ? " kapi-facets__opt--active" : ""}`}
+              {...slot(SLOTS, "option", classNames, i === active && "kapi-facets__opt--active")}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => select(item)}
@@ -506,16 +517,16 @@ export function KapiFacetedSearch({
                 <>
                   <span>{item.option.label}</span>
                   {item.option.count !== undefined && (
-                    <span className="kapi-facets__count" aria-hidden="true">
+                    <span {...slot(SLOTS, "count", classNames)} aria-hidden="true">
                       {item.option.count}
                     </span>
                   )}
                 </>
               ) : (
                 <span>
-                  <span className="kapi-facets__facet">{item.facet.label}</span>
+                  <span {...slot(SLOTS, "facet", classNames)}>{item.facet.label}</span>
                   {item.facet.kind !== "flag" && (
-                    <span className="kapi-facets__hint">
+                    <span {...slot(SLOTS, "hint", classNames)}>
                       {" "}
                       · {item.facet.kind === "text" ? tx.typeValue : tx.pickValue}
                     </span>

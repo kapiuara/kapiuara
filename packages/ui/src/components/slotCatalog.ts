@@ -93,6 +93,21 @@ import { MENU_BUTTON_SLOTS } from "./overlays/menuButtonSlots";
 import { SHAPE_SHEET_SLOTS } from "./overlays/shapeSheetSlots";
 import { OFFCANVAS_SLOTS } from "./overlays/offcanvasSlots";
 import { SPLIT_MODAL_SLOTS } from "./overlays/splitModalSlots";
+import { FACETED_SEARCH_SLOTS } from "./inputs/facetedSearchSlots";
+import { CALENDAR_SLOTS } from "./inputs/calendarSlots";
+import { DATE_PICKER_SLOTS } from "./inputs/datePickerSlots";
+import { DATE_RANGE_PICKER_SLOTS } from "./inputs/dateRangePickerSlots";
+import { PIN_INPUT_SLOTS } from "./inputs/pinInputSlots";
+import { NUMBER_STEPPER_SLOTS } from "./inputs/numberStepperSlots";
+import { TAG_INPUT_SLOTS } from "./inputs/tagInputSlots";
+import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
+import { FILE_UPLOAD_SLOTS } from "./inputs/fileUploadSlots";
+import { INPUT_SLOTS } from "./inputs/inputSlots";
+import { SWITCH_SLOTS } from "./inputs/switchSlots";
+import { CHECK_CARD_SLOTS } from "./inputs/checkCardSlots";
+import { CHECKLIST_SLOTS } from "./inputs/checklistSlots";
+import { RATING_SLOTS } from "./inputs/ratingSlots";
+import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 
 /** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
 export const KAPI_SLOTS = {
@@ -138,7 +153,22 @@ export const KAPI_SLOTS = {
   menuButton: MENU_BUTTON_SLOTS.parts,
   shapeSheet: SHAPE_SHEET_SLOTS.parts,
   offcanvas: OFFCANVAS_SLOTS.parts,
-  splitModal: SPLIT_MODAL_SLOTS.parts
+  splitModal: SPLIT_MODAL_SLOTS.parts,
+  input: INPUT_SLOTS.parts,
+  switch: SWITCH_SLOTS.parts,
+  checkCard: CHECK_CARD_SLOTS.parts,
+  checklist: CHECKLIST_SLOTS.parts,
+  rating: RATING_SLOTS.parts,
+  segmented: SEGMENTED_SLOTS.parts,
+  pinInput: PIN_INPUT_SLOTS.parts,
+  numberStepper: NUMBER_STEPPER_SLOTS.parts,
+  tagInput: TAG_INPUT_SLOTS.parts,
+  searchChip: SEARCH_CHIP_SLOTS.parts,
+  fileUpload: FILE_UPLOAD_SLOTS.parts,
+  facetedSearch: FACETED_SEARCH_SLOTS.parts,
+  calendar: CALENDAR_SLOTS.parts,
+  datePicker: DATE_PICKER_SLOTS.parts,
+  dateRangePicker: DATE_RANGE_PICKER_SLOTS.parts
 };
 
 /** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */

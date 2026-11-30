@@ -1,8 +1,13 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { SWITCH_SLOTS as SLOTS } from "./switchSlots";
 import "./checkControl.css";
+
+/** Partes de `KapiSwitch` que acepta `classNames`: `root`, `control` (sólo con `label`) y `track`. */
+export type KapiSwitchClassNames = KapiClassNames<"switch">;
 
 export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "children"> & {
   /**
@@ -14,6 +19,8 @@ export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
   invalid?: boolean | undefined;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
+  /** Clases por parte: `classNames={{ track: "mi-pista" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiSwitchClassNames | undefined;
 };
 
 /**
@@ -25,6 +32,7 @@ export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 export const KapiSwitch = ({
   label,
   className,
+  classNames,
   ref,
   invalid,
   id,
@@ -45,14 +53,15 @@ export const KapiSwitch = ({
   const control = (
     <>
       <input ref={ref} type="checkbox" role="switch" {...rest} {...a11y} required={required} />
-      <span className="kapi-switch__track" />
+      <span {...slot(SLOTS, "track", classNames)} />
     </>
   );
   // Sin texto, el marcado de siempre: el `<label>` es el propio interruptor.
-  if (label == null) return <label className={joinClasses("kapi-switch", className)}>{control}</label>;
+  if (label == null)
+    return <label {...slot(SLOTS, "root", classNames, "kapi-switch", className)}>{control}</label>;
   return (
-    <label className={joinClasses("kapi-switchfield", className)}>
-      <span className="kapi-switch">{control}</span>
+    <label {...slot(SLOTS, "root", classNames, "kapi-switchfield", className)}>
+      <span {...slot(SLOTS, "control", classNames)}>{control}</span>
       {label}
     </label>
   );

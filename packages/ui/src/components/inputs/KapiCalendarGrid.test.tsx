@@ -5,6 +5,7 @@ import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { DEFAULT_CALENDAR_LABELS, sameDay } from "./datePickerLogic";
+import { CALENDAR_SLOTS } from "./calendarSlots";
 
 /* Mes y día elegido fijos (noviembre de 2026): nada depende de la fecha de hoy. */
 const NOV = new Date(2026, 10, 1);
@@ -22,6 +23,7 @@ const Grid = ({
   const [view, setView] = useState(initial);
   return (
     <KapiCalendarGrid
+      slots={CALENDAR_SLOTS}
       view={view}
       onViewChange={(d) => {
         setView(d);

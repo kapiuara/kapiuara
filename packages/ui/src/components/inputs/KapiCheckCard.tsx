@@ -1,9 +1,15 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { CHECK_CARD_SLOTS as SLOTS } from "./checkCardSlots";
 import "./inputsExtra.css";
 
 export type KapiCheckCardType = "checkbox" | "radio";
+
+/** Partes de `KapiCheckCard` que acepta `classNames`: `root`, `title` y `description`. */
+export type KapiCheckCardClassNames = KapiClassNames<"checkCard">;
 
 export type KapiCheckCardProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -24,6 +30,8 @@ export type KapiCheckCardProps = Omit<
   invalid?: boolean | undefined;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
+  /** Clases por parte: `classNames={{ title: "mi-titulo" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiCheckCardClassNames | undefined;
 };
 
 /** Clases de la tarjeta. Pura y exportada para testear. */
@@ -48,6 +56,7 @@ export const KapiCheckCard = ({
   type = "checkbox",
   invalid,
   className,
+  classNames,
   ref,
   id,
   required,
@@ -66,11 +75,11 @@ export const KapiCheckCard = ({
     takeId: false
   });
   return (
-    <label className={checkCardClasses(checked, className, type)}>
+    <label {...slot(SLOTS, "root", classNames, checkCardClasses(checked, className, type))}>
       <input ref={ref} type={type} checked={checked} {...rest} {...a11y} required={required} />
       <div>
-        <div className="kapi-checkcard__t">{label}</div>
-        {description != null && <div className="kapi-checkcard__s">{description}</div>}
+        <div {...slot(SLOTS, "title", classNames)}>{label}</div>
+        {description != null && <div {...slot(SLOTS, "description", classNames)}>{description}</div>}
       </div>
     </label>
   );

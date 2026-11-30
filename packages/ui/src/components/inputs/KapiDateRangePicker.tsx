@@ -46,6 +46,9 @@ import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fi
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { DATE_RANGE_PICKER_SLOTS as SLOTS } from "./dateRangePickerSlots";
 import "./KapiDatePicker.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { activeHTMLElementOf } from "../../hooks/ownerDocument";
@@ -71,6 +74,14 @@ export const DEFAULT_DATE_RANGE_LABELS: KapiDateRangePickerLabels = {
   openEnd: "Desde esta fecha",
   openStart: "Hasta esta fecha"
 };
+
+/**
+ * Partes de `KapiDateRangePicker` que acepta `classNames`: `root`, `field`, `label`, `input`, `toggle`,
+ * `pop`, `calendar`, `head`, `prevMonth`, `title`, `nextMonth`, `grid`, `row`, `weekday`, `day`, `foot`,
+ * `clear`, `hint`, `open`, `openEnd` y `openStart`. Las del calendario comparten clase con `KapiCalendar`
+ * y `KapiDatePicker` (ver `calendarSlots.ts`).
+ */
+export type KapiDateRangePickerClassNames = KapiClassNames<"dateRangePicker">;
 
 export type KapiDateRangePickerProps = {
   /**
@@ -127,6 +138,8 @@ export type KapiDateRangePickerProps = {
   className?: string | undefined;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
   style?: CSSProperties | undefined;
+  /** Clases por parte: `classNames={{ pop: "mi-popup" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiDateRangePickerClassNames | undefined;
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
   "aria-label"?: string | undefined;
   /** Textos del calendario y de la pista. */
@@ -183,6 +196,7 @@ export const KapiDateRangePicker = ({
   id,
   name,
   className,
+  classNames,
   style,
   "aria-label": ariaLabel,
   labels,
@@ -324,25 +338,25 @@ export const KapiDateRangePicker = ({
 
   return own.wrap(
     <div
-      className={[
-        "kapi-dp",
+      {...slot(
+        SLOTS,
+        "root",
+        classNames,
         "kapi-dp--range",
         chip && "kapi-dp--chip",
         readOnly && "kapi-dp--readonly",
         className
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      )}
       style={style}
       ref={rootWithReset}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
+      <div {...slot(SLOTS, "field", classNames, chip && "kapi-filterchip")} ref={fieldRef}>
         {chip && icon}
         {label && (
-          <label className="kapi-dp__label" htmlFor={inputId}>
+          <label {...slot(SLOTS, "label", classNames)} htmlFor={inputId}>
             {label}:
           </label>
         )}
@@ -353,7 +367,7 @@ export const KapiDateRangePicker = ({
           }}
           {...fieldControlProps(field, { id: inputId, invalid, required })}
           {...(chip ? { size: chipFieldSize(placeholder) } : {})}
-          className="kapi-input kapi-dp__input"
+          {...slot(SLOTS, "input", classNames, "kapi-input")}
           value={text}
           placeholder={placeholder}
           disabled={disabled}
@@ -379,7 +393,7 @@ export const KapiDateRangePicker = ({
         />
         <button
           type="button"
-          className="kapi-dp__toggle"
+          {...slot(SLOTS, "toggle", classNames)}
           disabled={disabled || readOnly}
           aria-label={tx.openPicker}
           aria-expanded={open}
@@ -408,7 +422,7 @@ export const KapiDateRangePicker = ({
       {open && !disabled && !readOnly && (
         <div
           ref={popRef}
-          className={`kapi-dp__pop${popSide === "top" ? " kapi-dp__pop--up" : ""}`}
+          {...slot(SLOTS, "pop", classNames, popSide === "top" && "kapi-dp__pop--up")}
           onKeyDown={(e) => {
             if (e.key !== "Escape") return;
             e.preventDefault();
@@ -416,20 +430,20 @@ export const KapiDateRangePicker = ({
             returnFocus();
           }}
         >
-          <div className="kapi-dp__cal">
-            <div className="kapi-dp__head">
+          <div {...slot(SLOTS, "calendar", classNames)}>
+            <div {...slot(SLOTS, "head", classNames)}>
               <button
                 type="button"
-                className="kapi-dp__nav"
+                {...slot(SLOTS, "prevMonth", classNames)}
                 aria-label={tx.prevMonth}
                 onClick={() => shiftMonth(-1)}
               >
                 <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
               </button>
-              <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
+              <span {...slot(SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
               <button
                 type="button"
-                className="kapi-dp__nav"
+                {...slot(SLOTS, "nextMonth", classNames)}
                 aria-label={tx.nextMonth}
                 onClick={() => shiftMonth(1)}
               >
@@ -437,6 +451,8 @@ export const KapiDateRangePicker = ({
               </button>
             </div>
             <KapiCalendarGrid
+              slots={SLOTS}
+              classNames={classNames}
               weekStartsOn={weekStartsOn}
               view={view}
               onViewChange={setView}
@@ -457,10 +473,10 @@ export const KapiDateRangePicker = ({
                 else if (picking) setHover(d);
               }}
             />
-            <div className="kapi-dp__foot">
+            <div {...slot(SLOTS, "foot", classNames)}>
               <button
                 type="button"
-                className="kapi-dp__link"
+                {...slot(SLOTS, "clear", classNames)}
                 onClick={() => {
                   commit(EMPTY_RANGE);
                   setOpen(false);
@@ -468,22 +484,22 @@ export const KapiDateRangePicker = ({
               >
                 {tx.clear}
               </button>
-              <span className="kapi-dp__hint" aria-live="polite">
+              <span {...slot(SLOTS, "hint", classNames)} aria-live="polite">
                 {picking ? tx.pickEnd : tx.pickStart}
               </span>
             </div>
             {openDay && (
-              <div className="kapi-dp__open">
+              <div {...slot(SLOTS, "open", classNames)}>
                 <button
                   type="button"
-                  className="kapi-dp__link"
+                  {...slot(SLOTS, "openEnd", classNames)}
                   onClick={() => confirmOpen({ from: openDay, to: null })}
                 >
                   {tx.openEnd}
                 </button>
                 <button
                   type="button"
-                  className="kapi-dp__link"
+                  {...slot(SLOTS, "openStart", classNames)}
                   onClick={() => confirmOpen({ from: null, to: openDay })}
                 >
                   {tx.openStart}

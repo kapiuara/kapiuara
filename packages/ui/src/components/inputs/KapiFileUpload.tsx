@@ -18,8 +18,16 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiProgress } from "../feedback/KapiProgress";
 import { useKapiField } from "./KapiField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { FILE_UPLOAD_SLOTS as SLOTS } from "./fileUploadSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
+
+/**
+ * Partes de `KapiFileUpload` que acepta `classNames`: `root` (el envoltorio), `zone`, `icon`, `body`, `title`,
+ * `hint`, `input`, `list`, `file`, `fileIcon`, `name`, `size`, `remove` y `progress`.
+ */
+export type KapiFileUploadClassNames = KapiClassNames<"fileUpload">;
 
 export type KapiFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
@@ -36,6 +44,8 @@ export type KapiFileUploadProps = {
   className?: string | undefined;
   /** Estilo del envoltorio (zona + lista). */
   style?: CSSProperties | undefined;
+  /** Clases por parte: `classNames={{ zone: "mi-zona" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiFileUploadClassNames | undefined;
   /** Textos fijos de la zona y del botón quitar. */
   labels?: KapiLabelsOverride<KapiFileUploadLabels> | undefined;
   /**
@@ -104,6 +114,7 @@ export const KapiFileUpload = ({
   onChange,
   disabled = false,
   className,
+  classNames,
   style,
   labels,
   name,
@@ -188,7 +199,7 @@ export const KapiFileUpload = ({
   };
 
   return (
-    <div className={joinClasses("kapi-upload-wrap", className)} style={style}>
+    <div {...slot(SLOTS, "root", classNames, className)} style={style}>
       <div
         ref={ref}
         id={a11y.id}
@@ -196,7 +207,7 @@ export const KapiFileUpload = ({
         aria-invalid={a11y["aria-invalid"]}
         aria-labelledby={named ? joinIds(field?.labelId, titleId) : undefined}
         onBlur={onBlur}
-        className={`kapi-upload${over ? " is-over" : ""}`}
+        {...slot(SLOTS, "zone", classNames, over && "is-over")}
         onClick={open}
         onKeyDown={onKeyDown}
         onDragOver={(e) => {
@@ -210,14 +221,14 @@ export const KapiFileUpload = ({
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
       >
-        <span className="kapi-upload__ico">
+        <span {...slot(SLOTS, "icon", classNames)}>
           <UploadCloud size={22} strokeWidth={1.9} />
         </span>
-        <div className="kapi-upload__body">
-          <div id={titleId} className="kapi-upload__t">
+        <div {...slot(SLOTS, "body", classNames)}>
+          <div id={titleId} {...slot(SLOTS, "title", classNames)}>
             {tx.drop} <b>{tx.choose}</b>
           </div>
-          <div id={hintId} className="kapi-upload__s">
+          <div id={hintId} {...slot(SLOTS, "hint", classNames)}>
             {hint}
           </div>
         </div>
@@ -225,7 +236,7 @@ export const KapiFileUpload = ({
       {/* Fuera de la zona: un control dentro de `role="button"` sería interactivo anidado. */}
       <input
         ref={inputRef}
-        className="kapi-upload__input"
+        {...slot(SLOTS, "input", classNames)}
         type="file"
         hidden
         name={name}
@@ -236,14 +247,15 @@ export const KapiFileUpload = ({
         onChange={onInputChange}
       />
       {files.length > 0 && (
-        <div className="kapi-upload__list">
+        <div {...slot(SLOTS, "list", classNames)}>
           {files.map((f, i) => (
-            <div key={`${f.name}-${i}`} className="kapi-upload__file">
-              <FileText className="kapi-upload__fileico" size={16} strokeWidth={1.9} />
-              <span className="kapi-upload__name">{f.name}</span>
-              <span className="kapi-upload__size">{formatFileSize(f.size)}</span>
+            <div key={`${f.name}-${i}`} {...slot(SLOTS, "file", classNames)}>
+              <FileText {...slot(SLOTS, "fileIcon", classNames)} size={16} strokeWidth={1.9} />
+              <span {...slot(SLOTS, "name", classNames)}>{f.name}</span>
+              <span {...slot(SLOTS, "size", classNames)}>{formatFileSize(f.size)}</span>
               <button
                 type="button"
+                {...slot(SLOTS, "remove", classNames)}
                 aria-label={`${tx.remove} ${f.name}`}
                 onClick={() => update(removeFileAt(files, i))}
               >
@@ -251,7 +263,7 @@ export const KapiFileUpload = ({
               </button>
               {progress?.(f, i) !== undefined && (
                 <KapiProgress
-                  className="kapi-upload__progress"
+                  {...slot(SLOTS, "progress", classNames)}
                   value={progress(f, i) ?? 0}
                   size="sm"
                   label={`${tx.uploading} ${f.name}`}

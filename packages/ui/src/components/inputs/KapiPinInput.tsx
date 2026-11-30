@@ -11,7 +11,9 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { PIN_INPUT_SLOTS as SLOTS } from "./pinInputSlots";
 import { fieldControlProps, type KapiFieldStatus } from "./fieldLogic";
 import { useOwnField } from "./ownField";
 import {
@@ -32,6 +34,9 @@ export type KapiPinInputLabels = {
 export const DEFAULT_PIN_INPUT_LABELS: KapiPinInputLabels = {
   digit: "Dígito {n} de {total}"
 };
+
+/** Partes de `KapiPinInput` que acepta `classNames`: `root` y `box` (cada caja). */
+export type KapiPinInputClassNames = KapiClassNames<"pinInput">;
 
 export type KapiPinInputProps = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -88,6 +93,8 @@ export type KapiPinInputProps = Omit<
   fieldClassName?: string | undefined;
   /** Textos propios. */
   labels?: KapiLabelsOverride<KapiPinInputLabels> | undefined;
+  /** Clases por parte: `classNames={{ box: "mi-caja" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiPinInputClassNames | undefined;
 };
 
 /**
@@ -122,6 +129,7 @@ export function KapiPinInput({
   onBlur,
   fieldClassName,
   className,
+  classNames,
   id,
   labels,
   ...rest
@@ -168,7 +176,7 @@ export function KapiPinInput({
   return own.wrap(
     <div
       {...rest}
-      className={joinClasses("kapi-pin", className)}
+      {...slot(SLOTS, "root", classNames, className)}
       role="group"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) onBlur?.(e);
@@ -185,7 +193,7 @@ export function KapiPinInput({
                   cajas.current[i] = el;
                 }
           }
-          className="kapi-pin__box"
+          {...slot(SLOTS, "box", classNames)}
           // `inputMode` saca el teclado numérico en el teléfono; `type` sigue siendo texto para no
           // heredar las flechas ni el scroll del `number`, que acá no tienen sentido.
           type={mask ? "password" : "text"}

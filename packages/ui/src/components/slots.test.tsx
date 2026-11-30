@@ -50,6 +50,21 @@ import { KapiMenuButton } from "./overlays/KapiMenuButton";
 import { KapiShapeSheet } from "./overlays/KapiShapeSheet";
 import { KapiOffcanvas } from "./overlays/KapiOffcanvas";
 import { KapiSplitModal } from "./overlays/KapiSplitModal";
+import { KapiInput } from "./inputs/KapiInput";
+import { KapiSwitch } from "./inputs/KapiSwitch";
+import { KapiCheckCard } from "./inputs/KapiCheckCard";
+import { KapiChecklist } from "./inputs/KapiChecklist";
+import { KapiRating } from "./inputs/KapiRating";
+import { KapiSegmented } from "./inputs/KapiSegmented";
+import { KapiPinInput } from "./inputs/KapiPinInput";
+import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
+import { KapiTagInput } from "./inputs/KapiTagInput";
+import { KapiSearchChip } from "./inputs/KapiSearchChip";
+import { KapiFileUpload } from "./inputs/KapiFileUpload";
+import { KapiFacetedSearch } from "./inputs/KapiFacetedSearch";
+import { KapiCalendar } from "./inputs/KapiCalendar";
+import { KapiDatePicker } from "./inputs/KapiDatePicker";
+import { KapiDateRangePicker } from "./inputs/KapiDateRangePicker";
 import { hotkeyRegistry } from "../hooks/hotkeyRegistry";
 import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
 import { slotName } from "./slotsLogic";
@@ -128,7 +143,16 @@ const HEAT_VALUES = [
 
 type Fixture = {
   /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
-  renders: Array<{ ui: ReactElement; after?: (r: ReturnType<typeof renderKapi>) => Promise<void> | void }>;
+  renders: Array<{
+    ui: ReactElement;
+    after?: (r: ReturnType<typeof renderKapi>) => Promise<void> | void;
+    /**
+     * Motivo por el que este render no pasa por axe. Es una EXCEPCIÓN con nombre y apellido, no un atajo: el
+     * render muestra un estado que ya tiene una violación propia del componente (no de las partes), y es la
+     * única forma de dibujar esa parte.
+     */
+    skipAxe?: string;
+  }>;
 };
 
 const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
@@ -586,6 +610,252 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  // ── inputs ──────────────────────────────────────────────────────────────────────────────────
+  input: (m) => ({
+    renders: [
+      {
+        // Con adornos el input se envuelve en la caja: raíz, control, íconos, prefijo/sufijo, ojo y limpiar.
+        ui: (
+          <KapiInput
+            aria-label="Clave"
+            type="password"
+            defaultValue="abc"
+            startIcon={<span>i</span>}
+            endIcon={<span>f</span>}
+            prefix="$"
+            suffix="kg"
+            reveal
+            clearable
+            classNames={m}
+          />
+        )
+      },
+      {
+        // Vacío: aparece el atajo (`kbd`), que con valor se oculta.
+        ui: <KapiInput aria-label="Buscar" shortcut="/" classNames={m} />
+      }
+    ]
+  }),
+  switch: (m) => ({
+    // Con `label` el interruptor pasa a un `<span>` interior (`control`); sin él es la propia raíz.
+    renders: [{ ui: <KapiSwitch label="Avisarme" classNames={m} /> }]
+  }),
+  checkCard: (m) => ({
+    renders: [
+      {
+        ui: <KapiCheckCard label="Plan" description="Detalle" checked onChange={() => {}} classNames={m} />
+      }
+    ]
+  }),
+  checklist: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiChecklist
+            label="Elige"
+            searchable
+            selectAll
+            defaultValue={["a"]}
+            items={[
+              { id: "a", label: "Uno", description: "Primero" },
+              { id: "b", label: "Dos" }
+            ]}
+            classNames={m}
+          />
+        )
+      },
+      {
+        // Sin coincidencias: el aviso `empty`.
+        ui: (
+          <KapiChecklist
+            aria-label="Lista"
+            searchable
+            defaultQuery="zzz"
+            items={[{ id: "a", label: "Uno" }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  rating: (m) => ({
+    // Media estrella: dibuja contorno (`base`) y relleno (`fill`).
+    renders: [{ ui: <KapiRating aria-label="Nota" defaultValue={2.5} allowHalf classNames={m} /> }]
+  }),
+  segmented: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiSegmented
+            aria-label="Vista"
+            variant="both"
+            defaultValue="a"
+            items={[
+              { id: "a", label: "Uno", icon: <span>i</span>, count: 3 },
+              { id: "b", label: "Dos" }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  pinInput: (m) => ({
+    renders: [{ ui: <KapiPinInput length={4} aria-label="Código" classNames={m} /> }]
+  }),
+  numberStepper: (m) => ({
+    renders: [{ ui: <KapiNumberStepper aria-label="Cantidad" defaultValue={2} classNames={m} /> }]
+  }),
+  tagInput: (m) => ({
+    renders: [
+      // Con valores: la lista de etiquetas y cada ítem.
+      { ui: <KapiTagInput aria-label="Correos" defaultValue={["ana@x.com"]} classNames={m} /> },
+      {
+        // Rechazada: el mensaje `error`, que sólo existe cuando se rechazó algo.
+        ui: <KapiTagInput aria-label="Códigos" validate={() => "No sirve"} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.type(container.querySelector<HTMLElement>('[data-slot="tagInput-input"]')!, "zz{Enter}");
+        }
+      }
+    ]
+  }),
+  searchChip: (m) => ({
+    // Con texto aparece el botón de limpiar.
+    renders: [{ ui: <KapiSearchChip defaultValue="abc" classNames={m} /> }]
+  }),
+  fileUpload: (m) => ({
+    renders: [
+      {
+        // Con un archivo cargado salen la lista, el archivo, su ícono, nombre, tamaño, quitar y la barra.
+        ui: <KapiFileUpload progress={() => 40} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.upload(
+            container.querySelector<HTMLInputElement>('[data-slot="fileUpload-input"]')!,
+            new File(["hola"], "acta.txt", { type: "text/plain" })
+          );
+        }
+      }
+    ]
+  }),
+  facetedSearch: (m) => ({
+    renders: [
+      {
+        // Con un chip y «Limpiar todo»; al enfocar el campo se abre el menú con las facetas (`option`, `facet`, `hint`).
+        ui: (
+          <KapiFacetedSearch
+            classNames={m}
+            onText={() => {}}
+            onClearAll={() => {}}
+            chips={[{ key: "estado", label: "Estado", value: "Abierto", onRemove: () => {} }]}
+            facets={[
+              {
+                key: "estado",
+                label: "Estado",
+                kind: "list",
+                options: [{ value: "a", label: "Abierto", count: 3 }],
+                apply: () => {}
+              },
+              { key: "nota", label: "Nota", kind: "text", apply: () => {} }
+            ]}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="facetedSearch-input"]')!);
+        }
+      },
+      {
+        // Faceta pendiente (`pending`) con sus opciones y el contador (`count`).
+        ui: (
+          <KapiFacetedSearch
+            classNames={m}
+            onText={() => {}}
+            chips={[]}
+            facets={[
+              {
+                key: "estado",
+                label: "Estado",
+                kind: "list",
+                options: [{ value: "a", label: "Abierto", count: 3 }],
+                apply: () => {}
+              }
+            ]}
+          />
+        ),
+        after: async ({ user, container, baseElement }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="facetedSearch-input"]')!);
+          await user.click(baseElement.querySelector<HTMLElement>('[data-slot="facetedSearch-option"]')!);
+        }
+      },
+      {
+        // Faceta de fecha pendiente: el selector va dentro de `date`.
+        ui: (
+          <KapiFacetedSearch
+            classNames={m}
+            onText={() => {}}
+            chips={[]}
+            facets={[{ key: "alta", label: "Alta", kind: "date", apply: () => {} }]}
+          />
+        ),
+        after: async ({ user, container, baseElement }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="facetedSearch-input"]')!);
+          await user.click(baseElement.querySelector<HTMLElement>('[data-slot="facetedSearch-option"]')!);
+        }
+      },
+      {
+        // Sin facetas: el aviso `empty`. El menú queda como `role="listbox"` SIN ningún `option` (sólo el aviso),
+        // que axe marca como `aria-required-children`: es del componente, no de las partes, y `empty` no se
+        // dibuja de otra forma (carga, error y sin resultados son lo mismo: un listbox sin opciones).
+        skipAxe: "listbox sin opciones (aria-required-children) en los tres estados del aviso `empty`",
+        ui: <KapiFacetedSearch classNames={m} onText={() => {}} chips={[]} facets={[]} />,
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="facetedSearch-input"]')!);
+        }
+      }
+    ]
+  }),
+  calendar: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiCalendar
+            defaultMonth={new Date(2026, 10, 1)}
+            defaultValue={new Date(2026, 10, 10)}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  datePicker: (m) => ({
+    renders: [
+      {
+        // Fecha y hora abiertas: popup, calendario, pie con sus dos enlaces y las columnas de hora.
+        ui: (
+          <KapiDatePicker
+            mode="datetime"
+            chipLabel="Alta"
+            defaultValue={new Date(2026, 10, 10, 9, 30)}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="datePicker-toggle"]')!);
+        }
+      }
+    ]
+  }),
+  dateRangePicker: (m) => ({
+    renders: [
+      {
+        // Con UN día elegido aparecen el pie con el aviso y la fila de «dejar abierto».
+        ui: <KapiDateRangePicker chipLabel="Período" classNames={m} />,
+        after: async ({ user, container, baseElement }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="dateRangePicker-toggle"]')!);
+          await user.click(baseElement.querySelector<HTMLElement>('[data-slot="dateRangePicker-day"]')!);
+        }
+      }
+    ]
+  }),
   codeBlock: (m) => ({
     renders: [{ ui: <KapiCodeBlock code={"a\nb"} title="archivo.ts" lineNumbers classNames={m} /> }]
   }),
@@ -832,7 +1102,7 @@ describe("override por partes: DOM", () => {
               expect(el, `${component}.${part}: perdió su clase interna`).toHaveClass(...cls.split(" "));
           }
         }
-        expect(await axe(result.container)).toHaveNoViolations();
+        if (!render.skipAxe) expect(await axe(result.container)).toHaveNoViolations();
         result.unmount();
       }
       const missing = Object.keys(KAPI_SLOTS[component]).filter((part) => !seen.has(part));

@@ -17,8 +17,14 @@ import { useOwnField } from "./ownField";
 import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { RATING_SLOTS as SLOTS } from "./ratingSlots";
 
 export type KapiRatingSize = "sm" | "md" | "lg";
+
+/** Partes de `KapiRating` que acepta `classNames`: `root`, `star`, `base` (el contorno) y `fill` (el relleno). */
+export type KapiRatingClassNames = KapiClassNames<"rating">;
 
 export type KapiRatingLabels = {
   /** Accessible name when there is no `aria-label`. */
@@ -57,6 +63,8 @@ export type KapiRatingProps = Omit<
   labels?: KapiLabelsOverride<KapiRatingLabels> | undefined;
   /** Clase de la raíz. */
   className?: string | undefined;
+  /** Clases por parte: `classNames={{ star: "mi-estrella" }}`. Se suman a las propias; `root` se suma a `className`. */
+  classNames?: KapiRatingClassNames | undefined;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
   name?: string | undefined;
   /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
@@ -128,6 +136,7 @@ export const KapiRating = ({
   disabled = false,
   allowHalf = false,
   className,
+  classNames,
   labels,
   "aria-label": ariaLabelProp,
   name,
@@ -199,7 +208,7 @@ export const KapiRating = ({
   const stars = fills.map((fill, i) => (
     <span
       key={i}
-      className="kapi-rating__star"
+      {...slot(SLOTS, "star", classNames)}
       data-fill={fill}
       onMouseMove={editable ? (e) => setHover(pointerValue(e, i)) : undefined}
       onClick={
@@ -211,16 +220,21 @@ export const KapiRating = ({
           : undefined
       }
     >
-      <Star size={px} strokeWidth={2} className="kapi-rating__base" aria-hidden="true" />
+      <Star size={px} strokeWidth={2} {...slot(SLOTS, "base", classNames)} aria-hidden="true" />
       {fill !== "empty" && (
-        <span className="kapi-rating__fill" style={{ width: fill === "half" ? "50%" : "100%" }}>
+        <span {...slot(SLOTS, "fill", classNames)} style={{ width: fill === "half" ? "50%" : "100%" }}>
           <Star size={px} strokeWidth={2} fill="currentColor" aria-hidden="true" />
         </span>
       )}
     </span>
   ));
 
-  const cls = ratingClasses({ size, interactive, disabled, readOnly: interactive && readOnly, className });
+  const rootSlot = slot(
+    SLOTS,
+    "root",
+    classNames,
+    ratingClasses({ size, interactive, disabled, readOnly: interactive && readOnly, className })
+  );
 
   if (!interactive) {
     return own.wrap(
@@ -229,7 +243,7 @@ export const KapiRating = ({
         ref={rootRef}
         id={id}
         aria-describedby={describedBy}
-        className={cls}
+        {...rootSlot}
         role="img"
         aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}
       >
@@ -243,7 +257,7 @@ export const KapiRating = ({
       {...rest}
       {...a11y}
       ref={rootRef}
-      className={cls}
+      {...rootSlot}
       role="slider"
       tabIndex={0}
       aria-label={a11y["aria-labelledby"] ? undefined : ariaLabel}

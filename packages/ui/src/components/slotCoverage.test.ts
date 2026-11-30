@@ -83,8 +83,6 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-bell",
   "kapi-btn",
   "kapi-cell",
-  "kapi-checkcard",
-  "kapi-checklist",
   "kapi-comment",
   "kapi-composer",
   "kapi-cpanel",
@@ -96,43 +94,32 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-ctxslot",
   "kapi-divider-labeled",
   "kapi-dl",
-  "kapi-dp",
   "kapi-dropdown",
   "kapi-evcal",
   "kapi-expandcol",
-  "kapi-facets",
   "kapi-file",
   "kapi-file-viewer",
   "kapi-filterpill",
-  "kapi-inputbox",
   "kapi-inputgroup",
   // Los tres gráficos se convierten juntos: comparten el marco y la tabla, y declarar uno solo
   // dejaría tres componentes hermanos con contratos distintos.
   "kapi-masonry",
   "kapi-navbadge",
-  "kapi-pin",
   "kapi-panelgroup",
-  "kapi-rating",
   "kapi-scroll-area",
-  "kapi-searchchip",
-  "kapi-seg",
   "kapi-slider",
   "kapi-statcard",
   "kapi-step",
-  "kapi-stepper",
   "kapi-steps",
-  "kapi-switch",
   "kapi-tablefilter",
   "kapi-tablefoot",
   "kapi-tabletools",
   "kapi-tabs",
   "kapi-tag",
-  "kapi-taginput",
   "kapi-timeline",
   "kapi-tip",
   "kapi-tree",
   "kapi-truncate",
-  "kapi-upload",
   "kapi-wz"
 ];
 
@@ -164,6 +151,12 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (la flecha hereda tamaño y color del botón). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `chevron` y se retoca por ahí",
   "kapi-menubtn__menu":
     "el menú desplegable de `KapiMenuButton`: lo dibuja `MenuList`, que sólo reenvía `className`/`style`/`id`/ARIA y no `data-*` (lo comparten `KapiContextMenu` y el menú de cuenta), así que no podría llevar `data-slot`. Además lo posicionan `usePlacement` y sus modificadores `--top`/`--bottom`/`--left`/`--right`. La marca visible del componente es `root`",
+  "kapi-checklist__search":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (el buscador es un `KapiInput` y toma su aspecto de `.kapi-inputbox`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `search` y se retoca por ahí",
+  "kapi-facets__pending":
+    "clase vestigial: no la estiliza NINGÚN CSS del paquete (la etiqueta de la faceta pendiente es un `KapiTag` y toma su aspecto de `.kapi-tag`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `pending` y se retoca por ahí",
+  "kapi-facets__menu":
+    "el menú desplegable de `KapiFacetedSearch`: lo dibuja `KapiPopover`, que no reenvía `data-*` (sólo `className`, `id`, ARIA y los props propios del popover), así que no podría llevar `data-slot`. Además lo posiciona el popover. Lo que hay adentro (`empty`, `option`, `count`, `facet`, `hint`) sí son partes",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -691,6 +684,163 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     asideClose: "kapi-modal__x",
     asideBody: "kapi-modal__body",
     asideFooter: "kapi-modal__foot"
+  },
+  input: {
+    root: null,
+    control: "kapi-inputbox__control",
+    icon: "kapi-inputbox__icon",
+    affix: "kapi-inputbox__affix",
+    reveal: "kapi-inputbox__reveal",
+    clear: "kapi-inputbox__clear",
+    kbd: "kapi-inputbox__kbd"
+  },
+  switch: {
+    root: null,
+    control: "kapi-switch",
+    track: "kapi-switch__track"
+  },
+  checkCard: {
+    root: null,
+    title: "kapi-checkcard__t",
+    description: "kapi-checkcard__s"
+  },
+  checklist: {
+    root: "kapi-checklist",
+    label: "kapi-checklist__label",
+    search: null,
+    bulk: "kapi-checklist__bulk",
+    bulkButton: null,
+    list: "kapi-checklist__list",
+    option: "kapi-checklist__option",
+    box: "kapi-checklist__box",
+    text: "kapi-checklist__text",
+    name: "kapi-checklist__name",
+    description: "kapi-checklist__desc",
+    empty: "kapi-checklist__empty"
+  },
+  rating: {
+    root: null,
+    star: "kapi-rating__star",
+    base: "kapi-rating__base",
+    fill: "kapi-rating__fill"
+  },
+  segmented: {
+    root: "kapi-seg",
+    indicator: "kapi-seg__indicator",
+    button: "kapi-seg__btn",
+    icon: "kapi-seg__ico",
+    count: "kapi-seg__n"
+  },
+  pinInput: {
+    root: "kapi-pin",
+    box: "kapi-pin__box"
+  },
+  numberStepper: {
+    root: null,
+    decrease: "kapi-stepper__btn",
+    input: "kapi-stepper__input",
+    increase: "kapi-stepper__btn"
+  },
+  tagInput: {
+    root: null,
+    box: "kapi-taginput__box",
+    tags: "kapi-taginput__tags",
+    item: "kapi-taginput__item",
+    input: "kapi-taginput__input",
+    error: "kapi-taginput__error"
+  },
+  searchChip: {
+    root: null,
+    icon: "kapi-searchchip__icon",
+    input: "kapi-searchchip__input",
+    clear: "kapi-searchchip__clear"
+  },
+  fileUpload: {
+    root: "kapi-upload-wrap",
+    zone: "kapi-upload",
+    icon: "kapi-upload__ico",
+    body: "kapi-upload__body",
+    title: "kapi-upload__t",
+    hint: "kapi-upload__s",
+    input: "kapi-upload__input",
+    list: "kapi-upload__list",
+    file: "kapi-upload__file",
+    fileIcon: "kapi-upload__fileico",
+    name: "kapi-upload__name",
+    size: "kapi-upload__size",
+    remove: null,
+    progress: "kapi-upload__progress"
+  },
+  facetedSearch: {
+    root: "kapi-facets",
+    icon: "kapi-facets__icon",
+    pending: null,
+    date: "kapi-facets__date",
+    input: "kapi-facets__input",
+    clear: "kapi-facets__clear",
+    empty: "kapi-facets__empty",
+    option: "kapi-facets__opt",
+    count: "kapi-facets__count",
+    facet: "kapi-facets__facet",
+    hint: "kapi-facets__hint"
+  },
+  calendar: {
+    root: "kapi-dp__cal",
+    head: "kapi-dp__head",
+    prevMonth: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    nextMonth: "kapi-dp__nav",
+    grid: "kapi-dp__grid",
+    row: "kapi-dp__row",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day"
+  },
+  datePicker: {
+    root: "kapi-dp",
+    field: "kapi-dp__field",
+    label: "kapi-dp__label",
+    input: "kapi-dp__input",
+    toggle: "kapi-dp__toggle",
+    pop: "kapi-dp__pop",
+    calendar: "kapi-dp__cal",
+    head: "kapi-dp__head",
+    prevMonth: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    nextMonth: "kapi-dp__nav",
+    grid: "kapi-dp__grid",
+    row: "kapi-dp__row",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day",
+    foot: "kapi-dp__foot",
+    clear: "kapi-dp__link",
+    today: "kapi-dp__link",
+    time: "kapi-dp__time",
+    timeColumns: "kapi-dp__time-cols",
+    timeColumn: "kapi-dp__time-col",
+    timeOption: "kapi-dp__time-opt"
+  },
+  dateRangePicker: {
+    root: "kapi-dp",
+    field: "kapi-dp__field",
+    label: "kapi-dp__label",
+    input: "kapi-dp__input",
+    toggle: "kapi-dp__toggle",
+    pop: "kapi-dp__pop",
+    calendar: "kapi-dp__cal",
+    head: "kapi-dp__head",
+    prevMonth: "kapi-dp__nav",
+    title: "kapi-dp__title",
+    nextMonth: "kapi-dp__nav",
+    grid: "kapi-dp__grid",
+    row: "kapi-dp__row",
+    weekday: "kapi-dp__wd",
+    day: "kapi-dp__day",
+    foot: "kapi-dp__foot",
+    clear: "kapi-dp__link",
+    hint: "kapi-dp__hint",
+    open: "kapi-dp__open",
+    openEnd: "kapi-dp__link",
+    openStart: "kapi-dp__link"
   }
 };
 

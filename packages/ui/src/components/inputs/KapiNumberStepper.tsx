@@ -16,6 +16,9 @@ import {
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { slot } from "../slotsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { NUMBER_STEPPER_SLOTS as SLOTS } from "./numberStepperSlots";
 
 export type KapiNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -57,7 +60,15 @@ export type KapiNumberStepperProps = Omit<
   fieldClassName?: string | undefined;
   /** Textos de los botones − y +. */
   labels?: KapiLabelsOverride<KapiNumberStepperLabels> | undefined;
+  /**
+   * Clases por parte: `classNames={{ decrease: "mi-menos" }}`. Se suman a las propias. `root` es el contenedor
+   * (se suma a `fieldClassName`) e `input` el `<input>` (se suma a `className`).
+   */
+  classNames?: KapiNumberStepperClassNames | undefined;
 };
+
+/** Partes de `KapiNumberStepper` que acepta `classNames`: `root`, `decrease`, `input` e `increase`. */
+export type KapiNumberStepperClassNames = KapiClassNames<"numberStepper">;
 
 /** Wrapper classes. Pure and exported. */
 export const stepperClasses = ({
@@ -94,6 +105,7 @@ export const KapiNumberStepper = ({
   fieldClassName,
   labels,
   className,
+  classNames,
   disabled,
   readOnly: readOnlyProp,
   id,
@@ -152,10 +164,10 @@ export const KapiNumberStepper = ({
   };
 
   const group = (
-    <div className={stepperClasses({ size, className: fieldClassName })}>
+    <div {...slot(SLOTS, "root", classNames, stepperClasses({ size, className: fieldClassName }))}>
       <button
         type="button"
-        className="kapi-stepper__btn"
+        {...slot(SLOTS, "decrease", classNames)}
         aria-label={tx.decrease}
         tabIndex={-1}
         disabled={disabled || readOnly || !canDecrement(value, bounds)}
@@ -178,12 +190,7 @@ export const KapiNumberStepper = ({
         aria-valuenow={value}
         aria-valuemin={min}
         aria-valuemax={max}
-        className={inputClasses({
-          size,
-          status,
-          num: true,
-          className: `kapi-stepper__input ${className ?? ""}`.trim()
-        })}
+        {...slot(SLOTS, "input", classNames, inputClasses({ size, status, num: true, className }))}
         value={draft ?? String(value)}
         disabled={disabled}
         onChange={(e) => setDraft(e.target.value)}
@@ -200,7 +207,7 @@ export const KapiNumberStepper = ({
       />
       <button
         type="button"
-        className="kapi-stepper__btn"
+        {...slot(SLOTS, "increase", classNames)}
         aria-label={tx.increase}
         tabIndex={-1}
         disabled={disabled || readOnly || !canIncrement(value, bounds)}
