@@ -1,161 +1,116 @@
 # Migración del Portal UCU de Mantine a `@kapiuara/ui`
 
-Objetivo: el Portal UCU deja de depender de Mantine y se dibuja con `@kapiuara/ui`, **sin cambiar
-un píxel** del diseño actual. El árbitro es el gate visual del portal, no el criterio de nadie.
+Objetivo: el Portal UCU deja de depender de Mantine y se dibuja con `@kapiuara/ui`.
 
-- **Repos**: `ucu/portal` (rama `feature/20430-piloto-kapiuara`, ticket Redmine #20430) y este.
-- **Estado de la librería**: `0.30.0` publicada. Lo de este tramo está en `main` sin publicar.
-- **Gate**: `frontend/e2e/baseline-visual.spec.js`, 21 capturas, viewport 1366×900,
-  tolerancia **120 píxeles absolutos**, `workers: 1`.
+**El objetivo cambió a mitad de camino, y está bien que haya cambiado.** Arrancó como «sin cambiar
+un píxel», con el gate visual de árbitro. Decisión del dueño el 2026-11-30: _«la idea es que quede
+bien y quede estándar; no importa si hay unos pequeños cambios, por ejemplo gap 7 o gap 8, no hay
+taaanta diferencia, cosa de no hacer tanto quilombo. A no ser que sean variantes del botón y demás,
+cosa de que dé bien y que quizás podemos tenerlo como en la librería»_. O sea: la diferencia chica
+de espaciado se acepta; la diferencia de comportamiento o de variante **se arregla en la librería**,
+no con CSS de compatibilidad en el consumidor.
+
+- **Repos**: `ucu/portal` (rama `feature/20430-piloto-kapiuara`, ticket Redmine #20430) y éste.
+- **Estado de la librería**: `0.30.0` publicada. Lo de este tramo abre `## 0.31.0` en el CHANGELOG,
+  sin publicar.
+- **Gate**: `frontend/e2e/baseline-visual.spec.js`, 21 capturas, viewport 1366×900, tolerancia
+  **120 píxeles absolutos**, `workers: 1`.
 
 ## Dónde está
 
-Corrida completa del gate el 2026-11-30 (`E2E_BASE_URL=http://localhost:5173`, 3,3 min):
-**9 capturas pasan, 7 fallan por píxeles, 1 murió con el navegador y 4 no llegaron a correr.**
+**Mantine ya no existe en el portal.** Cero imports en todo `src/`; los seis paquetes
+desinstalados del `package.json`. Lo único que queda son comentarios que documentan qué reemplaza
+cada cosa.
 
-|                                          |                                         |
-| ---------------------------------------- | --------------------------------------- |
-| Archivos del portal que importan Mantine | **6 de producción** + 11 de test        |
-| Lo mismo antes de empezar                | 34                                      |
-| Suite del portal                         | 373 / 373                               |
-| `eslint --max-warnings 0`                | limpio                                  |
-| `vite build`                             | OK                                      |
-| Gate visual                              | 9 pasan · 7 fallan · 5 sin medir        |
-| Commits en la rama del portal            | 39 sobre `origin/develop`, ya empujados |
+|                                              |                                                          |
+| -------------------------------------------- | -------------------------------------------------------- |
+| Archivos del portal que importan Mantine     | **0** (eran 34 al empezar)                               |
+| Paquetes `@mantine/*` instalados             | **0** (eran 6)                                           |
+| Suite del portal                             | **357 / 357**                                            |
+| `eslint --max-warnings 0` (`src e2e public`) | limpio                                                   |
+| `vite build`                                 | OK                                                       |
+| Gate visual                                  | 21 / 21 contra la línea base **resellada** el 2026-11-30 |
 
-Píxeles por ruta, medidos. El límite es **120**:
+### La línea base se reselló, a propósito
 
-| Ruta                  | Diferencia | Qué es                                                             |
-| --------------------- | ---------- | ------------------------------------------------------------------ |
-| `/admin/sesiones`     | 139        | residuo del ítem activo de la barra lateral                        |
-| `/admin`              | 151        | ídem + borde derecho de la cabecera                                |
-| `/admin/aplicaciones` | 157        | ídem, y además la página mide 997px de alto donde la base mide 996 |
-| `/admin/contrasenas`  | 159        | sin diagnosticar                                                   |
-| `/admin/dominios`     | 4438       | sin diagnosticar; sospecha de anchos de columna                    |
-| `/admin/usuarios`     | 2149       | **estructural**: anchos de columna                                 |
-| `/admin/usuarios/:id` | 5518       | **estructural**: anchos de columna                                 |
+La línea base estaba sellada **contra Mantine**, así que medía contra un diseño que ya no es el
+objetivo. Se reselló entera el 2026-11-30, con la librería `0.30.0` de verdad en el contenedor (ver
+la trampa de abajo) y Mantine ya fuera.
 
-**Cinco rutas nunca se midieron**: `/admin/atributos`, `/admin/metodos-auth`, `/admin/reportes`,
-`/admin/migraciones` y `/admin/parametros`. En `/admin/atributos` el navegador se cerró solo en
-medio de la captura (`Target page, context or browser has been closed`) y Playwright abortó el
-resto; con 16 GB de RAM repartidos entre 20 contenedores y varios agentes, es carga de la máquina y
-no del código. **El primer paso al retomar es correr el gate con la máquina descargada**: hasta
-entonces no se sabe si esas cinco pasan.
+**A partir de acá el gate significa «no cambió desde la migración», no «idéntico a Mantine».** Es el
+uso para el que está hecho: las capturas **no se versionan** a propósito
+(`.gitignore:40`) porque se sellan con el Chrome de cada máquina y dependen de su versión, sus
+fuentes y su DPI. Cada quien sella antes de tocar y compara después.
 
-Las cuatro primeras de la tabla están a menos de 40 píxeles de pasar. `/admin/dominios` y las dos de
-usuarios no se cierran con un valor.
+### Qué quedó distinto de Mantine, mirado y aceptado
+
+- Los controles quedan un poco **más compactos**: `/perfil` pasó de 943px de alto a 900. Es la
+  escala de control de la librería.
+- El botón de tema de la cabecera ahora es `KapiButton iconOnly variant="ghost"`. Era
+  `KapiIconButton`, que **no acepta `variant` ni `tone`** y por eso salía siempre con fondo y borde
+  (hueco 9 de la librería).
+- La paginación es la tira numerada nueva de `KapiPagination` (`variant="numbered"`), no el
+  `Pagination` de Mantine.
 
 ## Pendientes en el portal
 
-### 1. El bloque de infraestructura — sale junto o no sale
+Los cinco pendientes que listaba este documento están **cerrados**: el bloque de infraestructura
+(`main.jsx`, `theme.js`, `PuenteDeTemaKapi`, `ColorSchemeToggle`, `render.jsx`), `Paginacion.jsx`,
+los 11 archivos de test, los píxeles y la desinstalación. Lo que queda:
 
-Estos cinco son lo único de producción que todavía importa Mantine, y se apagan en un solo
-movimiento porque dependen entre sí:
+### 1. Los anchos de columna, si alguna vez molestan
 
-- `frontend/src/main.jsx` — `MantineProvider`, `ModalsProvider`, `Notifications` y los tres CSS.
-- `frontend/src/theme/theme.js` — `createTheme` + `virtualColor`.
-- `frontend/src/components/PuenteDeTemaKapi.jsx` — lee el esquema de Mantine y lo escribe en Kapi.
-- `frontend/src/components/ui/ColorSchemeToggle.jsx` — **escribe** el esquema; es el que manda hoy.
-- `frontend/src/test/render.jsx` — envuelve en los dos proveedores.
+`KapiSheet` y la `Table` de Mantine repartían el ancho de columna distinto: en `/admin/usuarios` el
+contenido de cada columna arrancaba en otra `x` (~6px). Con la línea base resellada **ya no es un
+fallo del gate**, y con el objetivo nuevo tampoco es un defecto. Queda anotado por si se decide que
+`KapiSheet` necesita control de anchos: sería una feature de la librería, no un parche del portal.
 
-**Ya no hay bloqueante.** El que había: ningún token `--ucu-*` existía en CSS estático, los generaba
-`cssVariablesResolver` de `theme.js` en tiempo de ejecución, así que sacar `MantineProvider` apagaba
-el tema entero. Eso se resolvió con `frontend/src/theme/ucuVars.js`, que los emite como hoja propia
-desde el mismo `tokens.js`, con 5 tests. Verificación: como los valores salen de la misma fuente, el
-gate visual **no se movió ni un píxel** al instalarlo.
+### 2. `data-mantine-color-scheme` murió
 
-Orden: `ColorSchemeToggle` pasa a escribir `data-theme` (lo que lee `KapiRoot`) → `PuenteDeTemaKapi`
-se borra → `main.jsx` pierde los proveedores y los CSS → `theme.js` queda sólo con lo que use
-`ucuVars.js` → `render.jsx` envuelve sólo en `KapiRoot`.
+Se escribía en el `<html>` como gancho de especificidad para reglas viejas de `ucu.css`. Esas
+reglas se borraron (25 reglas, 159 líneas), la única que quedaba usando el gancho pasó a
+`:root[data-theme]`, y el atributo ya no lo escribe nadie: ni `PuenteDeTemaKapi.jsx`, ni
+`public/tema-inicial.js`, ni `ucuVars.js`.
 
-### 2. `Paginacion.jsx` — decisión de producto, no de código
+**Y había un defecto real escondido ahí**: `e2e/accesibilidad.spec.js` fijaba
+`localStorage['mantine-color-scheme-value']` para elegir el esquema. Al irse Mantine nadie leía esa
+clave, así que **la mitad oscura del gate de contraste venía midiendo el tema claro**. Ahora fija
+`kapi:theme`, que es la que leen la librería y `tema-inicial.js`.
 
-`frontend/src/components/ui/Paginacion.jsx` sigue con el `Pagination` de Mantine. **No hay
-paginación numerada en toda la librería**: `KapiPagination` dibuja un rango con cuatro flechas
-(«1–20 de 340»), no botones numerados. Y las firmas no se parecen:
-
-|        | Mantine (lo que pasan los 5 llamadores) | `KapiPagination`                             |
-| ------ | --------------------------------------- | -------------------------------------------- |
-| página | `value`                                 | `page`                                       |
-| cambio | `onChange`                              | `onChange`                                   |
-| total  | `total` = cantidad de **páginas**       | `total` = cantidad de **filas** + `pageSize` |
-
-Tres caminos: adoptar el rango con flechas (cambia el diseño), escribir la numerada en el portal, o
-agregarla a la librería. **No la reimplementé a propósito**: las páginas que la usan son justo las
-que todavía fallan el gate, así que no hay regla con la cual medir si quedó exacta.
-
-### 3. Los 11 archivos de test que envuelven en `MantineProvider`
-
-`AppCard.test.jsx`, `ErrorBoundary.test.jsx`, `rutas-protegidas.test.jsx`, `Esqueleto.test.jsx`,
-`TablaResponsive.test.jsx`, `Aplicaciones.test.jsx`, `Inicio.test.jsx`, `Parametros.test.jsx`,
-`Reportes.test.jsx`, `UsuarioDetalle.test.jsx`, `RestablecerClave.test.jsx`.
-
-Mecánico una vez que cae `render.jsx`. Dos usan `Table` de Mantine como fixture y uno mockea
-`@mantine/notifications`: esos tres piden un reemplazo, no un borrado.
-
-### 4. Los píxeles que quedan
-
-**Las tres rutas a menos de 40.** El residuo de `/admin` son tres bandas medidas:
-
-```
-y  72- 84   x 16-223   56 px
-y  99-111   x 16-223   56 px
-y  27- 34   x 1226-1313  39 px
-```
-
-Las dos primeras son la curva de arriba y la de abajo de la primera pastilla de navegación: el
-medio recto coincide, los bordes no. Aparecieron recién con `line-height: 1.45` en `.ucu-sidenav`
-(`ucu.css:3521`), que es lo que bajó esa ruta de 2054 a 151. La caja del ítem está declarada en dos
-lugares — `height: 40px` en `.ucu-sidenav` (`ucu.css:1398`) y el `padding: 8px 12px` en
-`.kapi .ucu-sidenav` (`ucu.css:2974`) — y el interlineado nuevo recentra el texto moviendo esos
-bordes. Fijar la caja para que el texto se recentre sin mover la pastilla vale ~112 píxeles
-repartidos en las tres rutas, y podría pasarlas a las tres.
-
-La tercera banda es el borde derecho de la cabecera. Con `gap: 7px` los dos huecos del grupo quedan
-un píxel cortos cada uno; forzar 8px llevó `/admin` de 151 a **554**, porque entonces el grupo queda
-2px ancho de más. El 7 se queda.
-
-**Las dos estructurales.** `KapiSheet` y la `Table` de Mantine reparten los anchos de columna
-distinto: en `/admin/usuarios` el contenido de cada columna arranca en otra `x`. Medido en
-`y 360-390`, el identificador monoespaciado y la insignia «Activo» caen ~6px a la izquierda de la
-línea base. No es un valor: es cómo se distribuye el ancho. O se le da control de anchos a
-`KapiSheet`, o se resella la línea base de esas dos rutas.
-
-### 5. Desinstalar
-
-Recién cuando no quede ningún import: sacar `@mantine/core`, `@mantine/hooks`, `@mantine/form`,
-`@mantine/modals`, `@mantine/notifications` y `@mantine/dates` del `package.json`. Los reemplazos
-propios ya existen y están en uso: `hooks/useAlternar.js`, `hooks/useFormulario.js`,
-`hooks/useMovimientoReducido.js`.
+De la misma familia: `quieta()` en el gate visual esperaba a que se fuera `.mantine-Skeleton-root`,
+una clase que ya no dibuja nadie — o sea, no esperaba nada. Ahora espera `.kapi-sk`.
 
 ## Pendientes en la librería
 
 ### Huecos encontrados usándola en serio
 
-Están documentados en `packages/ui/docs/huecos-migracion-mantine.md`. Los cinco de este tramo:
+Lista completa en `packages/ui/docs/huecos-migracion-mantine.md`. De los de este tramo:
 
-1. **Un botón que es enlace queda subrayado.** `KapiButton render={<Link/>}` da
-   `<a class="kapi-btn">`, y `.kapi-btn` no apaga el subrayado del navegador. El `Button` de Mantine
-   sí lo hacía. Hoy el portal lo tapa con `.kapi a.kapi-btn { text-decoration: none; }`.
-2. **`KapiTooltip` no tiene flecha.** Mantine traía `withArrow` + `arrowSize`. No hay equivalente.
-3. **`span.kapi-tip` rompe layouts.** El globo envuelve al disparador en un `inline-flex`, así que
-   donde el hijo era un flex item que se estiraba, deja de estirarse.
-4. **`KapiMenuButton` no expone ranura para su `<button>` interno.** Para tocarlo hay que escribir
-   `.ucu-user-btn .kapi-btn`, que es acoplarse a la estructura.
-5. **Su chevron es `size={15} strokeWidth={2.2}`**, y el de lucide por defecto es 16 / 2. Un píxel
-   de glifo que, con el grupo anclado a la derecha, corre todo lo que tiene al lado. Y **no se
-   arregla por CSS**: `stroke-width` se escala con el viewBox y adelgaza el trazo (medido: 166 → 646).
-   El portal lo resolvió con `chevron={false}` y su propio `<ChevronDown size={16}/>`.
+- ✅ **Botón-enlace subrayado** — arreglado (`64c9f683`): `.kapi-btn` apaga el subrayado.
+- ✅ **No había paginación numerada** — arreglado (`1e7ec62d`): `KapiPagination variant="numbered"`,
+  con `siblings`, `boundaries` y `showRange`.
+- ⬜ **`KapiTooltip` no tiene flecha.** Mantine traía `withArrow` + `arrowSize`.
+- ⬜ **`span.kapi-tip` rompe layouts.** El globo envuelve al disparador en un `inline-flex`, así que
+  un hijo que era flex item y se estiraba deja de estirarse.
+- ⬜ **`KapiMenuButton` no expone ranura para su `<button>` interno.** Falta un `triggerClassName`.
+- ⬜ **`KapiIconButton` no acepta `variant` ni `tone`.** La capacidad existe en
+  `KapiButton iconOnly variant="ghost"`, que no es donde nadie la busca: el componente que se llama
+  «botón de ícono» es justo el que no puede. O acepta las props de aspecto, o sobra.
+- ⬜ **Su chevron es `size={15} strokeWidth={2.2}`** contra el 16 / 2 de lucide, y **no se arregla
+  por CSS**: `stroke-width` se escala con el viewBox y adelgaza el trazo (medido: 166 → 646).
+
+### Regenerar las capturas de la librería
+
+`scripts/visualFingerprint.test.mjs` está **en rojo**: cambiaron `KapiTable.css` y
+`styles/kapi.css`. Hay que correr `pnpm --filter @kapiuara/ui test:visual:update` **dentro de la
+imagen de Docker de Playwright** (`sh visual/run.sh`) y commitear los PNG. Una sola corrida a la vez.
 
 ### Publicar
 
-Las entradas de este tramo están escritas dentro de `## 0.30.0`, que **ya está publicada**. Al
-liberar: mover a un `## 0.31.0` nuevo, subir `packages/ui/package.json`, y commitear con el patrón
-de `3bb021d2` (`chore: preparar @kapiuara/ui X.Y.Z … para publicar`). No hay backports: el consumidor
-va a la última o no va.
-
-Lo que entra en esa versión y todavía no está publicado: `KapiAppFrame` con `before` y `contentId`
-(`0ad0cf84`), la hoja `mantine-compat.css` y los codemods de traducción.
+El CHANGELOG ya está separado: `## 0.31.0` arriba con lo de este tramo, `## 0.30.0` abajo con lo
+publicado. Al liberar: subir `packages/ui/package.json` a `0.31.0` y commitear con el patrón de
+`3bb021d2` (`chore: preparar @kapiuara/ui X.Y.Z … para publicar`), después el tag `ui-v0.31.0`.
+**Todavía no**: el dueño lo quiere ver andando primero. No hay backports.
 
 ## Cómo retomar desde otra PC
 
@@ -171,10 +126,19 @@ cd ucu/tilt && tilt up            # el stack completo: sirve https://portal.ucu.
 cd ucu/portal && docker compose -f docker/compose.yaml up -d   # sólo el portal, en localhost:5173
 # NUNCA con -v en ninguno de los dos: el Postgres de dev hospeda SEIS bases
 
-# 4. El gate — con la URL explícita, ver la trampa de abajo
-cd frontend && E2E_BASE_URL=http://localhost:5173 npx playwright test e2e/baseline-visual.spec.js
+# 4. Enlazar la librería a mano en los DOS node_modules (ver la trampa)
+cd ucu/portal/frontend
+DEST=$(readlink -f node_modules/@kapiuara/ui) && rm -rf "$DEST/dist" \
+  && cp -r ../../../kapiuara/packages/ui/dist "$DEST/dist"
+DESTC=$(docker exec portal-frontend readlink -f /app/node_modules/@kapiuara/ui) \
+  && docker exec portal-frontend rm -rf "$DESTC/dist" \
+  && docker cp ../../../kapiuara/packages/ui/dist "portal-frontend:$DESTC/dist" \
+  && docker restart portal-frontend
 
-# 5. El resto
+# 5. Sellar la línea base en ESTA máquina (las capturas no se versionan) y después comparar
+E2E_BASE_URL=http://localhost:5173 npx playwright test e2e/baseline-visual.spec.js -u
+
+# 6. El resto
 npx vitest run && npx eslint src --max-warnings 0 && npx vite build
 ```
 
@@ -182,6 +146,14 @@ En este repo: una sola corrida de `pnpm check` o `pnpm test:visual` a la vez.
 
 ## Trampas que ya costaron tiempo
 
+- **El contenedor puede estar corriendo otra versión de la librería que la que declara el repo.**
+  Pasó: `package.json` decía `^0.30.0` y el contenedor tenía **0.21.0**, nueve minors atrás. Toda
+  medición de píxeles anterior a descubrirlo midió contra una librería vieja. Verificar SIEMPRE
+  antes de creerle a una medición:
+  `docker exec portal-frontend cat /app/node_modules/@kapiuara/ui/package.json | grep version`.
+- **El enlace local es una copia manual de `dist` en DOS lugares** (el `node_modules` del host y el
+  del contenedor). Cualquier `pnpm install` deshace las dos. Resolver el destino con
+  `readlink -f node_modules/@kapiuara/ui`, nunca escribiendo la ruta `.pnpm` a mano.
 - **`portal.ucu.local` devuelve 404 cuando el portal se levanta con su propio compose, y Traefik
   está bien.** Hay dos stacks: `ucu/tilt/base-ucu/portal/compose.yaml` levanta
   `ucu-dev-portal-front` con las etiquetas de Traefik y en la red `traefik-public`, y ahí el
@@ -191,7 +163,14 @@ En este repo: una sola corrida de `pnpm check` o `pnpm test:visual` a la vez.
   correrlo con `E2E_BASE_URL=http://localhost:5173`; si no, mide ~98000 píxeles contra la página de
   error de Traefik y parece una regresión de CSS que no existe.
 - **Correr una sonda de Playwright borra `test-results/`.** Los PNG de diferencia que se usan para
-  medir se van con ella; hay que regenerarlos después.
+  medir se van con ella; hay que copiarlos a otro lado antes.
+- **El `*-diff.png` de Playwright no es una máscara negra**: es la imagen esperada con las
+  diferencias resaltadas, así que todos sus píxeles son distintos de negro. Para medir hay que
+  comparar `*-expected.png` contra `*-actual.png` directamente.
+- **Al limpiar CSS con un script, enmascarar los comentarios antes de partir el selector por comas.**
+  Un comentario con comas («Tablas: cabecera teñida, filas separadas por divisores») deja reglas
+  muertas vivas, y uno con llaves corrompe el parser de bloques. Síntoma de corrupción: el conteo de
+  `{` deja de coincidir con el de `}`.
 - **Una caja de línea más chica empuja el texto hacia ABAJO** cuando el ítem es flex centrado con
   alto fijo. Va al revés de lo que parece. Barrido en `.ucu-sidenav`: 1.4 → 2054, **1.45 → 151**,
   1.5 → 151, 1.55 → 2054.
@@ -200,14 +179,14 @@ En este repo: una sola corrida de `pnpm check` o `pnpm test:visual` a la vez.
   donde la línea base no tiene `--ucu-text`. Las anulaciones van por componente.
 - **Mantine 7 compila los nombres de clase a hashes** (`m_4addd315`), así que `.mantine-NavLink-*`
   no se puede grepear en el `styles.css` compilado. Lo único legible ahí son las custom properties.
-- **Medir, no estimar.** Leer el PNG de diferencia con PIL y agrupar las filas contiguas en bandas
+- **Medir, no estimar.** Leer los PNG con PIL y agrupar las filas contiguas en bandas
   `(y0-y1, x0-x1, cantidad)` ordenadas por tamaño nombra al culpable en una corrida. Y para saber
   qué regla gana, recorrer `document.styleSheets` en Playwright filtrando por
   `e.matches(r.selectorText)`: razonar sobre especificidad falló tres veces, la sonda acertó siempre.
 
 ## Lo que NO hay que hacer
 
-- **No desplegar el portal nuevo en kapiuara**: el usuario lo quiere ver y testear antes.
+- **No desplegar el portal nuevo en kapiuara**: el dueño lo quiere ver y testear antes.
 - **No publicar `@kapiuara/ui`** hasta que la migración esté completa; va todo junto.
 - **No `npm`**, siempre `pnpm`.
 - **No tocar `ucugestionfront`.**
