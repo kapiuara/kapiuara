@@ -108,7 +108,7 @@ export const buttonClasses = ({
   return [
     "kapi-btn",
     modifier !== null && `kapi-btn--${modifier}`,
-    size !== "md" && `kapi-btn--${size}`,
+    `kapi-btn--${size}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
     loading && "is-loading",

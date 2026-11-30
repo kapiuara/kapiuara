@@ -8,8 +8,8 @@ import {
 
 describe("inputGroupClasses", () => {
   it("base md sin modificadores", () => {
-    expect(inputGroupClasses()).toBe("kapi-inputgroup");
-    expect(inputGroupClasses({ size: "md" })).toBe("kapi-inputgroup");
+    expect(inputGroupClasses()).toBe("kapi-inputgroup kapi-inputgroup--md");
+    expect(inputGroupClasses({ size: "md" })).toBe("kapi-inputgroup kapi-inputgroup--md");
   });
   it("combina tamaño, estado y clase extra", () => {
     expect(inputGroupClasses({ size: "sm", status: "err", className: "x" })).toBe(

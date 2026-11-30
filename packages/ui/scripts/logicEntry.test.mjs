@@ -48,7 +48,7 @@ describe("modulosSinReact", () => {
     /* Es el caso que se escapa mirando sólo la primera línea de cada archivo: un módulo de lógica
        limpio que importa otro que sí usa React. */
     const archivos = {
-      "/a/puro.ts": 'export const x = 1;',
+      "/a/puro.ts": "export const x = 1;",
       "/a/usaHook.ts": 'import { useState } from "react";\nexport const y = 2;',
       "/a/intermedio.ts": 'from "./usaHook";\nexport const z = 3;',
       "/a/parece.ts": 'from "./intermedio";\nexport const w = 4;'
@@ -112,7 +112,10 @@ describe("origenDeCadaExport, lo que el review encontró", () => {
 
   it("indexa un `a as b` por el nombre PÚBLICO, guardando el de adentro", () => {
     // Indexando por el de adentro, el nombre no está en la lista pública y se descarta en silencio.
-    const m = origenDeCadaExport({ "i.ts": 'export { breakdown as countdownBreakdown } from "./x";' }, resolver);
+    const m = origenDeCadaExport(
+      { "i.ts": 'export { breakdown as countdownBreakdown } from "./x";' },
+      resolver
+    );
     expect(m.get("countdownBreakdown")).toEqual({ ruta: "./x", interno: "breakdown" });
   });
 
@@ -136,7 +139,10 @@ describe("origenDeCadaExport, lo que el review encontró", () => {
   });
 
   it("un `//` no marca deprecado: no es un JSDoc", () => {
-    const m = origenDeCadaExport({ "i.ts": 'export {\n  // @deprecated en un comentario de línea\n  a\n} from "./x";' }, resolver);
+    const m = origenDeCadaExport(
+      { "i.ts": 'export {\n  // @deprecated en un comentario de línea\n  a\n} from "./x";' },
+      resolver
+    );
     expect(m.has("a")).toBe(true);
   });
 });
@@ -168,9 +174,7 @@ describe("textoDelBarril y conjuntoDelArchivo son ida y vuelta", () => {
 
   it("y el barril real vuelve igual que el conjunto del que salió", () => {
     const publicos = new Set(
-      [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(
-        ([, n]) => n
-      )
+      [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(([, n]) => n)
     );
     const esperado = conjuntoEsperado(leerFuente(walk, SRC), SRC, publicos);
     const vuelta = conjuntoDelArchivo(textoDelBarril(esperado));
@@ -253,18 +257,15 @@ describe("`@kapiuara/ui/logic` cumple lo que promete", () => {
     // Llama a la MISMA función que el generador: con una copia propia, el test se desincroniza y
     // queda verde mientras el archivo generado está mal.
     const publicos = new Set(
-      [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(
-        ([, n]) => n
-      )
+      [...readFileSync(join(SRC, "publicApi.test.ts"), "utf8").matchAll(/"([^"]+)"/g)].map(([, n]) => n)
     );
     const esperado = conjuntoEsperado(archivos, SRC, publicos);
     expect(esperado.size).toBeGreaterThan(0);
     /* Se comparan los CONJUNTOS, no los bytes: Prettier reescribe el archivo generado después de
        generarlo y partiría la comparación por el formateo en vez de por el contenido. */
     const actual = conjuntoDelArchivo(readFileSync(join(SRC, "logic.ts"), "utf8"));
-    expect(
-      Object.fromEntries(actual),
-      "corré `node scripts/gen-logic-entry.mjs`"
-    ).toEqual(Object.fromEntries(esperado));
+    expect(Object.fromEntries(actual), "corré `node scripts/gen-logic-entry.mjs`").toEqual(
+      Object.fromEntries(esperado)
+    );
   });
 });

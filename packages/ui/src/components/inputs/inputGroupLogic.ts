@@ -13,12 +13,7 @@ export const inputGroupClasses = ({
   status?: KapiFieldVisualStatus | undefined;
   className?: string | undefined;
 } = {}): string =>
-  [
-    "kapi-inputgroup",
-    size !== "md" && `kapi-inputgroup--${size}`,
-    status && `kapi-inputgroup--${status}`,
-    className
-  ]
+  ["kapi-inputgroup", `kapi-inputgroup--${size}`, status && `kapi-inputgroup--${status}`, className]
     .filter(Boolean)
     .join(" ");
 

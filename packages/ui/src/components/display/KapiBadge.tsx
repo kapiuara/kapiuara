@@ -54,7 +54,7 @@ export const badgeClasses = ({
     "kapi-badge",
     family ? "kapi-badge--family" : `kapi-badge--${color}`,
     variant === "solid" && "kapi-badge--solid",
-    size !== "md" && `kapi-badge--${size}`,
+    `kapi-badge--${size}`,
     className
   ]
     .filter(Boolean)

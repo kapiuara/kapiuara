@@ -126,7 +126,7 @@ describe("KapiButton: render (composición por slot)", () => {
     );
     const link = screen.getByRole("link", { name: "Nueva persona" });
     expect(link).toHaveAttribute("href", "/altas");
-    expect(link).toHaveClass("kapi-btn");
+    expect(link).toHaveClass("kapi-btn kapi-btn--md");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -135,7 +135,7 @@ describe("KapiButton: render (composición por slot)", () => {
       <KapiButton render={<a href="/x" className="mia" style={{ color: "rgb(0, 0, 255)" }} />}>Ir</KapiButton>
     );
     const link = screen.getByRole("link", { name: "Ir" });
-    expect(link).toHaveClass("kapi-btn", "mia");
+    expect(link).toHaveClass("kapi-btn kapi-btn--md", "mia");
     expect(link).toHaveStyle({ color: "rgb(0, 0, 255)" });
   });
 
@@ -180,7 +180,7 @@ describe("KapiButton: render (composición por slot)", () => {
   it("acepta una función que recibe las props calculadas", () => {
     renderKapi(<KapiButton render={(props) => <a {...props} href="/f" data-propio="si" />}>Ir</KapiButton>);
     const link = screen.getByRole("link", { name: "Ir" });
-    expect(link).toHaveClass("kapi-btn");
+    expect(link).toHaveClass("kapi-btn kapi-btn--md");
     expect(link).toHaveAttribute("data-propio", "si");
   });
 
@@ -223,7 +223,7 @@ describe("KapiButton: render (composición por slot)", () => {
       </KapiButton>
     );
     const b = screen.getByRole("button", { name: "Guardar" });
-    expect(b).toHaveClass("kapi-btn");
+    expect(b).toHaveClass("kapi-btn kapi-btn--md");
     await user.click(b);
     expect(alClick).toHaveBeenCalledTimes(1);
   });

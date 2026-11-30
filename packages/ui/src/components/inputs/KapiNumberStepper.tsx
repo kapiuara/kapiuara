@@ -72,7 +72,7 @@ export const stepperClasses = ({
   size = "md",
   className = ""
 }: { size?: KapiInputSize | undefined; className?: string | undefined } = {}): string =>
-  ["kapi-stepper", size !== "md" && `kapi-stepper--${size}`, className].filter(Boolean).join(" ");
+  ["kapi-stepper", `kapi-stepper--${size}`, className].filter(Boolean).join(" ");
 
 /**
  * Numeric field with − / + buttons. Controlled with `value`, or uncontrolled with `defaultValue`. Typing is free while focused and is

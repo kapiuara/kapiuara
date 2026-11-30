@@ -51,8 +51,8 @@ describe("hasValue", () => {
 
 describe("inputBoxClasses", () => {
   it("base md sin modificadores", () => {
-    expect(inputBoxClasses()).toBe("kapi-inputbox");
-    expect(inputBoxClasses({ size: "md" })).toBe("kapi-inputbox");
+    expect(inputBoxClasses()).toBe("kapi-inputbox kapi-inputbox--md");
+    expect(inputBoxClasses({ size: "md" })).toBe("kapi-inputbox kapi-inputbox--md");
   });
   it("combina tamaño, estado, deshabilitado y clase extra", () => {
     expect(inputBoxClasses({ size: "sm", status: "err", disabled: true, className: "x" })).toBe(

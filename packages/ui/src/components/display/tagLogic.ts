@@ -25,7 +25,7 @@ export const tagClasses = ({
     // variables locales. Sin esto emitía `kapi-tag--<nombre>`, una clase que no existe en ningún
     // CSS, así que la familia se aceptaba y no pintaba nada.
     isFamilyTone(tone) ? "kapi-tag--family" : `kapi-tag--${tone}`,
-    size !== "md" && `kapi-tag--${size}`,
+    `kapi-tag--${size}`,
     removable && "kapi-tag--removable",
     className
   ]

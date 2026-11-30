@@ -164,7 +164,7 @@ export const inputClasses = ({
 } = {}): string =>
   [
     "kapi-input",
-    size !== "md" && `kapi-input--${size}`,
+    `kapi-input--${size}`,
     num && "kapi-input--num",
     status && `kapi-input--${status}`,
     className

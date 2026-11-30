@@ -3,8 +3,10 @@ import { activeChipIndex, chipAriaLabel, filterChipClasses, nextChipIndex } from
 
 describe("filterChipClasses", () => {
   it("usa neutral por defecto y marca el activo", () => {
-    expect(filterChipClasses({}, false)).toBe("kapi-filterpill kapi-filterpill--neutral");
-    expect(filterChipClasses({}, true)).toBe("kapi-filterpill kapi-filterpill--neutral is-on");
+    expect(filterChipClasses({}, false)).toBe("kapi-filterpill kapi-filterpill--neutral kapi-filterpill--md");
+    expect(filterChipClasses({}, true)).toBe(
+      "kapi-filterpill kapi-filterpill--neutral kapi-filterpill--md is-on"
+    );
   });
   it("agrega tono y tamaño sm", () => {
     expect(filterChipClasses({ tone: "danger" }, false, "sm")).toBe(

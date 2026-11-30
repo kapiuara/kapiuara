@@ -7,8 +7,8 @@ import { fieldClasses, helpClasses } from "./KapiField";
 
 describe("inputClasses", () => {
   it("base sin modificadores", () => {
-    expect(inputClasses()).toBe("kapi-input");
-    expect(inputClasses({ size: "md" })).toBe("kapi-input");
+    expect(inputClasses()).toBe("kapi-input kapi-input--md");
+    expect(inputClasses({ size: "md" })).toBe("kapi-input kapi-input--md");
   });
   it("combina tamaño, num, estado y clase extra", () => {
     expect(inputClasses({ size: "sm", status: "err", className: "x" })).toBe(

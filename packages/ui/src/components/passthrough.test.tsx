@@ -224,7 +224,7 @@ describe("passthrough nativo: rezagados de la auditoría", () => {
 
     renderKapi(<KapiRating {...native} value={2} onChange={() => {}} />);
     const slider = screen.getByRole("slider", { name: "Calificación" });
-    expectRoot(slider, "kapi-rating");
+    expectRoot(slider, "kapi-rating kapi-rating--md");
     expect(slider).toHaveAttribute("data-testid", "pt");
   });
 
@@ -541,7 +541,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       </KapiInputGroup>
     );
     const group = screen.getByRole("group", { name: "Monto" });
-    expectRoot(group, "kapi-inputgroup");
+    expectRoot(group, "kapi-inputgroup kapi-inputgroup--md");
     expect(group).toHaveAttribute("data-testid", "pt");
     g.unmount();
 

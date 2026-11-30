@@ -23,12 +23,20 @@ describe("resolveButtonLook", () => {
 
 describe("buttonClasses: tone + variant", () => {
   it("las combinaciones nuevas tienen su clase (todo tono en toda forma)", () => {
-    expect(buttonClasses({ tone: "info", variant: "outline" })).toBe("kapi-btn kapi-btn--outline-info");
-    expect(buttonClasses({ tone: "info", variant: "tonal" })).toBe("kapi-btn kapi-btn--tonal-info");
-    expect(buttonClasses({ tone: "neutral", variant: "tonal" })).toBe("kapi-btn kapi-btn--tonal-neutral");
-    expect(buttonClasses({ tone: "danger", variant: "ghost" })).toBe("kapi-btn kapi-btn--ghost-danger");
+    expect(buttonClasses({ tone: "info", variant: "outline" })).toBe(
+      "kapi-btn kapi-btn--outline-info kapi-btn--md"
+    );
+    expect(buttonClasses({ tone: "info", variant: "tonal" })).toBe(
+      "kapi-btn kapi-btn--tonal-info kapi-btn--md"
+    );
+    expect(buttonClasses({ tone: "neutral", variant: "tonal" })).toBe(
+      "kapi-btn kapi-btn--tonal-neutral kapi-btn--md"
+    );
+    expect(buttonClasses({ tone: "danger", variant: "ghost" })).toBe(
+      "kapi-btn kapi-btn--ghost-danger kapi-btn--md"
+    );
     // Neutral no tiene relleno: `solid` y `outline` son el botón por defecto (borde + card).
-    expect(buttonClasses({ tone: "neutral", variant: "outline" })).toBe("kapi-btn");
+    expect(buttonClasses({ tone: "neutral", variant: "outline" })).toBe("kapi-btn kapi-btn--md");
   });
 });
 
@@ -39,7 +47,9 @@ describe("KapiButton (DOM): tone + variant", () => {
         nuevo
       </KapiButton>
     );
-    expect(screen.getByRole("button", { name: "nuevo" }).className).toBe("kapi-btn kapi-btn--outline-danger");
+    expect(screen.getByRole("button", { name: "nuevo" }).className).toBe(
+      "kapi-btn kapi-btn--outline-danger kapi-btn--md"
+    );
   });
 
   it("tone solo y la forma sola dibujan su clase", () => {
@@ -71,8 +81,10 @@ describe("KapiMenuButton: el disparador acepta tone + variant", () => {
         <KapiMenuButton label="Gh" variant="ghost" items={[{ label: "A" }]} />
       </>
     );
-    expect(screen.getByRole("button", { name: "Def" }).className).toBe("kapi-btn");
-    expect(screen.getByRole("button", { name: "Gh" }).className).toBe("kapi-btn kapi-btn--ghost");
+    expect(screen.getByRole("button", { name: "Def" }).className).toBe("kapi-btn kapi-btn--md");
+    expect(screen.getByRole("button", { name: "Gh" }).className).toBe(
+      "kapi-btn kapi-btn--ghost kapi-btn--md"
+    );
   });
 });
 

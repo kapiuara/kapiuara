@@ -34,13 +34,15 @@ describe("KapiBadge: tone = color, variant = forma", () => {
         nuevo
       </KapiBadge>
     );
-    expect(screen.getByText("nuevo")).toHaveClass("kapi-badge kapi-badge--danger kapi-badge--solid");
+    expect(screen.getByText("nuevo")).toHaveClass(
+      "kapi-badge kapi-badge--danger kapi-badge--solid kapi-badge--md"
+    );
   });
 
   it("sin forma es subtle y sin color es neutral", () => {
     renderKapi(<KapiBadge tone="success">ok</KapiBadge>);
-    expect(screen.getByText("ok").className).toBe("kapi-badge kapi-badge--success");
-    expect(badgeClasses({})).toBe("kapi-badge kapi-badge--neutral");
+    expect(screen.getByText("ok").className).toBe("kapi-badge kapi-badge--success kapi-badge--md");
+    expect(badgeClasses({})).toBe("kapi-badge kapi-badge--neutral kapi-badge--md");
   });
 });
 

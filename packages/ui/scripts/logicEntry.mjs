@@ -100,9 +100,9 @@ export const deprecadoEnLaFuente = (texto, nombre) => {
  */
 export const exportsDe = (texto) => [
   ...new Set(
-    [...texto.matchAll(/^export\s+(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm)].map(
-      ([, n]) => n
-    )
+    [
+      ...texto.matchAll(/^export\s+(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm)
+    ].map(([, n]) => n)
   )
 ];
 
@@ -132,12 +132,22 @@ export const origenDeCadaExport = (barriles, resolver) => {
       while (i < texto.length && nivel > 0) {
         const dos = texto.slice(i, i + 2);
         if (enBloque) {
-          if (dos === "*/") { enBloque = false; i += 2; continue; }
+          if (dos === "*/") {
+            enBloque = false;
+            i += 2;
+            continue;
+          }
         } else if (enLinea) {
           if (texto[i] === "\n") enLinea = false;
-        } else if (dos === "/*") { enBloque = true; i += 2; continue; }
-        else if (dos === "//") { enLinea = true; i += 2; continue; }
-        else if (texto[i] === "{") nivel += 1;
+        } else if (dos === "/*") {
+          enBloque = true;
+          i += 2;
+          continue;
+        } else if (dos === "//") {
+          enLinea = true;
+          i += 2;
+          continue;
+        } else if (texto[i] === "{") nivel += 1;
         else if (texto[i] === "}") nivel -= 1;
         i += 1;
       }
@@ -214,8 +224,7 @@ export const origenDeCadaExport = (barriles, resolver) => {
 
 /** El texto del barril, desde el mapa de `conjuntoEsperado`. */
 export const textoDelBarril = (conjunto) =>
-  [...conjunto].map(([rel, nombres]) => `export { ${nombres.join(", ")} } from "${rel}";`).join("\n") +
-  "\n";
+  [...conjunto].map(([rel, nombres]) => `export { ${nombres.join(", ")} } from "${rel}";`).join("\n") + "\n";
 
 /** Lee un árbol de `.ts`/`.tsx` de fuente (sin tests ni declaraciones). */
 export const leerFuente = (walk, raiz) =>
@@ -244,20 +253,24 @@ export const conjuntoEsperado = (archivos, raiz, publicos) => {
     for (const ext of [".ts", ".tsx", "/index.ts"]) if (conocidos.has(base + ext)) return base + ext;
     return null;
   };
-  const barriles = Object.fromEntries(
-    Object.entries(archivos).filter(([r]) => r.endsWith("index.ts"))
-  );
+  const barriles = Object.fromEntries(Object.entries(archivos).filter(([r]) => r.endsWith("index.ts")));
   const sinReact = new Set(modulosSinReact(archivos));
   const out = new Map();
   for (const [nombre, { ruta, interno }] of origenDeCadaExport(barriles, resolver)) {
     if (!publicos.has(nombre) || !sinReact.has(ruta)) continue;
     if (!exportsDe(archivos[ruta]).includes(interno)) continue;
     if (deprecadoEnLaFuente(archivos[ruta], interno)) continue;
-    const rel = "./" + relative(raiz, ruta).replace(/\\/g, "/").replace(/\.tsx?$/, "");
+    const rel =
+      "./" +
+      relative(raiz, ruta)
+        .replace(/\\/g, "/")
+        .replace(/\.tsx?$/, "");
     const salida = interno === nombre ? nombre : `${interno} as ${nombre}`;
     out.set(rel, [...(out.get(rel) ?? []), salida]);
   }
-  return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([r, n]) => [r, [...n].sort()]));
+  return new Map(
+    [...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([r, n]) => [r, [...n].sort()])
+  );
 };
 
 /** El conjunto que un barril YA ESCRITO declara, en la misma forma, para poder compararlos. */
@@ -269,9 +282,7 @@ export const conjuntoDelArchivo = (texto) => {
        ["KapiLargo","as","corto","otro"]. El gate de frescura quedaría roto para siempre el día que
        exista un alias no deprecado, pidiendo regenerar sin que eso lo arregle. Lo encontró el
        review nativo, y era el agujero de MI propio arreglo del alias. */
-    const nombres = [
-      ...lista.matchAll(/[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?/g)
-    ]
+    const nombres = [...lista.matchAll(/[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?/g)]
       .map(([n]) => n.replace(/\s+/g, " "))
       .sort();
     out.set(id, nombres);

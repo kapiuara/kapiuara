@@ -35,7 +35,7 @@ export const progressClasses = ({
     // variables locales. Sin esto emitía `kapi-progress--<nombre>`, que no existe en ningún CSS: la familia
     // se aceptaba y no pintaba nada.
     isFamilyTone(tone) ? "kapi-progress--family" : `kapi-progress--${tone}`,
-    size !== "md" && `kapi-progress--${size}`,
+    `kapi-progress--${size}`,
     className
   ]
     .filter(Boolean)
