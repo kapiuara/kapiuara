@@ -34,7 +34,22 @@
   la raíz, así que ajustar el botón obligaba a escribir `.mi-clase .kapi-btn`, acoplado a la
   estructura interna: el día que el botón deje de ser `.kapi-btn`, ese CSS se rompe sin aviso.
 
+- **`arrow` en `KapiTooltip`**: una flecha en la burbuja que apunta al disparador. Sin ella, con
+  varios disparadores cerca la burbuja no señalaba a ninguno. Sale del lado RESUELTO —si la burbuja
+  se dio vuelta por falta de espacio, la flecha también—, que es justo lo que el consumidor no podía
+  hacer por CSS porque la colocación la decide el componente. Se pinta con `--kapi-tip-bg`, así que
+  sigue al tema oscuro sin override propio. Default `false`: nada cambia si no se pide.
+
 ### Corregido
+
+- **El envoltorio de `KapiTooltip` ya no cambia el layout del disparador.** Envolvía al hijo en un
+  `span.kapi-tip` `inline-flex`, así que un disparador que era flex item de su contenedor dejaba de
+  serlo: donde se estiraba, pasaba a medir su contenido, y el consumidor lo descubría por el layout
+  roto. Ahora, con un único elemento de disparador y sin `className` ni `style` en el tooltip, el
+  envoltorio es `display: contents` y la burbuja se ubica midiendo al HIJO. Con `className` o
+  `style` conserva su caja (estilarlo es pedir que exista; así la usan las columnas de
+  `KapiBarChart`), igual que con texto suelto, donde el envoltorio es el disparador. Sólo aplica
+  donde la burbuja va a la top layer (`popover`); sin soporte, sigue siendo la caja que la contiene.
 
 - **Un botón dibujado como enlace ya no sale subrayado.** `render={<Link/>}` produce un `<a>`, y
   `.kapi-btn` no apagaba el subrayado del navegador: todo botón-enlace aparecía subrayado y cada

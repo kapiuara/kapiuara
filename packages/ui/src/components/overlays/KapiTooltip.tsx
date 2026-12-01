@@ -23,6 +23,7 @@ import { useMergedRefs } from "../../hooks/mergeRefs";
 import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { winOf } from "../../hooks/ownerDocument";
+import { joinClasses } from "../rootProps";
 
 /** Partes de `KapiTooltip` que acepta `classNames`. */
 export type KapiTooltipClassNames = KapiClassNames<"tooltip">;
@@ -55,10 +56,21 @@ type KapiTooltipBase = KapiRootProps<HTMLSpanElement> & {
   opened?: boolean | undefined;
   /** Clases por parte: `classNames={{ bubble: "mi-burbuja" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiTooltipClassNames | undefined;
+  /**
+   * Dibuja una flecha en la burbuja que apunta al disparador. Sale del lado RESUELTO (si la burbuja
+   * se dio vuelta por falta de espacio, la flecha también) y toma el color de la burbuja.
+   * @default false
+   */
+  arrow?: boolean | undefined;
 };
 
 /**
  * `className`/`style`/`id` van al envoltorio `<span class="kapi-tip">`.
+ *
+ * Con un único elemento de disparador y sin `className` ni `style`, el envoltorio no tiene caja
+ * propia (`display: contents`): el disparador sigue siendo flex o grid item de su contenedor, como
+ * si el tooltip no estuviera. Estilar el envoltorio es pedir que exista, así que con `className` o
+ * `style` conserva su caja (`inline-flex`), igual que con texto suelto, donde es el disparador.
  *
  * Dos formas, y el tipo obliga a elegir una: **envolviendo** al disparador (`children`) o
  * **apuntándolo por id** (`target`), que no agrega ningún nodo alrededor.
@@ -191,6 +203,24 @@ const matchesSafe = (el: Element, selector: string): boolean | null => {
   }
 };
 
+/**
+ * El envoltorio no tiene caja propia (`.kapi-tip--contents`) cuando envuelve un único elemento y
+ * nadie lo estila. Con texto suelto el envoltorio ES el disparador; con `className`, `style` o la
+ * parte `root` el consumidor (o un componente propio, como las columnas de `KapiBarChart`) le está
+ * dando forma a esa caja, y quitársela haría que esos estilos no tengan dónde caer.
+ */
+export const tooltipWrapperIsTransparent = ({
+  singleElement,
+  className,
+  style,
+  rootClassName
+}: {
+  singleElement: boolean;
+  className?: string | undefined;
+  style?: object | undefined;
+  rootClassName?: string | undefined;
+}): boolean => singleElement && !className && style === undefined && !rootClassName;
+
 /** `aria-describedby` del disparador: suma el id del tooltip al que ya traía (sin pisarlo ni repetir). */
 export const tooltipDescribedBy = (existing: unknown, tipId: string): string | undefined =>
   joinIds(typeof existing === "string" ? existing : undefined, tipId);
@@ -212,6 +242,7 @@ export const KapiTooltip = ({
   multiline,
   openDelay = 0,
   opened,
+  arrow = false,
   className,
   classNames,
   style,
@@ -244,9 +275,24 @@ export const KapiTooltip = ({
     timer.current = null;
   };
 
-  // El elemento que dispara: el del `target`, o el envoltorio.
+  // Un único elemento de disparador y un envoltorio que nadie estila: el envoltorio no tiene caja.
+  const single = target === undefined && isValidElement(children);
+  const transparent = tooltipWrapperIsTransparent({
+    singleElement: single,
+    className,
+    style,
+    rootClassName: classNames?.root
+  });
+
+  // El elemento que dispara: el del `target`; sin caja propia, el hijo; si no, el envoltorio.
   const triggerRef = useRef<HTMLElement | null>(null);
-  const anchorEl = () => triggerRef.current ?? ref.current;
+  const bubbleRef = useRef<HTMLSpanElement>(null);
+  const anchorEl = (): HTMLElement | null => {
+    if (triggerRef.current) return triggerRef.current;
+    const child = transparent ? ref.current?.firstElementChild : null;
+    // Un hijo que no dibuja nada deja a la burbuja como primer elemento: ahí se mide el envoltorio.
+    return child instanceof HTMLElement && child !== bubbleRef.current ? child : ref.current;
+  };
 
   // Mide el disparador, elige el lado con espacio y fija el punto de la burbuja (coordenadas de viewport).
   const place = () => {
@@ -276,7 +322,6 @@ export const KapiTooltip = ({
   // La burbuja va a la top layer (`popover="manual"`): ni el overflow ni un `transform` de un ancestro
   // (panel del offcanvas, modal animando) la recortan o la corren. Sin soporte de popover, el CSS
   // (`@supports`) la deja `absolute` dentro del disparador, como antes.
-  const bubbleRef = useRef<HTMLSpanElement>(null);
   const shown = useRef(false);
   const showBubble = (show: boolean) => {
     const bubble = bubbleRef.current;
@@ -430,7 +475,12 @@ export const KapiTooltip = ({
   const burbuja = (
     <span
       ref={bubbleRef}
-      {...slot(TOOLTIP_SLOTS, "bubble", classNames, multiline && "kapi-tip__bubble--multiline")}
+      {...slot(
+        TOOLTIP_SLOTS,
+        "bubble",
+        classNames,
+        joinClasses(multiline && "kapi-tip__bubble--multiline", arrow && "kapi-tip__bubble--arrow")
+      )}
       role="tooltip"
       id={tipId}
       popover="manual"
@@ -458,26 +508,29 @@ export const KapiTooltip = ({
 
   // Un único elemento hijo es el disparador real (botón, link…): recibe el aria-describedby.
   // Con texto u otros nodos sueltos lo lleva el wrapper.
-  const single = isValidElement(children)
-    ? (children as ReactElement<{ "aria-describedby"?: string | undefined }>)
-    : null;
+  const element = single ? (children as ReactElement<{ "aria-describedby"?: string | undefined }>) : null;
   const trigger =
-    single && !disabled
-      ? cloneElement(single, {
-          "aria-describedby": tooltipDescribedBy(single.props["aria-describedby"], tipId)
+    element && !disabled
+      ? cloneElement(element, {
+          "aria-describedby": tooltipDescribedBy(element.props["aria-describedby"], tipId)
         })
       : children;
 
   return (
     <span
       id={id}
-      {...slot(TOOLTIP_SLOTS, "root", classNames, className)}
+      {...slot(
+        TOOLTIP_SLOTS,
+        "root",
+        classNames,
+        joinClasses(transparent && "kapi-tip--contents", className)
+      )}
       style={style}
       ref={wrapRefs}
       data-side={side}
       data-open={open && !dismissed ? "" : undefined}
       data-dismissed={dismissed || undefined}
-      aria-describedby={single || disabled ? undefined : tipId}
+      aria-describedby={element || disabled ? undefined : tipId}
       onMouseEnter={() => activate("hover")}
       // Sólo el foco de teclado lo mantiene abierto (como el CSS): un clic con el mouse no lo deja colgado.
       onFocus={(event) => {

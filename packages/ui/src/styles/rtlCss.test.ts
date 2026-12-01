@@ -31,6 +31,18 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
       "left: var(--kapi-tip-x, 0)"
     ]
   },
+  "components/overlays/overlays.css": {
+    reason:
+      "Flecha de KapiTooltip: sale del borde de la burbuja que mira al disparador, y ese lado es " +
+      "`data-side`, que ya es físico (`start`/`end` se resuelven en JS).",
+    decls: [
+      "right: 100%",
+      "border-right-color: var(--kapi-tip-bg)",
+      "left: 100%",
+      "border-left-color: var(--kapi-tip-bg)",
+      "left: 50%"
+    ]
+  },
   "styles/touch.css": {
     reason: "Centrado del área táctil (`left: 50%` + `translate(-50%)`): no depende del lado.",
     decls: ["left: 50%"]
