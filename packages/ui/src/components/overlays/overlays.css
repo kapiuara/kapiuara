@@ -213,3 +213,49 @@
   margin: 0;
   min-width: 0;
 }
+
+/* ---------- KapiTooltip: envoltorio transparente y flecha ---------- */
+/* Envolviendo un único elemento que nadie estila, el envoltorio no tiene caja: el disparador sigue
+   siendo flex/grid item de su contenedor (ver `tooltipWrapperIsTransparent`). Sólo donde la burbuja
+   va a la top layer: sin popover es `absolute` y necesita al envoltorio como bloque contenedor. Dos
+   clases y `.kapi` (0,3,0) para ganarle al `inline-flex` de la base sin depender del orden. */
+@supports selector(:popover-open) {
+  .kapi .kapi-tip.kapi-tip--contents {
+    display: contents;
+  }
+}
+
+/* Flecha (`arrow`): un triángulo de bordes en el borde de la burbuja que mira al disparador, del
+   color de la burbuja (el token ya trae su override oscuro). Entra en la separación que deja
+   `tooltipAnchor` (10px al costado, 8px arriba/abajo). */
+.kapi .kapi-tip__bubble--arrow::after {
+  --kapi-tip-arrow: 5px;
+  content: "";
+  position: absolute;
+  border: var(--kapi-tip-arrow) solid transparent;
+  pointer-events: none;
+}
+.kapi .kapi-tip[data-side="right"] .kapi-tip__bubble--arrow::after {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="left"] .kapi-tip__bubble--arrow::after {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="top"] .kapi-tip__bubble--arrow::after {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="bottom"] .kapi-tip__bubble--arrow::after {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-color: var(--kapi-tip-bg);
+}

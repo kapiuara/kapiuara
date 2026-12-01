@@ -89,7 +89,8 @@ describe("KapiTooltip (DOM)", () => {
       </div>
     );
     const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
-    wrapper.getBoundingClientRect = () => ({
+    // Envolviendo un único elemento, el envoltorio no tiene caja: se mide al disparador.
+    (wrapper.firstElementChild as HTMLElement).getBoundingClientRect = () => ({
       top: 100,
       bottom: 140,
       left: 20,
@@ -114,7 +115,8 @@ describe("KapiTooltip (DOM)", () => {
     );
     const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
     const right = window.innerWidth - 4;
-    wrapper.getBoundingClientRect = () => ({
+    // Envolviendo un único elemento, el envoltorio no tiene caja: se mide al disparador.
+    (wrapper.firstElementChild as HTMLElement).getBoundingClientRect = () => ({
       top: 100.4,
       bottom: 140.4,
       left: right - 44,
@@ -138,7 +140,8 @@ describe("KapiTooltip (DOM)", () => {
       </KapiTooltip>
     );
     const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
-    wrapper.getBoundingClientRect = () => ({
+    // Envolviendo un único elemento, el envoltorio no tiene caja: se mide al disparador.
+    (wrapper.firstElementChild as HTMLElement).getBoundingClientRect = () => ({
       top: 2,
       bottom: 32,
       left: 100,
@@ -373,7 +376,8 @@ describe("KapiTooltip (DOM)", () => {
     );
     container.setAttribute("dir", "rtl");
     const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
-    wrapper.getBoundingClientRect = rectAt(400);
+    // Envolviendo un único elemento, el envoltorio no tiene caja: se mide al disparador.
+    (wrapper.firstElementChild as HTMLElement).getBoundingClientRect = rectAt(400);
     fireEvent.mouseEnter(wrapper);
     expect(wrapper).toHaveAttribute("data-side", "left");
     expect(wrapper.style.getPropertyValue("--kapi-tip-x")).toBe(`${400 - 10}px`);
@@ -387,7 +391,8 @@ describe("KapiTooltip (DOM)", () => {
     );
     container.setAttribute("dir", "rtl");
     const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
-    wrapper.getBoundingClientRect = rectAt(400);
+    // Envolviendo un único elemento, el envoltorio no tiene caja: se mide al disparador.
+    (wrapper.firstElementChild as HTMLElement).getBoundingClientRect = rectAt(400);
     fireEvent.mouseEnter(wrapper);
     expect(wrapper).toHaveAttribute("data-side", "right");
   });
@@ -404,8 +409,8 @@ describe("KapiTooltip (DOM)", () => {
       </>
     );
     const [a, b] = container.querySelectorAll<HTMLElement>(".kapi-tip");
-    a!.getBoundingClientRect = rectAt(400);
-    b!.getBoundingClientRect = rectAt(400);
+    (a!.firstElementChild as HTMLElement).getBoundingClientRect = rectAt(400);
+    (b!.firstElementChild as HTMLElement).getBoundingClientRect = rectAt(400);
     fireEvent.mouseEnter(a!);
     fireEvent.mouseEnter(b!);
     expect(a).toHaveAttribute("data-side", "left");

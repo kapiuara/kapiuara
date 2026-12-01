@@ -125,6 +125,11 @@ export const PopoversDemo = () => {
               <Filter size={16} />
             </KapiButton>
           </KapiTooltip>
+          <KapiTooltip label="Con flecha: sale del lado donde quedó la burbuja" arrow prefer="top">
+            <KapiButton iconOnly aria-label="Con flecha">
+              <Filter size={16} />
+            </KapiButton>
+          </KapiTooltip>
           <KapiTooltip label="Esperá medio segundo" openDelay={500} prefer="bottom">
             <KapiButton iconOnly aria-label="Con espera">
               <Filter size={16} />
