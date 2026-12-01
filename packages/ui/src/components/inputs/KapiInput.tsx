@@ -376,6 +376,11 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
  * Con `label` / `help` se envuelve en un `KapiField` y conecta label, ayuda y `aria-invalid`.
  * Adornos opcionales (`startIcon`, `endIcon`, `prefix`, `suffix`, `clearable`, `shortcut`): ver
  * `KapiInputAdornmentProps`.
+ *
+ * **Dos formas de marcado.** Sin adornos es `<input class="kapi-input">`. Con alguno pasa a ser
+ * `<div class="kapi-inputbox">` (borde, fondo y foco) con `<input class="kapi-inputbox__control">`
+ * adentro. `className`/`style` van a lo que se ve en cada forma; un CSS escrito contra `.kapi-input`
+ * no toca la segunda. Ver "Formularios" en el README.
  */
 export const KapiInput = KapiInputImpl as KapiInputComponent;
 KapiInput.displayName = "KapiInput";
