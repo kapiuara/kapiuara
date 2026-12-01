@@ -2888,6 +2888,11 @@ usePersistentState("table-cols", {}, { namespace: "tramites" }); // tramites:tab
 - Las claves viejas sin prefijo (`v2_theme`, `v2_accent`, `v2_font`, `v2_motion`, `v2_tour_seen`) se migran solas en la
   primera lectura (se copian a la clave nueva y se borran): nadie pierde su tema.
 - `usePersistentState` sin `namespace` sigue usando la clave tal cual (compatible con lo ya guardado).
+- **El tema sin elección sigue al SO.** Mientras la persona no elige, la preferencia es `system`
+  (sigue a `prefers-color-scheme`, también si cambia con la página abierta) y `kapi:theme` NO se
+  escribe. Recién `setTheme`, `setPreference` o `toggle` lo guardan; elegir `system` de forma
+  explícita también se guarda, y es la forma de volver a seguir al SO (el selector de tema de
+  `KapiAccountMenu` ya ofrece las tres). `themeChosen` dice si hay una elección guardada.
 
 ## Sin conexión
 

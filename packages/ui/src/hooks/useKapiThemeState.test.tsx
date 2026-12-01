@@ -1,7 +1,8 @@
 import { act, useState, type Dispatch, type SetStateAction } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
-import { useKapiThemeState, type KapiThemeState } from "./useKapiTheme";
+import { setMediaMatches } from "../test/matchMedia";
+import { DARK_SCHEME_QUERY, useKapiThemeState, type KapiThemeState } from "./useKapiTheme";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -61,9 +62,8 @@ describe("useKapiThemeState", () => {
   it("el `theme` de la app NUNCA llega al storage: ahí sigue la preferencia de la persona", () => {
     const probe = mountProbe({ theme: "dark" });
     expect(probe.seen.at(-1)!.theme).toBe("dark");
-    // El hook persiste la preferencia al montar; lo que importa es que NO sea el tema impuesto.
-    expect(localStorage.getItem("kapi:theme")).not.toBe("dark");
-    expect(localStorage.getItem("kapi:theme")).toBe("light");
+    // Sin una elección explícita de la persona no se guarda nada: ni el tema impuesto ni un default.
+    expect(localStorage.getItem("kapi:theme")).toBeNull();
     probe.unmount();
   });
 
@@ -92,6 +92,62 @@ describe("useKapiThemeState", () => {
     const last = probe.seen[probe.seen.length - 1]!;
     expect(last).not.toBe(first);
     expect(last.accent).toBe("#ff0000");
+    probe.unmount();
+  });
+});
+
+/*
+ * SIN ELECCIÓN, MANDA EL SO. Medido en Chromium sobre un front real (Portal UCU) con
+ * `prefers-color-scheme: dark` y el storage vacío: se veía claro y el hook dejaba guardado
+ * `kapi:theme="light"`, así que la preferencia del sistema no se seguía NUNCA más, ni siquiera
+ * después de que la persona cambiara la de su SO. El default era `light` y se persistía al montar.
+ */
+describe("useKapiThemeState sin preferencia guardada", () => {
+  it("sigue al SO: con el sistema en oscuro se ve oscuro y la preferencia es `system`", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const probe = mountProbe();
+    const estado = probe.seen.at(-1)!;
+    expect(estado.theme).toBe("dark");
+    expect(estado.preference).toBe("system");
+    probe.unmount();
+  });
+
+  it("no guarda nada al montar: el storage queda vacío hasta que la persona elige", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const probe = mountProbe();
+    expect(localStorage.getItem("kapi:theme")).toBeNull();
+    probe.unmount();
+  });
+
+  it("si el SO cambia después de montar, el tema lo sigue", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: false });
+    const probe = mountProbe();
+    expect(probe.seen.at(-1)!.theme).toBe("light");
+    act(() => setMediaMatches({ [DARK_SCHEME_QUERY]: true }));
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    expect(localStorage.getItem("kapi:theme")).toBeNull();
+    probe.unmount();
+  });
+
+  it("una elección explícita se guarda como siempre y deja de seguir al SO", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const probe = mountProbe();
+    act(() => probe.seen.at(-1)!.setTheme("light"));
+    expect(localStorage.getItem("kapi:theme")).toBe("light");
+    expect(probe.seen.at(-1)!.theme).toBe("light");
+    act(() => probe.seen.at(-1)!.setPreference("dark"));
+    expect(localStorage.getItem("kapi:theme")).toBe("dark");
+    probe.unmount();
+  });
+
+  it("elegir `system` de forma explícita también se guarda (volver a seguir al SO)", () => {
+    localStorage.setItem("kapi:theme", "light");
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const probe = mountProbe();
+    expect(probe.seen.at(-1)!.theme).toBe("light");
+    act(() => probe.seen.at(-1)!.setPreference("system"));
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    expect(localStorage.getItem("kapi:theme")).toBe("system");
     probe.unmount();
   });
 });
@@ -158,7 +214,7 @@ describe("useKapiThemeState storage", () => {
     act(() => seenA[seenA.length - 1]!.setPreference("dark"));
     act(() => seenB[seenB.length - 1]!.setFont("roboto"));
     expect(localStorage.getItem("gestion:theme")).toBe("dark");
-    expect(localStorage.getItem("tramites:theme")).toBe("light");
+    expect(localStorage.getItem("tramites:theme")).toBeNull(); // nobody chose one: the key is not written
     expect(localStorage.getItem("tramites:font")).toBe("roboto");
     expect(localStorage.getItem("gestion:font")).toBeNull(); // nobody chose one: the key is not written
     expect(localStorage.getItem("kapi:theme")).toBeNull();
