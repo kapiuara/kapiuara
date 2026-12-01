@@ -89,15 +89,19 @@ Lista completa en `packages/ui/docs/huecos-migracion-mantine.md`. De los de este
 - ✅ **Botón-enlace subrayado** — arreglado (`64c9f683`): `.kapi-btn` apaga el subrayado.
 - ✅ **No había paginación numerada** — arreglado (`1e7ec62d`): `KapiPagination variant="numbered"`,
   con `siblings`, `boundaries` y `showRange`.
-- ⬜ **`KapiTooltip` no tiene flecha.** Mantine traía `withArrow` + `arrowSize`.
-- ⬜ **`span.kapi-tip` rompe layouts.** El globo envuelve al disparador en un `inline-flex`, así que
-  un hijo que era flex item y se estiraba deja de estirarse.
-- ⬜ **`KapiMenuButton` no expone ranura para su `<button>` interno.** Falta un `triggerClassName`.
-- ⬜ **`KapiIconButton` no acepta `variant` ni `tone`.** La capacidad existe en
-  `KapiButton iconOnly variant="ghost"`, que no es donde nadie la busca: el componente que se llama
-  «botón de ícono» es justo el que no puede. O acepta las props de aspecto, o sobra.
-- ⬜ **Su chevron es `size={15} strokeWidth={2.2}`** contra el 16 / 2 de lucide, y **no se arregla
-  por CSS**: `stroke-width` se escala con el viewBox y adelgaza el trazo (medido: 166 → 646).
+- ✅ **`KapiTooltip` no tiene flecha** — arreglado (`8c015a5`): prop `arrow`, del lado resuelto.
+- ✅ **`span.kapi-tip` rompe layouts** — arreglado (`8c015a5`): con un único elemento y sin
+  `className`/`style`, el envoltorio es `display: contents` y la burbuja mide al hijo.
+- ✅ **`KapiMenuButton` no expone ranura para su `<button>` interno** — arreglado (`4917494`):
+  `triggerClassName`.
+- ✅ **`KapiIconButton` no acepta `variant` ni `tone`** — arreglado (`7680d52`): con alguna, se
+  dibuja como `KapiButton iconOnly`; sin ninguna, igual que antes.
+- ✅ **Su chevron era `size={15} strokeWidth={2.2}`** — arreglado (`4917494`): 16 / 2, los
+  defaults de lucide y la medida de los chevrons de navegación de la librería.
+- ✅ **`KapiInput` y sus dos formas** — documentado en "Formularios" del README y en el JSDoc.
+- ✅ Ya estaban arreglados antes de escribir la lista (`4a0c682`, `5c222e0`): `fieldClassName` sin
+  etiqueta, `help` en casilla/radio/interruptor, `--kapi-border-control` (3:1) y `KapiVisuallyHidden`.
+- Fuera de alcance, con el motivo en el doc de huecos: `List`, `Burger`, `Image` y `NavLink`.
 
 ### Regenerar las capturas de la librería
 

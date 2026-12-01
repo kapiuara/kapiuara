@@ -2947,6 +2947,24 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   así que para un picker con etiqueta de campo pasa `variant="field"`.
 - La clase del contenedor de un control que se envuelve solo es `fieldClassName` (el `KapiField` propio; en
   `KapiNumberStepper` y `KapiSlider`, su caja). `wrapperClassName` se quitó.
+  Pedirla alcanza para que el envoltorio exista: sin `label` ni `help` el control se envuelve igual,
+  así la clase nunca se descarta en silencio.
+- **`KapiInput` se dibuja de dos formas, y el CSS propio tiene que contar con las dos.** Suelto es un
+  `<input class="kapi-input">`. Con algún adorno (`startIcon`, `endIcon`, `prefix`, `suffix`,
+  `clearable`, `shortcut` o `reveal`) pasa a ser una caja `<div class="kapi-inputbox">` que lleva el
+  borde, el fondo y el anillo de foco, con el `<input class="kapi-inputbox__control">` adentro, sin
+  borde propio. `className` y `style` van siempre a lo que se ve: al `<input>` suelto o a la caja.
+  Para llegar al `<input>` en las dos formas, el selector estable sale de tu clase
+  (`input.mi-campo, .mi-campo input`), no de `.kapi-input`, que la forma con adornos no lleva; y
+  las partes de la caja se estilan con `classNames` (`control`, `prefix`…).
+
+  ```tsx
+  // <input class="kapi-input … mi-campo">
+  <KapiInput className="mi-campo" />
+  // <div class="kapi-inputbox … mi-campo"><input class="kapi-inputbox__control"></div>
+  <KapiInput className="mi-campo" startIcon={<Search />} />
+  ```
+
 - **Solo lectura.** `readOnly` por prop o desde `KapiField readOnly` (contexto, como `invalid`) en `KapiSelect`,
   `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiTagInput`,
   `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`: el control se enfoca y su valor se ve y se copia,
