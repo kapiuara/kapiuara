@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/tokens
 
+## 0.6.0
+
+### Agregado
+
+- **`--kapi-border-control`**: el borde de un control (casilla, radio, interruptor), con su
+  override oscuro. `--kapi-border` separa superficies y sobre blanco da 1.13:1; este cruza el 3:1
+  que WCAG 1.4.11 pide para un componente que se puede tocar (claro 3.04:1), conservando el tono
+  del tema.
+
 ## 0.4.0
 
 ### Cambiado
