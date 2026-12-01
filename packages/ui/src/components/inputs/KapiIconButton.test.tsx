@@ -94,3 +94,31 @@ describe("KapiIconButton: render (composición por slot)", () => {
     expect(b).toHaveAttribute("type", "button");
   });
 });
+
+describe("KapiIconButton: variant y tone (como KapiButton iconOnly)", () => {
+  it('`variant="ghost"` lo dibuja sin fondo, con las clases de KapiButton iconOnly', () => {
+    renderKapi(<KapiIconButton aria-label="Tema" variant="ghost" />);
+    const b = screen.getByRole("button", { name: "Tema" });
+    expect(b).toHaveClass("kapi-btn", "kapi-btn--ghost", "kapi-btn--iconbtn");
+    expect(b).not.toHaveClass("kapi-btn--icon");
+  });
+
+  it("`tone` pinta el botón con el color pedido", () => {
+    renderKapi(<KapiIconButton aria-label="Borrar" tone="danger" variant="tonal" />);
+    expect(screen.getByRole("button", { name: "Borrar" })).toHaveClass(
+      "kapi-btn--tonal-danger",
+      "kapi-btn--iconbtn"
+    );
+  });
+
+  it("sin `variant` ni `tone` el aspecto es el de siempre (`.kapi-btn--icon`)", () => {
+    renderKapi(<KapiIconButton aria-label="Acciones" className="mia" />);
+    const b = screen.getByRole("button", { name: "Acciones" });
+    expect(b.className).toBe("kapi-btn kapi-btn--icon mia");
+  });
+
+  it("con `variant` y `render` sigue dibujando el elemento del consumidor", () => {
+    renderKapi(<KapiIconButton render={<a href="/x" />} aria-label="Ir" variant="ghost" />);
+    expect(screen.getByRole("link", { name: "Ir" })).toHaveClass("kapi-btn--ghost", "kapi-btn--iconbtn");
+  });
+});

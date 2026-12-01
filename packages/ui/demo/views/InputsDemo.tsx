@@ -827,6 +827,25 @@ export const InputsDemo = () => {
               <KapiIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
               <KapiIconButton aria-label="Eliminar" icon={<Trash2 size={16} strokeWidth={2} />} disabled />
             </div>
+            <div className="kapi-gal__sub">Con variant y tone (como KapiButton iconOnly)</div>
+            <div className="kapi-cluster">
+              <KapiIconButton
+                aria-label="Avisos sin fondo"
+                variant="ghost"
+                icon={<Bell size={16} strokeWidth={2} />}
+              />
+              <KapiIconButton
+                aria-label="Avisos destacados"
+                tone="primary"
+                icon={<Bell size={16} strokeWidth={2} />}
+              />
+              <KapiIconButton
+                aria-label="Eliminar con color"
+                tone="danger"
+                variant="tonal"
+                icon={<Trash2 size={16} strokeWidth={2} />}
+              />
+            </div>
           </DemoCard>
         </>
       )}
