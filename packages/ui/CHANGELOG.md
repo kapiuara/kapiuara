@@ -30,6 +30,10 @@
   dibuja como `KapiButton iconOnly` (mismas clases, familias de color y `render`). **Sin ninguna, el
   aspecto no cambia.**
 
+- **`triggerClassName` en `KapiMenuButton`**: la clase del `<button>` disparador. `className` cae en
+  la raíz, así que ajustar el botón obligaba a escribir `.mi-clase .kapi-btn`, acoplado a la
+  estructura interna: el día que el botón deje de ser `.kapi-btn`, ese CSS se rompe sin aviso.
+
 ### Corregido
 
 - **Un botón dibujado como enlace ya no sale subrayado.** `render={<Link/>}` produce un `<a>`, y
@@ -155,6 +159,13 @@
   espaciarlo ni cambiarlo sin tocar el texto de la etiqueta entera.
 
 ### Cambiado
+
+- **El chevron de `KapiMenuButton` usa los defaults de lucide, 16 / trazo 2** (era 15 / 2.2). Es la
+  medida de los chevrons de navegación de la librería —filas de `KapiTable`, `KapiShell`, la
+  paginación, `KapiEventCalendar`, `KapiPanelGroup`— y la de quien dibujaba el suyo con lucide antes
+  de migrar, que cambiaba de ancho un píxel y corría lo que tenía al lado. No se corregía por CSS:
+  `stroke-width` en un SVG se escala con el `viewBox`, y pisarlo adelgazaba el trazo. **Cambia lo que
+  se ve**: el chevron crece un píxel y se afina.
 
 - `KapiInput` manda `style` a donde ya mandaba `className`: con adornos, a la CAJA. Antes el estilo
   bajaba al `<input>` de adentro, así que un `marginBottom` del consumidor quedaba encerrado y la

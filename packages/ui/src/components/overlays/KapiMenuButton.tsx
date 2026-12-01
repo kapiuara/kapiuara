@@ -55,6 +55,11 @@ type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   drop?: "down" | "up" | undefined;
   /** Clases por parte: `classNames={{ chevron: "mi-flecha" }}`. Se suman a las propias; `root` se suma a `className`. */
   classNames?: KapiMenuButtonClassNames | undefined;
+  /**
+   * Clase del `<button>` disparador (se suma a las de `KapiButton`). `className` va a la raíz, así
+   * que sin esto ajustar el botón obligaba a escribir `.mi-clase .kapi-btn`, acoplado al marcado.
+   */
+  triggerClassName?: string | undefined;
 };
 
 /**
@@ -99,6 +104,7 @@ export const KapiMenuButton = ({
   drop = "down",
   classNames,
   className,
+  triggerClassName,
   style: wrapStyle,
   id,
   ref
@@ -172,6 +178,7 @@ export const KapiMenuButton = ({
     >
       <KapiButton
         ref={btnRef}
+        {...(triggerClassName !== undefined && { className: triggerClassName })}
         {...(tone !== undefined && { tone })}
         {...(variant !== undefined && { variant })}
         {...(size !== undefined && { size })}
@@ -189,8 +196,10 @@ export const KapiMenuButton = ({
         {showChevron && (
           <ChevronDown
             {...slot(SLOTS, "chevron", classNames, "kapi-menubtn__chevron")}
-            size={15}
-            strokeWidth={2.2}
+            // Los defaults de lucide, como los chevrons de navegación de la librería (tabla, shell,
+            // paginación): un consumidor que dibujaba el suyo con lucide no cambia de ancho al migrar.
+            size={16}
+            strokeWidth={2}
             aria-hidden="true"
           />
         )}
