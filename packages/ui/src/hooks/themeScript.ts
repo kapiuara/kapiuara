@@ -38,7 +38,8 @@ export const kapiThemeScript = ({ namespace }: KapiThemeScriptOptions = {}): str
     // Lee la clave nueva; si no está, la vieja `v2_*` (sólo lectura: la migra el hook).
     'g=function(k,l){var v=s.getItem(n+":"+k);return v===null?s.getItem(l):v},' +
     'p=g("theme","v2_theme"),m=g("motion","v2_motion"),' +
-    't=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",' +
+    // Sin preferencia válida guardada manda el SO, como en `readThemePreference`.
+    't=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",' +
     'a=function(e){e.setAttribute("data-theme",t);if(m==="reduced")e.setAttribute("data-motion","reduced")},' +
     "w=function(e){if(e.nodeType!==1)return;if(e.matches(q))a(e);var r=e.querySelectorAll(q);for(var i=0;i<r.length;i++)a(r[i])};" +
     "w(d.documentElement);" +

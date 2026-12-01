@@ -42,6 +42,18 @@
 
 ### Corregido
 
+- **Sin un tema elegido, la raíz `.kapi` sigue al tema oscuro del SO.** Con
+  `prefers-color-scheme: dark` y el storage vacío se veía claro, y el hook guardaba
+  `kapi:theme="light"` al montar: desde ahí la preferencia del sistema no se seguía nunca más.
+  Medido en Chromium sobre el Portal UCU. Ahora la preferencia por defecto es `system`, sigue los
+  cambios del SO con la página abierta y `kapi:theme` sólo se escribe cuando la persona elige
+  (`setTheme`, `setPreference`, `toggle`); una elección explícita de `light`/`dark` se guarda y
+  manda como antes. `kapiThemeScript` (el script del `<head>`) hace lo mismo sin nada guardado,
+  así no hay destello claro antes de hidratar. **Nuevo en `KapiThemeState`: `themeChosen`**
+  (`true` si hay una elección guardada). Quien ya tenía `kapi:theme="light"` guardado por el
+  defecto viejo lo conserva: no se puede distinguir de una elección, y elegir «Sistema» en el
+  selector lo libera.
+
 - **El envoltorio de `KapiTooltip` ya no cambia el layout del disparador.** Envolvía al hijo en un
   `span.kapi-tip` `inline-flex`, así que un disparador que era flex item de su contenedor dejaba de
   serlo: donde se estiraba, pasaba a medir su contenido, y el consumidor lo descubría por el layout

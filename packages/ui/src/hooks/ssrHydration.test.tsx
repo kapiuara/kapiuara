@@ -195,6 +195,17 @@ describe("kapiThemeScript (antes de pintar)", () => {
     expect(p!.getAttribute("data-theme")).toBe("light");
   });
 
+  it("sin nada guardado sigue al SO, igual que el hook (sin destello claro en un SO oscuro)", async () => {
+    setMediaMatches({ "(prefers-color-scheme: dark)": true });
+    runHeadScript(kapiThemeScript());
+    const el = document.createElement("div");
+    el.className = "kapi";
+    el.setAttribute("data-theme", "light");
+    document.body.append(el);
+    await Promise.resolve();
+    expect(el.getAttribute("data-theme")).toBe("dark");
+  });
+
   it("sin storage (bloqueado) no tira", () => {
     const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("bloqueado");

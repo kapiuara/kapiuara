@@ -178,13 +178,13 @@ describe("tema sistema", () => {
     expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
   });
-  it("readThemePreference: guardado válido, si no light (default de siempre)", () => {
+  it("readThemePreference: guardado válido, si no `system` (sin elección manda el SO)", () => {
     localStorage.clear();
-    expect(readThemePreference()).toBe("light");
-    localStorage.setItem("kapi:theme", "system");
     expect(readThemePreference()).toBe("system");
-    localStorage.setItem("kapi:theme", "sepia");
+    localStorage.setItem("kapi:theme", "light");
     expect(readThemePreference()).toBe("light");
+    localStorage.setItem("kapi:theme", "sepia");
+    expect(readThemePreference()).toBe("system");
   });
   it("toggledPreference: alterna sobre lo que se ve y queda explícito", () => {
     expect(toggledPreference("dark")).toBe("light");

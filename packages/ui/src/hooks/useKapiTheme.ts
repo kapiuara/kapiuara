@@ -101,9 +101,14 @@ export type KapiThemeState = {
   fontChosen: boolean;
   /** Preferencia de movimiento del usuario (independiente del `prefers-reduced-motion` del SO). */
   motion: KapiMotion;
+  /**
+   * `true` si la persona eligió un tema (hay `kapi:theme` guardado). Sin elección la preferencia es
+   * `system` y no se guarda nada: así el tema sigue al SO también en las visitas siguientes.
+   */
+  themeChosen: boolean;
   /** Fija un tema (deja de seguir al SO). */
   setTheme: (t: KapiTheme) => void;
-  /** Elige `light`, `dark` o `system`. */
+  /** Elige `light`, `dark` o `system` y lo guarda (elegir `system` vuelve a seguir al SO). */
   setPreference: (p: KapiThemePreference) => void;
   /** Alterna sobre el tema que se ve y lo deja fijo. */
   toggle: () => void;
@@ -156,10 +161,13 @@ export const isThemePreference = (v: string): v is KapiThemePreference => isThem
 export const resolveTheme = (preference: KapiThemePreference, systemDark: boolean): KapiTheme =>
   preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
-/** Preferencia guardada en el namespace (o `light`, el default de siempre). Migra `v2_theme`. */
+/**
+ * Preferencia guardada en el namespace, o `system` si no hay una válida: sin elección de la
+ * persona manda el SO. Migra `v2_theme`.
+ */
 export const readThemePreference = (namespace?: string): KapiThemePreference => {
-  const v = readThemeValue(namespace, "theme", "light");
-  return isThemePreference(v) ? v : "light";
+  const v = readThemeValue(namespace, "theme", "");
+  return isThemePreference(v) ? v : "system";
 };
 
 /** Alternar desde el tema que se ve: queda el opuesto, explícito. */
@@ -238,7 +246,8 @@ export const themeRootStyle = (
 
 export const KapiThemeContext = createContext<KapiThemeState>({
   theme: "light",
-  preference: "light",
+  preference: "system",
+  themeChosen: false,
   accent: "",
   customTheme: NO_THEME_COLORS,
   radii: NO_THEME_RADII,
@@ -277,12 +286,13 @@ type ThemeSource = string | undefined | typeof SERVER_SOURCE;
 
 type StoredThemePrefs = Pick<
   KapiThemeState,
-  "preference" | "accent" | "customTheme" | "radii" | "font" | "fontChosen" | "motion"
+  "preference" | "themeChosen" | "accent" | "customTheme" | "radii" | "font" | "fontChosen" | "motion"
 >;
 
 /* Lo que dibuja el servidor (sin storage): los mismos defaults de siempre. */
 const SERVER_THEME_PREFS: StoredThemePrefs = {
-  preference: "light",
+  preference: "system",
+  themeChosen: false,
   accent: "",
   customTheme: NO_THEME_COLORS,
   radii: NO_THEME_RADII,
@@ -295,8 +305,10 @@ const loadThemePrefs = (source: ThemeSource): StoredThemePrefs => {
   if (source === SERVER_SOURCE) return SERVER_THEME_PREFS;
   const font = readThemeValue(source, "font", "");
   const motion = readThemeValue(source, "motion", "auto");
+  const stored = readThemeValue(source, "theme", "");
   return {
-    preference: readThemePreference(source),
+    preference: isThemePreference(stored) ? stored : "system",
+    themeChosen: isThemePreference(stored),
     accent: readThemeValue(source, "accent", ""),
     customTheme: parseStoredThemeColors(readThemeValue(source, "customTheme", "")),
     radii: parseStoredThemeRadii(readThemeValue(source, "radii", "")),
@@ -318,7 +330,10 @@ export const useKapiThemeState = ({
   const hydrated = useHydrated();
   const source: ThemeSource = hydrated ? namespace : SERVER_SOURCE;
   const [initial] = useState(() => loadThemePrefs(source));
-  const [preference, setPreference] = useState<KapiThemePreference>(initial.preference);
+  const [preference, setPreferenceState] = useState<KapiThemePreference>(initial.preference);
+  // Como `fontChosen`: `kapi:theme` sólo se escribe después de una elección explícita. Guardar el
+  // default al montar congelaba el tema que resolvía el SO en ese momento y no se lo seguía más.
+  const [themeChosen, setThemeChosen] = useState<boolean>(initial.themeChosen);
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
   /*
    * El tema que impone la app gana, y `preference` NO se toca.
@@ -345,7 +360,8 @@ export const useKapiThemeState = ({
   if (loadedSource !== source) {
     setLoadedSource(source);
     const prefs = loadThemePrefs(source);
-    setPreference(prefs.preference);
+    setPreferenceState(prefs.preference);
+    setThemeChosen(prefs.themeChosen);
     setAccentState(prefs.accent);
     setCustomThemeState(prefs.customTheme);
     setRadiiState(prefs.radii);
@@ -357,8 +373,8 @@ export const useKapiThemeState = ({
   // `hydrated` en las dependencias: hasta hidratar no se escribe nada (pisaría lo guardado con los
   // defaults); al hidratar se escribe una vez, como hacía siempre el montaje.
   useEffect(() => {
-    if (hydrated) writeStored(keys.theme, preference);
-  }, [keys, preference, hydrated]);
+    if (hydrated && themeChosen) writeStored(keys.theme, preference);
+  }, [keys, preference, themeChosen, hydrated]);
   useEffect(() => {
     if (hydrated) writeStored(keys.accent, accent);
   }, [keys, accent, hydrated]);
@@ -375,8 +391,12 @@ export const useKapiThemeState = ({
     if (hydrated) writeStored(keys.motion, motion);
   }, [keys, motion, hydrated]);
 
-  const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme]);
-  const setTheme = useCallback((t: KapiTheme) => setPreference(t), []);
+  const setPreference = useCallback((p: KapiThemePreference) => {
+    setPreferenceState(p);
+    setThemeChosen(true);
+  }, []);
+  const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme, setPreference]);
+  const setTheme = useCallback((t: KapiTheme) => setPreference(t), [setPreference]);
   const setAccent = useCallback((hex?: string | null) => setAccentState(hex || ""), []);
   const setCustomTheme = useCallback(
     (colors?: KapiThemeColors | null) => setCustomThemeState(sanitizeThemeColors(colors)),
@@ -395,6 +415,7 @@ export const useKapiThemeState = ({
     () => ({
       theme,
       preference,
+      themeChosen,
       accent,
       customTheme,
       radii,
@@ -414,6 +435,7 @@ export const useKapiThemeState = ({
     [
       theme,
       preference,
+      themeChosen,
       accent,
       customTheme,
       radii,
@@ -421,6 +443,7 @@ export const useKapiThemeState = ({
       fontChosen,
       motion,
       setTheme,
+      setPreference,
       toggle,
       setAccent,
       setCustomTheme,
