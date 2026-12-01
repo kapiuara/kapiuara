@@ -207,3 +207,29 @@ describe("KapiAppFrame · CSS del modo fijo según el ancho", () => {
     expect(regla(movil(), CABECERA)).toMatch(/inset-inline-start:\s*0/);
   });
 });
+
+describe("KapiAppFrame · alto del marco", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiAppFrame.css"), "utf8");
+  const regla = (selector: string): string => {
+    const i = css.indexOf(`${selector} {`);
+    expect(i, `falta la regla ${selector}`).toBeGreaterThanOrEqual(0);
+    return css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i));
+  };
+
+  it("en flujo la raíz MIDE la ventana: con un mínimo crecería con el contenido y scrollearía el documento", () => {
+    const raiz = regla(".kapi .kapi-frame");
+    expect(raiz).toMatch(/(^|[\s;])height:\s*100dvh/);
+    expect(raiz).not.toMatch(/min-height:\s*100dvh/);
+  });
+
+  it("en flujo dentro de una caja de alto fijo, el marco se queda en la caja", () => {
+    expect(regla(".kapi .kapi-frame")).toMatch(/max-height:\s*100%/);
+  });
+
+  it("en modo fijo la raíz vuelve a crecer con el contenido, porque ahí scrollea el documento", () => {
+    const fija = regla(".kapi .kapi-frame--fijo");
+    expect(fija).toMatch(/min-height:\s*100dvh/);
+    expect(fija).toMatch(/(^|[\s;])height:\s*auto/);
+    expect(fija).toMatch(/max-height:\s*none/);
+  });
+});

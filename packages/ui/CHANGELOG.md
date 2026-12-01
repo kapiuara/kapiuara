@@ -42,6 +42,11 @@
 
 ### Corregido
 
+- **`KapiAppFrame` en flujo (el default) ya scrollea sólo el contenido, como promete.** La raíz
+  tenía `min-height: 100dvh`, así que crecía con la página: el `<main>` nunca desbordaba y
+  scrolleaba el documento entero, cabecera incluida. Ahora mide `height: 100dvh` con
+  `max-height: 100%`, que además lo deja entrar en una caja de alto fijo. `layout="fixed"` no
+  cambia: ahí la raíz sigue creciendo con el contenido porque scrollea el documento.
 - **`KapiAppFrame layout="fixed"` ya no reserva el ancho del panel en un celular.** A 390×844 el
   `<main>` del Portal UCU quedaba corrido 240px (`padding-inline-start` desde `--kapi-frame-panel`)
   mientras el panel estaba fuera de pantalla, y el host no podía arreglarlo: la variable viaja en
