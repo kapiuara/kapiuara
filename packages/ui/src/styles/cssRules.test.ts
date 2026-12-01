@@ -98,8 +98,12 @@ const BASE_DIR = join(SRC, "styles");
  * comparten varios componentes— así que no hay hoja a la que mudarla. Son 13 bytes del token y
  * una línea de comentario; sin el comentario entraba, pero una regla que lee un token sin decir
  * por qué es exactamente lo que después nadie entiende. Medido después: 107.447.
+ *
+ * Subido a 107.700 el 2026-12-01: `.kapi-btn` apaga el subrayado (`text-decoration: none`) para el
+ * botón dibujado como enlace (`render={<Link/>}`). Es la regla del botón, que vive en la base, y
+ * mudarla a una hoja co-locada la separaría del resto de `.kapi-btn`. Medido después: 107.664.
  */
-const BASE_MAX_BYTES = 107_500;
+const BASE_MAX_BYTES = 107_700;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
