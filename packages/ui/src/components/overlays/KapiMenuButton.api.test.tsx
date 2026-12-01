@@ -142,3 +142,30 @@ describe("KapiMenuButton: Escape por la pila compartida (DOM)", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
+
+describe("KapiMenuButton: ranura del disparador y chevron (huecos de la migración del Portal)", () => {
+  it("`triggerClassName` llega al <button> disparador, no a la raíz", () => {
+    const { container } = renderKapi(
+      <KapiMenuButton label="Acciones" className="mi-raiz" triggerClassName="mi-boton" items={items} />
+    );
+    const trigger = screen.getByRole("button", { name: "Acciones" });
+    expect(trigger).toHaveClass("kapi-btn", "mi-boton");
+    expect(trigger).not.toHaveClass("mi-raiz");
+    expect(container.querySelector(".mi-raiz")).not.toHaveClass("mi-boton");
+  });
+
+  it("sin `triggerClassName` el disparador conserva sus clases de siempre", () => {
+    renderKapi(<KapiMenuButton label="Acciones" className="mi-raiz" items={items} />);
+    const trigger = screen.getByRole("button", { name: "Acciones" });
+    expect(trigger).toHaveClass("kapi-btn");
+    expect(trigger).not.toHaveClass("mi-raiz");
+  });
+
+  it("el chevron usa los defaults de lucide (16 / trazo 2), como los demás chevrons de navegación", () => {
+    const { container } = renderKapi(<KapiMenuButton label="Acciones" items={items} />);
+    const chevron = container.querySelector(".kapi-menubtn__chevron")!;
+    expect(chevron).toHaveAttribute("width", "16");
+    expect(chevron).toHaveAttribute("height", "16");
+    expect(chevron).toHaveAttribute("stroke-width", "2");
+  });
+});
