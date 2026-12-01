@@ -16,10 +16,17 @@
  * evita tener que compensar con relleno lo que un elemento fijo saca del flujo, que es de
  * dónde salían los `calc(var(--navbar-offset) + var(--padding))` del marco que reemplaza.
  */
+/*
+ * `height`, no `min-height`. Con un mínimo la raíz crece con el contenido: el `__content` nunca
+ * desborda, no scrollea, y termina scrolleando el documento entero con la cabecera adentro. Lo
+ * encontró el Portal UCU al pedir el scroll «como Gmail». `max-height: 100%` lo deja entrar en una
+ * caja de alto fijo (una tarjeta, un iframe); con un padre sin alto definido no hace nada.
+ */
 .kapi .kapi-frame {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100%;
   background: var(--kapi-bg);
 }
 
@@ -73,6 +80,8 @@
    --------------------------------------------------------------------------- */
 .kapi .kapi-frame--fijo {
   display: block;
+  height: auto;
+  max-height: none;
   min-height: 100dvh;
 }
 
