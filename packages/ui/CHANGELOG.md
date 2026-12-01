@@ -23,6 +23,13 @@
 - **`showRange`** apaga el resumen «1–10 de 42» de la izquierda. Una pantalla que ya dice
   cuántos resultados hay no necesita que el paginador lo repita.
 
+- **`KapiIconButton` acepta `variant` y `tone`**, los mismos que `KapiButton`. Dibujaba siempre
+  `.kapi-btn--icon`, con fondo y borde, así que un botón de ícono sin fondo —el de tema en una
+  cabecera— sólo salía con `KapiButton iconOnly variant="ghost"`, que no es donde nadie lo busca: el
+  componente que se llama «botón de ícono» era justo el que no podía. Con alguna de las dos props se
+  dibuja como `KapiButton iconOnly` (mismas clases, familias de color y `render`). **Sin ninguna, el
+  aspecto no cambia.**
+
 ### Corregido
 
 - **Un botón dibujado como enlace ya no sale subrayado.** `render={<Link/>}` produce un `<a>`, y

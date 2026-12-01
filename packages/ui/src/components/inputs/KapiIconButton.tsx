@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
+import { KapiButton, type KapiButtonAppearance, type KapiButtonTone } from "./KapiButton";
 
 export type KapiIconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> & {
   /** Nombre accesible (el botón no tiene texto visible). */
@@ -15,13 +16,25 @@ export type KapiIconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
    * `aria-disabled`, que es lo válido fuera de un control nativo.
    */
   render?: KapiRender | undefined;
+  /**
+   * Forma, igual que en `KapiButton`: `solid` · `outline` · `tonal` · `ghost` (sin fondo ni borde,
+   * el de un ícono suelto en una cabecera). Sin `variant` ni `tone` conserva el aspecto propio
+   * (fondo suave, ícono gris); con alguno de los dos se dibuja como `KapiButton iconOnly`.
+   */
+  variant?: KapiButtonAppearance | undefined;
+  /** Color, igual que en `KapiButton` (`primary`, `danger`…). Ver `variant`. */
+  tone?: KapiButtonTone | undefined;
 };
 
 /** Clases del botón. Pura y exportada para testear. */
 export const iconButtonClasses = (className = ""): string =>
   ["kapi-btn", "kapi-btn--icon", className].filter(Boolean).join(" ");
 
-/** Botón cuadrado de ícono (`.kapi-btn--icon`), p. ej. el `⋯` de acciones de una fila. */
+/**
+ * Botón cuadrado de ícono (`.kapi-btn--icon`), p. ej. el `⋯` de acciones de una fila. Con `variant`
+ * o `tone` acepta las mismas formas y colores que `KapiButton iconOnly` (un `ghost` sin fondo, un
+ * `danger`…).
+ */
 export const KapiIconButton = ({
   icon,
   className,
@@ -29,9 +42,30 @@ export const KapiIconButton = ({
   disabled,
   ref,
   render,
+  variant,
+  tone,
   ...rest
 }: KapiIconButtonProps) => {
   const contenido = icon ?? "⋯";
+
+  /* Con forma o color pedidos, ES un `KapiButton iconOnly`: mismas clases, mismas familias de color y
+     el mismo `render`. Sin ninguno de los dos se queda el dibujo de siempre, que no cambia para nadie. */
+  if (variant !== undefined || tone !== undefined) {
+    return (
+      <KapiButton
+        {...rest}
+        iconOnly
+        icon={contenido}
+        type={type}
+        {...(variant !== undefined && { variant })}
+        {...(tone !== undefined && { tone })}
+        {...(className !== undefined && { className })}
+        {...(disabled !== undefined && { disabled })}
+        {...(ref !== undefined && { ref })}
+        {...(render !== undefined && { render })}
+      />
+    );
+  }
   const propias: SlotProps = { className: iconButtonClasses(className), ...rest };
 
   if (render !== undefined) {
