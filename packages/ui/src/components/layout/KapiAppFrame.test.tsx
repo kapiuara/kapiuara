@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import { KapiAppFrame } from "./KapiAppFrame";
 
 describe("KapiAppFrame", () => {
@@ -146,5 +150,60 @@ describe("KapiAppFrame", () => {
     expect(container.querySelector("main")?.className).toContain("kapi-frame__content");
     expect(container.querySelector("main")?.className).toContain("mi-contenido");
     expect(container.querySelector("header")?.className).toContain("mi-cabecera");
+  });
+});
+
+/*
+ * EN CELULAR EL PANEL NO RESERVA SU ANCHO. Medido en Chromium sobre el Portal UCU a 390×844: con
+ * `layout="fixed"` y `panelWidth={240}`, el panel estaba fuera de pantalla (drawer, x=-240) pero el
+ * `<main>` seguía corrido 240px por `padding-inline-start`. La variable viaja en línea, así que
+ * el host no la puede pisar en un `@media`: lo tiene que resolver el marco.
+ *
+ * jsdom no aplica CSS, así que esto mira la HOJA; la geometría real la mide en Chromium
+ * `visual/mobile.spec.ts` sobre `estructura/marco-app`.
+ */
+describe("KapiAppFrame · CSS del modo fijo según el ancho", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiAppFrame.css"), "utf8");
+  const CONTENIDO = ".kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content";
+  const CABECERA = ".kapi .kapi-frame--fijo > .kapi-frame__header";
+
+  /** Cuerpo del bloque `{…}` que abre en `desde` (llaves balanceadas). */
+  const bloque = (texto: string, desde: number): string => {
+    const abre = texto.indexOf("{", desde);
+    let nivel = 0;
+    for (let i = abre; i < texto.length; i++) {
+      if (texto[i] === "{") nivel++;
+      else if (texto[i] === "}" && --nivel === 0) return texto.slice(abre + 1, i);
+    }
+    throw new Error("bloque sin cerrar");
+  };
+  const regla = (texto: string, selector: string): string => {
+    const i = texto.indexOf(`${selector} {`);
+    expect(i, `falta la regla ${selector}`).toBeGreaterThanOrEqual(0);
+    return bloque(texto, i);
+  };
+  const movil = (): string => {
+    const i = css.indexOf(`@media ${SHELL_MOBILE_QUERY}`);
+    expect(
+      i,
+      `falta el bloque @media ${SHELL_MOBILE_QUERY} (el breakpoint del shell)`
+    ).toBeGreaterThanOrEqual(0);
+    return bloque(css, i);
+  };
+
+  it("en escritorio el contenido y la cabecera se corren el ancho del panel acoplado", () => {
+    const fuera = css.replace(`@media ${SHELL_MOBILE_QUERY}`, "@media --movil");
+    expect(regla(fuera, CONTENIDO)).toMatch(/padding-inline-start:[^;]*var\(--kapi-frame-panel/);
+    expect(regla(fuera, CABECERA)).toMatch(/inset-inline-start:\s*var\(--kapi-frame-panel/);
+  });
+
+  it("en celular el contenido arranca en su relleno, sin el ancho del panel", () => {
+    const contenido = regla(movil(), CONTENIDO);
+    expect(contenido).toMatch(/padding-inline-start:/);
+    expect(contenido).not.toContain("--kapi-frame-panel");
+  });
+
+  it("en celular la cabecera va de borde a borde, sin el hueco del panel", () => {
+    expect(regla(movil(), CABECERA)).toMatch(/inset-inline-start:\s*0/);
   });
 });

@@ -78,7 +78,8 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   /**
    * Ancho del panel izquierdo. SÓLO en `layout="fixed"`: ahí el marco tiene que saberlo para
    * correr el contenido, porque un elemento fijo no empuja a nadie. En `flow` lo decide el
-   * panel y el marco no necesita enterarse.
+   * panel y el marco no necesita enterarse. En celular (`SHELL_MOBILE_QUERY`, ≤ 768px) el panel
+   * no está acoplado y el ancho NO se reserva: el contenido y la cabecera van de borde a borde.
    */
   panelWidth?: KapiGap | undefined;
   /**

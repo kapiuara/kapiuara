@@ -32,6 +32,25 @@ const Caja = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
+/**
+ * Para `layout="fixed"`: `contain` hace de la caja el bloque contenedor de los elementos fijos, así
+ * la cabecera y el panel quedan adentro de la tarjeta en vez de pegarse a la ventana.
+ */
+const CajaFija = ({ children }: { children: React.ReactNode }) => (
+  <div
+    data-demo-frame-fijo=""
+    style={{
+      height: 340,
+      border: "1px solid var(--kapi-line)",
+      borderRadius: "var(--kapi-radius)",
+      overflow: "hidden",
+      contain: "layout paint"
+    }}
+  >
+    {children}
+  </div>
+);
+
 const Cabecera = () => (
   <KapiCluster justify="between" style={{ height: "100%", paddingInline: "var(--kapi-space-6)" }}>
     <strong>Mi aplicación</strong>
@@ -118,6 +137,33 @@ export const AppFrameDemo = () => (
           <p style={{ marginTop: 0 }}>Contenido entre los dos paneles.</p>
         </KapiAppFrame>
       </Caja>
+    </DemoCard>
+
+    <DemoCard title="Fijo, con el ancho del panel">
+      <p className="kapi-muted" style={{ marginTop: 0 }}>
+        Con `layout="fixed"` la cabecera y el panel no empujan a nadie, así que el marco corre el contenido
+        con `panelWidth`. En un celular el panel no está acoplado (pasa a drawer) y el contenido arranca en su
+        relleno: no reserva un hueco vacío.
+      </p>
+      <CajaFija>
+        <KapiAppFrame
+          layout="fixed"
+          panelWidth={240}
+          header={<Cabecera />}
+          headerHeight={52}
+          contentAs="section"
+          contentLabel="Contenido del marco fijo"
+          panel={
+            <KapiContextSlot title="Secciones del marco fijo">
+              <KapiTree nodes={SECCIONES} />
+            </KapiContextSlot>
+          }
+        >
+          <p style={{ marginTop: 0 }}>
+            El contenido arranca al lado del panel, o en el borde si no hay lugar.
+          </p>
+        </KapiAppFrame>
+      </CajaFija>
     </DemoCard>
   </DemoPage>
 );

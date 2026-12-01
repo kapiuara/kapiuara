@@ -42,6 +42,15 @@
 
 ### Corregido
 
+- **`KapiAppFrame layout="fixed"` ya no reserva el ancho del panel en un celular.** A 390×844 el
+  `<main>` del Portal UCU quedaba corrido 240px (`padding-inline-start` desde `--kapi-frame-panel`)
+  mientras el panel estaba fuera de pantalla, y el host no podía arreglarlo: la variable viaja en
+  línea, así que un `@media` suyo no la pisa. Bajo el breakpoint del shell (`max-width: 768px`) el
+  contenido arranca en su relleno y la cabecera va de borde a borde; en escritorio el panel
+  acoplado reserva su ancho como antes. Es CSS, no JS, así que sale bien también del servidor. El
+  gate de celular (`visual/mobile.spec.ts`) mide ahora `estructura/marco-app`, con un marco fijo
+  nuevo en el demo, y la contracara a 1280px.
+
 - **Sin un tema elegido, la raíz `.kapi` sigue al tema oscuro del SO.** Con
   `prefers-color-scheme: dark` y el storage vacío se veía claro, y el hook guardaba
   `kapi:theme="light"` al montar: desde ahí la preferencia del sistema no se seguía nunca más.
