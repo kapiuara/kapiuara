@@ -87,6 +87,15 @@ const medirDesborde = (page: import("@playwright/test").Page) =>
           })
           .map((el) => (el.textContent || "").trim().slice(0, 20))
       : [];
+    // Dónde arranca el contenido de cada `KapiAppFrame` fijo, medido desde el borde del marco:
+    // el borde de la caja de `__content` más su relleno de inicio. Con el defecto del Portal UCU
+    // daba 256 (240 del panel + 16 de relleno) contra un panel que en celular no está acoplado.
+    const marcos = [...document.querySelectorAll<HTMLElement>(".kapi-frame--fijo")].map((marco) => {
+      const contenido = marco.querySelector<HTMLElement>(":scope > .kapi-frame__body > .kapi-frame__content");
+      if (!contenido) return Number.NaN;
+      const relleno = parseFloat(getComputedStyle(contenido).paddingInlineStart) || 0;
+      return contenido.getBoundingClientRect().left + relleno - marco.getBoundingClientRect().left;
+    });
     return {
       documento: {
         sw: doc.scrollWidth,
@@ -97,9 +106,13 @@ const medirDesborde = (page: import("@playwright/test").Page) =>
       },
       hayRail: !!scroll,
       items: items.length,
-      cortados
+      cortados,
+      marcos
     };
   });
+
+/** Relleno máximo aceptable al inicio del contenido de un marco fijo en celular (el default es 16px). */
+const MARGEN_MAXIMO = 40;
 
 for (const route of MOBILE_ROUTES) {
   const nombre = `${route.group}/${route.section}`;
@@ -122,6 +135,18 @@ for (const route of MOBILE_ROUTES) {
           `${m.cortados.join(" · ")}. En celular el desborde va a un «Más», no a un scroll ` +
           `horizontal que no tiene affordance.`
       ).toEqual([]);
+    }
+
+    // 3. MARCO FIJO: el contenido arranca en su relleno, no corrido el ancho de un panel que en
+    //    celular no está acoplado. `marco-app` DEBE tener uno, o esta aserción no probaría nada.
+    if (nombre === "estructura/marco-app") {
+      expect(m.marcos.length, "no se encontró ningún `.kapi-frame--fijo` en la ruta").toBeGreaterThan(0);
+    }
+    for (const inicio of m.marcos) {
+      expect(
+        inicio,
+        `el contenido de un KapiAppFrame fijo arranca a ${inicio}px del borde: reserva el ancho del panel`
+      ).toBeLessThanOrEqual(MARGEN_MAXIMO);
     }
   });
 
@@ -176,3 +201,19 @@ for (const width of ANCHOS) {
     expect(m.hayRail, "no se encontró la zona del rail: ¿cambió el breakpoint o la clase?").toBe(true);
   });
 }
+
+/*
+ * La contracara, en escritorio: el panel acoplado SÍ reserva su ancho. Sin esto, "arreglar" el
+ * celular sacando la reserva en todos los anchos dejaría el gate de arriba en verde y el panel
+ * tapando el contenido a 1280.
+ */
+test("escritorio · estructura/marco-app · el marco fijo corre el contenido el ancho del panel", async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openRoute(page, { group: "estructura", section: "marco-app" }, "light");
+  const m = await medirDesborde(page);
+  expect(m.marcos.length, "no se encontró ningún `.kapi-frame--fijo` en la ruta").toBeGreaterThan(0);
+  // `panelWidth={240}` en el demo, más el relleno.
+  for (const inicio of m.marcos) expect(inicio).toBeGreaterThanOrEqual(240);
+});

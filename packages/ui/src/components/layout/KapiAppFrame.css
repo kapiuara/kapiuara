@@ -109,3 +109,21 @@
   padding-inline-start: calc(var(--kapi-frame-panel, 0px) + var(--kapi-frame-pad, var(--kapi-space-8)));
   padding-top: calc(var(--kapi-frame-header, 0px) + var(--kapi-frame-pad, var(--kapi-space-8)));
 }
+
+/*
+ * Celular (mismo breakpoint que el shell, `SHELL_MOBILE_QUERY`): el panel no está acoplado. Un
+ * `KapiContextSlot` pasa a drawer superpuesto y el panel de un host suele quedar fuera de pantalla,
+ * así que reservarle el ancho corría el contenido 240px contra un hueco vacío (medido en el Portal
+ * UCU a 390px). `--kapi-frame-panel` viaja en línea y el host no la puede pisar en un `@media`: por
+ * eso lo resuelve el marco, dejando de CONSUMIRLA acá en vez de no escribirla en JS (así también
+ * sale bien del servidor, que no conoce el viewport).
+ */
+@media (max-width: 768px) {
+  .kapi .kapi-frame--fijo > .kapi-frame__header {
+    inset-inline-start: 0;
+  }
+
+  .kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content {
+    padding-inline-start: var(--kapi-frame-pad, var(--kapi-space-8));
+  }
+}
