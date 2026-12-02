@@ -83,8 +83,22 @@ describe("KapiAccountButton", () => {
     expect(btn()).toHaveAttribute("data-compact", "auto");
     rerender(<KapiAccountButton user={USER} compact />);
     expect(btn()).toHaveAttribute("data-compact", "always");
-    // Compacto el nombre accesible no cambia: es el del aria-label, no el del texto visible.
+    // Compacto el nombre accesible no cambia: el nombre sigue en el árbol, sólo deja de verse.
     expect(btn()).toHaveAccessibleName("Cuenta de Ana Pérez");
+  });
+
+  it("el nombre accesible sale del contenido, así contiene el texto visible (WCAG 2.5.3)", () => {
+    renderKapi(<KapiAccountButton user={USER} />);
+    const btn = screen.getByRole("button");
+    // Con un aria-label fijo, axe (label-content-name-mismatch) marca el botón: el texto visible
+    // no forma parte del nombre. El prefijo va oculto para la vista y el nombre visible queda adentro.
+    expect(btn).not.toHaveAttribute("aria-label");
+    expect(btn).toHaveAccessibleName("Cuenta de Ana Pérez");
+  });
+
+  it("un aria-label del consumidor sigue ganando", () => {
+    renderKapi(<KapiAccountButton user={USER} aria-label="Perfil" />);
+    expect(screen.getByRole("button", { name: "Perfil" })).toBeInTheDocument();
   });
 
   it("textos por locale y por prop", () => {

@@ -53,9 +53,17 @@
   .kapi-acctbtn[data-compact="always"] {
     padding: 0 var(--kapi-space-3);
   }
-  .kapi-acctbtn[data-compact="always"] .kapi-acctbtn__name,
   .kapi-acctbtn[data-compact="always"] .kapi-acctbtn__chevron {
     display: none;
+  }
+  /* The name leaves the view but stays in the accessible name (clipped like .kapi-sr-only). */
+  .kapi-acctbtn[data-compact="always"] .kapi-acctbtn__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -64,8 +72,15 @@
   .kapi .kapi-acctbtn[data-compact="auto"] {
     padding: 0 var(--kapi-space-3);
   }
-  .kapi .kapi-acctbtn[data-compact="auto"] .kapi-acctbtn__name,
   .kapi .kapi-acctbtn[data-compact="auto"] .kapi-acctbtn__chevron {
     display: none;
+  }
+  .kapi .kapi-acctbtn[data-compact="auto"] .kapi-acctbtn__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

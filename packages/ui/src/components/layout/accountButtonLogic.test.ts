@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { accountTriggerLabel } from "./accountButtonLogic";
+import { accountTriggerParts } from "./accountButtonLogic";
 
-describe("accountTriggerLabel", () => {
-  it("reemplaza {name} por el nombre del usuario", () => {
-    expect(accountTriggerLabel("Cuenta de {name}", "Ana Pérez")).toBe("Cuenta de Ana Pérez");
+describe("accountTriggerParts", () => {
+  it("parte el texto alrededor de {name}", () => {
+    expect(accountTriggerParts("Cuenta de {name}")).toEqual({ before: "Cuenta de ", after: "" });
+    expect(accountTriggerParts("Mi cuenta ({name})")).toEqual({ before: "Mi cuenta (", after: ")" });
   });
 
-  it("no interpreta patrones de reemplazo dentro del nombre", () => {
-    expect(accountTriggerLabel("Cuenta de {name}", "$& y $1")).toBe("Cuenta de $& y $1");
-  });
-
-  it("sin {name} en el texto, lo deja tal cual", () => {
-    expect(accountTriggerLabel("Mi cuenta", "Ana")).toBe("Mi cuenta");
+  it("sin {name}, todo el texto va antes del nombre", () => {
+    expect(accountTriggerParts("Mi cuenta")).toEqual({ before: "Mi cuenta ", after: "" });
   });
 });
