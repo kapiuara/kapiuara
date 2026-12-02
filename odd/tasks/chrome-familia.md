@@ -44,6 +44,8 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 
 - [ ] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
 
+- [x] T11 Tokens fantasma (timeline negro sobre verde, visor oscuro sobre oscuro) + gate `undefinedVars.test.ts`. inline.
+
 ## Log
 
 - L1 (2026-12-02) User: "dale metele hace git pull creo que la otra pc quedó prendida" — respuesta a "primero esos 3 bugs y después el kit de chrome de familia (cabecera, lanzador, tarjeta de producto, pantalla de acceso, pie y navegación inferior). ¿Arranco por eso?".
@@ -57,3 +59,4 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L9 (2026-12-02) User: "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena" → S15.
 - L10 (2026-12-02) User: "no me gusta en mobile en diseño por ejemplo ese coso arriba del panel en mobile, ¿no sería mejor un flotante como el que tenemos? siempre presente y que no ocupe espacio arriba" (captura: `»` colgado sobre "Shell composable"). Recomendé abajo al inicio sobre la barra inferior, en todas las apps; el viejo flotante arriba tapaba el título.
 - L11 (2026-12-02) User: "dale hacelo así como recomendás como todas las apps" → S16, T10. 0.38.0 mergeada (PR #205) y taggeada; el fallo visual de inscripción fue inestable (re-run verde).
+- L12 (2026-12-02) User: "en KapiTimeline los colores por ejemplo quedan raros, un color de fondo verde con ícono negro no se ve". Causa: `--kapi-on-primary` no existe; el escaneo encontró 4 tokens fantasma en 8 usos → T11.
