@@ -60,6 +60,9 @@
   min-width: 0;
   overflow-y: auto;
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
+  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root; the
+     end of the content stays above it. Without a bar the variable is 0. */
+  padding-bottom: calc(var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px));
 }
 
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */

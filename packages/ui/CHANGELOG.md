@@ -37,8 +37,8 @@ familia porque el chrome es el mismo. Salen de lo que el Portal UCU tuvo que hac
   `KapiBottomNavLabels`, `KapiBottomNavClassNames`, `DEFAULT_BOTTOM_NAV_LABELS`): barra inferior del celular con
   ícono arriba y etiqueta corta, el activo resaltado, `activeId` + `onSelect`, `href`/`render`, avisos con
   `KapiNavBadge`, área segura (`env(safe-area-inset-bottom)`) y `hideFrom` (`sm`/`md`/`lg`/`false`). Mientras la
-  barra fija se ve, la raíz expone `--kapi-bottomnav-space`: la zona que scrollea reserva su lugar con
-  `padding-bottom: var(--kapi-bottomnav-space, 0px)`. Va fuera de cualquier zona con `transform` o
+  barra fija se ve, la raíz expone `--kapi-bottomnav-space`, y el contenido de `KapiAppFrame` lo suma solo a
+  su relleno de abajo; otra zona que scrollea lo reserva con `padding-bottom: var(--kapi-bottomnav-space, 0px)`. Va fuera de cualquier zona con `transform` o
   `container-type`.
 - **`KapiPageHeader variant="hero"`** (`KapiPageHeaderVariant`): banda de marca a todo el ancho para portadas. El
   fondo es un degradé de `--kapi-primary` hacia `--kapi-primary-ink`, así que sigue a `brandTheme` y al tema oscuro
