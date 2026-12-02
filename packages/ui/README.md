@@ -433,7 +433,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
 - **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
-- **`KapiCard`** — Card.
+- **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
@@ -3284,7 +3284,7 @@ La librería **no conoce tu router**: los links se dibujan con `render`, y la na
 
 ```tsx
 import { Link, useLocation, useNavigate } from "react-router";
-import { KapiShell, KapiAnchor, KapiToastContainer, KapiDialogHost } from "@kapiuara/ui";
+import { KapiShell, KapiAnchor, KapiCard, KapiToastContainer, KapiDialogHost } from "@kapiuara/ui";
 
 const ITEMS = [
   { id: "/expedientes", label: "Expedientes", icon: <FileText size={18} /> },
@@ -3312,6 +3312,11 @@ export const App = () => {
 // Un link suelto con el aspecto del sistema: el `<Link>` del router va por `render`, y sus props
 // de ruteo viajan al elemento. Las clases se unen y los handlers corren los dos.
 <KapiAnchor render={<Link to="/expedientes/412" />}>Expediente 412/26</KapiAnchor>;
+
+// Una card entera como enlace: el `<Link>` va por `render`, y toma hover y anillo de foco sola.
+<KapiCard title="Expediente 412/26" render={<Link to="/expedientes/412" />}>
+  Pedido de equivalencias
+</KapiCard>;
 ```
 
 **Dos trampas operativas**, las dos silenciosas:

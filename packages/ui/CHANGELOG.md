@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+### Agregado
+
+- **`KapiCard` acepta `render`**, como `KapiButton` y `KapiBox`: la card puede ser un `<a href>`, el
+  `<Link>` del router, un `<article>` o un `<section>`, con sus clases, cabecera, cuerpo y pie. Una
+  card enlace toma sola el hover y el anillo de foco de `interactive`, sin el color ni el subrayado
+  de los links del host.
+
 ### Arreglado
 
 - **`KapiContextSlot` en celular (drawer) se cierra con Escape**, igual que con el fondo o el botón

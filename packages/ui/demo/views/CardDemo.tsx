@@ -83,5 +83,18 @@ export const CardDemo = () => (
         queda sólo el cambio de sombra.
       </p>
     </KapiCard>
+
+    <SectionTitle>render · la card entera como enlace</SectionTitle>
+    <KapiCard
+      title="Menú de cuenta"
+      actions={<KapiBadge tone="primary">Estructura</KapiBadge>}
+      render={<a href="#/estructura/menu-cuenta" />}
+    >
+      <p className="demo-doc">
+        Con <code>render</code> la card es un <code>&lt;a href&gt;</code> (o el <code>&lt;Link&gt;</code> del
+        router, un <code>&lt;article&gt;</code>, un <code>&lt;section&gt;</code>). Por ser enlace toma el
+        hover y el anillo de foco sin pedir <code>interactive</code>, y no lleva controles adentro.
+      </p>
+    </KapiCard>
   </DemoPage>
 );
