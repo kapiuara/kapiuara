@@ -1,0 +1,143 @@
+import { act, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { setMediaMatches } from "../../test/matchMedia";
+import { renderKapi } from "../../test/renderKapi";
+import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
+import { KapiShell } from "../layout/KapiShell";
+import { KapiNavPanel } from "./KapiNavPanel";
+import { KapiNavRail } from "./KapiNavRail";
+import type { KapiNavNode } from "./navModel";
+import { useKapiNav } from "./useKapiNav";
+
+const TREE: KapiNavNode[] = [
+  { id: "inicio", label: "Inicio", icon: <span>I</span> },
+  {
+    id: "tramites",
+    label: "Trámites",
+    icon: <span>T</span>,
+    children: [
+      {
+        id: "abiertos",
+        label: "Abiertos",
+        children: [
+          { id: "bandeja", label: "Bandeja" },
+          { id: "vencidos", label: "Vencidos", badge: 3 }
+        ]
+      },
+      { id: "cerrados", label: "Cerrados" }
+    ]
+  },
+  {
+    id: "ajustes",
+    label: "Ajustes",
+    icon: <span>A</span>,
+    children: [
+      { id: "perfil", label: "Perfil" },
+      { id: "avisos", label: "Avisos", href: "/ajustes/avisos" }
+    ]
+  }
+];
+
+const rail = () => screen.getByRole("navigation", { name: "Navegación principal" });
+const current = (scope: HTMLElement) =>
+  Array.from(scope.querySelectorAll('[aria-current="page"]'), (el) => el.textContent);
+
+const slotOf = (name: string) => screen.getByRole("complementary", { name }).closest(".kapi-ctxslot");
+
+const toMobile = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
+afterEach(() => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false })));
+
+describe("KapiNavRail", () => {
+  it("marks the rail item of a deep id and selects by rail id", async () => {
+    const onSelect = vi.fn();
+    const { user } = renderKapi(<KapiNavRail tree={TREE} currentId="vencidos" onSelect={onSelect} />);
+    expect(current(rail())).toEqual([expect.stringContaining("Trámites")]);
+    await user.click(within(rail()).getByRole("button", { name: /Ajustes/ }));
+    expect(onSelect).toHaveBeenCalledWith("ajustes");
+  });
+});
+
+describe("KapiNavPanel", () => {
+  it("draws the children of the active rail item: groups open on the active leaf, items flat", async () => {
+    const onSelect = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiNavPanel tree={TREE} currentId="vencidos" onSelect={onSelect} />
+    );
+    const panel = screen.getByRole("complementary", { name: "Trámites" });
+    expect(screen.getByRole("button", { name: /Abiertos/ })).toHaveAttribute("aria-expanded", "true");
+    expect(current(panel)).toEqual([expect.stringContaining("Vencidos")]);
+    await user.click(screen.getByRole("button", { name: "Cerrados" }));
+    expect(onSelect).toHaveBeenLastCalledWith("cerrados");
+    await user.click(screen.getByRole("button", { name: "Bandeja" }));
+    expect(onSelect).toHaveBeenLastCalledWith("bandeja");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("a flat item is active by its own id, and an href becomes a real link", () => {
+    renderKapi(<KapiNavPanel tree={TREE} currentId="avisos" />);
+    expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("href", "/ajustes/avisos");
+    expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("draws nothing when the rail item has no children", () => {
+    const { container } = renderKapi(<KapiNavPanel tree={TREE} currentId="inicio" />);
+    expect(container.querySelector("aside")).toBeNull();
+  });
+
+  it("title, a label above the list and extra content are the app's", () => {
+    renderKapi(
+      <KapiNavPanel tree={TREE} currentId="perfil" title="Mi cuenta" listLabel="Secciones">
+        <p>Extra</p>
+      </KapiNavPanel>
+    );
+    expect(screen.getByRole("complementary", { name: "Mi cuenta" })).toBeInTheDocument();
+    expect(screen.getByText("Secciones")).toBeInTheDocument();
+    expect(screen.getByText("Extra")).toBeInTheDocument();
+  });
+});
+
+const App = ({ start = "inicio" }: { start?: string }) => {
+  const [id, setId] = useState(start);
+  const nav = useKapiNav({ tree: TREE, currentId: id, onNavigate: setId });
+  return (
+    <KapiShell rail={<KapiNavRail {...nav.rail} />} panel={<KapiNavPanel {...nav.panel} />}>
+      <p data-testid="leaf">{nav.state.leafId}</p>
+    </KapiShell>
+  );
+};
+
+describe("useKapiNav", () => {
+  it("a rail item goes to its first leaf, and later back to the last leaf visited under it", async () => {
+    const { user } = renderKapi(<App />);
+    await user.click(within(rail()).getByRole("button", { name: /Trámites/ }));
+    expect(screen.getByTestId("leaf")).toHaveTextContent("bandeja");
+    await user.click(screen.getByRole("button", { name: "Cerrados" }));
+    await user.click(within(rail()).getByRole("button", { name: /Ajustes/ }));
+    expect(screen.getByTestId("leaf")).toHaveTextContent("perfil");
+    await user.click(within(rail()).getByRole("button", { name: /Trámites/ }));
+    expect(screen.getByTestId("leaf")).toHaveTextContent("cerrados");
+  });
+
+  it("deep link: everything active from the id alone", () => {
+    renderKapi(<App start="vencidos" />);
+    expect(current(rail())).toEqual([expect.stringContaining("Trámites")]);
+    expect(screen.getByRole("button", { name: /Abiertos/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /Vencidos/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("on a phone, a rail item with children opens the drawer and choosing an item closes it", async () => {
+    toMobile();
+    const { user } = renderKapi(<App />);
+    await user.click(within(rail()).getByRole("button", { name: /Ajustes/ }));
+    const panel = slotOf("Ajustes");
+    expect(panel).not.toHaveClass("is-collapsed");
+    await user.click(screen.getByRole("button", { name: "Perfil" }));
+    expect(panel).toHaveClass("is-collapsed");
+    await user.click(within(rail()).getByRole("button", { name: /Trámites/ }));
+    expect(slotOf("Trámites")).not.toHaveClass("is-collapsed");
+    await user.click(screen.getByRole("button", { name: "Cerrados" }));
+    expect(slotOf("Trámites")).toHaveClass("is-collapsed");
+  });
+});
