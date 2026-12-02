@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 0.33.1
+
+Es la primera versión en npm desde la `0.31.0`: **la `0.32.0` y la `0.33.0` se taggearon pero nunca
+llegaron al registro.** Las Actions no consiguieron runner, y al publicarlas a mano el gate de
+`check:package` las frenó a las dos: `dist/kapi.css` pesaba 37.241 bytes gzip contra un techo de
+37.000. Esta versión es exactamente la `0.33.0` (y por lo tanto también trae la `0.32.0`) más el
+techo ajustado; para lo que entró, ver las dos entradas de abajo. La `0.32.0` queda superada y no
+se va a publicar.
+
+### Cambiado
+
+- El techo de bytes de `dist/kapi.css` en `check:package` sube a 38.400 por `KapiNav` y su forma
+  compuesta, y el de `dist/index.js` baja a 8.000, que es lo que mide hoy con aire.
+
 ## 0.33.0
 
 ### Agregado

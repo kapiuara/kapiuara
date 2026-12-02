@@ -101,8 +101,18 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * de golpe, es que no quedaba aire. Techo a 10.600 (~3% sobre 10.303), que es el mismo criterio de
  * siempre: aire para un componente, no para una familia. `kapi.css` no se mueve: 35.760 contra
  * 37.000, porque la pieza no trae hoja nueva, ya estaba en `navigation.css`.
+ *
+ * Medido 2026-12-01, y otra vez el gate cazó lo que nadie miraba: `kapi.css` 37.241, PASADO por
+ * 241 bytes. Lo que entró es `KapiNav` (0.32.0) y su forma compuesta con `KapiNavItem` y
+ * `KapiNavLink` (0.33.0): tres aspectos (underline, pills, tabs), dos orientaciones, tamaños,
+ * tonos y el modo pestañas, todo en `navigation.css`. Las dos versiones se taggearon pero no
+ * llegaron a npm (las Actions seguían sin runner), y al publicar a mano este gate las frenó a las
+ * dos: ninguna de las dos hubiera pasado el CI. Se decide que sí: es una pieza que la migración de
+ * los fronts pide (el `Nav` de reactstrap). Techo a 38.400 (~3% sobre 37.241), el criterio de
+ * siempre. `index.js` bajó solo a 7.646 (era 10.303): el techo se BAJA a 8.000 (~4,6% de aire),
+ * porque un techo con 3 kB de holgura ya no vigila nada.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 37_000, "dist/index.js": 10_600 };
+const TECHOS_GZIP = { "dist/kapi.css": 38_400, "dist/index.js": 8_000 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
