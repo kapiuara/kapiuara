@@ -11,6 +11,11 @@
   pisarlos con `!important`. Cambiar el color base sigue moviendo los derivados que no se fijaron, y lo que
   mueve la persona (`setAccent`, `setCustomTheme`, `setRadii`, `setFont`) sigue ganando. Sin `tokens`, nada
   cambia.
+- **`KapiSelect allowDeselect`**: en un select simple, volver a elegir la opción elegida la deselecciona
+  (`onChange(null)`), con el mouse o con Enter. Default `false`: sin la prop, nada cambia.
+- **`KapiSelect clearable` también desde el teclado:** Backspace o Delete con el control enfocado y la búsqueda
+  vacía limpian un select simple. La X sigue fuera del orden de tabulación, así que hasta ahora limpiar sólo se
+  podía con el mouse.
 
 ### Arreglado
 

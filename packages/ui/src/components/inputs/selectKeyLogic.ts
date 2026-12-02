@@ -8,6 +8,8 @@ export type SelectKeyState = {
   query: string;
   /** Cuántos valores hay elegidos (Backspace quita el último en modo múltiple). */
   valueCount: number;
+  /** Select simple con `clearable`: Backspace / Delete con la búsqueda vacía limpian el valor. */
+  clearable?: boolean | undefined;
 };
 
 /** Qué hacer con una tecla. El componente lo ejecuta; esta tabla solo decide. */
@@ -17,6 +19,7 @@ export type SelectKeyIntent =
   | { type: "choose" }
   | { type: "close" }
   | { type: "removeLast" }
+  | { type: "clear" }
   | { type: "typeahead"; key: string };
 
 /** Intención + si hay que frenar el comportamiento nativo (`prevent`) o la propagación (`stop`). */
@@ -54,7 +57,11 @@ export const selectKeyAction = (event: KeyLike, state: SelectKeyState): SelectKe
       // Sin preventDefault: el foco sale naturalmente; solo se cierra.
       return open ? act({ type: "close" }, false) : null;
     case "Backspace":
-      return multiple && query === "" && valueCount > 0 ? act({ type: "removeLast" }) : null;
+    case "Delete":
+      if (query !== "" || valueCount === 0) return null;
+      // El botón de limpiar no está en el orden de tabulación: ésta es su versión de teclado.
+      if (!multiple) return state.clearable ? act({ type: "clear" }) : null;
+      return event.key === "Backspace" ? act({ type: "removeLast" }) : null;
     default: {
       const printable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
       return !searchable && printable ? act({ type: "typeahead", key: event.key }) : null;

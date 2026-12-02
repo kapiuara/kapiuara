@@ -1718,6 +1718,32 @@ creación de opciones.
 />
 ```
 
+### Select: dejarlo vacío (`clearable`, `allowDeselect`)
+
+Un select simple elegido no vuelve a `null` solo: elegir de nuevo la misma opción cierra el menú y nada más.
+Para que se pueda vaciar hay dos props, y se combinan:
+
+- **`clearable`** agrega la X de limpiar mientras hay valor (`onChange(null)`; `[]` con `multiple`). La X no
+  está en el orden de tabulación; con el teclado, **Backspace** o **Delete** con el control enfocado y la
+  búsqueda vacía hacen lo mismo.
+- **`allowDeselect`** hace que volver a elegir la opción elegida la quite (`onChange(null)`), con el mouse o con
+  Enter: lo que hacía `Select` de Mantine por defecto. Sólo en el modo simple.
+
+```tsx
+<KapiSelect
+  label="Unidad"
+  clearable
+  allowDeselect
+  placeholder="Sin unidad"
+  options={unidades}
+  value={unidad}
+  onChange={setUnidad}
+/>
+```
+
+Si el campo es obligatorio, no lo hagas vaciable: el `required`/`invalid` del contrato de campo lo marca, pero no
+impide limpiarlo.
+
 ### Select: opción «Todas» (`allOption`)
 
 Para un filtro donde "sin filtro" es una elección más, `allOption` agrega primero en el menú una opción que

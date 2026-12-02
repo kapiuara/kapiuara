@@ -130,8 +130,18 @@ export interface KapiSelectBaseProps<T = unknown> {
   onCreate?: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
   /** Filtrar tipeando. Default `true` (`false` con `variant="chip"`). */
   searchable?: boolean | undefined;
-  /** Muestra el botón de limpiar cuando hay valor. */
+  /**
+   * Muestra el botón de limpiar cuando hay valor (vuelve a `null` o `[]`). En un select simple, con el
+   * control enfocado y la búsqueda vacía, Backspace o Delete también limpian.
+   */
   clearable?: boolean | undefined;
+  /**
+   * Select simple: volver a elegir la opción ya elegida la deselecciona (`onChange(null)`), con el
+   * mouse o con Enter. Sin la prop, elegirla de nuevo sólo cierra el menú. Se ignora con `multiple`
+   * (ahí elegir de nuevo siempre la quita).
+   * @default false
+   */
+  allowDeselect?: boolean | undefined;
   /** Deshabilita el control. */
   disabled?: boolean | undefined;
   /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField`. */
@@ -342,6 +352,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     error,
     fieldClassName,
     clearable = false,
+    allowDeselect = false,
     disabled = false,
     invalid,
     required,
@@ -601,6 +612,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     }
     const next = toggleValue(current, option.value, multiple);
     if (next === current) {
+      if (allowDeselect) {
+        commit(null);
+        setQuery("");
+      }
       closeMenu();
       return;
     }
@@ -706,7 +721,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       searchable,
       multiple,
       query,
-      valueCount: currentValues.length
+      valueCount: currentValues.length,
+      clearable: clearable && !isAll
     });
     if (!action) return;
     if (action.prevent) event.preventDefault();
@@ -729,6 +745,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         break;
       case "removeLast":
         removeValue(currentValues[currentValues.length - 1]!);
+        break;
+      case "clear":
+        clearAll();
         break;
       case "typeahead":
         handleTypeahead(intent.key);
