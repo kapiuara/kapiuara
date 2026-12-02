@@ -44,7 +44,9 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
   /**
    * Navegación, normalmente un `KapiNav` horizontal: adentro de la barra toma su alto entero y deja
    * su línea propia, así la barra del activo cae sobre el borde de abajo de la cabecera. En modo
-   * compacto se esconde: en el celular la navegación va abajo o en un panel.
+   * compacto se esconde: en el celular la navegación va abajo o en un panel. Lo que va adentro se
+   * estira al alto de la barra; con otro contenido (unas migas, un texto) céntralo con
+   * `--kapi-appbar-nav-align: center` (default `stretch`).
    */
   nav?: ReactNode;
   /** Herramientas a la derecha (lanzador de apps, notificaciones, tema, ayuda). Siguen en el celular. */
@@ -77,6 +79,10 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
  * Cabecera de app al estilo de las de Google: marca a la izquierda, navegación opcional y, a la
  * derecha, herramientas y cuenta. Es la misma en todos los productos de la familia aunque cambie el
  * color: el alto, los espacios y la línea salen de los tokens.
+ *
+ * Variables CSS (en una raíz `.kapi`, en `brandTheme.tokens` o con `style`; nunca pisando
+ * selectores): `--kapi-appbar-nav-align` alinea el contenido de `nav` en el alto de la barra
+ * (`stretch` por defecto; `center` para unas migas o un texto suelto).
  *
  * ```tsx
  * <KapiAppFrame

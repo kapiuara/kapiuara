@@ -66,7 +66,8 @@ export type KapiAppLauncherLabels = {
   /**
    * Nombre accesible de cada tile; `{name}` es el nombre visible de la app («Ingresar a {name}»).
    * Sin `{name}`, el texto va antes del nombre: el nombre visible queda siempre adentro (WCAG 2.5.3).
-   * El estado («actual», «no disponible») se suma después, entre paréntesis.
+   * El estado («actual», «no disponible») se suma después, entre paréntesis. No se aplica al tile
+   * de la app actual, que no es una acción: lleva sólo su nombre y el estado («Portal (actual)»).
    */
   tile: string;
   /** Se suma al nombre de la app actual: «Correo (actual)». */

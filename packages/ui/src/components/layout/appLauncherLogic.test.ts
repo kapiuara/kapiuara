@@ -69,9 +69,19 @@ describe("launcherTileLabel: plantilla del nombre (`tile`)", () => {
     expect(launcherTileLabel("Correo", {}, VERBO)).toBe("Ingresar a Correo");
   });
 
-  it("el estado se suma después de la plantilla", () => {
-    expect(launcherTileLabel("Correo", { current: true, unavailable: true }, VERBO)).toBe(
-      "Ingresar a Correo (actual, no disponible)"
+  it("el estado `no disponible` se suma después de la plantilla: el tile se puede elegir igual", () => {
+    expect(launcherTileLabel("Correo", { unavailable: true }, VERBO)).toBe(
+      "Ingresar a Correo (no disponible)"
+    );
+  });
+
+  it("la app actual no es una acción: lleva sólo su nombre y el estado, sin la plantilla", () => {
+    expect(launcherTileLabel("Portal", { current: true }, VERBO)).toBe("Portal (actual)");
+    expect(launcherTileLabel("Portal", { current: true, unavailable: true }, VERBO)).toBe(
+      "Portal (actual, no disponible)"
+    );
+    expect(launcherTileLabel("Portal", { current: true }, { ...LABELS, tile: "Ingresar a" })).toBe(
+      "Portal (actual)"
     );
   });
 

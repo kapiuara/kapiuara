@@ -25,7 +25,8 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   brand?: ReactNode;
   /**
    * Controles en el extremo final de la fila de la marca (el cambio de tema, el idioma). Van en
-   * la tinta de la banda.
+   * la tinta de la banda: un `KapiButton` o `KapiIconButton` `variant="ghost"` (sin `tone`) toma
+   * `--kapi-authlayout-band-fg` en vez de su color propio.
    */
   bandActions?: ReactNode;
   /** Volanta: línea corta en mayúsculas sobre el titular («Acceso único»), en el color de acento. */
@@ -102,6 +103,8 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
  *   (`--kapi-primary-fg`), `--kapi-authlayout-band-muted` (la bajada: la tinta de la banda al
  *   82%), `--kapi-authlayout-band-padding` (`--kapi-space-18`), `--kapi-authlayout-accent`
  *   (volanta y `<em>` del titular; por defecto la tinta de la banda).
+ * - Nombre de marca: `--kapi-authlayout-brand-font` (`--kapi-font`), `--kapi-authlayout-brand-size`
+ *   (`--kapi-fs-lg`) y `--kapi-authlayout-brand-weight` (`700`).
  * - Titular: `--kapi-authlayout-headline-font` (`--kapi-font-heading`) y
  *   `--kapi-authlayout-headline-size` (de `--kapi-fs-2xl` a `--kapi-fs-4xl` según el ancho).
  * - Formulario: `--kapi-authlayout-form-width` (`26rem`, también con `formWidth`).
