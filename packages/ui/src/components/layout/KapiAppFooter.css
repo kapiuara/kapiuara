@@ -1,0 +1,34 @@
+/* KapiAppFooter · línea de pie de app: derechos, enlaces y versión, apagados.
+   `margin-top: auto` lo manda al fondo cuando el padre es un flex en columna (el contenido del
+   shell); en un bloque normal no hace nada y queda donde termina la página. El `padding-top` es
+   la separación mínima del contenido en los dos casos. */
+.kapi .kapi-appfooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kapi-space-3) var(--kapi-space-8);
+  margin-top: auto;
+  padding: var(--kapi-space-12) var(--kapi-space-4) var(--kapi-space-4);
+  color: var(--kapi-muted);
+  font-size: var(--kapi-fs-xs);
+  line-height: 1.5;
+  text-align: center;
+}
+.kapi .kapi-appfooter__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--kapi-space-3) var(--kapi-space-6);
+}
+.kapi .kapi-appfooter__links a {
+  color: inherit;
+  text-decoration: none;
+}
+.kapi .kapi-appfooter__links a:hover {
+  color: var(--kapi-ink-2);
+  text-decoration: underline;
+}
+.kapi .kapi-appfooter__version {
+  font-family: var(--kapi-font-mono);
+}
