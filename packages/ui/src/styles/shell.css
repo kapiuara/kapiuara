@@ -173,10 +173,6 @@
         right var(--kapi-dur-base) var(--kapi-ease),
         visibility 0s linear var(--kapi-dur-base);
     }
-    .kapi-ctxslot--right .kapi-ctxslot__reopen {
-      inset-inline-start: auto;
-      inset-inline-end: 10px;
-    }
     .kapi-ctxslot__inner {
       width: 100%;
       overflow-y: auto;
@@ -197,36 +193,12 @@
       display: none;
     }
 
-    /* Botón flotante para reabrir el drawer. */
-    .kapi-ctxslot__reopen {
-      position: fixed;
-      z-index: calc(var(--kapi-z-drawer) - 2);
-      top: 10px;
-      inset-inline-start: 10px;
-      width: 38px;
-      height: 38px;
-      background: var(--kapi-card);
-      box-shadow: var(--kapi-shadow-ctxslot-reopen);
-    }
-    .kapi-ctxslot.is-collapsed .kapi-ctxslot__reopen {
-      opacity: 1;
-      pointer-events: auto;
-      transition-delay: 0s;
-      visibility: visible;
-    }
-
-    /* Ya no se reservan 58px arriba. Ese hueco existía para despejar el botón flotante de
-       reabrir el panel, que ahora va DENTRO del flujo —lo dibuja la cabecera de la página si la
-       hay, si no la cáscara— y por lo tanto se reserva su propio lugar. Reservarlo acá además
-       gastaba el hueco en TODA página, tuviera panel o no. Ver `reopenBus.ts`. */
+    /* El flotante de reabrir un panel plegado (navigation.css) publica `--kapi-reopen-space`
+       mientras se ve; el contenido lo suma al final para que no tape la última línea. */
     .kapi-content {
       padding: var(--kapi-space-8) var(--kapi-space-7);
+      padding-bottom: calc(var(--kapi-space-8) + var(--kapi-reopen-space, 0px));
       gap: var(--kapi-space-6);
-    }
-    /* En el flujo y pegado al borde izquierdo del contenido, donde estaba flotando. */
-    .kapi-content__reopen {
-      align-self: flex-start;
-      flex: none;
     }
     .kapi-title {
       font-size: var(--kapi-fs-3xl);
@@ -234,10 +206,10 @@
   }
 
   @media (max-width: 480px) {
-    /* Mismo motivo que arriba: los 58px de arriba eran el hueco del botón flotante. A 390px esta
-       regla es la que manda, así que sin tocarla el hueco seguía ahí. */
+    /* A 390px esta regla es la que manda: también suma el lugar del flotante de reabrir. */
     .kapi-content {
       padding: var(--kapi-space-7) var(--kapi-space-6);
+      padding-bottom: calc(var(--kapi-space-7) + var(--kapi-reopen-space, 0px));
     }
     .kapi-ctxmenu {
       max-width: calc(100vw - 16px);

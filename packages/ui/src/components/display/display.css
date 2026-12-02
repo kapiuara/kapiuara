@@ -216,7 +216,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--kapi-on-primary);
+    color: var(--kapi-primary-fg);
   }
   .kapi-timeline__item {
     display: flex;
@@ -236,21 +236,27 @@
   }
   .kapi-timeline__dot--primary {
     background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
   }
   .kapi-timeline__dot--success {
     background: var(--kapi-success);
+    color: var(--kapi-success-fg);
   }
   .kapi-timeline__dot--info {
     background: var(--kapi-info);
+    color: var(--kapi-info-fg);
   }
   .kapi-timeline__dot--warning {
     background: var(--kapi-warning);
+    color: var(--kapi-warning-fg);
   }
   .kapi-timeline__dot--danger {
     background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
   }
   .kapi-timeline__dot--muted {
     background: var(--kapi-muted-2);
+    color: var(--kapi-neutral-fg);
   }
   /* Una familia propia de la app: el punto lee el slot local que el componente puso inline. */
   .kapi-timeline__dot--family {

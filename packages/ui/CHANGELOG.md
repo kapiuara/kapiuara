@@ -1,5 +1,44 @@
 # Changelog — @kapiuara/ui
 
+## 0.39.0
+
+### Cambiado
+
+- **En el celular, el botón de reabrir un `KapiContextSlot` plegado es siempre un flotante abajo al inicio** (al
+  final con `side="right"`), encima de una `KapiBottomNav` fija, de la barra del rail de `KapiShell` y del área
+  segura, igual en `KapiShell`, `KapiAppFrame` y un slot suelto. Antes iba arriba a la izquierda y tapaba el título,
+  o lo alojaba la cabecera en una fila propia. Mientras se ve, la raíz publica `--kapi-reopen-space` y el contenido
+  (`.kapi-content`, `.kapi-frame__content`) lo suma al final, así no tapa la última línea. Se ajusta con
+  `--kapi-ctxslot-fab-size` (default `--kapi-tap`), `--kapi-ctxslot-fab-offset`, `--kapi-ctxslot-fab-bg`,
+  `--kapi-ctxslot-fab-fg`, `--kapi-ctxslot-fab-shadow` y `--kapi-ctxslot-fab-radius`. En escritorio no cambia nada.
+- La base del CSS bajó (~0,9 kB): la regla del botón de reabrir en celular se mudó a la hoja de navegación.
+
+### Agregado
+
+- Token `--kapi-on-scrim` (`@kapiuara/tokens`): la tinta sobre un scrim, blanca en los dos temas.
+- `--kapi-accordion-radius`: el radio de `KapiAccordion`.
+
+### Corregido
+
+- **Cuatro tokens fantasma** que el navegador descartaba en silencio (`--kapi-on-primary`, `--kapi-ink-soft`,
+  `--kapi-muted-bg`, `--kapi-surface-2`): el ícono de un punto de `KapiTimeline` con tono era tinta oscura sobre el
+  color (negro sobre verde) y ahora usa el `-fg` de su tono; la barra y la leyenda del visor de imágenes eran tinta
+  oscura sobre el scrim y ahora usan `--kapi-on-scrim`; el árbol, el diff, el bloque de código y el índice de un
+  menú usan tokens que existen. Un gate nuevo (`undefinedVars.test.ts`) exige que todo `var(--kapi-*)` sin fallback
+  nombre una variable definida.
+- `KapiAccordion`: el anillo de foco del primer y el último disparador ya no pierde las esquinas contra el
+  contenedor redondeado.
+- `KapiAppFrame` con `layout="fixed"` y `panelWidth`: la columna interior del `KapiContextSlot` toma ese ancho; antes
+  seguía en 258px y el botón de plegar quedaba sobre el borde del panel.
+
+### Quitado (rompe)
+
+- `KapiPageHeader` y `KapiAppBar` ya no alojan el botón de reabrir el panel, y `KapiShell` ya no lo dibuja en el
+  flujo del contenido. Se quitan las partes `reopen` de `KapiShell` (`classNames.reopen`, `.kapi-content__reopen`,
+  `data-slot="shell-reopen"`) y de `KapiPageHeader` (`classNames.reopen`, `.kapi-pageheader__reopen`,
+  `data-slot="pageheader-reopen"`). Reemplazo: el flotante del propio slot (`classNames.reopen` de
+  `KapiContextSlot`, `.kapi-ctxslot__reopen`). `KapiAppBar` sin `leading` ya no dibuja `.kapi-appbar__leading`.
+
 ## 0.38.0
 
 Segunda tanda del chrome de familia, con lo que encontró el Portal UCU al adoptar la 0.37, y una regla para

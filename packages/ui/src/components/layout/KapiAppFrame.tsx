@@ -3,7 +3,6 @@ import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { gapValue, type KapiGap } from "./layoutPrimitives";
 import { FRAME_SLOTS } from "./frameSlots";
-import { KapiReopenContext, useReopenBusState } from "./reopenBus";
 import "./KapiAppFrame.css";
 
 /**
@@ -166,11 +165,6 @@ export function KapiAppFrame({
   const alto = gapValue(headerHeight);
   const relleno = gapValue(contentPadding);
   const anchoPanel = gapValue(panelWidth);
-  /* El panel y la cabecera son ramas hermanas, igual que en `KapiShell`: el bus de reabrir el panel
-     vive acá para que un `KapiContextSlot` plegado le pase su botón a la `KapiAppBar` de `header`
-     (o a una `KapiPageHeader` del contenido). Sin anfitriona el marco no dibuja uno propio: el slot
-     sigue con el suyo, como antes. Ver `reopenBus.ts`. */
-  const reopenBus = useReopenBusState(false);
   const contentRef = useRef<HTMLElement | null>(null);
   useContentWidth(contentRef);
   const vars = {
@@ -180,36 +174,35 @@ export function KapiAppFrame({
   } as Record<string, string>;
 
   return (
-    <KapiReopenContext.Provider value={reopenBus}>
-      <div
-        ref={ref}
-        {...rest}
-        {...slot(
-          FRAME_SLOTS,
-          "root",
-          classNames,
-          layout === "fixed" && "kapi-frame--fijo",
-          header == null && "kapi-frame--sin-cabecera",
-          className
-        )}
-        style={{ ...vars, ...style }}
-      >
-        {before}
-        {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
-        <div {...slot(FRAME_SLOTS, "body", classNames)}>
-          {panel}
-          <Contenido
-            ref={contentRef as Ref<HTMLDivElement>}
-            {...slot(FRAME_SLOTS, "content", classNames)}
-            {...(contentId === undefined ? {} : { id: contentId })}
-            tabIndex={-1}
-            {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
-          >
-            {children}
-          </Contenido>
-          {panelRight}
-        </div>
+    <div
+      ref={ref}
+      {...rest}
+      {...slot(
+        FRAME_SLOTS,
+        "root",
+        classNames,
+        layout === "fixed" && "kapi-frame--fijo",
+        layout === "fixed" && anchoPanel !== undefined && "kapi-frame--panel-ancho",
+        header == null && "kapi-frame--sin-cabecera",
+        className
+      )}
+      style={{ ...vars, ...style }}
+    >
+      {before}
+      {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
+      <div {...slot(FRAME_SLOTS, "body", classNames)}>
+        {panel}
+        <Contenido
+          ref={contentRef as Ref<HTMLDivElement>}
+          {...slot(FRAME_SLOTS, "content", classNames)}
+          {...(contentId === undefined ? {} : { id: contentId })}
+          tabIndex={-1}
+          {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
+        >
+          {children}
+        </Contenido>
+        {panelRight}
       </div>
-    </KapiReopenContext.Provider>
+    </div>
   );
 }

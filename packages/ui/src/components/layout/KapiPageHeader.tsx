@@ -4,9 +4,6 @@ import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { maxTransitionMs } from "../overlays/dialogUtils";
 import { pageHeaderBox } from "./pageHeaderLogic";
-import { useReopenHost } from "./reopenBus";
-import { ReopenBusButton } from "./reopenBusButton";
-import { REOPEN_PRIORITY } from "./reopenBusLogic";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
@@ -18,7 +15,7 @@ import { slot } from "../slotsLogic";
 import { PAGEHEADER_SLOTS } from "./pageHeaderSlots";
 import { gapValue, type KapiGap } from "./layoutPrimitives";
 
-/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `reopen`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
+/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
 export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
 
 /**
@@ -312,10 +309,6 @@ export function KapiPageHeader({
     .filter(Boolean)
     .join(" ");
 
-  /* Se ofrece como anfitriona del botón de reabrir el panel aunque ahora mismo no haya nada que
-     reabrir: el slot necesita saber si hay cabecera ANTES de decidir si dibuja el suyo flotando. */
-  const reabrir = useReopenHost(REOPEN_PRIORITY.pageHeader);
-
   return (
     <>
       {/* Sin colapso no hace falta: y en una columna flex con `gap` el centinela de 1px es un ítem
@@ -329,17 +322,6 @@ export function KapiPageHeader({
           columna === undefined ? style : ({ "--kapi-pageheader-max": columna, ...style } as typeof style)
         }
       >
-        {/* Reabrir el panel contextual plegado, en celular. Va acá y no flotando sobre el
-            contenido porque un elemento del flujo reserva su lugar: así no tapa texto nunca.
-            Con `sticky` además queda a mano todo el scroll. El botón es del panel,
-            no de la cabecera: lo publica `KapiContextSlot` por el bus de `reopenBus.ts`, que
-            explica el porqué entero. */}
-        {reabrir && (
-          <ReopenBusButton
-            info={reabrir}
-            {...slot(PAGEHEADER_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
-          />
-        )}
         <div {...slot(PAGEHEADER_SLOTS, "main", classNames)}>
           {breadcrumbs && breadcrumbs.length > 0 && (
             <KapiBreadcrumb {...slot(PAGEHEADER_SLOTS, "breadcrumb", classNames)} items={breadcrumbs} />

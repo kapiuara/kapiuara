@@ -604,8 +604,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   },
   shell: {
     root: "kapi",
-    content: "kapi-content",
-    reopen: "kapi-content__reopen"
+    content: "kapi-content"
   },
   rail: {
     root: "kapi-rail",
@@ -645,7 +644,6 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   },
   pageheader: {
     root: "kapi-pageheader",
-    reopen: "kapi-pageheader__reopen",
     main: "kapi-pageheader__main",
     breadcrumb: "kapi-pageheader__breadcrumb",
     titleRow: "kapi-pageheader__titlerow",

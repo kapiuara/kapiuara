@@ -155,6 +155,7 @@ export type KapiTokenName =
   | "--kapi-scrim-drawer"
   | "--kapi-scrim-cmdk"
   | "--kapi-scrim-strong"
+  | "--kapi-on-scrim"
   | "--kapi-edge-shade"
   | "--kapi-series-1"
   | "--kapi-series-2"
@@ -382,6 +383,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-scrim-cmdk": "rgba(30, 27, 60, 0.36)",
   /** visor de foto */
   "--kapi-scrim-strong": "rgba(20, 16, 40, 0.6)",
+  /** Tinta sobre un scrim: los scrims son oscuros en los dos temas, así que no lleva override. */
+  "--kapi-on-scrim": "#fff",
   /** degradé de columnas sticky */
   "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)",
   /** Datos: la paleta de los gráficos. NO reusa los colores de estado, y es a propósito: una serie pintada de --kapi-danger dice "esto está mal" cuando no lo está. Los estados significan algo, las series sólo se distinguen entre sí. El orden es FIJO: la serie N toma siempre --kapi-series-N, así un filtro que cambia la cantidad de series no repinta a las que quedan. No hay slot 9: una novena serie va a "Otros", a múltiplos chicos, o suma una segunda codificación (textura, forma). El slot 1 es la marca, así que un tema que cambia --kapi-primary debería cambiarlo también. Los pares adyacentes se verifican bajo daltonismo en seriesPaletteLogic.test.ts; cambiar un valor a mano sin pasar ese gate pone pnpm check en rojo. */
