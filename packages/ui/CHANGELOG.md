@@ -18,6 +18,21 @@
 
   Es aditivo: `institution="ucu"` sigue haciendo exactamente lo mismo.
 
+- **Las fuentes que la librería nombra ahora las sirve la librería**, self-hosteadas y sin pedidos
+  a terceros: `@kapiuara/ui/fonts.css` (Roboto Variable, la familia por defecto de `--kapi-font`) y
+  `@kapiuara/ui/fonts-ucu.css` (Public Sans + Bricolage Grotesque, las de `institution="ucu"`). Los
+  paquetes de `@fontsource` son peers **opcionales**, como ya lo era Roboto.
+
+  Antes la librería nombraba cuatro familias y no publicaba forma de servir ninguna: `fonts.css`
+  existía pero era del demo, fuera de `exports`. Cada app tenía que acordarse de instalar los
+  paquetes por su cuenta, y medido en tres consumidores reales salieron tres formas distintas de
+  equivocarse con lo mismo: uno las pedía a Google Fonts (la IP de cada persona a un tercero), otro
+  no instalaba ninguna y caía a `system-ui`, y el tercero self-hosteaba una fuente que su propio
+  stack no nombra. El navegador no avisa de nada de eso: cae al genérico y la captura se ve «bien».
+
+  Lo sostiene un gate: toda familia nombrada por un preset de institución, y la de `--kapi-font`,
+  tienen que tener su hoja publicada, y ninguna hoja de fuentes puede pedir nada por red.
+
 ### Corregido
 
 - **Un preset de institución podía traer `bg: undefined` y compilaba.** Sus colores se tipaban

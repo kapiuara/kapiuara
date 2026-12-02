@@ -1,3 +1,10 @@
-/* Fuente de la demo: Roboto variable, self-hosted vía @fontsource (sin pedidos a Google Fonts).
-   Familia 'Roboto Variable' (token --kapi-font). */
+/* Entrada opt-in: la fuente POR DEFECTO de la librería, self-hosteada.
+   `--kapi-font` arranca con "Roboto Variable", y hasta ahora la librería nombraba esa familia sin
+   publicar forma de servirla: cada app tenía que acordarse de instalar el paquete. Si se olvidaba,
+   el navegador caía a `system-ui` sin avisar y la pantalla se veía "bien".
+
+       import "@kapiuara/ui/fonts.css";
+
+   Sin pedidos a un tercero: `@fontsource` trae los woff2 al node_modules y los sirve tu propio
+   build. El paquete es un peer OPCIONAL, así que una app que use otra tipografía no lo instala. */
 @import "@fontsource-variable/roboto";
