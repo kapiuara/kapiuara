@@ -29,8 +29,10 @@ export const MarcoInstitucionalDemo = () => (
       <ul style={{ margin: 0, paddingInlineStart: "var(--kapi-space-10)" }}>
         {SISTEMAS.map((s) => (
           <li key={s.id} style={{ marginBottom: "var(--kapi-space-4)" }}>
-            <KapiAnchor href={`?marco=${s.id}`}>{s.nombre}</KapiAnchor> ·{" "}
-            <code className="kapi-code">accent=&quot;{s.accent}&quot;</code> — {s.resumen}
+            <KapiAnchor href={`?marco=${s.id}`} underline="always">
+              {s.nombre}
+            </KapiAnchor>{" "}
+            · <code className="kapi-code">accent=&quot;{s.accent}&quot;</code> — {s.resumen}
           </li>
         ))}
       </ul>
