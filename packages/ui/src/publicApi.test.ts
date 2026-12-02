@@ -324,12 +324,14 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (21)
+  // Constantes (23)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "EMPTY_ELEMENT_SIZE",
   "FONTS",
+  "KAPI_ACCENTS",
+  "KAPI_INSTITUTIONS",
   "KAPI_ROOT_SELECTOR",
   "KAPI_SLOTS",
   "NAV_BADGE_MAX",
@@ -354,7 +356,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (92)
+  // Helpers y lógica pura (94)
   "deriveNav",
   "findNavPath",
   "firstLeaf",
@@ -446,7 +448,9 @@ const PUBLIC_RUNTIME_API = [
   "logicalArrowKey",
   "resolveFormatLocale",
   "zoomAt",
-  "weekStartForLocale"
+  "weekStartForLocale",
+  "composeBrandTheme",
+  "resolveAccent"
 ];
 
 describe("superficie pública", () => {
@@ -504,7 +508,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (687)
+  // Tipos y componentes con prefijo Kapi (696)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -1192,6 +1196,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDateRangePickerClassNames",
   "KapiInputGroupClassNames",
   "KapiTooltipClassNames",
+  "KapiAccent",
+  "KapiAccentName",
+  "KapiAccentSurfaces",
+  "KapiBrandLayers",
+  "KapiInstitution",
+  "KapiInstitutionPreset",
+  "KapiAppBarAccent",
+  "KapiContentWidth",
+  "KapiWidthName",
 
   // Opciones y resultados de hooks, que siguen el nombre del hook (26)
   "UseKapiNavOptions",

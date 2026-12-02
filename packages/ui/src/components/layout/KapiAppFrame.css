@@ -70,6 +70,18 @@
   );
 }
 
+/* `contentWidth`: la columna centrada dentro del `<main>`. El ancho viaja en `--kapi-frame-max` (un
+   token de la escala `--kapi-width-*` o el valor que pasó la app); el fondo y el scroll siguen
+   siendo del `<main>` entero. `min-width: 0` por lo mismo que en el contenido: una tabla ancha
+   scrollea adentro en vez de ensanchar la columna. */
+.kapi .kapi-frame__column {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--kapi-frame-max, none);
+  margin-inline: auto;
+}
+
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */
 .kapi .kapi-frame--sin-cabecera .kapi-frame__body {
   flex: 1;

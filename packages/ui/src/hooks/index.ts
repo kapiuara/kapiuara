@@ -137,6 +137,10 @@ export type {
   KapiBrandThemeSchemes,
   KapiBrandTokens
 } from "./themeColorsLogic";
+export { KAPI_ACCENTS, resolveAccent } from "./accentLogic";
+export type { KapiAccent, KapiAccentName, KapiAccentSurfaces } from "./accentLogic";
+export { KAPI_INSTITUTIONS, composeBrandTheme } from "./institutionLogic";
+export type { KapiBrandLayers, KapiInstitution, KapiInstitutionPreset } from "./institutionLogic";
 export { checkToneFamilyContrast, defineToneFamilies } from "./toneFamilyLogic";
 export type {
   KapiToneColors,

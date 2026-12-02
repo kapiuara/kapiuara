@@ -21,6 +21,8 @@ import type { KapiTheme } from "../../hooks/useKapiTheme";
 import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiAccent } from "../../hooks/accentLogic";
+import { composeBrandTheme, type KapiInstitution } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
   ToneFamilyNamesContext,
@@ -44,6 +46,10 @@ export type KapiRootWiringOptions = {
   storageNamespace?: string | undefined;
   /** Tema de marca (base de los colores). */
   brandTheme?: KapiBrandTheme | undefined;
+  /** Preset de la institución (ver `KapiRootProps.institution`). */
+  institution?: KapiInstitution | undefined;
+  /** Color del sistema (ver `KapiRootProps.accent`). */
+  accent?: KapiAccent | undefined;
   /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
   toneFamilies?: KapiToneFamilies | undefined;
   /** Densidad de la interfaz (ver `KapiRootProps.density`). */
@@ -89,6 +95,8 @@ export type KapiRootWiring = {
 export const useKapiRootWiring = ({
   storageNamespace,
   brandTheme,
+  institution,
+  accent,
   toneFamilies,
   density,
   theme,
@@ -99,9 +107,15 @@ export const useKapiRootWiring = ({
   // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
   const dir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
+  // Institución < marca < color del sistema: una sola marca por esquema. Sin institución ni color
+  // devuelve `brandTheme` tal cual, así nada cambia para quien no los usa.
+  const brand = useMemo(
+    () => composeBrandTheme({ institution, brandTheme, accent }),
+    [institution, brandTheme, accent]
+  );
   const rootStyle = useMemo(
-    () => themeRootStyle(themeState, brandTheme, toneFamilies),
-    [themeState, brandTheme, toneFamilies]
+    () => themeRootStyle(themeState, brand, toneFamilies),
+    [themeState, brand, toneFamilies]
   );
   const { names: toneNames, problems } = useToneFamilyRegistry(toneFamilies);
   useToneFamilyProblemWarning(problems);
@@ -195,6 +209,21 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   brandTheme?: KapiBrandTheme | undefined;
   /**
+   * Preset de la INSTITUCIÓN: lo común a todos sus sistemas (fondos y neutros de los dos esquemas,
+   * tipografía y radios), definido una sola vez en `KAPI_INSTITUTIONS`. Es la capa de abajo:
+   * `brandTheme` le gana clave por clave y el color de cada sistema va en `accent`. `"ucu"` toma
+   * Public Sans y Bricolage Grotesque, que carga la app (sin ellas cae en Roboto).
+   */
+  institution?: KapiInstitution | undefined;
+  /**
+   * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
+   * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema
+   * hasta leerse (AA, 4,5:1) sobre el fondo y la tarjeta, y de él salen el hover, el tinte, el
+   * borde y la tinta encima. Así los sistemas de una institución comparten el marco y se
+   * distinguen por el color. El acento que elija la persona (`setAccent`) le sigue ganando.
+   */
+  accent?: KapiAccent | undefined;
+  /**
    * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
    * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
    * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
@@ -271,6 +300,8 @@ export const KapiRoot = ({
   className,
   storageNamespace,
   brandTheme,
+  institution,
+  accent,
   toneFamilies,
   density,
   theme,
@@ -282,6 +313,8 @@ export const KapiRoot = ({
   const wiring = useKapiRootWiring({
     storageNamespace,
     brandTheme,
+    institution,
+    accent,
     toneFamilies,
     density,
     theme,
