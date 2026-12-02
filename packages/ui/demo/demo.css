@@ -225,3 +225,25 @@ body,
 .demo-picker {
   max-width: 340px;
 }
+
+/* «Marco institucional»: the example shield of the full-screen systems and the catalog swatches. The
+   shield takes the system accent, so it changes with the system like the stripe of the bar. */
+.demo-marco__escudo {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kapi-radius-sm);
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
+}
+.demo-marco__muestras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--kapi-space-6);
+}
+.demo-marco__muestra {
+  overflow: hidden;
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius);
+}

@@ -1,5 +1,46 @@
 # Changelog — @kapiuara/ui
 
+## 0.41.0
+
+Marco institucional: lo común de una institución en la raíz y lo propio de cada sistema en su color, sobre
+las piezas que ya existían. Ningún componente nuevo.
+
+### Agregado
+
+- **`accent` en `KapiRoot` y `KapiShell`**: el color del sistema, un preset de `KAPI_ACCENTS` (doce tonos
+  bien separados: `red`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan`, `blue`, `indigo`, `violet`,
+  `pink`, `slate`) o cualquier color hex/`rgb()`. Se ajusta por esquema hasta leerse con AA (4,5:1) sobre el
+  fondo y la tarjeta, y de él salen hover, tinte, borde y tinta encima. Los doce están validados en claro y
+  oscuro, sobre la base y sobre cada institución, con una distancia perceptual mínima entre cualquier par.
+  El acento que elija la persona (`setAccent`) le sigue ganando.
+- **`institution` en `KapiRoot` y `KapiShell`**: un preset de `KAPI_INSTITUTIONS` con lo común de todos los
+  sistemas de una institución (neutros de los dos esquemas, tipografía y radios). Hoy `"ucu"`: fondo cálido,
+  tinta marino, Public Sans y Bricolage Grotesque (las carga la app; sin ellas cae en Roboto). Capas:
+  institución < `brandTheme` < `accent`.
+- `resolveAccent(accent, scheme, surfaces?)` y `composeBrandTheme({ institution, brandTheme, accent })`,
+  también en `@kapiuara/ui/logic`. Tipos `KapiAccent`, `KapiAccentName`, `KapiAccentSurfaces`,
+  `KapiInstitution`, `KapiInstitutionPreset` y `KapiBrandLayers`.
+- **`KapiAppFrame contentWidth`**: el ancho máximo del contenido, una columna centrada dentro del `<main>`
+  (parte nueva `column`, `.kapi-frame__column`). Acepta la escala con nombre `"sm" | "md" | "lg" | "xl"`
+  (tokens `--kapi-width-*` de `@kapiuara/tokens`: 640/880/1180/1440 px), `"full"`, un número (px) o un largo
+  CSS. Tipos `KapiContentWidth` y `KapiWidthName`.
+- **`KapiAppFrame bottomNav`**: la barra inferior del celular (una `KapiBottomNav`) como último hijo de la
+  raíz, fuera del `<main>` que scrollea.
+- **`KapiAppBar accent`** (`KapiAppBarAccent`): `"stripe"` (franja arriba) o `"tonal"` (fondo en tono) con el
+  color del sistema, para reconocer de un vistazo en qué sistema estás. Variables `--kapi-appbar-accent`,
+  `--kapi-appbar-accent-size` y `--kapi-appbar-tonal-bg`. Default `"none"`: la barra no cambia.
+
+### Cambiado
+
+- `KapiAppBar maxWidth` acepta la misma escala con nombre que `contentWidth` (`"lg"` →
+  `var(--kapi-width-lg)`); un número o un largo CSS siguen igual.
+
+### Documentación
+
+- README: «Marco institucional: lo común y lo propio de cada sistema», con la tabla de combinaciones.
+- Demo: vista «Estructura › Marco institucional» (los doce colores sobre la misma barra) y cuatro sistemas
+  de ejemplo a pantalla completa con `?marco=portal|gestion|digesto|tramites` (`&tema=dark`).
+
 ## 0.40.0
 
 ### Agregado

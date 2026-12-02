@@ -89,24 +89,24 @@ O organismo · P plantilla.
 Piezas que el Digesto resolvió con reemplazos locales (`frontend/src/kapi-pendiente/`) y que
 tienen que pasar a la librería:
 
-| Necesidad                                                                                                                                         | Estado hoy                             | Nivel |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----- |
-| `KapiStack` / `KapiCluster` con `render` (`nav`, `li`, `<Link>`)                                                                                  | sólo `div`                             | P     |
-| Grilla de N columnas iguales por breakpoint (`cols={{ base, sm, md, lg }}`)                                                                       | `KapiGrid` con `cols` fijo o `min`     | P     |
-| `KapiAnchor underline="hover" \| "never"`: tipado pero sin estilo                                                                                 | ✅ desde 0.36                          | A     |
-| Botón de copiar con aspecto de enlace + `copyText` exportado                                                                                      | `KapiCopyButton`                       | 🟡    | A   |
-| Botón sin estilo (reset accesible)                                                                                                                | —                                      | A     |
-| Marco simple: cabecera + barra lateral que se pliega en celular                                                                                   | `KapiShell` es rail + panel            | P     |
-| `KapiNavLink` para el menú lateral                                                                                                                | ✅ desde 0.33 (verificar con su uso)   | M     |
-| `KapiSheet` con aspecto de tabla común (cabecera sin mayúsculas, celdas que parten, ancho mínimo con scroll)                                      | aspecto de planilla fijo               | O     |
-| `KapiCode` en línea y bloque simple                                                                                                               | `.kapi-code` (clase) y `KapiCodeBlock` | 🟡    | A   |
-| `KapiAlert` con tono neutro                                                                                                                       | sólo cuatro tonos                      | M     |
-| `KapiBadge` con variante `outline`                                                                                                                | `subtle` / `solid`                     | A     |
-| `KapiList` (lista con ícono/marcador)                                                                                                             | —                                      | M     |
-| `brandTheme` no puede fijar los colores derivados (bordes, texto apagado, divisores, fondos de alerta): van inline y la app necesita `!important` | ✅ desde 0.36 (`tokens`)               | T     |
-| `KapiOffcanvas` ocupa todo el ancho ≤768px sin opción                                                                                             | ✅ desde 0.36 (`fullWidthBelow`)       | O     |
-| `KapiNumberStepper` no puede quedar vacío                                                                                                         | ✅ desde 0.36 (`allowEmpty`)           | A     |
-| `KapiSelect` no se puede deseleccionar (verificar `clearable`)                                                                                    | ✅ desde 0.36 (`allowDeselect`)        | M     |
+| Necesidad                                                                                                                                         | Estado hoy                                                                                | Nivel |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----- |
+| `KapiStack` / `KapiCluster` con `render` (`nav`, `li`, `<Link>`)                                                                                  | sólo `div`                                                                                | P     |
+| Grilla de N columnas iguales por breakpoint (`cols={{ base, sm, md, lg }}`)                                                                       | `KapiGrid` con `cols` fijo o `min`                                                        | P     |
+| `KapiAnchor underline="hover" \| "never"`: tipado pero sin estilo                                                                                 | ✅ desde 0.36                                                                             | A     |
+| Botón de copiar con aspecto de enlace + `copyText` exportado                                                                                      | `KapiCopyButton`                                                                          | 🟡    | A   |
+| Botón sin estilo (reset accesible)                                                                                                                | —                                                                                         | A     |
+| Marco simple: cabecera + barra lateral que se pliega en celular                                                                                   | ✅ desde 0.41 (`KapiAppFrame` + `KapiAppBar` + `KapiNavPanel`, ver «Marco institucional») | P     |
+| `KapiNavLink` para el menú lateral                                                                                                                | ✅ desde 0.33 (verificar con su uso)                                                      | M     |
+| `KapiSheet` con aspecto de tabla común (cabecera sin mayúsculas, celdas que parten, ancho mínimo con scroll)                                      | aspecto de planilla fijo                                                                  | O     |
+| `KapiCode` en línea y bloque simple                                                                                                               | `.kapi-code` (clase) y `KapiCodeBlock`                                                    | 🟡    | A   |
+| `KapiAlert` con tono neutro                                                                                                                       | sólo cuatro tonos                                                                         | M     |
+| `KapiBadge` con variante `outline`                                                                                                                | `subtle` / `solid`                                                                        | A     |
+| `KapiList` (lista con ícono/marcador)                                                                                                             | —                                                                                         | M     |
+| `brandTheme` no puede fijar los colores derivados (bordes, texto apagado, divisores, fondos de alerta): van inline y la app necesita `!important` | ✅ desde 0.36 (`tokens`)                                                                  | T     |
+| `KapiOffcanvas` ocupa todo el ancho ≤768px sin opción                                                                                             | ✅ desde 0.36 (`fullWidthBelow`)                                                          | O     |
+| `KapiNumberStepper` no puede quedar vacío                                                                                                         | ✅ desde 0.36 (`allowEmpty`)                                                              | A     |
+| `KapiSelect` no se puede deseleccionar (verificar `clearable`)                                                                                    | ✅ desde 0.36 (`allowDeselect`)                                                           | M     |
 
 Prioridad: los dos bugs (`underline` y `brandTheme`) y lo que comparten Portal y wiki. Los dos
 bugs y los tres huecos de formulario salieron en 0.36.0.
@@ -130,10 +130,28 @@ Prioridad por lo que más destraba a la vez a Portal, wiki, digesto y gestión:
 
 No se resuelven en el código; quedan anotadas:
 
-- **Lenguaje visual nuevo y colores de marca.** La paleta violeta actual es la de kapiuara; si
-  gestión necesita la identidad UCU, falta decidir si va por tema (`@ucu/*`) o en los tokens.
+- ~~**Lenguaje visual nuevo y colores de marca.**~~ Decidido el 2026-12-02 (0.41.0): lo común de la
+  institución va en kapiuara como preset (`institution="ucu"`: neutros, tipografía y radios) y cada
+  sistema elige su color con `accent` (doce presets validados o un color propio). Así se ven de la
+  misma familia y se distinguen entre sí; ninguna app define colores propios.
 - **Aspecto del callout frente a la alerta:** si conviven dos estilos (alerta teñida y callout con
   borde) o uno reemplaza al otro.
 - **Excel:** sumar `exceljs` como peer opcional, o dejar la exportación en la app.
 - **Editor enriquecido y tabla dinámica:** construir propio o envolver una librería como peer.
 - **Gráfico de dona** y qué paleta categórica usan los gráficos.
+
+## Marco institucional (0.41.0)
+
+Un solo marco para todos los sistemas, con todo opcional (README, «Marco institucional»):
+
+| Combinación                            | Quién                  | Cómo                                                        |
+| -------------------------------------- | ---------------------- | ----------------------------------------------------------- |
+| Sólo barra superior                    | Portal, Trámites       | `KapiAppFrame header` + `contentWidth`                      |
+| Superior + lateral                     | Gestión, Digesto       | `panel={<KapiNavPanel />}` (lista o `collapsedMode="mini"`) |
+| Superior + inferior en el celular      | Portal                 | `bottomNav={<KapiBottomNav />}`                             |
+| Lateral que pasa a cajón en el celular | Gestión, Digesto, wiki | `KapiContextSlot`/`KapiNavPanel` (Esc, fondo o elegir)      |
+
+Pendiente en los consumidores: el Portal todavía mide a mano el menú de cuenta y dibuja su propia barra
+inferior (`PortalLayout.jsx`); el Digesto usa `kapi-pendiente/gestion-MarcoApp.tsx` y
+`gestion-EnlaceNav.tsx`; la wiki arma su cáscara con `KapiContextSlot` suelto. Los tres pueden pasar a
+`KapiAppFrame` + `KapiAppBar` + `KapiAccountButton` + `KapiBottomNav`/`KapiNavPanel` y borrar ese código.
