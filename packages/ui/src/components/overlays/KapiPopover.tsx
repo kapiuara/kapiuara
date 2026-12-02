@@ -38,6 +38,8 @@ export type KapiPopoverProps = {
   role?: string | undefined;
   /** Nombre accesible de la superficie. */
   "aria-label"?: string | undefined;
+  /** `id` del elemento que nombra la superficie (un título visible adentro); gana sobre `aria-label`. */
+  "aria-labelledby"?: string | undefined;
   /** `id` de la superficie (p. ej. para el `aria-controls` del ancla). */
   id?: string | undefined;
   /** Clase de la superficie. */
@@ -84,6 +86,7 @@ export function KapiPopover({
   matchAnchorWidth = false,
   role = "dialog",
   "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   id,
   className = "",
   style: styleProp,
@@ -137,6 +140,7 @@ export function KapiPopover({
         id={id}
         role={role}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         tabIndex={-1}
         className={`kapi-popover${className ? ` ${className}` : ""}`}
         data-side={place?.side ?? side}

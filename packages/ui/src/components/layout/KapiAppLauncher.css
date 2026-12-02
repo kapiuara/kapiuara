@@ -1,0 +1,124 @@
+/* KapiAppLauncher · botón de grilla («waffle») y panel de apps. La superficie flotante es la de
+   `KapiPopover` (borde, sombra, posición); acá van el botón, la grilla y los tiles. El tamaño del tile
+   sale del área táctil (`--kapi-tap`) y el del ícono, del alto de control: acompañan a `density` y al
+   puntero grueso. */
+.kapi {
+  .kapi-launcher {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapi-ctl-h);
+    height: var(--kapi-ctl-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--kapi-radius-pill);
+    background: transparent;
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-launcher:hover,
+  .kapi-launcher[aria-expanded="true"] {
+    background: var(--kapi-soft);
+    color: var(--kapi-ink);
+  }
+  .kapi-launcher:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
+  .kapi-launcher__panel {
+    padding: var(--kapi-space-2);
+  }
+  .kapi-launcher__heading {
+    margin: 0 0 var(--kapi-space-4);
+    padding-inline: var(--kapi-space-2);
+    color: var(--kapi-ink-3);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .kapi-launcher__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--kapi-launcher-cols, 3), calc(var(--kapi-tap) * 2));
+    gap: var(--kapi-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-launcher__grid > li {
+    display: flex;
+  }
+
+  .kapi-launcher__tile {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+    padding: var(--kapi-space-5) var(--kapi-space-2);
+    border: 0;
+    border-radius: var(--kapi-radius-md);
+    background: transparent;
+    color: var(--kapi-ink);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-launcher__tile:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--kapi-soft);
+  }
+  .kapi-launcher__tile:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 0;
+  }
+  .kapi-launcher__tile.is-current {
+    box-shadow: inset 0 0 0 2px var(--kapi-primary);
+  }
+  .kapi-launcher__tile:disabled,
+  .kapi-launcher__tile[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .kapi-launcher__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapi-ctl-h);
+    height: var(--kapi-ctl-h);
+    color: var(--kapi-primary);
+  }
+  .kapi-launcher__icon > img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .kapi-launcher__label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--kapi-fs-sm);
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* «No disponible»: un punto sobre la esquina del tile, con anillo del color del panel. */
+  .kapi-launcher__dot {
+    position: absolute;
+    top: var(--kapi-space-3);
+    inset-inline-end: var(--kapi-space-5);
+    width: var(--kapi-space-5);
+    height: var(--kapi-space-5);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-danger);
+    box-shadow: 0 0 0 2px var(--kapi-surface);
+  }
+}
