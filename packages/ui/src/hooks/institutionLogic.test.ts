@@ -71,7 +71,29 @@ describe("composeBrandTheme", () => {
     expect(s.dark).toMatchObject({ bg: uner.brand.dark.bg, ink: uner.brand.dark.ink });
     expect(s.light?.font).toBe(uner.brand.light.font);
     expect(composeBrandTheme({ institution: uner })?.radii).toEqual(uner.brand.radii);
+    // Los DOS esquemas: el acento del preset se mide contra las superficies de cada uno, así que
+    // los dos primarios son distintos. Con sólo el claro, media capa queda sin fijar.
     expect(s.light?.primary).toBe(resolveAccent(uner.accent, "light", uner.brand.light));
+    expect(s.dark?.primary).toBe(resolveAccent(uner.accent, "dark", uner.brand.dark));
+    expect(s.light?.primary).not.toBe(s.dark?.primary);
+  });
+
+  it("lets a brand theme win over a preset of its own, key by key", () => {
+    // La capa del medio con un preset propio, no con uno de la tabla: es lo que hace el Portal UCU,
+    // cuyo primario es marino en claro y ÁMBAR en oscuro. Dos tonos distintos, que `accent` no
+    // puede expresar porque adapta UNO solo a los dos esquemas.
+    const propio: KapiInstitutionPreset = { ...KAPI_INSTITUTIONS.ucu, label: "Portal" };
+    const s = schemes(
+      composeBrandTheme({
+        institution: propio,
+        brandTheme: { light: { primary: "#0b2545" }, dark: { primary: "#f2b705" } }
+      })
+    );
+    expect(s.light?.primary).toBe("#0b2545");
+    expect(s.dark?.primary).toBe("#f2b705");
+    // Y el marco del preset propio sobrevive: la marca sólo nombró el primario.
+    expect(s.light?.bg).toBe(propio.brand.light.bg);
+    expect(s.dark?.ink).toBe(propio.brand.dark.ink);
   });
 
   it("lets a system accent win over a preset of its own", () => {
