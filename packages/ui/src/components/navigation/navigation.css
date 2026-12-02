@@ -642,34 +642,83 @@
     outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
   }
-  /* El botón de reabrir conserva su posicionamiento (shell.css/kapi.css), pero hereda el aspecto. */
-  .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen {
-    width: var(--kapi-paneltoggle-size);
-    height: var(--kapi-paneltoggle-size);
-    border-radius: var(--kapi-radius-sm);
-    border: 1.5px solid var(--kapi-border);
-    color: var(--kapi-muted);
-    top: 15px;
-    inset-inline-start: 7px;
+  /* El botón de reabrir conserva su posicionamiento (kapi.css), pero hereda el aspecto. Sólo en
+     escritorio, donde vive dentro del riel de 44px: en celular es el flotante de abajo y su regla
+     entera vive en shell.css. Si esta valiera ahí, su especificidad lo volvería a subir arriba. */
+  @media (min-width: 769px) {
+    .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen {
+      width: var(--kapi-paneltoggle-size);
+      height: var(--kapi-paneltoggle-size);
+      border-radius: var(--kapi-radius-sm);
+      border: 1.5px solid var(--kapi-border);
+      color: var(--kapi-muted);
+      top: 15px;
+      inset-inline-start: 7px;
+    }
+    .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
+      inset-inline-start: auto;
+      inset-inline-end: 7px;
+    }
   }
-  .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
-    inset-inline-start: auto;
-    inset-inline-end: 7px;
+  @media (max-width: 768px) {
+    /* Reabrir el panel plegado en celular: SIEMPRE un flotante abajo al inicio (al final con
+       `side="right"`), en toda app y todo contenedor (KapiShell, KapiAppFrame, suelto). Ninguna
+       cabecera lo aloja y no se reserva una fila arriba: el viejo flotante de arriba tapaba el
+       título. Se apoya encima de lo que haya abajo: una `KapiBottomNav` fija
+       (`--kapi-bottomnav-space`, con el área segura), la barra del rail de `KapiShell`
+       (`--kapi-ctxslot-fab-floor`) o sólo el área segura. Variables (S15), con default en un
+       token: `--kapi-ctxslot-fab-size` (`--kapi-tap`), `-offset` (`--kapi-space-6`), `-bg`
+       (`--kapi-card`), `-fg` (`--kapi-muted`), `-shadow` (`--kapi-shadow-ctxslot-reopen`) y
+       `-radius` (`--kapi-radius-pill`). */
+    .kapi-paneltoggle.kapi-ctxslot__reopen {
+      position: fixed;
+      z-index: calc(var(--kapi-z-drawer) - 2);
+      top: auto;
+      bottom: calc(
+        var(--kapi-ctxslot-fab-offset, var(--kapi-space-6)) +
+          var(
+            --kapi-ctxslot-fab-floor,
+            max(var(--kapi-bottomnav-space, 0px), env(safe-area-inset-bottom, 0px))
+          )
+      );
+      inset-inline-start: var(--kapi-ctxslot-fab-offset, var(--kapi-space-6));
+      inset-inline-end: auto;
+      width: var(--kapi-ctxslot-fab-size, var(--kapi-tap));
+      height: var(--kapi-ctxslot-fab-size, var(--kapi-tap));
+      border-radius: var(--kapi-ctxslot-fab-radius, var(--kapi-radius-pill));
+      background: var(--kapi-ctxslot-fab-bg, var(--kapi-card));
+      color: var(--kapi-ctxslot-fab-fg, var(--kapi-muted));
+      box-shadow: var(--kapi-ctxslot-fab-shadow, var(--kapi-shadow-ctxslot-reopen));
+    }
+    .kapi-ctxslot--right > .kapi-paneltoggle.kapi-ctxslot__reopen {
+      inset-inline-start: auto;
+      inset-inline-end: var(--kapi-ctxslot-fab-offset, var(--kapi-space-6));
+    }
+    .kapi-ctxslot.is-collapsed .kapi-ctxslot__reopen {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0s;
+      visibility: visible;
+    }
+
+    /* En `KapiShell` el rail es una barra inferior EN el flujo: el contenido ya termina encima,
+       pero un fijo se mide desde la ventana. Mismo alto que usa el menú de cuenta. */
+    &:has(> .kapi-rail) {
+      --kapi-ctxslot-fab-floor: calc(var(--kapi-rail-bar-h) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Lugar que el contenido reserva al final mientras el flotante se ve, con el mismo patrón que
+       `--kapi-bottomnav-space`: la raíz lo publica y `.kapi-content` / `.kapi-frame__content` lo
+       suman a su `padding-bottom`, así el flotante no tapa la última línea. */
+    &:has(.kapi-ctxslot.is-collapsed > .kapi-ctxslot__reopen) {
+      --kapi-reopen-space: calc(
+        var(--kapi-ctxslot-fab-size, var(--kapi-tap)) + var(--kapi-ctxslot-fab-offset, var(--kapi-space-6))
+      );
+    }
   }
   .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen:hover {
     color: var(--kapi-primary-ink);
     border-color: var(--kapi-primary);
-  }
-  @media (max-width: 768px) {
-    .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen {
-      --kapi-paneltoggle-size: 38px;
-      top: 10px;
-      inset-inline-start: 10px;
-    }
-    .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
-      inset-inline-start: auto;
-      inset-inline-end: 10px;
-    }
   }
   /* KapiContextPanel plegado: riel angosto que conserva kapi-ctxpanel--{side} (y su order). */
   .kapi-ctxpanel.is-collapsed {
