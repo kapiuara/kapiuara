@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import {
   accessCardAffordance,
@@ -21,31 +21,37 @@ import { useToneLook } from "../../hooks/useToneFamilies";
 /** Partes de `KapiAccessCard` que acepta `classNames` (`root`, `icon`, `text`, `title`, `description`, `affordance`). */
 export type KapiAccessCardClassNames = KapiClassNames<"accessCard">;
 
-/** `className`/`style`/`id` van al enlace o al botón de la card. */
-type CommonProps = KapiRootProps & {
-  /** Ícono (lucide-react) dentro del recuadro de color. */
-  icon: ReactNode;
-  /**
-   * Rol semántico que define el color del recuadro del ícono, o una familia propia de la app
-   * (`toneFamilies`): es lo que deja que la card de cada sistema lleve SU color de marca.
-   * @default "primary"
-   */
-  tone?: KapiAccessCardTone | undefined;
-  /** Título de la card (nombre del sistema o sección). */
-  title: ReactNode;
-  /** Texto secundario bajo el título. */
-  description?: ReactNode;
-  /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
-  external?: boolean | undefined;
-  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
-  labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
-  /**
-   * Clases por parte (`root`, `icon`, `text`, `title`, `description`, `affordance`):
-   * `classNames={{ icon: "mi-recuadro" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
-   * además lleva `data-slot="accessCard-<parte>"`.
-   */
-  classNames?: KapiAccessCardClassNames | undefined;
-};
+/**
+ * `className`/`style`/`id` y el resto de los atributos nativos (`aria-label`, `aria-describedby`,
+ * `data-*`, handlers) van al enlace o al botón de la card. El rol, el `tabIndex` y la activación por
+ * teclado de la forma botón no se pisan; el `onKeyDown` propio corre primero y, si hace
+ * `preventDefault`, la card no se activa.
+ */
+type CommonProps = KapiRootProps &
+  Omit<HTMLAttributes<HTMLElement>, "title" | "onClick" | "children" | "className" | "style" | "id"> & {
+    /** Ícono (lucide-react) dentro del recuadro de color. */
+    icon: ReactNode;
+    /**
+     * Rol semántico que define el color del recuadro del ícono, o una familia propia de la app
+     * (`toneFamilies`): es lo que deja que la card de cada sistema lleve SU color de marca.
+     * @default "primary"
+     */
+    tone?: KapiAccessCardTone | undefined;
+    /** Título de la card (nombre del sistema o sección). */
+    title: ReactNode;
+    /** Texto secundario bajo el título. */
+    description?: ReactNode;
+    /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
+    external?: boolean | undefined;
+    /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+    labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
+    /**
+     * Clases por parte (`root`, `icon`, `text`, `title`, `description`, `affordance`):
+     * `classNames={{ icon: "mi-recuadro" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
+     * además lleva `data-slot="accessCard-<parte>"`.
+     */
+    classNames?: KapiAccessCardClassNames | undefined;
+  };
 
 export type KapiAccessCardProps = CommonProps &
   (
@@ -83,7 +89,9 @@ export const KapiAccessCard = ({
   style,
   id,
   ref,
-  labels
+  labels,
+  onKeyDown: ownKeyDown,
+  ...rest
 }: KapiAccessCardProps) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   // Un callback ref sirve para los dos elementos posibles (`<a>` o `<div role="button">`).
@@ -130,6 +138,8 @@ export const KapiAccessCard = ({
   if (href !== undefined) {
     return (
       <a
+        {...rest}
+        onKeyDown={ownKeyDown}
         ref={rootRef}
         {...rootSlot}
         style={rootStyle}
@@ -144,6 +154,8 @@ export const KapiAccessCard = ({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    ownKeyDown?.(e);
+    if (e.defaultPrevented) return;
     if (isActivationKey(e.key)) {
       e.preventDefault();
       onClick?.();
@@ -152,6 +164,7 @@ export const KapiAccessCard = ({
 
   return (
     <div
+      {...rest}
       ref={rootRef}
       {...rootSlot}
       style={rootStyle}
