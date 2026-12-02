@@ -83,7 +83,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 - Excepción del gate: los loops de carga (`.kapi-spinner`, `.kapi-table-spin`, `.kapi-sk`) **no se congelan** (parecerían colgados): siguen `infinite` pero lentos (2.4s / 2.8s). Un loop nuevo se agrega a las dos listas de excepción del gate. Un solo keyframe de giro: `kapi-spin`.
 - En JS: **un solo helper**, `prefersReducedMotion(el?)` (`src/hooks/reducedMotion.ts`), que mira el SO **y** el `data-motion` del `.kapi` contenedor. No usar `matchMedia("(prefers-reduced-motion…)")` suelto.
 - Salidas que esperan a la animación: se derivan del CSS (Offcanvas lee las duraciones computadas con `maxTransitionMs`; el toast se elimina en su `animationend`, con `TOAST_LEAVE_MS` solo como red de seguridad).
-- Indicador deslizante (rail, tabs, ctxlist, segmented): **un solo motor**, `useSlidingIndicator` + `slidingIndicatorLogic.ts`, y **una sola regla CSS** compartida en `kapi.css` (geometría, `is-visible`, `is-ready`); cada componente solo define radio/fondo/sombra. Primer posicionamiento sin transición (`is-ready`), luego anima.
+- Indicador deslizante (rail, tabs, ctxlist, segmented, nav): **un solo motor**, `useSlidingIndicator` + `slidingIndicatorLogic.ts`, y **una sola regla CSS** compartida en `kapi.css` (geometría, `is-visible`, `is-ready`); cada componente solo define radio/fondo/sombra. Primer posicionamiento sin transición (`is-ready`), luego anima.
 
 ### CSS: dónde vive cada estilo (reglas con test)
 

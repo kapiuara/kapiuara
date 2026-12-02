@@ -1,0 +1,22 @@
+import { describe, expectTypeOf, it } from "vitest";
+import { KapiNav, type KapiNavProps } from "./KapiNav";
+
+describe("KapiNav · tipos", () => {
+  it("infiere Id de los ítems y activeId no lo ensancha", () => {
+    const items = [
+      { id: "a", label: "A", href: "/a" },
+      { id: "b", label: "B", href: "/b" }
+    ] as const;
+    <KapiNav items={items} activeId="a" onSelect={(id) => expectTypeOf(id).toEqualTypeOf<"a" | "b">()} />;
+    // @ts-expect-error un id que no está en los ítems
+    <KapiNav items={items} activeId="c" />;
+  });
+
+  it("variant, orientation, size y justify son uniones cerradas", () => {
+    expectTypeOf<NonNullable<KapiNavProps["variant"]>>().toEqualTypeOf<"underline" | "pills" | "tabs">();
+    expectTypeOf<NonNullable<KapiNavProps["orientation"]>>().toEqualTypeOf<"horizontal" | "vertical">();
+    expectTypeOf<NonNullable<KapiNavProps["justify"]>>().toEqualTypeOf<
+      "start" | "center" | "end" | "fill" | "justified"
+    >();
+  });
+});

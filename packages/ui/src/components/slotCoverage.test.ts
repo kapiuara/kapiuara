@@ -934,6 +934,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     label: "kapi-steps__label",
     description: "kapi-steps__desc"
   },
+  nav: {
+    root: "kapi-nav",
+    list: "kapi-nav__list",
+    item: "kapi-nav__item",
+    link: "kapi-nav__link",
+    indicator: "kapi-nav__indicator"
+  },
   tabs: {
     root: "kapi-tabs",
     indicator: "kapi-tabs__indicator",

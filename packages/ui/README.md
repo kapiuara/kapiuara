@@ -391,6 +391,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
   modo mini, junto con `useKapiPanelMini` y la clase `kapi-mini-keep`.
+- **`KapiNav`** — Barra de enlaces (superior o lateral) con aspecto elegible: `variant="underline" | "pills" | "tabs"`,
+  como el `nav` de Bootstrap. El activo lleva `aria-current="page"` y la barra o la píldora se desliza.
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
 - **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
@@ -1482,7 +1484,34 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
   la opción se ve atenuada, no se elige y las flechas la saltean (el mismo motor que los menús). `KapiTabs` y
   `KapiSegmented` suman `size: "sm" | "md"` (`KapiTabsSize`, `KapiSegmentedSize`) para barras compactas.
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
-  `KapiContextPanel`): la app es dueña del activo, normalmente desde el router.
+  `KapiContextPanel`, `KapiNav`): la app es dueña del activo, normalmente desde el router.
+
+### Barra de navegación: `KapiNav`
+
+Una lista de enlaces en un `<nav>` (no un `tablist`: se recorre con Tab y el activo lleva
+`aria-current="page"`). Para pestañas que cambian un panel de la misma página, `KapiTabs`.
+
+```tsx
+const items: KapiNavItem[] = [
+  { id: "/inicio", label: "Inicio", render: <Link to="/inicio" /> },
+  { id: "/alumnos", label: "Alumnos", render: <Link to="/alumnos" />, badge: 3 },
+  { id: "/ayuda", label: "Ayuda", href: "https://ayuda.ejemplo.com", newTab: true }
+];
+
+<KapiNav aria-label="Secciones" items={items} activeId={location.pathname} variant="pills" />;
+```
+
+- `variant`: `underline` (barra bajo el activo, el default) · `pills` (píldora llena del `tone`) · `tabs`
+  (pestañas con borde que se apoyan en el contenido). La barra y la píldora se deslizan con el motor
+  compartido del indicador; con movimiento reducido saltan.
+- `orientation="vertical"` para un menú lateral; `size` `sm` · `md` · `lg` (el alto sale de los tokens de
+  control); `tone` cualquier `KapiTone` o una familia de la app; `justify` `start` · `center` · `end` ·
+  `fill` (cada enlace crece según su texto) · `justified` (todos del mismo ancho).
+- Cada ítem es un `<a href>` nativo, el `<Link>` de tu router con `render`, o un `<button>` que llama a
+  `onSelect(id)` si no trae ninguno de los dos. `disabled`, `newTab` y `badge`/`badgeTone`/`badgeLabel`
+  como en el resto de la navegación.
+- En horizontal la barra se parte en renglones si no entra. Plegarla en un menú hamburguesa en pantallas
+  chicas es de la app (por ejemplo con `useMediaQuery` y un `KapiOffcanvas`).
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
 
 ```tsx
@@ -2777,8 +2806,8 @@ declare module "@kapiuara/ui" {
   significado. La asimetría está explicada entera arriba, en `brandTheme`.
 - **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText`, `KapiTitle`, `KapiTag`,
   `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation`, `KapiSlider`, `KapiSparkline`,
-  `KapiAvatar`, `KapiAvatarGroup`, `KapiTimeline`, `KapiSegmented`, `KapiAccessCard` y
-  `KapiNavBadge`. Los demás componentes con `tone` lo **rechazan** al compilar.
+  `KapiAvatar`, `KapiAvatarGroup`, `KapiTimeline`, `KapiSegmented`, `KapiAccessCard`,
+  `KapiNav` y `KapiNavBadge`. Los demás componentes con `tone` lo **rechazan** al compilar.
 - **Dónde NO valen, y no es una tarea pendiente**: hay tres `tone` que no son un color, sino un
   comportamiento, así que una familia no tiene qué contestar. `KapiConfirm` mapea cada tono a un
   **ícono** y al **texto por defecto** del botón de confirmar (`Sí` / `Eliminar` / `Continuar`);
