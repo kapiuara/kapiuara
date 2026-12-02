@@ -1,3 +1,4 @@
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderKapi } from "../../src/test/renderKapi";
 import { CardDemo } from "./CardDemo";
@@ -17,5 +18,12 @@ describe("CardDemo", () => {
     const all = container.querySelectorAll(".kapi-card");
     expect(all.length).toBeGreaterThan(1);
     expect(container.querySelectorAll(".kapi-card:not(.kapi-card--interactive)").length).toBe(all.length - 1);
+  });
+
+  it("dibuja la card enlace del ejemplo de `render`", () => {
+    renderKapi(<CardDemo />);
+    const link = screen.getByRole("link", { name: /Menú de cuenta/ });
+    expect(link).toHaveClass("kapi-card");
+    expect(link).toHaveAttribute("href", "#/estructura/menu-cuenta");
   });
 });

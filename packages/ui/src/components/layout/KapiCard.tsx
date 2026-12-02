@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cardClasses, hasCardHeader } from "./cardLogic";
+import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { CARD_SLOTS } from "./cardSlots";
@@ -57,7 +58,7 @@ export function KapiCardFooter({ className, classNames, ...rest }: KapiCardSecti
 }
 
 export type KapiCardProps = DivProps & {
-  /** Ref al `<div>` raíz de la tarjeta. */
+  /** Ref al `<div>` raíz de la tarjeta (con `render`, al elemento que se dibuja). */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Atajo: si se pasa, renderiza un `KapiCardHeader`. */
   title?: ReactNode;
@@ -75,10 +76,19 @@ export type KapiCardProps = DivProps & {
   responsive?: boolean | undefined;
   /**
    * La card responde al puntero: cursor, hover-lift y anillo de foco. Es sólo presentación —
-   * el destino lo pone el consumidor (`onClick` con `role`/`tabIndex`, o un enlace adentro).
-   * Default `false`: una card de panel estática no se mueve. Sin movimiento, el lift se apaga.
+   * el destino lo pone el consumidor (`onClick` con `role`/`tabIndex`, un enlace adentro, o la card
+   * entera como enlace con `render`). Default `false`: una card de panel estática no se mueve. Sin
+   * movimiento, el lift se apaga. Una card dibujada como enlace (`<a href>`) lo toma sola.
    */
   interactive?: boolean | undefined;
+  /**
+   * Dibuja OTRO elemento con las clases y el contenido de la card, como en `KapiButton`: un enlace
+   * (`<a href>`), el `<Link>` del router, un `<article>` o un `<section>`. Se le suman `className`,
+   * `style`, los handlers (primero los del elemento) y el resto del passthrough; los hijos son los de
+   * la card. Una card enlace no lleva controles adentro (un enlace no puede contener otro).
+   *   <KapiCard title="Expediente 412" render={<Link to="/expedientes/412" />}>…</KapiCard>
+   */
+  render?: KapiRender | undefined;
   /**
    * Clases por parte (`root`, `header`, `title`, `actions`, `body`, `footer`): `classNames={{ header: "mi-header" }}`.
    * Se suman a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="card-<parte>"`.
@@ -100,19 +110,23 @@ export function KapiCard({
   className,
   classNames,
   children,
+  render,
+  ref,
   ...rest
 }: KapiCardProps) {
   const shortcut = hasCardHeader(title, actions) || footer != null;
-  return (
-    <div
-      {...rest}
-      {...slot(CARD_SLOTS, "root", classNames, cardClasses({ flush, responsive, interactive, className }))}
-    >
+  const content = (
+    <>
       {hasCardHeader(title, actions) && (
         <KapiCardHeader title={title} actions={actions} classNames={classNames} />
       )}
       {shortcut ? <KapiCardBody classNames={classNames}>{children}</KapiCardBody> : children}
       {footer != null && <KapiCardFooter classNames={classNames}>{footer}</KapiCardFooter>}
-    </div>
+    </>
   );
+  const propias: SlotProps = {
+    ...rest,
+    ...slot(CARD_SLOTS, "root", classNames, cardClasses({ flush, responsive, interactive, className }))
+  };
+  return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);
 }

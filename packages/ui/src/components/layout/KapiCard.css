@@ -47,16 +47,25 @@
      de tarjetas el ojo lee el salto como que algo cambió de lugar, no como que algo respondió; y es
      movimiento no funcional, que es justo lo que `data-motion="reduced"` existe para apagar. El
      cambio de sombra dice lo mismo —esto responde al puntero— sin desplazar nada. */
-  .kapi-card--interactive {
+  .kapi-card--interactive,
+  .kapi-panelcard:any-link {
     cursor: pointer;
     transition: box-shadow var(--kapi-dur-fast) ease;
   }
-  .kapi-card--interactive:hover:not(:active) {
+  .kapi-card--interactive:hover:not(:active),
+  .kapi-panelcard:any-link:hover:not(:active) {
     box-shadow: var(--kapi-shadow-card-hover);
   }
-  .kapi-card--interactive:focus-visible {
+  .kapi-card--interactive:focus-visible,
+  .kapi-panelcard:any-link:focus-visible {
     outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
+  }
+  /* Card dibujada como enlace (`render`; `.kapi-panelcard` porque es la clase propia de KapiCard): es interactiva por ser enlace, sin pedir `interactive`, y
+     no hereda el color ni el subrayado de los links del host; el texto es el de la card. */
+  .kapi-panelcard:any-link {
+    color: inherit;
+    text-decoration: none;
   }
 
   /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
