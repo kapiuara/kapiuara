@@ -2,7 +2,13 @@
    Una sola grilla para los dos tamaños, sin `matchMedia`: en escritorio la banda ocupa la
    columna de inicio de arriba abajo y el formulario la otra, con el pie debajo del formulario;
    en el celular todo va en una columna y la banda pasa arriba, compacta. Los tres hijos son
-   hermanos directos de la grilla, así cada uno conserva su landmark (`<main>`, `<footer>`). */
+   hermanos directos de la grilla, así cada uno conserva su landmark (`<header>`, `<main>`,
+   `<footer>`).
+
+   Cada decisión visual que una app quiera cambiar es una variable `--kapi-authlayout-*` con su
+   default en un token (lista en el JSDoc de `KapiAuthLayout`). Ninguna se declara acá: se leen
+   con su default en el `var()`, así una variable puesta en la raíz `.kapi` (o por
+   `brandTheme.tokens`) llega sin pelear especificidad. */
 .kapi .kapi-auth {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -11,7 +17,7 @@
     "band main"
     "band footer";
   min-height: 100dvh;
-  background: var(--kapi-bg);
+  background: var(--kapi-authlayout-bg, var(--kapi-bg));
   color: var(--kapi-ink);
 }
 
@@ -22,21 +28,74 @@
   display: flex;
   flex-direction: column;
   gap: var(--kapi-space-18);
-  padding: var(--kapi-space-18) var(--kapi-space-18);
-  background: var(--kapi-auth-band-bg, linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink)));
-  color: var(--kapi-auth-band-fg, var(--kapi-primary-fg));
+  padding: var(--kapi-authlayout-band-padding, var(--kapi-space-18));
+  background: var(
+    --kapi-authlayout-band-bg,
+    linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink))
+  );
+  color: var(--kapi-authlayout-band-fg, var(--kapi-primary-fg));
+}
+/* Fila de arriba: la marca al inicio, las acciones (tema, idioma) al final. */
+.kapi .kapi-auth__top {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-6);
 }
 .kapi .kapi-auth__brand {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   gap: var(--kapi-space-6);
   font-size: var(--kapi-fs-lg);
   font-weight: 700;
 }
+.kapi .kapi-auth__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  margin-inline-start: auto;
+  color: inherit;
+}
 /* El texto de la banda se asienta en el centro del alto que sobra debajo de la marca. */
-.kapi .kapi-auth__aside {
+.kapi .kapi-auth__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-5);
   margin-block: auto;
   max-width: 32rem;
+}
+.kapi .kapi-auth__eyebrow,
+.kapi .kapi-auth__headline,
+.kapi .kapi-auth__lead {
+  margin: 0;
+}
+.kapi .kapi-auth__eyebrow {
+  font-size: var(--kapi-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--kapi-authlayout-accent, inherit);
+}
+.kapi .kapi-auth__headline {
+  font-family: var(--kapi-authlayout-headline-font, var(--kapi-font-heading));
+  font-size: var(--kapi-authlayout-headline-size, clamp(var(--kapi-fs-2xl), 3.4vw, var(--kapi-fs-4xl)));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+/* La parte marcada del titular: color de acento, sin itálica (el énfasis es el color). */
+.kapi .kapi-auth__headline em {
+  font-style: normal;
+  color: var(--kapi-authlayout-accent, inherit);
+}
+.kapi .kapi-auth__lead {
+  font-size: var(--kapi-fs-md);
+  line-height: 1.5;
+  color: var(--kapi-authlayout-band-muted, color-mix(in srgb, currentColor 82%, transparent));
+}
+.kapi .kapi-auth__aside {
   font-size: var(--kapi-fs-md);
   line-height: 1.5;
 }
@@ -53,7 +112,17 @@
 }
 .kapi .kapi-auth__form {
   width: 100%;
-  max-width: var(--kapi-auth-form, 26rem);
+  max-width: var(--kapi-authlayout-form-width, 26rem);
+}
+/* `formSurface="card"`: el formulario sobre una tarjeta elevada. */
+.kapi .kapi-auth__form--card {
+  box-sizing: border-box;
+  padding: var(--kapi-authlayout-card-padding, var(--kapi-space-14) var(--kapi-space-12));
+  background: var(--kapi-authlayout-card-bg, var(--kapi-card));
+  color: var(--kapi-ink);
+  border: 1px solid var(--kapi-authlayout-card-border, var(--kapi-line));
+  border-radius: var(--kapi-authlayout-card-radius, var(--kapi-radius));
+  box-shadow: var(--kapi-authlayout-card-shadow, var(--kapi-shadow-card));
 }
 
 .kapi .kapi-auth__footer {
@@ -81,10 +150,13 @@
   }
   .kapi .kapi-auth__band {
     gap: var(--kapi-space-6);
-    padding: var(--kapi-space-10) var(--kapi-space-8);
+    padding: var(--kapi-authlayout-band-padding, var(--kapi-space-10) var(--kapi-space-8));
   }
-  .kapi .kapi-auth__aside {
+  .kapi .kapi-auth__copy {
     margin-block: 0;
+  }
+  .kapi .kapi-auth__lead,
+  .kapi .kapi-auth__aside {
     font-size: var(--kapi-fs-sm);
   }
   .kapi .kapi-auth__main {

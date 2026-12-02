@@ -13,7 +13,7 @@ import {
   KapiSkipLink,
   KapiStack
 } from "@kapiuara/ui";
-import { Layers } from "lucide-react";
+import { Layers, Moon } from "lucide-react";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
@@ -59,15 +59,33 @@ export const AuthLayoutDemo = () => (
   >
     <DemoCard title="Pantalla de acceso">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
-        KapiAuthLayout: marca y texto en la banda, el formulario centrado en su columna y el pie abajo. En el
-        celular la banda pasa arriba, compacta.
+        KapiAuthLayout: la banda es el banner (marca, acciones, volanta, titular con acento y bajada), el
+        formulario va sobre una tarjeta (formSurface=&quot;card&quot;) en el único main y el pie abajo. En el
+        celular la banda pasa arriba, compacta. Colores, radios y rellenos son variables --kapi-authlayout-*.
       </p>
       <Caja height={520}>
         <KapiAuthLayout
           mainAs="section"
           style={{ minHeight: "100%" }}
           brand={<Marca />}
-          aside={<p style={{ margin: 0 }}>Un solo acceso para todas tus aplicaciones.</p>}
+          bandActions={
+            <KapiButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              icon={<Moon size={18} aria-hidden="true" />}
+              aria-label="Cambiar tema"
+              style={{ color: "inherit" }}
+            />
+          }
+          eyebrow="Acceso único"
+          headline={
+            <>
+              Una cuenta para <em>todas tus aplicaciones</em>
+            </>
+          }
+          lead="Ingresa una vez y entra a todo lo que usas."
+          formSurface="card"
           footer={PIE}
         >
           <form aria-labelledby="demo-auth-titulo" onSubmit={(e) => e.preventDefault()}>
