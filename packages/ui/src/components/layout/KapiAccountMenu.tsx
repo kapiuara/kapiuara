@@ -1,7 +1,9 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -34,6 +36,15 @@ import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
 import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { activeElementOf } from "../../hooks/ownerDocument";
+import { usePlacement } from "../../hooks/usePlacement";
+import { resolveKapiRoot } from "../../hooks/kapiRoot";
+import { KapiOverlayPortal } from "../overlays/overlayPortal";
+import {
+  ACCOUNT_MENU_ESTIMATE,
+  ACCOUNT_MENU_PLACEMENT,
+  resolveAccountMenuPlacement,
+  type KapiAccountMenuPlacement
+} from "./accountMenuLogic";
 
 export type KapiAccountMenuUser = {
   name: string;
@@ -48,6 +59,8 @@ export type KapiAccountMenuUser = {
  * fila de tema y el encabezado de sección de los `items` propios).
  */
 export type KapiAccountMenuClassNames = KapiClassNames<"accountMenu">;
+
+export type { KapiAccountMenuPlacement } from "./accountMenuLogic";
 
 /** Ítems fijos del menú de cuenta, para ocultarlos con `hideBuiltins`. */
 export type KapiAccountMenuBuiltin = "notifications" | "profile" | "config" | "theme" | "logout";
@@ -89,6 +102,16 @@ export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
    * elemento que tenía el foco al abrir (normalmente el botón que lo abrió).
    */
   triggerRef?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * Dónde aparece. `"trigger"`: anclado a `triggerRef`, debajo (o arriba si no entra) y alineado al
+   * borde que tenga lugar, portaleado a la raíz `.kapi` y acotado al viewport. `"rail"`: la posición
+   * fija junto al rail (abajo a la izquierda; en celular, encima de la barra inferior). `"auto"`
+   * elige `"trigger"` si hay `triggerRef` y el disparador NO está dentro de un `.kapi-rail`, y
+   * `"rail"` en otro caso, así el menú del rail se ve igual que siempre y un disparador en una
+   * barra superior abre pegado a él. Sin `triggerRef` no hay ancla y siempre es `"rail"`.
+   * @default "auto"
+   */
+  placement?: KapiAccountMenuPlacement | undefined;
   /**
    * Clases por parte (`root`, `head`, `item`, `label`…, más `itemHeader` para el encabezado de
    * sección de `items`): `classNames={{ item: "mi-fila" }}`. Se suman a las propias, sin
@@ -150,9 +173,11 @@ const SegRow = ({ label, children, classNames }: SegProps) => {
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 const NO_ITEMS: readonly KapiMenuItem[] = [];
 const NO_HIDDEN: readonly KapiAccountMenuBuiltin[] = [];
+const NO_TRIGGER: RefObject<HTMLElement | null> = { current: null };
 
 /**
- * Menú de cuenta: popover que nace del botón "Cuenta" del rail. Controlado por
+ * Menú de cuenta: popover que nace del botón "Cuenta" del rail o de un disparador propio
+ * (`triggerRef`), al que se ancla fuera del rail (ver `placement`). Controlado por
  * `open`; el tema y la fuente se leen y cambian con `useKapiTheme`. Se cierra con
  * click afuera (backdrop) o Escape.
  * Patrón WAI-ARIA menu button: al abrir enfoca el primer ítem; flechas (con vuelta), Home/End recorren
@@ -176,6 +201,7 @@ export function KapiAccountMenu({
   id,
   ref,
   triggerRef,
+  placement = "auto",
   className,
   classNames,
   style
@@ -197,6 +223,27 @@ export function KapiAccountMenu({
   // Sigue montado mientras anima la salida (el CSS de `data-closing` define la duración).
   const { present, closing } = useExitPresence(open, menuRef);
 
+  // Anclado: raíz `.kapi` del disparador como destino del portal (`null` = posición del rail, en el
+  // lugar del árbol donde lo puso la app). Se decide al abrir y se conserva durante la salida.
+  const [anchorRoot, setAnchorRoot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef?.current ?? null;
+    const mode = resolveAccountMenuPlacement(placement, trigger);
+    setAnchorRoot(mode === "trigger" ? resolveKapiRoot(trigger) : null);
+  }, [open, placement, triggerRef]);
+  const anchored = anchorRoot !== null;
+  const { style: placeStyle } = usePlacement({
+    open: present,
+    enabled: anchored,
+    anchor: triggerRef ?? NO_TRIGGER,
+    floatingRef: menuRef,
+    estimate: ACCOUNT_MENU_ESTIMATE,
+    // El menú toma el foco al abrir: oculto no podría recibirlo.
+    hideUntilPlaced: false,
+    ...ACCOUNT_MENU_PLACEMENT
+  });
+
   // Ítems del menú raíz en orden visual: sin los de un submenú abierto (están dentro de su DOM).
   const items = () =>
     Array.from(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []).filter(
@@ -212,12 +259,12 @@ export function KapiAccountMenu({
     returnFocus();
   };
 
-  // Al abrir: enfocar el primer ítem.
+  // Al abrir: enfocar el primer ítem (otra vez si el menú pasó al portal, que lo vuelve a montar).
   useEffect(() => {
     if (!open) return;
     const list = items();
     list[enabledOf(list)[0] ?? -1]?.focus();
-  }, [open]);
+  }, [open, anchored]);
 
   // Escape por la pila compartida (con el foco adentro o afuera del menú: dentro de un modal cierra solo
   // el menú; con el foco adentro no llega a los ancestros de la app); el clic afuera es del backdrop.
@@ -277,7 +324,7 @@ export function KapiAccountMenu({
   let itemIndex = 0;
   const itemProps = () => ({ tabIndex: -1, "data-menu-index": itemIndex++ });
 
-  return (
+  const menu = (
     <>
       {/*
         Se llama `__backdrop` pero NO es una cortina: no tiene color (`inset: 0` y nada más), existe
@@ -295,8 +342,9 @@ export function KapiAccountMenu({
         ref={menuRefs}
         id={id}
         {...slot(ACCOUNT_MENU_SLOTS, "root", classNames, className)}
-        style={style}
+        style={anchored ? { ...style, ...placeStyle } : style}
         role="menu"
+        data-placement={anchored ? "trigger" : "rail"}
         data-closing={closing || undefined}
         inert={closing || undefined}
         aria-label={tx.menu}
@@ -426,4 +474,5 @@ export function KapiAccountMenu({
       </div>
     </>
   );
+  return anchored ? <KapiOverlayPortal root={anchorRoot}>{menu}</KapiOverlayPortal> : menu;
 }
