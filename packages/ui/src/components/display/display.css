@@ -291,8 +291,11 @@
     color: var(--kapi-ink);
     overflow-wrap: anywhere;
   }
+  /* Label at the start, value at the end: at full card width the eye loses which value belongs to
+     which label, so the list keeps a reading width. `--kapi-dl-inline-max: none` frees it. */
   .kapi-dl--inline {
     gap: 0 var(--kapi-space-12);
+    max-inline-size: var(--kapi-dl-inline-max, 32rem);
   }
   .kapi-dl--inline .kapi-dl__item {
     flex-direction: row;
