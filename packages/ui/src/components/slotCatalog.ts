@@ -93,6 +93,9 @@ import { FRAME_SLOTS } from "./layout/frameSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
 import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
+import { AUTH_LAYOUT_SLOTS } from "./layout/authLayoutSlots";
+import { APP_FOOTER_SLOTS } from "./layout/appFooterSlots";
+import { BRAND_LOADER_SLOTS } from "./feedback/brandLoaderSlots";
 import { ALERT_SLOTS } from "./feedback/alertSlots";
 import { COUNTDOWN_SLOTS } from "./feedback/countdownSlots";
 import { EMPTY_SLOTS } from "./feedback/emptySlots";
@@ -196,6 +199,9 @@ export const KAPI_SLOTS = {
   inputGroup: INPUT_GROUP_SLOTS.parts,
   tooltip: TOOLTIP_SLOTS.parts,
   frame: FRAME_SLOTS.parts,
+  authLayout: AUTH_LAYOUT_SLOTS.parts,
+  appFooter: APP_FOOTER_SLOTS.parts,
+  brandLoader: BRAND_LOADER_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,
   pageheader: PAGEHEADER_SLOTS.parts,

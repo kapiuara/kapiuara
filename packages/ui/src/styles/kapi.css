@@ -53,6 +53,10 @@
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
   }
+  .kapi .kapi-brandloader__logo {
+    animation-duration: 3.6s !important;
+    animation-iteration-count: infinite !important;
+  }
   .kapi .kapi-btn:active,
   .kapi .kapi-fab:active,
   .kapi .kapi-fab-main:active,
@@ -84,6 +88,10 @@
 }
 .kapi[data-motion="reduced"] .kapi-typing__dot {
   animation-duration: 2.4s !important;
+  animation-iteration-count: infinite !important;
+}
+.kapi[data-motion="reduced"] .kapi-brandloader__logo {
+  animation-duration: 3.6s !important;
   animation-iteration-count: infinite !important;
 }
 .kapi[data-motion="reduced"] .kapi-btn:active,
