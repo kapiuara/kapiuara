@@ -61,7 +61,7 @@ export const KapiAnchor = ({
       "kapi-link",
       "kapi-anchor",
       ...textClasses({ size, weight }),
-      underline !== "hover" && `kapi-anchor--underline-${underline}`,
+      `kapi-anchor--underline-${underline}`,
       className
     ),
     style: style as CSSProperties | undefined,
