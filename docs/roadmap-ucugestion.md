@@ -84,6 +84,32 @@ O organismo · P plantilla.
 
 **Cuenta:** 46 necesidades: 26 ✅, 10 🟡, 10 ❌ (2 de ellas son bugs).
 
+## Lo que pidió la migración del Digesto
+
+Piezas que el Digesto resolvió con reemplazos locales (`frontend/src/kapi-pendiente/`) y que
+tienen que pasar a la librería:
+
+| Necesidad                                                                                                                                         | Estado hoy                             | Nivel |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----- |
+| `KapiStack` / `KapiCluster` con `render` (`nav`, `li`, `<Link>`)                                                                                  | sólo `div`                             | P     |
+| Grilla de N columnas iguales por breakpoint (`cols={{ base, sm, md, lg }}`)                                                                       | `KapiGrid` con `cols` fijo o `min`     | P     |
+| `KapiAnchor underline="hover" \| "never"`: tipado pero sin estilo                                                                                 | ❌ bug                                 | A     |
+| Botón de copiar con aspecto de enlace + `copyText` exportado                                                                                      | `KapiCopyButton`                       | 🟡    | A   |
+| Botón sin estilo (reset accesible)                                                                                                                | —                                      | A     |
+| Marco simple: cabecera + barra lateral que se pliega en celular                                                                                   | `KapiShell` es rail + panel            | P     |
+| `KapiNavLink` para el menú lateral                                                                                                                | ✅ desde 0.33 (verificar con su uso)   | M     |
+| `KapiSheet` con aspecto de tabla común (cabecera sin mayúsculas, celdas que parten, ancho mínimo con scroll)                                      | aspecto de planilla fijo               | O     |
+| `KapiCode` en línea y bloque simple                                                                                                               | `.kapi-code` (clase) y `KapiCodeBlock` | 🟡    | A   |
+| `KapiAlert` con tono neutro                                                                                                                       | sólo cuatro tonos                      | M     |
+| `KapiBadge` con variante `outline`                                                                                                                | `subtle` / `solid`                     | A     |
+| `KapiList` (lista con ícono/marcador)                                                                                                             | —                                      | M     |
+| `brandTheme` no puede fijar los colores derivados (bordes, texto apagado, divisores, fondos de alerta): van inline y la app necesita `!important` | ❌ defecto de diseño                   | T     |
+| `KapiOffcanvas` ocupa todo el ancho ≤768px sin opción                                                                                             | fijo                                   | O     |
+| `KapiNumberStepper` no puede quedar vacío                                                                                                         | —                                      | A     |
+| `KapiSelect` no se puede deseleccionar (verificar `clearable`)                                                                                    | por verificar                          | M     |
+
+Prioridad: los dos bugs (`underline` y `brandTheme`) y lo que comparten Portal y wiki.
+
 ## Orden de trabajo
 
 Prioridad por lo que más destraba a la vez a Portal, wiki, digesto y gestión:
