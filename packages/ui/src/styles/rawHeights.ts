@@ -34,7 +34,6 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "styles/mantine-compat.css::.kapi .kapi-inputbox--sm.kapi-from-mantine": "mantine-compat",
   'styles/mantine-compat.css::.kapi .kapi-check.kapi-from-mantine input[type="checkbox"]': "mantine-compat",
   "styles/mantine-compat.css::.kapi .kapi-alert.kapi-from-mantine .kapi-alert__ico": "mantine-compat",
-  "styles/shell.css::.kapi-ctxslot__reopen": "follow-up",
   "styles/kapi.css::*::-webkit-scrollbar": "fixed-geometry",
   "styles/kapi.css::.kapi-upload__ico": "glyph",
   "styles/kapi.css::.kapi-rail__brand": "fixed-geometry",
