@@ -325,6 +325,8 @@ export function KapiPageHeader({
             {...slot(PAGEHEADER_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={reabrir.expand}
             aria-label={reabrir.label}
+            aria-expanded={false}
+            aria-controls={reabrir.controls}
           >
             <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>

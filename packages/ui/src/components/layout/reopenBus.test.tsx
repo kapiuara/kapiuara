@@ -49,6 +49,22 @@ describe("reabrir el panel plegado (DOM)", () => {
     expect(enCascara(), "lo alojó la cabecera: la cáscara no tiene que duplicarlo").toBeNull();
   });
 
+  it("el botón alojado anuncia el panel que controla, igual que el del slot", () => {
+    const { unmount } = renderKapi(conCabecera);
+    aCelular();
+    const panelId = (document.querySelector(".kapi-ctxslot") as HTMLElement).id;
+    expect(panelId).not.toBe("");
+    expect(enCabecera()).toHaveAttribute("aria-expanded", "false");
+    expect(enCabecera()).toHaveAttribute("aria-controls", panelId);
+    unmount();
+
+    renderKapi(sinCabecera);
+    aCelular();
+    const idSinCabecera = (document.querySelector(".kapi-ctxslot") as HTMLElement).id;
+    expect(enCascara()).toHaveAttribute("aria-expanded", "false");
+    expect(enCascara()).toHaveAttribute("aria-controls", idSinCabecera);
+  });
+
   it("en celular sin cabecera, lo aloja la cáscara en el flujo del contenido", () => {
     renderKapi(sinCabecera);
     aCelular();
