@@ -113,8 +113,7 @@ export const SizesDemo = () => {
                   { id: "datos", label: "Datos" },
                   { id: "notas", label: "Notas" }
                 ]}
-                value="datos"
-                onChange={noop}
+                defaultValue="datos"
               />
             </div>
           ))}
