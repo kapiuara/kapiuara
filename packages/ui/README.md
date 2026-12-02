@@ -250,6 +250,38 @@ modificador `.kapi-text--Nxl` tiene especificidad (0,3,0), que le gana a la capa
 se queda con la escala de UI en vez de la de lectura. Los componentes son para el chrome de la app;
 el documento lo ordena `kapi-prose`.
 
+**Tablas.** Una `<table>` hija directa del bloque scrollea en horizontal dentro de la columna en vez
+de desbordar la página: el Markdown no deja envolverla, así que el marco es la propia tabla
+(`display: block` + `overflow-x: auto`). A cambio, una tabla angosta mide lo que su contenido y no
+se estira al ancho entero. Si la app arma su HTML, puede envolver con
+`<div class="kapi-prose-table">` y la tabla vuelve a ocupar el ancho. El encabezado va tintado, y
+dos modificadores del contenedor son opt-in: `kapi-prose--striped` (filas alternadas) y
+`kapi-prose--dense` (celdas más apretadas).
+
+**Una tabla que scrollea tiene que poder tomar foco**, o con teclado no se llega a las columnas de
+la derecha (axe: `scrollable-region-focusable`). El CSS no puede poner un `tabindex`: el renderer
+de Markdown de la app agrega `tabindex="0"` y un `aria-label` a la tabla (o al wrapper
+`kapi-prose-table`). La hoja dibuja el anillo de foco.
+
+```tsx
+<div className="kapi-prose kapi-prose--striped kapi-prose--dense">{documento}</div>
+```
+
+**Notas.** `KapiCallout` adentro de la prosa toma el ritmo y el tamaño del texto que la rodea.
+
+```tsx
+<KapiCallout tone="warning" title="Antes de migrar">
+  <p>Haz una copia de la base.</p>
+</KapiCallout>
+```
+
+**Impresión.** Con `@media print` el documento sale en negro sobre blanco, sin fondos ni sombras;
+los enlaces externos (`http…`) muestran su URL entre paréntesis; títulos, bloques de código, filas,
+figuras y notas no se parten entre páginas; el código se parte en renglones en vez de cortarse; y
+el chrome interactivo no se imprime: el botón de copiar de `KapiCodeBlock`, `KapiToc` y todo lo que
+la app marque con la clase `kapi-noprint`. Las reglas que miran fuera del bloque se activan sólo en
+una página que tiene un `.kapi-prose`.
+
 **Ojo con lo que se dice de WCAG.** El criterio 1.4.12 **no** exige un `line-height` de 1.5 de base:
 exige que el contenido no se pierda cuando el usuario **fuerza** 1.5×. Varias guías lo citan mal.
 Esta hoja cumple lo segundo por usar valores sin unidad y `em`.
@@ -461,14 +493,15 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (22)
+### Contenido (23)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
 - **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
-- **`KapiCodeBlock`** — Bloque de código con botón de copiar. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio.
+- **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
+- **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.

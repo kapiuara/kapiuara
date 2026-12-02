@@ -175,6 +175,67 @@
   color: var(--kapi-ink);
 }
 
+/* TABLAS ANCHAS: el marco de scroll es la propia tabla. El Markdown emite un `<table>` pelado y el
+   autor no puede envolverlo, así que la tabla se vuelve `display: block` con `overflow-x: auto`:
+   una tabla de 12 columnas scrollea dentro de la columna en vez de desbordar la página. Las filas
+   siguen siendo filas: el navegador arma una tabla anónima adentro del bloque. `width: max-content`
+   + `max-width: 100%` hace que una tabla angosta mida lo que su contenido (no se estira) y una
+   ancha se corte en el ancho disponible con scroll. El precio: la tabla angosta ya no ocupa el
+   ancho entero, que con celdas cortas es justo lo que se lee mejor.
+
+   La app que SÍ puede envolver (HTML propio, un renderer de Markdown configurable) usa
+   `<div class="kapi-prose-table">` alrededor: el marco es el div y la tabla vuelve a ser tabla. */
+.kapi .kapi-prose > table,
+.kapi .kapi-prose .kapi-prose-table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-sm);
+}
+/* TECLADO: un marco que scrollea tiene que poder recibir foco, o quien navega con teclado no ve
+   las columnas de la derecha (axe: `scrollable-region-focusable`). El CSS no puede poner un
+   `tabindex`: lo pone la app, en la tabla o en el wrapper, con `tabindex="0"` y un `aria-label`.
+   Acá sólo se dibuja el foco. */
+.kapi .kapi-prose > table:focus-visible,
+.kapi .kapi-prose .kapi-prose-table:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi .kapi-prose .kapi-prose-table {
+  width: auto;
+  margin-block: 0 1.15em;
+}
+.kapi .kapi-prose .kapi-prose-table > table {
+  margin: 0;
+  width: 100%;
+}
+/* Encabezado tintado: separa los rótulos de los datos sin depender sólo del peso. El tinte es la
+   tinta translúcida y no una superficie (`--kapi-soft`, `--kapi-surface`): la prosa puede ir sobre
+   el fondo de la página o sobre una card, y una superficie opaca se pierde en una de las dos. En
+   oscuro la tinta es clara, así que el mismo tinte aclara en vez de oscurecer. */
+.kapi .kapi-prose thead th {
+  background: color-mix(in oklab, var(--kapi-ink) 6%, transparent);
+  border-bottom-color: var(--kapi-border);
+  white-space: nowrap;
+}
+.kapi .kapi-prose tbody tr:last-child > :is(td, th) {
+  border-bottom: 0;
+}
+/* Variantes por el CONTENEDOR, opt-in: el autor de Markdown no puede poner una clase en la tabla,
+   pero la app sí en el bloque de prosa. `--striped` alterna el fondo de las filas; `--dense` baja
+   el relleno de las celdas para tablas de referencia largas. */
+.kapi .kapi-prose--striped tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--kapi-ink) 3.5%, transparent);
+}
+.kapi .kapi-prose--dense :is(th, td) {
+  padding: 0.3em 0.6em;
+}
+.kapi .kapi-prose--dense table {
+  font-size: 0.9375em;
+}
+
 /* Una imagen nunca desborda la medida, y no se estira si es más chica. */
 .kapi .kapi-prose img {
   max-width: 100%;
@@ -189,4 +250,74 @@
   margin-top: 0.5em;
   font-size: 0.875em;
   color: var(--kapi-muted);
+}
+
+/* Una nota (`KapiCallout`) dentro de un documento: el ritmo y el tamaño del texto que la rodea. */
+.kapi .kapi-prose .kapi-callout {
+  margin-block: 0 1.15em;
+  font-size: 0.9375em;
+  line-height: var(--kapi-prose-lh);
+}
+
+/* IMPRESIÓN. Un documento impreso (o guardado como PDF desde el navegador) es tinta negra sobre
+   papel blanco: sin fondos ni sombras que gasten tinta, sin el chrome interactivo que en papel no
+   hace nada, con la URL de cada enlace externo a la vista (en papel no se puede clickear) y sin
+   cortar un bloque al medio entre dos páginas.
+
+   El chrome se oculta con `.kapi-noprint`, una clase que la app pone en lo que no quiere impreso
+   (un menú, un índice propio, un botón «Editar»), más los que la librería conoce: el botón de
+   copiar de `KapiCodeBlock` y el índice `KapiToc`. Las reglas que miran fuera del bloque de prosa
+   van con `.kapi:has(.kapi-prose)`: sólo se activan en una página que muestra un documento. */
+@media print {
+  .kapi .kapi-prose {
+    color: #000;
+    background: none;
+  }
+  .kapi .kapi-prose :is(h1, h2, h3, h4, h5, h6, th) {
+    color: #000;
+  }
+  .kapi .kapi-prose * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .kapi .kapi-prose :is(thead th, tbody tr, :not(pre) > code) {
+    background: none !important;
+  }
+  /* El título no queda solo al pie de una página, separado del texto que encabeza. */
+  .kapi .kapi-prose :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+  .kapi .kapi-prose :is(pre, figure, img, blockquote, tr, .kapi-callout, .kapi-codeblock) {
+    break-inside: avoid;
+  }
+  /* En papel no hay scroll: el código se parte en renglones y la tabla se muestra entera. */
+  .kapi .kapi-prose pre,
+  .kapi .kapi-prose pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+  .kapi .kapi-prose > table,
+  .kapi .kapi-prose .kapi-prose-table {
+    display: table;
+    width: 100%;
+    overflow: visible;
+  }
+  .kapi .kapi-prose .kapi-prose-table {
+    display: block;
+  }
+  .kapi .kapi-prose a {
+    color: #000;
+    text-decoration: underline;
+  }
+  /* Sólo los externos: un ancla interna (`#seccion`) o una ruta relativa no dicen nada impresas. */
+  .kapi .kapi-prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  .kapi:has(.kapi-prose) :is(.kapi-noprint, [data-slot="toc-root"], .kapi-codeblock__bar .kapi-btn),
+  .kapi .kapi-prose .kapi-noprint {
+    display: none !important;
+  }
 }

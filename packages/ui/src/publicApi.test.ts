@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (159)
+  // Componentes, contextos y constantes con prefijo Kapi (160)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -52,6 +52,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiCheckbox",
   "KapiCluster",
   "KapiCodeBlock",
+  "KapiCallout",
   "KapiCollapse",
   "KapiCopyButton",
   "KapiCol",
@@ -221,10 +222,11 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (78)
+  // Textos y valores por defecto (79)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
+  "DEFAULT_CALLOUT_LABELS",
   "DEFAULT_COPY_BUTTON_LABELS",
   "DEFAULT_ALERT_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
@@ -477,7 +479,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (637)
+  // Tipos y componentes con prefijo Kapi (642)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -572,6 +574,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAsyncTask",
   "KapiCodeBlockLabels",
   "KapiCodeBlockProps",
+  "KapiCodeBlockSize",
+  "KapiCalloutClassNames",
+  "KapiCalloutLabels",
+  "KapiCalloutProps",
+  "KapiCalloutTone",
   "KapiCommandPaletteClassNames",
   "KapiConfirmClassNames",
   "KapiDiffHunk",

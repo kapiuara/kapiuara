@@ -25,6 +25,7 @@ import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
 import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
+import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
 import type { KapiTocLabels } from "../navigation/KapiToc";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
@@ -119,6 +120,7 @@ export interface KapiLabelRegistry {
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;
   codeBlock: KapiCodeBlockLabels;
+  callout: KapiCalloutLabels;
   diff: KapiDiffLabels;
   link: KapiLinkLabels;
   loading: KapiLoadingLabels;

@@ -1,0 +1,79 @@
+.kapi {
+  /* Nota de documento: borde de acento a la izquierda (al inicio en RTL) y fondo suave del tono.
+     Los dos colores salen de los tokens de estado, que ya traen su override oscuro; el texto va en
+     tinta y no en el color del tono, así el contraste no depende de cada tono. */
+  .kapi-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-5);
+    margin: 0;
+    padding: var(--kapi-space-6) var(--kapi-space-7);
+    border-inline-start: 4px solid var(--kapi-callout-accent);
+    border-radius: var(--kapi-radius-xs) var(--kapi-radius-md) var(--kapi-radius-md) var(--kapi-radius-xs);
+    background: var(--kapi-callout-bg);
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-md);
+    line-height: 1.55;
+  }
+  .kapi-callout--info {
+    --kapi-callout-accent: var(--kapi-info);
+    --kapi-callout-bg: var(--kapi-info-bg);
+  }
+  .kapi-callout--success {
+    --kapi-callout-accent: var(--kapi-success);
+    --kapi-callout-bg: var(--kapi-success-bg);
+  }
+  .kapi-callout--warning {
+    --kapi-callout-accent: var(--kapi-warning);
+    --kapi-callout-bg: var(--kapi-warning-bg);
+  }
+  .kapi-callout--danger {
+    --kapi-callout-accent: var(--kapi-danger);
+    --kapi-callout-bg: var(--kapi-danger-bg);
+  }
+  /* El ícono hereda el color del acento y se alinea con la primera línea del texto. */
+  .kapi-callout__ico {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    margin-top: 0.15em;
+    color: var(--kapi-callout-accent);
+  }
+  .kapi-callout__body {
+    flex: 1;
+    min-width: 0;
+  }
+  .kapi-callout__title {
+    font-weight: 700;
+    color: var(--kapi-ink);
+  }
+  .kapi-callout__title + .kapi-callout__content {
+    margin-top: var(--kapi-space-2);
+  }
+  /* Contenido de documento adentro (párrafos, listas): el último no deja aire contra el borde. */
+  .kapi-callout__content > :first-child {
+    margin-top: 0;
+  }
+  .kapi-callout__content > :last-child {
+    margin-bottom: 0;
+  }
+  .kapi-callout__content a {
+    color: var(--kapi-primary-ink);
+  }
+
+  /* Impresión: el fondo no se imprime por defecto en la mayoría de los navegadores, así que el
+     tono lo sostiene el borde, en negro sobre blanco; y la nota no se parte entre dos páginas. */
+  @media print {
+    .kapi-callout {
+      break-inside: avoid;
+      background: none;
+      color: #000;
+      border: 1px solid #000;
+      border-inline-start-width: 4px;
+    }
+    .kapi-callout__ico,
+    .kapi-callout__title {
+      color: #000;
+    }
+  }
+}

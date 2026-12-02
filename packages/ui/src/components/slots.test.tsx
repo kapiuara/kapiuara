@@ -7,6 +7,7 @@ import { setMediaMatches } from "../test/matchMedia";
 import { renderKapi } from "../test/renderKapi";
 import { KapiPageHeader } from "./layout/KapiPageHeader";
 import { KapiCodeBlock } from "./display/KapiCodeBlock";
+import { KapiCallout } from "./display/KapiCallout";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
@@ -932,6 +933,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           >
             Cuerpo
           </KapiSplitModal>
+        )
+      }
+    ]
+  }),
+  callout: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiCallout title="Título" classNames={m}>
+            Contenido
+          </KapiCallout>
         )
       }
     ]

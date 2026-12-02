@@ -1,6 +1,7 @@
-import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import type { KapiCloseReason } from "../closeReason";
-import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
+import { X } from "lucide-react";
+import { STATUS_TONE_ICONS } from "../toneIcons";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import type { KapiFamilyTone, KapiTone } from "../tone";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -68,11 +69,11 @@ export const alertRole = (tone: KapiAlertTone, override?: KapiAlertRole): "alert
   return role === "none" ? undefined : role;
 };
 
-const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: string }> = {
-  info: { Icon: Info, color: "var(--kapi-info)" },
-  success: { Icon: CheckCircle2, color: "var(--kapi-success)" },
-  warning: { Icon: AlertTriangle, color: "var(--kapi-warning)" },
-  danger: { Icon: XCircle, color: "var(--kapi-danger)" }
+const ICO: Record<KapiAlertTone, { Icon: (typeof STATUS_TONE_ICONS)[KapiAlertTone]; color: string }> = {
+  info: { Icon: STATUS_TONE_ICONS.info, color: "var(--kapi-info)" },
+  success: { Icon: STATUS_TONE_ICONS.success, color: "var(--kapi-success)" },
+  warning: { Icon: STATUS_TONE_ICONS.warning, color: "var(--kapi-warning)" },
+  danger: { Icon: STATUS_TONE_ICONS.danger, color: "var(--kapi-danger)" }
 };
 
 /**
