@@ -45,6 +45,7 @@ export type { KapiLoadingClassNames, KapiLoadingLabels, KapiLoadingProps } from 
 export { KapiOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./KapiOffcanvas";
 export type {
   KapiOffcanvasClassNames,
+  KapiOffcanvasFullWidthBelow,
   KapiOffcanvasProps,
   KapiOffcanvasCompanion,
   KapiOffcanvasLabels

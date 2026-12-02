@@ -453,6 +453,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiMenuButton`** — Button that opens an action menu anchored to its left or right edge (whichever has room).
 - **`KapiModal`** — Modal genérico sobre `<dialog>` nativo (`showModal()`): focus trap, Escape, `inert` del fondo y restauración de foco gratis, má…
 - **`KapiOffcanvas`** — Offcanvas: tarjeta flotante que entra desde un borde (`side`, default la derecha; también izquierda, arriba o abajo), sobre `<d…
+En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow` cambia el corte (`"sm"`, ≤480px) o lo apaga (`false`: `width`manda también ahí, por ejemplo un menú`width="80%" fullWidthBelow={false}`).
 - **`KapiOffcanvasStack`** — Provider de paneles encadenados.
 - **`KapiOverlayPortal`** — Portal fino hacia el nodo `.kapi`.
 - **`KapiPhotoView`** — Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece.
