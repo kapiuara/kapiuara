@@ -1,8 +1,9 @@
-import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { gapValue, type KapiGap } from "./layoutPrimitives";
 import { FRAME_SLOTS } from "./frameSlots";
+import { KapiReopenContext, useReopenBusState } from "./reopenBus";
 import "./KapiAppFrame.css";
 
 /**
@@ -30,6 +31,8 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * `KapiContextSlot` (que trae ancho configurable, colapso a riel y redimensionado), un
    * `KapiRail`, o tu propia navegación. El marco sólo resuelve DÓNDE va, no QUÉ es: ésa es la
    * diferencia con `KapiShell`, que trae los suyos y por eso no sirve cuando necesitás otros.
+   * En el celular, el botón que reabre un `KapiContextSlot` plegado se muda solo a la
+   * `KapiAppBar` de `header` (o a una `KapiPageHeader` del contenido); sin ninguna, queda el del slot.
    */
   panel?: ReactNode;
   /** Panel del otro lado, a la derecha del contenido. */
@@ -96,6 +99,26 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
 };
 
 /**
+ * Publica el ancho del contenido (caja de relleno, sin la barra de scroll) en
+ * `--kapi-frame-content-w`. Lo usa la banda `KapiPageHeader variant="hero" bleed` para ir de borde
+ * a borde del contenido aunque viva en una columna más angosta. No hay forma de saberlo en CSS sin
+ * volver al contenido un contenedor de tamaño, y eso lo haría también el bloque contenedor de todo
+ * lo `position: fixed` de adentro. Se escribe directo en el DOM: no re-renderiza nada.
+ */
+const useContentWidth = (contentRef: { readonly current: HTMLElement | null }) => {
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return undefined;
+    const write = () => el.style.setProperty("--kapi-frame-content-w", `${el.clientWidth}px`);
+    write();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(write);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [contentRef]);
+};
+
+/**
  * El marco de una app: cabecera arriba, panel(es) al costado y el contenido en el medio.
  *
  * Existe porque cuatro apps reales lo venían reescribiendo cada una por su lado, y ninguna
@@ -143,6 +166,13 @@ export function KapiAppFrame({
   const alto = gapValue(headerHeight);
   const relleno = gapValue(contentPadding);
   const anchoPanel = gapValue(panelWidth);
+  /* El panel y la cabecera son ramas hermanas, igual que en `KapiShell`: el bus de reabrir el panel
+     vive acá para que un `KapiContextSlot` plegado le pase su botón a la `KapiAppBar` de `header`
+     (o a una `KapiPageHeader` del contenido). Sin anfitriona el marco no dibuja uno propio: el slot
+     sigue con el suyo, como antes. Ver `reopenBus.ts`. */
+  const reopenBus = useReopenBusState(false);
+  const contentRef = useRef<HTMLElement | null>(null);
+  useContentWidth(contentRef);
   const vars = {
     ...(alto === undefined ? {} : { "--kapi-frame-header": alto }),
     ...(relleno === undefined ? {} : { "--kapi-frame-pad": relleno }),
@@ -150,33 +180,36 @@ export function KapiAppFrame({
   } as Record<string, string>;
 
   return (
-    <div
-      ref={ref}
-      {...rest}
-      {...slot(
-        FRAME_SLOTS,
-        "root",
-        classNames,
-        layout === "fixed" && "kapi-frame--fijo",
-        header == null && "kapi-frame--sin-cabecera",
-        className
-      )}
-      style={{ ...vars, ...style }}
-    >
-      {before}
-      {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
-      <div {...slot(FRAME_SLOTS, "body", classNames)}>
-        {panel}
-        <Contenido
-          {...slot(FRAME_SLOTS, "content", classNames)}
-          {...(contentId === undefined ? {} : { id: contentId })}
-          tabIndex={-1}
-          {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
-        >
-          {children}
-        </Contenido>
-        {panelRight}
+    <KapiReopenContext.Provider value={reopenBus}>
+      <div
+        ref={ref}
+        {...rest}
+        {...slot(
+          FRAME_SLOTS,
+          "root",
+          classNames,
+          layout === "fixed" && "kapi-frame--fijo",
+          header == null && "kapi-frame--sin-cabecera",
+          className
+        )}
+        style={{ ...vars, ...style }}
+      >
+        {before}
+        {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
+        <div {...slot(FRAME_SLOTS, "body", classNames)}>
+          {panel}
+          <Contenido
+            ref={contentRef as Ref<HTMLDivElement>}
+            {...slot(FRAME_SLOTS, "content", classNames)}
+            {...(contentId === undefined ? {} : { id: contentId })}
+            tabIndex={-1}
+            {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
+          >
+            {children}
+          </Contenido>
+          {panelRight}
+        </div>
       </div>
-    </div>
+    </KapiReopenContext.Provider>
   );
 }

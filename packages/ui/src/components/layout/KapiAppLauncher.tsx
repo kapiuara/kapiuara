@@ -63,6 +63,12 @@ export type KapiAppLauncherLabels = {
   trigger: string;
   /** Nombre accesible del panel (sin `heading`). */
   panel: string;
+  /**
+   * Nombre accesible de cada tile; `{name}` es el nombre visible de la app («Ingresar a {name}»).
+   * Sin `{name}`, el texto va antes del nombre: el nombre visible queda siempre adentro (WCAG 2.5.3).
+   * El estado («actual», «no disponible») se suma después, entre paréntesis.
+   */
+  tile: string;
   /** Se suma al nombre de la app actual: «Correo (actual)». */
   current: string;
   /** Se suma al nombre de una app no disponible: «Correo (no disponible)». */
@@ -72,6 +78,7 @@ export type KapiAppLauncherLabels = {
 export const DEFAULT_APP_LAUNCHER_LABELS: KapiAppLauncherLabels = {
   trigger: "Aplicaciones",
   panel: "Aplicaciones",
+  tile: "{name}",
   current: "actual",
   unavailable: "no disponible"
 };
@@ -212,7 +219,7 @@ export function KapiAppLauncher<Id extends string = string>({
     const name = launcherTileLabel(
       item.label,
       { current: isCurrent, unavailable: item.unavailable },
-      { current: tx.current, unavailable: tx.unavailable }
+      { tile: tx.tile, current: tx.current, unavailable: tx.unavailable }
     );
     const select = (event: ReactMouseEvent<HTMLElement>) => {
       if (item.disabled) return;

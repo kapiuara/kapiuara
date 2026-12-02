@@ -174,12 +174,14 @@ const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"], [role="menuite
 const NO_ITEMS: readonly KapiMenuItem[] = [];
 const NO_HIDDEN: readonly KapiAccountMenuBuiltin[] = [];
 const NO_TRIGGER: RefObject<HTMLElement | null> = { current: null };
+const REGION_STYLE = { display: "contents" } as const;
 
 /**
  * Menú de cuenta: popover que nace del botón "Cuenta" del rail o de un disparador propio
  * (`triggerRef`), al que se ancla fuera del rail (ver `placement`). Controlado por
  * `open`; el tema y la fuente se leen y cambian con `useKapiTheme`. Se cierra con
- * click afuera (backdrop) o Escape.
+ * click afuera (backdrop) o Escape. Abierto va dentro de una región con el mismo nombre
+ * (`role="region"`), así no queda fuera de todo landmark cuando se portalea.
  * Patrón WAI-ARIA menu button: al abrir enfoca el primer ítem; flechas (con vuelta), Home/End recorren
  * `menuitem`/`menuitemradio` (modelo compartido `menuKeyboardLogic`); Escape o elegir un ítem cierran y
  * devuelven el foco al disparador; Tab cierra y deja seguir el foco. El disparador lo pone el consumidor
@@ -324,8 +326,12 @@ export function KapiAccountMenu({
   let itemIndex = 0;
   const itemProps = () => ({ tabIndex: -1, "data-menu-index": itemIndex++ });
 
+  // Región con nombre alrededor del menú: portaleado a la raíz `.kapi` queda fuera de todo
+  // landmark y la regla `region` de axe lo marca. `display: contents` la deja fuera del layout (el
+  // backdrop y el menú se posicionan igual que sin ella) y conserva su rol en el árbol de
+  // accesibilidad; `role="menu"` y el teclado no cambian.
   const menu = (
-    <>
+    <div role="region" aria-label={tx.menu} style={REGION_STYLE}>
       {/*
         Se llama `__backdrop` pero NO es una cortina: no tiene color (`inset: 0` y nada más), existe
         para atrapar el clic. El usuario ve la página detrás y le apunta a eso, así que la razón es
@@ -472,7 +478,7 @@ export function KapiAccountMenu({
           )}
         </div>
       </div>
-    </>
+    </div>
   );
   return anchored ? <KapiOverlayPortal root={anchorRoot}>{menu}</KapiOverlayPortal> : menu;
 }

@@ -85,7 +85,8 @@ describe("KapiAccountMenu: anclaje", () => {
     const { user } = renderKapi(<Case />);
     const menu = await openMenu(user);
     expect(menu.closest(".barra")).toBeNull();
-    expect(menu.parentElement).toHaveClass("kapi");
+    // El padre directo es la región que lo nombra (ver abajo); la región cuelga de la raíz `.kapi`.
+    expect(menu.parentElement?.parentElement).toHaveClass("kapi");
   });
 
   it("el foco sigue entrando al menú y Escape lo devuelve al disparador", async () => {
@@ -124,5 +125,28 @@ describe("KapiAccountMenu: anclaje", () => {
     const { user, container } = renderKapi(<Case />);
     await openMenu(user);
     expect(await axe(container.ownerDocument.body)).toHaveNoViolations();
+  });
+
+  /*
+   * Portaleado a la raíz `.kapi`, el menú queda fuera de todo landmark y la regla `region` de axe lo
+   * marca (Chromium, página completa). Va dentro de una región con nombre: `role="menu"` no cambia,
+   * así que el teclado y la semántica de menú siguen igual. El helper de axe apaga `region` para
+   * jsdom en general; acá se corre sola, con el resto de la página dentro de landmarks.
+   */
+  it("anclado queda dentro de una región con nombre que contiene al menú", async () => {
+    const { user } = renderKapi(<Case />);
+    const menu = await openMenu(user);
+    const region = screen.getByRole("region", { name: "Menú de cuenta" });
+    expect(region).toContainElement(menu);
+  });
+
+  it("anclado pasa la regla `region` de axe", async () => {
+    const { user, container } = renderKapi(<Case />);
+    await openMenu(user);
+    const results = await axe(container.ownerDocument.body, {
+      runOnly: { type: "rule", values: ["region"] },
+      rules: { region: { enabled: true } }
+    });
+    expect(results).toHaveNoViolations();
   });
 });
