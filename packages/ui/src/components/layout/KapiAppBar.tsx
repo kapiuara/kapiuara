@@ -5,6 +5,9 @@ import { slot } from "../slotsLogic";
 import { APP_BAR_SLOTS } from "./appBarSlots";
 import { compactMode, type KapiCompact } from "./appBarLogic";
 import { gapValue, type KapiGap } from "./layoutPrimitives";
+import { useReopenHost } from "./reopenBus";
+import { ReopenBusButton } from "./reopenBusButton";
+import { REOPEN_PRIORITY } from "./reopenBusLogic";
 import "./KapiAppBar.css";
 
 export type { KapiCompact } from "./appBarLogic";
@@ -22,8 +25,9 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
   /** Ref a la raíz de la barra. */
   ref?: Ref<HTMLElement> | undefined;
   /**
-   * Antes de la marca: el botón que reabre el panel lateral, una hamburguesa, un «volver». Es el
-   * lugar que le faltaba a `KapiAppFrame` en la cabecera.
+   * Antes de la marca: una hamburguesa, un «volver». Dentro de `KapiAppFrame`, en el celular, el
+   * botón que reabre un `KapiContextSlot` plegado aparece acá solo, antes de lo que pongas: no hace
+   * falta pasarlo ni reservarle lugar.
    */
   leading?: ReactNode;
   /** Logo del producto, a la izquierda del título. Si es una imagen, con `alt=""`: el nombre lo da `title`. */
@@ -123,6 +127,9 @@ export function KapiAppBar({
   );
   const brandAttrs = slot(APP_BAR_SLOTS, "brand", classNames);
   const isLink = brandRender !== undefined || brandHref !== undefined;
+  // El botón de reabrir el panel plegado: lo publica `KapiContextSlot` por el bus de `KapiAppFrame`
+  // (ver `reopenBus.ts`). Acá no tapa nada y no se va con el scroll.
+  const reabrir = useReopenHost(REOPEN_PRIORITY.appBar);
 
   return (
     <Root
@@ -133,7 +140,12 @@ export function KapiAppBar({
       style={{ ...vars, ...style }}
     >
       <div {...slot(APP_BAR_SLOTS, "inner", classNames)}>
-        {leading != null && <div {...slot(APP_BAR_SLOTS, "leading", classNames)}>{leading}</div>}
+        {(leading != null || reabrir) && (
+          <div {...slot(APP_BAR_SLOTS, "leading", classNames)}>
+            {reabrir && <ReopenBusButton info={reabrir} className="kapi-paneltoggle" />}
+            {leading}
+          </div>
+        )}
         {hasBrand &&
           (isLink ? (
             // La clase va en las propias (se UNE con la del `<Link>`); `data-slot` y el contenido no se negocian.

@@ -141,7 +141,8 @@
      pisa `--kapi-pageheader-hero-bg` (y `-fg` si cambia la tinta). */
   .kapi-pageheader--hero {
     align-items: flex-end;
-    padding-block: var(--kapi-space-18) var(--kapi-space-14);
+    padding-block: var(--kapi-pageheader-hero-pt, var(--kapi-space-18))
+      var(--kapi-pageheader-hero-pb, var(--kapi-space-14));
     /* El contenido se alinea a una columna (`maxWidth`) mientras la banda sigue de borde a borde:
        el relleno lateral crece lo que falte para centrar la columna, nunca menos que el de
        siempre. El `%` del relleno es del ancho del contenedor, que es el de la banda. */
@@ -152,6 +153,28 @@
     );
     color: var(--kapi-pageheader-hero-fg, var(--kapi-primary-fg));
     border-bottom: 0;
+    /* Esquinas de abajo: una app que redondea la banda cambia la variable, no el selector. */
+    border-end-start-radius: var(--kapi-pageheader-hero-radius, 0px);
+    border-end-end-radius: var(--kapi-pageheader-hero-radius, 0px);
+  }
+  /* `bleed` · la banda se sale de su columna y va de borde a borde del contenido del marco, que
+     publica su ancho en `--kapi-frame-content-w`. El `%` del margen y del relleno es del bloque
+     contenedor, o sea de la COLUMNA: el margen negativo estira la banda hasta el ancho del
+     contenido y el relleno devuelve lo mismo, así el título y las acciones caen sobre el borde de
+     la columna (o de `maxWidth`, si es más angosto). Sin marco ni variable, `W` es `100%` y no
+     cambia nada. Supone la columna centrada en el contenido. */
+  .kapi-pageheader--bleed {
+    margin-inline: calc((100% - var(--kapi-pageheader-bleed-w, var(--kapi-frame-content-w, 100%))) / 2);
+    padding-inline: max(
+      var(--kapi-space-8),
+      calc(
+        (
+            var(--kapi-pageheader-bleed-w, var(--kapi-frame-content-w, 100%)) -
+              min(100%, var(--kapi-pageheader-max, 100%))
+          ) /
+          2
+      )
+    );
   }
   .kapi-pageheader--hero .kapi-pageheader__title,
   .kapi-pageheader--hero .kapi-pageheader__subtitle,
@@ -164,7 +187,9 @@
      colapso se conserva en la suma por si alguien prende `collapseOnScroll`. */
   .kapi-pageheader--overlap {
     --kapi-pageheader-overlap-h: var(--kapi-pageheader-overlap, var(--kapi-space-18));
-    padding-block-end: calc(var(--kapi-space-14) + var(--kapi-pageheader-overlap-h));
+    padding-block-end: calc(
+      var(--kapi-pageheader-hero-pb, var(--kapi-space-14)) + var(--kapi-pageheader-overlap-h)
+    );
     margin-bottom: calc(var(--kapi-pageheader-reserve, 0px) - var(--kapi-pageheader-overlap-h));
   }
   @media (prefers-reduced-motion: reduce) {
@@ -190,4 +215,10 @@
 :where(.kapi .kapi-frame__content) > .kapi-pageheader--hero {
   margin-top: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
   margin-inline: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
+}
+/* Con `bleed` la banda puede estar dentro de una columna: sube lo mismo, el relleno de arriba del
+   marco. Si la columna trae relleno propio, `--kapi-pageheader-bleed-top` dice cuánto subir en
+   total (el del marco más el de la columna). */
+:where(.kapi .kapi-frame__content) .kapi-pageheader--bleed {
+  margin-top: calc(-1 * var(--kapi-pageheader-bleed-top, var(--kapi-frame-pad, var(--kapi-space-8))));
 }

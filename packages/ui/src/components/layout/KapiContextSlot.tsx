@@ -290,8 +290,9 @@ export const KapiContextSlot = ({
    */
   const bus = useReopenBus();
   const publish = bus?.publish;
-  // Con bus, en celular lo dibuja siempre otro: la cabecera si hay, si no la cáscara.
-  const cedido = !!bus && mobile;
+  // Con bus, en celular lo dibuja otro: la anfitriona si hay, si no el proveedor cuando trae
+  // respaldo (`KapiShell`). `KapiAppFrame` no trae: sin anfitriona sigue saliendo el de acá.
+  const cedido = !!bus && mobile && (bus.owner !== null || bus.drawsFallback);
   const expand = useCallback(() => setOpen(true), [setOpen]);
   useEffect(() => {
     if (!publish) return undefined;
