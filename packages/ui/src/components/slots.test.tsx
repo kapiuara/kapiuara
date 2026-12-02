@@ -38,6 +38,9 @@ import { KapiNotificationBell } from "./layout/KapiNotificationBell";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
 import { KapiAppFrame } from "./layout/KapiAppFrame";
+import { KapiAppBar } from "./layout/KapiAppBar";
+import { KapiAccountButton } from "./layout/KapiAccountButton";
+import { KapiAppLauncher } from "./layout/KapiAppLauncher";
 import { KapiAuthLayout } from "./layout/KapiAuthLayout";
 import { KapiAppFooter } from "./layout/KapiAppFooter";
 import { KapiBrandLoader } from "./feedback/KapiBrandLoader";
@@ -1500,6 +1503,48 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   brandLoader: (m) => ({
     renders: [{ ui: <KapiBrandLoader classNames={m} logo={<svg width="10" height="10" />} /> }]
+  }),
+  appBar: (m) => ({
+    // Un render con todas las zonas; `brandHref` vuelve `brand` un enlace con el título adentro.
+    renders: [
+      {
+        ui: (
+          <KapiAppBar
+            classNames={m}
+            leading={<button type="button">Panel</button>}
+            brand={<span aria-hidden="true">◆</span>}
+            title="Producto"
+            brandHref="/"
+            nav={<nav aria-label="Secciones">nav</nav>}
+            actions={<button type="button">Ayuda</button>}
+            account={<button type="button">Cuenta</button>}
+          />
+        )
+      }
+    ]
+  }),
+  accountButton: (m) => ({
+    renders: [
+      { ui: <KapiAccountButton classNames={m} user={{ name: "Ana Pérez", email: "ana@ejemplo.com" }} /> }
+    ]
+  }),
+  appLauncher: (m) => ({
+    // Abierto, con título y una app no disponible (de ahí `heading` y `dot`).
+    renders: [
+      {
+        ui: (
+          <KapiAppLauncher
+            classNames={m}
+            defaultOpen
+            heading="Apps"
+            items={[
+              { id: "a", label: "Correo", icon: <span>✉</span> },
+              { id: "b", label: "Notas", unavailable: true }
+            ]}
+          />
+        )
+      }
+    ]
   }),
   frame: (m) => ({
     renders: [
