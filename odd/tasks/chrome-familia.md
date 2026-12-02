@@ -50,7 +50,7 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [x] T11 Tokens fantasma (timeline negro sobre verde, visor oscuro sobre oscuro) + gate `undefinedVars.test.ts`. inline.
 
 - [ ] T12 (S17) Modelo de navegación. delegado (W9, paralelo).
-- [ ] T13 (S18) DescriptionList inline. inline.
+- [x] T13 (S18) DescriptionList inline. inline.
 - [ ] T14 (S19) Portal nativo a 0.39. delegado (W10, paralelo, otro repo).
 
 ## Log
