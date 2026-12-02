@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import { KapiButton, type KapiButtonAppearance, type KapiButtonTone } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -59,5 +60,39 @@ export const ButtonsDemo = () => (
         </KapiButton>
       </div>
     </DemoCard>
+    <DemoCard title="Carga animada">
+      <LoadingSwap />
+    </DemoCard>
   </DemoPage>
 );
+
+/** Apretar simula un guardado de dos segundos: el texto baja y se va, el spinner entra desde arriba. */
+const LoadingSwap = () => {
+  const [saving, setSaving] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const save = () => {
+    setSaving(true);
+    timer.current = setTimeout(() => setSaving(false), 2000);
+  };
+  return (
+    <>
+      <div className="kapi-cluster">
+        <KapiButton tone="primary" loading={saving} onClick={save} icon={<Save size={16} strokeWidth={2} />}>
+          Guardar cambios
+        </KapiButton>
+        <KapiButton variant="outline" tone="primary" loading={saving} onClick={save}>
+          Enviar
+        </KapiButton>
+        <KapiButton variant="tonal" loading={saving} onClick={save}>
+          Exportar
+        </KapiButton>
+      </div>
+      <p className="demo-doc">
+        Con <code>loading</code> el texto se desliza hacia abajo y se desvanece mientras el spinner entra
+        desde arriba; al terminar hace el camino inverso. El ancho no cambia y con movimiento reducido el
+        cambio es instantáneo.
+      </p>
+    </>
+  );
+};

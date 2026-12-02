@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { useToneLook } from "../../hooks/useToneFamilies";
+import { useExitPresence } from "../overlays/useExitPresence";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import {
   buttonLookModifier,
@@ -58,8 +59,10 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   children?: ReactNode;
   /**
    * Acción en curso: deshabilita el botón (`disabled` nativo, así que tampoco manda el formulario con Enter),
-   * marca `aria-busy` y dibuja un spinner centrado sin cambiar el ancho. El botón pierde el foco al
-   * deshabilitarse, por eso el anuncio del estado pertenece a una región viva de la app, no al botón.
+   * marca `aria-busy` y dibuja un spinner centrado sin cambiar el ancho. El texto baja y se desvanece
+   * mientras el spinner entra desde arriba, y al terminar hace el camino inverso; con movimiento
+   * reducido el cambio es instantáneo. El botón pierde el foco al deshabilitarse, por eso el anuncio
+   * del estado pertenece a una región viva de la app, no al botón.
    * @default false
    */
   loading?: boolean | undefined;
@@ -141,11 +144,15 @@ export const KapiButton = ({
   // Una familia sin registrar vuelve como `undefined` (el neutral) y avisa en desarrollo.
   const family = useToneLook("KapiButton", tone);
   const apagado = loading || disabled;
-  const contenido = loading ? (
+  // After `loading` turns false the two parts stay mounted (`is-unloading`) until the content finishes
+  // sliding back in; the wait comes from its computed transition, and reduced motion skips it.
+  const contentRef = useRef<HTMLSpanElement>(null);
+  const { present: conPartes, closing: saliendo } = useExitPresence(loading, contentRef);
+  const contenido = conPartes ? (
     // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
     <>
       <span {...slot(BUTTON_SLOTS, "spinner", classNames, "kapi-spinner")} aria-hidden="true" />
-      <span {...slot(BUTTON_SLOTS, "content", classNames)}>
+      <span ref={contentRef} {...slot(BUTTON_SLOTS, "content", classNames)}>
         {icon}
         {children}
         {endIcon}
@@ -160,7 +167,15 @@ export const KapiButton = ({
   );
 
   const propias: SlotProps = {
-    className: buttonClasses({ tone: family.tone, variant, size, iconOnly, bordered, loading, className }),
+    className: buttonClasses({
+      tone: family.tone,
+      variant,
+      size,
+      iconOnly,
+      bordered,
+      loading,
+      className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
+    }),
     ...(family.style || style ? { style: { ...family.style, ...style } } : {}),
     ...rest
   };

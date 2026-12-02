@@ -64,3 +64,58 @@
     color: var(--kapi-tone);
   }
 }
+
+/* KapiButton · loading. The content keeps its box at opacity 0 (still in the accessibility tree, so the
+   accessible name survives) and the spinner floats centered above it, so the width never jumps (the
+   button's own `position: relative` lives in the base, styles/kapi.css). The spinner keeps
+   .kapi-spinner: the motion gate treats it as a loading loop.
+   Swap: the content slides down and fades out while the spinner slides in from the top (both enter
+   with @starting-style, no keyframes: the spinner already runs `kapi-spin` and the motion gate would
+   loop a second animation on it). On finish `is-unloading` keeps both parts mounted and reverses the
+   swap; useExitPresence waits for the content's transition. The slide uses `translate`, not
+   `transform`, so it composes with the spinner's rotation. The gate's transition-duration turns it
+   into an instant swap under reduced motion. The selectors start at the parts (`.is-loading >
+   .kapi-btn__spinner`), which only KapiButton draws. */
+.kapi {
+  .kapi-btn__content {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    opacity: 0;
+    translate: 0 60%;
+    transition:
+      opacity var(--kapi-dur-base) ease,
+      translate var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .is-unloading > .kapi-btn__content {
+    opacity: 1;
+    translate: none;
+  }
+  .kapi-btn__spinner.kapi-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1em;
+    height: 1em;
+    border-width: 2px;
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    border-top-color: currentColor;
+    transition:
+      opacity var(--kapi-dur-base) ease,
+      translate var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .is-unloading > .kapi-btn__spinner {
+    opacity: 0;
+    translate: 0 -160%;
+  }
+  @starting-style {
+    .is-loading > .kapi-btn__content {
+      opacity: 1;
+      translate: none;
+    }
+    .is-loading > .kapi-btn__spinner {
+      opacity: 0;
+      translate: 0 -160%;
+    }
+  }
+}

@@ -328,7 +328,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### Campos (28)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
-- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde.
+- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Con `loading` el
+  texto baja y se desvanece mientras el spinner entra desde arriba (y al revés al terminar), sin cambiar el ancho.
 - **`KapiCopyButton`** — Copia un valor al portapapeles y **confirma sólo si copió de verdad**: el portapapeles pide contexto seguro y permiso, así que puede no existir o rechazar, y un botón que dice «Copiado» pase lo que pase deja a la persona creyendo que tiene el valor. Avisa el resultado real con `onCopy(ok)`.
 - **`KapiCalendar`** — Calendario de un mes, siempre visible.
 - **`KapiCheckbox`** — Checkbox (`.kapi-check`).
