@@ -65,7 +65,12 @@
 
 import { CARD_SLOTS } from "./layout/cardSlots";
 import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
+import { PRODUCT_CARD_SLOTS } from "./layout/productCardSlots";
+import { BOTTOM_NAV_SLOTS } from "./navigation/bottomNavSlots";
 import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
+import { ACCOUNT_BUTTON_SLOTS } from "./layout/accountButtonSlots";
+import { APP_BAR_SLOTS } from "./layout/appBarSlots";
+import { APP_LAUNCHER_SLOTS } from "./layout/appLauncherSlots";
 import { CONTEXT_SLOT_SLOTS } from "./layout/contextSlotSlots";
 import { PANEL_ITEM_SLOTS } from "./layout/panelItemSlots";
 import { PANEL_LIST_SLOTS } from "./layout/panelListSlots";
@@ -93,6 +98,9 @@ import { FRAME_SLOTS } from "./layout/frameSlots";
 import { SHELL_SLOTS } from "./layout/shellSlots";
 import { RAIL_SLOTS } from "./layout/railSlots";
 import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
+import { AUTH_LAYOUT_SLOTS } from "./layout/authLayoutSlots";
+import { APP_FOOTER_SLOTS } from "./layout/appFooterSlots";
+import { BRAND_LOADER_SLOTS } from "./feedback/brandLoaderSlots";
 import { ALERT_SLOTS } from "./feedback/alertSlots";
 import { COUNTDOWN_SLOTS } from "./feedback/countdownSlots";
 import { EMPTY_SLOTS } from "./feedback/emptySlots";
@@ -171,7 +179,12 @@ import { TRUNCATE_SLOTS } from "./display/truncateSlots";
 export const KAPI_SLOTS = {
   card: CARD_SLOTS.parts,
   accessCard: ACCESS_CARD_SLOTS.parts,
+  productCard: PRODUCT_CARD_SLOTS.parts,
+  bottomNav: BOTTOM_NAV_SLOTS.parts,
   accountMenu: ACCOUNT_MENU_SLOTS.parts,
+  accountButton: ACCOUNT_BUTTON_SLOTS.parts,
+  appBar: APP_BAR_SLOTS.parts,
+  appLauncher: APP_LAUNCHER_SLOTS.parts,
   contextSlot: CONTEXT_SLOT_SLOTS.parts,
   panelItem: PANEL_ITEM_SLOTS.parts,
   panelList: PANEL_LIST_SLOTS.parts,
@@ -196,6 +209,9 @@ export const KAPI_SLOTS = {
   inputGroup: INPUT_GROUP_SLOTS.parts,
   tooltip: TOOLTIP_SLOTS.parts,
   frame: FRAME_SLOTS.parts,
+  authLayout: AUTH_LAYOUT_SLOTS.parts,
+  appFooter: APP_FOOTER_SLOTS.parts,
+  brandLoader: BRAND_LOADER_SLOTS.parts,
   shell: SHELL_SLOTS.parts,
   rail: RAIL_SLOTS.parts,
   pageheader: PAGEHEADER_SLOTS.parts,

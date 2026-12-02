@@ -68,6 +68,42 @@
     text-decoration: none;
   }
 
+  /* Acción principal estirada (`KapiCardAction`): su `::after` cubre la card entera, así toda la
+     tarjeta responde, y los otros controles de adentro quedan por encima (regla `:where` de abajo).
+     La card con una acción es interactiva sola: cursor, elevación al hover (el mismo token que
+     `interactive`, sin desplazar nada: ver el comentario de arriba) y el anillo de foco, que se
+     dibuja en la card cuando el foco visible está en la acción, no en el texto de la acción. */
+  .kapi-panelcard:has(.kapi-cardaction) {
+    position: relative;
+    cursor: pointer;
+    transition: box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-panelcard:has(.kapi-cardaction):hover:not(:active) {
+    box-shadow: var(--kapi-shadow-card-hover);
+  }
+  .kapi-panelcard:has(.kapi-cardaction:focus-visible) {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-cardaction {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .kapi-cardaction:focus-visible {
+    outline: none;
+  }
+  .kapi-cardaction::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
   /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
   .kapi-card--cq {
     container: kapi-card / inline-size;
@@ -97,4 +133,16 @@
    ganando. Ver `styles/contentShrink.test.ts`. */
 :where(.kapi .kapi-content > .kapi-panelcard) {
   flex-shrink: 0;
+}
+
+/* Los otros controles de una card con acción estirada quedan por encima del `::after` y siguen
+   recibiendo el clic. `:where()` da especificidad cero: un control con su propio `position`
+   (absoluto, sticky) lo conserva. */
+:where(
+  .kapi
+    .kapi-panelcard:has(.kapi-cardaction)
+    :is(a, button, input, select, textarea, label, summary, [tabindex]):not(.kapi-cardaction)
+) {
+  position: relative;
+  z-index: 1;
 }

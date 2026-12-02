@@ -209,4 +209,25 @@
     border-color: var(--kapi-border);
     border-inline-end-color: var(--kapi-card);
   }
+
+  /* Adentro de `KapiAppBar` (la barra lo avisa por contexto, `kapi-nav--in-bar`): la navegación toma
+     el alto entero de la barra y deja su línea propia, así la barra del activo se apoya en el borde
+     de abajo de la cabecera, que ya dibuja la suya. No se parte en renglones: una barra de app tiene
+     un solo renglón (en el celular la barra esconde la navegación). Va al final y con la misma
+     especificidad que la línea de `underline`, para ganarle por orden. */
+  .kapi-nav--in-bar {
+    align-self: stretch;
+    display: flex;
+    min-width: 0;
+  }
+  .kapi-nav--in-bar:not(.kapi-nav--vertical) .kapi-nav__list {
+    flex-wrap: nowrap;
+    box-shadow: none;
+  }
+  .kapi-nav--in-bar .kapi-nav__item {
+    align-items: stretch;
+  }
+  .kapi-nav--tabs.kapi-nav--in-bar .kapi-nav__link {
+    align-self: end;
+  }
 }

@@ -416,7 +416,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
 
-### Navegación (15)
+### Navegación (17)
 
 - **`KapiAccordion`** — Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras.
 - **`KapiBreadcrumb`** — Migas de pan: `Inicio · Personas · Ana Pérez`.
@@ -434,7 +434,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiNavItem`** — El `<li>` de un `KapiNav` compuesto, como el `NavItem` de reactstrap.
 - **`KapiNavLink`** — Lo accionable de la navegación (`href`, `render` o botón) con `active`, `icon` y `badge`;
   va en un `KapiNavItem` o suelto en otro contenedor.
+- **`KapiBottomNav`** — Barra inferior del celular: ícono arriba y etiqueta corta, área segura y `hideFrom`; mientras se ve, la raíz expone `--kapi-bottomnav-space` para que el contenido reserve su lugar.
 - **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
+- **`KapiSkipLink`** — «Saltar al contenido», visible sólo con foco; mueve el foco al destino (o al primer `<main>`).
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
 - **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom…
@@ -465,13 +467,19 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (28)
+### Estructura (35)
 
 - **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail, o anclado a un disparador propio (`triggerRef`) fuera del rail (`placement`).
+- **`KapiAccountButton`** — Disparador de cuenta (avatar + nombre + chevron) que abre `KapiAccountMenu` anclado a sí mismo, fuera del riel; en el celular queda el avatar solo.
+- **`KapiAppBar`** — Cabecera de app de la familia: `leading` (el botón que reabre el panel), marca y título, `nav`, `actions` y `account`. Va en el `header` de `KapiAppFrame`; un `KapiNav` adentro toma el alto de la barra.
+- **`KapiAppFooter`** — Pie de app: `copyright`, `links` y `version`, en tinta apagada.
+- **`KapiAppLauncher`** — Lanzador de apps: botón de grilla que abre los tiles de los productos, con la app actual marcada, «no disponible» y teclado por la grilla.
+- **`KapiAuthLayout`** — Marco de las pantallas de acceso (ingresar, 2FA, elegir cuenta): banda de marca y formulario en dos columnas; en el celular, la banda compacta arriba.
 - **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
 - **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`.
+- **`KapiCardAction`** — La acción principal de una `KapiCard`, con el área de clic estirada a toda la card; los otros controles de adentro siguen clickeables.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
@@ -488,6 +496,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiPanelDivider`** — Separador del panel.
 - **`KapiPanelHint`** — Texto de ayuda al pie del panel.
 - **`KapiPanelItem`** — Ítem de navegación del panel contextual.
+- **`KapiProductCard`** — Tile de producto o app sobre `KapiCard`: logo, ícono o inicial, nombre, insignias, acciones y acción principal estirada; el nombre accesible es sólo el del producto.
 - **`KapiPanelLabel`** — Etiqueta de sección dentro del panel (mayúsculas chicas).
 - **`KapiPanelList`** — Lista vertical de ítems del panel.
 - **`KapiPanelSearch`** — Buscador del panel contextual, con la misma caja que el de `KapiContextSections`. Su nombre accesible sale del `placeholder`.
@@ -525,9 +534,10 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 - **`KapiVisuallyHidden`** — Texto que sólo recibe quien usa un lector de pantalla. No es esconderlo: `display: none` y `visibility: hidden` lo sacan también del árbol de accesibilidad, así que nadie lo recibe; esto lo recorta a un píxel y lo deja en el árbol. Para lo contrario —decoración que el lector NO debe anunciar— va `aria-hidden`, no esto.
 
-### Avisos (12)
+### Avisos (13)
 
 - **`KapiAlert`** — Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
+- **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
 - **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados.

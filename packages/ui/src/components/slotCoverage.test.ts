@@ -191,7 +191,9 @@ const SHARED_UNCONVERTED: readonly string[] = [
 
 /** Clases del catálogo que existen en el DOM pero ninguna regla CSS las nombra (hoy no tienen estilo propio). */
 const NO_CSS_RULE: Readonly<Record<string, string>> = {
-  kapisel__group: "`<li>` de un grupo del menú: sin estilo propio (el estilo está en su etiqueta y su lista)"
+  kapisel__group: "`<li>` de un grupo del menú: sin estilo propio (el estilo está en su etiqueta y su lista)",
+  "kapi-appfooter__copyright":
+    "texto de derechos de `KapiAppFooter`: hereda tamaño y color del pie, no tiene regla propia; es parte para que la app lo retoque"
 };
 
 describe("override por partes: cobertura", () => {
@@ -335,6 +337,26 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     title: "kapi-accesscard__title",
     description: "kapi-accesscard__desc",
     affordance: "kapi-accesscard__go"
+  },
+  productCard: {
+    root: "kapi-productcard",
+    media: "kapi-productcard__media",
+    logo: "kapi-productcard__logo",
+    badges: "kapi-productcard__badges",
+    body: "kapi-productcard__body",
+    name: "kapi-productcard__name",
+    meta: "kapi-productcard__meta",
+    status: "kapi-productcard__status",
+    description: "kapi-productcard__desc",
+    actions: "kapi-productcard__actions"
+  },
+  bottomNav: {
+    root: "kapi-bottomnav",
+    list: "kapi-bottomnav__list",
+    item: "kapi-bottomnav__item",
+    link: "kapi-bottomnav__link",
+    icon: "kapi-bottomnav__icon",
+    label: "kapi-bottomnav__label"
   },
   accountMenu: {
     root: "kapi-acct",
@@ -546,6 +568,33 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     check: "kapisel__check",
     status: "kapisel__status"
   },
+  accountButton: {
+    root: "kapi-acctbtn",
+    avatar: "kapi-acctbtn__avatar",
+    name: "kapi-acctbtn__name",
+    chevron: "kapi-acctbtn__chevron"
+  },
+  appBar: {
+    root: "kapi-appbar",
+    inner: "kapi-appbar__inner",
+    leading: "kapi-appbar__leading",
+    brand: "kapi-appbar__brand",
+    title: "kapi-appbar__title",
+    nav: "kapi-appbar__nav",
+    end: "kapi-appbar__end",
+    actions: "kapi-appbar__actions",
+    account: "kapi-appbar__account"
+  },
+  appLauncher: {
+    root: "kapi-launcher",
+    panel: "kapi-launcher__panel",
+    heading: "kapi-launcher__heading",
+    grid: "kapi-launcher__grid",
+    tile: "kapi-launcher__tile",
+    icon: "kapi-launcher__icon",
+    label: "kapi-launcher__label",
+    dot: "kapi-launcher__dot"
+  },
   frame: {
     root: "kapi-frame",
     header: "kapi-frame__header",
@@ -567,6 +616,25 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     label: "kapi-rail__label",
     separator: "kapi-rail__sep",
     end: "kapi-rail__end"
+  },
+  authLayout: {
+    root: "kapi-auth",
+    band: "kapi-auth__band",
+    brand: "kapi-auth__brand",
+    aside: "kapi-auth__aside",
+    main: "kapi-auth__main",
+    form: "kapi-auth__form",
+    footer: "kapi-auth__footer"
+  },
+  appFooter: {
+    root: "kapi-appfooter",
+    copyright: "kapi-appfooter__copyright",
+    links: "kapi-appfooter__links",
+    version: "kapi-appfooter__version"
+  },
+  brandLoader: {
+    root: "kapi-brandloader",
+    logo: "kapi-brandloader__logo"
   },
   pageheader: {
     root: "kapi-pageheader",

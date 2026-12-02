@@ -44,8 +44,8 @@ export type {
   KapiPanelListProps,
   KapiPanelSearchProps
 } from "./KapiPanelParts";
-export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
-export type { KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
+export { KapiCard, KapiCardAction, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
+export type { KapiCardActionProps, KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";
 export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";
@@ -57,6 +57,22 @@ export type {
   KapiAccountMenuLabels,
   KapiAccountMenuPlacement
 } from "./KapiAccountMenu";
+export { KapiAppBar } from "./KapiAppBar";
+export type { KapiAppBarClassNames, KapiAppBarProps, KapiCompact } from "./KapiAppBar";
+export { KapiAccountButton, DEFAULT_ACCOUNT_BUTTON_LABELS } from "./KapiAccountButton";
+export type {
+  KapiAccountButtonClassNames,
+  KapiAccountButtonLabels,
+  KapiAccountButtonMenuProps,
+  KapiAccountButtonProps
+} from "./KapiAccountButton";
+export { KapiAppLauncher, DEFAULT_APP_LAUNCHER_LABELS } from "./KapiAppLauncher";
+export type {
+  KapiAppLauncherClassNames,
+  KapiAppLauncherItem,
+  KapiAppLauncherLabels,
+  KapiAppLauncherProps
+} from "./KapiAppLauncher";
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {
   KapiNotification,
@@ -68,6 +84,12 @@ export { NOTIFICATION_BELL_PLACEMENT } from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
 export type { KapiAccessCardClassNames, KapiAccessCardProps } from "./KapiAccessCard";
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
+export { KapiProductCard, DEFAULT_PRODUCT_CARD_LABELS } from "./KapiProductCard";
+export type {
+  KapiProductCardClassNames,
+  KapiProductCardLabels,
+  KapiProductCardProps
+} from "./KapiProductCard";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";
 export { KapiBox } from "./KapiBox";
@@ -85,6 +107,10 @@ export { KapiMasonry } from "./KapiMasonry";
 export type { KapiMasonryClassNames, KapiMasonryProps } from "./KapiMasonry";
 export type { KapiGap, KapiAlign, KapiClusterAlign, KapiClusterJustify } from "./layoutPrimitives";
 export { KapiPageHeader } from "./KapiPageHeader";
-export type { KapiPageHeaderClassNames, KapiPageHeaderProps } from "./KapiPageHeader";
+export type { KapiPageHeaderClassNames, KapiPageHeaderProps, KapiPageHeaderVariant } from "./KapiPageHeader";
+export { KapiAuthLayout } from "./KapiAuthLayout";
+export type { KapiAuthLayoutClassNames, KapiAuthLayoutProps } from "./KapiAuthLayout";
+export { KapiAppFooter, DEFAULT_APP_FOOTER_LABELS } from "./KapiAppFooter";
+export type { KapiAppFooterClassNames, KapiAppFooterLabels, KapiAppFooterProps } from "./KapiAppFooter";
 export { KapiScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./KapiScrollArea";
 export type { KapiScrollAreaClassNames, KapiScrollAreaLabels, KapiScrollAreaProps } from "./KapiScrollArea";
