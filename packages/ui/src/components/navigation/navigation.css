@@ -247,8 +247,20 @@
     flex-direction: column;
     background: var(--kapi-card);
     border: 1px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-xl);
+    border-radius: var(--kapi-accordion-radius, var(--kapi-radius-xl));
     overflow: hidden;
+  }
+  /* The container clips with a rounded corner; a square trigger made the inset focus ring lose its
+     corners. The outer triggers take the container radius minus its 1px border. */
+  .kapi-accordion__item:first-child > .kapi-accordion__heading .kapi-accordion__trigger {
+    border-start-start-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+    border-start-end-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+  }
+  .kapi-accordion__item:last-child:not(.kapi-accordion__item--open)
+    > .kapi-accordion__heading
+    .kapi-accordion__trigger {
+    border-end-start-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+    border-end-end-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
   }
   .kapi-accordion__item + .kapi-accordion__item {
     border-top: 1px solid var(--kapi-divider);
