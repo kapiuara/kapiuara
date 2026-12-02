@@ -18,6 +18,15 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - S8. Página: `KapiPageHeader` con variante hero (banda de marca a todo el ancho, contenido que se monta sobre su borde); layout de pantalla de acceso (login, 2FA, elegir cuenta); enlace de saltar al contenido; pie de app con versión.
 - Fuera de alcance de este PR: adoptar las piezas en el Portal (va después, en la rama del Portal); `KapiSheet` apilado; fila de lista; `as` en primitivas; catálogo de capacidades con gate (propuesto por la auditoría, se decide aparte).
 
+## Specs (segunda tanda, 0.38.0)
+
+- S9. "dale con todo metele todo" — respuesta a la lista de huecos que encontró el Portal al adoptar la 0.37 (L7).
+- S10. Accesibilidad: `KapiAuthLayout` con la banda dentro de un landmark; `KapiAccountMenu` abierto dentro de un landmark o con un rol que axe acepte (`region`); `KapiSkipLink` sin sombra visible mientras está oculto.
+- S11. `KapiAppLauncher`: nombre accesible de un tile personalizable (p. ej. verbo «Ingresar a X»).
+- S12. `KapiAppFrame` le entrega a `KapiAppBar` (slot `leading`) el botón de reabrir del `KapiContextSlot` en el celular, como ya hace `KapiShell` con `KapiPageHeader`.
+- S13. `KapiPageHeader variant="hero"`: `maxWidth` alinea el contenido a la columna aunque la banda sea más ancha que su padre; radio de la banda configurable.
+- S14. `KapiAuthLayout`: opciones para volanta, titular, bajada, acciones de la banda y superficie de tarjeta del formulario. `KapiProductCard`: `title` no se filtra a `KapiCard`; imagen que llena el área de medios y variable de fondo del área.
+
 ## Tasks
 
 - [x] T1 (S3) Bugs del Portal. delegado (W1). f860b87.
@@ -25,6 +34,11 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [x] T3 (S6, S7) Tarjeta interactiva + tarjeta de producto + navegación inferior. delegado (W3). 704081c, 868b804.
 - [x] T4 (S8) Hero de `KapiPageHeader`, layout de acceso, saltar al contenido, pie de app, `KapiBrandLoader`. delegado (W4). 30bdac5, 4ae0dbe.
 - [x] T5 (S1-S8) Integración: merge de los worktrees, barriles/`publicApi`, CHANGELOG, demo, `pnpm check`, `test:visual` (una sola corrida). inline.
+
+- [ ] T6 (S10, S11) SkipLink, AccountMenu landmark, nombre de tile del lanzador. delegado (W5).
+- [ ] T7 (S12, S13) AppFrame → AppBar reabrir; hero maxWidth/radio. delegado (W6).
+- [ ] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7).
+- [ ] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal.
 
 ## Log
 
@@ -34,3 +48,5 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L4 (2026-12-02) User: "algo que me gustaba es lo que tiene el portal ahora en test que tiene como ese titilante del logo que agrande y achica como lo que lo hace más moderno no?" → `KapiBrandLoader` sumado a T4.
 - L5 Integración: 4 merges con conflictos sólo en barriles/`publicApi`/`labelRegistry`/catálogo (unión + recuento). `BASE_MAX_BYTES` 107300 → 107600 por el loop del loader en las listas de excepción del gate de movimiento. `pnpm check`: ui 5894 verdes + sello visual viejo (esperado), tokens 31, access 50. `test:visual --update`: 2 rojos de axe (`label-content-name-mismatch` en `KapiAccountButton`, aria-label fijo) → arreglado con test RED/GREEN; segunda corrida 486 verdes. Baselines movidas: el `<a>` "Inicio" del panel sin subrayado (arreglo T1), shell y props por las rutas nuevas.
 - L6 Pendiente: reabrir del panel vía `reopenBus` sin `aria-expanded` (fuera de alcance de W1); `KapiAppFrame` no reserva solo `--kapi-bottomnav-space`; adopción en el Portal.
+- L7 (2026-12-02) Huecos de la adopción en el Portal (0.37): SkipLink con sombra oculto; AuthLayout banda fuera de landmarks; hero maxWidth contra el padre; AppFrame no pasa el reabrir a AppBar; tile del lanzador sin nombre personalizable; AccountMenu abierto fuera de landmarks; ProductCard `title` se cuela; faltan opciones de AuthLayout y de medios de la tarjeta.
+- L8 (2026-12-02) User: "dale con todo metele todo".
