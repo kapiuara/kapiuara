@@ -27,6 +27,7 @@ const {
   KapiAvatarGroup,
   KapiBadge,
   KapiBarChart,
+  KapiBottomNav,
   KapiBox,
   KapiBreadcrumb,
   KapiBulkBar,
@@ -34,6 +35,7 @@ const {
   KapiCalendar,
   KapiCanvasForm,
   KapiCard,
+  KapiCardAction,
   KapiCardBody,
   KapiCardFooter,
   KapiCardHeader,
@@ -114,6 +116,7 @@ const {
   KapiPanelSearch,
   KapiPhotoView,
   KapiPopover,
+  KapiProductCard,
   KapiProgress,
   KapiPropsForm,
   KapiRadio,
@@ -840,6 +843,16 @@ const entries: Record<string, Entry> = {
   KapiAppFooter: { render: (r) => <KapiAppFooter {...P} ref={r} version="v1" />, tag: "FOOTER" },
   KapiBrandLoader: { render: (r) => <KapiBrandLoader {...P} ref={r} logo={null} />, tag: "DIV" },
   KapiSkipLink: { render: (r) => <KapiSkipLink {...P} ref={r} />, tag: "A" },
+  KapiBottomNav: { render: (r) => <KapiBottomNav {...P} ref={r} items={[]} />, tag: "NAV" },
+  KapiCardAction: {
+    render: (r) => (
+      <KapiCardAction {...P} ref={r} href="/x">
+        Ir
+      </KapiCardAction>
+    ),
+    tag: "A"
+  },
+  KapiProductCard: { render: (r) => <KapiProductCard {...P} ref={r} name="Ir" />, tag: "DIV" },
   KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
   KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
   KapiCallout: { render: (r) => <KapiCallout {...P} ref={r} />, tag: "DIV" },

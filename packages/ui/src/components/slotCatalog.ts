@@ -65,6 +65,8 @@
 
 import { CARD_SLOTS } from "./layout/cardSlots";
 import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
+import { PRODUCT_CARD_SLOTS } from "./layout/productCardSlots";
+import { BOTTOM_NAV_SLOTS } from "./navigation/bottomNavSlots";
 import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
 import { CONTEXT_SLOT_SLOTS } from "./layout/contextSlotSlots";
 import { PANEL_ITEM_SLOTS } from "./layout/panelItemSlots";
@@ -174,6 +176,8 @@ import { TRUNCATE_SLOTS } from "./display/truncateSlots";
 export const KAPI_SLOTS = {
   card: CARD_SLOTS.parts,
   accessCard: ACCESS_CARD_SLOTS.parts,
+  productCard: PRODUCT_CARD_SLOTS.parts,
+  bottomNav: BOTTOM_NAV_SLOTS.parts,
   accountMenu: ACCOUNT_MENU_SLOTS.parts,
   contextSlot: CONTEXT_SLOT_SLOTS.parts,
   panelItem: PANEL_ITEM_SLOTS.parts,
