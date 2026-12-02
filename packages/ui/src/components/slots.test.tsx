@@ -22,6 +22,8 @@ import { KapiWizard } from "./navigation/KapiWizard";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiProductCard } from "./layout/KapiProductCard";
+import { KapiBottomNav } from "./navigation/KapiBottomNav";
 import { KapiAccountMenu } from "./layout/KapiAccountMenu";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
@@ -997,6 +999,40 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           >
             Cuerpo
           </KapiCard>
+        )
+      }
+    ]
+  }),
+  productCard: (m) => ({
+    // Dos renders: con `logo` sale la imagen; sin logo, el ícono (sin la parte `logo`). La acción
+    // (`href`) dibuja `name`; `unavailable`, `status`.
+    renders: [
+      {
+        ui: (
+          <KapiProductCard
+            name="Biblioteca"
+            description="Préstamos y reservas"
+            meta="v2.1"
+            logo="/logo.svg"
+            badges={<span>Nueva</span>}
+            actions={<button type="button">Favorita</button>}
+            href="/biblioteca"
+            unavailable
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  bottomNav: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiBottomNav
+            items={[{ id: "a", label: "Inicio", icon: <span>•</span> }]}
+            activeId="a"
+            classNames={m}
+          />
         )
       }
     ]

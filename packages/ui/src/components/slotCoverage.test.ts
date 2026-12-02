@@ -338,6 +338,26 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     description: "kapi-accesscard__desc",
     affordance: "kapi-accesscard__go"
   },
+  productCard: {
+    root: "kapi-productcard",
+    media: "kapi-productcard__media",
+    logo: "kapi-productcard__logo",
+    badges: "kapi-productcard__badges",
+    body: "kapi-productcard__body",
+    name: "kapi-productcard__name",
+    meta: "kapi-productcard__meta",
+    status: "kapi-productcard__status",
+    description: "kapi-productcard__desc",
+    actions: "kapi-productcard__actions"
+  },
+  bottomNav: {
+    root: "kapi-bottomnav",
+    list: "kapi-bottomnav__list",
+    item: "kapi-bottomnav__item",
+    link: "kapi-bottomnav__link",
+    icon: "kapi-bottomnav__icon",
+    label: "kapi-bottomnav__label"
+  },
   accountMenu: {
     root: "kapi-acct",
     backdrop: "kapi-acct__backdrop",
