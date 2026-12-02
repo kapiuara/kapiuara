@@ -101,11 +101,11 @@ describe("S11 · KapiTabs disabled y size", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("sin disabled ni size el marcado no cambia", () => {
+  it("sin disabled ni size el marcado no cambia (salvo el tamaño por defecto, que se lee en la clase)", () => {
     renderKapi(<KapiTabs aria-label="S" items={[{ id: "a", label: "A" }]} />);
     const list = screen.getByRole("tablist");
     expect(list).not.toHaveAttribute("aria-disabled");
-    expect(list.className).toBe("kapi-tabs kapi-fade-x");
+    expect(list.className).toBe("kapi-tabs kapi-fade-x kapi-tabs--md");
     expect(screen.getByRole("tab")).not.toBeDisabled();
   });
 });

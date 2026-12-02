@@ -1,5 +1,6 @@
 // Pure layout helpers for the KapiOffcanvas companion panel. No React, no DOM: this is what gets tested.
-import { toCssSize } from "./dialogUtils";
+import { toCssWidth } from "./dialogUtils";
+import type { KapiWidth } from "../scaleLogic";
 import { isHorizontalSide, type OffcanvasSide } from "./offcanvasSide";
 
 export const DEFAULT_COMPANION_WIDTH = "400px";
@@ -15,8 +16,8 @@ export const resolveCompanionOrder = (side: OffcanvasSide): CompanionPanelOrder 
   side === "left" ? ["main", "companion"] : ["companion", "main"];
 
 /** Companion width as a CSS length (number → px, numeric string → px, other strings untouched). */
-export const resolveCompanionWidth = (width: number | string | undefined): string =>
-  toCssSize(width, DEFAULT_COMPANION_WIDTH);
+export const resolveCompanionWidth = (width: KapiWidth | undefined): string =>
+  toCssWidth(width, DEFAULT_COMPANION_WIDTH);
 
 /** True when the companion should actually render for this side/state. */
 export const isCompanionActive = (side: OffcanvasSide, companion: { open: boolean } | undefined): boolean =>

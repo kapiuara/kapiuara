@@ -1,5 +1,6 @@
 import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { isFamilyTone, type KapiToneName } from "../tone";
+import type { KapiSize } from "../scaleLogic";
 
 /**
  * Aspecto de `KapiNav`, el mismo vocabulario que el `nav` de Bootstrap:
@@ -12,8 +13,8 @@ export type KapiNavVariant = "underline" | "pills" | "tabs";
 /** Dirección de la lista: `horizontal` (barra superior) o `vertical` (menú lateral). */
 export type KapiNavOrientation = "horizontal" | "vertical";
 
-/** Escala de los enlaces; el alto sale de `--kapi-ctl-h*`, así que acompaña a `density`. */
-export type KapiNavSize = "sm" | "md" | "lg";
+/** Escala de los enlaces (`xs` … `xl`); el alto sale de `--kapi-ctl-h*`, así que acompaña a `density`. */
+export type KapiNavSize = KapiSize;
 
 /**
  * Reparto del espacio en horizontal: `start` · `center` · `end` alinean; `fill` estira cada enlace
@@ -46,7 +47,7 @@ export const navModifiers = ({
   [
     `kapi-nav--${variant}`,
     orientation === "vertical" && "kapi-nav--vertical",
-    size !== "md" && `kapi-nav--${size}`,
+    `kapi-nav--${size}`,
     justify !== "start" && `kapi-nav--${justify}`,
     tone !== undefined &&
       tone !== "primary" &&

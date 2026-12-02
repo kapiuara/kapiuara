@@ -2,6 +2,7 @@ import type { HTMLAttributes, Ref } from "react";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses } from "../rootProps";
+import type { KapiSize } from "../scaleLogic";
 
 /** Textos de `KapiSpinner`. */
 export type KapiSpinnerLabels = {
@@ -11,8 +12,8 @@ export type KapiSpinnerLabels = {
 
 export const DEFAULT_SPINNER_LABELS: KapiSpinnerLabels = { loading: "Cargando" };
 
-/** Tamaños de `KapiSpinner`: los dos que dibuja la hoja base. */
-export type KapiSpinnerSize = "sm" | "md";
+/** Tamaños de `KapiSpinner`: un paso de la escala compartida. */
+export type KapiSpinnerSize = KapiSize;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. */
 export type KapiSpinnerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -20,6 +21,7 @@ export type KapiSpinnerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> 
   ref?: Ref<HTMLDivElement> | undefined;
   /**
    * `sm` mide 20px y entra al lado de un texto; `md` mide 46px y es el de una zona que carga entera.
+   * Los extremos: `xs` 14px (dentro de un control chico), `lg` 64px y `xl` 88px (una pantalla entera).
    * @default "md"
    */
   size?: KapiSpinnerSize | undefined;
@@ -66,9 +68,7 @@ export const KapiSpinner = ({
   // El disco va en un `div`, no en un `span`: `.kapi-spinner` fija `width`/`height` y no declara
   // `display`, así que como inline los ignora. Donde hoy se escribe a mano (el toast) funciona
   // porque el padre es flex y lo blockifica; un componente suelto no puede depender de eso.
-  const disco = (
-    <div className={joinClasses("kapi-spinner", size === "sm" && "kapi-spinner--sm")} aria-hidden="true" />
-  );
+  const disco = <div className={joinClasses("kapi-spinner", `kapi-spinner--${size}`)} aria-hidden="true" />;
 
   if (decorative) {
     return (

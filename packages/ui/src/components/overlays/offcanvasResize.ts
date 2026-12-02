@@ -1,5 +1,6 @@
 // Lógica pura del redimensionado de KapiOffcanvas (ancho por arrastre). Sin React ni DOM.
 import type { OffcanvasSide } from "./offcanvasSide";
+import { isKapiWidthName, KAPI_WIDTH_PX, type KapiWidth } from "../scaleLogic";
 
 export const DEFAULT_OFFCANVAS_MIN_WIDTH = 320;
 /** Tope de respaldo cuando no hay viewport disponible (SSR). */
@@ -55,9 +56,13 @@ export const stepOffcanvasWidth = (
   return null;
 };
 
-/** Número inicial desde number | string | undefined; un string no numérico cae al respaldo. */
-export const resolveInitialWidth = (width: number | string | undefined, fallback: number): number => {
+/**
+ * Número inicial desde el ancho pedido: un nombre de la escala da sus px (`"md"` → 880), un número o
+ * un string en px pasan; cualquier otro string (`"full"`, `"40rem"`) cae al respaldo.
+ */
+export const resolveInitialWidth = (width: KapiWidth | undefined, fallback: number): number => {
   if (typeof width === "number") return Number.isFinite(width) ? width : fallback;
+  if (isKapiWidthName(width)) return KAPI_WIDTH_PX[width];
   if (typeof width === "string") {
     const t = width.trim();
     const m = /^(\d+(?:\.\d+)?)(px)?$/.exec(t);

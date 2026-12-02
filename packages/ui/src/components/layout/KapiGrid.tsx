@@ -10,7 +10,7 @@ import "./gridSpan.css";
 export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz de la grilla. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Espacio entre celdas: número = px, string = largo CSS. Default 12px. */
+  /** Espacio entre celdas: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
   gap?: KapiGap | undefined;
   /** Ancho mínimo de columna (número = px, string = largo CSS): `auto-fit` + `minmax`. Default 220px. */
   min?: number | string | undefined;

@@ -70,7 +70,7 @@ export type KapiStepsProps<Id extends string = string> = Omit<
   current?: NoInfer<Id> | undefined;
   /** Disposición: columna (default) o fila que se acomoda en varias líneas si no entra. */
   orientation?: KapiStepsOrientation | undefined;
-  /** Tamaño del marcador y del texto. */
+  /** Tamaño del marcador y del texto: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiStepsSize | undefined;
   /** Textos de estado para lectores de pantalla (clave `steps`). */
   labels?: KapiLabelsOverride<KapiStepsLabels> | undefined;

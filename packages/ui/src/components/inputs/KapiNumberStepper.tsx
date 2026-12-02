@@ -1,5 +1,13 @@
-import { useEffect, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Minus, Plus } from "lucide-react";
+import { controlSizeName, withControlSize } from "../scaleLogic";
 import "./inputsExtra.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
@@ -35,7 +43,7 @@ export type KapiNumberStepperBaseProps = Omit<
   max?: number | undefined;
   /** Cuánto suman o restan los botones − y +. */
   step?: number | undefined;
-  /** Tamaño del control: `sm` · `md` · `lg`. */
+  /** Tamaño del control: `xs` · `sm` · `md` · `lg` · `xl`, o el alto en px. @default "md" */
   size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
@@ -100,7 +108,7 @@ export const stepperClasses = ({
   size = "md",
   className = ""
 }: { size?: KapiInputSize | undefined; className?: string | undefined } = {}): string =>
-  ["kapi-stepper", `kapi-stepper--${size}`, className].filter(Boolean).join(" ");
+  ["kapi-stepper", `kapi-stepper--${controlSizeName(size)}`, className].filter(Boolean).join(" ");
 
 /**
  * Numeric field with − / + buttons. Controlled with `value`, or uncontrolled with `defaultValue`. Typing is free while focused and is
@@ -196,7 +204,10 @@ export const KapiNumberStepper = ({
   };
 
   const group = (
-    <div className={stepperClasses({ size, className: fieldClassName })}>
+    <div
+      className={stepperClasses({ size, className: fieldClassName })}
+      style={withControlSize<CSSProperties>(size, undefined)}
+    >
       <button
         type="button"
         {...slot(NUMBER_STEPPER_SLOTS, "button", classNames)}

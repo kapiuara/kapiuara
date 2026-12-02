@@ -24,6 +24,7 @@ import { renderSlot, type KapiRender } from "../renderSlot";
 import { slot } from "../slotsLogic";
 import { TABS_SLOTS } from "./tabsSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import type { KapiSize } from "../scaleLogic";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -52,8 +53,8 @@ export type KapiTabItem<Id extends string = string> = {
   render?: KapiRender | undefined;
 };
 
-/** Escala de las pestañas: `sm` para barras compactas, `md` la de siempre (mismo vocabulario que `KapiSegmentedSize`). */
-export type KapiTabsSize = "sm" | "md";
+/** Escala de las pestañas: un paso de la escala compartida (los mismos valores que `KapiSegmentedSize`). */
+export type KapiTabsSize = KapiSize;
 
 /** Partes de `KapiTabs` que acepta `classNames`. */
 export type KapiTabsClassNames = KapiClassNames<"tabs">;
@@ -86,7 +87,7 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   idBase?: string | undefined;
   /** Deshabilita las pestañas enteras (cada una también acepta `disabled`). */
   disabled?: boolean | undefined;
-  /** Escala: `sm` · `md`. @default "md" */
+  /** Escala: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiTabsSize | undefined;
 };
 
@@ -185,7 +186,7 @@ export function KapiTabs<Id extends string = string>({
     <div
       {...rest}
       ref={tablistRef}
-      {...slot(TABS_SLOTS, "root", classNames, "kapi-fade-x", size === "sm" && "kapi-tabs--sm", className)}
+      {...slot(TABS_SLOTS, "root", classNames, "kapi-fade-x", `kapi-tabs--${size}`, className)}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
       role="tablist"

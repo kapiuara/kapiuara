@@ -13,7 +13,7 @@ import { KapiBreadcrumb, type KapiBreadcrumbItem } from "../navigation/KapiBread
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { PAGEHEADER_SLOTS } from "./pageHeaderSlots";
-import { gapValue, type KapiGap } from "./layoutPrimitives";
+import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 
 /** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
 export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
@@ -63,10 +63,11 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   variant?: KapiPageHeaderVariant | undefined;
   /**
    * Sólo con `variant="hero"`: ancho de la columna donde se alinea el contenido (título y
-   * acciones) dentro de la banda, que sigue de borde a borde. Número = px, string = largo CSS CON
-   * unidad. Usá el mismo ancho que la columna de la página para que título y contenido alineen.
+   * acciones) dentro de la banda, que sigue de borde a borde. Un nombre de la escala de anchos
+   * (`sm` … `xl`, `--kapi-width-*`), `full`, número = px o largo CSS CON unidad. Usá el mismo ancho
+   * que la columna de la página (`contentWidth` de `KapiAppFrame`) para que título y contenido alineen.
    */
-  maxWidth?: KapiGap | undefined;
+  maxWidth?: KapiContentWidth | undefined;
   /**
    * Sólo con `variant="hero"`: el contenido que sigue sube y se monta sobre el borde inferior de
    * la banda (tarjetas que «flotan» sobre la marca). Cuánto sube lo da
@@ -192,7 +193,7 @@ export function KapiPageHeader({
   const hero = variant === "hero";
   const collapseOnScroll = collapseOnScrollProp ?? !hero;
   const sticky = stickyProp ?? !hero;
-  const columna = hero ? gapValue(maxWidth) : undefined;
+  const columna = hero ? resolveContentWidth(maxWidth) : undefined;
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);

@@ -39,6 +39,19 @@
   font-size: var(--kapi-fs-xs);
   gap: var(--kapi-space-3);
 }
+.kapi .kapi-filterpill--xs {
+  padding: 1px var(--kapi-space-4);
+  font-size: var(--kapi-fs-2xs);
+  gap: var(--kapi-space-2);
+}
+.kapi .kapi-filterpill--lg {
+  padding: 7px var(--kapi-space-7);
+  font-size: var(--kapi-fs-md);
+}
+.kapi .kapi-filterpill--xl {
+  padding: 9px var(--kapi-space-8);
+  font-size: var(--kapi-fs-lg);
+}
 .kapi .kapi-filterpill:hover {
   background: var(--kapi-surface);
   color: var(--kapi-ink);

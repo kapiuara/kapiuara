@@ -1,5 +1,6 @@
 // Lógica pura compartida por los diálogos (Modal, Confirm, Loading, Offcanvas).
 // Sin React ni DOM real: es lo que se testea.
+import { isKapiWidthName, resolveWidth, type KapiWidth } from "../scaleLogic";
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -13,6 +14,13 @@ export const toCssSize = (size: number | string | undefined, fallback: string): 
   if (!text) return fallback;
   return /^\d+(\.\d+)?$/.test(text) ? `${text}px` : text;
 };
+
+/**
+ * Un ancho de overlay: un nombre de la escala (`sm` … `xl`, `--kapi-width-*`) o `"full"` (100%), y si
+ * no, lo mismo que `toCssSize` (número → px, string numérico → px, otro string tal cual).
+ */
+export const toCssWidth = (width: KapiWidth | undefined, fallback: string): string =>
+  isKapiWidthName(width) || width === "full" ? (resolveWidth(width) as string) : toCssSize(width, fallback);
 
 export type DialogNameInput = {
   /** id del título visible del header. */

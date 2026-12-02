@@ -1000,6 +1000,28 @@
     font-size: var(--kapi-fs-lg);
     border-radius: var(--kapi-radius-lg);
   }
+  /* Los extremos de la escala (xs · xl). Sólo ícono, el cuadrado sigue al paso: sm y lg no lo
+     hacen (miden --kapi-ctl-h) y no se tocan para no mover lo que ya existe. */
+  .kapi-btn--xs {
+    min-height: var(--kapi-ctl-h-xs);
+    padding: 0 var(--kapi-space-4);
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-btn--xl {
+    min-height: var(--kapi-ctl-h-xl);
+    padding: 0 var(--kapi-space-12);
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-xl);
+  }
+  .kapi-btn--xs.kapi-btn--iconbtn {
+    width: var(--kapi-ctl-h-xs);
+    height: var(--kapi-ctl-h-xs);
+  }
+  .kapi-btn--xl.kapi-btn--iconbtn {
+    width: var(--kapi-ctl-h-xl);
+    height: var(--kapi-ctl-h-xl);
+  }
   .kapi-btn--iconbtn {
     width: var(--kapi-ctl-h);
     height: var(--kapi-ctl-h);
@@ -1270,6 +1292,18 @@
     padding: 0 var(--kapi-space-7);
     font-size: var(--kapi-fs-ctl-lg);
   }
+  .kapi-input--xs {
+    height: var(--kapi-ctl-h-xs);
+    padding: 0 var(--kapi-space-4);
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-input--xl {
+    height: var(--kapi-ctl-h-xl);
+    padding: 0 var(--kapi-space-8);
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-lg);
+  }
   /* Input numérico/corto: angosto y centrado (notas, cantidades en celdas). */
   .kapi-input--num {
     width: 84px;
@@ -1312,6 +1346,22 @@
     height: var(--kapi-ctl-h-lg);
     gap: var(--kapi-space-5);
     font-size: var(--kapi-fs-ctl-lg);
+  }
+  .kapi-inputbox--xs {
+    --kapi-inputbox-pad: 8px;
+    --kapi-inputbox-ico: 12px;
+    height: var(--kapi-ctl-h-xs);
+    gap: var(--kapi-space-2);
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-inputbox--xl {
+    --kapi-inputbox-pad: 16px;
+    --kapi-inputbox-ico: 20px;
+    height: var(--kapi-ctl-h-xl);
+    gap: var(--kapi-space-6);
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-lg);
   }
   .kapi-inputbox:focus-within {
     border-color: var(--kapi-primary);
@@ -1675,6 +1725,21 @@
     width: 20px;
     height: 20px;
     border-width: 2.5px;
+  }
+  .kapi-spinner--xs {
+    width: 14px;
+    height: 14px;
+    border-width: 2px;
+  }
+  .kapi-spinner--lg {
+    width: 64px;
+    height: 64px;
+    border-width: 5px;
+  }
+  .kapi-spinner--xl {
+    width: 88px;
+    height: 88px;
+    border-width: 6px;
   }
   .kapi-loading-overlay {
     position: fixed;

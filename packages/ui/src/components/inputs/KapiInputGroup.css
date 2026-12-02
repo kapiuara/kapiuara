@@ -33,6 +33,20 @@
     --kapi-inputgroup-ico: 18px;
     font-size: var(--kapi-fs-ctl-lg);
   }
+  .kapi-inputgroup--xs {
+    --kapi-inputgroup-h: var(--kapi-ctl-h-xs);
+    --kapi-inputgroup-pad: 8px;
+    --kapi-inputgroup-ico: 12px;
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-inputgroup--xl {
+    --kapi-inputgroup-h: var(--kapi-ctl-h-xl);
+    --kapi-inputgroup-pad: 16px;
+    --kapi-inputgroup-ico: 20px;
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-lg);
+  }
   .kapi-inputgroup:focus-within {
     border-color: var(--kapi-primary);
     box-shadow: var(--kapi-ring);

@@ -1,7 +1,7 @@
 import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { dialogNameProps, modalClasses, resolveDismiss } from "./dialogUtils";
+import { dialogNameProps, modalClasses, resolveDismiss, toCssWidth } from "./dialogUtils";
 import type { KapiModalProps } from "./KapiModal";
 import {
   resolveAsideWidth,
@@ -11,6 +11,7 @@ import {
 } from "./splitModalLayout";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
+import type { KapiWidth } from "../scaleLogic";
 import "./KapiModal.css";
 import "./KapiSplitModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -34,8 +35,8 @@ export type KapiSplitModalAside = {
   footer?: ReactNode;
   /** Which side of the main card the aside docks to. Default "left". */
   side?: KapiSplitModalSide | undefined;
-  /** Aside width (number → px, string → any CSS length). Default 380. */
-  width?: number | string | undefined;
+  /** Aside width: a name of the scale (`sm` … `xl`, `full`), number → px, string → any CSS length. Default 380. */
+  width?: KapiWidth | undefined;
   /**
    * X on the aside header: closes just the aside (the parent flips `open`). `closeButton` and
    * `dismissible` of the modal do not hide it: closing the aside never closes the modal.
@@ -94,9 +95,10 @@ const SplitModalDialog = ({
   children,
   footer,
   size = "md",
+  width,
   hideHeader = false,
   className = "",
-  style,
+  style: styleProp,
   id,
   ref: cardRef,
   closeOnBackdrop: closeOnBackdropProp,
@@ -112,6 +114,8 @@ const SplitModalDialog = ({
   dialogRef,
   closing
 }: SplitModalDialogProps) => {
+  // `width` pisa el ancho del paso de `size` (como en KapiModal); el `style` del consumidor gana igual.
+  const style = width === undefined ? styleProp : { width: toCssWidth(width, ""), ...styleProp };
   // Saliendo ya no hay nada que cerrar: Escape, fondo y botones no vuelven a avisar al padre.
   const onClose = closing ? noop : onCloseProp;
   const titleId = useId();

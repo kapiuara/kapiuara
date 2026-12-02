@@ -65,7 +65,8 @@ describe("resolveSteps", () => {
 
 describe("stepsClasses", () => {
   it("orientación y tamaño", () => {
-    expect(stepsClasses("vertical", "md")).toBe("kapi-steps kapi-steps--vertical");
+    expect(stepsClasses("vertical", "md")).toBe("kapi-steps kapi-steps--vertical kapi-steps--md");
     expect(stepsClasses("horizontal", "sm")).toBe("kapi-steps kapi-steps--horizontal kapi-steps--sm");
+    expect(stepsClasses("vertical", "xl")).toBe("kapi-steps kapi-steps--vertical kapi-steps--xl");
   });
 });

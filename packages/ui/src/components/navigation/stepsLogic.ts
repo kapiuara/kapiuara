@@ -1,11 +1,12 @@
+import type { KapiSize } from "../scaleLogic";
 /** Estado de un paso de `KapiSteps`. */
 export type KapiStepStatus = "complete" | "current" | "upcoming" | "error";
 
 /** Disposición de `KapiSteps`. */
 export type KapiStepsOrientation = "vertical" | "horizontal";
 
-/** Tamaño de `KapiSteps`. */
-export type KapiStepsSize = "sm" | "md";
+/** Tamaño de `KapiSteps`: un paso de la escala compartida. */
+export type KapiStepsSize = KapiSize;
 
 export type ResolvedSteps = {
   /** Estado final de cada paso, en el orden de entrada. */
@@ -36,4 +37,4 @@ export const resolveSteps = <Id extends string>(
 
 /** Clases de la lista. Pura y exportada para testear. */
 export const stepsClasses = (orientation: KapiStepsOrientation, size: KapiStepsSize): string =>
-  `kapi-steps kapi-steps--${orientation}${size === "sm" ? " kapi-steps--sm" : ""}`;
+  `kapi-steps kapi-steps--${orientation} kapi-steps--${size}`;

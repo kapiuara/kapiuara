@@ -121,3 +121,23 @@ describe("boxStyle", () => {
     expect(boxStyle({ pad: 8, style: { paddingTop: 1 } }).paddingTop).toBe(1);
   });
 });
+
+describe("espacios con nombre (xs … xl)", () => {
+  it("gap y pad con nombre se resuelven a su token, en las cuatro primitivas", () => {
+    expect(stackProps({ gap: "md" }).style.gap).toBe("var(--kapi-space-md)");
+    expect(clusterProps({ gap: "xs" }).style.gap).toBe("var(--kapi-space-xs)");
+    expect(gridProps({ gap: "xl" }).style.gap).toBe("var(--kapi-space-xl)");
+    expect(gridProps({ gap: "lg", cols: 3, responsive: true }).style.gap).toBe("var(--kapi-space-lg)");
+    expect(boxStyle({ pad: "sm", padX: "lg" })).toEqual({
+      paddingTop: "var(--kapi-space-sm)",
+      paddingBottom: "var(--kapi-space-sm)",
+      paddingLeft: "var(--kapi-space-lg)",
+      paddingRight: "var(--kapi-space-lg)"
+    });
+  });
+
+  it("los numéricos y los largos CSS siguen igual", () => {
+    expect(stackProps({ gap: 6 }).style.gap).toBe("6px");
+    expect(stackProps({ gap: "var(--kapi-space-4)" }).style.gap).toBe("var(--kapi-space-4)");
+  });
+});

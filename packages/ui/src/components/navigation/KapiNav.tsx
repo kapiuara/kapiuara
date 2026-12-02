@@ -83,7 +83,7 @@ type KapiNavOwnProps = {
   variant?: KapiNavVariant | undefined;
   /** `horizontal` (barra superior, se parte en renglones si no entra) o `vertical` (menú lateral). @default "horizontal" */
   orientation?: KapiNavOrientation | undefined;
-  /** Escala de los enlaces: `sm` · `md` · `lg`. @default "md" */
+  /** Escala de los enlaces: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiNavSize | undefined;
   /**
    * Color del activo y de la barra o la píldora: un `KapiTone` o una familia propia de la app

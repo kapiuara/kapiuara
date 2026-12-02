@@ -1,7 +1,11 @@
 import type { CSSProperties } from "react";
+import { resolveSpace, type KapiSpace } from "../scaleLogic";
 
-/** Gap: número = px; string = largo CSS crudo (`"1rem"`, `"var(--x)"`). */
-export type KapiGap = number | string;
+/**
+ * Gap y relleno: un nombre de la escala (`"xs"` … `"xl"`, `--kapi-space-*`), un número (px) o un
+ * largo CSS con unidad (`"1rem"`, `"var(--x)"`).
+ */
+export type KapiGap = KapiSpace;
 
 export type KapiAlign = "start" | "center" | "end" | "stretch";
 export type KapiClusterAlign = KapiAlign | "baseline";
@@ -22,9 +26,18 @@ const JUSTIFY: Record<KapiClusterJustify, string> = {
   between: "space-between"
 };
 
-/** Número -> `Npx`; string -> tal cual; `undefined` -> `undefined` (gana el default del CSS). */
-export const gapValue = (gap: KapiGap | undefined): string | undefined =>
-  gap === undefined ? undefined : typeof gap === "number" ? `${gap}px` : gap;
+/**
+ * Nombre -> su token (`var(--kapi-space-md)`); número -> `Npx`; otro string -> tal cual;
+ * `undefined` -> `undefined` (gana el default del CSS).
+ */
+export const gapValue = (gap: KapiGap | undefined): string | undefined => resolveSpace(gap);
+
+/**
+ * Un largo que NO es un espacio (un alto, un ancho de panel): número -> `Npx`, string -> tal cual. Un
+ * nombre de la escala de espacios no se traduce acá, porque `"md"` como alto no significa 16px.
+ */
+export const lengthValue = (length: number | string | undefined): string | undefined =>
+  typeof length === "number" ? `${length}px` : length;
 
 const compact = (style: CSSProperties): CSSProperties =>
   Object.fromEntries(Object.entries(style).filter(([, v]) => v !== undefined)) as CSSProperties;

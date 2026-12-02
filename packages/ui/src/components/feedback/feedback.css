@@ -260,6 +260,12 @@
   .kapi-progress--lg {
     --kapi-progress-h: 12px;
   }
+  .kapi-progress--xs {
+    --kapi-progress-h: 3px;
+  }
+  .kapi-progress--xl {
+    --kapi-progress-h: 16px;
+  }
   .kapi-progress__head {
     display: flex;
     justify-content: space-between;
@@ -323,6 +329,12 @@
   }
   .kapi-progress--sm .kapi-progress__center {
     font-size: 9px;
+  }
+  .kapi-progress--xs .kapi-progress__center {
+    font-size: 7px;
+  }
+  .kapi-progress--xl .kapi-progress__center {
+    font-size: 21px;
   }
   @media (prefers-reduced-motion: reduce) {
     .kapi-progress__fill,

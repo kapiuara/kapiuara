@@ -40,8 +40,11 @@ const SRC = join(PKG, "src") + "/";
  */
 const TONOS = new Set(["neutral", "primary", "success", "info", "warning", "danger", "error", "auto"]);
 
-/** Vocabulario de tamaño. `full` sólo lo usan los modales, que ocupan la pantalla entera. */
-const TAMANOS = new Set(["sm", "md", "lg", "full"]);
+/**
+ * Vocabulario de tamaño: la escala compartida `xs · sm · md · lg · xl` (`KapiSize`,
+ * `src/components/scaleLogic.ts`). `full` sólo lo usan los modales, que ocupan la pantalla entera.
+ */
+const TAMANOS = new Set(["xs", "sm", "md", "lg", "xl", "full"]);
 
 /**
  * Props `size` que no son el tamaño de un CONTROL, con el motivo. El vocabulario de arriba es la

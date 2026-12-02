@@ -17,7 +17,7 @@ export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
    */
   as?: KapiBoxElement | undefined;
   /**
-   * Relleno interno en los cuatro lados: número = px, string = largo CSS CON unidad
+   * Relleno interno en los cuatro lados: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS CON unidad
    * (`"1rem"`, `"var(--kapi-space-8)"`). Un string sin unidad (`"16"`) lo descarta el navegador en
    * silencio; lo caza `gapSource.test.ts`. Sin `pad` no hay relleno.
    */

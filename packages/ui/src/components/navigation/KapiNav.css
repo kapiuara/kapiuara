@@ -119,6 +119,16 @@
     padding: 0 var(--kapi-space-9);
     font-size: var(--kapi-fs-lg);
   }
+  .kapi-nav--xs .kapi-nav__link {
+    min-height: var(--kapi-ctl-h-xs);
+    padding: 0 var(--kapi-space-4);
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-nav--xl .kapi-nav__link {
+    min-height: var(--kapi-ctl-h-xl);
+    padding: 0 var(--kapi-space-11);
+    font-size: var(--kapi-fs-xl);
+  }
 
   /* Reparto del ancho (sólo horizontal). */
   .kapi-nav--center .kapi-nav__list {

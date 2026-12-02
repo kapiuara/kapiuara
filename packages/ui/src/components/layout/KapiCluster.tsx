@@ -10,7 +10,7 @@ import "./layout-primitives.css";
 export type KapiClusterProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Espacio entre hijos: número = px, string = largo CSS. Default 12px. */
+  /** Espacio entre hijos: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
   gap?: KapiGap | undefined;
   /** Distribución en el eje principal (`justify-content`). */
   justify?: KapiClusterJustify | undefined;
