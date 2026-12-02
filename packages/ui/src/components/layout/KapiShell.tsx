@@ -9,15 +9,13 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
-import { KapiReopenContext, useReopenBusState } from "./reopenBus";
-import { ReopenBusButton } from "./reopenBusButton";
 import "../navigation/navigation.css";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
  * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
  */
-/** Partes de `KapiShell` que acepta `classNames`: `root`, `content` (el `<main>`) y `reopen`. */
+/** Partes de `KapiShell` que acepta `classNames`: `root` y `content` (el `<main>`). */
 export type KapiShellClassNames = KapiClassNames<"shell">;
 
 export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -153,55 +151,35 @@ export const KapiShell = ({
     onMenu: contextMenuItems?.length ? (x, y) => setMenu({ x, y }) : undefined
   });
 
-  /* El bus de «reabrir el panel» vive acá porque el panel y el contenido son ramas HERMANAS: el
-     slot cuelga de `{panel}` y la cabecera de `<main>{children}</main>`, así que el único ancestro
-     común es esta cáscara. Ver `reopenBus.ts` para por qué el botón se mudó a la cabecera. */
-  const reopenBus = useReopenBusState(true);
-  const reopenInfo = reopenBus.info;
-
   return (
     <KapiRootScope wiring={root}>
-      <KapiReopenContext.Provider value={reopenBus}>
-        <div
-          {...(root.dir ? { dir: root.dir } : {})}
-          {...rest}
-          {...slot(SHELL_SLOTS, "root", classNames, className)}
-          {...root.attrs}
-        >
-          {rail}
-          {panel}
-          {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
+      <div
+        {...(root.dir ? { dir: root.dir } : {})}
+        {...rest}
+        {...slot(SHELL_SLOTS, "root", classNames, className)}
+        {...root.attrs}
+      >
+        {rail}
+        {panel}
+        {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
-            {/* Reabrir el panel plegado cuando la página no trae `KapiPageHeader` que lo aloje.
-                Va DENTRO del contenido y no flotando encima: un elemento del flujo reserva su
-                lugar, así que no tapa texto nunca. El precio es que se va con el scroll, y es el
-                precio correcto —una página con cabecera `sticky` lo conserva a mano—. Antes este
-                lugar lo ocupaba un `padding-top` de 58px puesto justamente para despejar el botón
-                flotante: mismo espacio, ahora con el botón adentro. Ver `reopenBus.ts`. */}
-            {reopenInfo && reopenBus.owner === null && (
-              <ReopenBusButton
-                info={reopenInfo}
-                {...slot(SHELL_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
-              />
-            )}
-            {children}
-          </main>
-          {panelRight}
-          {overlays}
-          {menu && contextMenuItems && (
-            <KapiContextMenu
-              open
-              x={menu.x}
-              y={menu.y}
-              items={contextMenuItems}
-              onClose={() => setMenu(null)}
-            />
-          )}
-        </div>
-      </KapiReopenContext.Provider>
+        <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
+          {children}
+        </main>
+        {panelRight}
+        {overlays}
+        {menu && contextMenuItems && (
+          <KapiContextMenu
+            open
+            x={menu.x}
+            y={menu.y}
+            items={contextMenuItems}
+            onClose={() => setMenu(null)}
+          />
+        )}
+      </div>
     </KapiRootScope>
   );
 };
