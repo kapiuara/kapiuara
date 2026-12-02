@@ -57,6 +57,22 @@ export type {
   KapiAccountMenuLabels,
   KapiAccountMenuPlacement
 } from "./KapiAccountMenu";
+export { KapiAppBar } from "./KapiAppBar";
+export type { KapiAppBarClassNames, KapiAppBarProps, KapiCompact } from "./KapiAppBar";
+export { KapiAccountButton, DEFAULT_ACCOUNT_BUTTON_LABELS } from "./KapiAccountButton";
+export type {
+  KapiAccountButtonClassNames,
+  KapiAccountButtonLabels,
+  KapiAccountButtonMenuProps,
+  KapiAccountButtonProps
+} from "./KapiAccountButton";
+export { KapiAppLauncher, DEFAULT_APP_LAUNCHER_LABELS } from "./KapiAppLauncher";
+export type {
+  KapiAppLauncherClassNames,
+  KapiAppLauncherItem,
+  KapiAppLauncherLabels,
+  KapiAppLauncherProps
+} from "./KapiAppLauncher";
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {
   KapiNotification,

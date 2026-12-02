@@ -21,9 +21,10 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (160)
+  // Componentes, contextos y constantes con prefijo Kapi (163)
   "KapiAccessCard",
   "KapiAccordion",
+  "KapiAccountButton",
   "KapiAccountMenu",
   "KapiAlert",
   "KapiAnchor",
@@ -147,7 +148,9 @@ const PUBLIC_RUNTIME_API = [
   "KapiSheetHead",
   "KapiSheetHeaderCell",
   "KapiSheetRow",
+  "KapiAppBar",
   "KapiAppFrame",
+  "KapiAppLauncher",
   "KapiShell",
   "KapiShortcutsHelp",
   "KapiSkeleton",
@@ -222,7 +225,9 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (79)
+  // Textos y valores por defecto (81)
+  "DEFAULT_ACCOUNT_BUTTON_LABELS",
+  "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -479,7 +484,18 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (648)
+  // Tipos y componentes con prefijo Kapi (659)
+  "KapiAppBarClassNames",
+  "KapiAppBarProps",
+  "KapiCompact",
+  "KapiAccountButtonClassNames",
+  "KapiAccountButtonLabels",
+  "KapiAccountButtonMenuProps",
+  "KapiAccountButtonProps",
+  "KapiAppLauncherClassNames",
+  "KapiAppLauncherItem",
+  "KapiAppLauncherLabels",
+  "KapiAppLauncherProps",
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
