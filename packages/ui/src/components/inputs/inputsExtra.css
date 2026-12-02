@@ -406,19 +406,19 @@
   }
   .kapi-seg__btn.is-on[data-color="success"] .kapi-seg__n {
     background: var(--kapi-success);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-success-fg);
   }
   .kapi-seg__btn.is-on[data-color="warning"] .kapi-seg__n {
     background: var(--kapi-warning);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-warning-fg);
   }
   .kapi-seg__btn.is-on[data-color="danger"] .kapi-seg__n {
     background: var(--kapi-danger);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-danger-fg);
   }
   .kapi-seg__btn.is-on[data-color="info"] .kapi-seg__n {
     background: var(--kapi-info);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-info-fg);
   }
 
   /* ---------- Segmented: escala `sm` y estados ---------- */
