@@ -3,6 +3,8 @@ import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiDensity } from "../../hooks/densityLogic";
 import type { KapiTheme } from "../../hooks/useKapiTheme";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiAccent } from "../../hooks/accentLogic";
+import type { KapiInstitution } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiClassNames } from "../slotCatalog";
@@ -60,6 +62,21 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * separado (un esquema que falta no hereda del otro).
    */
   brandTheme?: KapiBrandTheme | undefined;
+  /**
+   * Preset de la INSTITUCIÓN: lo común a todos sus sistemas (fondos y neutros de los dos esquemas,
+   * tipografía y radios), definido una sola vez en `KAPI_INSTITUTIONS`. Es la capa de abajo:
+   * `brandTheme` le gana clave por clave y el color de cada sistema va en `accent`. `"ucu"` toma
+   * Public Sans y Bricolage Grotesque, que carga la app (sin ellas cae en Roboto).
+   */
+  institution?: KapiInstitution | undefined;
+  /**
+   * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
+   * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema
+   * hasta leerse (AA, 4,5:1) sobre el fondo y la tarjeta, y de él salen el hover, el tinte, el
+   * borde y la tinta encima. Así los sistemas de una institución comparten el marco y se
+   * distinguen por el color. El acento que elija la persona (`setAccent`) le sigue ganando.
+   */
+  accent?: KapiAccent | undefined;
   /**
    * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
    * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
@@ -127,6 +144,8 @@ export const KapiShell = ({
   contentClassName = "",
   storageNamespace,
   brandTheme,
+  institution,
+  accent,
   toneFamilies,
   density,
   theme,
@@ -138,6 +157,8 @@ export const KapiShell = ({
   const root = useKapiRootWiring({
     storageNamespace,
     brandTheme,
+    institution,
+    accent,
     toneFamilies,
     density,
     theme,

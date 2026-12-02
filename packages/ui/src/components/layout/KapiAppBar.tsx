@@ -4,10 +4,13 @@ import { renderSlot, type KapiRender } from "../renderSlot";
 import { slot } from "../slotsLogic";
 import { APP_BAR_SLOTS } from "./appBarSlots";
 import { compactMode, type KapiCompact } from "./appBarLogic";
-import { gapValue, type KapiGap } from "./layoutPrimitives";
+import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppBar.css";
 
 export type { KapiCompact } from "./appBarLogic";
+
+/** Cómo lleva la barra el color del sistema: nada, una franja arriba o el fondo entero en tono. */
+export type KapiAppBarAccent = "none" | "stripe" | "tonal";
 
 /**
  * Partes de `KapiAppBar` que acepta `classNames`: `root`, `inner`, `leading`, `brand`, `title`,
@@ -56,9 +59,19 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
   /**
    * Ancho máximo del contenido de la barra, centrado: el de la columna de la página, así el logo
    * queda alineado con el borde del contenido. Número = px, string = largo CSS CON unidad. El fondo
-   * y la línea de abajo siguen yendo de borde a borde.
+   * y la línea de abajo siguen yendo de borde a borde. Acepta la misma escala que `contentWidth` de
+   * `KapiAppFrame` (`"sm"` · `"md"` · `"lg"` · `"xl"`, los tokens `--kapi-width-*`), `"full"`, un
+   * número (px) o un largo CSS con unidad.
    */
-  maxWidth?: KapiGap | undefined;
+  maxWidth?: KapiContentWidth | undefined;
+  /**
+   * El color del sistema en la barra, para reconocer de un vistazo en qué sistema estás:
+   * `"stripe"` dibuja una franja arriba (`--kapi-appbar-accent-size`, 3px) y `"tonal"` tiñe el fondo
+   * (`--kapi-primary-soft`). Los dos salen de `--kapi-primary`, o sea del `accent` de la raíz; se
+   * ajustan con `--kapi-appbar-accent` y `--kapi-appbar-tonal-bg`. `"none"` deja la barra neutra.
+   * @default "none"
+   */
+  accent?: KapiAppBarAccent | undefined;
   /**
    * Cuándo se compacta (esconde el título y la navegación; las herramientas quedan): `"auto"` en el
    * celular (≤ 768px), `true` siempre, `false` nunca.
@@ -113,13 +126,14 @@ export function KapiAppBar({
   account,
   maxWidth,
   compact,
+  accent = "none",
   as: Root = "div",
   className,
   classNames,
   style,
   ...rest
 }: KapiAppBarProps) {
-  const max = gapValue(maxWidth);
+  const max = resolveContentWidth(maxWidth);
   const vars = (max === undefined ? {} : { "--kapi-appbar-max": max }) as Record<string, string>;
   const hasBrand = brand != null || title != null;
   const brandContent = (
@@ -136,6 +150,7 @@ export function KapiAppBar({
       ref={ref as Ref<HTMLDivElement>}
       {...slot(APP_BAR_SLOTS, "root", classNames, className)}
       data-compact={compactMode(compact)}
+      {...(accent === "none" ? {} : { "data-accent": accent })}
       style={{ ...vars, ...style }}
     >
       <div {...slot(APP_BAR_SLOTS, "inner", classNames)}>

@@ -92,6 +92,7 @@ export {
   zoomAt
 } from "./components/overlays/viewportLogic";
 export { KAPI_SLOTS } from "./components/slotCatalog";
+export { KAPI_ACCENTS, resolveAccent } from "./hooks/accentLogic";
 export { depsChanged } from "./hooks/asyncResourceLogic";
 export {
   contrastRatio,
@@ -111,6 +112,7 @@ export {
 } from "./hooks/downloadLogic";
 export { EMPTY_ELEMENT_SIZE, sameSize } from "./hooks/elementSizeLogic";
 export { groupHotkeys, hotkeyKeys, hotkeyRegistry } from "./hooks/hotkeyRegistry";
+export { KAPI_INSTITUTIONS, composeBrandTheme } from "./hooks/institutionLogic";
 export { SERVER_ONLINE_STATUS } from "./hooks/onlineStatusLogic";
 export { onViewportChange, rafThrottle } from "./hooks/rafThrottle";
 export { extendRange, rangeBetween, toggleWithRange } from "./hooks/rangeSelectLogic";

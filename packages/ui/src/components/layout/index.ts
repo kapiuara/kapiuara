@@ -58,7 +58,8 @@ export type {
   KapiAccountMenuPlacement
 } from "./KapiAccountMenu";
 export { KapiAppBar } from "./KapiAppBar";
-export type { KapiAppBarClassNames, KapiAppBarProps, KapiCompact } from "./KapiAppBar";
+export type { KapiAppBarAccent, KapiAppBarClassNames, KapiAppBarProps, KapiCompact } from "./KapiAppBar";
+export type { KapiContentWidth, KapiWidthName } from "./frameLogic";
 export { KapiAccountButton, DEFAULT_ACCOUNT_BUTTON_LABELS } from "./KapiAccountButton";
 export type {
   KapiAccountButtonClassNames,

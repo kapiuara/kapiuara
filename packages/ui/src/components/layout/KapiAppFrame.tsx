@@ -3,6 +3,7 @@ import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { gapValue, type KapiGap } from "./layoutPrimitives";
 import { FRAME_SLOTS } from "./frameSlots";
+import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
 
 /**
@@ -93,6 +94,22 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * @default "main"
    */
   contentAs?: "main" | "section" | "div" | undefined;
+  /**
+   * Ancho máximo del contenido: una columna centrada dentro del `<main>`. Un nombre de la escala
+   * compartida (`"sm"` · `"md"` · `"lg"` · `"xl"`, los tokens `--kapi-width-*`), `"full"` (de borde a
+   * borde, lo mismo que no pasarlo), un número (px) o cualquier largo CSS (`"70ch"`) como escape.
+   * El fondo y el scroll siguen siendo del `<main>` entero; sólo la columna se angosta. Para que la
+   * marca de la `KapiAppBar` caiga sobre el borde de la columna, pasale el mismo valor a su
+   * `maxWidth`.
+   */
+  contentWidth?: KapiContentWidth | undefined;
+  /**
+   * Barra inferior del celular, típicamente una `KapiBottomNav`. Va como último hijo de la raíz,
+   * fuera del `<main>` que scrollea: una barra fija dentro de una zona con scroll, `transform` o
+   * `container-type` quedaría anclada a esa zona. Mientras se ve, el contenido ya suma su alto al
+   * relleno de abajo (`--kapi-bottomnav-space`).
+   */
+  bottomNav?: ReactNode;
   /** Clases por parte: `classNames={{ content: "mi-contenido" }}`. Se suman a las propias. */
   classNames?: KapiAppFrameClassNames | undefined;
 };
@@ -157,11 +174,14 @@ export function KapiAppFrame({
   panelWidth,
   before,
   contentId,
+  contentWidth,
+  bottomNav,
   className,
   classNames,
   style,
   ...rest
 }: KapiAppFrameProps) {
+  const columna = resolveContentWidth(contentWidth);
   const alto = gapValue(headerHeight);
   const relleno = gapValue(contentPadding);
   const anchoPanel = gapValue(panelWidth);
@@ -170,7 +190,8 @@ export function KapiAppFrame({
   const vars = {
     ...(alto === undefined ? {} : { "--kapi-frame-header": alto }),
     ...(relleno === undefined ? {} : { "--kapi-frame-pad": relleno }),
-    ...(anchoPanel === undefined ? {} : { "--kapi-frame-panel": anchoPanel })
+    ...(anchoPanel === undefined ? {} : { "--kapi-frame-panel": anchoPanel }),
+    ...(columna === undefined ? {} : { "--kapi-frame-max": columna })
   } as Record<string, string>;
 
   return (
@@ -199,10 +220,15 @@ export function KapiAppFrame({
           tabIndex={-1}
           {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
         >
-          {children}
+          {columna === undefined ? (
+            children
+          ) : (
+            <div {...slot(FRAME_SLOTS, "column", classNames)}>{children}</div>
+          )}
         </Contenido>
         {panelRight}
       </div>
+      {bottomNav}
     </div>
   );
 }

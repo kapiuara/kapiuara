@@ -77,6 +77,17 @@
     margin-inline-start: auto;
   }
 
+  /* El color del sistema (`accent`): la misma barra en toda la familia, con el `--kapi-primary` de la
+     raíz como franja arriba o como fondo en tono. La franja es una sombra interior y no un borde:
+     no le suma alto a la barra ni corre su contenido. */
+  .kapi-appbar[data-accent="stripe"] {
+    box-shadow: inset 0 var(--kapi-appbar-accent-size, 3px) 0 var(--kapi-appbar-accent, var(--kapi-primary));
+  }
+  .kapi-appbar[data-accent="tonal"] {
+    background: var(--kapi-appbar-tonal-bg, var(--kapi-primary-soft));
+    border-bottom-color: var(--kapi-primary-border);
+  }
+
   /* Compacta: el título se esconde a la vista (sigue en el árbol de accesibilidad, mismo recorte que
      `.kapi-sr-only`) y la navegación sale; las herramientas y la cuenta quedan. */
   .kapi-appbar[data-compact="always"] {
