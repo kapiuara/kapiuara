@@ -36,6 +36,9 @@ import { KapiNotificationBell } from "./layout/KapiNotificationBell";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
 import { KapiAppFrame } from "./layout/KapiAppFrame";
+import { KapiAuthLayout } from "./layout/KapiAuthLayout";
+import { KapiAppFooter } from "./layout/KapiAppFooter";
+import { KapiBrandLoader } from "./feedback/KapiBrandLoader";
 import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
 import { KapiSelect } from "./inputs/KapiSelect";
@@ -1440,6 +1443,27 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  authLayout: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiAuthLayout classNames={m} brand="Marca" aside={<p>Acceso</p>} footer="Pie">
+            <h1>Ingresar</h1>
+          </KapiAuthLayout>
+        )
+      }
+    ]
+  }),
+  appFooter: (m) => ({
+    renders: [
+      {
+        ui: <KapiAppFooter classNames={m} copyright="© 2026" links={<a href="/a">Ayuda</a>} version="v1" />
+      }
+    ]
+  }),
+  brandLoader: (m) => ({
+    renders: [{ ui: <KapiBrandLoader classNames={m} logo={<svg width="10" height="10" />} /> }]
   }),
   frame: (m) => ({
     renders: [
