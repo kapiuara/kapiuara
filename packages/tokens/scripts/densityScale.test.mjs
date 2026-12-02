@@ -27,7 +27,7 @@ describe("la escala de densidad de tokens.css", () => {
   const { light } = parseTokensCss(css);
   /* Los cinco altos de control son UNA escala (xs < sm < md < lg < xl). `--kapi-row-y` va con ellos en el
      mismo eje —qué tan apretada está la interfaz— pero no es parte de esa escala: una tabla no es
-     un control. Por eso se ordena contra su propia base y no entra en la comparación sm/md/lg. */
+     un control. Por eso se ordena contra su propia base y no entra en la comparación xs…xl. */
   const scale = ["--kapi-ctl-h-xs", "--kapi-ctl-h-sm", "--kapi-ctl-h", "--kapi-ctl-h-lg", "--kapi-ctl-h-xl"];
   const ROW_Y = "--kapi-row-y";
   const movidos = [...scale, ROW_Y];

@@ -1443,7 +1443,7 @@ Tamaños».
 - **`sm`, `md` y `lg` se ven igual que antes**: `xs` y `xl` son los extremos nuevos. `md` sigue siendo el
   default.
 - **Los tokens** son `--kapi-ctl-h-xs` … `--kapi-ctl-h-xl` (alto de control, con `--kapi-ctl-h-md` como
-  alias de `--kapi-ctl-h`), `--kapi-space-xs` … `--kapi-space-xl` (alias de la escala numérica, que sigue)
+  alias de `--kapi-ctl-h` que se resuelve en la raíz: para un alto local se escribe `--kapi-ctl-h`, no el alias), `--kapi-space-xs` … `--kapi-space-xl` (alias de la escala numérica, que sigue)
   y `--kapi-width-sm` … `--kapi-width-xl`. Los altos de control se mueven con `density` y, con puntero
   grueso, `xs` sube a `--kapi-tap` igual que `sm`.
 - **Los espacios con nombre miden lo mismo que en Mantine**, así un `gap="md"` copiado de un front migrado
