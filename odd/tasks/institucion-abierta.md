@@ -118,7 +118,7 @@ equivocada en silencio. `DEMO-portal` no es un repo git, así que no hay commit 
 **L9** — Decisión del dueño sobre tipografías, 2026-12-02, textual: _«haceo de la mejro forma para
 que la libirar siprote todo sola no qeuir ocosa como fdspewdente de fuente extenr asimepre de
 ultiam desaxargal»_ y _«me gutraba roboto»_. O sea: que la librería lo soporte todo sola, nada
-dependiente de una fuente externa, y de última que se descargue. Resuelto en `6d02b52e`:
+dependiente de una fuente externa, y de última que se descargue. Resuelto en `541424e9`:
 
 - Dos entradas opt-in nuevas con el mecanismo que ya existía (`scripts/standalone-css.mjs` copia la
   hoja **verbatim**, sin pasarla por Vite, así el `@import` lo resuelve el bundler del consumidor):
