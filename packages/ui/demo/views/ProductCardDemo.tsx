@@ -18,6 +18,16 @@ const LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48"><rect x="0" y="8" width="32" height="32" rx="9" fill="#5b3fd1"/><text x="44" y="33" font-family="sans-serif" font-size="22" font-weight="700" fill="#2b2140">Agenda</text></svg>'
 )}`;
 
+/** Una «foto» de ejemplo (degradé) para `mediaFit="cover"`: llena el área de borde a borde. */
+const FOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3fd1"/><stop offset="1" stop-color="#1f9d8a"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><circle cx="250" cy="50" r="28" fill="#ffffff" opacity="0.5"/></svg>'
+)}`;
+
+/** Un símbolo (isotipo) de ejemplo para `symbol`: la imagen va dentro del recuadro de color. */
+const SIMBOLO = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="none" stroke="#ffffff" stroke-width="5"/><circle cx="24" cy="24" r="4" fill="#ffffff"/></svg>'
+)}`;
+
 type Product = {
   id: string;
   name: string;
@@ -167,6 +177,36 @@ export const ProductCardDemo = () => (
   >
     <DemoCard title="Grilla de productos">
       <ProductGrid />
+    </DemoCard>
+    <DemoCard title="Medios: imagen a sangre, símbolo y fondo propio">
+      <p className="kapi-muted" style={{ marginTop: 0 }}>
+        mediaFit=&quot;cover&quot; llena el área con la imagen; symbol pone una imagen dentro del recuadro en
+        lugar del ícono. El fondo del área se cambia con --kapi-productcard-media-bg, sin pisar selectores.
+      </p>
+      <KapiGrid min={220} gap={16}>
+        <KapiProductCard
+          name="Galería"
+          description="Fotos de eventos y actividades."
+          logo={FOTO}
+          mediaFit="cover"
+          href="#/estructura/producto"
+        />
+        <KapiProductCard
+          name="Radar"
+          description="Seguimiento de solicitudes en curso."
+          meta="v2.0"
+          symbol={SIMBOLO}
+          tone="info"
+          href="#/estructura/producto"
+        />
+        <KapiProductCard
+          name="Agenda"
+          description="El mismo logo sobre un panel de marca."
+          logo={LOGO}
+          href="#/estructura/producto"
+          style={{ ["--kapi-productcard-media-bg" as string]: "var(--kapi-primary-bg)" }}
+        />
+      </KapiGrid>
     </DemoCard>
     <DemoCard title="Card con acción estirada">
       <KapiCard
