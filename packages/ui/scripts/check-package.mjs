@@ -111,8 +111,16 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * los fronts pide (el `Nav` de reactstrap). Techo a 38.400 (~3% sobre 37.241), el criterio de
  * siempre. `index.js` bajó solo a 7.646 (era 10.303): el techo se BAJA a 8.000 (~4,6% de aire),
  * porque un techo con 3 kB de holgura ya no vigila nada.
+ *
+ * Medido 2026-12-02 en el CI del PR del chrome de familia (0.37.0): `kapi.css` 39.867, PASADO por
+ * 1.467 bytes, e `index.js` 7.994, a 6 bytes del suyo. Lo que entró es una familia entera, a
+ * propósito: diez componentes de chrome (`KapiAppBar`, `KapiAccountButton`, `KapiAppLauncher`,
+ * `KapiProductCard`, `KapiCardAction`, `KapiBottomNav`, `KapiAuthLayout`, `KapiSkipLink`,
+ * `KapiAppFooter`, `KapiBrandLoader`) más la variante hero de `KapiPageHeader`, para que cada
+ * sistema deje de escribir su chrome a mano (el Portal UCU traía ~1.300 líneas de CSS propio para
+ * eso). Se decide que sí. Techos a 41.100 y 8.250 (~3% sobre cada medición), el criterio de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 38_400, "dist/index.js": 8_000 };
+const TECHOS_GZIP = { "dist/kapi.css": 41_100, "dist/index.js": 8_250 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
