@@ -35,6 +35,14 @@ familia y aun así se distinguen:
 del dueño, y S1 dice que por ahora se queda), y el portal migrado (doce minors de salto y 75 reglas
 de compatibilidad: su propia tarea).
 
+**S6.** Requisito nuevo del dueño (2026-12-02), textual: _«haceo de la mejro forma para que la
+libirar siprote todo sola no qeuir ocosa como fdspewdente de fuente extenr asimepre de ultiam
+desaxargal»_ y _«me gutraba roboto»_. O sea: la librería tiene que servir sus tipografías **sola**,
+sin depender de una fuente externa, y de última descargarla. Alcance: publicar una entrada opt-in
+por cada juego de familias que la librería nombre, con los paquetes como peers **opcionales** (la
+regla de cero dependencias de runtime no se toca), y un gate que impida que un preset prometa una
+familia que la librería no sirve. Fuera de alcance: empaquetar los woff2 dentro de `@kapiuara/ui`.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Evidencia |
@@ -43,6 +51,9 @@ de compatibilidad: su propia tarea).
 | T2 | S4 | inline | hecha | `kapiuara-site bfcafc4` · 16/16, typecheck y build verdes |
 | T3 | S4 | inline | hecha | `ucugestion-v2 c45d9ee` · 89/89 · capturas claro y oscuro |
 | T4 | S4 | inline | hecha, bloqueada para instalar | typecheck y build verdes con la 0.43 enlazada local |
+| T5 | S6 | inline | hecha | `541424e9` · RED → GREEN con 3 gates nuevos · visual 495 verdes y **cero fotos movidas** |
+| T6 | S6 | inline | hecha | site `3ea22d5` 16/16 · gestión `3e52073` 89/89 (**inerte hasta la 0.43**) · portal medido en navegador: 0 pedidos a Google |
+| T7 | S6 | inline | hecha | `0af7699f` · resello de la huella 272 → 273 archivos · `pnpm check` 530/530 |
 
 - **T1** — `institution` acepta un preset además del nombre. Toca `institutionLogic.ts`
   (`KapiBrandLayers` y el resolver de `composeBrandTheme`), los dos sitios de declaración de la
