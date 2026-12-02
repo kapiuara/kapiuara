@@ -1,0 +1,94 @@
+/* KapiAuthLayout · marco de las pantallas de acceso (ingresar, 2FA, elegir cuenta…).
+   Una sola grilla para los dos tamaños, sin `matchMedia`: en escritorio la banda ocupa la
+   columna de inicio de arriba abajo y el formulario la otra, con el pie debajo del formulario;
+   en el celular todo va en una columna y la banda pasa arriba, compacta. Los tres hijos son
+   hermanos directos de la grilla, así cada uno conserva su landmark (`<main>`, `<footer>`). */
+.kapi .kapi-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "band main"
+    "band footer";
+  min-height: 100dvh;
+  background: var(--kapi-bg);
+  color: var(--kapi-ink);
+}
+
+/* La banda de marca: mismo degradé que `KapiPageHeader variant="hero"` (primario hacia
+   `--kapi-primary-ink`, que se aleja de `--kapi-primary-fg` en los dos temas). */
+.kapi .kapi-auth__band {
+  grid-area: band;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-18);
+  padding: var(--kapi-space-18) var(--kapi-space-18);
+  background: var(--kapi-auth-band-bg, linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink)));
+  color: var(--kapi-auth-band-fg, var(--kapi-primary-fg));
+}
+.kapi .kapi-auth__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-6);
+  font-size: var(--kapi-fs-lg);
+  font-weight: 700;
+}
+/* El texto de la banda se asienta en el centro del alto que sobra debajo de la marca. */
+.kapi .kapi-auth__aside {
+  margin-block: auto;
+  max-width: 32rem;
+  font-size: var(--kapi-fs-md);
+  line-height: 1.5;
+}
+
+.kapi .kapi-auth__main {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--kapi-space-18) var(--kapi-space-12);
+  /* Destino de «saltar al contenido» (`tabindex="-1"`): recibe foco por código, no con Tab, así
+     que el anillo sólo marcaría un salto que el usuario ya ve. */
+  outline: none;
+}
+.kapi .kapi-auth__form {
+  width: 100%;
+  max-width: var(--kapi-auth-form, 26rem);
+}
+
+.kapi .kapi-auth__footer {
+  grid-area: footer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kapi-space-3) var(--kapi-space-8);
+  padding: var(--kapi-space-8) var(--kapi-space-12);
+  color: var(--kapi-muted);
+  font-size: var(--kapi-fs-xs);
+}
+
+/* Celular: una columna, la banda arriba y compacta (marca y texto en un bloque corto). Mismo
+   corte que el shell (`SHELL_MOBILE_QUERY`). */
+@media (max-width: 768px) {
+  .kapi .kapi-auth {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "band"
+      "main"
+      "footer";
+  }
+  .kapi .kapi-auth__band {
+    gap: var(--kapi-space-6);
+    padding: var(--kapi-space-10) var(--kapi-space-8);
+  }
+  .kapi .kapi-auth__aside {
+    margin-block: 0;
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi .kapi-auth__main {
+    align-items: flex-start;
+    padding: var(--kapi-space-12) var(--kapi-space-8);
+  }
+}

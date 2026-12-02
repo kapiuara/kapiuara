@@ -15,9 +15,16 @@ import { KapiBreadcrumb, type KapiBreadcrumbItem } from "../navigation/KapiBread
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { PAGEHEADER_SLOTS } from "./pageHeaderSlots";
+import { gapValue, type KapiGap } from "./layoutPrimitives";
 
 /** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `reopen`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
 export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
+
+/**
+ * Forma de la cabecera: `"default"` es la barra de página de siempre; `"hero"` es la banda de
+ * marca a todo el ancho (portadas: inicio, mis aplicaciones, perfil).
+ */
+export type KapiPageHeaderVariant = "default" | "hero";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
@@ -44,9 +51,37 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * actual). Vacío u omitido: no se dibuja nada. Se ocultan con la cabecera colapsada.
    */
   breadcrumbs?: readonly KapiBreadcrumbItem[] | undefined;
-  /** Se reduce a una barra compacta al scrollear. */
+  /**
+   * `"hero"`: banda de marca a todo el ancho. El fondo es un degradé del color primario (sigue a
+   * `brandTheme` y al tema oscuro solo) y la tinta es `--kapi-primary-fg`; los dos se pisan con
+   * las variables `--kapi-pageheader-hero-bg` y `--kapi-pageheader-hero-fg`. Dentro de
+   * `KapiAppFrame` se come el relleno del contenido para llegar de borde a borde. Con `"hero"`,
+   * `sticky` y `collapseOnScroll` pasan a `false` por defecto: una portada no se pega ni se achica.
+   * @default "default"
+   */
+  variant?: KapiPageHeaderVariant | undefined;
+  /**
+   * Sólo con `variant="hero"`: ancho de la columna donde se alinea el contenido (título y
+   * acciones) dentro de la banda, que sigue de borde a borde. Número = px, string = largo CSS CON
+   * unidad. Usá el mismo ancho que la columna de la página para que título y contenido alineen.
+   */
+  maxWidth?: KapiGap | undefined;
+  /**
+   * Sólo con `variant="hero"`: el contenido que sigue sube y se monta sobre el borde inferior de
+   * la banda (tarjetas que «flotan» sobre la marca). Cuánto sube lo da
+   * `--kapi-pageheader-overlap` (default `var(--kapi-space-18)`). Pide que la banda no sea
+   * `sticky`.
+   */
+  overlap?: boolean | undefined;
+  /**
+   * Se reduce a una barra compacta al scrollear.
+   * @default true (false con `variant="hero"`)
+   */
   collapseOnScroll?: boolean | undefined;
-  /** `position: sticky; top: 0`. */
+  /**
+   * `position: sticky; top: 0`.
+   * @default true (false con `variant="hero"`)
+   */
   sticky?: boolean | undefined;
   /** Contenedor con scroll (default: viewport). */
   scrollRoot?: Element | null | undefined;
@@ -126,15 +161,23 @@ export function KapiPageHeader({
   actions,
   chip,
   breadcrumbs,
-  collapseOnScroll = true,
-  sticky = true,
+  variant = "default",
+  maxWidth,
+  overlap = false,
+  collapseOnScroll: collapseOnScrollProp,
+  sticky: stickyProp,
   scrollRoot = null,
   responsive = true,
   className,
   classNames,
+  style,
   ref,
   ...rest
 }: KapiPageHeaderProps) {
+  const hero = variant === "hero";
+  const collapseOnScroll = collapseOnScrollProp ?? !hero;
+  const sticky = stickyProp ?? !hero;
+  const columna = hero ? gapValue(maxWidth) : undefined;
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);
@@ -243,6 +286,8 @@ export function KapiPageHeader({
   const classes = [
     "kapi-pageheader",
     sticky && "kapi-pageheader--sticky",
+    hero && "kapi-pageheader--hero",
+    hero && overlap && "kapi-pageheader--overlap",
     responsive && "kapi-pageheader--cq",
     isCollapsed && "kapi-pageheader--collapsed",
     className
@@ -261,7 +306,14 @@ export function KapiPageHeader({
   return (
     <>
       <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
-      <header {...rest} ref={headerRefs} {...slot(PAGEHEADER_SLOTS, "root", classNames, classes)}>
+      <header
+        {...rest}
+        ref={headerRefs}
+        {...slot(PAGEHEADER_SLOTS, "root", classNames, classes)}
+        style={
+          columna === undefined ? style : ({ "--kapi-pageheader-max": columna, ...style } as typeof style)
+        }
+      >
         {/* Reabrir el panel contextual plegado, en celular. Va acá y no flotando sobre el
             contenido porque un elemento del flujo reserva su lugar: así no tapa texto nunca.
             Con `sticky` además queda a mano todo el scroll. El botón es del panel,

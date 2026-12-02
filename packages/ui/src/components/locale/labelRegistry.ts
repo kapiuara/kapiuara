@@ -9,6 +9,7 @@ import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
 import type { KapiPaginationLabels } from "../data/KapiPagination";
 import type { KapiAlertLabels } from "../feedback/KapiAlert";
 import type { KapiSpinnerLabels } from "../feedback/KapiSpinner";
+import type { KapiBrandLoaderLabels } from "../feedback/KapiBrandLoader";
 import type { KapiShortcutsHelpLabels } from "../overlays/KapiShortcutsHelp";
 import type { KapiViewportLabels } from "../overlays/KapiViewport";
 import type { KapiImageViewerLabels } from "../overlays/KapiImageViewer";
@@ -28,6 +29,8 @@ import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
 import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
 import type { KapiTocLabels } from "../navigation/KapiToc";
+import type { KapiSkipLinkLabels } from "../navigation/KapiSkipLink";
+import type { KapiAppFooterLabels } from "../layout/KapiAppFooter";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
@@ -84,6 +87,7 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
  */
 export interface KapiLabelRegistry {
   accountMenu: KapiAccountMenuLabels;
+  appFooter: KapiAppFooterLabels;
   alert: KapiAlertLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;
@@ -91,6 +95,7 @@ export interface KapiLabelRegistry {
   imageViewer: KapiImageViewerLabels;
   autocomplete: KapiAutocompleteLabels;
   avatarGroup: KapiAvatarGroupLabels;
+  brandLoader: KapiBrandLoaderLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
@@ -140,6 +145,7 @@ export interface KapiLabelRegistry {
   select: KapiSelectLabels;
   toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;
+  skipLink: KapiSkipLinkLabels;
   sparkline: KapiSparklineLabels;
   splitModal: KapiSplitModalLabels;
   steps: KapiStepsLabels;
