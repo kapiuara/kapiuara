@@ -476,14 +476,14 @@
     justify-content: center;
     width: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
     height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
-    color: var(--kapi-ink-soft);
+    color: var(--kapi-ink-3);
     background: none;
     border: 0;
     border-radius: var(--kapi-radius-ctl-sm);
     cursor: pointer;
   }
   .kapi-tree__dots:hover {
-    background: var(--kapi-surface-2);
+    background: var(--kapi-surface);
     color: var(--kapi-ink);
   }
   /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
