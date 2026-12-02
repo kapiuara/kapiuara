@@ -42,7 +42,10 @@ export type KapiPopoverProps = {
   id?: string | undefined;
   /** Clase de la superficie. */
   className?: string | undefined;
-  /** Estilo de la superficie; la posición calculada (`top`/`left`/ancho) gana sobre él. */
+  /**
+   * Estilo de la superficie; la posición calculada (`top`/`left`) gana sobre él. Un `width` propio
+   * se respeta salvo con `matchAnchorWidth`, donde el mínimo lo pone el ancla.
+   */
   style?: CSSProperties | undefined;
   /** Ref al `<div>` de la superficie (el que recibe `className`). */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -55,6 +58,14 @@ export type KapiPopoverProps = {
   /** Contenido del popover. */
   children: ReactNode;
 };
+
+/**
+ * La posición calculada sin sus claves vacías. `usePlacement` devuelve `width`/`minWidth` en
+ * `undefined` cuando el ancho es el del contenido; esparcidas tal cual pisaban el `width` del
+ * `style` propio y lo borraban (lo encontró una app que fijaba el ancho del panel).
+ */
+const definedStyle = (style: CSSProperties): CSSProperties =>
+  Object.fromEntries(Object.entries(style).filter(([, v]) => v !== undefined)) as CSSProperties;
 
 /**
  * Popover anclado: se portalea a la raíz `.kapi` (o al `<dialog>` abierto), se posiciona con
@@ -131,7 +142,7 @@ export function KapiPopover({
         data-side={place?.side ?? side}
         data-align={align}
         data-closing={closing || undefined}
-        style={{ ...styleProp, ...style }}
+        style={{ ...styleProp, ...definedStyle(style) }}
         onKeyDown={onLayerKeyDown}
       >
         {content}
