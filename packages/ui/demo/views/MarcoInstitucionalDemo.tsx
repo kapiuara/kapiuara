@@ -1,4 +1,11 @@
-import { KAPI_ACCENTS, KapiAppBar, KapiButton, KapiRoot, type KapiAccentName } from "@kapiuara/ui";
+import {
+  KAPI_ACCENTS,
+  KapiAnchor,
+  KapiAppBar,
+  KapiButton,
+  KapiRoot,
+  type KapiAccentName
+} from "@kapiuara/ui";
 import { SISTEMAS } from "../marco/sistemas";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -22,7 +29,7 @@ export const MarcoInstitucionalDemo = () => (
       <ul style={{ margin: 0, paddingInlineStart: "var(--kapi-space-10)" }}>
         {SISTEMAS.map((s) => (
           <li key={s.id} style={{ marginBottom: "var(--kapi-space-4)" }}>
-            <a href={`?marco=${s.id}`}>{s.nombre}</a> ·{" "}
+            <KapiAnchor href={`?marco=${s.id}`}>{s.nombre}</KapiAnchor> ·{" "}
             <code className="kapi-code">accent=&quot;{s.accent}&quot;</code> — {s.resumen}
           </li>
         ))}
