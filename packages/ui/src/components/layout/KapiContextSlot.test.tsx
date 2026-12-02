@@ -263,3 +263,44 @@ describe("KapiContextSlot · el landmark se llama como lo que se ve", () => {
     expect(screen.getByRole("complementary", { name: "Navegación del sitio" })).toBeInTheDocument();
   });
 });
+
+describe("KapiContextSlot · Escape cierra el drawer móvil", () => {
+  it("en celular, con el drawer abierto, Escape lo pliega por el mismo camino que el backdrop", async () => {
+    toMobile();
+    const onOpenChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiContextSlot title="Filtros" onOpenChange={onOpenChange}>
+        <button type="button">Adentro</button>
+      </KapiContextSlot>
+    );
+    await user.click(screen.getByRole("button", { name: "Desplegar panel" }));
+    expect(slot()).not.toHaveClass("is-collapsed");
+    await user.click(screen.getByRole("button", { name: "Adentro" }));
+    await user.keyboard("{Escape}");
+    expect(slot()).toHaveClass("is-collapsed");
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("también con el foco fuera del drawer (en el documento)", async () => {
+    toMobile();
+    const { user } = renderKapi(<KapiContextSlot title="Filtros" defaultOpen />);
+    expect(slot()).not.toHaveClass("is-collapsed");
+    await user.keyboard("{Escape}");
+    expect(slot()).toHaveClass("is-collapsed");
+  });
+
+  it("en escritorio el panel es persistente: Escape no lo pliega", async () => {
+    toDesktop();
+    const onOpenChange = vi.fn();
+    const { user } = renderKapi(<KapiContextSlot title="Filtros" defaultOpen onOpenChange={onOpenChange} />);
+    await user.keyboard("{Escape}");
+    expect(slot()).not.toHaveClass("is-collapsed");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("el drawer abierto no tiene violaciones de axe", async () => {
+    toMobile();
+    const { container } = renderKapi(<KapiContextSlot title="Filtros" defaultOpen />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

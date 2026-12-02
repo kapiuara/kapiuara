@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Arreglado
+
+- **`KapiContextSlot` en celular (drawer) se cierra con Escape**, igual que con el fondo o el botón
+  de plegar, y avisa `onOpenChange(false)`. En escritorio el panel es persistente y Escape no lo
+  pliega.
+
 ## 0.33.1
 
 Es la primera versión en npm desde la `0.31.0`: **la `0.32.0` y la `0.33.0` se taggearon pero nunca
