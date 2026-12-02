@@ -50,10 +50,7 @@
     justify-content: center;
     min-height: var(--kapi-tap);
   }
-  /* El calendario tiene ancho fijo (250px): con días de 44px crece a su contenido. */
-  .kapi .kapi-dp__cal {
-    width: auto;
-  }
+  /* El ancho del calendario con días de 44px va en KapiDatePicker.css, junto a su base. */
   .kapi input[type="color"] {
     min-width: var(--kapi-tap);
     min-height: var(--kapi-tap);

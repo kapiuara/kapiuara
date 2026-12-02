@@ -1,6 +1,20 @@
-/* Estados del checkbox de KapiCheckbox/KapiRadio que no están en la base (styles/kapi.css).
-   Vivían en KapiTable.css porque la tabla fue la primera en usarlos (selección parcial, fila no
-   seleccionable); con CSS por componente, un checkbox suelto no los recibía. */
+/* Etiqueta y estados del checkbox de KapiCheckbox/KapiRadio; las reglas del cuadro siguen en la base
+   (styles/kapi.css). Los estados vivían en KapiTable.css porque la tabla fue la primera en usarlos
+   (selección parcial, fila no seleccionable); con CSS por componente, un checkbox suelto no los recibía. */
+
+/* La etiqueta del control. Su base vive acá, con `--desc` y los estados, y no en la base: con CSS por
+   componente la base puede cargar después y a igual especificidad le ganaba al modificador
+   (ver styles/cssOrder.test.ts). Las reglas del cuadro (`.kapi-check input…`) siguen en la base
+   porque las comparte con `.kapi-checkcard`. */
+.kapi .kapi-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink-2);
+  cursor: pointer;
+}
 
 /* Checkbox indeterminado (selección parcial) */
 .kapi-check input[type="checkbox"]:indeterminate {

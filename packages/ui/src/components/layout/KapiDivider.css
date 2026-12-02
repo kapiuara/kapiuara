@@ -1,5 +1,10 @@
-/* KapiDivider: la línea base `.kapi-divider` vive en styles/kapi.css; acá van vertical y con texto. */
+/* KapiDivider: la línea base `.kapi-divider`, vertical, punteada y con texto. */
 .kapi {
+  /* La línea base, en la misma hoja que sus modificadores (ver styles/cssOrder.test.ts). */
+  .kapi-divider {
+    height: 1px;
+    background: var(--kapi-divider);
+  }
   .kapi-divider--vertical {
     align-self: stretch;
     width: 1px;

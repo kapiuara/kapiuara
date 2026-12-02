@@ -198,188 +198,6 @@
     color: var(--kapi-ink-3);
   }
 
-  /* Carga de archivos (dropzone) */
-  .kapi-upload {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    border: 2px dashed var(--kapi-border);
-    border-radius: var(--kapi-radius-lg);
-    padding: var(--kapi-space-8) var(--kapi-space-9);
-    cursor: pointer;
-    background: var(--kapi-soft);
-    transition:
-      border-color var(--kapi-dur-fast),
-      background var(--kapi-dur-fast);
-  }
-  .kapi-upload:hover,
-  .kapi-upload.is-over {
-    border-color: var(--kapi-primary-ink);
-    background: var(--kapi-primary-soft);
-  }
-  .kapi-upload__ico {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--kapi-radius-lg);
-    background: var(--kapi-card);
-    color: var(--kapi-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-  }
-  .kapi-upload__t {
-    font-weight: 700;
-    font-size: var(--kapi-fs-body);
-    color: var(--kapi-ink);
-  }
-  .kapi-upload__t b {
-    color: var(--kapi-primary-ink);
-  }
-  .kapi-upload__s {
-    font-weight: 600;
-    font-size: var(--kapi-fs-caption);
-    color: var(--kapi-ink-3);
-  }
-  .kapi-upload__list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    margin-top: var(--kapi-space-5);
-  }
-  .kapi-upload__file {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-5);
-    background: var(--kapi-card);
-    border: 1.5px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-md);
-    padding: 9px var(--kapi-space-6);
-  }
-  .kapi-upload__name {
-    flex: 1;
-    font-weight: 700;
-    font-size: var(--kapi-fs-sm);
-    color: var(--kapi-ink);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .kapi-upload__size {
-    font-weight: 600;
-    font-size: var(--kapi-fs-2xs);
-    color: var(--kapi-muted-2);
-    flex: none;
-  }
-  .kapi-upload__file button {
-    border: none;
-    background: transparent;
-    color: var(--kapi-muted-2);
-    cursor: pointer;
-    display: flex;
-    flex: none;
-  }
-  .kapi-upload__file button:hover {
-    color: var(--kapi-danger);
-  }
-
-  /* ---------- Rail ---------- */
-  .kapi-rail {
-    width: 92px;
-    flex: none;
-    background: var(--kapi-card);
-    border-inline-end: 1px solid var(--kapi-line);
-    padding: var(--kapi-space-7) var(--kapi-space-4);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--kapi-space-2);
-    min-height: 0;
-  }
-  .kapi-rail > * {
-    flex-shrink: 0;
-  }
-  /* Zonas: marca + `pinned: "start"` arriba y `pinned: "end"` + footer abajo quedan fijas; sólo la del
-     medio scrollea (y empuja la zona de abajo al fondo). */
-  .kapi-rail__start,
-  .kapi-rail__scroll,
-  .kapi-rail__end {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--kapi-space-2);
-  }
-  .kapi-rail > .kapi-rail__scroll {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    align-self: stretch;
-    /* Se extiende sobre el padding del rail y lo devuelve como propio: el overflow no recorta los ítems
-       (76px) ni su anillo de foco. */
-    margin: calc(-1 * var(--kapi-space-2)) calc(-1 * var(--kapi-space-4));
-    padding: var(--kapi-space-2) var(--kapi-space-4);
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .kapi-rail__end {
-    padding-top: var(--kapi-space-2);
-  }
-  /* La píldora deslizante sólo recorre la zona que scrollea: un ítem fijo activo pinta su fondo. */
-  .kapi-rail__start .kapi-rail__item--on,
-  .kapi-rail__end .kapi-rail__item--on {
-    background: var(--kapi-primary-soft);
-  }
-  .kapi-rail__brand {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--kapi-radius-group);
-    background: var(--kapi-primary);
-    color: var(--kapi-primary-fg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: var(--kapi-fs-xl);
-    margin-bottom: var(--kapi-space-3);
-  }
-  .kapi-rail__item {
-    width: 76px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--kapi-space-2);
-    padding: 9px var(--kapi-space-1);
-    border-radius: var(--kapi-radius-lg);
-    border: none;
-    background: transparent;
-    color: var(--kapi-muted);
-    font-weight: 700;
-    font-size: var(--kapi-fs-3xs);
-  }
-  /* Hover: mismo fondo que el resto de los controles. Excluye el activo, cuyo fondo lo pinta el
-     pill deslizante (.kapi-rail__indicator); pisarlo lo haría parpadear al pasar por encima. */
-  .kapi-rail__item:hover:not(.kapi-rail__item--on, :disabled) {
-    background: var(--kapi-surface);
-  }
-  .kapi-rail__item--on {
-    /* El fondo lo pone el pill deslizante (.kapi-rail__indicator); acá sólo el color. */
-    background: transparent;
-    color: var(--kapi-primary-ink);
-  }
-  .kapi-rail__avatar {
-    width: 26px;
-    height: 26px;
-    border-radius: var(--kapi-radius-pill);
-    background: var(--kapi-primary);
-    color: var(--kapi-primary-fg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xs);
-  }
-
   /* ---------- Franja de persona (plegada) ---------- */
 
   /* ---------- Contenido ---------- */
@@ -585,31 +403,10 @@
     font-size: var(--kapi-fs-base);
     color: var(--kapi-ink-3);
   }
-  .kapi-panelcard {
-    padding: var(--kapi-space-9) var(--kapi-space-10);
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .kapi-panelcard__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 11px;
-  }
-  .kapi-panelcard__head > span:first-child {
-    font-weight: 800;
-    font-size: var(--kapi-fs-lg);
-    color: var(--kapi-ink);
-  }
   .kapi-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-  }
-  .kapi-divider {
-    height: 1px;
-    background: var(--kapi-divider);
   }
   .kapi-muted {
     font-weight: 600;
@@ -1248,6 +1045,73 @@
     color: var(--kapi-danger);
     border-color: transparent;
   }
+  /* Combinaciones `tone` + `variant` sin clase vieja y familias propias de la app. Vivían en
+     KapiButton.css y empataban (0,2,0) con `.kapi-btn` de acá: con CSS por componente la base
+     puede cargar DESPUÉS de esa hoja y les pisaba fondo y color (ver styles/cssOrder.test.ts).
+     `.kapi-btn` no puede mudarse a KapiButton.css porque la dibujan componentes que no importan
+     esa hoja (KapiTour, KapiEventCalendar), así que los modificadores vienen a la base, con su
+     identidad: el orden dentro de este archivo decide, igual en las dos formas de consumo. */
+  .kapi-btn--outline-info {
+    background: var(--kapi-card);
+    border-color: var(--kapi-info);
+    color: var(--kapi-info);
+  }
+  .kapi-btn--tonal-info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+    border-color: transparent;
+  }
+  .kapi-btn--tonal-neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-ink-2);
+    border-color: transparent;
+  }
+  .kapi-btn--ghost-primary,
+  .kapi-btn--ghost-success,
+  .kapi-btn--ghost-info,
+  .kapi-btn--ghost-warning,
+  .kapi-btn--ghost-danger {
+    background: transparent;
+    border-color: transparent;
+  }
+  .kapi-btn--ghost-primary {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-btn--ghost-success {
+    color: var(--kapi-success);
+  }
+  .kapi-btn--ghost-info {
+    color: var(--kapi-info);
+  }
+  .kapi-btn--ghost-warning {
+    color: var(--kapi-warning);
+  }
+  .kapi-btn--ghost-danger {
+    color: var(--kapi-danger);
+  }
+
+  /* Familia propia de la app: una regla por forma, y los slots llegan por `--kapi-tone*` que el
+     componente fija en `style`. `solid` pinta `-fg` sobre el color, como los estados de la librería. */
+  .kapi-btn--family-solid {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+    border-color: transparent;
+  }
+  .kapi-btn--family-outline {
+    background: var(--kapi-card);
+    border-color: var(--kapi-tone);
+    color: var(--kapi-tone);
+  }
+  .kapi-btn--family-tonal {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: transparent;
+  }
+  .kapi-btn--family-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--kapi-tone);
+  }
 
   /* ---------- Animaciones ---------- */
   .kapi-modal-overlay {
@@ -1295,24 +1159,6 @@
     box-shadow: var(--kapi-shadow-primary-hover);
   }
 
-  /* ---------- Segmentado reutilizable ---------- */
-  /* align-self: flex-start → en contenedores flex-column (que estiran por */
-  /* defecto) el segmentado hugs su contenido en vez de ocupar todo el ancho. */
-  /* overflow visible (NO overflow-x:auto: por spec fuerza overflow-y:auto, que */
-  /* recortaba el tooltip de arriba y metía un scroll fantasma). flex-wrap deja */
-  /* que, si hay muchos tabs, bajen de línea en vez de scrollear. */
-  .kapi-seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-self: flex-start;
-    gap: var(--kapi-space-2);
-    background: var(--kapi-tab);
-    padding: var(--kapi-space-2);
-    border-radius: var(--kapi-radius-group);
-    max-width: 100%;
-    overflow: visible;
-    position: relative;
-  }
   /* Indicador deslizante (useSlidingIndicator): UNA sola regla compartida por los cinco
      consumidores (segmented, rail, tabs, ctxlist, nav). Cada componente pone solo su forma y
      color (radio, fondo, sombra). El movimiento reducido lo resuelve el gate global. */
@@ -1349,132 +1195,6 @@
       height var(--kapi-dur-base) var(--kapi-ease),
       opacity var(--kapi-dur-fast) ease;
   }
-  /* Segmented: pill blanco con sombra suave. */
-  .kapi-seg__indicator {
-    border-radius: var(--kapi-radius-sm);
-    background: var(--kapi-card);
-    box-shadow: var(--kapi-shadow-seg);
-  }
-  .kapi-seg__btn {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 700;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--kapi-radius-sm);
-    padding: 7px 13px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .kapi-seg__btn:hover:not(.is-on, :disabled) {
-    background: var(--kapi-surface);
-  }
-  .kapi-seg__btn:focus {
-    outline: none;
-  }
-  .kapi-seg__btn:focus-visible {
-    outline: 2px solid var(--kapi-primary);
-    outline-offset: 1px;
-  }
-  .kapi-seg__btn.is-on {
-    font-weight: 800;
-    color: var(--kapi-primary-ink);
-  }
-  .kapi-seg__ico {
-    display: flex;
-  }
-  .kapi-seg__n {
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xs);
-    padding: 1px var(--kapi-space-4);
-    border-radius: var(--kapi-radius-pill);
-    background: var(--kapi-border);
-    color: var(--kapi-muted);
-  }
-  .kapi-seg__btn.is-on .kapi-seg__n {
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-  }
-  /* Tono permanente (`tone`): tiñe el label y el contador SIN tocar el fondo, así una opción que necesita
-     atención se ve sin elegirla. Va ANTES que las reglas de `data-color`, que llevan `.is-on` y por eso
-     ganan por especificidad cuando la opción además está activa: (0,3,0) contra (0,2,0). Y gana sobre
-     `.is-on` a secas, que empata en (0,2,0) y está más arriba, así que una opción urgente sigue
-     viéndose urgente estando activa. */
-  .kapi-seg__btn[data-tone="success"] {
-    color: var(--kapi-success);
-  }
-  .kapi-seg__btn[data-tone="warning"] {
-    color: var(--kapi-warning);
-  }
-  .kapi-seg__btn[data-tone="danger"] {
-    color: var(--kapi-danger);
-  }
-  .kapi-seg__btn[data-tone="info"] {
-    color: var(--kapi-info);
-  }
-  .kapi-seg__btn[data-tone="success"] .kapi-seg__n {
-    background: var(--kapi-success-bg);
-    color: var(--kapi-success);
-  }
-  .kapi-seg__btn[data-tone="warning"] .kapi-seg__n {
-    background: var(--kapi-warning-bg);
-    color: var(--kapi-warning);
-  }
-  .kapi-seg__btn[data-tone="danger"] .kapi-seg__n {
-    background: var(--kapi-danger-bg);
-    color: var(--kapi-danger);
-  }
-  .kapi-seg__btn[data-tone="info"] .kapi-seg__n {
-    background: var(--kapi-info-bg);
-    color: var(--kapi-info);
-  }
-  /* Color por tab: el texto va con el color del tab (el fondo lo da el indicador) y el badge hace juego. */
-  .kapi-seg__btn.is-on[data-color="success"] {
-    color: var(--kapi-success);
-  }
-  .kapi-seg__indicator[data-color="success"] {
-    background: var(--kapi-success-bg);
-  }
-  .kapi-seg__btn.is-on[data-color="warning"] {
-    color: var(--kapi-warning);
-  }
-  .kapi-seg__indicator[data-color="warning"] {
-    background: var(--kapi-warning-bg);
-  }
-  .kapi-seg__btn.is-on[data-color="danger"] {
-    color: var(--kapi-danger);
-  }
-  .kapi-seg__indicator[data-color="danger"] {
-    background: var(--kapi-danger-bg);
-  }
-  .kapi-seg__btn.is-on[data-color="info"] {
-    color: var(--kapi-info);
-  }
-  .kapi-seg__indicator[data-color="info"] {
-    background: var(--kapi-info-bg);
-  }
-  .kapi-seg__btn.is-on[data-color="success"] .kapi-seg__n {
-    background: var(--kapi-success);
-    color: var(--kapi-primary-fg);
-  }
-  .kapi-seg__btn.is-on[data-color="warning"] .kapi-seg__n {
-    background: var(--kapi-warning);
-    color: var(--kapi-primary-fg);
-  }
-  .kapi-seg__btn.is-on[data-color="danger"] .kapi-seg__n {
-    background: var(--kapi-danger);
-    color: var(--kapi-primary-fg);
-  }
-  .kapi-seg__btn.is-on[data-color="info"] .kapi-seg__n {
-    background: var(--kapi-info);
-    color: var(--kapi-primary-fg);
-  }
-
   /* ---------- Gallery de componentes ---------- */
   .kapi-field {
     display: flex;
@@ -1734,15 +1454,6 @@
   /* Pendiente: apagado a propósito. No es un resultado todavía, así que no compite con `ok`/`err`. */
   .kapi-help--pending {
     color: var(--kapi-muted);
-  }
-  .kapi-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-weight: 700;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-ink-2);
-    cursor: pointer;
   }
   .kapi-check input[type="checkbox"],
   .kapi-check input[type="radio"],
@@ -2991,147 +2702,6 @@
     justify-content: center;
     box-shadow: var(--kapi-shadow-fab-act);
     flex: none;
-  }
-
-  /* ---------- Date picker custom (calendario + hora) ---------- */
-  .kapi-dp {
-    position: relative;
-  }
-  .kapi-dp__pop {
-    position: absolute;
-    top: calc(100% + 6px);
-    inset-inline-start: 0;
-    z-index: var(--kapi-z-dropdown);
-    background: var(--kapi-card);
-    border: 1px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-xl);
-    box-shadow: var(--kapi-shadow-calendar);
-    padding: var(--kapi-space-7);
-    animation: kapi-pop var(--kapi-dur-fast) ease-out;
-    display: flex;
-    gap: var(--kapi-space-6);
-  }
-  /* Sin lugar abajo (lo decide el motor de posicionamiento): abre hacia arriba del campo. */
-  .kapi-dp__pop--up {
-    top: auto;
-    bottom: calc(100% + 6px);
-  }
-  .kapi-dp__cal {
-    width: 250px;
-  }
-  .kapi-dp__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--kapi-space-5);
-  }
-  .kapi-dp__title {
-    font-weight: 800;
-    font-size: var(--kapi-fs-md);
-    color: var(--kapi-ink);
-    text-transform: capitalize;
-  }
-  .kapi-dp__nav {
-    width: calc(var(--kapi-ctl-h-sm) - 4px);
-    height: calc(var(--kapi-ctl-h-sm) - 4px);
-    border-radius: var(--kapi-radius-sm);
-    border: 1.5px solid var(--kapi-border);
-    background: var(--kapi-card);
-    color: var(--kapi-ink-3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .kapi-dp__grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: var(--kapi-space-1);
-  }
-  .kapi-dp__wd {
-    font-weight: 700;
-    font-size: 10px;
-    color: var(--kapi-muted-2);
-    text-align: center;
-    padding: var(--kapi-space-2) 0;
-    text-transform: uppercase;
-  }
-  .kapi-dp__day {
-    height: calc(var(--kapi-ctl-h-sm) - 2px);
-    border-radius: var(--kapi-radius-sm);
-    border: none;
-    background: transparent;
-    font-weight: 700;
-    font-size: var(--kapi-fs-sm);
-    color: var(--kapi-ink-2);
-    cursor: pointer;
-  }
-  .kapi-dp__day:hover {
-    background: var(--kapi-primary-soft);
-  }
-  /* Días de otro mes: más claros que los del mes (ink-2) pero con contraste AA; son botones elegibles. */
-  .kapi-dp__day--out {
-    color: var(--kapi-muted-2);
-  }
-  .kapi-dp__day--today {
-    box-shadow: inset 0 0 0 1.5px var(--kapi-primary);
-  }
-  .kapi-dp__day--sel {
-    background: var(--kapi-primary);
-    color: var(--kapi-primary-fg);
-  }
-  .kapi-dp__day--sel:hover {
-    background: var(--kapi-primary);
-  }
-  .kapi-dp__foot {
-    display: flex;
-    justify-content: space-between;
-    margin-top: var(--kapi-space-4);
-  }
-  .kapi-dp__link {
-    background: none;
-    border: none;
-    font-weight: 700;
-    font-size: var(--kapi-fs-xs);
-    color: var(--kapi-primary-ink);
-    cursor: pointer;
-  }
-  .kapi-dp__time {
-    width: 118px;
-    display: flex;
-    flex-direction: column;
-  }
-  .kapi-dp__time-cols {
-    display: flex;
-    gap: var(--kapi-space-3);
-    flex: 1;
-    min-height: 0;
-  }
-  .kapi-dp__time-col {
-    flex: 1;
-    overflow-y: auto;
-    max-height: 232px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-1);
-  }
-  .kapi-dp__time-opt {
-    padding: var(--kapi-space-3);
-    border-radius: var(--kapi-radius-inner);
-    border: none;
-    background: transparent;
-    font-weight: 700;
-    font-size: var(--kapi-fs-sm);
-    color: var(--kapi-ink-2);
-    cursor: pointer;
-    text-align: center;
-  }
-  .kapi-dp__time-opt:hover {
-    background: var(--kapi-primary-soft);
-  }
-  .kapi-dp__time-opt--sel {
-    background: var(--kapi-primary);
-    color: var(--kapi-primary-fg);
   }
 }
 
