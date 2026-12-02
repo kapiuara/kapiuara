@@ -668,10 +668,6 @@
     border-inline-start: 1px solid var(--kapi-line);
   }
 
-  /* Dentro del slot el panel llena el interior, que ya lleva el ancho; suelto conserva sus 258px. */
-  .kapi-ctxslot__inner > .kapi-ctxpanel {
-    width: 100%;
-  }
   .kapi-ctxpanel {
     width: 258px;
     flex: none;
@@ -691,6 +687,11 @@
       width var(--kapi-dur-base) var(--kapi-ease),
       padding var(--kapi-dur-base) var(--kapi-ease);
   }
+  /* En el slot llena el interior. `:where`: el plegado y el mini le ganan sin depender del orden. */
+  :where(.kapi-ctxslot__inner) > .kapi-ctxpanel {
+    width: 100%;
+  }
+
   .kapi-ctxpanel__head {
     /* Se queda a la vista mientras el contenido scrollea: el botón de plegar vive acá y es el
        único modo de cerrar el panel, así que con un contenido largo se iba de pantalla.

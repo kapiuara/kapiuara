@@ -706,7 +706,7 @@
       inset-inline-start: auto;
       inset-inline-end: var(--kapi-ctxslot-fab-offset, var(--kapi-space-6));
     }
-    .kapi-ctxslot.is-collapsed .kapi-ctxslot__reopen {
+    .kapi-ctxslot.is-collapsed .kapi-paneltoggle.kapi-ctxslot__reopen {
       opacity: 1;
       pointer-events: auto;
       transition-delay: 0s;

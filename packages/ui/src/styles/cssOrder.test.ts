@@ -56,16 +56,7 @@ const NOT_THE_SAME_ELEMENT: Record<string, string> = {
  * archivo). NO son excepciones: el test de abajo exige que sigan existiendo, así que al arreglarlos
  * el gate pide sacarlos de acá.
  */
-const PENDING: Record<string, string> = {
-  "components/navigation/navigation.css .kapi .kapi-ctxslot.is-collapsed .kapi-ctxslot__reopen ~ .kapi .kapi-ctxslot.is-collapsed .kapi-ctxslot__reopen":
-    "navigation.css lo estaba editando otro escritor (W9).",
-  "components/navigation/navigation.css .kapi .kapi-ctxpanel.is-collapsed ~ .kapi .kapi-ctxslot__inner > .kapi-ctxpanel":
-    "navigation.css lo estaba editando otro escritor (W9).",
-  "components/navigation/navigation.css .kapi .kapi-navmini .kapi-ctxpanel ~ .kapi .kapi-ctxslot__inner > .kapi-ctxpanel":
-    "navigation.css lo estaba editando otro escritor (W9).",
-  "components/layout/KapiAccountMenu.css .kapi-acct .kapi-ctxmenu__item ~ .kapi .kapi-ctxmenu__item":
-    "KapiAccountMenu.css quedó fuera del alcance de T15; la regla no lleva `.kapi` y empata (0,2,0) con la del ítem de menú."
-};
+const PENDING: Record<string, string> = {};
 
 const found = findOrderTies(base, colocated);
 
