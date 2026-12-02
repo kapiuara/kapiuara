@@ -55,21 +55,25 @@ export const launcherTabLeaves = (
   return current === (shift ? enabled[0] : enabled[enabled.length - 1]);
 };
 
-/** Textos de estado que se suman al nombre accesible de un tile. */
-export type LauncherTileStateLabels = { current: string; unavailable: string };
+/** Textos del nombre accesible de un tile: la plantilla (`{name}`) y los estados que se le suman. */
+export type LauncherTileStateLabels = { tile: string; current: string; unavailable: string };
 
 /**
- * Nombre accesible de un tile: el nombre de la app y, entre paréntesis, si es la actual o si no está
- * disponible («Correo (actual, no disponible)»). Empieza por el nombre visible, así se cumple que el
- * texto que se ve esté contenido en el nombre (WCAG 2.5.3).
+ * Nombre accesible de un tile: la plantilla `tile` con el nombre de la app en `{name}` («Correo», o
+ * «Ingresar a Correo» con `"Ingresar a {name}"») y, entre paréntesis, si es la actual o si no está
+ * disponible («Correo (actual, no disponible)»). El nombre visible queda siempre adentro (WCAG
+ * 2.5.3): una plantilla sin `{name}` se toma como prefijo y el nombre va después.
  */
 export const launcherTileLabel = (
   label: string,
   state: { current?: boolean | undefined; unavailable?: boolean | undefined },
   labels: LauncherTileStateLabels
 ): string => {
+  const base = labels.tile.includes("{name}")
+    ? labels.tile.replace("{name}", label)
+    : `${labels.tile} ${label}`.trim();
   const notes = [state.current && labels.current, state.unavailable && labels.unavailable].filter(
     (n): n is string => typeof n === "string" && n !== ""
   );
-  return notes.length === 0 ? label : `${label} (${notes.join(", ")})`;
+  return notes.length === 0 ? base : `${base} (${notes.join(", ")})`;
 };
