@@ -1,5 +1,33 @@
 # Changelog — @kapiuara/ui
 
+## 0.43.0
+
+### Agregado
+
+- **`institution` acepta un preset propio, no sólo un nombre de `KAPI_INSTITUTIONS`.**
+
+  El marco institucional de la 0.41.0 entraba por `institution="ucu"`, y `KapiInstitution` es
+  `keyof typeof KAPI_INSTITUTIONS`: una lista cerrada con una sola clave. O sea que el único modo
+  de que una institución se viera de la misma familia era que la librería la trajera adentro.
+
+  Eso confunde dos cosas. La librería no es de una institución: se usa en varias, y también en
+  proyectos que no son instituciones. La tabla de presets es el **atajo** para las que vienen
+  incluidas, no el conjunto de las que sirve. Ahora `institution` toma además un
+  `KapiInstitutionPreset` armado por la app, y compone idéntico: neutros y tipografía de los dos
+  esquemas, radios, y su acento por defecto cuando ni la app ni el sistema fijaron `primary`.
+
+  Es aditivo: `institution="ucu"` sigue haciendo exactamente lo mismo.
+
+### Corregido
+
+- **Un preset de institución podía traer `bg: undefined` y compilaba.** Sus colores se tipaban
+  `Required<Pick<KapiBrandColors, …>>`, y con `exactOptionalPropertyTypes` la convención del repo
+  es `bg?: string | undefined`: `Required` saca el `?` y **deja** el `| undefined` escrito. O sea
+  que el tipo prometía seis colores presentes y permitía los seis en `undefined`, que es justo lo
+  que fijarlos venía a evitar. Ahora es `KapiInstitutionColors`, un tipo mapeado con `-?` y
+  `NonNullable`, que saca las dos cosas. Lo encontró el typecheck al escribir un preset propio: con
+  la tabla incluida nunca se veía, porque un `as const` da literales de texto.
+
 ## 0.42.0
 
 Una escala de tamaños para todo: los mismos nombres en cada `size`, `gap`/`pad` y `width`, para que todos los
