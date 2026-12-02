@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (164)
+  // Componentes, contextos y constantes con prefijo Kapi (167)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -34,12 +34,14 @@ const PUBLIC_RUNTIME_API = [
   "KapiBadge",
   "KapiBarChart",
   "KapiBox",
+  "KapiBottomNav",
   "KapiBreadcrumb",
   "KapiBulkBar",
   "KapiButton",
   "KapiCalendar",
   "KapiCanvasForm",
   "KapiCard",
+  "KapiCardAction",
   "KapiCardBody",
   "KapiCardFooter",
   "KapiCardHeader",
@@ -127,6 +129,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiPhotoView",
   "KapiPopover",
   "KapiProgress",
+  "KapiProductCard",
   "KapiPinInput",
   "KapiPropsForm",
   "KapiRadio",
@@ -226,8 +229,10 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (82)
+  // Textos y valores por defecto (84)
   "DEFAULT_ACCOUNT_MENU_LABELS",
+  "DEFAULT_BOTTOM_NAV_LABELS",
+  "DEFAULT_PRODUCT_CARD_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
   "DEFAULT_CALLOUT_LABELS",
@@ -486,7 +491,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (660)
+  // Tipos y componentes con prefijo Kapi (670)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -545,6 +550,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBreadcrumbItemKind",
   "KapiBreadcrumbLabels",
   "KapiBreadcrumbProps",
+  "KapiBottomNavHideFrom",
+  "KapiBottomNavItem",
+  "KapiBottomNavLabels",
+  "KapiBottomNavPosition",
+  "KapiBottomNavProps",
   "KapiBreakpoint",
   "KapiBreakpoints",
   "KapiBulkBarClassNames",
@@ -559,6 +569,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCalendarProps",
   "KapiCanvasFormLabels",
   "KapiCanvasFormProps",
+  "KapiCardActionProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
   "KapiChatDividerClassNames",
@@ -835,6 +846,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPopoverPlacement",
   "KapiPopoverPoint",
   "KapiPopoverProps",
+  "KapiProductCardLabels",
+  "KapiProductCardProps",
   "KapiPopoverRect",
   "KapiPopoverSide",
   "KapiPopoverSize",
@@ -1091,6 +1104,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAccessCardClassNames",
   "KapiAccountMenuClassNames",
   "KapiCardClassNames",
+  "KapiBottomNavClassNames",
+  "KapiProductCardClassNames",
   "KapiClassNames",
   "KapiContextSlotClassNames",
   "KapiDividerClassNames",
