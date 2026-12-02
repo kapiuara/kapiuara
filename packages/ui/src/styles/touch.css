@@ -1,7 +1,7 @@
 /* Táctil: con puntero grueso (dedo) los objetivos interactivos llegan a
    --kapi-tap (44px, WCAG 2.5.5). Dos técnicas:
    1. Crecer: controles con texto suben su alto mínimo (la escala de controles
-      sm/md pasa a --kapi-tap, así inputs, selects, botones y stepper coinciden).
+      xs/sm/md pasa a --kapi-tap, así inputs, selects, botones y stepper coinciden).
    2. Área invisible: íconos chicos dentro de composiciones densas (cerrar,
       quitar tag, handles de resize, acciones de fila) conservan su tamaño
       visual y suman un ::before transparente de --kapi-tap centrado, para no
@@ -16,12 +16,14 @@
    la otra sin objetivo táctil. */
 @media (pointer: coarse) {
   .kapi {
+    --kapi-ctl-h-xs: var(--kapi-tap);
     --kapi-ctl-h-sm: var(--kapi-tap);
     --kapi-ctl-h: var(--kapi-tap);
   }
   /* Piso táctil de la densidad (los bloques de tokens.css van con :where, así que un atributo les
      gana sin depender del orden). densityFloor.test.ts modela la cascada. */
   .kapi[data-density] {
+    --kapi-ctl-h-xs: var(--kapi-tap);
     --kapi-ctl-h-sm: var(--kapi-tap);
     --kapi-ctl-h: var(--kapi-tap);
   }

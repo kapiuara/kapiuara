@@ -7,6 +7,11 @@
 - **Escala de anchos de columna** `--kapi-width-sm` (640px), `--kapi-width-md` (880px), `--kapi-width-lg`
   (1180px) y `--kapi-width-xl` (1440px), sin override oscuro. La nombran `contentWidth` de `KapiAppFrame` y
   `maxWidth` de `KapiAppBar`. `@kapiuara/ui` 0.41.0 ya la trae inlineada en su CSS.
+- **Escala de control de cinco pasos**: `--kapi-ctl-h-xs` (24px) y `--kapi-ctl-h-xl` (56px) a los lados de
+  `sm`/`md`/`lg`, con su valor en cada densidad (compact 20/48, comfortable 28/60), y `--kapi-ctl-h-md`, alias de
+  `--kapi-ctl-h` para nombrar los cinco pasos igual. `sm`, `md` y `lg` no cambian.
+- **Espacios con nombre** `--kapi-space-xs` … `--kapi-space-xl` (10 · 12 · 16 · 20 · 32 px, los de Mantine), alias de la
+  escala numérica, y `--kapi-space-16` (32px), el paso que le faltaba a `xl`.
 
 ## 0.7.0
 
