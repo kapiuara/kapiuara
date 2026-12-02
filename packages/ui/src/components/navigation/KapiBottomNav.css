@@ -1,0 +1,123 @@
+/* KapiBottomNav · barra de navegación inferior del celular. */
+.kapi {
+  .kapi-bottomnav {
+    /* Alto de la barra sin el área segura. Local: lo usan la barra y `--kapi-bottomnav-space`. */
+    --kapi-bottomnav-h: 64px;
+    inset-inline: 0;
+    z-index: var(--kapi-z-sticky);
+    background: var(--kapi-card);
+    border-top: 1px solid var(--kapi-line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .kapi-bottomnav--fixed {
+    position: fixed;
+    bottom: 0;
+  }
+  .kapi-bottomnav--sticky {
+    position: sticky;
+    bottom: 0;
+  }
+  .kapi-bottomnav__list {
+    display: flex;
+    min-height: var(--kapi-bottomnav-h);
+    margin: 0;
+    padding: var(--kapi-space-2) var(--kapi-space-2);
+    list-style: none;
+  }
+  .kapi-bottomnav__item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+  }
+  .kapi-bottomnav__link {
+    flex: 1;
+    min-width: var(--kapi-tap);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapi-space-1);
+    padding: var(--kapi-space-2) var(--kapi-space-1);
+    border: 0;
+    border-radius: var(--kapi-radius-lg);
+    background: transparent;
+    color: var(--kapi-muted);
+    font: inherit;
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--kapi-dur-fast) ease;
+  }
+  .kapi-bottomnav__link:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-bottomnav__link:disabled,
+  .kapi-bottomnav__link[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* El ícono lleva una píldora que se pinta en el activo (no hay indicador que se desliza). Es el
+     contenedor posicionado del aviso en la esquina (`.kapi-navbadge--corner`). */
+  .kapi-bottomnav__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--kapi-space-1) var(--kapi-space-8);
+    border-radius: var(--kapi-radius-pill);
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-bottomnav__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-bottomnav__link:hover:not(.is-active, :disabled) .kapi-bottomnav__icon {
+    background: var(--kapi-surface);
+  }
+  .kapi-bottomnav__link.is-active {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-bottomnav__link.is-active .kapi-bottomnav__icon {
+    background: var(--kapi-primary-soft);
+  }
+}
+
+/* Lugar que el contenido reserva al final para que la barra fija no lo tape: la raíz `.kapi` lo
+   expone mientras la barra está visible, y la zona que scrollea lo usa con
+   `padding-bottom: var(--kapi-bottomnav-space, 0px)`. La barra es descendiente de `.kapi`, así que el
+   alto se repite acá (no hereda hacia arriba): el valor de `--kapi-bottomnav-h` de la barra. */
+.kapi:has(.kapi-bottomnav--fixed) {
+  --kapi-bottomnav-h: 64px;
+  --kapi-bottomnav-space: calc(var(--kapi-bottomnav-h) + env(safe-area-inset-bottom));
+}
+
+/* Cortes: los mismos de la cáscara (`BOTTOM_NAV_HIDE_FROM_PX` en bottomNavLogic.ts). */
+@media (min-width: 481px) {
+  .kapi .kapi-bottomnav--hide-sm {
+    display: none;
+  }
+  .kapi:has(.kapi-bottomnav--fixed.kapi-bottomnav--hide-sm) {
+    --kapi-bottomnav-space: 0px;
+  }
+}
+@media (min-width: 769px) {
+  .kapi .kapi-bottomnav--hide-md {
+    display: none;
+  }
+  .kapi:has(.kapi-bottomnav--fixed.kapi-bottomnav--hide-md) {
+    --kapi-bottomnav-space: 0px;
+  }
+}
+@media (min-width: 1025px) {
+  .kapi .kapi-bottomnav--hide-lg {
+    display: none;
+  }
+  .kapi:has(.kapi-bottomnav--fixed.kapi-bottomnav--hide-lg) {
+    --kapi-bottomnav-space: 0px;
+  }
+}

@@ -93,6 +93,15 @@ export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
  */
 export { MiniNavItem as KapiMiniNavItem } from "./MiniNavItem";
 export type { KapiMiniNavItemClassNames, MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
+export { KapiBottomNav, DEFAULT_BOTTOM_NAV_LABELS } from "./KapiBottomNav";
+export type {
+  KapiBottomNavClassNames,
+  KapiBottomNavHideFrom,
+  KapiBottomNavItem,
+  KapiBottomNavLabels,
+  KapiBottomNavPosition,
+  KapiBottomNavProps
+} from "./KapiBottomNav";
 export { KapiNavBadge } from "./KapiNavBadge";
 export type { KapiNavBadgeProps } from "./KapiNavBadge";
 export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX } from "./navBadgeLogic";

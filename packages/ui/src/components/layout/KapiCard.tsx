@@ -1,5 +1,9 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-import { cardClasses, hasCardHeader } from "./cardLogic";
+import { cardActionLinkAttrs, cardClasses, hasCardHeader } from "./cardLogic";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { joinClasses } from "../rootProps";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
@@ -129,4 +133,64 @@ export function KapiCard({
     ...slot(CARD_SLOTS, "root", classNames, cardClasses({ flush, responsive, interactive, className }))
   };
   return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);
+}
+
+export type KapiCardActionProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  /** Texto de la acción: es su nombre accesible (el nombre de lo que abre, no toda la card). */
+  children: ReactNode;
+  /** Destino como enlace real (`<a href>`). Sin `href` ni `render` es un `<button>` (usa `onClick`). */
+  href?: string | undefined;
+  /** Abre en una pestaña nueva, con `rel="noopener noreferrer"` y aviso para lectores de pantalla. */
+  newTab?: boolean | undefined;
+  /**
+   * El elemento que dibuja la acción: el `<Link>` de tu router (`render={<Link to="/x" />}`). Se le
+   * suman las clases y los handlers (primero los suyos); con `render` el `href` se ignora.
+   */
+  render?: KapiRender | undefined;
+  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+  labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
+  /** Ref al elemento accionable (`<a>`, `<button>` o el de `render`). */
+  ref?: Ref<HTMLElement> | undefined;
+};
+
+/**
+ * La acción principal de una `KapiCard`, con el área de clic estirada: su `::after` cubre la card
+ * entera, así toda la tarjeta navega o responde, mientras los OTROS controles de adentro (botones,
+ * enlaces, campos) quedan por encima y siguen siendo clickeables. Es la forma accesible de una card
+ * clickeable con controles: un enlace no puede contener botones. El nombre accesible es sólo su
+ * texto. La card con una acción toma sola el cursor, la elevación al hover y el anillo de foco.
+ *   <KapiCard title={<KapiCardAction href="/expedientes/412">Expediente 412</KapiCardAction>} actions={…} />
+ */
+export function KapiCardAction({
+  children,
+  href,
+  newTab = false,
+  render,
+  labels,
+  className,
+  ref,
+  ...rest
+}: KapiCardActionProps) {
+  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
+  const isLink = href !== undefined || render !== undefined;
+  const content = (
+    <>
+      {children}
+      {newTab && (
+        <>
+          {" "}
+          <span className="kapi-sr-only">{link.newTab}</span>
+        </>
+      )}
+    </>
+  );
+  const propias: SlotProps = {
+    ...rest,
+    className: joinClasses("kapi-cardaction", className),
+    ...(isLink && render === undefined ? { href } : {})
+  };
+  const fijas: SlotProps = { ...cardActionLinkAttrs(isLink && newTab), ref, children: content };
+  return renderSlot(render, propias, fijas, (props) =>
+    isLink ? <a {...props} /> : <button type="button" {...props} />
+  );
 }

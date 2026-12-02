@@ -44,8 +44,8 @@ export type {
   KapiPanelListProps,
   KapiPanelSearchProps
 } from "./KapiPanelParts";
-export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
-export type { KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
+export { KapiCard, KapiCardAction, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
+export type { KapiCardActionProps, KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";
 export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";
@@ -68,6 +68,12 @@ export { NOTIFICATION_BELL_PLACEMENT } from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
 export type { KapiAccessCardClassNames, KapiAccessCardProps } from "./KapiAccessCard";
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
+export { KapiProductCard, DEFAULT_PRODUCT_CARD_LABELS } from "./KapiProductCard";
+export type {
+  KapiProductCardClassNames,
+  KapiProductCardLabels,
+  KapiProductCardProps
+} from "./KapiProductCard";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";
 export { KapiBox } from "./KapiBox";
