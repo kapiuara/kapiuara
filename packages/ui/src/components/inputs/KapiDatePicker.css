@@ -1,5 +1,154 @@
-/* KapiDatePicker · sólo lo que no está en kapi.css (antes inline en el original). */
+/* KapiDatePicker · el calendario compartido entero: base, móvil, rango, chip y solo lectura. */
 .kapi {
+  /* ---------- Base del calendario compartido (picker, rango y KapiCalendar) ----------
+     Vive en la misma hoja que su versión móvil y el rango: con CSS por componente la base puede
+     cargar después de esta hoja y a igual especificidad les ganaba (ver styles/cssOrder.test.ts). */
+  .kapi-dp {
+    position: relative;
+  }
+  .kapi-dp__pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-start: 0;
+    z-index: var(--kapi-z-dropdown);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xl);
+    box-shadow: var(--kapi-shadow-calendar);
+    padding: var(--kapi-space-7);
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+    display: flex;
+    gap: var(--kapi-space-6);
+  }
+  /* Sin lugar abajo (lo decide el motor de posicionamiento): abre hacia arriba del campo. */
+  .kapi-dp__pop--up {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  .kapi-dp__cal {
+    width: 250px;
+  }
+  .kapi-dp__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--kapi-space-5);
+  }
+  .kapi-dp__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+    text-transform: capitalize;
+  }
+  .kapi-dp__nav {
+    width: calc(var(--kapi-ctl-h-sm) - 4px);
+    height: calc(var(--kapi-ctl-h-sm) - 4px);
+    border-radius: var(--kapi-radius-sm);
+    border: 1.5px solid var(--kapi-border);
+    background: var(--kapi-card);
+    color: var(--kapi-ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .kapi-dp__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--kapi-space-1);
+  }
+  .kapi-dp__wd {
+    font-weight: 700;
+    font-size: 10px;
+    color: var(--kapi-muted-2);
+    text-align: center;
+    padding: var(--kapi-space-2) 0;
+    text-transform: uppercase;
+  }
+  .kapi-dp__day {
+    height: calc(var(--kapi-ctl-h-sm) - 2px);
+    border-radius: var(--kapi-radius-sm);
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+  }
+  .kapi-dp__day:hover {
+    background: var(--kapi-primary-soft);
+  }
+  /* Días de otro mes: más claros que los del mes (ink-2) pero con contraste AA; son botones elegibles. */
+  .kapi-dp__day--out {
+    color: var(--kapi-muted-2);
+  }
+  .kapi-dp__day--today {
+    box-shadow: inset 0 0 0 1.5px var(--kapi-primary);
+  }
+  .kapi-dp__day--sel {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-dp__day--sel:hover {
+    background: var(--kapi-primary);
+  }
+  .kapi-dp__foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--kapi-space-4);
+  }
+  .kapi-dp__link {
+    background: none;
+    border: none;
+    font-weight: 700;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-primary-ink);
+    cursor: pointer;
+  }
+  .kapi-dp__time {
+    width: 118px;
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-dp__time-cols {
+    display: flex;
+    gap: var(--kapi-space-3);
+    flex: 1;
+    min-height: 0;
+  }
+  .kapi-dp__time-col {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+  }
+  .kapi-dp__time-opt {
+    padding: var(--kapi-space-3);
+    border-radius: var(--kapi-radius-inner);
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+    text-align: center;
+  }
+  .kapi-dp__time-opt:hover {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-dp__time-opt--sel {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  /* Táctil: el calendario tiene ancho fijo (250px); con días de 44px crece a su contenido. Va acá y
+     no en touch.css para que el orden contra el ancho de arriba no dependa del bundler. */
+  @media (pointer: coarse) {
+    .kapi-dp__cal {
+      width: auto;
+    }
+  }
   .kapi-dp__field {
     position: relative;
   }

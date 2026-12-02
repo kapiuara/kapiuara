@@ -1,5 +1,90 @@
-/* KapiFileUpload · sólo lo que no está en kapi.css (antes inline en el original). */
+/* KapiFileUpload: la zona de carga entera, base y estados en una sola hoja. */
 .kapi {
+  /* Base de la zona de carga, en la misma hoja que sus estados (ver styles/cssOrder.test.ts). */
+  .kapi-upload {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 2px dashed var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    padding: var(--kapi-space-8) var(--kapi-space-9);
+    cursor: pointer;
+    background: var(--kapi-soft);
+    transition:
+      border-color var(--kapi-dur-fast),
+      background var(--kapi-dur-fast);
+  }
+  .kapi-upload:hover,
+  .kapi-upload.is-over {
+    border-color: var(--kapi-primary-ink);
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-upload__ico {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-card);
+    color: var(--kapi-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .kapi-upload__t {
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink);
+  }
+  .kapi-upload__t b {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-upload__s {
+    font-weight: 600;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-ink-3);
+  }
+  .kapi-upload__list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: var(--kapi-space-5);
+  }
+  .kapi-upload__file {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    background: var(--kapi-card);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    padding: 9px var(--kapi-space-6);
+  }
+  .kapi-upload__name {
+    flex: 1;
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-upload__size {
+    font-weight: 600;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-muted-2);
+    flex: none;
+  }
+  .kapi-upload__file button {
+    border: none;
+    background: transparent;
+    color: var(--kapi-muted-2);
+    cursor: pointer;
+    display: flex;
+    flex: none;
+  }
+  .kapi-upload__file button:hover {
+    color: var(--kapi-danger);
+  }
+
   .kapi-upload-wrap {
     width: 100%;
   }
