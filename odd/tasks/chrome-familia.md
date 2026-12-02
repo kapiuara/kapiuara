@@ -31,6 +31,8 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - S17. Navegación (pedido del dueño, L13): "que el rail se pueda usar con el panel de navegación … que cuando hagas click tenga en el panel los subitems y demás y que sea fácil, si quiero ir por ejemplo de un subitem de un rail a otro, poder hacerlo navegar ahí y que se quede todo active … poder refrescar un título específico, hacer click e ir con todo hecho" + "entrar de una a una tab específica y no a la primera". Un solo árbol de navegación del que se DERIVA todo desde el id actual (sin estado persistido): rail activo, panel a mostrar, grupos abiertos, ítem activo, tab activa y migas. `KapiPanelGroup` se abre solo cuando entra el activo. Memoria en sesión del último subítem por ítem del rail. En el celular, tocar un ítem del rail abre el drawer y elegir un subítem lo cierra. Compatible con `filterNav` de `@kapiuara/access`. Se corrige el ejemplo del router del README (`KapiShell` no tiene `items`/`activeId`/`onSelect`). El demo lo usa (reemplaza su cableado a mano) y sus tabs entran por la URL.
 - S18. `KapiDescriptionList inline`: ancho máximo razonable por defecto en la librería (`--kapi-dl-inline-max`), liberable con `none`; el demo deja de envolverlo en `maxWidth: 420`.
 - S19. Portal nativo pasa a `@kapiuara/ui` 0.39 (y 0.40 cuando salga): variables `--kapi-authlayout-*`, sin el hueco de 60px de la barra del admin, hero con `bleed`, opciones nuevas de `KapiAuthLayout`/`KapiProductCard`, plantilla `tile` del lanzador; borra el CSS que esas piezas reemplazan.
+- S20. El CSS por componente no puede depender de que la base cargue antes: Vite enlaza el CSS de los chunks compartidos ANTES del de la entrada (donde va `base.css`), así que una regla base le gana a un modificador co-locado de igual especificidad (`.kapi-panelcard--flush` perdía su `padding: 0` en el build del Portal; en dev no se ve). Escaneo: 26 pares en 9 hojas (todas las variantes de `KapiButton`, `KapiCard --flush`, `KapiDivider --dashed/--vertical`, `KapiRail --compact`, estados de `KapiInputGroup`, `checkControl --desc`, `KapiDatePicker` rango, `ctxpanel.is-collapsed`). Arreglo en la librería: la identidad de un componente vive en la misma hoja que sus modificadores (o el modificador no empata con la base), y un gate en `pnpm check` lo exige.
+- S21. Huecos chicos del Portal en 0.39: variable para alinear el `nav` de `KapiAppBar` (`--kapi-appbar-nav-align`); `bandActions` de `KapiAuthLayout` hereda la tinta de la banda (un botón ghost adentro no la pisa); fuente del nombre de marca de `KapiAuthLayout` por variable; el mínimo de relleno de `bleed` por variable (hoy `--kapi-space-8` fijo, desalinea 4px en celular); la plantilla `tile` del lanzador no se aplica al tile de la app actual (lee «Ingresar a Portal (aplicación actual)»).
 
 ## Tasks
 
@@ -51,7 +53,10 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 
 - [ ] T12 (S17) Modelo de navegación. delegado (W9, paralelo).
 - [x] T13 (S18) DescriptionList inline. inline.
-- [ ] T14 (S19) Portal nativo a 0.39. delegado (W10, paralelo, otro repo).
+- [x] T14 (S19) Portal nativo a 0.39. delegado (W10, paralelo, otro repo).
+
+- [ ] T15 (S20) Orden de carga del CSS + gate. después de W9 (toca navigation.css).
+- [ ] T16 (S21) Huecos chicos del Portal. después de W9.
 
 ## Log
 
@@ -69,3 +74,4 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L12 (2026-12-02) User: "en KapiTimeline los colores por ejemplo quedan raros, un color de fondo verde con ícono negro no se ve". Causa: `--kapi-on-primary` no existe; el escaneo encontró 4 tokens fantasma en 8 usos → T11.
 - L13 (2026-12-02) User (nav, ver S17) y "por ejemplo saber y entrar de una a una tab específica y no a la primera, eso lo soporta bien, no?". Evaluación: hoy cada app lo cablea a mano (~40–120 líneas); faltan modelo, apertura del grupo activo, memoria, drawer móvil; bug en el ejemplo del README.
 - L14 (2026-12-02) 0.38.0, 0.39.0 y tokens 0.7.0 publicadas. User: "dale con todo metele a ver" → S17–S19.
+- L15 (2026-12-02) Portal nativo a 0.39 (W10): `745f969 ref #20957` local, ucu.css 656→557, 415 tests, axe limpio en login/launcher/cuenta. Encontró el bug de orden de CSS (S20) y los huecos de S21. Escaneo: `scratchpad/orderscan-keep.py`.
