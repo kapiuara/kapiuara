@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+### Agregado
+
+- **`brandTheme` fija derivados por nombre con `tokens`** (`KapiBrandColors`, `KapiBrandTokens`): en la forma
+  plana o en cada mitad de `{ light, dark }`, `tokens: { "--kapi-border": "#…", "--kapi-muted": "#…",
+"--kapi-success-bg": "#…" }` gana sobre lo que `deriveTheme` calcula de los colores base. Antes los bordes,
+  el texto apagado, los divisores y los tintes de estado se escribían en línea en la raíz y una app sólo podía
+  pisarlos con `!important`. Cambiar el color base sigue moviendo los derivados que no se fijaron, y lo que
+  mueve la persona (`setAccent`, `setCustomTheme`, `setRadii`, `setFont`) sigue ganando. Sin `tokens`, nada
+  cambia.
+
 ### Arreglado
 
 - **`KapiAnchor underline`: los tres valores se dibujan como dicen.** `"hover"` (el default) no

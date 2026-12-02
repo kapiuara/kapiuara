@@ -131,7 +131,12 @@ export type {
 export type { KapiDensity } from "./densityLogic";
 export { deriveTheme } from "./themeDeriveLogic";
 export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
-export type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
+export type {
+  KapiBrandColors,
+  KapiBrandTheme,
+  KapiBrandThemeSchemes,
+  KapiBrandTokens
+} from "./themeColorsLogic";
 export { checkToneFamilyContrast, defineToneFamilies } from "./toneFamilyLogic";
 export type {
   KapiToneColors,

@@ -2819,7 +2819,9 @@ setAccent("#0f766e");
     cualquier selector, sin importar la especificidad: esa regla se ignora **en silencio**, sin error ni
     aviso.
   - **Con `brandTheme` por esquema** (`brandTheme={{ light: {…}, dark: {…} }}`, abajo) sí funciona, y es el
-    camino para una app que ya usa `brandTheme`.
+    camino para una app que ya usa `brandTheme`. Lo mismo vale para los derivados (bordes, texto apagado,
+    tintes): se fijan con `tokens` dentro de la marca, no con CSS (ver
+    [Derivados que fija la marca](#derivados-que-fija-la-marca-tokens)).
 
 ### Tema de marca y tema propio
 
@@ -2865,6 +2867,34 @@ Ojo: el tema propio gana sobre el acento y sobre el selector de fuente. Al fijar
 propios hay que limpiar el acento (`setAccent(null)`) y no contradecir el selector; si no, ese valor queda como
 estado muerto y reaparece al resetear el tema propio. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
 un objeto nuevo por render vuelve a derivar el tema.
+
+#### Derivados que fija la marca (`tokens`)
+
+Con `bg`, `card`, `line` o `ink`, `deriveTheme` calcula los derivados: bordes (`--kapi-border`,
+`--kapi-border-control`), divisor, superficies, la rampa de texto (`--kapi-ink-2`, `--kapi-muted`…) y los tintes
+de cada estado (`--kapi-success-bg`, `--kapi-danger-border`…). Cambiar el color base los mueve a todos; eso es lo
+que se quiere casi siempre. Cuando el manual de marca define alguno por su cuenta, se fija **por nombre** en
+`tokens`, en la misma mitad del esquema:
+
+```tsx
+const MARCA: KapiBrandTheme = {
+  light: {
+    primary: "#0f766e",
+    line: "#cfe3de",
+    tokens: { "--kapi-border-control": "#8aa6a0", "--kapi-muted": "#5c6b68", "--kapi-success-bg": "#e3f5ee" }
+  },
+  dark: { primary: "#5eead4", line: "#24413b", tokens: { "--kapi-muted": "#9fb3ae" } }
+};
+```
+
+- **Por qué no alcanza con CSS.** Los derivados se escriben como _inline style_ de la raíz, y una regla de
+  hoja de estilos (`.kapi.mi-app { --kapi-border: … }`) pierde contra un inline sin importar la especificidad:
+  sólo ganaba con `!important`. `tokens` va por el mismo camino que el cálculo, así que gana sin `!important`.
+  Un token que la marca no deriva (porque no fijaste el color base del que sale) sigue pudiéndose pisar con CSS.
+- **Precedencia:** derivado < `tokens` de la marca < lo que mueve la persona (`setAccent`, `setCustomTheme`,
+  `setRadii`, `setFont`). Un token que la persona no tocó sigue siendo el de la marca.
+- Las claves que no empiezan con `--kapi-` y los valores vacíos se ignoran. No hay validación de contraste:
+  `checkThemeContrast` mide el tema resuelto.
 
 ### Familias de tono propias
 

@@ -3,15 +3,33 @@
 import type { KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 
 /**
+ * Token values a brand pins by name: `{ "--kapi-border": "#d9dee3" }`. They win over what
+ * `deriveTheme` computes from the base colours, because both are written inline on the root and an
+ * inline value can only be beaten by another inline value (a stylesheet would need `!important`).
+ * Keys that do not start with `--kapi-` and empty values are ignored.
+ */
+export type KapiBrandTokens = Partial<Record<`--kapi-${string}`, string>>;
+
+/** The brand colours of one scheme (or of both, in the flat form), plus the derived tokens it pins. */
+export type KapiBrandColors = KapiThemeColors & {
+  /**
+   * Derived tokens the brand fixes instead of letting them be computed (borders, muted text,
+   * dividers, state tints…). The person's own choices (`setAccent`, `setCustomTheme`, `setRadii`)
+   * still win over a pinned token they move.
+   */
+  tokens?: KapiBrandTokens | undefined;
+};
+
+/**
  * A brand per colour scheme: `light` colours apply only while the light theme shows, `dark` only
  * while the dark one does. A scheme left out carries no brand (the base theme shows through); the
  * other half is never inherited, so a light `bg` cannot leak into dark.
  */
 export type KapiBrandThemeSchemes = {
   /** Brand colours for the light scheme. */
-  light?: KapiThemeColors | undefined;
+  light?: KapiBrandColors | undefined;
   /** Brand colours for the dark scheme. */
-  dark?: KapiThemeColors | undefined;
+  dark?: KapiBrandColors | undefined;
 };
 
 /**
@@ -19,7 +37,7 @@ export type KapiBrandThemeSchemes = {
  * form, unchanged), or `{ light, dark }` to tune each scheme. A value with a `light` or `dark`
  * key is the per-scheme form; there is no mixing of flat colours with those keys.
  */
-export type KapiBrandTheme = (KapiThemeColors | KapiBrandThemeSchemes) & KapiBrandThemeShape;
+export type KapiBrandTheme = (KapiBrandColors | KapiBrandThemeSchemes) & KapiBrandThemeShape;
 
 /**
  * La parte de la marca que NO depende del esquema.
@@ -90,10 +108,21 @@ export const resolveBrandRadii = (brand: KapiBrandTheme | undefined): KapiThemeR
 export const resolveBrandTheme = (
   brand: KapiBrandTheme | undefined,
   scheme: "light" | "dark"
-): KapiThemeColors | undefined => {
+): KapiBrandColors | undefined => {
   if (!brand) return undefined;
   if ("light" in brand || "dark" in brand) return (brand as KapiBrandThemeSchemes)[scheme];
-  return brand as KapiThemeColors;
+  return brand as KapiBrandColors;
+};
+
+/** The brand's pinned tokens, keeping only `--kapi-*` keys with a non-empty string value. */
+export const sanitizeBrandTokens = (tokens: unknown): KapiBrandTokens => {
+  if (typeof tokens !== "object" || tokens === null || Array.isArray(tokens)) return {};
+  const out: KapiBrandTokens = {};
+  for (const [key, value] of Object.entries(tokens as Record<string, unknown>)) {
+    if (!key.startsWith("--kapi-") || typeof value !== "string" || !value.trim()) continue;
+    out[key as `--kapi-${string}`] = value.trim();
+  }
+  return out;
 };
 
 /** Merges layers left to right: a later layer wins color by color; unset values never clobber. */
