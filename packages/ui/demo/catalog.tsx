@@ -100,6 +100,7 @@ const ResponsiveDemo = view(() => import("./views/ResponsiveDemo"), "ResponsiveD
 const CollapsingHeaderDemo = view(() => import("./views/CollapsingHeaderDemo"), "CollapsingHeaderDemo");
 const RightPanelDemo = view(() => import("./views/RightPanelDemo"), "RightPanelDemo");
 const PanelGroupDemo = view(() => import("./views/PanelGroupDemo"), "PanelGroupDemo");
+const NavModelDemo = view(() => import("./views/NavModelDemo"), "NavModelDemo");
 const ChatBubbleDemo = view(() => import("./views/ChatBubbleDemo"), "ChatBubbleDemo");
 const ChatThreadDemo = view(() => import("./views/ChatThreadDemo"), "ChatThreadDemo");
 const ChatComposerDemo = view(() => import("./views/ChatComposerDemo"), "ChatComposerDemo");
@@ -213,7 +214,8 @@ export const CATALOG: CatalogGroup[] = [
         label: "Header colapsable (scroll)",
         render: () => <CollapsingHeaderDemo />
       },
-      { id: "panel-derecho", label: "Panel derecho (redimensionable)", render: () => <RightPanelDemo /> }
+      { id: "panel-derecho", label: "Panel derecho (redimensionable)", render: () => <RightPanelDemo /> },
+      { id: "nav-modelo", label: "Navegación desde un modelo", render: () => <NavModelDemo /> }
     ]
   },
   {

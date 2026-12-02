@@ -116,8 +116,17 @@ const BASE_DIR = join(SRC, "styles");
  * flotante abajo y su regla se mudó a `navigation.css` (la hoja co-locada de `KapiContextSlot`);
  * `shell.css` perdió también el `.kapi-content__reopen` del bus de anfitrionas, que se borró.
  * Medido después: 106.667.
+ *
+ * Bajado a 93.400 el 2026-12-02 por el orden de carga del CSS por componente (`cssOrder.test.ts`):
+ * la base puede cargar DESPUÉS de las hojas co-locadas, así que la identidad de un componente se
+ * mudó a la hoja de sus modificadores. Salieron la tarjeta (`.kapi-panelcard`), el separador
+ * (`.kapi-divider`), el rail entero con su barra inferior de celular, la etiqueta del checkbox
+ * (`.kapi-check`), el calendario compartido (`.kapi-dp*`, con su ancho táctil), la zona de carga
+ * (`.kapi-upload*`) y el segmentado (`.kapi-seg*`, salvo la regla compartida del indicador).
+ * Entraron las variantes de `KapiButton` sin clase vieja: `.kapi-btn` se queda en la base porque la
+ * dibujan componentes que no importan `KapiButton.css`. Medido después: 93.303.
  */
-const BASE_MAX_BYTES = 106_700;
+const BASE_MAX_BYTES = 93_400;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

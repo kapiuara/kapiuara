@@ -195,7 +195,9 @@ describe("KapiAppLauncher", () => {
       <KapiAppLauncher items={APPS} currentId="correo" labels={{ tile: "Ingresar a {name}" }} />
     );
     const panel = await openLauncher(user);
-    expect(within(panel).getByRole("button", { name: "Ingresar a Correo (actual)" })).toBeInTheDocument();
+    // La app actual no es una acción: no lleva la plantilla, sólo el nombre y «actual».
+    expect(within(panel).getByRole("button", { name: "Correo (actual)" })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Ingresar a Agenda" })).toBeInTheDocument();
     expect(
       within(panel).getByRole("button", { name: "Ingresar a Notas (no disponible)" })
     ).toBeInTheDocument();

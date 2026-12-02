@@ -1,7 +1,7 @@
 /* KapiAccountMenu: los `items` propios usan el ítem de menú compartido (`.kapi-ctxmenu__item`); acá se
    le da la medida de las filas del menú de cuenta (`.kapi-acct__item`) para que no se note la diferencia.
    La base de los dos vive en styles/kapi.css. */
-.kapi-acct .kapi-ctxmenu__item {
+.kapi .kapi-acct .kapi-ctxmenu__item {
   padding: var(--kapi-space-5) var(--kapi-space-6);
   gap: 11px;
   border-radius: var(--kapi-radius-md);

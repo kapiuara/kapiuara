@@ -123,7 +123,10 @@
   color: var(--kapi-muted);
   cursor: not-allowed;
 }
-.kapi-menubtn__menu .kapi-ctxmenu__item:focus-visible {
+/* El `:not(.is-disabled)` no es sólo semántico: sube la regla a (0,4,0) para que no empate con
+   `.kapi .kapi-ctxmenu__item:focus-visible` de la base, que con CSS por componente puede cargar
+   después de esta hoja y devolvería el anillo (ver styles/cssOrder.test.ts). */
+.kapi-menubtn__menu .kapi-ctxmenu__item:focus-visible:not(.is-disabled) {
   outline: none;
   background: var(--kapi-surface);
 }

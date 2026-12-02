@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { formatCount, panelGroupClasses } from "./panelGroupLogic";
@@ -86,7 +86,11 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   onSelect?: ((id: Id) => void) | undefined;
   /** Controlado. */
   open?: boolean | undefined;
-  /** Inicial cuando no es controlado. Por defecto `false`. */
+  /**
+   * Inicial cuando no es controlado. Sin valor, arranca abierto si `activeId` es uno de sus subítems.
+   * Además, sin controlar, el grupo se abre solo cuando el activo ENTRA a sus subítems (sólo en ese
+   * cambio: si el usuario lo cierra, moverse dentro del grupo no lo reabre). Con `open` manda la app.
+   */
   defaultOpen?: boolean | undefined;
   /** Se llama con el estado nuevo al abrir o cerrar el grupo. */
   onOpenChange?: ((open: boolean) => void) | undefined;
@@ -201,7 +205,7 @@ export function KapiPanelGroup<Id extends string = string>({
   activeId,
   onSelect,
   open,
-  defaultOpen = false,
+  defaultOpen,
   onOpenChange,
   className,
   classNames,
@@ -215,7 +219,16 @@ export function KapiPanelGroup<Id extends string = string>({
   const uid = useId();
   const bodyId = `${uid}-body`;
   const headId = `${uid}-head`;
-  const [isOpen, setGroupOpen] = useControllableState(open, defaultOpen, onOpenChange);
+  const activeInside = activeIdIn(items, activeId) !== null;
+  const [isOpen, setGroupOpen] = useControllableState(open, defaultOpen ?? activeInside, onOpenChange);
+  // El activo entra al grupo (navegar desde otro lado): se abre una vez. Antes de pintar, sin parpadeo.
+  const wasInside = useRef(activeInside);
+  const controlled = open !== undefined;
+  useLayoutEffect(() => {
+    const entered = activeInside && !wasInside.current;
+    wasInside.current = activeInside;
+    if (entered && !controlled && !isOpen) setGroupOpen(true);
+  }, [activeInside, controlled, isOpen, setGroupOpen]);
   const toggle = () => setGroupOpen(!isOpen);
 
   // Panel plegado en modo mini: la cabecera es un ícono con tooltip; tocarla despliega el panel y abre el grupo.

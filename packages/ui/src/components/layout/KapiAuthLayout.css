@@ -47,14 +47,24 @@
   min-width: 0;
   align-items: center;
   gap: var(--kapi-space-6);
-  font-size: var(--kapi-fs-lg);
-  font-weight: 700;
+  font-family: var(--kapi-authlayout-brand-font, var(--kapi-font));
+  font-size: var(--kapi-authlayout-brand-size, var(--kapi-fs-lg));
+  font-weight: var(--kapi-authlayout-brand-weight, 700);
 }
 .kapi .kapi-auth__actions {
   display: flex;
   align-items: center;
   gap: var(--kapi-space-2);
   margin-inline-start: auto;
+  color: inherit;
+}
+/* Un botón `ghost` (un `KapiButton` o `KapiIconButton` sin fondo: el cambio de tema, el idioma)
+   pinta su propia tinta (`--kapi-ink-2`), que sobre la banda de color no se lee. Acá toma la de la
+   banda. El botón no lee ninguna variable de color que se pueda fijar desde afuera, por eso es una
+   regla con el contenedor delante: (0,3,0) contra el (0,2,0) de `.kapi .kapi-btn--ghost`, así gana
+   por especificidad y no por el orden de las hojas. Sólo el `ghost` neutro: uno con `tone` pidió
+   su color a propósito, y uno con fondo trae su propio par fondo/tinta. */
+.kapi .kapi-auth__actions .kapi-btn--ghost {
   color: inherit;
 }
 /* El texto de la banda se asienta en el centro del alto que sobra debajo de la marca. */

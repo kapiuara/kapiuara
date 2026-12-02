@@ -82,7 +82,9 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * `--kapi-pageheader-bleed-w` (p. ej. `100cqw` si el que scrollea es un contenedor de tamaño).
    * Supone la columna centrada en el contenido y la banda arriba de todo: sube lo que mide el
    * relleno del marco; si la columna trae relleno propio, `--kapi-pageheader-bleed-top` dice cuánto
-   * subir en total.
+   * subir en total. El relleno de los costados nunca baja de `--kapi-pageheader-bleed-pad-min`
+   * (`--kapi-space-8`): si tu columna tiene otro relleno lateral en el celular, ponlo igual para
+   * que el título quede alineado con ella.
    */
   bleed?: boolean | undefined;
   /**

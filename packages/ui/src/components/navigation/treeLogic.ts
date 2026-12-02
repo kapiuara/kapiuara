@@ -216,17 +216,26 @@ export const flattenVisible = (
   return out;
 };
 
-/** Ids de los ancestros de `id`, de la raíz al padre; `null` si el nodo no existe. */
-export const findAncestors = (nodes: ReadonlyArray<KapiTreeNode>, id: string): string[] | null => {
+/** Cualquier árbol con `id` y `children`: el de `KapiTree` y el modelo de navegación. */
+export type TreeLike<N> = { id: string; children?: ReadonlyArray<N> | undefined };
+
+/** Nodos de la raíz hasta el de `id`, inclusive; `null` si no existe. Primero en profundidad. */
+export const findNodePath = <N extends TreeLike<N>>(nodes: ReadonlyArray<N>, id: string): N[] | null => {
   for (const node of nodes) {
-    if (node.id === id) return [];
+    if (node.id === id) return [node];
     if (node.children) {
-      const below = findAncestors(node.children, id);
-      if (below) return [node.id, ...below];
+      const below = findNodePath(node.children, id);
+      if (below) return [node, ...below];
     }
   }
   return null;
 };
+
+/** Ids de los ancestros de `id`, de la raíz al padre; `null` si el nodo no existe. */
+export const findAncestors = <N extends TreeLike<N>>(nodes: ReadonlyArray<N>, id: string): string[] | null =>
+  findNodePath(nodes, id)
+    ?.slice(0, -1)
+    .map((node) => node.id) ?? null;
 
 /**
  * Nodo que lleva el `tabIndex=0` (roving): el enfocado si se ve; si quedó oculto, su ancestro visible más

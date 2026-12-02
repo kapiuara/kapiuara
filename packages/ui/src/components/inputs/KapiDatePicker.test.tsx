@@ -415,12 +415,24 @@ describe("El chip no mueve a KapiCalendar (comparte las clases kapi-dp__*)", () 
 
   // Las reglas de KapiDatePicker.css que SÍ le llegan a KapiCalendar, congeladas: todas estaban
   // antes de S2. Una regla nueva sobre una clase del calendario tiene que entrar acá a mano, o
-  // scoparse bajo un modificador `.kapi-dp--*` que el calendario suelto nunca lleva.
+  // scoparse bajo un modificador `.kapi-dp--*` que el calendario suelto nunca lleva. Desde la
+  // 0.40.0 la base del calendario compartido vive en esta hoja (antes en styles/kapi.css), así que
+  // sus reglas de siempre (cabecera, grilla, días) también están en la lista: no son nuevas.
   const REACHING_CALENDAR = [
     ".kapi-dp__day:focus-visible, .kapi-dp__nav:focus-visible, .kapi-dp__link:focus-visible, .kapi-dp__time-opt:focus-visible",
     ".kapi-dp__cal",
     ".kapi-dp__day",
-    ".kapi-dp__row"
+    ".kapi-dp__day--out",
+    ".kapi-dp__day--sel",
+    ".kapi-dp__day--sel:hover",
+    ".kapi-dp__day--today",
+    ".kapi-dp__day:hover",
+    ".kapi-dp__grid",
+    ".kapi-dp__head",
+    ".kapi-dp__nav",
+    ".kapi-dp__row",
+    ".kapi-dp__title",
+    ".kapi-dp__wd"
   ];
 
   it("ninguna regla nueva de KapiDatePicker.css le llega al calendario suelto", () => {

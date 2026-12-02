@@ -33,9 +33,7 @@ export const DescriptionTagDemo = () => {
       </DemoCard>
 
       <DemoCard title="KapiDescriptionList · inline">
-        <div style={{ maxWidth: 420 }}>
-          <KapiDescriptionList items={DATOS.slice(0, 4)} inline />
-        </div>
+        <KapiDescriptionList items={DATOS.slice(0, 4)} inline />
       </DemoCard>
 
       <DemoCard title="KapiTag · tonos">

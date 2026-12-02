@@ -63,15 +63,22 @@ export type LauncherTileStateLabels = { tile: string; current: string; unavailab
  * «Ingresar a Correo» con `"Ingresar a {name}"») y, entre paréntesis, si es la actual o si no está
  * disponible («Correo (actual, no disponible)»). El nombre visible queda siempre adentro (WCAG
  * 2.5.3): una plantilla sin `{name}` se toma como prefijo y el nombre va después.
+ *
+ * La app actual NO lleva la plantilla: no es una acción (ya se está ahí), y «Ingresar a Portal
+ * (actual)» lo anunciaría como una. Lleva su nombre y el estado: «Portal (actual)». Una app no
+ * disponible sí la lleva («Ingresar a Correo (no disponible)»): se puede elegir igual, y empezar
+ * por el verbo no rompe 2.5.3 porque el nombre visible sigue entero adentro.
  */
 export const launcherTileLabel = (
   label: string,
   state: { current?: boolean | undefined; unavailable?: boolean | undefined },
   labels: LauncherTileStateLabels
 ): string => {
-  const base = labels.tile.includes("{name}")
-    ? labels.tile.replace("{name}", label)
-    : `${labels.tile} ${label}`.trim();
+  const base = state.current
+    ? label
+    : labels.tile.includes("{name}")
+      ? labels.tile.replace("{name}", label)
+      : `${labels.tile} ${label}`.trim();
   const notes = [state.current && labels.current, state.unavailable && labels.unavailable].filter(
     (n): n is string => typeof n === "string" && n !== ""
   );

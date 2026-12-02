@@ -1,5 +1,63 @@
 # Changelog — @kapiuara/ui
 
+## 0.40.0
+
+### Agregado
+
+- **Navegación desde un modelo.** Un solo árbol (`KapiNavNode<Id>[]`: rail → ítem o grupo del panel → subítem) y el
+  id actual de la URL: de ahí se deriva todo, sin estado guardado. Refrescar o entrar con un link profundo deja
+  activos el rail, el panel, el grupo y el ítem.
+  - `KapiNavRail` (todo lo de `KapiRail`) y `KapiNavPanel` (todo lo de `KapiContextSlot`, más `listLabel`, `children`
+    y `closeOnSelect`): los grupos se dibujan con `KapiPanelGroup`, abiertos si contienen el actual.
+  - `useKapiNav({ tree, currentId, onNavigate })` los cablea: tocar un ítem del rail lleva al último subítem visitado
+    bajo él (o al primero), y en el celular abre el drawer; elegir un subítem lo cierra (`openOnRailSelect`,
+    `closeOnSelect`). `useNavMemory` es la memoria de la sesión, sola.
+  - Lógica pura en `@kapiuara/ui/logic`: `deriveNav` (`path`, `railId`, `panel`, `openIds`, `leafId`, `breadcrumb`
+    listo para `KapiBreadcrumb`), `matchNavId` (prefijo más largo de la URL, por segmentos enteros), `firstLeaf` y
+    `findNavPath`. Tipos `KapiNavNode`, `KapiNavState`, `KapiNavCrumb`, `KapiNavTreeLike`, `KapiNavRailProps`,
+    `KapiNavPanelProps`, `UseKapiNavOptions` y `UseKapiNavResult`.
+  - Compatible con `filterNav` de `@kapiuara/access` mapeando `key` → `id` (ejemplo en el README); `@kapiuara/ui` no
+    depende de `access`.
+- `--kapi-dl-inline-max`: `KapiDescriptionList inline` mide hasta 32rem por defecto (la etiqueta y su valor no
+  quedan a lados opuestos de la tarjeta); `none` la deja ocupar todo el ancho.
+- `--kapi-appbar-nav-align` (default `stretch`; `center` para unas migas), `--kapi-authlayout-brand-font`,
+  `--kapi-authlayout-brand-size`, `--kapi-authlayout-brand-weight` y `--kapi-pageheader-bleed-pad-min` (el piso del
+  relleno lateral de `bleed`, default `--kapi-space-8`).
+
+### Cambiado
+
+- **`KapiPanelGroup` se abre solo cuando entra el activo.** Sin `defaultOpen`, arranca abierto si `activeId` es uno
+  de sus subítems (antes, siempre cerrado); sin controlar, se abre cuando el activo entra, sólo en ese cambio: si el
+  usuario lo cierra, moverse dentro del grupo no lo reabre. Con `open` controlado no cambia nada.
+- `KapiAppLauncher`: la plantilla `labels.tile` ya no se aplica al tile de la app actual, que no es una acción: lee
+  «Portal (actual)» y no «Ingresar a Portal (actual)». Un tile no disponible la conserva, porque se puede elegir.
+- `base.css` pasa de 106.667 a 93.303 bytes: la identidad de cada componente vive ahora en la misma hoja que sus
+  modificadores (`.kapi-panelcard` en KapiCard.css, `.kapi-divider` en KapiDivider.css, el rail entero con su barra
+  inferior en KapiRail.css, `.kapi-check` en checkControl.css, `.kapi-dp*` en KapiDatePicker.css, `.kapi-upload*`
+  en KapiFileUpload.css, `.kapi-seg*` en inputsExtra.css). `.kapi-btn` sigue en la base y las variantes de
+  `KapiButton` bajaron a ella.
+
+### Corregido
+
+- **El CSS por componente ya no depende de que la base cargue antes.** Con la condición `kapi-css`, Vite enlaza el
+  CSS de los chunks compartidos antes que `base.css`, y una regla de la base le ganaba a un modificador de igual
+  especificidad: `KapiCard flush` salía con padding en producción, y lo mismo el separador punteado o vertical, el
+  rail compacto, el checkbox con descripción, el calendario en el celular, el foco de la zona de carga, el tono
+  `family` del segmentado, las variantes de `KapiButton` (`outline-info`, `tonal-info`, `tonal-neutral`, `ghost-*`,
+  familias), el foco del ítem de `KapiMenuButton`, el panel plegado y mini, el botón de reabrir y el ítem del menú de
+  cuenta. En dev no se veía. Un gate nuevo (`cssOrder.test.ts`) falla si una regla co-locada empata en
+  especificidad con una de la base sobre el mismo elemento y la misma propiedad.
+- `KapiAuthLayout`: un `KapiButton`/`KapiIconButton` `variant="ghost"` (sin `tone`) dentro de `bandActions` toma la
+  tinta de la banda en vez de `--kapi-ink-2`, que sobre la banda no se leía.
+
+### Documentación
+
+- README: sección «Navegación desde un modelo» (las pestañas como último nivel de la ruta, el puente con
+  `filterNav`) y el ejemplo del router corregido: `KapiShell` no tiene `items`/`activeId`/`onSelect`; la navegación
+  va en el `KapiRail` que se le pasa en `rail`.
+- Demo: el catálogo navega con el modelo sobre el hash, las pestañas de «Stat y timeline» entran por la URL
+  (`#/display/stat-timeline/timeline`) y hay una vista nueva, «Navegación desde un modelo».
+
 ## 0.39.0
 
 ### Cambiado

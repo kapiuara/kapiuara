@@ -10,19 +10,6 @@
   width: 100%;
   -webkit-text-size-adjust: 100%;
 
-  /* Rail genérico: ítems con ícono + label. */
-  .kapi-rail__item {
-    cursor: pointer;
-  }
-  .kapi-rail__item:focus-visible {
-    outline: 2px solid var(--kapi-primary);
-    outline-offset: 2px;
-  }
-  .kapi-rail__item--account {
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-  }
-
   /* Panel contextual: piezas que antes iban en style inline. */
   .kapi-ctxpanel__actions {
     display: flex;
@@ -87,45 +74,6 @@
 
   @media (max-width: 768px) {
     flex-direction: column;
-
-    /* Rail → barra inferior fija, ítems en fila. No scrollea: KapiRail muestra los ítems del medio que entran
-       y manda el resto a un «Más» (la decisión se mide en JS, ver railLogic). */
-    .kapi-rail {
-      order: 99;
-      width: 100%;
-      flex: none;
-      flex-direction: row;
-      justify-content: flex-start;
-      border-inline-end: 0;
-      border-top: 1px solid var(--kapi-line);
-      padding: var(--kapi-space-3) var(--kapi-space-4) calc(var(--kapi-space-3) + env(safe-area-inset-bottom));
-      gap: var(--kapi-space-1);
-    }
-    /* Las zonas pasan a fila: las fijas quedan en los extremos y la del medio ocupa el resto. */
-    .kapi-rail__start,
-    .kapi-rail__scroll,
-    .kapi-rail__end {
-      flex-direction: row;
-      gap: var(--kapi-space-1);
-    }
-    .kapi-rail > .kapi-rail__scroll {
-      min-width: 0;
-      margin: calc(-1 * var(--kapi-space-2)) 0;
-      padding: var(--kapi-space-2) 0;
-      overflow: visible;
-    }
-    .kapi-rail__end {
-      padding-top: 0;
-    }
-    .kapi-rail__brand {
-      display: none;
-    }
-    /* Ancho mínimo = piso táctil; reparten el sobrante. Es la medida que lee useRailOverflow (su min-width). */
-    .kapi-rail__item {
-      flex: 1 0 var(--kapi-tap);
-      width: auto;
-      min-width: var(--kapi-tap);
-    }
 
     /* Panel contextual → drawer superpuesto (no empuja el contenido). Se anima con
        `left` y no con transform: un ancestro con transform atraparía al botón fixed. */

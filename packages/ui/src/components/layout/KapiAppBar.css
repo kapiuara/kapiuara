@@ -62,11 +62,13 @@
   }
 
   /* La navegación ocupa el alto entero de la fila (el `KapiNav` de adentro lo toma con
-     `kapi-nav--in-bar`) y lo que sobra del ancho. */
+     `kapi-nav--in-bar`) y lo que sobra del ancho. `--kapi-appbar-nav-align` alinea lo que va
+     adentro: por defecto lo estira (el `KapiNav`); `center` centra unas migas o un texto suelto. */
   .kapi-appbar__nav {
     display: flex;
     flex: 1 1 auto;
     align-self: stretch;
+    align-items: var(--kapi-appbar-nav-align, stretch);
     min-width: 0;
   }
 
