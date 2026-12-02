@@ -124,6 +124,14 @@
   z-index: 101;
 }
 
+/* The frame narrows the panel's box to `panelWidth`; a `KapiContextSlot` also sizes its inner
+   column from `--kapi-ctxslot-w` (258px by default), so without this the inner column overflowed
+   the box and its collapse button sat on the panel border. A resize still wins: the slot writes
+   the variable inline. */
+.kapi .kapi-frame--panel-ancho > .kapi-frame__body > .kapi-ctxslot {
+  --kapi-ctxslot-w: var(--kapi-frame-panel);
+}
+
 .kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content {
   overflow-y: visible;
   min-height: 100dvh;

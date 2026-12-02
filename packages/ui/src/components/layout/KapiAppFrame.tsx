@@ -182,6 +182,7 @@ export function KapiAppFrame({
         "root",
         classNames,
         layout === "fixed" && "kapi-frame--fijo",
+        layout === "fixed" && anchoPanel !== undefined && "kapi-frame--panel-ancho",
         header == null && "kapi-frame--sin-cabecera",
         className
       )}

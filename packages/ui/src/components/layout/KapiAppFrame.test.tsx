@@ -98,6 +98,22 @@ describe("KapiAppFrame", () => {
     expect(raiz?.style.getPropertyValue("--kapi-frame-panel")).toBe("240px");
   });
 
+  it("con panelWidth en modo fijo, el panel le pasa ese ancho a la columna interior del slot", () => {
+    const { container, rerender } = render(
+      <KapiAppFrame layout="fixed" panelWidth={240} header={<span>x</span>}>
+        y
+      </KapiAppFrame>
+    );
+    const raiz = () => container.querySelector<HTMLElement>(".kapi-frame");
+    expect(raiz()?.className).toContain("kapi-frame--panel-ancho");
+    rerender(
+      <KapiAppFrame layout="fixed" header={<span>x</span>}>
+        y
+      </KapiAppFrame>
+    );
+    expect(raiz()?.className).not.toContain("kapi-frame--panel-ancho");
+  });
+
   it("en flujo no marca nada, que es el default", () => {
     const { container } = render(<KapiAppFrame>x</KapiAppFrame>);
     expect(container.querySelector(".kapi-frame")?.className).not.toContain("kapi-frame--fijo");
