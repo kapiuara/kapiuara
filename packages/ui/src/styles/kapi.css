@@ -1267,28 +1267,13 @@
       color var(--kapi-dur-fast) ease,
       box-shadow var(--kapi-dur-fast) ease;
   }
-  /* Loading button: the content keeps its box at opacity 0 (still in the accessibility tree, so the
-     accessible name survives) and the spinner floats centered above it, so the width never jumps.
-     position: relative lives here and not on .kapi-btn so no absolute descendant of a normal button
-     changes its anchor. The spinner keeps .kapi-spinner: the motion gate treats it as a loading loop. */
-  .kapi-btn.is-loading {
+  /* Loading button: anchor of the floating spinner. Here and not on .kapi-btn so no absolute
+     descendant of a normal button changes its anchor; it clips the content/spinner slide. The parts
+     and their swap live in components/inputs/KapiButton.css. */
+  .kapi-btn.is-loading,
+  .kapi-btn.is-unloading {
     position: relative;
-  }
-  .kapi-btn__content {
-    display: inline-flex;
-    align-items: center;
-    gap: inherit;
-    opacity: 0;
-  }
-  .kapi-btn.is-loading > .kapi-btn__spinner {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 1em;
-    height: 1em;
-    border-width: 2px;
-    border-color: color-mix(in srgb, currentColor 30%, transparent);
-    border-top-color: currentColor;
+    overflow: hidden;
   }
   .kapi-btn:active,
   .kapi-fab:active {
@@ -1339,14 +1324,14 @@
   .kapi-seg__indicator.is-visible,
   .kapi-rail__indicator.is-visible,
   .kapi-tabs__indicator.is-visible,
-  .kapi-ctxlist__indicator.is-visible {
+  .kapi-ctxlist__indicator.is-visible.is-visible {
     opacity: 1;
   }
   /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
   .kapi-seg__indicator.is-ready,
   .kapi-rail__indicator.is-ready,
   .kapi-tabs__indicator.is-ready,
-  .kapi-ctxlist__indicator.is-ready {
+  .kapi-ctxlist__indicator.is-ready.is-ready {
     transition:
       transform var(--kapi-dur-base) var(--kapi-ease),
       width var(--kapi-dur-base) var(--kapi-ease),

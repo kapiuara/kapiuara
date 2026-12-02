@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 0.32.0
+
+### Cambiado
+
+- **`KapiButton` anima el paso a `loading` y la vuelta.** El texto se desliza hacia abajo y se
+  desvanece mientras el spinner entra desde arriba; al terminar, el camino inverso. Antes el cambio
+  era de golpe. El ancho sigue sin moverse (el contenido conserva su caja) y con
+  `prefers-reduced-motion` o `data-motion="reduced"` el cambio vuelve a ser instantáneo. Mientras
+  el texto vuelve, el botón ya está habilitado y sin `aria-busy`, y lleva la clase `is-unloading`
+  unos 250 ms. No hay prop para apagarlo: el movimiento de la librería es del componente y lo
+  apaga el switch de movimiento, igual que el resto. Las reglas de las partes del botón cargando
+  (`.kapi-btn__content`, `.kapi-btn__spinner`) pasaron de `styles/kapi.css` a `KapiButton.css`, así
+  que la base pesa menos.
+
 ## 0.31.0
 
 ### Agregado

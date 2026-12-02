@@ -102,8 +102,12 @@ const BASE_DIR = join(SRC, "styles");
  * Subido a 107.700 el 2026-12-01: `.kapi-btn` apaga el subrayado (`text-decoration: none`) para el
  * botón dibujado como enlace (`render={<Link/>}`). Es la regla del botón, que vive en la base, y
  * mudarla a una hoja co-locada la separaría del resto de `.kapi-btn`. Medido después: 107.664.
+ *
+ * Bajado a 107.300 el 2026-12-01: las partes del botón cargando (`.kapi-btn__content`,
+ * `.kapi-btn__spinner`) se mudaron a `KapiButton.css` junto con su animación; en la base quedó sólo
+ * el ancla `position: relative` de `.kapi-btn.is-loading`/`.is-unloading`. Medido después: 107.282.
  */
-const BASE_MAX_BYTES = 107_700;
+const BASE_MAX_BYTES = 107_300;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
