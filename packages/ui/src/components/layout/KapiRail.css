@@ -1,5 +1,159 @@
-/* KapiRail · extras para ítems enlace (base en styles/kapi.css y shell.css). */
+/* KapiRail: la base del rail (escritorio y barra inferior del celular) y los extras de ítems enlace. */
 .kapi {
+  /* ---------- Base del rail ----------
+     Vive acá, en la misma hoja que sus modificadores (`--compact`, `--link`), y no en la base: con
+     CSS por componente la base puede cargar DESPUÉS de esta hoja, y a igual especificidad le ganaba
+     al modificador (ver styles/cssOrder.test.ts). La barra inferior del celular viene con ella. */
+  .kapi-rail {
+    width: 92px;
+    flex: none;
+    background: var(--kapi-card);
+    border-inline-end: 1px solid var(--kapi-line);
+    padding: var(--kapi-space-7) var(--kapi-space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    min-height: 0;
+  }
+  .kapi-rail > * {
+    flex-shrink: 0;
+  }
+  /* Zonas: marca + `pinned: "start"` arriba y `pinned: "end"` + footer abajo quedan fijas; sólo la del
+     medio scrollea (y empuja la zona de abajo al fondo). */
+  .kapi-rail__start,
+  .kapi-rail__scroll,
+  .kapi-rail__end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-2);
+  }
+  .kapi-rail > .kapi-rail__scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-self: stretch;
+    /* Se extiende sobre el padding del rail y lo devuelve como propio: el overflow no recorta los ítems
+       (76px) ni su anillo de foco. */
+    margin: calc(-1 * var(--kapi-space-2)) calc(-1 * var(--kapi-space-4));
+    padding: var(--kapi-space-2) var(--kapi-space-4);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .kapi-rail__end {
+    padding-top: var(--kapi-space-2);
+  }
+  /* La píldora deslizante sólo recorre la zona que scrollea: un ítem fijo activo pinta su fondo. */
+  .kapi-rail__start .kapi-rail__item--on,
+  .kapi-rail__end .kapi-rail__item--on {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-rail__brand {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--kapi-radius-group);
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-xl);
+    margin-bottom: var(--kapi-space-3);
+  }
+  .kapi-rail__item {
+    width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    padding: 9px var(--kapi-space-1);
+    border-radius: var(--kapi-radius-lg);
+    border: none;
+    background: transparent;
+    color: var(--kapi-muted);
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+  }
+  /* Hover: mismo fondo que el resto de los controles. Excluye el activo, cuyo fondo lo pinta el
+     pill deslizante (.kapi-rail__indicator); pisarlo lo haría parpadear al pasar por encima. */
+  .kapi-rail__item:hover:not(.kapi-rail__item--on, :disabled) {
+    background: var(--kapi-surface);
+  }
+  .kapi-rail__item--on {
+    /* El fondo lo pone el pill deslizante (.kapi-rail__indicator); acá sólo el color. */
+    background: transparent;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-rail__avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-2xs);
+  }
+
+  /* Rail genérico: ítems con ícono + label. */
+  .kapi-rail__item {
+    cursor: pointer;
+  }
+  .kapi-rail__item:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-rail__item--account {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+
+  @media (max-width: 768px) {
+    /* Rail → barra inferior fija, ítems en fila. No scrollea: KapiRail muestra los ítems del medio que entran
+       y manda el resto a un «Más» (la decisión se mide en JS, ver railLogic). */
+    .kapi-rail {
+      order: 99;
+      width: 100%;
+      flex: none;
+      flex-direction: row;
+      justify-content: flex-start;
+      border-inline-end: 0;
+      border-top: 1px solid var(--kapi-line);
+      padding: var(--kapi-space-3) var(--kapi-space-4) calc(var(--kapi-space-3) + env(safe-area-inset-bottom));
+      gap: var(--kapi-space-1);
+    }
+    /* Las zonas pasan a fila: las fijas quedan en los extremos y la del medio ocupa el resto. */
+    .kapi-rail__start,
+    .kapi-rail__scroll,
+    .kapi-rail__end {
+      flex-direction: row;
+      gap: var(--kapi-space-1);
+    }
+    .kapi-rail > .kapi-rail__scroll {
+      min-width: 0;
+      margin: calc(-1 * var(--kapi-space-2)) 0;
+      padding: var(--kapi-space-2) 0;
+      overflow: visible;
+    }
+    .kapi-rail__end {
+      padding-top: 0;
+    }
+    .kapi-rail__brand {
+      display: none;
+    }
+    /* Ancho mínimo = piso táctil; reparten el sobrante. Es la medida que lee useRailOverflow (su min-width). */
+    .kapi-rail__item {
+      flex: 1 0 var(--kapi-tap);
+      width: auto;
+      min-width: var(--kapi-tap);
+    }
+  }
+
   .kapi-rail__item--link {
     position: relative;
     text-decoration: none;
