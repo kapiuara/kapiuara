@@ -11,8 +11,8 @@ de espaciado se acepta; la diferencia de comportamiento o de variante **se arreg
 no con CSS de compatibilidad en el consumidor.
 
 - **Repos**: `ucu/portal` (rama `feature/20430-piloto-kapiuara`, ticket Redmine #20430) y éste.
-- **Estado de la librería**: `0.30.0` publicada. Lo de este tramo abre `## 0.31.0` en el CHANGELOG,
-  sin publicar.
+- **Estado de la librería**: **`0.42.0` publicada** (2026-12-02). Lo de este tramo salió en la
+  `0.31.0`, y encima hay once minors más. El Portal todavía pide `^0.30.0`.
 - **Gate**: `frontend/e2e/baseline-visual.spec.js`, 21 capturas, viewport 1366×900, tolerancia
   **120 píxeles absolutos**, `workers: 1`.
 
@@ -103,18 +103,55 @@ Lista completa en `packages/ui/docs/huecos-migracion-mantine.md`. De los de este
   etiqueta, `help` en casilla/radio/interruptor, `--kapi-border-control` (3:1) y `KapiVisuallyHidden`.
 - Fuera de alcance, con el motivo en el doc de huecos: `List`, `Burger`, `Image` y `NavLink`.
 
-### Regenerar las capturas de la librería
+### ✅ Publicar — hecho, y el Portal se quedó atrás
 
-`scripts/visualFingerprint.test.mjs` está **en rojo**: cambiaron `KapiTable.css` y
-`styles/kapi.css`. Hay que correr `pnpm --filter @kapiuara/ui test:visual:update` **dentro de la
-imagen de Docker de Playwright** (`sh visual/run.sh`) y commitear los PNG. Una sola corrida a la vez.
+La `0.31.0` salió con los diez huecos cerrados, y después once minors más hasta la **`0.42.0`**.
+Las capturas de la librería también se regeneraron (`6bb0d79e` y anteriores), así que
+`visualFingerprint.test.mjs` ya no está en rojo.
 
-### Publicar
+**Consecuencia para el Portal: el enlace local a mano ya no hace falta.** Basta subir
+`frontend/package.json` de `^0.30.0` a `^0.42.0` y `pnpm install`. Son doce minors de diferencia
+en una librería que no mantiene compatibilidad, así que eso **va a mover píxeles** y es su propia
+tarea, con la línea base resellada después.
 
-El CHANGELOG ya está separado: `## 0.31.0` arriba con lo de este tramo, `## 0.30.0` abajo con lo
-publicado. Al liberar: subir `packages/ui/package.json` a `0.31.0` y commitear con el patrón de
-`3bb021d2` (`chore: preparar @kapiuara/ui X.Y.Z … para publicar`), después el tag `ui-v0.31.0`.
-**Todavía no**: el dueño lo quiere ver andando primero. No hay backports.
+### Lo que falta para que el Portal sea de la familia
+
+Esto es lo que queda, y es lo único que cambia algo de fondo. Medido el 2026-12-02:
+
+|                                        |                                                       |
+| -------------------------------------- | ----------------------------------------------------- |
+| `frontend/src/theme/ucu.css`           | 3349 líneas                                           |
+| Reglas que pisan clases de la librería | **87** (27 sólo color/tipografía, 60 tocan geometría) |
+| Reglas gateadas por `.ucu-mantine`     | **75**                                                |
+| Usos de la clase `.ucu-mantine`        | **387**, en 56 archivos `.jsx`                        |
+| Tokens `--ucu-*` propios               | 43, con 248 usos en `ucu.css`                         |
+
+`.ucu-mantine` existe con un propósito literal: que la librería se vea como Mantine. Bajo la
+dirección del dueño —_«que quede como eso: tipo como Google, que aunque hasta el color es idéntico
+siempre parte de la misma familia»_— esa capa **se borra, no se porta**.
+
+El criterio para desarmar cada regla es una sola pregunta: **¿es identidad del Portal, o es un hueco
+de la librería?** Si es identidad, va a `brandTheme` (la puerta ya está cableada en
+`frontend/src/main.jsx:72`) o a un token `--kapi-*`. Si es un hueco, va a la librería, como fueron
+los diez de arriba. Hoy no son ninguna de las dos: son un parche que recibe sólo el Portal y que el
+próximo front de la UCU vuelve a escribir desde cero.
+
+### Los consumidores están en tres generaciones
+
+Seis consumidores de `@kapiuara/ui`, y ninguno en la última:
+
+| Consumidor                   | Pide      |
+| ---------------------------- | --------- |
+| `ucu/portal/frontend`        | `^0.30.0` |
+| `ucu/wiki-ucu/demo-kapiuara` | `^0.28.0` |
+| `ucu/ucugestion-v2`          | `^0.28.0` |
+| `ucu/DEMO-portal`            | `^0.28.0` |
+| `ucu/DEMO-ucugestion`        | `^0.28.0` |
+| `kapiuara-site`              | `^0.28.0` |
+
+En `0.x` el caret sólo admite **parches** (`^0.28.0` resuelve `>=0.28.0 <0.29.0`), así que los cinco
+en 0.28 no van a ver la 0.42 nunca por `pnpm update`: hay que subir el rango a mano. Tres
+generaciones vivas es, por definición, tres estéticas — justo lo contrario de «la misma familia».
 
 ## Cómo retomar desde otra PC
 
@@ -122,8 +159,8 @@ publicado. Al liberar: subir `packages/ui/package.json` a `0.31.0` y commitear c
 # 1. El portal, en la rama
 cd ucu/portal && git checkout feature/20430-piloto-kapiuara
 
-# 2. La librería, enlazada local (NO está publicada todavía)
-cd kapiuara && pnpm install && pnpm --filter @kapiuara/ui build
+# 2. La librería YA está publicada (0.42.0): alcanza con subir el rango del consumidor.
+#    El enlace local de abajo (pasos 4) sólo hace falta para probar algo sin publicar.
 
 # 3. Levantar el portal. DOS compose distintos, y no dan lo mismo:
 cd ucu/tilt && tilt up            # el stack completo: sirve https://portal.ucu.local por Traefik
