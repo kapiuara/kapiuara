@@ -54,7 +54,8 @@ export type {
   KapiAccountMenuClassNames,
   KapiAccountMenuProps,
   KapiAccountMenuUser,
-  KapiAccountMenuLabels
+  KapiAccountMenuLabels,
+  KapiAccountMenuPlacement
 } from "./KapiAccountMenu";
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {

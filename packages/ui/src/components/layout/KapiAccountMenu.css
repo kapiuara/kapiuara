@@ -7,3 +7,16 @@
   border-radius: var(--kapi-radius-md);
   font-size: var(--kapi-fs-md);
 }
+
+/* Anclado a su disparador (`placement`): `usePlacement` pone `top`/`left` en línea, así que se sueltan
+   las coordenadas fijas del rail (también las del celular, que apoyan el menú sobre la barra
+   inferior). El atributo le gana a la regla del rail en cualquier ancho por especificidad. */
+.kapi .kapi-acct[data-placement="trigger"] {
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+  bottom: auto;
+  width: 290px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}

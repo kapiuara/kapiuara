@@ -31,7 +31,9 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   // KapiMasonry importa solo `gapValue`/`gridColumns`; las clases son de KapiStack/Cluster/Grid.
   "components/layout/layoutPrimitives.ts": ["components/layout/layout-primitives.css"],
   // `kapi-tablewrap` lo arma KapiTable; filtros y búsqueda facetada usan el resto de la lógica.
-  "components/data/tableLogic.ts": ["components/data/KapiTable.css"]
+  "components/data/tableLogic.ts": ["components/data/KapiTable.css"],
+  // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
+  "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"]
 };
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");

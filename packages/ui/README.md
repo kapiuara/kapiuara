@@ -431,7 +431,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
 - **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
-- **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
+- **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail, o anclado a un disparador propio (`triggerRef`) fuera del rail (`placement`).
 - **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
 - **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
@@ -2304,6 +2304,29 @@ sin hacer un fork:
     }
   ]}
 />
+```
+
+### Dónde aparece el menú de cuenta (`placement`)
+
+Dentro del rail el menú abre en su lugar fijo, junto al rail (abajo a la izquierda; en celular, encima de la
+barra inferior). Fuera del rail, por ejemplo con el disparador a la derecha de una barra superior, pasale
+`triggerRef`: el menú se ancla debajo del disparador (arriba si no entra), alineado al borde que tenga lugar y
+acotado al viewport, con el mismo motor que el resto de los popovers. Va portaleado a la raíz `.kapi`, así que no
+lo corre un `transform` ni un `container-type` de un ancestro.
+
+`placement` (`"auto"` por defecto) decide: `"auto"` se ancla si hay `triggerRef` y el disparador no está dentro
+de un `.kapi-rail`; `"trigger"` y `"rail"` fuerzan una u otra. Sin `triggerRef` siempre va junto al rail, como
+antes.
+
+```tsx
+const cuentaRef = useRef<HTMLButtonElement>(null);
+
+<header className="mi-barra">
+  <KapiButton ref={cuentaRef} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    Cuenta
+  </KapiButton>
+  <KapiAccountMenu open={open} onClose={() => setOpen(false)} user={usuario} triggerRef={cuentaRef} />
+</header>;
 ```
 
 ### Cuenta en el rail (`KapiRailAccount`)

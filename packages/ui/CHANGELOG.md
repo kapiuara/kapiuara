@@ -4,6 +4,11 @@
 
 ### Agregado
 
+- **`KapiAccountMenu` tiene `placement`** (`"auto"` por defecto, `"trigger"` o `"rail"`; tipo
+  `KapiAccountMenuPlacement`). Con `triggerRef` y el disparador fuera de un `.kapi-rail`, el menú se
+  ancla a él con `usePlacement`: debajo (arriba si no entra), alineado al borde que tenga lugar,
+  acotado al viewport y portaleado a la raíz `.kapi`. Dentro del rail, o sin `triggerRef`, sigue en
+  su posición fija de siempre.
 - **`KapiCard` acepta `render`**, como `KapiButton` y `KapiBox`: la card puede ser un `<a href>`, el
   `<Link>` del router, un `<article>` o un `<section>`, con sus clases, cabecera, cuerpo y pie. Una
   card enlace toma sola el hover y el anillo de foco de `interactive`, sin el color ni el subrayado
@@ -11,6 +16,9 @@
 
 ### Arreglado
 
+- **El menú de cuenta abría lejos de su disparador fuera del rail:** quedaba clavado en la
+  posición del rail (abajo a la izquierda), pegado al borde del viewport. Ahora se ancla al
+  disparador (ver `placement`).
 - **`KapiContextSlot` en celular (drawer) se cierra con Escape**, igual que con el fondo o el botón
   de plegar, y avisa `onOpenChange(false)`. En escritorio el panel es persistente y Escape no lo
   pliega.

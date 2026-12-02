@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Building2 } from "lucide-react";
 import {
   KapiAccountMenu,
@@ -38,6 +38,52 @@ const NOTIFICATIONS: KapiNotification[] = [
   { id: "n4", title: "Mantenimiento programado", date: minutesAgo(60 * 24 * 5), read: true }
 ];
 
+/**
+ * Disparador fuera del rail: a la derecha de una barra superior. Con `triggerRef` el menú se ancla
+ * debajo del botón, alineado a su borde derecho, en vez de abrir en el lugar fijo del rail.
+ */
+const TopBarCard = () => {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <div className="kapi-card" style={{ padding: "18px 20px", maxWidth: 720, marginTop: 16 }}>
+      <p style={{ marginBottom: 12 }}>
+        Desde una barra superior: con <code>triggerRef</code> el menú se ancla al botón (abajo, alineado a su
+        borde y acotado a la ventana). Dentro del rail sigue en su lugar fijo.
+      </p>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "8px 12px",
+          borderRadius: 12,
+          background: "var(--kapi-surface)"
+        }}
+      >
+        <span className="kapi-strong">Gestión académica</span>
+        <KapiButton
+          ref={triggerRef}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          Cuenta
+        </KapiButton>
+      </div>
+      <KapiAccountMenu
+        open={open}
+        onClose={close}
+        user={USER}
+        triggerRef={triggerRef}
+        onProfile={() => kapiToast.info("Mi perfil")}
+        onLogout={() => kapiToast.info("Cerrar sesión")}
+      />
+    </div>
+  );
+};
+
 const NotificationBellCard = () => {
   const [items, setItems] = useState(NOTIFICATIONS);
   return (
@@ -70,17 +116,19 @@ export const AccountMenuDemo = () => {
   return (
     <DemoPage
       title="Menú de cuenta"
-      subtitle="KapiAccountMenu: popover del botón Cuenta del rail, con tema y fuente en vivo."
+      subtitle="KapiAccountMenu: popover del botón Cuenta del rail o de un disparador propio, con tema en vivo."
     >
       <div className="kapi-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
         <p style={{ marginBottom: 12 }}>
-          Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape; se recorre con las
-          flechas. «Cambiar organización» es un ítem propio (prop `items`) con submenú.
+          Sin <code>triggerRef</code> abre abajo a la izquierda (junto al rail). Cierra con click afuera o
+          Escape; se recorre con las flechas. «Cambiar organización» es un ítem propio (prop `items`) con
+          submenú.
         </p>
         <KapiButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Cerrar menú" : "Abrir menú de cuenta"}
         </KapiButton>
       </div>
+      <TopBarCard />
       <NotificationBellCard />
       <KapiAccountMenu
         open={open}
