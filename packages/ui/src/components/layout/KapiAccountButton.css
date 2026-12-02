@@ -1,0 +1,86 @@
+/* KapiAccountButton · píldora de cuenta (avatar + nombre + chevron) para una barra superior. El alto
+   es el de un control, así acompaña a `density` y al puntero grueso; en el celular queda el avatar
+   solo. */
+.kapi {
+  .kapi-acctbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    max-width: 100%;
+    min-height: var(--kapi-ctl-h);
+    padding: 0 var(--kapi-space-5) 0 var(--kapi-space-3);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-base);
+    cursor: pointer;
+    transition:
+      background var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-acctbtn:hover {
+    background: var(--kapi-soft);
+  }
+  .kapi-acctbtn[aria-expanded="true"] {
+    border-color: var(--kapi-primary-border);
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-acctbtn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
+  .kapi-acctbtn__avatar {
+    flex: none;
+  }
+  .kapi-acctbtn__name {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .kapi-acctbtn__chevron {
+    flex: none;
+    color: var(--kapi-ink-3);
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-acctbtn[aria-expanded="true"] .kapi-acctbtn__chevron {
+    transform: rotate(180deg);
+  }
+
+  .kapi-acctbtn[data-compact="always"] {
+    padding: 0 var(--kapi-space-3);
+  }
+  .kapi-acctbtn[data-compact="always"] .kapi-acctbtn__chevron {
+    display: none;
+  }
+  /* The name leaves the view but stays in the accessible name (clipped like .kapi-sr-only). */
+  .kapi-acctbtn[data-compact="always"] .kapi-acctbtn__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Celular: el mismo corte que el shell (`SHELL_MOBILE_QUERY`). */
+@media (max-width: 768px) {
+  .kapi .kapi-acctbtn[data-compact="auto"] {
+    padding: 0 var(--kapi-space-3);
+  }
+  .kapi .kapi-acctbtn[data-compact="auto"] .kapi-acctbtn__chevron {
+    display: none;
+  }
+  .kapi .kapi-acctbtn[data-compact="auto"] .kapi-acctbtn__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

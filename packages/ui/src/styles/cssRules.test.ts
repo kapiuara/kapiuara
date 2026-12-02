@@ -109,8 +109,10 @@ const BASE_DIR = join(SRC, "styles");
  * `.kapi-btn__spinner`) se mudaron a `KapiButton.css` junto con su animación; en la base quedó sólo
  * el ancla `position: relative` de `.kapi-btn.is-loading`/`.is-unloading`. El indicador de `KapiNav`
  * se sumó a la regla compartida del indicador deslizante. Medido después: 107.282.
+ * `KapiBrandLoader` sumó su loop a las dos listas de excepción del gate de movimiento (un loop de
+ * carga no se congela con movimiento reducido): eso sólo puede vivir en la base. Medido: 107.559.
  */
-const BASE_MAX_BYTES = 107_300;
+const BASE_MAX_BYTES = 107_600;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

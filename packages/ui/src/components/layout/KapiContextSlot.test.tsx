@@ -304,3 +304,32 @@ describe("KapiContextSlot · Escape cierra el drawer móvil", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiContextSlot · plegar y reabrir anuncian el estado (aria-expanded/aria-controls)", () => {
+  it("los dos botones apuntan al panel con `aria-controls` y anuncian si está desplegado", async () => {
+    toDesktop();
+    const { user, container } = renderKapi(<KapiContextSlot title="Filtros">contenido</KapiContextSlot>);
+    const plegar = screen.getByRole("button", { name: "Plegar panel" });
+    const panelId = plegar.getAttribute("aria-controls");
+    expect(panelId).toBeTruthy();
+    expect(document.getElementById(panelId!)).toBe(slot());
+    expect(plegar).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(plegar);
+    const reabrir = screen.getByRole("button", { name: "Desplegar panel" });
+    expect(reabrir).toHaveAttribute("aria-controls", panelId);
+    expect(reabrir).toHaveAttribute("aria-expanded", "false");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("con `id` propio, `aria-controls` usa ese id", () => {
+    toDesktop();
+    renderKapi(
+      <KapiContextSlot title="Filtros" id="mi-panel">
+        contenido
+      </KapiContextSlot>
+    );
+    expect(slot()).toHaveAttribute("id", "mi-panel");
+    expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveAttribute("aria-controls", "mi-panel");
+  });
+});

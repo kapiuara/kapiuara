@@ -1,0 +1,41 @@
+/* KapiBrandLoader · el logo de la marca respirando sobre la banda de marca.
+   La banda es la misma de `KapiPageHeader variant="hero"` y lee sus mismas variables, así una app
+   que pisa el fondo de su portada pisa también el de su espera. */
+.kapi .kapi-brandloader {
+  display: grid;
+  place-items: center;
+  min-height: var(--kapi-brandloader-min, 60vh);
+  padding: var(--kapi-space-12);
+}
+.kapi .kapi-brandloader--brand {
+  border-radius: var(--kapi-radius-surface);
+  background: var(
+    --kapi-pageheader-hero-bg,
+    linear-gradient(135deg, var(--kapi-primary), var(--kapi-primary-ink))
+  );
+  color: var(--kapi-pageheader-hero-fg, var(--kapi-primary-fg));
+}
+/* Pantalla completa: de borde a borde, sin esquinas. */
+.kapi .kapi-brandloader--full {
+  min-height: 100dvh;
+  border-radius: 0;
+}
+/* La respiración. 1.8s es la duración del LOOP (como los 0.8s del spinner y los 1.4s del
+   shimmer), no una transición: por eso no sale de `--kapi-dur-*`. Es un loop de carga, así que
+   el gate de movimiento de `kapi.css` lo deja vivo y lento con movimiento reducido (está en sus
+   dos listas de excepción). */
+.kapi .kapi-brandloader__logo {
+  display: inline-flex;
+  animation: kapi-breathe 1.8s ease-in-out infinite;
+}
+@keyframes kapi-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

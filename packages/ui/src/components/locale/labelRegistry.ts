@@ -9,6 +9,7 @@ import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
 import type { KapiPaginationLabels } from "../data/KapiPagination";
 import type { KapiAlertLabels } from "../feedback/KapiAlert";
 import type { KapiSpinnerLabels } from "../feedback/KapiSpinner";
+import type { KapiBrandLoaderLabels } from "../feedback/KapiBrandLoader";
 import type { KapiShortcutsHelpLabels } from "../overlays/KapiShortcutsHelp";
 import type { KapiViewportLabels } from "../overlays/KapiViewport";
 import type { KapiImageViewerLabels } from "../overlays/KapiImageViewer";
@@ -28,12 +29,16 @@ import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
 import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
 import type { KapiTocLabels } from "../navigation/KapiToc";
+import type { KapiSkipLinkLabels } from "../navigation/KapiSkipLink";
+import type { KapiAppFooterLabels } from "../layout/KapiAppFooter";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
 import type { KapiTagInputLabels } from "../inputs/KapiTagInput";
 import type { KapiContextSlotLabels } from "../layout/KapiContextSlot";
 import type { KapiAccountMenuLabels } from "../layout/KapiAccountMenu";
+import type { KapiAccountButtonLabels } from "../layout/KapiAccountButton";
+import type { KapiAppLauncherLabels } from "../layout/KapiAppLauncher";
 import type { KapiNotificationBellLabels } from "../layout/KapiNotificationBell";
 import type { KapiOffcanvasLabels } from "../overlays/KapiOffcanvas";
 import type { KapiPhotoViewLabels } from "../overlays/KapiPhotoView";
@@ -44,6 +49,8 @@ import type { KapiWizardLabels } from "../navigation/KapiWizard";
 import type { KapiStepsLabels } from "../navigation/KapiSteps";
 import type { KapiBreadcrumbLabels } from "../navigation/KapiBreadcrumb";
 import type { KapiRailLabels } from "../layout/KapiRail";
+import type { KapiProductCardLabels } from "../layout/KapiProductCard";
+import type { KapiBottomNavLabels } from "../navigation/KapiBottomNav";
 import type { KapiScrollAreaLabels } from "../layout/KapiScrollArea";
 import type { KapiFabLabels } from "../feedback/KapiFab";
 import type { KapiRatingLabels } from "../inputs/KapiRating";
@@ -79,11 +86,15 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
  * `calendar` lo comparten `KapiDatePicker` y `KapiDateRangePicker` (este suma `pickStart`/`pickEnd`
  * y, para los rangos de una sola punta, `openEnd`/`openStart`).
  * `link` lo comparten los enlaces con `newTab` (`KapiPanelGroup`, `KapiContextPanel`, `KapiRail`,
+ * `KapiCardAction`, `KapiProductCard`, `KapiBottomNav`,
  * `KapiAccessCard`).
  * `canvasForm` y `unsavedGuard` solo se configuran desde el provider (sin prop `labels` propia).
  */
 export interface KapiLabelRegistry {
+  accountButton: KapiAccountButtonLabels;
   accountMenu: KapiAccountMenuLabels;
+  appFooter: KapiAppFooterLabels;
+  appLauncher: KapiAppLauncherLabels;
   alert: KapiAlertLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;
@@ -91,6 +102,8 @@ export interface KapiLabelRegistry {
   imageViewer: KapiImageViewerLabels;
   autocomplete: KapiAutocompleteLabels;
   avatarGroup: KapiAvatarGroupLabels;
+  bottomNav: KapiBottomNavLabels;
+  brandLoader: KapiBrandLoaderLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
@@ -133,6 +146,7 @@ export interface KapiLabelRegistry {
   offlineBanner: KapiOfflineBannerLabels;
   pagination: KapiPaginationLabels;
   photoView: KapiPhotoViewLabels;
+  productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
   scrollArea: KapiScrollAreaLabels;
@@ -140,6 +154,7 @@ export interface KapiLabelRegistry {
   select: KapiSelectLabels;
   toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;
+  skipLink: KapiSkipLinkLabels;
   sparkline: KapiSparklineLabels;
   splitModal: KapiSplitModalLabels;
   steps: KapiStepsLabels;

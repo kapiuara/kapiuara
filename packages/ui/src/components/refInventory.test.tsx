@@ -12,7 +12,14 @@ import { renderKapi } from "../test/renderKapi";
 
 const {
   KapiAccessCard,
+  KapiAppBar,
+  KapiAppLauncher,
+  KapiAccountButton,
   KapiAppFrame,
+  KapiAppFooter,
+  KapiAuthLayout,
+  KapiBrandLoader,
+  KapiSkipLink,
   KapiAccordion,
   KapiAccountMenu,
   KapiAlert,
@@ -23,6 +30,7 @@ const {
   KapiAvatarGroup,
   KapiBadge,
   KapiBarChart,
+  KapiBottomNav,
   KapiBox,
   KapiBreadcrumb,
   KapiBulkBar,
@@ -30,6 +38,7 @@ const {
   KapiCalendar,
   KapiCanvasForm,
   KapiCard,
+  KapiCardAction,
   KapiCardBody,
   KapiCardFooter,
   KapiCardHeader,
@@ -110,6 +119,7 @@ const {
   KapiPanelSearch,
   KapiPhotoView,
   KapiPopover,
+  KapiProductCard,
   KapiProgress,
   KapiPropsForm,
   KapiRadio,
@@ -832,6 +842,31 @@ const entries: Record<string, Entry> = {
     tag: "A"
   },
   KapiAppFrame: { render: (r) => <KapiAppFrame {...P} ref={r} />, tag: "DIV" },
+  KapiAppBar: { render: (r) => <KapiAppBar {...P} ref={r} title="Producto" />, tag: "DIV" },
+  KapiAccountButton: {
+    render: (r) => <KapiAccountButton {...P} ref={r} user={{ name: "Ana", email: "a@b.c" }} />,
+    tag: "BUTTON",
+    lands: { selector: "button" }
+  },
+  KapiAppLauncher: {
+    render: (r) => <KapiAppLauncher {...P} ref={r} items={[]} />,
+    tag: "BUTTON",
+    lands: { selector: "button" }
+  },
+  KapiAuthLayout: { render: (r) => <KapiAuthLayout {...P} ref={r} />, tag: "DIV" },
+  KapiAppFooter: { render: (r) => <KapiAppFooter {...P} ref={r} version="v1" />, tag: "FOOTER" },
+  KapiBrandLoader: { render: (r) => <KapiBrandLoader {...P} ref={r} logo={null} />, tag: "DIV" },
+  KapiSkipLink: { render: (r) => <KapiSkipLink {...P} ref={r} />, tag: "A" },
+  KapiBottomNav: { render: (r) => <KapiBottomNav {...P} ref={r} items={[]} />, tag: "NAV" },
+  KapiCardAction: {
+    render: (r) => (
+      <KapiCardAction {...P} ref={r} href="/x">
+        Ir
+      </KapiCardAction>
+    ),
+    tag: "A"
+  },
+  KapiProductCard: { render: (r) => <KapiProductCard {...P} ref={r} name="Ir" />, tag: "DIV" },
   KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
   KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
   KapiCallout: { render: (r) => <KapiCallout {...P} ref={r} />, tag: "DIV" },

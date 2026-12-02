@@ -1,0 +1,83 @@
+/* KapiProductCard · tile de producto sobre KapiCard (flush). La superficie, el radio, la sombra, la
+   elevación al hover y el anillo de foco son los de la card (KapiCard.css, por la acción estirada). */
+.kapi {
+  .kapi-productcard {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Área de medios con proporción fija: todas las tiles de una grilla miden lo mismo, haya logo o no. */
+  .kapi-productcard__media {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--kapi-space-8);
+    background: var(--kapi-surface);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-productcard__logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .kapi-productcard__badges {
+    position: absolute;
+    top: var(--kapi-space-4);
+    inset-inline-end: var(--kapi-space-4);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--kapi-space-2);
+    max-width: calc(100% - 2 * var(--kapi-space-4));
+  }
+  .kapi-productcard__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    padding: var(--kapi-space-7) var(--kapi-space-8);
+  }
+  .kapi-productcard__name {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    line-height: 1.25;
+    color: var(--kapi-ink);
+    overflow-wrap: anywhere;
+  }
+  .kapi-productcard__meta {
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+  .kapi-productcard__status {
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    color: var(--kapi-danger);
+  }
+  .kapi-productcard__desc {
+    margin: 0;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .kapi-productcard__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    padding: var(--kapi-space-3) var(--kapi-space-6);
+    border-top: 1px solid var(--kapi-line);
+  }
+  /* No disponible: el medio se apaga (no el texto, que tiene que seguir leyéndose con contraste). */
+  .kapi-productcard--unavailable > .kapi-productcard__media {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+}

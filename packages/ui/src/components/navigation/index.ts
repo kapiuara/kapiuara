@@ -64,6 +64,8 @@ export type {
   KapiNavSize,
   KapiNavVariant
 } from "./KapiNav";
+export { KapiSkipLink, DEFAULT_SKIP_LINK_LABELS } from "./KapiSkipLink";
+export type { KapiSkipLinkLabels, KapiSkipLinkProps } from "./KapiSkipLink";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItem, KapiBreadcrumbLabels, KapiBreadcrumbProps } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItemKind } from "./breadcrumbLogic";
@@ -93,6 +95,15 @@ export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
  */
 export { MiniNavItem as KapiMiniNavItem } from "./MiniNavItem";
 export type { KapiMiniNavItemClassNames, MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
+export { KapiBottomNav, DEFAULT_BOTTOM_NAV_LABELS } from "./KapiBottomNav";
+export type {
+  KapiBottomNavClassNames,
+  KapiBottomNavHideFrom,
+  KapiBottomNavItem,
+  KapiBottomNavLabels,
+  KapiBottomNavPosition,
+  KapiBottomNavProps
+} from "./KapiBottomNav";
 export { KapiNavBadge } from "./KapiNavBadge";
 export type { KapiNavBadgeProps } from "./KapiNavBadge";
 export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX } from "./navBadgeLogic";

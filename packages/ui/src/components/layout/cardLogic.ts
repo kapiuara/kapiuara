@@ -26,3 +26,9 @@ const present = (node: unknown): boolean => node != null && node !== false && no
 /** Un header se dibuja sólo si hay título o acciones. */
 export const hasCardHeader = (title: unknown, actions: unknown): boolean =>
   present(title) || present(actions);
+
+/** `target`/`rel` de la acción estirada de una card: sólo con pestaña nueva. */
+export const cardActionLinkAttrs = (
+  newTab: boolean
+): { target?: "_blank" | undefined; rel?: string | undefined } =>
+  newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};

@@ -22,6 +22,8 @@ import { KapiWizard } from "./navigation/KapiWizard";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiProductCard } from "./layout/KapiProductCard";
+import { KapiBottomNav } from "./navigation/KapiBottomNav";
 import { KapiAccountMenu } from "./layout/KapiAccountMenu";
 import { KapiCard } from "./layout/KapiCard";
 import { KapiContextSlot } from "./layout/KapiContextSlot";
@@ -36,6 +38,12 @@ import { KapiNotificationBell } from "./layout/KapiNotificationBell";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
 import { KapiAppFrame } from "./layout/KapiAppFrame";
+import { KapiAppBar } from "./layout/KapiAppBar";
+import { KapiAccountButton } from "./layout/KapiAccountButton";
+import { KapiAppLauncher } from "./layout/KapiAppLauncher";
+import { KapiAuthLayout } from "./layout/KapiAuthLayout";
+import { KapiAppFooter } from "./layout/KapiAppFooter";
+import { KapiBrandLoader } from "./feedback/KapiBrandLoader";
 import { KapiShell } from "./layout/KapiShell";
 import { KapiModal } from "./overlays/KapiModal";
 import { KapiSelect } from "./inputs/KapiSelect";
@@ -998,6 +1006,40 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  productCard: (m) => ({
+    // Dos renders: con `logo` sale la imagen; sin logo, el ícono (sin la parte `logo`). La acción
+    // (`href`) dibuja `name`; `unavailable`, `status`.
+    renders: [
+      {
+        ui: (
+          <KapiProductCard
+            name="Biblioteca"
+            description="Préstamos y reservas"
+            meta="v2.1"
+            logo="/logo.svg"
+            badges={<span>Nueva</span>}
+            actions={<button type="button">Favorita</button>}
+            href="/biblioteca"
+            unavailable
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  bottomNav: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiBottomNav
+            items={[{ id: "a", label: "Inicio", icon: <span>•</span> }]}
+            activeId="a"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
   accessCard: (m) => ({
     // Con `href` sale como `<a>`; `description` y el chevron (sin `external`) completan las partes.
     renders: [
@@ -1436,6 +1478,69 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             value={null}
             onChange={() => {}}
             classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  authLayout: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiAuthLayout classNames={m} brand="Marca" aside={<p>Acceso</p>} footer="Pie">
+            <h1>Ingresar</h1>
+          </KapiAuthLayout>
+        )
+      }
+    ]
+  }),
+  appFooter: (m) => ({
+    renders: [
+      {
+        ui: <KapiAppFooter classNames={m} copyright="© 2026" links={<a href="/a">Ayuda</a>} version="v1" />
+      }
+    ]
+  }),
+  brandLoader: (m) => ({
+    renders: [{ ui: <KapiBrandLoader classNames={m} logo={<svg width="10" height="10" />} /> }]
+  }),
+  appBar: (m) => ({
+    // Un render con todas las zonas; `brandHref` vuelve `brand` un enlace con el título adentro.
+    renders: [
+      {
+        ui: (
+          <KapiAppBar
+            classNames={m}
+            leading={<button type="button">Panel</button>}
+            brand={<span aria-hidden="true">◆</span>}
+            title="Producto"
+            brandHref="/"
+            nav={<nav aria-label="Secciones">nav</nav>}
+            actions={<button type="button">Ayuda</button>}
+            account={<button type="button">Cuenta</button>}
+          />
+        )
+      }
+    ]
+  }),
+  accountButton: (m) => ({
+    renders: [
+      { ui: <KapiAccountButton classNames={m} user={{ name: "Ana Pérez", email: "ana@ejemplo.com" }} /> }
+    ]
+  }),
+  appLauncher: (m) => ({
+    // Abierto, con título y una app no disponible (de ahí `heading` y `dot`).
+    renders: [
+      {
+        ui: (
+          <KapiAppLauncher
+            classNames={m}
+            defaultOpen
+            heading="Apps"
+            items={[
+              { id: "a", label: "Correo", icon: <span>✉</span> },
+              { id: "b", label: "Notas", unavailable: true }
+            ]}
           />
         )
       }

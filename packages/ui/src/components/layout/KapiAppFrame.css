@@ -50,12 +50,19 @@
 }
 
 /* `min-width: 0` por lo mismo que el `min-height` de arriba, pero en el otro eje: sin esto una
-   tabla ancha o una línea de código larga ensanchan el contenido y empujan al panel fuera. */
+   tabla ancha o una línea de código larga ensanchan el contenido y empujan al panel fuera.
+   `position: relative` lo hace el bloque contenedor de sus absolutos: sin eso un `.kapi-sr-only`
+   cerca del final de un contenido largo se ubicaba contra la raíz y hacía scrollear el documento
+   entero. En `layout="fixed"` no cambia nada: el contenido ya tiene el alto real. */
 .kapi .kapi-frame__content {
+  position: relative;
   flex: 1;
   min-width: 0;
   overflow-y: auto;
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
+  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root; the
+     end of the content stays above it. Without a bar the variable is 0. */
+  padding-bottom: calc(var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px));
 }
 
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */

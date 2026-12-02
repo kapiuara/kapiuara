@@ -26,6 +26,8 @@ const PlaygroundDemo = view(() => import("./views/PlaygroundDemo"), "PlaygroundD
 const ContextMenuDemo = view(() => import("./views/ContextMenuDemo"), "ContextMenuDemo");
 const LayoutDemo = view(() => import("./views/LayoutDemo"), "LayoutDemo");
 const AppFrameDemo = view(() => import("./views/AppFrameDemo"), "AppFrameDemo");
+const AuthLayoutDemo = view(() => import("./views/AuthLayoutDemo"), "AuthLayoutDemo");
+const AppBarDemo = view(() => import("./views/AppBarDemo"), "AppBarDemo");
 const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
 const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
@@ -60,6 +62,7 @@ const NavDemo = view(() => import("./views/NavDemo"), "NavDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
 const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
+const ProductCardDemo = view(() => import("./views/ProductCardDemo"), "ProductCardDemo");
 const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
 const FilesCommentsDemo = view(() => import("./views/DisplayDemo"), "FilesCommentsDemo");
 const PaginationDemo = view(() => import("./views/PaginationDemo"), "PaginationDemo");
@@ -187,7 +190,10 @@ export const CATALOG: CatalogGroup[] = [
       { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> },
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
       { id: "marco-app", label: "Marco de aplicación", render: () => <AppFrameDemo /> },
+      { id: "acceso-portada", label: "Acceso, portada y pie", render: () => <AuthLayoutDemo /> },
+      { id: "cabecera-app", label: "Cabecera de app", render: () => <AppBarDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
+      { id: "producto", label: "Tarjeta de producto y barra inferior", render: () => <ProductCardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
       { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },
       { id: "densidad", label: "Densidad", render: () => <DensityDemo /> },
