@@ -7,6 +7,11 @@
   border-radius: var(--kapi-radius-md);
   font-size: var(--kapi-fs-md);
 }
+/* Un ítem con `href` o `render={<Link />}` es un `<a>`. El reset de `overlays.css` cuelga de
+   `.kapi-ctxmenu`, y el menú de cuenta es `.kapi-acct`: sin esto quedaba subrayado. */
+.kapi .kapi-acct a.kapi-ctxmenu__item {
+  text-decoration: none;
+}
 
 /* Anclado a su disparador (`placement`): `usePlacement` pone `top`/`left` en línea, así que se sueltan
    las coordenadas fijas del rail (también las del celular, que apoyan el menú sobre la barra

@@ -15,6 +15,11 @@
     gap: var(--kapi-space-4);
     text-decoration: none;
   }
+  /* Cualquier `<a>` con la clase del ítem, no sólo el que lleva `--link`: `KapiPanelItem` con
+     `render={<Link />}` dibuja un `<a>` sin esa clase, y el navegador lo subrayaba. */
+  a.kapi-ctxitem {
+    text-decoration: none;
+  }
   .kapi-ctxitem--link .kapi-ctxitem__main {
     flex: 1;
   }
@@ -182,6 +187,8 @@
     align-items: center;
     gap: var(--kapi-space-3);
     cursor: pointer;
+    /* Con `render={<Link />}` la pestaña es un `<a>`, y el navegador la subraya. */
+    text-decoration: none;
   }
   .kapi-tabs .kapi-tab:focus-visible {
     outline: 2px solid var(--kapi-primary);
