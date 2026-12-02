@@ -43,6 +43,11 @@ const ensureFocusable = (el: HTMLElement) => {
  * navegación. Mueve el foco al destino a mano (le pone `tabindex="-1"` si no era enfocable, para
  * que `focus()` funcione) y lo deja a la vista. Si el destino no existe, deja actuar al enlace.
  *
+ * Escondido es transparente y sin sombra. Variables CSS para cambiarlo sin pisar selectores:
+ * `--kapi-skiplink-bg` (default `--kapi-primary`), `--kapi-skiplink-fg` (`--kapi-primary-fg`),
+ * `--kapi-skiplink-radius` (`--kapi-radius-ctl-sm`) y `--kapi-skiplink-shadow`
+ * (`--kapi-shadow-menu`, sólo con foco).
+ *
  * ```tsx
  * <KapiAppFrame before={<KapiSkipLink />} header={<MiCabecera />}>…</KapiAppFrame>
  * ```
