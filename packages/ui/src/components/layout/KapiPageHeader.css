@@ -133,6 +133,40 @@
       font-size: var(--kapi-fs-3xl);
     }
   }
+  /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
+     primario hacia `--kapi-primary-ink`, que en claro es el primario oscurecido y en oscuro el
+     primario aclarado: en los dos temas el degradé se ALEJA de la tinta `--kapi-primary-fg`, así
+     que el contraste del texto sólo mejora hacia el final de la banda. Sigue a `brandTheme` sin
+     nada más, porque los dos extremos salen de `--kapi-primary`. Una app con su propia marca
+     pisa `--kapi-pageheader-hero-bg` (y `-fg` si cambia la tinta). */
+  .kapi-pageheader--hero {
+    align-items: flex-end;
+    padding-block: var(--kapi-space-18) var(--kapi-space-14);
+    /* El contenido se alinea a una columna (`maxWidth`) mientras la banda sigue de borde a borde:
+       el relleno lateral crece lo que falte para centrar la columna, nunca menos que el de
+       siempre. El `%` del relleno es del ancho del contenedor, que es el de la banda. */
+    padding-inline: max(var(--kapi-space-12), calc((100% - var(--kapi-pageheader-max, 100%)) / 2));
+    background: var(
+      --kapi-pageheader-hero-bg,
+      linear-gradient(135deg, var(--kapi-primary), var(--kapi-primary-ink))
+    );
+    color: var(--kapi-pageheader-hero-fg, var(--kapi-primary-fg));
+    border-bottom: 0;
+  }
+  .kapi-pageheader--hero .kapi-pageheader__title,
+  .kapi-pageheader--hero .kapi-pageheader__subtitle,
+  .kapi-pageheader--hero .kapi-pageheader__meta {
+    color: inherit;
+  }
+  /* El contenido que sigue sube sobre el borde inferior: la banda suma ese alto abajo y lo
+     devuelve con margen negativo. La banda no es posicionada (no `sticky`), así que el fondo del
+     contenido siguiente, que va después en el DOM, se pinta encima del de la banda. La reserva del
+     colapso se conserva en la suma por si alguien prende `collapseOnScroll`. */
+  .kapi-pageheader--overlap {
+    --kapi-pageheader-overlap-h: var(--kapi-pageheader-overlap, var(--kapi-space-18));
+    padding-block-end: calc(var(--kapi-space-14) + var(--kapi-pageheader-overlap-h));
+    margin-bottom: calc(var(--kapi-pageheader-reserve, 0px) - var(--kapi-pageheader-overlap-h));
+  }
   @media (prefers-reduced-motion: reduce) {
     .kapi-pageheader,
     .kapi-pageheader__title {
@@ -148,4 +182,12 @@
 :where(.kapi .kapi-content > .kapi-pageheader),
 :where(.kapi .kapi-content > .kapi-pageheader__sentinel) {
   flex-shrink: 0;
+}
+
+/* La banda va de borde a borde DENTRO del contenido de `KapiAppFrame`: se come su relleno (el
+   mismo valor que usa el marco, con el mismo default) arriba y a los costados. Sin marco no
+   cambia nada. `:where()` deja la especificidad en la de la clase para que la app pueda pisarla. */
+:where(.kapi .kapi-frame__content) > .kapi-pageheader--hero {
+  margin-top: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
+  margin-inline: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
 }
