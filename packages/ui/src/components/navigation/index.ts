@@ -55,6 +55,15 @@ export { KapiNavItem } from "./KapiNavItem";
 export type { KapiNavItemProps } from "./KapiNavItem";
 export { KapiNavLink } from "./KapiNavLink";
 export type { KapiNavLinkProps } from "./KapiNavLink";
+export { KapiNavRail } from "./KapiNavRail";
+export type { KapiNavRailProps } from "./KapiNavRail";
+export { KapiNavPanel } from "./KapiNavPanel";
+export type { KapiNavPanelProps } from "./KapiNavPanel";
+export { useKapiNav, useNavMemory } from "./useKapiNav";
+export type { UseKapiNavOptions, UseKapiNavResult } from "./useKapiNav";
+export { deriveNav, findNavPath, firstLeaf, matchNavId } from "./navModelLogic";
+export type { KapiNavCrumb, KapiNavState, KapiNavTreeLike } from "./navModelLogic";
+export type { KapiNavNode } from "./navModel";
 export type {
   KapiNavClassNames,
   KapiNavEntry,

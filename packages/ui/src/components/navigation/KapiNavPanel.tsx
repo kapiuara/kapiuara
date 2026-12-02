@@ -1,0 +1,132 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { KapiContextSlot, type KapiContextSlotProps } from "../layout/KapiContextSlot";
+import { KapiPanelItem, KapiPanelLabel, KapiPanelList } from "../layout/KapiPanelParts";
+import { useControllableState } from "../../hooks/useControllableState";
+import { useHydrated } from "../../hooks/useHydrated";
+import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import { KapiPanelGroup, type KapiPanelGroupItem } from "./KapiPanelGroup";
+import type { KapiNavNode } from "./navModel";
+import { deriveNav, panelRuns } from "./navModelLogic";
+import { defaultPanelOpen } from "./navPanelOpen";
+
+/** Props de `KapiNavPanel`: las de `KapiContextSlot` (con `title` opcional) más el árbol. */
+export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlotProps, "title"> & {
+  /** Árbol de navegación: el panel dibuja los hijos del ítem del rail activo. */
+  tree: ReadonlyArray<KapiNavNode<Id>>;
+  /** Id actual (normalmente de la URL): de él salen el ítem activo y los grupos abiertos. */
+  currentId?: NoInfer<Id> | null | undefined;
+  /** Se llama con el id elegido (no con los enlaces: ni `href` ni `render`, que navegan solos). */
+  onSelect?: ((id: Id) => void) | undefined;
+  /** Título del panel. @default la etiqueta del ítem del rail activo */
+  title?: ReactNode;
+  /** Etiqueta sobre la lista (`KapiPanelLabel`), p. ej. "Secciones". */
+  listLabel?: ReactNode;
+  /** En el celular (drawer), cerrar el panel al cambiar de ítem dentro del mismo panel. @default true */
+  closeOnSelect?: boolean | undefined;
+  /** Contenido extra debajo de la lista (filtros, ayudas). */
+  children?: ReactNode;
+};
+
+/** Subítem de un grupo desde un nodo (los niveles más hondos que 2 no se dibujan). */
+const toGroupItem = <Id extends string>(node: KapiNavNode<Id>): KapiPanelGroupItem<Id> => ({
+  id: node.id,
+  label: node.label,
+  icon: node.icon,
+  href: node.href,
+  render: node.render,
+  badge: node.badge,
+  badgeTone: node.badgeTone,
+  badgeLabel: node.badgeLabel,
+  disabled: node.disabled
+});
+
+/**
+ * Panel de navegación dibujado desde el árbol: los hijos del ítem del rail activo, con los nodos con
+ * hijos como `KapiPanelGroup` (abiertos si contienen el actual) y los demás como `KapiPanelItem`. No
+ * dibuja nada si el ítem del rail no tiene hijos. Profundidad: rail → ítem o grupo → subítem.
+ */
+export const KapiNavPanel = <Id extends string = string>({
+  tree,
+  currentId,
+  onSelect,
+  title,
+  listLabel,
+  closeOnSelect = true,
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...rest
+}: KapiNavPanelProps<Id>) => {
+  const nav = deriveNav(tree, currentId);
+  const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
+  const hydrated = useHydrated();
+  // Controlado hacia el slot para poder cerrar el drawer; arranca como el propio slot.
+  const [isOpen, setOpen] = useControllableState(
+    open,
+    () => defaultOpen ?? defaultPanelOpen(hydrated),
+    onOpenChange
+  );
+
+  // Elegir otro ítem DENTRO del mismo panel cierra el drawer, también si fue un enlace o el router.
+  // Cambiar de ítem del rail no: ese cambio es el que lo abre.
+  const prev = useRef({ railId: nav.railId, leafId: nav.leafId });
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = { railId: nav.railId, leafId: nav.leafId };
+    if (mobile && closeOnSelect && before.railId === nav.railId && before.leafId !== nav.leafId)
+      setOpen(false);
+  }, [nav.railId, nav.leafId, mobile, closeOnSelect, setOpen]);
+
+  if (!nav.panel) return null;
+  const select = (id: Id) => {
+    onSelect?.(id);
+    if (mobile && closeOnSelect && id === nav.leafId) setOpen(false);
+  };
+  const [, firstLevel, secondLevel] = nav.path;
+
+  return (
+    <KapiContextSlot {...rest} title={title ?? nav.panel.label} open={isOpen} onOpenChange={setOpen}>
+      {listLabel != null && <KapiPanelLabel>{listLabel}</KapiPanelLabel>}
+      {panelRuns(nav.panel.children ?? []).map((run) =>
+        run.group ? (
+          <KapiPanelGroup<Id>
+            key={run.group.id}
+            label={run.group.label}
+            icon={run.group.icon}
+            badge={run.group.badge}
+            badgeTone={run.group.badgeTone}
+            badgeLabel={run.group.badgeLabel}
+            items={(run.group.children ?? []).map(toGroupItem)}
+            activeId={run.group.id === firstLevel ? secondLevel : undefined}
+            onSelect={select}
+          />
+        ) : (
+          // Cada tramo de ítems sueltos es su propia lista: el indicador deslizante busca el activo
+          // adentro y no tiene que encontrar el subítem de un grupo.
+          <KapiPanelList key={run.items[0]!.id}>
+            {run.items.map((node) => (
+              <KapiPanelItem
+                key={node.id}
+                active={node.id === firstLevel}
+                icon={node.icon}
+                badge={node.badge}
+                badgeTone={node.badgeTone}
+                badgeLabel={node.badgeLabel}
+                disabled={node.disabled}
+                {...(node.render !== undefined
+                  ? { render: node.render }
+                  : node.href !== undefined
+                    ? { render: <a href={node.href} /> }
+                    : { onClick: () => select(node.id) })}
+              >
+                {node.label}
+              </KapiPanelItem>
+            ))}
+          </KapiPanelList>
+        )
+      )}
+      {children}
+    </KapiContextSlot>
+  );
+};
