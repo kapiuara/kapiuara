@@ -1,9 +1,11 @@
-import { useState, type AnchorHTMLAttributes } from "react";
+import { useState, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { BarChart3, Home, Settings, Users } from "lucide-react";
 import {
   KapiNav,
+  KapiNavItem,
+  KapiNavLink,
   KapiSegmented,
-  type KapiNavItem,
+  type KapiNavEntry,
   type KapiNavJustify,
   type KapiNavVariant
 } from "@kapiuara/ui";
@@ -37,6 +39,21 @@ const VARIANTS: { id: KapiNavVariant; label: string }[] = [
   { id: "tabs", label: "tabs" }
 ];
 
+const SECCIONES: { id: Seccion; label: string; icon: ReactNode }[] = [
+  { id: "inicio", label: "Inicio", icon: <Home size={16} /> },
+  { id: "alumnos", label: "Alumnos", icon: <Users size={16} /> },
+  { id: "reportes", label: "Reportes", icon: <BarChart3 size={16} /> },
+  { id: "ajustes", label: "Ajustes", icon: <Settings size={16} /> }
+];
+
+type Vista = "datos" | "cursadas" | "pagos";
+
+const VISTAS: { id: Vista; label: string; texto: string }[] = [
+  { id: "datos", label: "Datos personales", texto: "Nombre, documento y contacto del alumno." },
+  { id: "cursadas", label: "Cursadas", texto: "Materias en curso y condición de cada una." },
+  { id: "pagos", label: "Pagos", texto: "Cuotas pagadas y saldo pendiente." }
+];
+
 const JUSTIFY: { id: KapiNavJustify; label: string }[] = [
   { id: "start", label: "start" },
   { id: "center", label: "center" },
@@ -49,8 +66,9 @@ export const NavDemo = () => {
   const [ruta, setRuta] = useState<Seccion>("alumnos");
   const [variant, setVariant] = useState<KapiNavVariant>("underline");
   const [justify, setJustify] = useState<KapiNavJustify>("start");
+  const [vista, setVista] = useState<Vista>("datos");
   const link = (to: Seccion) => <DemoLink to={to} onNavigate={setRuta} />;
-  const items: KapiNavItem<Seccion>[] = [
+  const items: KapiNavEntry<Seccion>[] = [
     { id: "inicio", label: "Inicio", icon: <Home size={16} />, render: link("inicio") },
     {
       id: "alumnos",
@@ -67,17 +85,71 @@ export const NavDemo = () => {
   return (
     <DemoPage
       title="Nav (underline, pills, tabs)"
-      subtitle="KapiNav: barra de enlaces con aspecto elegible, como el nav de Bootstrap. El activo lleva aria-current y la barra o la píldora se desliza."
+      subtitle="KapiNav: contenedor de KapiNavItem + KapiNavLink, como el Nav de reactstrap, con aspecto elegible. El activo lleva aria-current y la barra o la píldora se desliza."
     >
-      <DemoCard title="Los tres aspectos">
+      <DemoCard title="Compuesto: KapiNav + KapiNavItem + KapiNavLink">
+        <div className="kapi-stack">
+          {VARIANTS.map((v) => (
+            <KapiNav key={v.id} aria-label={`Compuesto · ${v.label}`} variant={v.id}>
+              {SECCIONES.map((s) => (
+                <KapiNavItem key={s.id}>
+                  <KapiNavLink
+                    active={ruta === s.id}
+                    icon={s.icon}
+                    render={link(s.id)}
+                    {...(s.id === "alumnos" ? { badge: 3, badgeLabel: "3 sin legajo" } : {})}
+                  >
+                    {s.label}
+                  </KapiNavLink>
+                </KapiNavItem>
+              ))}
+            </KapiNav>
+          ))}
+        </div>
+        <p className="demo-doc">
+          Cada pieza es suelta: <code>KapiNavItem</code> es el <code>&lt;li&gt;</code> y{" "}
+          <code>KapiNavLink</code> el enlace (<code>href</code>, <code>render</code> con el{" "}
+          <code>&lt;Link&gt;</code> del router, o botón con <code>onClick</code>). El activo lo marca{" "}
+          <code>active</code> en el enlace, como en reactstrap.
+        </p>
+      </DemoCard>
+
+      <DemoCard title='Como pestañas (role="tablist")'>
+        <div className="kapi-stack">
+          <KapiNav aria-label="Ficha del alumno" role="tablist" variant="tabs">
+            {VISTAS.map((v) => (
+              <KapiNavItem key={v.id}>
+                <KapiNavLink
+                  id={`ficha-tab-${v.id}`}
+                  aria-controls="ficha-panel"
+                  active={vista === v.id}
+                  onClick={() => setVista(v.id)}
+                >
+                  {v.label}
+                </KapiNavLink>
+              </KapiNavItem>
+            ))}
+          </KapiNav>
+          <div id="ficha-panel" role="tabpanel" aria-labelledby={`ficha-tab-${vista}`}>
+            <p className="demo-doc">{VISTAS.find((v) => v.id === vista)?.texto}</p>
+          </div>
+        </div>
+        <p className="demo-doc">
+          Con <code>role=&quot;tablist&quot;</code> cada enlace es una pestaña (<code>aria-selected</code>,
+          flechas entre pestañas). Si sólo querés pestañas con sus paneles, <code>KapiTabs</code> ya los trae.
+        </p>
+      </DemoCard>
+
+      <DemoCard title="Forma corta: items">
         <div className="kapi-stack">
           <KapiNav aria-label="Secciones · underline" items={items} activeId={ruta} />
           <KapiNav aria-label="Secciones · pills" items={items} activeId={ruta} variant="pills" />
           <KapiNav aria-label="Secciones · tabs" items={items} activeId={ruta} variant="tabs" />
         </div>
         <p className="demo-doc">
-          Los tres siguen la misma ruta (<code>{ruta}</code>): cada ítem trae <code>render</code> con el{" "}
-          <code>&lt;Link&gt;</code> del router y <code>activeId</code> sale de la ruta.
+          La misma barra con <code>items</code>. Todas siguen la misma ruta (<code>{ruta}</code>): cada ítem
+          trae <code>render</code> con el <code>&lt;Link&gt;</code> del router y <code>activeId</code> sale de
+          la ruta.
         </p>
       </DemoCard>
 

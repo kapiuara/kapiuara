@@ -1,5 +1,7 @@
 import { describe, expectTypeOf, it } from "vitest";
 import { KapiNav, type KapiNavProps } from "./KapiNav";
+import { KapiNavItem } from "./KapiNavItem";
+import { KapiNavLink } from "./KapiNavLink";
 
 describe("KapiNav · tipos", () => {
   it("infiere Id de los ítems y activeId no lo ensancha", () => {
@@ -18,5 +20,23 @@ describe("KapiNav · tipos", () => {
     expectTypeOf<NonNullable<KapiNavProps["justify"]>>().toEqualTypeOf<
       "start" | "center" | "end" | "fill" | "justified"
     >();
+  });
+
+  it("children e items no se mezclan, y activeId/onSelect son sólo de items", () => {
+    <KapiNav aria-label="S">
+      <KapiNavItem>
+        <KapiNavLink href="/a" active>
+          A
+        </KapiNavLink>
+      </KapiNavItem>
+    </KapiNav>;
+    // @ts-expect-error items y children juntos
+    <KapiNav items={[{ id: "a", label: "A" }]}>
+      <KapiNavItem />
+    </KapiNav>;
+    // @ts-expect-error activeId sin items (en la forma compuesta el activo va en cada enlace)
+    <KapiNav activeId="a">
+      <KapiNavItem />
+    </KapiNav>;
   });
 });

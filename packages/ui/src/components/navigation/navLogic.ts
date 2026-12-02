@@ -1,3 +1,4 @@
+import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { isFamilyTone, type KapiToneName } from "../tone";
 
 /**
@@ -54,3 +55,22 @@ export const navModifiers = ({
 
 /** `underline` y `pills` marcan el activo con el indicador deslizante; `tabs` lo pinta en el enlace. */
 export const navHasIndicator = (variant: KapiNavVariant = "underline"): boolean => variant !== "tabs";
+
+/**
+ * Pestaña a la que mueve el foco una tecla en un `KapiNav role="tablist"`: las flechas del eje de la
+ * orientación (con vuelta, salteando las apagadas) y Home/End a los extremos. `current` es el índice
+ * enfocado (`-1` si ninguno); `disabled[i]` marca las apagadas. `null` si la tecla no navega o no hay
+ * pestañas elegibles. La tecla llega ya invertida en RTL (`logicalKeyOf`).
+ */
+export const navTabTarget = (
+  key: string,
+  current: number,
+  disabled: readonly boolean[],
+  orientation: KapiNavOrientation = "horizontal"
+): number | null => {
+  const dir = navKeyOf(key, orientation);
+  if (!dir) return null;
+  const enabled = disabled.flatMap((off, i) => (off ? [] : [i]));
+  const next = nextEnabledIndex(current, dir, enabled);
+  return next < 0 ? null : next;
+};

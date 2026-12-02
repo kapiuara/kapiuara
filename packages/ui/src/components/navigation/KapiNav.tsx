@@ -1,20 +1,22 @@
-import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { useToneLook } from "../../hooks/useToneFamilies";
-import { useLabels } from "../locale/KapiLocaleProvider";
-import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
+import type { KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiRender } from "../renderSlot";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import type { KapiTone, KapiToneName } from "../tone";
-import { KapiNavBadge } from "./KapiNavBadge";
+import { KapiNavItem } from "./KapiNavItem";
+import { KapiNavLink } from "./KapiNavLink";
 import type { KapiNavBadgeValue } from "./navBadgeLogic";
-import { renderNavLink } from "./navLink";
+import { NavContext, type NavContextValue } from "./navContext";
 import {
   navHasIndicator,
   navModifiers,
+  navTabTarget,
   type KapiNavJustify,
   type KapiNavOrientation,
   type KapiNavSize,
@@ -26,8 +28,11 @@ import "./KapiNav.css";
 
 export type { KapiNavJustify, KapiNavOrientation, KapiNavSize, KapiNavVariant } from "./navLogic";
 
-/** Enlace de `KapiNav`. `Id` acota los ids (p. ej. una unión de literales). */
-export type KapiNavItem<Id extends string = string> = {
+/**
+ * Enlace de la forma corta de `KapiNav` (`items`). `Id` acota los ids (p. ej. una unión de literales).
+ * Cada uno se dibuja como un `KapiNavItem` con su `KapiNavLink`.
+ */
+export type KapiNavEntry<Id extends string = string> = {
   /** Id único del enlace (es el `activeId` cuando es la página actual). */
   id: Id;
   /** Texto visible del enlace. */
@@ -62,23 +67,7 @@ export type KapiNavItem<Id extends string = string> = {
 /** Partes de `KapiNav` que acepta `classNames`. */
 export type KapiNavClassNames = KapiClassNames<"nav">;
 
-/**
- * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<nav>`. `Id` se infiere de
- * `items`, sin escribir el argumento de tipo.
- */
-export type KapiNavProps<Id extends string = string> = Omit<
-  HTMLAttributes<HTMLElement>,
-  "children" | "onSelect"
-> & {
-  /** Enlaces, en orden. */
-  items: readonly KapiNavItem<Id>[];
-  /**
-   * Id del enlace de la página actual: lleva `aria-current="page"` y el aspecto de activo. La app es
-   * la dueña (normalmente sale del router); sin él no hay ninguno marcado.
-   */
-  activeId?: NoInfer<Id> | null | undefined;
-  /** Se llama con el id del ítem elegido. Sólo en los ítems sin `href` ni `render` (los que son botones). */
-  onSelect?: ((id: Id) => void) | undefined;
+type KapiNavOwnProps = {
   /**
    * Aspecto: `underline` (barra bajo el activo) · `pills` (píldora llena) · `tabs` (pestañas con
    * borde, sobre el contenido). La barra y la píldora se deslizan de un enlace a otro.
@@ -97,51 +86,125 @@ export type KapiNavProps<Id extends string = string> = Omit<
   tone?: KapiToneName | undefined;
   /** Reparto del ancho en horizontal: `start` · `center` · `end` · `fill` · `justified`. @default "start" */
   justify?: KapiNavJustify | undefined;
-  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+  /** Textos fijos de la forma corta (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
-  /** Clases por parte (`root`, `list`, `item`, `link`, `indicator`). Se suman a las propias, no las reemplazan. */
+  /** Clases por parte (`root`, `list`, `item`, `link`, `indicator`). Se suman a las propias, también en los hijos. */
   classNames?: KapiNavClassNames | undefined;
   /** Ref al `<nav>` raíz. */
   ref?: Ref<HTMLElement> | undefined;
 };
 
+/** Forma compuesta: `KapiNavItem` + `KapiNavLink` como hijos (el activo lo marca `active` en cada enlace). */
+type KapiNavChildrenProps = {
+  /** `KapiNavItem` con su `KapiNavLink` (o lo que haga falta dentro de cada `<li>`). Excluye `items`. */
+  children: ReactNode;
+  /** Sólo con `items`. */
+  items?: undefined;
+  /** Sólo con `items`: en la forma compuesta el activo es la prop `active` de cada `KapiNavLink`. */
+  activeId?: undefined;
+  /** Sólo con `items`: en la forma compuesta cada `KapiNavLink` lleva su `onClick`. */
+  onSelect?: undefined;
+};
+
+/** Forma corta: un arreglo de enlaces. */
+type KapiNavItemsProps<Id extends string> = {
+  /** Enlaces, en orden (forma corta). Excluye `children`. */
+  items: readonly KapiNavEntry<Id>[];
+  /** Sólo en la forma compuesta. */
+  children?: undefined;
+  /**
+   * Id del enlace de la página actual: lleva `aria-current="page"` y el aspecto de activo. La app es
+   * la dueña (normalmente sale del router); sin él no hay ninguno marcado.
+   */
+  activeId?: NoInfer<Id> | null | undefined;
+  /** Se llama con el id del ítem elegido. Sólo en los ítems sin `href` ni `render` (los que son botones). */
+  onSelect?: ((id: Id) => void) | undefined;
+};
+
+/**
+ * Atributos nativos (`id`, `style`, `aria-label`, `role`, `data-*`…) van al `<nav>`. Dos formas que no
+ * se mezclan (el tipo rechaza las dos juntas): `items` (corta, `Id` inferido sin escribir el argumento
+ * de tipo) o `children` con `KapiNavItem` + `KapiNavLink` (compuesta, como el `Nav` de reactstrap).
+ */
+export type KapiNavProps<Id extends string = string> = Omit<
+  HTMLAttributes<HTMLElement>,
+  "children" | "onSelect"
+> &
+  KapiNavOwnProps &
+  (KapiNavItemsProps<Id> | KapiNavChildrenProps);
+
 /**
  * Navegación de enlaces (barra superior o menú lateral) con tres aspectos al estilo del `nav` de
- * Bootstrap: `underline`, `pills` y `tabs`. Es una lista de enlaces en un `<nav>`, no un `tablist`:
- * el activo lleva `aria-current="page"` y se recorre con Tab. Para pestañas que cambian un panel
- * de la misma página, `KapiTabs`. Plegar la barra en un menú en pantallas chicas es de la app.
+ * Bootstrap: `underline`, `pills` y `tabs`. Es un contenedor, como el `Nav` de reactstrap: adentro van
+ * `KapiNavItem` + `KapiNavLink`, y `items` queda como forma corta. Por defecto es una lista de enlaces
+ * en un `<nav>`, no un `tablist`: el activo lleva `aria-current="page"` y se recorre con Tab. Con
+ * `role="tablist"` los enlaces pasan a ser pestañas (`aria-selected`, flechas); para pestañas que
+ * cambian un panel de la misma página, `KapiTabs` ya trae los paneles. Plegar la barra en un menú en
+ * pantallas chicas es de la app.
  */
-export function KapiNav<Id extends string = string>({
-  items,
-  activeId,
-  onSelect,
-  variant = "underline",
-  orientation = "horizontal",
-  size = "md",
-  tone,
-  justify = "start",
-  labels,
-  className,
-  classNames,
-  style,
-  ref,
-  ...rest
-}: KapiNavProps<Id>) {
-  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
+export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
+  const {
+    items,
+    activeId,
+    onSelect,
+    children,
+    variant = "underline",
+    orientation = "horizontal",
+    size = "md",
+    tone,
+    justify = "start",
+    labels,
+    className,
+    classNames,
+    style,
+    role,
+    onKeyDown,
+    ref,
+    ...rest
+  } = props as KapiNavOwnProps &
+    Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
+      items?: readonly KapiNavEntry<Id>[] | undefined;
+      activeId?: Id | null | undefined;
+      onSelect?: ((id: Id) => void) | undefined;
+      children?: ReactNode;
+    };
   // Una familia sin registrar vuelve como `undefined` (el primario) y avisa en desarrollo.
   const family = useToneLook("KapiNav", tone);
   const withIndicator = navHasIndicator(variant);
-  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLElement>({
-    active: withIndicator ? (activeId ?? null) : null,
-    deps: [items, variant, orientation, size, justify],
+  const tablist = role === "tablist";
+  const { containerRef, indicatorRef, remeasure } = useSlidingIndicator<HTMLElement>({
+    // Con hijos la raíz no sabe cuál es el activo: lo busca en el DOM (`.is-active`) y cada enlace
+    // avisa cuando cambia (`remeasure` por contexto).
+    active: withIndicator ? (items ? (activeId ?? null) : "children") : null,
+    deps: [items, children, variant, orientation, size, justify],
     findActive: (root) => root.querySelector<HTMLElement>(".kapi-nav__link.is-active")
   });
   const rootRef = useMergedRefs(containerRef, ref);
+  const context = useMemo<NavContextValue>(
+    () => ({ classNames, tablist, remeasure }),
+    [classNames, tablist, remeasure]
+  );
+
+  // Pestañas: las flechas mueven el foco entre los enlaces (activar sigue siendo Enter o clic).
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(event);
+    if (!tablist || event.defaultPrevented) return;
+    const links = [...event.currentTarget.querySelectorAll<HTMLElement>(".kapi-nav__link")];
+    const current = links.indexOf(event.target as HTMLElement);
+    if (current < 0) return;
+    const off = links.map((l) => l.matches(":disabled, [aria-disabled='true']"));
+    const target = navTabTarget(logicalKeyOf(event), current, off, orientation);
+    if (target === null) return;
+    event.preventDefault();
+    links[target]?.focus();
+  };
 
   return (
     <nav
       {...rest}
       ref={rootRef}
+      role={role}
+      onKeyDown={handleKeyDown}
       {...slot(
         NAV_SLOTS,
         "root",
@@ -150,57 +213,39 @@ export function KapiNav<Id extends string = string>({
         className
       )}
       {...(family.style || style ? { style: { ...family.style, ...style } } : {})}
+      {...(tablist ? { "aria-orientation": orientation } : {})}
     >
       {withIndicator && (
         <span ref={indicatorRef} {...slot(NAV_SLOTS, "indicator", classNames)} aria-hidden="true" />
       )}
-      <ul {...slot(NAV_SLOTS, "list", classNames)}>
-        {items.map((item) => {
-          const active = activeId != null && item.id === activeId;
-          const linkSlot = slot(NAV_SLOTS, "link", classNames, active && "is-active");
-          const content = (
-            <>
-              {item.icon}
-              {item.label}
-              <KapiNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} />
-              {/* El espacio separa el texto del aviso en el nombre accesible («Ayuda (se abre…)»). */}
-              {item.newTab && (
-                <>
-                  {" "}
-                  <span className="kapi-sr-only">{link.newTab}</span>
-                </>
-              )}
-            </>
-          );
-          const isLink = item.href !== undefined || item.render !== undefined;
-          return (
-            <li key={item.id} {...slot(NAV_SLOTS, "item", classNames)}>
-              {isLink ? (
-                renderNavLink({
-                  render: item.render,
-                  href: item.href,
-                  newTab: item.newTab,
-                  disabled: item.disabled,
-                  active,
-                  className: linkSlot.className ?? "",
-                  extra: { "data-slot": linkSlot["data-slot"] },
-                  children: content
-                })
-              ) : (
-                <button
-                  type="button"
-                  {...linkSlot}
-                  aria-current={active ? "page" : undefined}
-                  disabled={item.disabled || undefined}
-                  onClick={() => onSelect?.(item.id)}
-                >
-                  {content}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <NavContext.Provider value={context}>
+        <ul {...slot(NAV_SLOTS, "list", classNames)} role={tablist ? "none" : undefined}>
+          {items
+            ? items.map((item) => {
+                const isLink = item.href !== undefined || item.render !== undefined;
+                return (
+                  <KapiNavItem key={item.id}>
+                    <KapiNavLink
+                      active={activeId != null && item.id === activeId}
+                      href={item.href}
+                      render={item.render}
+                      newTab={item.newTab}
+                      disabled={item.disabled}
+                      icon={item.icon}
+                      badge={item.badge}
+                      badgeTone={item.badgeTone}
+                      badgeLabel={item.badgeLabel}
+                      labels={labels}
+                      {...(isLink ? {} : { onClick: () => onSelect?.(item.id) })}
+                    >
+                      {item.label}
+                    </KapiNavLink>
+                  </KapiNavItem>
+                );
+              })
+            : children}
+        </ul>
+      </NavContext.Provider>
     </nav>
   );
 }

@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## 0.33.0
+
+### Agregado
+
+- **`KapiNav` es un contenedor que se compone, como el `Nav` de reactstrap.** Adentro van dos piezas
+  nuevas: **`KapiNavItem`** (el `<li>`) y **`KapiNavLink`** (lo accionable: `<a href>`, el `<Link>`
+  del router con `render`, o un `<button>` con `onClick`; además `active`, `disabled`, `newTab`,
+  `icon` y `badge`/`badgeTone`/`badgeLabel`). El activo lo marca `active` en el enlace y lleva
+  `aria-current="page"`. La barra o la píldora deslizante también siguen al enlace activo con hijos,
+  y `classNames` (`item`, `link`) se suma igual que con `items`.
+
+  ```tsx
+  <KapiNav aria-label="Secciones" variant="pills">
+    <KapiNavItem>
+      <KapiNavLink render={<Link to="/alumnos" />} active>
+        Alumnos
+      </KapiNavLink>
+    </KapiNavItem>
+  </KapiNav>
+  ```
+
+  Las piezas sirven sueltas: fuera de un `KapiNav` no rompen, sólo no hay indicador ni clases por
+  parte. Con `role="tablist"` en el `KapiNav` los enlaces pasan a ser pestañas (`aria-selected`,
+  tabindex móvil, flechas y Home/End; la lista y los ítems salen del árbol con `role="none"`), así
+  la misma barra sirve de tira de pestañas con tu propio panel. Para pestañas con sus paneles ya
+  armados sigue estando `KapiTabs`. Tipos nuevos: `KapiNavItemProps` y `KapiNavLinkProps`.
+
+### Cambiado
+
+- **`items` queda como forma corta de `KapiNav`** y se dibuja con las mismas piezas. Las dos formas no
+  se mezclan: el tipo rechaza `items` junto con `children`, y `activeId`/`onSelect` son sólo de
+  `items`.
+- **El tipo del elemento de `items` se llama `KapiNavEntry`** (antes `KapiNavItem`, que ahora es el
+  componente). La `0.32.0` no llegó a publicarse en npm, así que no hay consumidores del nombre viejo.
+
 ## 0.32.0
 
 ### Agregado

@@ -392,8 +392,11 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
   modo mini, junto con `useKapiPanelMini` y la clase `kapi-mini-keep`.
 - **`KapiNav`** — Barra de enlaces (superior o lateral) con aspecto elegible: `variant="underline" | "pills" | "tabs"`,
-  como el `nav` de Bootstrap. El activo lleva `aria-current="page"` y la barra o la píldora se desliza.
+  como el `nav` de Bootstrap. Contenedor de `KapiNavItem` + `KapiNavLink` (o `items` como forma corta). El activo lleva `aria-current="page"` y la barra o la píldora se desliza.
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
+- **`KapiNavItem`** — El `<li>` de un `KapiNav` compuesto, como el `NavItem` de reactstrap.
+- **`KapiNavLink`** — Lo accionable de la navegación (`href`, `render` o botón) con `active`, `icon` y `badge`;
+  va en un `KapiNavItem` o suelto en otro contenedor.
 - **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
@@ -1488,17 +1491,40 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
 
 ### Barra de navegación: `KapiNav`
 
-Una lista de enlaces en un `<nav>` (no un `tablist`: se recorre con Tab y el activo lleva
-`aria-current="page"`). Para pestañas que cambian un panel de la misma página, `KapiTabs`.
+Un contenedor, como el `Nav` de reactstrap: adentro van `KapiNavItem` (el `<li>`) y `KapiNavLink` (el
+enlace). Por defecto es una lista de enlaces en un `<nav>` (no un `tablist`: se recorre con Tab y el
+activo lleva `aria-current="page"`).
 
 ```tsx
-const items: KapiNavItem[] = [
+<KapiNav aria-label="Secciones" variant="pills">
+  <KapiNavItem>
+    <KapiNavLink render={<Link to="/inicio" />} active={pathname === "/inicio"}>
+      Inicio
+    </KapiNavLink>
+  </KapiNavItem>
+  <KapiNavItem>
+    <KapiNavLink render={<Link to="/alumnos" />} active={pathname === "/alumnos"} badge={3}>
+      Alumnos
+    </KapiNavLink>
+  </KapiNavItem>
+  <KapiNavItem>
+    <KapiNavLink href="https://ayuda.ejemplo.com" newTab>
+      Ayuda
+    </KapiNavLink>
+  </KapiNavItem>
+</KapiNav>
+```
+
+`items` es la forma corta, con el mismo resultado (el tipo no deja mezclarla con `children`):
+
+```tsx
+const items: KapiNavEntry[] = [
   { id: "/inicio", label: "Inicio", render: <Link to="/inicio" /> },
   { id: "/alumnos", label: "Alumnos", render: <Link to="/alumnos" />, badge: 3 },
   { id: "/ayuda", label: "Ayuda", href: "https://ayuda.ejemplo.com", newTab: true }
 ];
 
-<KapiNav aria-label="Secciones" items={items} activeId={location.pathname} variant="pills" />;
+<KapiNav aria-label="Secciones" items={items} activeId={pathname} variant="pills" />;
 ```
 
 - `variant`: `underline` (barra bajo el activo, el default) · `pills` (píldora llena del `tone`) · `tabs`
@@ -1507,9 +1533,14 @@ const items: KapiNavItem[] = [
 - `orientation="vertical"` para un menú lateral; `size` `sm` · `md` · `lg` (el alto sale de los tokens de
   control); `tone` cualquier `KapiTone` o una familia de la app; `justify` `start` · `center` · `end` ·
   `fill` (cada enlace crece según su texto) · `justified` (todos del mismo ancho).
-- Cada ítem es un `<a href>` nativo, el `<Link>` de tu router con `render`, o un `<button>` que llama a
-  `onSelect(id)` si no trae ninguno de los dos. `disabled`, `newTab` y `badge`/`badgeTone`/`badgeLabel`
-  como en el resto de la navegación.
+- `KapiNavLink` es un `<a href>` nativo, el `<Link>` de tu router con `render`, o un `<button>` con `onClick`
+  si no trae ninguno de los dos (con `items`, ese botón llama a `onSelect(id)`). `disabled`, `newTab`, `icon`
+  y `badge`/`badgeTone`/`badgeLabel` como en el resto de la navegación.
+- Las piezas sirven sueltas: un `KapiNavLink` dentro de otro contenedor no rompe; sin `KapiNav` arriba no
+  hay indicador ni clases por parte.
+- Como pestañas: `role="tablist"` en el `KapiNav` convierte cada enlace en una pestaña (`aria-selected`,
+  tabindex móvil, flechas y Home/End). Marcá una `active` y conectá tu panel con `aria-controls`. Si sólo
+  querés pestañas con sus paneles, `KapiTabs` ya los trae.
 - En horizontal la barra se parte en renglones si no entra. Plegarla en un menú hamburguesa en pantallas
   chicas es de la app (por ejemplo con `useMediaQuery` y un `KapiOffcanvas`).
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
