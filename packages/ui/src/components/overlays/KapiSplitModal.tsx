@@ -10,7 +10,7 @@ import {
   type KapiSplitModalSide
 } from "./splitModalLayout";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
-import { useExitPresence } from "./useExitPresence";
+import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import "./KapiModal.css";
 import "./KapiSplitModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -74,7 +74,9 @@ export type KapiSplitModalProps = Omit<KapiModalProps, "labels" | "classNames"> 
 export const KapiSplitModal = ({ open, ...props }: KapiSplitModalProps) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const { present, closing } = useExitPresence(open, dialogRef);
-  return present ? <SplitModalDialog {...props} dialogRef={dialogRef} closing={closing} /> : null;
+  // Saliendo dibuja lo último que mostró abierto: el padre puede haber limpiado el contenido.
+  const shown = useFrozenWhileClosing(props, closing);
+  return present ? <SplitModalDialog {...shown} dialogRef={dialogRef} closing={closing} /> : null;
 };
 
 /** Props internas de `SplitModalDialog` (no son API pública). */

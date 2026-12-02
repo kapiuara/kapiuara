@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { EXIT_SAFETY_MARGIN_MS, exitWaitMs, nextExitPhase, type ExitPhase } from "./exitPresenceLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
@@ -45,4 +45,17 @@ export const useExitPresence = (open: boolean, ref: RefObject<HTMLElement | null
   }, [phase, ref]);
 
   return { present: next !== "closed", closing: next === "closing" };
+};
+
+/**
+ * Lo último que el overlay mostró abierto, mientras sale. El padre suele limpiar el contenido al
+ * cerrar (`{item && …}`, `title={item?.nombre}`), y con la salida animada el overlay sigue montado
+ * unos milisegundos: si dibujara las props de ahora, se vaciaría en pleno fade. Con `closing` en
+ * false devuelve `value` tal cual (y lo recuerda); en true, el último recordado. Reabrir toma las
+ * props nuevas en el mismo render.
+ */
+export const useFrozenWhileClosing = <T>(value: T, closing: boolean): T => {
+  const last = useRef(value);
+  if (!closing) last.current = value;
+  return closing ? last.current : value;
 };

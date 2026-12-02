@@ -769,6 +769,10 @@ estilarlo sin depender de una clase interna ni de un `:has()` frágil.
 }
 ```
 
+Mientras sale, el overlay (`KapiModal`, `KapiConfirm`, `KapiSplitModal`, `KapiOffcanvas`, `KapiPopover`) dibuja lo
+último que mostró abierto: si al cerrar limpiás lo que mostraba (`{item && …}`, `title={item?.nombre}`), la
+salida no se vacía en pleno fade.
+
 **Todo lo demás que veas en el DOM es interno.** `data-col`, `data-vindex`, `data-cmd-id`,
 `data-kapisel-index` y compañía los usa el propio JS del componente para encontrarse a sí mismo, y
 pueden cambiar de nombre o desaparecer sin que eso sea un cambio que rompe. Si necesitás uno que no
