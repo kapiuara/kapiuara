@@ -178,6 +178,70 @@ describe("KapiSelect: props renombradas (efecto observable)", () => {
     expect(screen.queryByRole("button", { name: "Limpiar selección" })).not.toBeInTheDocument();
   });
 
+  it("clearable: Backspace con el combobox enfocado limpia (el botón no está en el orden de tabulación)", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiSelect
+        aria-label="Letra"
+        clearable
+        searchable={false}
+        options={options}
+        value="a"
+        onChange={onChange}
+      />
+    );
+    screen.getByRole("combobox", { name: "Letra" }).focus();
+    await user.keyboard("{Backspace}");
+    expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it("allowDeselect: volver a elegir la opción elegida la deselecciona (onChange(null)); sin la prop, no", async () => {
+    const onChange = vi.fn();
+    const { user, unmount } = renderKapi(
+      <KapiSelect
+        aria-label="Letra"
+        allowDeselect
+        searchable={false}
+        options={options}
+        value="a"
+        onChange={onChange}
+      />
+    );
+    await user.click(screen.getByRole("combobox", { name: "Letra" }));
+    await user.click(screen.getByRole("option", { name: "Alfa" }));
+    expect(onChange).toHaveBeenCalledWith(null);
+    unmount();
+
+    const quieto = vi.fn();
+    const second = renderKapi(
+      <KapiSelect aria-label="Letra" searchable={false} options={options} value="a" onChange={quieto} />
+    );
+    await second.user.click(screen.getByRole("combobox", { name: "Letra" }));
+    await second.user.click(screen.getByRole("option", { name: "Alfa" }));
+    expect(quieto).not.toHaveBeenCalled();
+  });
+
+  it("allowDeselect sin controlar: Enter sobre la elegida la quita y el control queda vacío", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiSelect
+        aria-label="Letra"
+        allowDeselect
+        searchable={false}
+        placeholder="Elige"
+        options={options}
+        defaultValue="b"
+        onChange={onChange}
+      />
+    );
+    const combo = screen.getByRole("combobox", { name: "Letra" });
+    combo.focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(combo).toHaveTextContent("Elige");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("disabled: aria-disabled y el menú no abre", async () => {
     const { user } = renderKapi(
       <KapiSelect aria-label="Letra" disabled searchable={false} options={options} onChange={() => {}} />

@@ -164,6 +164,12 @@ const TABS: KapiTabItem[] = [
   { id: "numericos", label: "Rangos y más" }
 ];
 
+const UNIDADES = [
+  { value: "rect", label: "Rectorado" },
+  { value: "fcj", label: "Ciencias Jurídicas" },
+  { value: "fce", label: "Ciencias Económicas" }
+];
+
 export const InputsDemo = () => {
   const [tab, setTab] = useState("texto");
   const [email, setEmail] = useState("40.91");
@@ -445,6 +451,20 @@ export const InputsDemo = () => {
                 renderOption={renderEspecialidad}
                 renderValue={renderEspecialidadValue}
                 searchable={false}
+              />
+            </KapiField>
+
+            <div className="kapi-gal__sub">
+              Vaciable · clearable + allowDeselect (elegir de nuevo la opción, la X o Backspace la quitan)
+            </div>
+            <KapiField label="Unidad" className="kapi-field--sel">
+              <KapiSelect
+                options={UNIDADES}
+                defaultValue="rect"
+                placeholder="Sin unidad"
+                searchable={false}
+                clearable
+                allowDeselect
               />
             </KapiField>
 

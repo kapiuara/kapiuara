@@ -75,6 +75,20 @@ describe("selectKeyAction", () => {
     expect(selectKeyAction(key("Tab"), closed)).toBeNull();
   });
 
+  it("Backspace / Delete con búsqueda vacía limpian un select simple con clearable y valor", () => {
+    const single: SelectKeyState = { ...closed, clearable: true, valueCount: 1 };
+    for (const k of ["Backspace", "Delete"]) {
+      expect(selectKeyAction(key(k), single)).toEqual({ intent: { type: "clear" }, prevent: true });
+      expect(selectKeyAction(key(k), { ...single, open: true })).toEqual({
+        intent: { type: "clear" },
+        prevent: true
+      });
+      expect(selectKeyAction(key(k), { ...single, query: "a" })).toBeNull();
+      expect(selectKeyAction(key(k), { ...single, valueCount: 0 })).toBeNull();
+      expect(selectKeyAction(key(k), { ...single, clearable: false })).toBeNull();
+    }
+  });
+
   it("Backspace con búsqueda vacía quita el último chip, solo en múltiple con valores", () => {
     const multi = { ...closed, multiple: true, valueCount: 2 };
     expect(selectKeyAction(key("Backspace"), multi)).toEqual({
