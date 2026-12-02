@@ -32,6 +32,7 @@ import { KapiIconTile } from "../../src/components/display/KapiIconTile";
 import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+import { useHashRoute } from "../useHashRoute";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 
 const TONES: KapiStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
@@ -129,6 +130,9 @@ const EXPEDIENTES = [
 
 type DisplayTab = "stat" | "timeline" | "texto" | "archivos";
 
+const isDisplayTab = (value: string): value is DisplayTab =>
+  value === "stat" || value === "timeline" || value === "texto" || value === "archivos";
+
 const DISPLAY_TABS: KapiTabItem<DisplayTab>[] = [
   { id: "stat", label: "Stat e íconos" },
   { id: "timeline", label: "Timeline" },
@@ -138,7 +142,12 @@ const DISPLAY_TABS: KapiTabItem<DisplayTab>[] = [
 
 export const DisplayDemo = () => {
   // Ocho cards de tres familias distintas: sin pestañas eran 2,6 pantallas de scroll.
-  const [tab, setTab] = useState<DisplayTab>("stat");
+  // La pestaña es el último nivel de la ruta (`#/display/stat-timeline/timeline`): un deep link o un
+  // refresco caen en ella, no en la primera. Sin estado propio: la URL es la fuente.
+  const route = useHashRoute();
+  const tab: DisplayTab = isDisplayTab(route.param) ? route.param : "stat";
+  const setTab = (next: DisplayTab) =>
+    route.go(route.group, route.section, next === "stat" ? undefined : next);
 
   return (
     <DemoPage
