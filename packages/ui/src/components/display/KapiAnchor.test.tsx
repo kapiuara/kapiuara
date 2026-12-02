@@ -26,6 +26,23 @@ describe("KapiAnchor (DOM)", () => {
     );
   });
 
+  it.each(["hover", "always", "never"] as const)(
+    "underline=%s escribe su propia clase (también el default), así cada valor tiene su regla",
+    (underline) => {
+      renderKapi(
+        <KapiAnchor href="/x" underline={underline}>
+          Ir
+        </KapiAnchor>
+      );
+      expect(screen.getByRole("link")).toHaveClass(`kapi-anchor--underline-${underline}`);
+    }
+  );
+
+  it("sin underline, el default es hover y lleva la clase de hover", () => {
+    renderKapi(<KapiAnchor href="/x">Ir</KapiAnchor>);
+    expect(screen.getByRole("link")).toHaveClass("kapi-anchor--underline-hover");
+  });
+
   it("newTab abre en otra pestaña con rel seguro y avisa a lectores de pantalla", () => {
     renderKapi(
       <KapiAnchor href="https://x.test" newTab>

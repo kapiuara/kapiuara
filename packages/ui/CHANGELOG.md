@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Arreglado
+
+- **`KapiAnchor underline`: los tres valores se dibujan como dicen.** `"hover"` (el default) no
+  escribía clase y `"hover"`/`"never"` dependían de que la regla base de `.kapi-link` le ganara al
+  subrayado que el navegador le pone a todo `<a>`; ahora cada valor escribe su clase
+  (`kapi-anchor--underline-hover|always|never`) y tiene su regla en la hoja del componente. `never`
+  tampoco subraya al pasar el mouse. Lo prueba `visual/anchorUnderline.spec.ts` en Chromium.
+
 ## 0.35.0
 
 ### Agregado

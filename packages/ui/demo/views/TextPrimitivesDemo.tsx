@@ -110,6 +110,13 @@ export const TextPrimitivesDemo = () => (
           </KapiAnchor>{" "}
           avisa que abre otra pestaña.
         </KapiText>
+        <KapiCluster gap={18}>
+          {(["hover", "always", "never"] as const).map((underline) => (
+            <KapiAnchor key={underline} href="#texto" underline={underline} data-underline={underline}>
+              underline=&quot;{underline}&quot;
+            </KapiAnchor>
+          ))}
+        </KapiCluster>
         <KapiText>
           Con <code className="kapi-code">render</code>:{" "}
           <KapiAnchor render={<a href="#texto" data-router-link />}>un elemento del router</KapiAnchor>

@@ -26,11 +26,19 @@
   font-weight: inherit;
 }
 
-.kapi .kapi-text.kapi-anchor--underline-always {
-  text-decoration: underline;
-}
+/* Subrayado: cada valor de `underline` escribe su clase (también el default, `hover`) y tiene su
+   regla ACÁ. Antes `hover` no escribía clase y `hover`/`never` dependían de que el
+   `text-decoration: none` de `.kapi-link` (en la base) le ganara al subrayado que el navegador le
+   pone a todo `<a>`: con la hoja del componente sola, o con una regla del host sobre `a`, los tres
+   valores se veían igual. Ahora el link se basta con esta hoja. */
+.kapi .kapi-text.kapi-anchor--underline-hover,
+.kapi .kapi-text.kapi-anchor--underline-never,
 .kapi .kapi-text.kapi-anchor--underline-never:hover {
   text-decoration: none;
+}
+.kapi .kapi-text.kapi-anchor--underline-hover:hover,
+.kapi .kapi-text.kapi-anchor--underline-always {
+  text-decoration: underline;
 }
 
 .kapi .kapi-text.kapi-text--3xs {
