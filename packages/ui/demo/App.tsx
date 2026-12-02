@@ -5,15 +5,15 @@ import {
   KapiCheckbox,
   KapiContextSlot,
   KapiDialogHost,
+  KapiNavPanel,
+  KapiNavRail,
   KapiPanelHint,
-  KapiPanelItem,
-  KapiPanelLabel,
-  KapiPanelList,
-  KapiRail,
   KapiRailAccount,
   KapiShell,
   kapiToast,
-  type KapiMenuItem
+  useKapiNav,
+  type KapiMenuItem,
+  type KapiNavNode
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
 import { DEMO_TONE_FAMILIES } from "./toneFamilies";
@@ -94,29 +94,42 @@ export const App = () => {
     route.go(id, g?.sections[0]?.id ?? "");
   };
 
-  // Los ítems del rail se derivan del estado: Configuración fija abajo (sobre Cuenta) y el aviso de
-  // Pantallas sale de los avisos de Trámites. Ninguna vista muta el rail; cambian el store y esto se recalcula.
-  const railItems = CATALOG.map(({ id, label, icon }) => {
-    if (id === "config") return { id, label, icon, pinned: "end" as const };
-    if (id === SCREEN_GROUP)
-      return {
+  // Un solo árbol de navegación: grupos en el rail, secciones en el panel. El id de una sección es
+  // `grupo/sección` (únicos en todo el árbol) y es la ruta del hash. Configuración va fija abajo
+  // (sobre Cuenta) y el aviso de Pantallas sale de los avisos de Trámites: ninguna vista muta la
+  // navegación; cambian el store y el árbol se recalcula. Pantallas no tiene hijos: su panel es propio.
+  const tree = useMemo<KapiNavNode[]>(
+    () =>
+      CATALOG.map(({ id, label, icon, sections }) => ({
         id,
         label,
         icon,
-        badge: avisos.demorados,
-        badgeTone: "danger" as const,
-        badgeLabel: `${avisos.demorados} trámites demorados`
-      };
-    return { id, label, icon };
+        ...(id === "config" ? { pinned: "end" as const } : {}),
+        ...(id === SCREEN_GROUP
+          ? {
+              badge: avisos.demorados,
+              badgeTone: "danger" as const,
+              badgeLabel: `${avisos.demorados} trámites demorados`
+            }
+          : { children: sections.map((s) => ({ id: `${id}/${s.id}`, label: s.label })) })
+      })),
+    [avisos.demorados]
+  );
+  const nav = useKapiNav({
+    tree,
+    currentId: section && group.id !== SCREEN_GROUP ? `${group.id}/${section.id}` : group.id,
+    onNavigate: (id) => {
+      const [g = "", s] = id.split("/");
+      if (s === undefined) goGroup(g);
+      else route.go(g, s);
+    }
   });
 
   const rail = withRail ? (
-    <KapiRail
+    <KapiNavRail
       aria-label="Navegación del catálogo"
       brand="K"
-      items={railItems}
-      activeId={group.id}
-      onSelect={goGroup}
+      {...nav.rail}
       footer={
         <>
           <KapiRailAccount user={DEMO_USER} open={accountOpen} onClick={() => setAccountOpen((o) => !o)} />
@@ -173,21 +186,13 @@ export const App = () => {
       {screen.panel}
     </div>
   ) : (
-    <KapiContextSlot aria-label="Secciones del catálogo" title={group.label} resizable>
-      <KapiPanelLabel>Componentes</KapiPanelLabel>
-      <KapiPanelList>
-        {group.sections.map((s) => (
-          <KapiPanelItem key={s.id} active={s.id === section?.id} onClick={() => route.go(group.id, s.id)}>
-            {s.label}
-          </KapiPanelItem>
-        ))}
-      </KapiPanelList>
+    <KapiNavPanel {...nav.panel} aria-label="Secciones del catálogo" listLabel="Componentes" resizable>
       {railToggle}
       {panelRightToggle}
       <KapiPanelHint>
         Cada ítem muestra esa familia en vivo. Doble click derecho abre el menú del sistema.
       </KapiPanelHint>
-    </KapiContextSlot>
+    </KapiNavPanel>
   );
 
   return (

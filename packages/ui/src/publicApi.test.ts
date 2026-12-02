@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (170)
+  // Componentes, contextos y constantes con prefijo Kapi (172)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -112,6 +112,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiNavBadge",
   "KapiNavItem",
   "KapiNavLink",
+  "KapiNavPanel",
+  "KapiNavRail",
   "KapiNotificationBell",
   "KapiNumberStepper",
   "KapiOffcanvas",
@@ -193,7 +195,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiViewport",
   "KapiWizard",
 
-  // Hooks (37)
+  // Hooks (39)
   "useAsyncResource",
   "useDragScroll",
   "useFieldErrors",
@@ -207,6 +209,8 @@ const PUBLIC_RUNTIME_API = [
   "useBottomBarInset",
   "useAsyncTasks",
   "useKapiField",
+  "useKapiNav",
+  "useNavMemory",
   "useKapiInputGroup",
   "useKapiLocale",
   "useKapiOffcanvasPanel",
@@ -350,7 +354,11 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (88)
+  // Helpers y lógica pura (92)
+  "deriveNav",
+  "findNavPath",
+  "firstLeaf",
+  "matchNavId",
   "activeTocId",
   "bindField",
   "buildCsv",
@@ -496,7 +504,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (681)
+  // Tipos y componentes con prefijo Kapi (687)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -847,6 +855,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPaginationLabels",
   "KapiPaginationProps",
   "KapiPanelCollapsedMode",
+  "KapiNavCrumb",
+  "KapiNavNode",
+  "KapiNavPanelProps",
+  "KapiNavRailProps",
+  "KapiNavState",
+  "KapiNavTreeLike",
   "KapiPanelGroupItem",
   "KapiPanelGroupProps",
   "KapiPanelItemProps",
@@ -1179,7 +1193,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiInputGroupClassNames",
   "KapiTooltipClassNames",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (24)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (26)
+  "UseKapiNavOptions",
+  "UseKapiNavResult",
   "UseAsyncResourceOptions",
   "UseAsyncResourceResult",
   "UseDragScrollOptions",
