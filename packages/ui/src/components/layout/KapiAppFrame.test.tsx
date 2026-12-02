@@ -233,3 +233,25 @@ describe("KapiAppFrame · alto del marco", () => {
     expect(fija).toMatch(/max-height:\s*none/);
   });
 });
+
+/* El ancho del contenido viaja como variable para que una banda (`KapiPageHeader variant="hero"
+   bleed`) metida en una columna centrada pueda ir de borde a borde del contenido. jsdom no hace
+   layout: se le da un `clientWidth` a mano. */
+describe("KapiAppFrame · ancho del contenido", () => {
+  it("publica el ancho del contenido en `--kapi-frame-content-w`", () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("kapi-frame__content") ? 1200 : 0;
+      }
+    });
+    try {
+      render(<KapiAppFrame>contenido</KapiAppFrame>);
+      const main = screen.getByRole("main");
+      expect(main.style.getPropertyValue("--kapi-frame-content-w")).toBe("1200px");
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
+    }
+  });
+});

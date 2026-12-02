@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, type Ref } from "react";
-import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { useLayoutEffect, useRef, type Ref } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { maxTransitionMs } from "../overlays/dialogUtils";
 import { pageHeaderBox } from "./pageHeaderLogic";
-import { useReopenBus } from "./reopenBus";
+import { useReopenHost } from "./reopenBus";
+import { ReopenBusButton } from "./reopenBusButton";
+import { REOPEN_PRIORITY } from "./reopenBusLogic";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
@@ -54,7 +55,10 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   /**
    * `"hero"`: banda de marca a todo el ancho. El fondo es un degradé del color primario (sigue a
    * `brandTheme` y al tema oscuro solo) y la tinta es `--kapi-primary-fg`; los dos se pisan con
-   * las variables `--kapi-pageheader-hero-bg` y `--kapi-pageheader-hero-fg`. Dentro de
+   * las variables `--kapi-pageheader-hero-bg` y `--kapi-pageheader-hero-fg`. El resto de la banda
+   * también se cambia con variables, sin pisar selectores: `--kapi-pageheader-hero-radius`
+   * (esquinas de abajo, default `0px`), `--kapi-pageheader-hero-pt` y `--kapi-pageheader-hero-pb`
+   * (relleno arriba y abajo, default `--kapi-space-18` y `--kapi-space-14`). Dentro de
    * `KapiAppFrame` se come el relleno del contenido para llegar de borde a borde. Con `"hero"`,
    * `sticky` y `collapseOnScroll` pasan a `false` por defecto: una portada no se pega ni se achica.
    * @default "default"
@@ -73,6 +77,17 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * `sticky`.
    */
   overlap?: boolean | undefined;
+  /**
+   * Sólo con `variant="hero"`: la banda se sale de su columna y va de borde a borde del contenido
+   * de `KapiAppFrame`, aunque la pongas dentro de una columna centrada más angosta. El título y las
+   * acciones quedan alineados a esa columna (o a `maxWidth`, si es más angosto). El ancho lo publica
+   * el marco en `--kapi-frame-content-w`; fuera de un marco, o con otro contenedor, pon
+   * `--kapi-pageheader-bleed-w` (p. ej. `100cqw` si el que scrollea es un contenedor de tamaño).
+   * Supone la columna centrada en el contenido y la banda arriba de todo: sube lo que mide el
+   * relleno del marco; si la columna trae relleno propio, `--kapi-pageheader-bleed-top` dice cuánto
+   * subir en total.
+   */
+  bleed?: boolean | undefined;
   /**
    * Se reduce a una barra compacta al scrollear.
    * @default true (false con `variant="hero"`)
@@ -164,6 +179,7 @@ export function KapiPageHeader({
   variant = "default",
   maxWidth,
   overlap = false,
+  bleed = false,
   collapseOnScroll: collapseOnScrollProp,
   sticky: stickyProp,
   scrollRoot = null,
@@ -288,6 +304,7 @@ export function KapiPageHeader({
     sticky && "kapi-pageheader--sticky",
     hero && "kapi-pageheader--hero",
     hero && overlap && "kapi-pageheader--overlap",
+    hero && bleed && "kapi-pageheader--bleed",
     responsive && "kapi-pageheader--cq",
     isCollapsed && "kapi-pageheader--collapsed",
     className
@@ -297,15 +314,13 @@ export function KapiPageHeader({
 
   /* Se ofrece como anfitriona del botón de reabrir el panel aunque ahora mismo no haya nada que
      reabrir: el slot necesita saber si hay cabecera ANTES de decidir si dibuja el suyo flotando. */
-  const bus = useReopenBus();
-  const addHost = bus?.addHost;
-  useEffect(() => addHost?.(), [addHost]);
-  const reabrir = bus?.info ?? null;
-  const ReopenIcon = reabrir?.side === "right" ? ChevronsLeft : ChevronsRight;
+  const reabrir = useReopenHost(REOPEN_PRIORITY.pageHeader);
 
   return (
     <>
-      <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
+      {/* Sin colapso no hace falta: y en una columna flex con `gap` el centinela de 1px es un ítem
+          más, que suma un `gap` arriba de la cabecera y corre una banda con margen negativo. */}
+      {collapseOnScroll && <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />}
       <header
         {...rest}
         ref={headerRefs}
@@ -320,16 +335,10 @@ export function KapiPageHeader({
             no de la cabecera: lo publica `KapiContextSlot` por el bus de `reopenBus.ts`, que
             explica el porqué entero. */}
         {reabrir && (
-          <button
-            type="button"
+          <ReopenBusButton
+            info={reabrir}
             {...slot(PAGEHEADER_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
-            onClick={reabrir.expand}
-            aria-label={reabrir.label}
-            aria-expanded={false}
-            aria-controls={reabrir.controls}
-          >
-            <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
-          </button>
+          />
         )}
         <div {...slot(PAGEHEADER_SLOTS, "main", classNames)}>
           {breadcrumbs && breadcrumbs.length > 0 && (
