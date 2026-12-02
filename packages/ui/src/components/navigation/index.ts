@@ -51,9 +51,13 @@ export type {
 } from "./KapiTabs";
 export { tabId } from "./tabsLogic";
 export { KapiNav } from "./KapiNav";
+export { KapiNavItem } from "./KapiNavItem";
+export type { KapiNavItemProps } from "./KapiNavItem";
+export { KapiNavLink } from "./KapiNavLink";
+export type { KapiNavLinkProps } from "./KapiNavLink";
 export type {
   KapiNavClassNames,
-  KapiNavItem,
+  KapiNavEntry,
   KapiNavJustify,
   KapiNavOrientation,
   KapiNavProps,

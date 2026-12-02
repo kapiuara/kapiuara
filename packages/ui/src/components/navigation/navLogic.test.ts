@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { navHasIndicator, navModifiers } from "./navLogic";
+import { navHasIndicator, navModifiers, navTabTarget } from "./navLogic";
 
 describe("navModifiers", () => {
   it("por defecto sólo escribe la variante underline", () => {
@@ -41,5 +41,27 @@ describe("navHasIndicator", () => {
     expect(navHasIndicator()).toBe(true);
     expect(navHasIndicator("pills")).toBe(true);
     expect(navHasIndicator("tabs")).toBe(false);
+  });
+});
+
+describe("navTabTarget", () => {
+  it("las flechas del eje mueven con vuelta y saltean las apagadas; Home/End a los extremos", () => {
+    const off = [false, true, false, false];
+    expect(navTabTarget("ArrowRight", 0, off)).toBe(2);
+    expect(navTabTarget("ArrowLeft", 0, off)).toBe(3);
+    expect(navTabTarget("ArrowRight", 3, off)).toBe(0);
+    expect(navTabTarget("Home", 3, off)).toBe(0);
+    expect(navTabTarget("End", 0, off)).toBe(3);
+  });
+
+  it("el eje sigue a la orientación y una tecla ajena no navega", () => {
+    expect(navTabTarget("ArrowDown", 0, [false, false])).toBeNull();
+    expect(navTabTarget("ArrowDown", 0, [false, false], "vertical")).toBe(1);
+    expect(navTabTarget("ArrowRight", 0, [false, false], "vertical")).toBeNull();
+    expect(navTabTarget("a", 0, [false, false])).toBeNull();
+  });
+
+  it("sin pestañas elegibles no hay destino", () => {
+    expect(navTabTarget("ArrowRight", 0, [true, true])).toBeNull();
   });
 });

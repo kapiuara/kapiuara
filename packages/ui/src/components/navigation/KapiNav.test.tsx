@@ -3,9 +3,11 @@ import type { AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiNav, type KapiNavItem } from "./KapiNav";
+import { KapiNav, type KapiNavEntry } from "./KapiNav";
+import { KapiNavItem } from "./KapiNavItem";
+import { KapiNavLink } from "./KapiNavLink";
 
-const ITEMS: KapiNavItem[] = [
+const ITEMS: KapiNavEntry[] = [
   { id: "inicio", label: "Inicio", href: "/inicio" },
   { id: "alumnos", label: "Alumnos", href: "/alumnos" },
   { id: "reportes", label: "Reportes", href: "/reportes" }
@@ -78,7 +80,7 @@ describe("KapiNav", () => {
   });
 
   it("un enlace se recorre con Tab y el apagado sale del orden", async () => {
-    const items: KapiNavItem[] = [
+    const items: KapiNavEntry[] = [
       ...ITEMS.slice(0, 2),
       { id: "x", label: "Cerrado", href: "/x", disabled: true }
     ];
@@ -95,7 +97,7 @@ describe("KapiNav", () => {
   });
 
   it("con render usa el <Link> del router: clases unidas, aria-current fijo y sin href propio", () => {
-    const items: KapiNavItem[] = [
+    const items: KapiNavEntry[] = [
       { id: "/altas", label: "Altas", render: <FakeLink to="/altas" className="del-router" /> },
       { id: "/bajas", label: "Bajas", render: <FakeLink to="/bajas" /> }
     ];
@@ -188,5 +190,145 @@ describe("KapiNav", () => {
     expect(nav).toHaveAttribute("id", "principal");
     expect(nav).toHaveAttribute("data-x", "1");
     expect(node).toBe(nav);
+  });
+});
+
+describe("KapiNav compuesto (KapiNavItem + KapiNavLink)", () => {
+  it("dibuja el mismo markup que items: <li> con su enlace y el activo por la prop active", async () => {
+    const { container } = renderKapi(
+      <KapiNav aria-label="Secciones" variant="pills" classNames={{ item: "i", link: "k" }}>
+        <KapiNavItem>
+          <KapiNavLink href="/inicio">Inicio</KapiNavLink>
+        </KapiNavItem>
+        <KapiNavItem>
+          <KapiNavLink href="/alumnos" active badge={2} badgeLabel="2 nuevos">
+            Alumnos
+          </KapiNavLink>
+        </KapiNavItem>
+      </KapiNav>
+    );
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    expect(within(nav).getAllByRole("listitem")[0]).toHaveClass("kapi-nav__item", "i");
+    const alumnos = screen.getByRole("link", { name: /Alumnos/ });
+    expect(alumnos).toHaveAttribute("aria-current", "page");
+    expect(alumnos).toHaveClass("kapi-nav__link", "is-active", "k");
+    expect(alumnos).toHaveAttribute("data-slot", "nav-link");
+    expect(alumnos).toHaveAccessibleName(/2 nuevos/);
+    expect(screen.getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("el indicador sigue al enlace activo con hijos", async () => {
+    const Barra = ({ activo }: { activo: string }) => (
+      <KapiNav aria-label="S" variant="pills">
+        {["a", "b"].map((id) => (
+          <KapiNavItem key={id}>
+            <KapiNavLink active={activo === id} onClick={() => {}}>
+              {id}
+            </KapiNavLink>
+          </KapiNavItem>
+        ))}
+      </KapiNav>
+    );
+    const { rerender } = renderKapi(<Barra activo="none" />);
+    const indicator = document.querySelector(".kapi-nav__indicator");
+    expect(indicator).not.toHaveClass("is-visible");
+    rerender(<Barra activo="b" />);
+    expect(indicator).toHaveClass("is-visible");
+  });
+
+  it("render usa el <Link> del router; sin href ni render es un botón con onClick", async () => {
+    const onClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiNav aria-label="S">
+        <KapiNavItem>
+          <KapiNavLink render={<FakeLink to="/altas" className="del-router" />} active>
+            Altas
+          </KapiNavLink>
+        </KapiNavItem>
+        <KapiNavItem>
+          <KapiNavLink onClick={onClick}>Filtrar</KapiNavLink>
+        </KapiNavItem>
+        <KapiNavItem>
+          <KapiNavLink onClick={onClick} disabled>
+            Cerrado
+          </KapiNavLink>
+        </KapiNavItem>
+      </KapiNav>
+    );
+    const altas = screen.getByRole("link", { name: "Altas" });
+    expect(altas).toHaveClass("kapi-nav__link", "del-router");
+    expect(altas).toHaveAttribute("href", "#/altas");
+    expect(altas).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("button", { name: "Filtrar" }));
+    await user.click(screen.getByRole("button", { name: "Cerrado" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("las piezas sueltas, fuera de KapiNav, no rompen y toman los defaults", async () => {
+    let node: HTMLElement | null = null;
+    const { container } = renderKapi(
+      <ul>
+        <KapiNavItem className="mio">
+          <KapiNavLink
+            href="/x"
+            active
+            ref={(el) => {
+              node = el;
+            }}
+          >
+            Suelto
+          </KapiNavLink>
+        </KapiNavItem>
+      </ul>
+    );
+    const link = screen.getByRole("link", { name: "Suelto" });
+    expect(link).toHaveClass("kapi-nav__link", "is-active");
+    expect(link).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("listitem")).toHaveClass("kapi-nav__item", "mio");
+    expect(node).toBe(link);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('con role="tablist" son pestañas: aria-selected, tabindex móvil y flechas', async () => {
+    const onClick = vi.fn();
+    const { user, container } = renderKapi(
+      <>
+        <KapiNav aria-label="Ficha" role="tablist" variant="tabs">
+          <KapiNavItem>
+            <KapiNavLink active aria-controls="p">
+              Datos
+            </KapiNavLink>
+          </KapiNavItem>
+          <KapiNavItem>
+            <KapiNavLink disabled>Bajas</KapiNavLink>
+          </KapiNavItem>
+          <KapiNavItem>
+            <KapiNavLink onClick={onClick}>Pagos</KapiNavLink>
+          </KapiNavItem>
+        </KapiNav>
+        <div id="p" role="tabpanel" aria-label="Datos" />
+      </>
+    );
+    const tablist = screen.getByRole("tablist", { name: "Ficha" });
+    expect(tablist).toHaveAttribute("aria-orientation", "horizontal");
+    const tabs = within(tablist).getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).not.toHaveAttribute("aria-current");
+    expect(tabs[0]).toHaveAttribute("tabindex", "0");
+    expect(tabs[2]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[2]).toHaveAttribute("tabindex", "-1");
+    await user.tab();
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(tabs[2]).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(tabs[2]).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

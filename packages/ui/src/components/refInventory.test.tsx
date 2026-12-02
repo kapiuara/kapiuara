@@ -91,6 +91,8 @@ const {
   KapiMiniNavItem,
   KapiNav,
   KapiNavBadge,
+  KapiNavItem,
+  KapiNavLink,
   KapiNotificationBell,
   KapiNumberStepper,
   KapiPinInput,
@@ -732,6 +734,8 @@ const entries: Record<string, Entry> = {
     tag: "NAV"
   },
   KapiNavBadge: { render: (r) => <KapiNavBadge {...P} ref={r} value={3} />, tag: "SPAN" },
+  KapiNavItem: { render: (r) => <KapiNavItem {...P} ref={r} />, tag: "LI" },
+  KapiNavLink: { render: (r) => <KapiNavLink {...P} ref={r} href="/a" />, tag: "A" },
   KapiPanelGroup: {
     render: (r) => <KapiPanelGroup {...P} ref={r} label="Grupo" items={[{ id: "a", label: "A" }]} />,
     tag: "DIV"
