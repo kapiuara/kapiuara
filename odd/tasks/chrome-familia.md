@@ -20,14 +20,17 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 
 ## Tasks
 
-- [ ] T1 (S3) Bugs del Portal. delegado (escritor W1, worktree).
-- [ ] T2 (S4, S5) Cabecera de app + disparador de cuenta + lanzador de apps. delegado (W2).
-- [ ] T3 (S6, S7) Tarjeta interactiva + tarjeta de producto + navegación inferior. delegado (W3).
-- [ ] T4 (S8) Hero de `KapiPageHeader`, layout de acceso, saltar al contenido, pie de app. delegado (W4).
-- [ ] T5 (S1-S8) Integración: merge de los worktrees, barriles/`publicApi`, CHANGELOG, demo, `pnpm check`, `test:visual` (una sola corrida). inline.
+- [x] T1 (S3) Bugs del Portal. delegado (W1). f860b87.
+- [x] T2 (S4, S5) Cabecera de app + disparador de cuenta + lanzador de apps. delegado (W2). 27e10af, 1964bb8, fcc2aa4; fix a11y del disparador inline.
+- [x] T3 (S6, S7) Tarjeta interactiva + tarjeta de producto + navegación inferior. delegado (W3). 704081c, 868b804.
+- [x] T4 (S8) Hero de `KapiPageHeader`, layout de acceso, saltar al contenido, pie de app, `KapiBrandLoader`. delegado (W4). 30bdac5, 4ae0dbe.
+- [x] T5 (S1-S8) Integración: merge de los worktrees, barriles/`publicApi`, CHANGELOG, demo, `pnpm check`, `test:visual` (una sola corrida). inline.
 
 ## Log
 
 - L1 (2026-12-02) User: "dale metele hace git pull creo que la otra pc quedó prendida" — respuesta a "primero esos 3 bugs y después el kit de chrome de familia (cabecera, lanzador, tarjeta de producto, pantalla de acceso, pie y navegación inferior). ¿Arranco por eso?".
 - L2 Evidencia: auditoría de huecos (solo lectura) y la lista de CSS que quedó en `feature/20957-kapiuara-nativo` (portal, `ucu.css` 1345 líneas), cada regla con el componente que le falta a kapiuara.
 - L3 Ruta: 4 escritores en paralelo, superficies disjuntas, cada uno en su worktree; sin `pnpm check` ni visual en paralelo (RAM y timeouts, ver Gotchas de CLAUDE.md); el coordinador es dueño de barriles compartidos, `publicApi.test.ts`, CHANGELOG y baselines.
+- L4 (2026-12-02) User: "algo que me gustaba es lo que tiene el portal ahora en test que tiene como ese titilante del logo que agrande y achica como lo que lo hace más moderno no?" → `KapiBrandLoader` sumado a T4.
+- L5 Integración: 4 merges con conflictos sólo en barriles/`publicApi`/`labelRegistry`/catálogo (unión + recuento). `BASE_MAX_BYTES` 107300 → 107600 por el loop del loader en las listas de excepción del gate de movimiento. `pnpm check`: ui 5894 verdes + sello visual viejo (esperado), tokens 31, access 50. `test:visual --update`: 2 rojos de axe (`label-content-name-mismatch` en `KapiAccountButton`, aria-label fijo) → arreglado con test RED/GREEN; segunda corrida 486 verdes. Baselines movidas: el `<a>` "Inicio" del panel sin subrayado (arreglo T1), shell y props por las rutas nuevas.
+- L6 Pendiente: reabrir del panel vía `reopenBus` sin `aria-expanded` (fuera de alcance de W1); `KapiAppFrame` no reserva solo `--kapi-bottomnav-space`; adopción en el Portal.
