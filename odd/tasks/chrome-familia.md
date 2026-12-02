@@ -26,6 +26,7 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - S12. `KapiAppFrame` le entrega a `KapiAppBar` (slot `leading`) el botón de reabrir del `KapiContextSlot` en el celular, como ya hace `KapiShell` con `KapiPageHeader`.
 - S13. `KapiPageHeader variant="hero"`: `maxWidth` alinea el contenido a la columna aunque la banda sea más ancha que su padre; radio de la banda configurable.
 - S14. `KapiAuthLayout`: opciones para volanta, titular, bajada, acciones de la banda y superficie de tarjeta del formulario. `KapiProductCard`: `title` no se filtra a `KapiCard`; imagen que llena el área de medios y variable de fondo del área.
+- S15. "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena". Regla para todo lo nuevo: cada decisión visual que una app pueda querer cambiar (fondos, radios, alturas, anchos, sombras, colores de una parte) se expone como variable CSS del componente (`--kapi-<comp>-<prop>`) con default en un token; la app la cambia con una variable o con `brandTheme.tokens`, nunca pisando selectores de la librería. Una app que necesite `.kapi .kapi-x { … }` es un hueco.
 
 ## Tasks
 
@@ -50,3 +51,4 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L6 Pendiente: reabrir del panel vía `reopenBus` sin `aria-expanded` (fuera de alcance de W1); `KapiAppFrame` no reserva solo `--kapi-bottomnav-space`; adopción en el Portal.
 - L7 (2026-12-02) Huecos de la adopción en el Portal (0.37): SkipLink con sombra oculto; AuthLayout banda fuera de landmarks; hero maxWidth contra el padre; AppFrame no pasa el reabrir a AppBar; tile del lanzador sin nombre personalizable; AccountMenu abierto fuera de landmarks; ProductCard `title` se cuela; faltan opciones de AuthLayout y de medios de la tarjeta.
 - L8 (2026-12-02) User: "dale con todo metele todo".
+- L9 (2026-12-02) User: "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena" → S15.
