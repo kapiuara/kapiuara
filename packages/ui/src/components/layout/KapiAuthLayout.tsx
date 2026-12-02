@@ -1,6 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { slot } from "../slotsLogic";
-import { gapValue, type KapiGap } from "./layoutPrimitives";
+import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import { AUTH_LAYOUT_SLOTS } from "./authLayoutSlots";
 import "./KapiAuthLayout.css";
 
@@ -67,10 +67,11 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
    */
   mainAs?: "main" | "section" | "div" | undefined;
   /**
-   * Ancho máximo de la columna del formulario: número = px, string = largo CSS CON unidad.
+   * Ancho máximo de la columna del formulario: un nombre de la escala de anchos (`sm` … `xl`), número
+   * = px o largo CSS CON unidad.
    * @default "26rem"
    */
-  formWidth?: KapiGap | undefined;
+  formWidth?: KapiContentWidth | undefined;
   /**
    * Superficie de la columna del formulario: `"card"` lo pone sobre una tarjeta elevada (fondo,
    * borde, radio, sombra y relleno, cada uno con su variable `--kapi-authlayout-card-*`);
@@ -147,7 +148,7 @@ export function KapiAuthLayout({
   formSurface = "plain",
   ...rest
 }: KapiAuthLayoutProps) {
-  const ancho = gapValue(formWidth);
+  const ancho = resolveContentWidth(formWidth);
   const rootStyle =
     ancho === undefined ? style : ({ "--kapi-authlayout-form-width": ancho, ...style } as CSSProperties);
   const hasTop = brand != null || bandActions != null;

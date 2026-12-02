@@ -50,6 +50,7 @@ import {
 } from "./offcanvasSide";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
+import type { KapiWidth } from "../scaleLogic";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
 import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
@@ -78,8 +79,8 @@ export type KapiOffcanvasCompanion = {
   children: ReactNode;
   title?: ReactNode;
   subtitle?: ReactNode;
-  /** Ancho: number (px) o string CSS. Default 400. */
-  width?: number | string | undefined;
+  /** Ancho: un nombre de la escala (`sm` … `xl`, `full`), number (px) o string CSS. Default 400. */
+  width?: KapiWidth | undefined;
   /** Zona fija inferior del panel acompañante. */
   footer?: ReactNode;
   /** X del encabezado: cierra sólo el acompañante (el padre pone `open: false`). */
@@ -123,10 +124,11 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
    */
   side?: KapiOffcanvasSide | undefined;
   /**
-   * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
+   * Ancho de la tarjeta (sólo `left` / `right`): un nombre de la escala compartida (`sm` 640 · `md` 880 ·
+   * `lg` 1180 · `xl` 1440, `--kapi-width-*`; `full` = 100%), number (px) o string CSS. Default 520.
    * En el celular ocupa `calc(100% - 20px)` (ver `fullWidthBelow`). Se ignora en `top` / `bottom` (ocupan todo el ancho).
    */
-  width?: number | string | undefined;
+  width?: KapiWidth | undefined;
   /**
    * Hasta qué ancho de pantalla la tarjeta (`left` / `right`) ocupa todo el ancho, ignorando `width`:
    * `"md"` (≤768px, el default de siempre), `"sm"` (≤480px) o `false` (nunca: `width` vale también en el

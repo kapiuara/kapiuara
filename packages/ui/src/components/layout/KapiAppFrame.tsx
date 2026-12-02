@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
-import { gapValue, type KapiGap } from "./layoutPrimitives";
+import { gapValue, lengthValue, type KapiGap } from "./layoutPrimitives";
 import { FRAME_SLOTS } from "./frameSlots";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
@@ -25,7 +25,7 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * Alto de la cabecera: número = px, string = largo CSS CON unidad (`"3.25rem"`,
    * `"var(--kapi-space-16)"`). Sin esto la cabecera mide lo que su contenido.
    */
-  headerHeight?: KapiGap | undefined;
+  headerHeight?: number | string | undefined;
   /**
    * El panel lateral, a la izquierda del contenido. Acá va lo que quieras: un
    * `KapiContextSlot` (que trae ancho configurable, colapso a riel y redimensionado), un
@@ -40,7 +40,7 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   /** Contenido de la página; va en el `<main>`, que es el único que scrollea. */
   children?: ReactNode;
   /**
-   * Relleno del contenido: número = px, string = largo CSS CON unidad. Sólo el contenido lo
+   * Relleno del contenido: un nombre de la escala de espacios (`"xs"` … `"xl"`), número = px o largo CSS CON unidad. Sólo el contenido lo
    * lleva; la cabecera y los paneles ponen el suyo.
    * @default "var(--kapi-space-8)"
    */
@@ -84,7 +84,7 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * panel y el marco no necesita enterarse. En celular (`SHELL_MOBILE_QUERY`, ≤ 768px) el panel
    * no está acoplado y el ancho NO se reserva: el contenido y la cabecera van de borde a borde.
    */
-  panelWidth?: KapiGap | undefined;
+  panelWidth?: number | string | undefined;
   /**
    * Elemento del contenido. `main` es lo correcto cuando el marco ES la página, y por eso es el
    * default. Un `<main>` NO puede ir dentro de otro landmark: si el marco vive adentro de una
@@ -182,9 +182,9 @@ export function KapiAppFrame({
   ...rest
 }: KapiAppFrameProps) {
   const columna = resolveContentWidth(contentWidth);
-  const alto = gapValue(headerHeight);
+  const alto = lengthValue(headerHeight);
   const relleno = gapValue(contentPadding);
-  const anchoPanel = gapValue(panelWidth);
+  const anchoPanel = lengthValue(panelWidth);
   const contentRef = useRef<HTMLElement | null>(null);
   useContentWidth(contentRef);
   const vars = {

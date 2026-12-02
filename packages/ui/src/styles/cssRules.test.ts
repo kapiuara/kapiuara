@@ -125,8 +125,13 @@ const BASE_DIR = join(SRC, "styles");
  * (`.kapi-upload*`) y el segmentado (`.kapi-seg*`, salvo la regla compartida del indicador).
  * Entraron las variantes de `KapiButton` sin clase vieja: `.kapi-btn` se queda en la base porque la
  * dibujan componentes que no importan `KapiButton.css`. Medido después: 93.303.
+ *
+ * Subido a 95.200 el 2026-12-02 (0.42.0) por la escala de tamaños xs · xl: los dos pasos nuevos de
+ * `.kapi-btn`, `.kapi-input`, `.kapi-inputbox` y `.kapi-spinner` (más `lg`/`xl` del spinner) van en
+ * la base porque su identidad vive ahí, y en una hoja co-locada empatarían en especificidad con la
+ * regla base, que puede cargar después (`cssOrder.test.ts`) y les ganaría. Medido después: 95.174.
  */
-const BASE_MAX_BYTES = 93_400;
+const BASE_MAX_BYTES = 95_200;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

@@ -126,6 +126,12 @@
   .kapi-stepper--lg {
     --kapi-stepper-h: var(--kapi-ctl-h-lg);
   }
+  .kapi-stepper--xs {
+    --kapi-stepper-h: var(--kapi-ctl-h-xs);
+  }
+  .kapi-stepper--xl {
+    --kapi-stepper-h: var(--kapi-ctl-h-xl);
+  }
   .kapi-stepper__input.kapi-input--num {
     width: 64px;
   }
@@ -150,6 +156,12 @@
   }
   .kapi-stepper--sm .kapi-stepper__btn {
     border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-stepper--xs .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-stepper--xl .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-lg);
   }
   .kapi-stepper__btn:hover:not(:disabled) {
     background: var(--kapi-primary-soft);
@@ -219,6 +231,12 @@
   }
   .kapi-rating--lg {
     gap: 3px;
+  }
+  .kapi-rating--xs {
+    gap: 0;
+  }
+  .kapi-rating--xl {
+    gap: var(--kapi-space-2);
   }
 
   /* ---------- CheckCard radio (la caja y el checkbox están en kapi.css) ---------- */
@@ -421,10 +439,23 @@
     color: var(--kapi-info-fg);
   }
 
-  /* ---------- Segmented: escala `sm` y estados ---------- */
+  /* ---------- Segmented: escala (xs · sm · lg · xl; md es la base) y estados ---------- */
   .kapi-seg--sm .kapi-seg__btn {
     padding: 4px 10px;
     font-size: var(--kapi-fs-sm);
+  }
+  .kapi-seg--xs .kapi-seg__btn {
+    gap: var(--kapi-space-2);
+    padding: 2px 8px;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-seg--lg .kapi-seg__btn {
+    padding: 9px 16px;
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi-seg--xl .kapi-seg__btn {
+    padding: 12px 20px;
+    font-size: var(--kapi-fs-xl);
   }
   .kapi-seg__btn:disabled {
     opacity: 0.45;

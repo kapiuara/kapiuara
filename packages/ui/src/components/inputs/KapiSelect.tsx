@@ -59,10 +59,12 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SELECT_SLOTS } from "./selectSlots";
+import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 
 export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
 
-export type KapiSelectSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
+export type KapiSelectSize = KapiControlSize;
 
 /** Partes de `KapiSelect` que acepta `classNames` (el disparador y el menú). */
 export type KapiSelectClassNames = KapiClassNames<"select">;
@@ -157,7 +159,10 @@ export interface KapiSelectBaseProps<T = unknown> {
   loading?: boolean | undefined;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
   placeholder?: string | undefined;
-  /** Escala compartida con inputs y botones (misma altura por token). Default `md`. En `chip` no aplica. */
+  /**
+   * Escala compartida con inputs y botones (misma altura por token): `xs` · `sm` · `md` · `lg` · `xl`,
+   * o el alto en px. Default `md`. En `chip` no aplica.
+   */
   size?: KapiSelectSize | undefined;
   /**
    * `chip` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja
@@ -276,7 +281,7 @@ export const selectClasses = ({
 }): string =>
   [
     // El chip toma la caja del chip de filtro (base en styles/kapi.css) en lugar de la del campo.
-    ...(chip ? ["kapi-filterchip", "kapisel--chip"] : ["kapisel", `kapisel--${size}`]),
+    ...(chip ? ["kapi-filterchip", "kapisel--chip"] : ["kapisel", `kapisel--${controlSizeName(size)}`]),
     open && "kapisel--open",
     disabled && "kapisel--disabled",
     readOnly && "kapisel--readonly",
@@ -821,7 +826,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           className
         })
       )}
-      style={style}
+      style={chip ? style : withControlSize(size, style)}
       onMouseDown={handleWrapMouseDown}
     >
       {chip && icon ? <span {...slot(SELECT_SLOTS, "icon", classNames)}>{icon}</span> : null}

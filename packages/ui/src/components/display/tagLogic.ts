@@ -1,8 +1,10 @@
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
+import type { KapiSize } from "../scaleLogic";
 // Lógica pura de KapiTag (sin React): se testea acá, no en el markup.
 
 export type KapiTagTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
-export type KapiTagSize = "sm" | "md";
+/** Un paso de la escala compartida. */
+export type KapiTagSize = KapiSize;
 
 export type KapiTagClassesInput = {
   tone?: KapiTagTone | KapiFamilyTone | undefined;

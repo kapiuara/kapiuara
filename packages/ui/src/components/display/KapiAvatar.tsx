@@ -3,8 +3,10 @@ import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
 import "./display.css";
+import type { KapiSize } from "../scaleLogic";
 
-export type KapiAvatarSize = "sm" | "md" | "lg" | number;
+/** Un paso de la escala compartida (`xs` 20 · `sm` 28 · `md` 36 · `lg` 48 · `xl` 64) o px. */
+export type KapiAvatarSize = KapiSize | number;
 /** Tono de un avatar: `auto` (según el nombre), un `KapiTone` o una familia propia de la app. */
 export type KapiAvatarTone = "auto" | KapiTone | KapiFamilyTone;
 
@@ -17,7 +19,7 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   initials?: string | undefined;
   /** URL de imagen; si está, reemplaza a las iniciales. */
   src?: string | undefined;
-  /** `sm` 28 · `md` 36 · `lg` 48, o un número con el tamaño exacto en px. */
+  /** `xs` 20 · `sm` 28 · `md` 36 · `lg` 48 · `xl` 64, o un número con el tamaño exacto en px. */
   size?: KapiAvatarSize | undefined;
   /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
   tone?: KapiAvatarTone | undefined;

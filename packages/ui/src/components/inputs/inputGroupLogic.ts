@@ -1,7 +1,9 @@
 // Decisiones puras de KapiInputGroup (clases y tamaño heredado por los segmentos).
 import type { KapiFieldVisualStatus } from "./KapiField";
+import { controlSizeName, type KapiControlSize } from "../scaleLogic";
 
-export type KapiInputGroupSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (`xs` … `xl`) o el alto en px, que heredan los segmentos. */
+export type KapiInputGroupSize = KapiControlSize;
 
 /** Clases del grupo: el borde, el radio y el anillo de foco son suyos; los segmentos van sin borde. */
 export const inputGroupClasses = ({
@@ -13,7 +15,12 @@ export const inputGroupClasses = ({
   status?: KapiFieldVisualStatus | undefined;
   className?: string | undefined;
 } = {}): string =>
-  ["kapi-inputgroup", `kapi-inputgroup--${size}`, status && `kapi-inputgroup--${status}`, className]
+  [
+    "kapi-inputgroup",
+    `kapi-inputgroup--${controlSizeName(size)}`,
+    status && `kapi-inputgroup--${status}`,
+    className
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -22,8 +29,10 @@ export const inputGroupAddonClasses = (className = ""): string =>
   ["kapi-inputgroup__addon", className].filter(Boolean).join(" ");
 
 /** Tamaño de un control dentro de un grupo: el propio gana; si no, el del grupo; fuera de un grupo, nada. */
-export const resolveGroupSize = <S extends string>(own: S | undefined, group: S | undefined): S | undefined =>
-  own ?? group;
+export const resolveGroupSize = <S extends string | number>(
+  own: S | undefined,
+  group: S | undefined
+): S | undefined => own ?? group;
 
 /**
  * Id del `KapiSelect`. Dentro de un grupo envuelto en un `KapiField` la etiqueta apunta al input

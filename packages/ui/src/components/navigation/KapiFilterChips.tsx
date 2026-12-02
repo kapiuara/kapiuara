@@ -15,6 +15,7 @@ import { logicalKeyOf } from "../../hooks/directionLogic";
 import { slot } from "../slotsLogic";
 import { FILTER_PILL_SLOTS } from "./filterChipsSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import type { KapiSize } from "../scaleLogic";
 
 export type KapiFilterChipsLabels = {
   /** Nombre accesible del grupo. */
@@ -46,8 +47,8 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   defaultValue?: NoInfer<Id> | undefined;
   /** Se llama con el `id` del chip elegido. */
   onChange?: ((id: Id) => void) | undefined;
-  /** Tamaño de los chips. */
-  size?: "sm" | "md" | undefined;
+  /** Tamaño de los chips: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
+  size?: KapiSize | undefined;
   /** Deshabilita el grupo entero (cada chip también acepta `disabled`). */
   disabled?: boolean | undefined;
   /** Textos fijos (clave `filterChips`). */

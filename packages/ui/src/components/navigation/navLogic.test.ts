@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { navHasIndicator, navModifiers, navTabTarget } from "./navLogic";
 
 describe("navModifiers", () => {
-  it("por defecto sólo escribe la variante underline", () => {
-    expect(navModifiers()).toEqual(["kapi-nav--underline"]);
+  it("por defecto escribe la variante underline y el tamaño md (el tamaño se lee siempre en la clase)", () => {
+    expect(navModifiers()).toEqual(["kapi-nav--underline", "kapi-nav--md"]);
   });
 
   it("cada variante tiene su clase", () => {
-    expect(navModifiers({ variant: "pills" })).toEqual(["kapi-nav--pills"]);
-    expect(navModifiers({ variant: "tabs" })).toEqual(["kapi-nav--tabs"]);
+    expect(navModifiers({ variant: "pills" })).toEqual(["kapi-nav--pills", "kapi-nav--md"]);
+    expect(navModifiers({ variant: "tabs" })).toEqual(["kapi-nav--tabs", "kapi-nav--md"]);
   });
 
   it("orientación, escala y reparto fuera del default suman su modificador", () => {
@@ -26,13 +26,25 @@ describe("navModifiers", () => {
   });
 
   it("primary es el default; los demás tonos escriben su clase", () => {
-    expect(navModifiers({ tone: "primary" })).toEqual(["kapi-nav--underline"]);
-    expect(navModifiers({ tone: "danger" })).toEqual(["kapi-nav--underline", "kapi-nav--danger"]);
-    expect(navModifiers({ tone: "neutral" })).toEqual(["kapi-nav--underline", "kapi-nav--neutral"]);
+    expect(navModifiers({ tone: "primary" })).toEqual(["kapi-nav--underline", "kapi-nav--md"]);
+    expect(navModifiers({ tone: "danger" })).toEqual([
+      "kapi-nav--underline",
+      "kapi-nav--md",
+      "kapi-nav--danger"
+    ]);
+    expect(navModifiers({ tone: "neutral" })).toEqual([
+      "kapi-nav--underline",
+      "kapi-nav--md",
+      "kapi-nav--neutral"
+    ]);
   });
 
   it("una familia propia de la app lleva --family (el color llega por style)", () => {
-    expect(navModifiers({ tone: "ucuBlue" as never })).toEqual(["kapi-nav--underline", "kapi-nav--family"]);
+    expect(navModifiers({ tone: "ucuBlue" as never })).toEqual([
+      "kapi-nav--underline",
+      "kapi-nav--md",
+      "kapi-nav--family"
+    ]);
   });
 });
 

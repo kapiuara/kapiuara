@@ -1,9 +1,11 @@
 import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
+import type { KapiSize } from "../scaleLogic";
 
 export type KapiIconTileTone = KapiTone;
-export type KapiIconTileSize = "sm" | "md" | "lg" | number;
+/** A step of the shared scale (`xs` 28 · `sm` 36 · `md` 48 · `lg` 56 · `xl` 72) or px. */
+export type KapiIconTileSize = KapiSize | number;
 
-const SIZE_PX = { sm: 36, md: 48, lg: 56 } as const;
+const SIZE_PX = { xs: 28, sm: 36, md: 48, lg: 56, xl: 72 } as const;
 
 /** Tile edge in px; named sizes map to a fixed scale, numbers are clamped to >= 16. */
 export const iconTileSizePx = (size: KapiIconTileSize = "md"): number =>

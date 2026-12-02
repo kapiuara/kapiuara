@@ -13,7 +13,8 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
-import { dialogNameProps, modalClasses, resolveDismiss, type KapiModalSize } from "./dialogUtils";
+import { dialogNameProps, modalClasses, resolveDismiss, toCssWidth, type KapiModalSize } from "./dialogUtils";
+import type { KapiWidth } from "../scaleLogic";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -48,6 +49,12 @@ export type KapiModalProps = {
   footer?: ReactNode | undefined;
   /** Ancho: sm 460 · md 760 (default) · lg 980 · full pantalla completa. */
   size?: KapiModalSize | undefined;
+  /**
+   * Ancho de la tarjeta con la escala compartida de anchos: `sm` 640 · `md` 880 · `lg` 1180 · `xl` 1440
+   * (`--kapi-width-*`), `full` (todo el ancho disponible), un número (px) o un largo CSS. Gana sobre el
+   * ancho de `size`; `style.width` le gana a los dos.
+   */
+  width?: KapiWidth | undefined;
   /** Sin header: queda sólo la X flotante (usado por KapiConfirm). */
   hideHeader?: boolean | undefined;
   /** Clase de la tarjeta del modal. */
@@ -122,10 +129,11 @@ const ModalDialog = ({
   children,
   footer,
   size = "md",
+  width,
   hideHeader = false,
   className = "",
   classNames,
-  style,
+  style: styleProp,
   id,
   ref: cardRefProp,
   closeOnBackdrop: closeOnBackdropProp,
@@ -140,6 +148,8 @@ const ModalDialog = ({
   dialogRef,
   closing
 }: ModalDialogProps) => {
+  // `width` pisa el ancho del paso de `size`; el `style` del consumidor gana igual.
+  const style = width === undefined ? styleProp : { width: toCssWidth(width, ""), ...styleProp };
   // Saliendo ya no hay nada que cerrar: Escape, fondo y botones no vuelven a avisar al padre.
   const onClose = closing ? noop : onCloseProp;
   const titleId = useId();

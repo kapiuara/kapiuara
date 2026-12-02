@@ -5,6 +5,7 @@ import { inputGroupAddonClasses, inputGroupClasses, type KapiInputGroupSize } fr
 import { INPUT_GROUP_SLOTS } from "./inputGroupSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
+import { withControlSize } from "../scaleLogic";
 import "./KapiInputGroup.css";
 
 export type { KapiInputGroupSize };
@@ -16,7 +17,10 @@ export type KapiInputGroupClassNames = KapiClassNames<"inputGroup">;
 export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del grupo. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Escala compartida: los `KapiInput` y `KapiSelect` de adentro la toman si no traen `size` propio. */
+  /**
+   * Escala compartida (`xs` … `xl`, o el alto en px): los `KapiInput` y `KapiSelect` de adentro la
+   * toman si no traen `size` propio.
+   */
   size?: KapiInputGroupSize | undefined;
   /** Borde rojo del grupo entero (también se pinta solo si un input de adentro es inválido). Gana sobre `status`. */
   invalid?: boolean | undefined;
@@ -86,6 +90,7 @@ export const KapiInputGroup = ({
   status: statusProp,
   className,
   classNames,
+  style,
   children,
   ...rest
 }: KapiInputGroupProps) => {
@@ -96,7 +101,12 @@ export const KapiInputGroup = ({
   const ctx = useMemo<KapiInputGroupContextValue>(() => ({ size, addonClassName }), [size, addonClassName]);
   return (
     <InputGroupContext.Provider value={ctx}>
-      <div {...rest} role="group" className={inputGroupClasses({ size, status, className })}>
+      <div
+        {...rest}
+        role="group"
+        className={inputGroupClasses({ size, status, className })}
+        style={withControlSize(size, style)}
+      >
         {children}
       </div>
     </InputGroupContext.Provider>

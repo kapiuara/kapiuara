@@ -20,19 +20,25 @@ import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 import { slot } from "../slotsLogic";
 import { INPUT_SLOTS } from "./inputSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import "./inputsExtra.css";
 
-export type KapiInputSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
+export type KapiInputSize = KapiControlSize;
 
 /** Partes de `KapiInput` que acepta `classNames` (las de la caja de adornos). */
 export type KapiInputClassNames = KapiClassNames<"input">;
 
 /** Props propias del design system, comunes a input y textarea. */
 type KapiInputOwnProps = {
-  /** Escala de control compartida con botones y selects. */
+  /**
+   * Escala de control compartida con botones y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
+   * el alto en px (escape: relleno y letra quedan los de `md`).
+   * @default "md"
+   */
   size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
@@ -164,7 +170,7 @@ export const inputClasses = ({
 } = {}): string =>
   [
     "kapi-input",
-    `kapi-input--${size}`,
+    `kapi-input--${controlSizeName(size)}`,
     num && "kapi-input--num",
     status && `kapi-input--${status}`,
     className
@@ -219,7 +225,9 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
    */
   const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const { style, ...restoSinEstilo } = rest as InputHTMLAttributes<HTMLInputElement>;
+  const { style: styleProp, ...restoSinEstilo } = rest as InputHTMLAttributes<HTMLInputElement>;
+  // Un alto propio (`size={36}`) viaja como `--kapi-ctl-h` en el estilo de lo que se ve.
+  const style = withControlSize(size, styleProp);
   const inputRest = restoSinEstilo as InputHTMLAttributes<HTMLInputElement>;
   /*
    * Deshabilitar el campo TAPA la contraseña.

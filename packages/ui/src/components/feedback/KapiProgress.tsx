@@ -11,11 +11,13 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { PROGRESS_SLOTS } from "./progressSlots";
 import "./feedback.css";
+import type { KapiSize } from "../scaleLogic";
 
 /** Partes de `KapiProgress` que acepta `classNames` (`root`, `head`, `label`, `value`, `bar`, `fill`, `ring`, `track`, `arc`, `center`). */
 export type KapiProgressClassNames = KapiClassNames<"progress">;
 
-export type KapiProgressSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida. */
+export type KapiProgressSize = KapiSize;
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor; el `role="progressbar"` y su
@@ -32,7 +34,7 @@ export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   variant?: "bar" | "circle" | undefined;
   /** Color del avance según el significado. */
   tone?: KapiProgressTone | undefined;
-  /** Tamaño: grosor de la barra o diámetro del anillo. */
+  /** Tamaño (`xs` … `xl`): grosor de la barra (3 · 5 · 8 · 12 · 16 px) o diámetro del anillo. @default "md" */
   size?: KapiProgressSize | undefined;
   /** Rótulo sobre la barra (o bajo el anillo). */
   label?: ReactNode;
@@ -40,8 +42,8 @@ export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   showValue?: boolean | undefined;
 };
 
-const RING = { sm: 36, md: 56, lg: 84 } as const;
-const STROKE = { sm: 4, md: 6, lg: 8 } as const;
+const RING = { xs: 24, sm: 36, md: 56, lg: 84, xl: 112 } as const;
+const STROKE = { xs: 3, sm: 4, md: 6, lg: 8, xl: 10 } as const;
 
 /** Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos. */
 export function KapiProgress({

@@ -1,8 +1,9 @@
 // Decisiones puras de KapiInput con adornos (íconos, prefijo/sufijo, botón de limpiar, atajo).
 import type { ReactNode } from "react";
 import type { KapiFieldVisualStatus } from "./KapiField";
+import { controlSizeName, type KapiControlSize } from "../scaleLogic";
 
-export type KapiInputBoxSize = "sm" | "md" | "lg";
+export type KapiInputBoxSize = KapiControlSize;
 
 /** Adornos que obligan a envolver el input en una caja (`.kapi-inputbox`). */
 export type KapiInputAdornments = {
@@ -57,7 +58,7 @@ export const inputBoxClasses = ({
 } = {}): string =>
   [
     "kapi-inputbox",
-    `kapi-inputbox--${size}`,
+    `kapi-inputbox--${controlSizeName(size)}`,
     status && `kapi-inputbox--${status}`,
     disabled && "is-disabled",
     className

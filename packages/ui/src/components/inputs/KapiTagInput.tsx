@@ -32,10 +32,12 @@ import { slot } from "../slotsLogic";
 import { TAG_INPUT_SLOTS } from "./tagInputSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import { joinClasses } from "../rootProps";
+import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
-export type KapiTagInputSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (`xs` … `xl`) o el alto mínimo en px. */
+export type KapiTagInputSize = KapiControlSize;
 
 export type KapiTagInputLabels = {
   /** Prefijo del botón × de cada etiqueta ("Quitar ana@x.com"). */
@@ -84,7 +86,7 @@ export type KapiTagInputProps = Omit<
   placeholder?: string | undefined;
   /** Deshabilita el control entero (texto y etiquetas). */
   disabled?: boolean | undefined;
-  /** Escala compartida con inputs y selects. Default `md`. */
+  /** Escala compartida con inputs y selects: `xs` … `xl`, o el alto mínimo en px. Default `md`. */
   size?: KapiTagInputSize | undefined;
   /** Con `name`, cada etiqueta viaja en el form como un `<input type="hidden">` con ese nombre. */
   name?: string | undefined;
@@ -146,7 +148,7 @@ export const tagInputClasses = ({
 }): string =>
   joinClasses(
     "kapi-taginput",
-    `kapi-taginput--${size}`,
+    `kapi-taginput--${controlSizeName(size)}`,
     invalid && "kapi-taginput--err",
     disabled && "kapi-taginput--disabled",
     readOnly && "kapi-taginput--readonly",
@@ -305,6 +307,7 @@ export function KapiTagInput({
   return own.wrap(
     <div
       {...rest}
+      style={withControlSize(size, rest.style)}
       ref={rootWithReset}
       className={tagInputClasses({ size, invalid: isInvalid, disabled, readOnly, className })}
       onClick={handleClick}
@@ -317,7 +320,7 @@ export function KapiTagInput({
               <li key={`${i}-${tag}`} {...slot(TAG_INPUT_SLOTS, "item", classNames)}>
                 <KapiTag
                   tone="primary"
-                  size={size === "sm" ? "sm" : "md"}
+                  size={size === "xs" || size === "sm" ? size : "md"}
                   onRemove={disabled || readOnly ? undefined : () => remove(i)}
                   removeLabel={`${tx.remove} ${tag}`}
                 >

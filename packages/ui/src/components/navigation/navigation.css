@@ -199,6 +199,20 @@
     padding: 4px 10px;
     font-size: var(--kapi-fs-sm);
   }
+  /* Los otros pasos, con los mismos valores que el segmentado. */
+  .kapi-tabs--xs .kapi-tab {
+    gap: var(--kapi-space-2);
+    padding: 2px 8px;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-tabs--lg .kapi-tab {
+    padding: 9px 16px;
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi-tabs--xl .kapi-tab {
+    padding: 12px 20px;
+    font-size: var(--kapi-fs-xl);
+  }
   .kapi-tabs .kapi-tab:disabled {
     opacity: 0.45;
     cursor: not-allowed;

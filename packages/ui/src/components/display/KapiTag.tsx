@@ -10,6 +10,9 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { TAG_SLOTS } from "./tagSlots";
 
+/** Glifo de la X de quitar por paso (px). */
+const TAG_REMOVE_ICON: Record<KapiTagSize, number> = { xs: 10, sm: 11, md: 13, lg: 14, xl: 15 };
+
 /** Partes de `KapiTag` que acepta `classNames` (`root`, `icon`, `text`, `remove`). */
 export type KapiTagClassNames = KapiClassNames<"tag">;
 
@@ -18,7 +21,7 @@ export type KapiTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   ref?: Ref<HTMLSpanElement> | undefined;
   /** Rol semántico (color), o una familia propia de la app declarada en `toneFamilies`. */
   tone?: KapiTagTone | KapiFamilyTone | undefined;
-  /** Tamaño: `sm` · `md`. */
+  /** Tamaño: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiTagSize | undefined;
   /** Ícono decorativo a la izquierda del texto. */
   icon?: ReactNode | undefined;
@@ -83,7 +86,7 @@ export function KapiTag({
           aria-label={removeLabel ?? tx.remove}
           onClick={onRemove}
         >
-          <X size={size === "sm" ? 11 : 13} strokeWidth={2.4} aria-hidden />
+          <X size={TAG_REMOVE_ICON[size] ?? 13} strokeWidth={2.4} aria-hidden />
         </button>
       )}
     </span>

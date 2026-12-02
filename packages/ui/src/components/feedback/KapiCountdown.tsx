@@ -51,7 +51,7 @@ export type KapiCountdownProps = Omit<
   now?: number | undefined;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
   labels?: KapiLabelsOverride<KapiCountdownLabels> | undefined;
-  /** Tamaño del badge: `sm` · `md`. */
+  /** Tamaño del badge: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiBadgeSize | undefined;
   /** Forma del badge: `subtle` (fondo suave) o `solid` (color pleno). @default "subtle" */
   badgeVariant?: KapiBadgeAppearance | undefined;

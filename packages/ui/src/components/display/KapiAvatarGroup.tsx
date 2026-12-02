@@ -46,7 +46,7 @@ export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   items: readonly KapiAvatarGroupItem[];
   /** Max avatars before the trailing "+N" tile. Default 4. */
   max?: number | undefined;
-  /** Same scale as KapiAvatar: `sm` 28 · `md` 36 · `lg` 48, or px. */
+  /** Same scale as KapiAvatar: `xs` 20 · `sm` 28 · `md` 36 · `lg` 48 · `xl` 64, or px. */
   size?: KapiAvatarSize | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
   labels?: KapiLabelsOverride<KapiAvatarGroupLabels> | undefined;
@@ -54,7 +54,7 @@ export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   classNames?: KapiAvatarGroupClassNames | undefined;
 };
 
-const SIZE_PX = { sm: 28, md: 36, lg: 48 } as const;
+const SIZE_PX = { xs: 20, sm: 28, md: 36, lg: 48, xl: 64 } as const;
 
 /** Overlapping avatars capped at `max`, with a trailing "+N" tile. Each avatar keeps its name as tooltip. */
 export function KapiAvatarGroup({

@@ -1,4 +1,5 @@
 import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
+import type { KapiSize } from "../scaleLogic";
 
 export type KapiFilterChipTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
@@ -24,7 +25,7 @@ export type KapiFilterChipItem<Id extends string = string> = {
 export const filterChipClasses = (
   item: Pick<KapiFilterChipItem, "tone">,
   active: boolean,
-  size: "sm" | "md" = "md"
+  size: KapiSize = "md"
 ): string =>
   [
     "kapi-filterpill",

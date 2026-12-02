@@ -21,7 +21,7 @@ export type KapiIconTileProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"
   tone?: KapiIconTileTone | KapiFamilyTone | undefined;
   /** Softer `*-bg` fill with a tone-colored icon, instead of the solid fill. */
   soft?: boolean | undefined;
-  /** `sm` 36 · `md` 48 · `lg` 56, or an exact px number. */
+  /** `xs` 28 · `sm` 36 · `md` 48 · `lg` 56 · `xl` 72, or an exact px number. */
   size?: KapiIconTileSize | undefined;
 };
 

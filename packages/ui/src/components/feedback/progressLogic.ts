@@ -1,4 +1,5 @@
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
+import type { KapiSize } from "../scaleLogic";
 export type KapiProgressTone = "primary" | "success" | "warning" | "danger";
 
 /** Lleva `value` al rango 0–100. NaN/undefined/Infinity-negativo -> 0; +Infinity -> 100. */
@@ -24,7 +25,7 @@ export const progressClasses = ({
   className = ""
 }: {
   tone?: KapiProgressTone | KapiFamilyTone | undefined;
-  size?: "sm" | "md" | "lg" | undefined;
+  size?: KapiSize | undefined;
   variant?: "bar" | "circle" | undefined;
   className?: string | undefined;
 } = {}): string =>

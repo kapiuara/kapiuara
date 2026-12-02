@@ -20,8 +20,10 @@ import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
 import { slot } from "../slotsLogic";
 import { RATING_SLOTS } from "./ratingSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import type { KapiSize } from "../scaleLogic";
 
-export type KapiRatingSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (estrellas de 12 · 16 · 22 · 30 · 40 px). */
+export type KapiRatingSize = KapiSize;
 
 export type KapiRatingLabels = {
   /** Accessible name when there is no `aria-label`. */
@@ -51,7 +53,7 @@ export type KapiRatingProps = Omit<
   onChange?: ((value: number) => void) | undefined;
   /** Cantidad de estrellas (el valor máximo). */
   max?: number | undefined;
-  /** Tamaño de las estrellas. */
+  /** Tamaño de las estrellas: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiRatingSize | undefined;
   /** Deshabilita la interacción (se ve atenuado). */
   disabled?: boolean | undefined;
@@ -92,7 +94,7 @@ export type KapiRatingProps = Omit<
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
-const ICON_PX: Record<KapiRatingSize, number> = { sm: 16, md: 22, lg: 30 };
+const ICON_PX: Record<KapiRatingSize, number> = { xs: 12, sm: 16, md: 22, lg: 30, xl: 40 };
 
 /** Wrapper classes. Pure and exported. */
 export const ratingClasses = ({

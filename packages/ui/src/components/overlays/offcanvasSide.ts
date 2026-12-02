@@ -1,5 +1,6 @@
 // Pure per-side logic for KapiOffcanvas (opening edge). No React or DOM.
-import { toCssSize } from "./dialogUtils";
+import { toCssSize, toCssWidth } from "./dialogUtils";
+import type { KapiWidth } from "../scaleLogic";
 import type { PushTransform } from "./offcanvasStack";
 
 export type OffcanvasSide = "right" | "left" | "top" | "bottom";
@@ -48,12 +49,12 @@ export const sideDataAttr = (side: OffcanvasSide): OffcanvasSide | undefined =>
  */
 export const sizeVar = (
   side: OffcanvasSide,
-  width: number | string | undefined,
+  width: KapiWidth | undefined,
   height: number | string | undefined,
   defaultWidth: string
 ): { name: "--kapi-offc-width" | "--kapi-offc-height"; value: string } =>
   isHorizontalSide(side)
-    ? { name: "--kapi-offc-width", value: toCssSize(width, defaultWidth) }
+    ? { name: "--kapi-offc-width", value: toCssWidth(width, defaultWidth) }
     : { name: "--kapi-offc-height", value: toCssSize(height, DEFAULT_OFFCANVAS_HEIGHT) };
 
 /**

@@ -14,6 +14,18 @@
   --kapi-steps-dot: 20px;
   font-size: var(--kapi-fs-sm);
 }
+.kapi .kapi-steps--xs {
+  --kapi-steps-dot: 16px;
+  font-size: var(--kapi-fs-xs);
+}
+.kapi .kapi-steps--lg {
+  --kapi-steps-dot: 32px;
+  font-size: var(--kapi-fs-md);
+}
+.kapi .kapi-steps--xl {
+  --kapi-steps-dot: 40px;
+  font-size: var(--kapi-fs-lg);
+}
 .kapi .kapi-steps__item {
   display: flex;
   gap: var(--kapi-space-5);
@@ -54,8 +66,15 @@
     background-color var(--kapi-dur-base) ease,
     color var(--kapi-dur-base) ease;
 }
-.kapi .kapi-steps--sm .kapi-steps__marker {
+.kapi .kapi-steps--sm .kapi-steps__marker,
+.kapi .kapi-steps--xs .kapi-steps__marker {
   font-size: var(--kapi-fs-3xs);
+}
+.kapi .kapi-steps--lg .kapi-steps__marker {
+  font-size: var(--kapi-fs-sm);
+}
+.kapi .kapi-steps--xl .kapi-steps__marker {
+  font-size: var(--kapi-fs-md);
 }
 .kapi .kapi-steps__item.is-complete .kapi-steps__marker {
   background: var(--kapi-primary-soft);
@@ -77,8 +96,15 @@
   min-width: 0;
   padding: 3px 0 var(--kapi-space-6);
 }
-.kapi .kapi-steps--sm .kapi-steps__body {
+.kapi .kapi-steps--sm .kapi-steps__body,
+.kapi .kapi-steps--xs .kapi-steps__body {
   padding: 1px 0 var(--kapi-space-4);
+}
+.kapi .kapi-steps--lg .kapi-steps__body {
+  padding: 6px 0 var(--kapi-space-8);
+}
+.kapi .kapi-steps--xl .kapi-steps__body {
+  padding: 10px 0 var(--kapi-space-10);
 }
 .kapi .kapi-steps__label {
   font-weight: 700;

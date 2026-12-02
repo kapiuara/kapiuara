@@ -17,10 +17,11 @@ import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
 import { SEGMENTED_SLOTS } from "./segmentedSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import type { KapiSize } from "../scaleLogic";
 
 export type KapiSegmentedVariant = "text" | "icon" | "both";
-/** Escala del segmentado: `sm` para barras compactas (filtros de tabla), `md` el de siempre. */
-export type KapiSegmentedSize = "sm" | "md";
+/** Escala del segmentado: un paso de la escala compartida (`sm` para barras compactas, `md` el de siempre). */
+export type KapiSegmentedSize = KapiSize;
 /** Tonos de un ítem de `KapiSegmented` (subconjunto de `KapiTone`). */
 export type KapiSegmentedTone = Extract<KapiTone, "success" | "warning" | "danger" | "info">;
 /** Tono de un ítem: uno del subconjunto, o una familia propia de la app (`toneFamilies`). */
@@ -99,7 +100,7 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
    * lo toma del `KapiField`.
    */
   readOnly?: boolean | undefined;
-  /** Escala: `sm` · `md`. @default "md" */
+  /** Escala: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiSegmentedSize | undefined;
   /** Ref to the `radiogroup`. */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -217,7 +218,7 @@ export const KapiSegmented = <Id extends string | number = string>({
         SEGMENTED_SLOTS,
         "root",
         classNames,
-        size === "sm" && "kapi-seg--sm",
+        `kapi-seg--${size}`,
         readOnly && "kapi-seg--readonly",
         className
       )}

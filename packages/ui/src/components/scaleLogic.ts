@@ -1,0 +1,98 @@
+// The shared size scale: one set of names for every component with `size`, `gap`/`pad` or `width`.
+// Pure, without React (not even its types: `/logic` must not reach React): what the components call
+// to turn a prop into a class or a CSS value.
+
+/**
+ * The five steps every component with `size` shares. `md` is the default; `sm`/`md`/`lg` keep the
+ * look they always had, `xs` and `xl` are the ends of the same scale.
+ */
+export type KapiSize = "xs" | "sm" | "md" | "lg" | "xl";
+
+/**
+ * Size of a control (button, input, select, stepper, tag input, input group): a step of the scale
+ * or a number, the control height in px as the escape hatch (padding and type stay those of `md`).
+ */
+export type KapiControlSize = KapiSize | number;
+
+/**
+ * A space (`gap`, `pad`): a name of the scale (`--kapi-space-xs` … `--kapi-space-xl`), a number (px)
+ * or any CSS length with its unit (`"1rem"`, `"var(--kapi-space-4)"`).
+ */
+export type KapiSpace = KapiSize | number | (string & {});
+
+const NAMES: ReadonlySet<string> = new Set<KapiSize>(["xs", "sm", "md", "lg", "xl"]);
+
+/** Whether `value` is a step of the scale. */
+export const isKapiSize = (value: unknown): value is KapiSize =>
+  typeof value === "string" && NAMES.has(value);
+
+/** The step a control draws with: its own name, or `md` for a custom height. */
+export const controlSizeName = (size: KapiControlSize | undefined, fallback: KapiSize = "md"): KapiSize =>
+  isKapiSize(size) ? size : fallback;
+
+/** The inline custom property of a custom control height. */
+export type KapiControlSizeStyle = { "--kapi-ctl-h": string };
+
+/**
+ * The inline style of a custom control height: a number sets `--kapi-ctl-h` on the control itself,
+ * which is the variable the `md` step reads. A name (or nothing) gives `undefined`. A non-finite or
+ * non-positive number is ignored.
+ */
+export const controlSizeStyle = (size: KapiControlSize | undefined): KapiControlSizeStyle | undefined =>
+  typeof size === "number" && Number.isFinite(size) && size > 0 ? { "--kapi-ctl-h": `${size}px` } : undefined;
+
+/**
+ * Merges the custom-height style into the consumer's `style` (the consumer wins). Returns the same
+ * `style` object when there is nothing to add, so a name never creates a new object.
+ */
+export const withControlSize = <S extends object>(
+  size: KapiControlSize | undefined,
+  style: S | undefined
+): S | undefined => {
+  const own = controlSizeStyle(size);
+  return own === undefined ? style : ({ ...own, ...style } as S);
+};
+
+/** Number → `Npx`; a name → its token; any other string passes as is; `undefined` stays `undefined`. */
+export const resolveSpace = (space: KapiSpace | undefined): string | undefined => {
+  if (space === undefined) return undefined;
+  if (typeof space === "number") return `${space}px`;
+  return isKapiSize(space) ? `var(--kapi-space-${space})` : space;
+};
+
+/** Named widths of the shared scale (`--kapi-width-sm` … `--kapi-width-xl` in `@kapiuara/tokens`). */
+export type KapiWidthName = "sm" | "md" | "lg" | "xl";
+
+/**
+ * A width: a name of the scale, `"full"` (all the room there is), a number (px) or any CSS length
+ * (`"70ch"`, `"var(--mi-ancho)"`) as the escape hatch.
+ */
+export type KapiWidth = KapiWidthName | "full" | number | (string & {});
+
+const WIDTH_NAMES: ReadonlySet<string> = new Set<KapiWidthName>(["sm", "md", "lg", "xl"]);
+
+/** Whether `value` names a step of the width scale. */
+export const isKapiWidthName = (value: unknown): value is KapiWidthName =>
+  typeof value === "string" && WIDTH_NAMES.has(value);
+
+/**
+ * The px of each named width, for what needs a number (the drag of a resizable offcanvas). The same
+ * values as the tokens; `scaleLogic.test.ts` reads `tokens.css` and fails if they drift apart.
+ */
+export const KAPI_WIDTH_PX: Readonly<Record<KapiWidthName, number>> = {
+  sm: 640,
+  md: 880,
+  lg: 1180,
+  xl: 1440
+};
+
+/**
+ * The CSS value of a width: a name becomes its token, `"full"` becomes `100%`, a number becomes px
+ * and any other string passes as is. `undefined` stays `undefined`.
+ */
+export const resolveWidth = (width: KapiWidth | undefined): string | undefined => {
+  if (width === undefined) return undefined;
+  if (typeof width === "number") return `${width}px`;
+  if (width === "full") return "100%";
+  return isKapiWidthName(width) ? `var(--kapi-width-${width})` : width;
+};

@@ -36,6 +36,18 @@
     --kapisel-h: var(--kapi-ctl-h-lg);
     --kapisel-pad: 14px;
   }
+  .kapisel--xs {
+    --kapisel-h: var(--kapi-ctl-h-xs);
+    --kapisel-pad: 8px;
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapisel--xl {
+    --kapisel-h: var(--kapi-ctl-h-xl);
+    --kapisel-pad: 16px;
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-lg);
+  }
   .kapisel:focus-within,
   /* Con error la caja va en rojo, igual que el input, el textarea y el stepper: un formulario con
      errores se marca entero, porque el ojo va al borde antes que al mensaje.
@@ -218,7 +230,8 @@
     color: var(--kapi-primary-ink);
     font-weight: 700;
   }
-  .kapisel--sm .kapisel__chip {
+  .kapisel--sm .kapisel__chip,
+  .kapisel--xs .kapisel__chip {
     padding-block: 0;
     font-size: var(--kapi-fs-xs);
   }

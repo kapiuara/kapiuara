@@ -10,6 +10,7 @@ import {
   type KapiToneName
 } from "../tone";
 
+import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 import { slot } from "../slotsLogic";
 import { BUTTON_SLOTS } from "./buttonSlots";
 import type { KapiClassNames } from "../slotCatalog";
@@ -24,7 +25,8 @@ export type { KapiButtonAppearance } from "../tone";
  */
 export type KapiButtonTone = KapiToneName;
 
-export type KapiButtonSize = "sm" | "md" | "lg";
+/** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
+export type KapiButtonSize = KapiControlSize;
 
 /** Partes de `KapiButton` que acepta `classNames` (las dos sólo existen con `loading`). */
 export type KapiButtonClassNames = KapiClassNames<"button">;
@@ -42,7 +44,11 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    * @default "solid"
    */
   variant?: KapiButtonAppearance | undefined;
-  /** Escala de control compartida con inputs y selects (sm / md / lg). */
+  /**
+   * Escala de control compartida con inputs y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
+   * el alto en px (escape: relleno y letra quedan los de `md`).
+   * @default "md"
+   */
   size?: KapiButtonSize | undefined;
   /** Botón cuadrado sólo de ícono (pasa `aria-label`). */
   iconOnly?: boolean | undefined;
@@ -111,7 +117,7 @@ export const buttonClasses = ({
   return [
     "kapi-btn",
     modifier !== null && `kapi-btn--${modifier}`,
-    `kapi-btn--${size}`,
+    `kapi-btn--${controlSizeName(size)}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
     loading && "is-loading",
@@ -176,7 +182,9 @@ export const KapiButton = ({
       loading,
       className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
     }),
-    ...(family.style || style ? { style: { ...family.style, ...style } } : {}),
+    ...(family.style || style || typeof size === "number"
+      ? { style: withControlSize(size, { ...family.style, ...style }) }
+      : {}),
     ...rest
   };
 

@@ -11,12 +11,14 @@ import "./display.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { BADGE_SLOTS } from "./badgeSlots";
+import type { KapiSize } from "../scaleLogic";
 
 /** Partes de `KapiBadge` que acepta `classNames` (`root`, `dot`). */
 export type KapiBadgeClassNames = KapiClassNames<"badge">;
 
 export type { KapiBadgeAppearance } from "../tone";
-export type KapiBadgeSize = "sm" | "md";
+/** Un paso de la escala compartida. */
+export type KapiBadgeSize = KapiSize;
 
 export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Ref al `<span>` del badge. */
@@ -30,7 +32,7 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
    * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`.
    */
   variant?: KapiBadgeAppearance | undefined;
-  /** Tamaño: `sm` · `md`. */
+  /** Tamaño: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiBadgeSize | undefined;
   /** Punto de color a la izquierda. */
   dot?: boolean | undefined;

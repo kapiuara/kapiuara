@@ -2,7 +2,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
-import { gapValue, type KapiGap } from "../layout/layoutPrimitives";
+import { lengthValue } from "../layout/layoutPrimitives";
 import { BRAND_LOADER_SLOTS } from "./brandLoaderSlots";
 import "./KapiBrandLoader.css";
 
@@ -41,7 +41,7 @@ export type KapiBrandLoaderProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
    * Alto mínimo cuando no es `fullScreen`: número = px, string = largo CSS CON unidad.
    * @default "60vh"
    */
-  minHeight?: KapiGap | undefined;
+  minHeight?: number | string | undefined;
   /**
    * `"brand"`: sobre la misma banda que `KapiPageHeader variant="hero"` (degradé del primario,
    * se pisa con `--kapi-pageheader-hero-bg`/`-fg`). `"plain"`: sin fondo propio, para dentro de
@@ -75,7 +75,7 @@ export function KapiBrandLoader({
   ...rest
 }: KapiBrandLoaderProps) {
   const tx = useLabels("brandLoader", DEFAULT_BRAND_LOADER_LABELS, labels);
-  const alto = fullScreen ? undefined : gapValue(minHeight);
+  const alto = fullScreen ? undefined : lengthValue(minHeight);
   const rootStyle =
     alto === undefined ? style : ({ "--kapi-brandloader-min": alto, ...style } as CSSProperties);
   return (
