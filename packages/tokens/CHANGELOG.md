@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Agregado
+
+- **Escala de anchos de columna** `--kapi-width-sm` (640px), `--kapi-width-md` (880px), `--kapi-width-lg`
+  (1180px) y `--kapi-width-xl` (1440px), sin override oscuro. La nombran `contentWidth` de `KapiAppFrame` y
+  `maxWidth` de `KapiAppBar`. `@kapiuara/ui` 0.41.0 ya la trae inlineada en su CSS.
+
 ## 0.7.0
 
 ### Agregado

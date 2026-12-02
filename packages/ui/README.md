@@ -1361,6 +1361,64 @@ con el teclado o filtra como haría el usuario, o pasa `virtual={false}` en ese 
    herramienta de análisis (por ejemplo `rollup-plugin-visualizer`) se ve qué paquete ocupa cada parte. Si
    un chunk inicial supera lo de la tabla de arriba, lo primero a buscar son los puntos 2, 3 y 4.
 
+## Marco institucional: lo común y lo propio de cada sistema
+
+Los sistemas de una institución se reconocen como de la misma familia porque comparten el marco, y se
+distinguen por el color. Todo se arma con piezas que ya existen, y **todas son opcionales**: cada sistema
+elige la navegación que le resulte cómoda.
+
+- **Lo común** va en la raíz, con una prop: `institution="ucu"` (`KAPI_INSTITUTIONS`) fija los neutros de
+  los dos esquemas, la tipografía y los radios. Las fuentes de la institución las carga la app; sin ellas
+  cae en Roboto.
+- **Lo propio de cada sistema** es `accent`: un preset de `KAPI_ACCENTS` (`red`, `orange`, `amber`,
+  `lime`, `green`, `teal`, `cyan`, `blue`, `indigo`, `violet`, `pink`, `slate`) o cualquier color. Se
+  ajusta solo en cada esquema hasta leerse con AA (4,5:1) sobre el fondo y la tarjeta; de él salen el
+  hover, el tinte, el borde y la tinta encima. Capas: institución < `brandTheme` < `accent`, y lo que
+  elija la persona (`setAccent`) le sigue ganando. `resolveAccent` y `composeBrandTheme` dan lo mismo
+  sin React (`@kapiuara/ui/logic`).
+- **El marco** es `KapiAppFrame`: `header` (una `KapiAppBar`), `panel` (lateral), `bottomNav` (una
+  `KapiBottomNav`, fuera del `<main>`) y `contentWidth`, el ancho máximo de la columna en la escala
+  compartida `"sm" | "md" | "lg" | "xl"` (tokens `--kapi-width-*`), `"full"` o un valor propio.
+- **La barra superior** es `KapiAppBar`: escudo y nombre del sistema en `brand`/`title`, navegación
+  opcional en `nav`, herramientas en `actions` (`KapiNotificationBell`, `KapiAppLauncher`) y la cuenta en
+  `account` (`KapiAccountButton`, con el menú anclado). `accent="stripe"` (franja) o `"tonal"` (fondo en
+  tono) le pone el color del sistema; `maxWidth` acepta la misma escala que `contentWidth`.
+
+```tsx
+<KapiRoot fullscreen institution="ucu" accent="teal">
+  <KapiAppFrame
+    before={<KapiSkipLink />}
+    header={
+      <KapiAppBar
+        brand={<Escudo />}
+        title="Gestión académica"
+        accent="tonal"
+        nav={<KapiNav aria-label="Módulos" items={modulos} activeId={modulo} onSelect={irA} />}
+        account={<KapiAccountButton user={usuario} menu={{ onLogout: salir }} />}
+      />
+    }
+    panel={<KapiNavPanel {...nav.panel} aria-label="Secciones" />}
+    bottomNav={<KapiBottomNav items={modulos} activeId={modulo} onSelect={irA} />}
+  >
+    <Outlet />
+  </KapiAppFrame>
+</KapiRoot>
+```
+
+Las combinaciones que se pueden armar, y que el demo muestra a pantalla completa (`?marco=portal`,
+`gestion`, `digesto`, `tramites`; vista «Estructura › Marco institucional»):
+
+| Sistema  | Arriba                | Al costado                                                       | Abajo (celular)            | Columna                     |
+| -------- | --------------------- | ---------------------------------------------------------------- | -------------------------- | --------------------------- |
+| Portal   | barra con secciones   | —                                                                | pestañas (`KapiBottomNav`) | `lg`, alineada con la barra |
+| Gestión  | barra con módulos     | `KapiNavPanel` (cajón en el celular)                             | módulos                    | `full`                      |
+| Digesto  | barra                 | `KapiNavPanel collapsedMode="mini"` (se pliega a tira de íconos) | —                          | `md`                        |
+| Trámites | barra, sin navegación | —                                                                | —                          | `md`                        |
+
+En el celular la barra se compacta sola (`compact="auto"`: queda el escudo, las herramientas y el avatar)
+y su `nav` se esconde: si el sistema la necesita ahí, va en `bottomNav`. El lateral pasa a cajón, que se
+cierra con Escape, con el fondo o al elegir.
+
 ## Shell composable (con y sin rail)
 
 `KapiShell` es la raíz `.kapi` (tema, acento, fuente, click derecho global) y compone
