@@ -3,7 +3,7 @@
     margin: 0;
     border: 1px solid var(--kapi-border);
     border-radius: var(--kapi-radius-md);
-    background: var(--kapi-code-bg, var(--kapi-muted-bg));
+    background: var(--kapi-code-bg, var(--kapi-surface));
     overflow: hidden;
   }
   .kapi-codeblock__bar {

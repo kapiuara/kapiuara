@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--kapi-surface-2);
+    background: var(--kapi-surface);
     border-radius: var(--kapi-radius-sm);
     /* El gesto de pellizco y el arrastre los maneja el componente: sin esto el navegador se queda
        con el touch y el contenido no se mueve. */
@@ -63,7 +63,7 @@
     align-items: center;
     gap: var(--kapi-space-5);
     padding: var(--kapi-space-4) var(--kapi-space-6);
-    color: var(--kapi-on-primary);
+    color: var(--kapi-on-scrim);
   }
   .kapi-imgviewer__title {
     font-weight: 700;
@@ -92,7 +92,7 @@
   }
   .kapi-imgviewer__caption {
     padding: var(--kapi-space-5) var(--kapi-space-6);
-    color: var(--kapi-on-primary);
+    color: var(--kapi-on-scrim);
     font-size: var(--kapi-fs-xs);
     text-align: center;
   }
