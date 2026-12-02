@@ -16,7 +16,9 @@ const DARK_ROUTES: CatalogRoute[] = [
   { group: "data", section: "graficos-mapa" },
   { group: "data", section: "graficos-partes" },
   { group: "overlays", section: "dialogos" },
-  { group: "overlays", section: "toasts-alertas" }
+  { group: "overlays", section: "toasts-alertas" },
+  // Las notas pintan con los tokens de estado, que tienen su paso oscuro propio.
+  { group: "fundamentos", section: "prosa" }
 ];
 
 /*
