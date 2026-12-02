@@ -24,6 +24,13 @@ export type {
 } from "./toastStore";
 export { KapiSpinner, DEFAULT_SPINNER_LABELS } from "./KapiSpinner";
 export type { KapiSpinnerProps, KapiSpinnerLabels, KapiSpinnerSize } from "./KapiSpinner";
+export { KapiBrandLoader, DEFAULT_BRAND_LOADER_LABELS } from "./KapiBrandLoader";
+export type {
+  KapiBrandLoaderClassNames,
+  KapiBrandLoaderLabels,
+  KapiBrandLoaderProps,
+  KapiBrandLoaderSurface
+} from "./KapiBrandLoader";
 export { KapiSkeleton } from "./KapiSkeleton";
 export type { KapiSkeletonProps } from "./KapiSkeleton";
 export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";

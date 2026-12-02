@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (160)
+  // Componentes, contextos y constantes con prefijo Kapi (164)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -148,6 +148,10 @@ const PUBLIC_RUNTIME_API = [
   "KapiSheetHeaderCell",
   "KapiSheetRow",
   "KapiAppFrame",
+  "KapiAppFooter",
+  "KapiAuthLayout",
+  "KapiBrandLoader",
+  "KapiSkipLink",
   "KapiShell",
   "KapiShortcutsHelp",
   "KapiSkeleton",
@@ -222,7 +226,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (79)
+  // Textos y valores por defecto (82)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_CODE_BLOCK_LABELS",
@@ -274,6 +278,9 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_RESTORED_DURATION",
   "DEFAULT_ROOT_MARGIN",
   "DEFAULT_SCROLL_AREA_LABELS",
+  "DEFAULT_APP_FOOTER_LABELS",
+  "DEFAULT_BRAND_LOADER_LABELS",
+  "DEFAULT_SKIP_LINK_LABELS",
   "DEFAULT_SCROLL_EDGE_TOLERANCE",
   "DEFAULT_SEARCH_CHIP_LABELS",
   "DEFAULT_SELECT_LABELS",
@@ -479,7 +486,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (648)
+  // Tipos y componentes con prefijo Kapi (660)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1101,6 +1108,18 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSelectClassNames",
   "KapiAppFrameClassNames",
   "KapiAppFrameProps",
+  "KapiAppFooterClassNames",
+  "KapiAppFooterLabels",
+  "KapiAppFooterProps",
+  "KapiAuthLayoutClassNames",
+  "KapiAuthLayoutProps",
+  "KapiBrandLoaderClassNames",
+  "KapiBrandLoaderLabels",
+  "KapiBrandLoaderProps",
+  "KapiBrandLoaderSurface",
+  "KapiPageHeaderVariant",
+  "KapiSkipLinkLabels",
+  "KapiSkipLinkProps",
   "KapiShellClassNames",
   "KapiSlotComponent",
   "KapiSlotName",

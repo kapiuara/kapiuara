@@ -64,6 +64,8 @@ export type {
   KapiNavSize,
   KapiNavVariant
 } from "./KapiNav";
+export { KapiSkipLink, DEFAULT_SKIP_LINK_LABELS } from "./KapiSkipLink";
+export type { KapiSkipLinkLabels, KapiSkipLinkProps } from "./KapiSkipLink";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItem, KapiBreadcrumbLabels, KapiBreadcrumbProps } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItemKind } from "./breadcrumbLogic";
