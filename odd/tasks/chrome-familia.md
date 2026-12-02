@@ -51,12 +51,12 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 
 - [x] T11 Tokens fantasma (timeline negro sobre verde, visor oscuro sobre oscuro) + gate `undefinedVars.test.ts`. inline.
 
-- [ ] T12 (S17) Modelo de navegación. delegado (W9, paralelo).
+- [x] T12 (S17) Modelo de navegación. delegado (W9, paralelo).
 - [x] T13 (S18) DescriptionList inline. inline.
 - [x] T14 (S19) Portal nativo a 0.39. delegado (W10, paralelo, otro repo).
 
-- [ ] T15 (S20) Orden de carga del CSS + gate. después de W9 (toca navigation.css).
-- [ ] T16 (S21) Huecos chicos del Portal. después de W9.
+- [x] T15 (S20) Orden de carga del CSS + gate. después de W9 (toca navigation.css).
+- [x] T16 (S21) Huecos chicos del Portal. después de W9.
 
 ## Log
 
@@ -75,3 +75,4 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L13 (2026-12-02) User (nav, ver S17) y "por ejemplo saber y entrar de una a una tab específica y no a la primera, eso lo soporta bien, no?". Evaluación: hoy cada app lo cablea a mano (~40–120 líneas); faltan modelo, apertura del grupo activo, memoria, drawer móvil; bug en el ejemplo del README.
 - L14 (2026-12-02) 0.38.0, 0.39.0 y tokens 0.7.0 publicadas. User: "dale con todo metele a ver" → S17–S19.
 - L15 (2026-12-02) Portal nativo a 0.39 (W10): `745f969 ref #20957` local, ucu.css 656→557, 415 tests, axe limpio en login/launcher/cuenta. Encontró el bug de orden de CSS (S20) y los huecos de S21. Escaneo: `scratchpad/orderscan-keep.py`.
+- L16 (2026-12-02) W9 (modelo de navegación), W11 (orden del CSS: 24 empates, base 106.667→93.303 B, gate cssOrder) y W12 (huecos del Portal) integrados; los 4 empates pendientes cerrados a mano. Queda conocido: `KapiModal --grow` vs `--origin` de la base (dos modificadores del mismo bloque, el gate no los mira).
