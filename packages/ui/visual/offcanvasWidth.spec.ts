@@ -11,6 +11,8 @@ import { openRoute } from "./openRoute";
 test("KapiOffcanvas fullWidthBelow={false}: a 390px el panel respeta width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openRoute(page, { group: "overlays", section: "dialogos" }, "light");
+  // La tarjeta vive en la pestaña «Offcanvas avanzado» del demo.
+  await page.getByRole("tab", { name: "Offcanvas avanzado" }).click();
   await page.getByRole("button", { name: "Abrir menú al 80 %" }).click();
   const dialog = page.getByRole("dialog", { name: "Menú" });
   await expect(dialog).toBeVisible();

@@ -26,12 +26,12 @@ const PINNED_BRAND: KapiBrandTheme = {
   light: {
     primary: "#0f766e",
     line: "#cfe3de",
-    tokens: { "--kapi-border-control": "#0f766e", "--kapi-success-bg": "#e3f5ee" }
+    tokens: { "--kapi-border": "#0f766e", "--kapi-success-bg": "#cdeedd" }
   },
   dark: {
     primary: "#5eead4",
     line: "#24413b",
-    tokens: { "--kapi-border-control": "#5eead4", "--kapi-success-bg": "#12352c" }
+    tokens: { "--kapi-border": "#5eead4", "--kapi-success-bg": "#0f3d30" }
   }
 };
 
