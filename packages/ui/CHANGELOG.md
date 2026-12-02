@@ -1,5 +1,27 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Agregado
+
+- **`KapiCallout`** — nota destacada de un documento (wiki, guía, reglamento): `tone` `info` |
+  `success` | `warning` | `danger` (`KapiCalloutTone`, default `info`), ícono del tono (el mismo de
+  `KapiAlert`; `icon` lo reemplaza y `icon={false}` lo oculta), `title` opcional y contenido rico
+  (párrafos, listas, código, enlaces). Borde de acento y fondo suave con los tokens de estado, en
+  claro y oscuro. Es `<div role="note">`: contenido estático, no se anuncia como un aviso, y no es
+  `<aside>` para no sumar un landmark por nota. El tono se lee también sin color: un prefijo sólo
+  para lectores de pantalla («Nota:», «Atención:»…, en `DEFAULT_CALLOUT_LABELS`). Partes por
+  `classNames` (`root`, `icon`, `body`, `title`, `content`).
+- **`KapiCodeBlock` tiene `size`** (`"md"` por defecto, `"sm"`; tipo `KapiCodeBlockSize`): `sm`
+  compacta la barra y el botón de copiar. Sin la prop, la barra de siempre.
+- **`prose.css`: tablas anchas con scroll, encabezado tintado y dos variantes.** Una `<table>` del
+  documento scrollea dentro de la columna en vez de desbordar (o el wrapper `kapi-prose-table` si
+  la app puede envolver); `kapi-prose--striped` y `kapi-prose--dense` en el contenedor son opt-in.
+- **`prose.css` imprime:** negro sobre blanco, URL de los enlaces externos, sin cortes dentro de
+  código, filas, figuras y notas, código que se parte en renglones, y sin el chrome interactivo
+  (copiar, `KapiToc`, la clase `kapi-noprint`). `KapiCallout` y `KapiCodeBlock` también tienen
+  reglas de impresión propias.
+
 ## 0.34.0
 
 ### Agregado

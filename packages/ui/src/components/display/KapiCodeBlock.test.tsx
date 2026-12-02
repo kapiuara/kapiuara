@@ -36,3 +36,14 @@ describe("KapiCodeBlock", () => {
     expect(container.querySelector(".kapi-codeblock__bar")).toBeNull();
   });
 });
+
+describe("KapiCodeBlock · size", () => {
+  it('`size="sm"` compacta la barra; sin la prop, la barra de siempre', () => {
+    const { container, rerender } = renderKapi(<KapiCodeBlock code="x" title="a.ts" />);
+    const raiz = container.querySelector(".kapi-codeblock");
+    expect(raiz?.className).not.toContain("kapi-codeblock--sm");
+    rerender(<KapiCodeBlock code="x" title="a.ts" size="sm" />);
+    expect(raiz?.className).toContain("kapi-codeblock--sm");
+    expect(screen.getByRole("button", { name: /copiar/i })).toBeInTheDocument();
+  });
+});

@@ -91,9 +91,10 @@ describe("prose.css: la capa de documento", () => {
     // Esta hoja estiliza elementos DESNUDOS (`p`, `ul`, `table`), así que un selector que se
     // escape del contenedor le pisa la tipografía a la app entera. Todos tienen que estar
     // calificados por `.kapi-prose`: es la diferencia entre una capa opt-in y un reset.
-    const fuera = selectores(leer("src/styles/prose.css")).filter((s) =>
-      ramas(s).some((rama) => !rama.includes(".kapi-prose"))
-    );
+    // Las at-rules (`@media print`) no son selectores: lo que se mira son las reglas de adentro.
+    const fuera = selectores(leer("src/styles/prose.css"))
+      .filter((s) => !s.startsWith("@"))
+      .filter((s) => ramas(s).some((rama) => !rama.includes(".kapi-prose")));
     expect(fuera).toEqual([]);
   });
 
@@ -112,6 +113,28 @@ describe("prose.css: la capa de documento", () => {
     // Y el cuerpo en 1rem: la escala `--kapi-fs-*` del sistema es de UI densa (body 13.5px) y en
     // prosa se lee chica. `rem` respeta el tamaño base que el usuario configuró en el navegador.
     expect(raiz).toMatch(/font-size:\s*1rem/);
+  });
+
+  it("una tabla pelada de Markdown scrollea dentro de la columna en vez de desbordar", () => {
+    // El autor de Markdown no puede envolver su `<table>`: el marco de scroll tiene que ser la
+    // propia tabla. Sin `display: block` el `overflow-x` de una tabla no hace nada.
+    const css = sinComentarios(leer("src/styles/prose.css"));
+    const marco = /\.kapi \.kapi-prose > table,\s*\.kapi \.kapi-prose \.kapi-prose-table\s*\{([^}]*)\}/.exec(
+      css
+    )?.[1];
+    expect(marco).toMatch(/display:\s*block/);
+    expect(marco).toMatch(/overflow-x:\s*auto/);
+    expect(marco).toMatch(/max-width:\s*100%/);
+  });
+
+  it("imprime: sin el chrome interactivo, con la URL de los enlaces externos y sin scroll", () => {
+    const css = sinComentarios(leer("src/styles/prose.css"));
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print.length).toBeLessThan(css.length);
+    expect(print).toMatch(/\.kapi-noprint/);
+    expect(print).toMatch(/a\[href\^="http"\]::after\s*\{[^}]*attr\(href\)/);
+    expect(print).toMatch(/white-space:\s*pre-wrap/);
+    expect(print).toMatch(/break-inside:\s*avoid/);
   });
 
   it("ata el título al texto que encabeza, no al que termina", () => {

@@ -59,7 +59,14 @@ export { KapiHighlight } from "./KapiHighlight";
 export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
 export { splitByQuery } from "./highlightLogic";
 export { KapiCodeBlock, DEFAULT_CODE_BLOCK_LABELS } from "./KapiCodeBlock";
-export type { KapiCodeBlockLabels, KapiCodeBlockProps } from "./KapiCodeBlock";
+export type { KapiCodeBlockLabels, KapiCodeBlockProps, KapiCodeBlockSize } from "./KapiCodeBlock";
+export { KapiCallout, DEFAULT_CALLOUT_LABELS } from "./KapiCallout";
+export type {
+  KapiCalloutClassNames,
+  KapiCalloutLabels,
+  KapiCalloutProps,
+  KapiCalloutTone
+} from "./KapiCallout";
 export { KapiDiff, DEFAULT_DIFF_LABELS } from "./KapiDiff";
 export type {
   KapiDiffHunk,

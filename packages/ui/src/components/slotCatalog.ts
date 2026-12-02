@@ -74,6 +74,7 @@ import { MASONRY_SLOTS } from "./layout/masonrySlots";
 import { NOTIFICATION_BELL_SLOTS } from "./layout/notificationBellSlots";
 import { SCROLL_AREA_SLOTS } from "./layout/scrollAreaSlots";
 import { CODE_BLOCK_SLOTS } from "./display/codeBlockSlots";
+import { CALLOUT_SLOTS } from "./display/calloutSlots";
 import { DIFF_SLOTS } from "./display/diffSlots";
 import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
 import { TOC_SLOTS } from "./navigation/tocSlots";
@@ -179,6 +180,7 @@ export const KAPI_SLOTS = {
   notificationBell: NOTIFICATION_BELL_SLOTS.parts,
   scrollArea: SCROLL_AREA_SLOTS.parts,
   codeBlock: CODE_BLOCK_SLOTS.parts,
+  callout: CALLOUT_SLOTS.parts,
   diff: DIFF_SLOTS.parts,
   highlight: HIGHLIGHT_SLOTS.parts,
   toc: TOC_SLOTS.parts,

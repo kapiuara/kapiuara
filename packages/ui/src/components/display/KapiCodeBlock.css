@@ -49,3 +49,46 @@
     color: var(--kapi-ink);
   }
 }
+
+/* Barra compacta (`size="sm"`): menos relleno y el botón de copiar más chico que el `sm` de
+   KapiButton, cuyo cuadrado de sólo ícono mide `--kapi-ctl-h` aunque el tamaño sea `sm`. Con
+   puntero grueso el piso táctil de `touch.css` (`min-*: --kapi-tap`) le gana al alto de acá. */
+.kapi .kapi-codeblock--sm {
+  .kapi-codeblock__bar {
+    padding: 1px var(--kapi-space-1) 1px var(--kapi-space-3);
+  }
+  .kapi-codeblock__bar > .kapi-btn {
+    width: calc(var(--kapi-ctl-h-sm) - 6px);
+    height: calc(var(--kapi-ctl-h-sm) - 6px);
+  }
+  /* El glifo acompaña al botón: el de 24px de lucide llena casi todo el cuadrado chico. */
+  .kapi-codeblock__bar > .kapi-btn svg {
+    width: var(--kapi-fs-lg);
+    height: var(--kapi-fs-lg);
+  }
+}
+
+/* Impresión: sin el botón de copiar, sin fondo, y el código se parte en renglones en vez de
+   quedar recortado por el scroll horizontal, que en papel no existe. */
+@media print {
+  .kapi .kapi-codeblock {
+    break-inside: avoid;
+    background: none;
+    border-color: #000;
+  }
+  .kapi .kapi-codeblock__bar {
+    background: none;
+    border-bottom-color: #000;
+  }
+  .kapi .kapi-codeblock__bar > .kapi-btn {
+    display: none;
+  }
+  .kapi .kapi-codeblock__pre {
+    overflow: visible;
+  }
+  .kapi .kapi-codeblock__code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #000;
+  }
+}

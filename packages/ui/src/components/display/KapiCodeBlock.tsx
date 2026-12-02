@@ -17,6 +17,9 @@ export const DEFAULT_CODE_BLOCK_LABELS: KapiCodeBlockLabels = {
   region: "Bloque de código {lang}"
 };
 
+/** Tamaño de la barra de `KapiCodeBlock` (título y botón de copiar). */
+export type KapiCodeBlockSize = "sm" | "md";
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<figure>` raíz. */
 export type KapiCodeBlockProps = Omit<HTMLAttributes<HTMLElement>, "children" | "title"> & {
   /** Ref al `<figure>` raíz. */
@@ -41,6 +44,12 @@ export type KapiCodeBlockProps = Omit<HTMLAttributes<HTMLElement>, "children" | 
   onCopy?: ((ok: boolean) => void) | undefined;
   /** Numera las líneas. @default false */
   lineNumbers?: boolean | undefined;
+  /**
+   * Tamaño de la barra: `sm` la compacta (menos relleno y un botón de copiar más chico), para
+   * documentos con muchos bloques cortos. El código no cambia de tamaño.
+   * @default "md"
+   */
+  size?: KapiCodeBlockSize | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
   labels?: KapiLabelsOverride<KapiCodeBlockLabels> | undefined;
   /** Clases por parte (`root`, `bar`, `title`, `copy`, `pre`, `numbers`, `code`). */
@@ -64,6 +73,7 @@ export function KapiCodeBlock({
   noCopy = false,
   onCopy,
   lineNumbers = false,
+  size = "md",
   labels,
   classNames,
   className,
@@ -74,7 +84,7 @@ export function KapiCodeBlock({
   return (
     <figure
       {...rest}
-      {...slot(CODE_BLOCK_SLOTS, "root", classNames, className)}
+      {...slot(CODE_BLOCK_SLOTS, "root", classNames, size === "sm" && "kapi-codeblock--sm", className)}
       data-lang={lang}
       aria-label={tx.region.replace("{lang}", lang ?? "").trim()}
     >

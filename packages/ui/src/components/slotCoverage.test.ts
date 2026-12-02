@@ -280,6 +280,13 @@ describe("override por partes: cobertura", () => {
  * QUITAR o RENOMBRAR una parte (o cambiar su clase) es un breaking change (no se conserva el nombre viejo).
  */
 const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
+  callout: {
+    root: "kapi-callout",
+    icon: "kapi-callout__ico",
+    body: "kapi-callout__body",
+    title: "kapi-callout__title",
+    content: "kapi-callout__content"
+  },
   codeBlock: {
     root: "kapi-codeblock",
     bar: "kapi-codeblock__bar",
