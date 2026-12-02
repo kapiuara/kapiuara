@@ -1,5 +1,56 @@
 # Changelog — @kapiuara/ui
 
+## 0.38.0
+
+Segunda tanda del chrome de familia, con lo que encontró el Portal UCU al adoptar la 0.37, y una regla para
+todo lo nuevo: cada decisión visual que una app pueda querer cambiar es una variable CSS del componente
+(`--kapi-<componente>-<propiedad>`) con default en un token. La app la cambia con la variable o con
+`brandTheme.tokens`, nunca pisando selectores de la librería.
+
+### Agregado
+
+- **`KapiAppFrame` cede el botón de reabrir** de un `KapiContextSlot` plegado a la `KapiAppBar` del `header` (en
+  `leading`, antes de lo que pongas) en el celular, como ya hacía `KapiShell` con `KapiPageHeader`. Con barra y
+  cabecera de página a la vez lo dibuja sólo la barra, que no se va con el scroll; sin ninguna anfitriona sigue el
+  botón flotante del slot. Ya no hace falta reservarle lugar en la barra.
+- **`KapiPageHeader variant="hero"` suma `bleed`**: la banda va de borde a borde del contenido de `KapiAppFrame`
+  aunque esté dentro de una columna centrada, y el título y las acciones quedan alineados a la columna (o a
+  `maxWidth`). `KapiAppFrame` publica el ancho del contenido en `--kapi-frame-content-w`. Variables de la banda:
+  `--kapi-pageheader-hero-radius` (esquinas de abajo, default `0px`), `--kapi-pageheader-hero-pt` /
+  `--kapi-pageheader-hero-pb`, `--kapi-pageheader-bleed-w` y `--kapi-pageheader-bleed-top`.
+- **`KapiAuthLayout`**: `eyebrow` (volanta), `headline` (titular; la parte en `<em>` va en el color de acento),
+  `lead` (bajada), `bandActions` (controles al final de la fila de la marca) y `formSurface="card" | "plain"`.
+  Partes nuevas: `top`, `actions`, `copy`, `eyebrow`, `headline`, `lead`. Variables: `--kapi-authlayout-bg`,
+  `-band-bg`, `-band-fg`, `-band-muted`, `-band-padding`, `-accent`, `-headline-font`, `-headline-size`,
+  `-form-width`, `-card-bg`, `-card-border`, `-card-radius`, `-card-shadow`, `-card-padding`.
+- **`KapiProductCard`**: `mediaFit="contain" | "cover"` (el logo llena el área de medios) y `symbol` (imagen dentro
+  del recuadro en lugar del ícono; parte `symbol`). Variables: `--kapi-productcard-media-bg`, `-media-border`,
+  `-media-ratio`, `-media-padding`. La línea `meta` alinea un ícono con el texto y usa cifras tabulares.
+- **`KapiAppLauncher`**: texto `tile` en `labels` (default `"{name}"`) para el nombre accesible de cada tile, p. ej.
+  `labels={{ tile: "Ingresar a {name}" }}`. El estado («actual», «no disponible») se sigue sumando; sin `{name}` el
+  texto va antes del nombre, así el nombre visible queda siempre adentro.
+- **`KapiSkipLink`**: variables `--kapi-skiplink-bg`, `--kapi-skiplink-fg`, `--kapi-skiplink-radius` y
+  `--kapi-skiplink-shadow`.
+
+### Corregido
+
+- `KapiSkipLink` escondido ya no deja asomar su sombra como una mancha gris arriba a la izquierda.
+- `KapiAccountMenu` abierto va dentro de una región con nombre («Menú de cuenta»): portaleado ya no queda fuera de
+  todo landmark (axe `region`). El menú (`role="menu"`) y su teclado no cambian.
+- `KapiAuthLayout`: la banda es un `<header>` (landmark `banner`); antes quedaba fuera de todo landmark.
+- `KapiProductCard`: `title`, `footer`, `interactive` y `responsive` que llegan desde JS sin tipos ya no se cuelan a
+  `KapiCard` (un `title` dibujaba una cabecera con encabezado).
+
+### Cambiado
+
+- `KapiPageHeader` sin `collapseOnScroll` (el default de `hero`) ya no dibuja el centinela de scroll de 1px, que en
+  una columna flex con `gap` sumaba un hueco arriba de la banda.
+
+### Quitado (rompe)
+
+- Variables de `KapiAuthLayout`: `--kapi-auth-band-bg` → `--kapi-authlayout-band-bg`, `--kapi-auth-band-fg` →
+  `--kapi-authlayout-band-fg`, `--kapi-auth-form` → `--kapi-authlayout-form-width`.
+
 ## 0.37.1
 
 ### Corregido

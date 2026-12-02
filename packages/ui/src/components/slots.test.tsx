@@ -1007,7 +1007,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   productCard: (m) => ({
-    // Dos renders: con `logo` sale la imagen; sin logo, el ícono (sin la parte `logo`). La acción
+    // Dos renders: con `logo` sale la imagen; sin logo, `symbol` dentro del recuadro. La acción
     // (`href`) dibuja `name`; `unavailable`, `status`.
     renders: [
       {
@@ -1024,7 +1024,9 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
-      }
+      },
+      // Sin logo y con `symbol`: la imagen del símbolo dentro del recuadro.
+      { ui: <KapiProductCard name="Biblioteca" symbol="/simbolo.svg" classNames={m} /> }
     ]
   }),
   bottomNav: (m) => ({
@@ -1487,7 +1489,16 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     renders: [
       {
         ui: (
-          <KapiAuthLayout classNames={m} brand="Marca" aside={<p>Acceso</p>} footer="Pie">
+          <KapiAuthLayout
+            classNames={m}
+            brand="Marca"
+            bandActions={<button type="button">Tema</button>}
+            eyebrow="Acceso único"
+            headline="Una cuenta"
+            lead="Ingresa una vez."
+            aside={<p>Acceso</p>}
+            footer="Pie"
+          >
             <h1>Ingresar</h1>
           </KapiAuthLayout>
         )

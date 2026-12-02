@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
 import { setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiAppBar } from "./KapiAppBar";
+import { KapiAppFrame } from "./KapiAppFrame";
 import { KapiContextSlot } from "./KapiContextSlot";
 import { KapiPageHeader } from "./KapiPageHeader";
 import { KapiShell } from "./KapiShell";
@@ -110,5 +112,107 @@ describe("reabrir el panel plegado (DOM)", () => {
 
     expect(screen.queryByText("contenido del panel")).not.toBeNull();
     expect(enCabecera()).toBeNull();
+  });
+});
+
+/*
+ * Lo mismo dentro de `KapiAppFrame`. El marco no trae cabecera propia: la que manda es la que el
+ * consumidor pone en `header`, normalmente un `KapiAppBar`. Sin esto el botón quedaba flotando
+ * sobre la barra y la app le reservaba un hueco a mano.
+ */
+describe("reabrir el panel plegado dentro de KapiAppFrame (DOM)", () => {
+  const enBarra = () => document.querySelector(".kapi-appbar__leading .kapi-paneltoggle");
+  const panel = <KapiContextSlot title="Filtros">contenido del panel</KapiContextSlot>;
+
+  it("en celular con KapiAppBar de cabecera, el botón va en la barra y el slot no dibuja el suyo", () => {
+    renderKapi(
+      <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
+        <p>Una página.</p>
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    const panelId = (document.querySelector(".kapi-ctxslot") as HTMLElement).id;
+    expect(enBarra()).not.toBeNull();
+    expect(enBarra()).toHaveAttribute("aria-expanded", "false");
+    expect(enBarra()).toHaveAttribute("aria-controls", panelId);
+    expect(enBarra()).toHaveAccessibleName();
+    expect(flotante(), "quedaron dos botones para la misma acción").toBeNull();
+  });
+
+  it("el botón de la barra va antes del `leading` propio y abre el panel", () => {
+    renderKapi(
+      <KapiAppFrame
+        header={<KapiAppBar title="Producto" leading={<span data-testid="propio">x</span>} />}
+        panel={panel}
+      >
+        <p>Una página.</p>
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    const leading = document.querySelector(".kapi-appbar__leading") as HTMLElement;
+    expect(leading.firstElementChild).toHaveClass("kapi-paneltoggle");
+    expect(screen.getByTestId("propio")).toBeInTheDocument();
+    act(() => (enBarra() as HTMLButtonElement).click());
+    expect(document.querySelector(".kapi-ctxslot")).not.toHaveClass("is-collapsed");
+    expect(enBarra()).toBeNull();
+  });
+
+  it("con barra Y cabecera de página, lo aloja sólo la barra, que no se va con el scroll", () => {
+    renderKapi(
+      <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
+        <KapiPageHeader title="Una página" />
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    expect(enBarra()).not.toBeNull();
+    expect(enCabecera(), "dos anfitrionas no pueden dibujarlo las dos").toBeNull();
+    expect(flotante()).toBeNull();
+  });
+
+  it("con KapiPageHeader y sin barra, va en la cabecera de la página", () => {
+    renderKapi(
+      <KapiAppFrame header={<div>cabecera propia</div>} panel={panel}>
+        <KapiPageHeader title="Una página" />
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    expect(enCabecera()).not.toBeNull();
+    expect(flotante()).toBeNull();
+  });
+
+  it("sin ninguna anfitriona, el slot sigue dibujando el suyo", () => {
+    renderKapi(
+      <KapiAppFrame header={<div>cabecera propia</div>} panel={panel}>
+        <p>Una página.</p>
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    // El marco no dibuja un botón propio: lo que había antes —el flotante del slot— sigue.
+    expect(flotante()).not.toBeNull();
+    expect(enCascara()).toBeNull();
+  });
+
+  it("en escritorio nada cambia: el botón sigue en el riel del panel", () => {
+    renderKapi(
+      <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
+        <KapiPageHeader title="Una página" />
+      </KapiAppFrame>
+    );
+    aEscritorio();
+
+    expect(flotante()).not.toBeNull();
+    expect(enBarra()).toBeNull();
+    expect(enCabecera()).toBeNull();
+  });
+
+  it("una KapiAppBar suelta, sin marco, no se ofrece ni cambia", () => {
+    renderKapi(<KapiAppBar title="Producto" />);
+    aCelular();
+    expect(document.querySelector(".kapi-appbar__leading")).toBeNull();
   });
 });

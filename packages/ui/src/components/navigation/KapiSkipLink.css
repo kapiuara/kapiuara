@@ -1,28 +1,37 @@
 /* KapiSkipLink · «Saltar al contenido», fuera de la vista hasta que recibe foco.
    Se corre fuera de la pantalla con `transform` y NO con `display: none`/`visibility: hidden`:
    esos lo sacarían del orden de tabulación y del árbol de accesibilidad, que es lo único que
-   tiene que conservar mientras está escondido. Va fijo arriba a la izquierda (lado inicial: en RTL
-   queda a la derecha) y por encima de la cabecera sticky. */
+   tiene que conservar mientras está escondido. Escondido además es transparente y sin sombra: la
+   sombra (12px hacia abajo y 30px de difuminado) asomaba como una mancha gris en la esquina aunque
+   la caja estuviera fuera. Va fijo arriba a la izquierda (lado inicial: en RTL queda a la derecha)
+   y por encima de la cabecera sticky.
+   Variables del componente (S15): `--kapi-skiplink-bg`, `--kapi-skiplink-fg`,
+   `--kapi-skiplink-radius` y `--kapi-skiplink-shadow`. */
 .kapi .kapi-skiplink {
   position: fixed;
   top: var(--kapi-space-4);
   inset-inline-start: var(--kapi-space-4);
   z-index: var(--kapi-z-toast);
   padding: var(--kapi-space-4) var(--kapi-space-8);
-  border-radius: var(--kapi-radius-ctl-sm);
-  background: var(--kapi-primary);
-  color: var(--kapi-primary-fg);
+  border-radius: var(--kapi-skiplink-radius, var(--kapi-radius-ctl-sm));
+  background: var(--kapi-skiplink-bg, var(--kapi-primary));
+  color: var(--kapi-skiplink-fg, var(--kapi-primary-fg));
   font-size: var(--kapi-fs-sm);
   font-weight: 600;
   text-decoration: none;
-  box-shadow: var(--kapi-shadow-menu);
+  box-shadow: none;
+  opacity: 0;
   transform: translateY(calc(-100% - var(--kapi-space-8)));
-  transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  transition:
+    transform var(--kapi-dur-fast) var(--kapi-ease),
+    opacity var(--kapi-dur-fast) ease-out;
 }
 .kapi .kapi-skiplink:focus {
+  box-shadow: var(--kapi-skiplink-shadow, var(--kapi-shadow-menu));
+  opacity: 1;
   transform: none;
 }
 .kapi .kapi-skiplink:focus-visible {
-  outline: 2px solid var(--kapi-primary);
+  outline: 2px solid var(--kapi-skiplink-bg, var(--kapi-primary));
   outline-offset: 2px;
 }

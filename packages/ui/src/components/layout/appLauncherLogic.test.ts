@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { launcherKeyTarget, launcherTabLeaves, launcherTileLabel } from "./appLauncherLogic";
 
-const LABELS = { current: "actual", unavailable: "no disponible" };
+const LABELS = { tile: "{name}", current: "actual", unavailable: "no disponible" };
 const none = () => false;
 
 describe("launcherKeyTarget: recorrido de la grilla con teclado", () => {
@@ -59,5 +59,23 @@ describe("launcherTileLabel: nombre accesible del tile", () => {
     expect(launcherTileLabel("Correo", { current: true, unavailable: true }, LABELS)).toBe(
       "Correo (actual, no disponible)"
     );
+  });
+});
+
+describe("launcherTileLabel: plantilla del nombre (`tile`)", () => {
+  const VERBO = { ...LABELS, tile: "Ingresar a {name}" };
+
+  it("la plantilla pone el nombre visible donde dice `{name}`", () => {
+    expect(launcherTileLabel("Correo", {}, VERBO)).toBe("Ingresar a Correo");
+  });
+
+  it("el estado se suma después de la plantilla", () => {
+    expect(launcherTileLabel("Correo", { current: true, unavailable: true }, VERBO)).toBe(
+      "Ingresar a Correo (actual, no disponible)"
+    );
+  });
+
+  it("una plantilla sin `{name}` igual contiene el nombre visible (WCAG 2.5.3)", () => {
+    expect(launcherTileLabel("Correo", {}, { ...LABELS, tile: "Ingresar a" })).toBe("Ingresar a Correo");
   });
 });
