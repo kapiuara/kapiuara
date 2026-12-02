@@ -11,7 +11,9 @@ import {
   clampNumber,
   parseTypedNumber,
   snapToStep,
-  stepValue
+  startValue,
+  stepValue,
+  typedCommitValue
 } from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -20,18 +22,13 @@ import { slot } from "../slotsLogic";
 import { NUMBER_STEPPER_SLOTS } from "./numberStepperSlots";
 import type { KapiClassNames } from "../slotCatalog";
 
-export type KapiNumberStepperProps = Omit<
+/** Props de `KapiNumberStepper` que no dependen de `allowEmpty`. */
+export type KapiNumberStepperBaseProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
   /** Ref al `<input>` numérico (el enfocable del contrato de campo). */
   ref?: Ref<HTMLInputElement> | undefined;
-  /** Valor actual; con él, el control es controlado. */
-  value?: number | undefined;
-  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en 0 (acotado a `min`/`max`). */
-  defaultValue?: number | undefined;
-  /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
-  onChange?: ((value: number) => void) | undefined;
   /** Mínimo permitido; en el tope el botón − se deshabilita. */
   min?: number | undefined;
   /** Máximo permitido; en el tope el botón + se deshabilita. */
@@ -64,6 +61,37 @@ export type KapiNumberStepperProps = Omit<
   labels?: KapiLabelsOverride<KapiNumberStepperLabels> | undefined;
 };
 
+/** Contador que siempre tiene un número (el default): vaciar el campo y salir vuelve al valor anterior. */
+export type KapiNumberStepperNumberProps = {
+  /** Sin `allowEmpty` (o `false`) el valor es siempre un número. */
+  allowEmpty?: false | undefined;
+  /** Valor actual; con él, el control es controlado. */
+  value?: number | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en 0 (acotado a `min`/`max`). */
+  defaultValue?: number | undefined;
+  /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
+  onChange?: ((value: number) => void) | undefined;
+};
+
+/** Contador que admite vacío: `null` es «sin valor» (por ejemplo, «sin límite»). */
+export type KapiNumberStepperEmptyProps = {
+  /**
+   * Admite el campo vacío: borrar todo y salir (o Enter) confirma `null`, y − / + desde vacío llevan
+   * al valor de partida (0 acotado a `min`/`max`). Que sea obligatorio lo dice `required`/`invalid`.
+   */
+  allowEmpty: true;
+  /** Valor actual; `null` = vacío. Con él, el control es controlado. */
+  value?: number | null | undefined;
+  /** Valor inicial sin controlar. Sin él arranca vacío. */
+  defaultValue?: number | null | undefined;
+  /** Se llama con el número nuevo (acotado a `min`/`max`) o con `null` al vaciarlo. */
+  onChange?: ((value: number | null) => void) | undefined;
+};
+
+/** Props de `KapiNumberStepper`. El tipo de `value` / `onChange` depende de `allowEmpty`. */
+export type KapiNumberStepperProps = KapiNumberStepperBaseProps &
+  (KapiNumberStepperNumberProps | KapiNumberStepperEmptyProps);
+
 /** Partes de `KapiNumberStepper` que acepta `classNames`. */
 export type KapiNumberStepperClassNames = KapiClassNames<"numberStepper">;
 
@@ -89,6 +117,7 @@ export const KapiNumberStepper = ({
   value: valueProp,
   defaultValue,
   onChange,
+  allowEmpty = false,
   min,
   max,
   step = 1,
@@ -109,10 +138,15 @@ export const KapiNumberStepper = ({
   ...rest
 }: KapiNumberStepperProps) => {
   const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
-  const [value, setValue] = useControllableState(
+  // Una sola implementación para las dos formas: el valor interno es `number | null`, y `null` sólo
+  // aparece con `allowEmpty` (sin él, nada en este componente lo produce).
+  const [value, setValue] = useControllableState<number | null>(
     valueProp,
-    () => clampNumber(defaultValue ?? 0, { min, max, step }),
-    onChange
+    () =>
+      defaultValue === null || (defaultValue === undefined && allowEmpty)
+        ? null
+        : clampNumber(defaultValue ?? 0, { min, max, step }),
+    onChange as ((value: number | null) => void) | undefined
   );
   const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   // Si se envuelve solo, el campo es el suyo; si no, toma id, ayuda y estado del `KapiField` que lo contiene.
@@ -136,8 +170,8 @@ export const KapiNumberStepper = ({
   // Drop the draft whenever the value changes (from outside, or committed while uncontrolled).
   useEffect(() => setDraft(null), [value]);
 
-  const commit = (next: number) => {
-    const clamped = clampNumber(next, bounds);
+  const commit = (next: number | null) => {
+    const clamped = next === null ? null : clampNumber(next, bounds);
     if (clamped !== value) setValue(clamped);
     setDraft(null);
   };
@@ -145,9 +179,9 @@ export const KapiNumberStepper = ({
     if (draft === null) return;
     // Lo tipeado se ajusta al escalón, como ya caía lo de los botones y las flechas: con
     // `step={1}`, escribir `2,5` dejaba el contador en un valor que sus propios botones no podían
-    // producir. Lo que no es un número decimal (vacío, `abc`, `0x1F`) deja el valor como estaba.
-    const parsed = parseTypedNumber(draft);
-    commit(parsed === null ? value : snapToStep(parsed, bounds));
+    // producir. Lo que no es un número decimal (`abc`, `0x1F`) deja el valor como estaba; el vacío
+    // también, salvo con `allowEmpty`, donde confirma `null`.
+    commit(typedCommitValue(draft, value, bounds, allowEmpty));
   };
   const stepBy = (delta: number) => {
     if (readOnly) return;
@@ -157,7 +191,8 @@ export const KapiNumberStepper = ({
     // campo daba 3. Tres caminos, tres resultados. Ahora el teclado y el botón coinciden.
     const parsed = draft === null ? null : parseTypedNumber(draft);
     const base = parsed === null ? value : snapToStep(parsed, bounds);
-    commit(stepValue(base, delta, bounds));
+    // Vacío: el primer paso lleva al valor de partida, no a uno más allá.
+    commit(base === null ? startValue(bounds) : stepValue(base, delta, bounds));
   };
 
   const group = (
@@ -167,7 +202,7 @@ export const KapiNumberStepper = ({
         {...slot(NUMBER_STEPPER_SLOTS, "button", classNames)}
         aria-label={tx.decrease}
         tabIndex={-1}
-        disabled={disabled || readOnly || !canDecrement(value, bounds)}
+        disabled={disabled || readOnly || (value !== null && !canDecrement(value, bounds))}
         onClick={() => stepBy(-1)}
       >
         <Minus size={15} strokeWidth={2.4} />
@@ -184,7 +219,7 @@ export const KapiNumberStepper = ({
         type="text"
         inputMode={step % 1 === 0 ? "numeric" : "decimal"}
         role="spinbutton"
-        aria-valuenow={value}
+        aria-valuenow={value ?? undefined}
         aria-valuemin={min}
         aria-valuemax={max}
         {...slot(
@@ -193,7 +228,7 @@ export const KapiNumberStepper = ({
           classNames,
           inputClasses({ size, status, num: true, className })
         )}
-        value={draft ?? String(value)}
+        value={draft ?? (value === null ? "" : String(value))}
         disabled={disabled}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={handleBlur}
@@ -212,7 +247,7 @@ export const KapiNumberStepper = ({
         {...slot(NUMBER_STEPPER_SLOTS, "button", classNames)}
         aria-label={tx.increase}
         tabIndex={-1}
-        disabled={disabled || readOnly || !canIncrement(value, bounds)}
+        disabled={disabled || readOnly || (value !== null && !canIncrement(value, bounds))}
         onClick={() => stepBy(1)}
       >
         <Plus size={15} strokeWidth={2.4} />

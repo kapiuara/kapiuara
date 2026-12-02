@@ -16,6 +16,14 @@
 - **`KapiSelect clearable` también desde el teclado:** Backspace o Delete con el control enfocado y la búsqueda
   vacía limpian un select simple. La X sigue fuera del orden de tabulación, así que hasta ahora limpiar sólo se
   podía con el mouse.
+- **`KapiNumberStepper allowEmpty`**: el campo puede quedar vacío. Borrarlo y salir (o Enter) confirma
+  `null`, `value`/`defaultValue` aceptan `null` (sin `defaultValue` arranca vacío) y `onChange` recibe
+  `number | null`; − / + y las flechas desde vacío llevan al valor de partida (0 acotado a `min`/`max`).
+  El tipo depende de la prop, como `multiple` en `KapiSelect`: **sin `allowEmpty` todo sigue igual** y un
+  handler `(n: number) => void` sigue sirviendo. Tipos nuevos: `KapiNumberStepperBaseProps`,
+  `KapiNumberStepperNumberProps`, `KapiNumberStepperEmptyProps`. Ojo si envolvés el componente con
+  `Omit<KapiNumberStepperProps, "value" | "onChange">`: como `KapiNumberStepperProps` ahora es una unión,
+  ese `Omit` deja `allowEmpty: boolean` y deja de compilar; usá `KapiNumberStepperBaseProps`.
 
 ### Arreglado
 

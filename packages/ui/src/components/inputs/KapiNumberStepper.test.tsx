@@ -3,13 +3,13 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiNumberStepper, type KapiNumberStepperProps } from "./KapiNumberStepper";
+import { KapiNumberStepper, type KapiNumberStepperBaseProps } from "./KapiNumberStepper";
 
 const Harness = ({
   initial = 2,
   onValue,
   ...props
-}: Partial<Omit<KapiNumberStepperProps, "value" | "onChange">> & {
+}: Partial<KapiNumberStepperBaseProps> & {
   initial?: number;
   onValue?: (v: number) => void;
 }) => {
@@ -140,5 +140,50 @@ describe("KapiNumberStepper: lo que se tipea", () => {
     const { user } = renderKapi(<KapiNumberStepper label="N" step={0.5} min={0} max={10} defaultValue={1} />);
     const campo = screen.getByRole("spinbutton") as HTMLInputElement;
     expect(await escribir(user, campo, "2,5")).toBe("2.5");
+  });
+});
+
+describe("KapiNumberStepper allowEmpty: el campo puede quedar vacío", () => {
+  it("borrar todo y salir confirma null; el campo queda vacío y sin aria-valuenow", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiNumberStepper label="Límite" allowEmpty min={1} defaultValue={5} onChange={onChange} />
+    );
+    const campo = screen.getByRole("spinbutton", { name: "Límite" }) as HTMLInputElement;
+    await user.clear(campo);
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(campo.value).toBe("");
+    expect(campo).not.toHaveAttribute("aria-valuenow");
+  });
+
+  it("sin defaultValue arranca vacío; + lleva al valor de partida (0 acotado a min) y sigue contando", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiNumberStepper label="Límite" allowEmpty min={1} onChange={onChange} />
+    );
+    const campo = screen.getByRole("spinbutton", { name: "Límite" }) as HTMLInputElement;
+    expect(campo.value).toBe("");
+    await user.click(screen.getByRole("button", { name: "Aumentar" }));
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    campo.focus();
+    await user.keyboard("{ArrowUp}");
+    expect(onChange).toHaveBeenLastCalledWith(2);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("controlado con value={null} muestra vacío", () => {
+    renderKapi(<KapiNumberStepper label="Límite" allowEmpty value={null} onChange={() => {}} />);
+    expect((screen.getByRole("spinbutton", { name: "Límite" }) as HTMLInputElement).value).toBe("");
+  });
+
+  it("sin allowEmpty, vaciar y salir vuelve al número de antes (como siempre)", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<KapiNumberStepper label="Límite" defaultValue={5} onChange={onChange} />);
+    const campo = screen.getByRole("spinbutton", { name: "Límite" }) as HTMLInputElement;
+    await user.clear(campo);
+    await user.tab();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(campo.value).toBe("5");
   });
 });

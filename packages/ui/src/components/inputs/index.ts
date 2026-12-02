@@ -113,7 +113,10 @@ export { KapiSlider } from "./KapiSlider";
 export type { KapiSliderClassNames, KapiSliderProps, KapiSliderTone } from "./KapiSlider";
 export { KapiNumberStepper, DEFAULT_NUMBER_STEPPER_LABELS } from "./KapiNumberStepper";
 export type {
+  KapiNumberStepperBaseProps,
   KapiNumberStepperClassNames,
+  KapiNumberStepperEmptyProps,
+  KapiNumberStepperNumberProps,
   KapiNumberStepperProps,
   KapiNumberStepperLabels
 } from "./KapiNumberStepper";
