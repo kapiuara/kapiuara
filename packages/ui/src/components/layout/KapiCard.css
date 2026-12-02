@@ -1,5 +1,23 @@
-/* KapiCard · extras sobre .kapi-card / .kapi-panelcard (base en styles/kapi.css). */
+/* KapiCard · `.kapi-panelcard` con sus modificadores (`.kapi-card` sigue en styles/kapi.css). */
 .kapi {
+  /* La base de la tarjeta, en la misma hoja que sus modificadores (ver styles/cssOrder.test.ts). */
+  .kapi-panelcard {
+    padding: var(--kapi-space-9) var(--kapi-space-10);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .kapi-panelcard__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 11px;
+  }
+  .kapi-panelcard__head > span:first-child {
+    font-weight: 800;
+    font-size: var(--kapi-fs-lg);
+    color: var(--kapi-ink);
+  }
   .kapi-panelcard--flush {
     padding: 0;
   }
