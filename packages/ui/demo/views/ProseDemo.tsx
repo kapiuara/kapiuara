@@ -81,8 +81,8 @@ const ANCHAS = ["Expediente modelo", "Plantilla de resolución"];
 const anchas = (fila: string[]) => [`EXP-2026-${fila[8]}-0000001`, `resolucion-${fila[8]}-plantilla.docx`];
 
 /* La ancha scrollea, y un marco que scrollea tiene que poder tomar foco: `tabIndex` + nombre. */
-const Tabla = ({ ancha = false }: { ancha?: boolean }) => (
-  <table {...(ancha ? { tabIndex: 0, "aria-label": "Trámites y sus plantillas" } : {})}>
+const Tabla = ({ ancha = false, enfocable = false }: { ancha?: boolean; enfocable?: boolean }) => (
+  <table {...(enfocable ? { tabIndex: 0, "aria-label": "Trámites y sus plantillas" } : {})}>
     <thead>
       <tr>
         {(ancha ? [...COLUMNAS, ...ANCHAS] : COLUMNAS).map((c) => (
@@ -106,14 +106,21 @@ const Tabla = ({ ancha = false }: { ancha?: boolean }) => (
 export const ProseTablesDemo = () => (
   <DemoPage
     title="Tablas en prosa"
-    subtitle="Una tabla de Markdown sin envolver: scrollea dentro de la columna. Rayada y densa se piden en el contenedor."
+    subtitle="Por defecto la tabla ocupa el ancho entero. Una ancha scrollea con el envoltorio o con el opt-in del contenedor."
   >
     <article className="kapi-prose">
-      <h2>Tabla ancha</h2>
-      <Tabla ancha />
+      <h2>Ancha, con envoltorio</h2>
+      {/* El marco que scrollea es el div: toma el foco y lleva el nombre. */}
+      <div className="kapi-prose-table" tabIndex={0} role="region" aria-label="Trámites y sus plantillas">
+        <Tabla ancha />
+      </div>
+    </article>
+    <article className="kapi-prose kapi-prose--scroll-tables">
+      <h2>Ancha, Markdown sin envolver</h2>
+      <Tabla ancha enfocable />
     </article>
     <article className="kapi-prose kapi-prose--striped">
-      <h2>Rayada</h2>
+      <h2>Por defecto, rayada</h2>
       <Tabla />
     </article>
     <article className="kapi-prose kapi-prose--striped kapi-prose--dense">

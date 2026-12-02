@@ -115,13 +115,21 @@ describe("prose.css: la capa de documento", () => {
     expect(raiz).toMatch(/font-size:\s*1rem/);
   });
 
-  it("una tabla pelada de Markdown scrollea dentro de la columna en vez de desbordar", () => {
-    // El autor de Markdown no puede envolver su `<table>`: el marco de scroll tiene que ser la
-    // propia tabla. Sin `display: block` el `overflow-x` de una tabla no hace nada.
-    const css = sinComentarios(leer("src/styles/prose.css"));
-    const marco = /\.kapi \.kapi-prose > table,\s*\.kapi \.kapi-prose \.kapi-prose-table\s*\{([^}]*)\}/.exec(
-      css
-    )?.[1];
+  it("una tabla pelada sigue siendo tabla de ancho entero: el marco de scroll es opt-in", () => {
+    // Compatibilidad: por defecto la tabla del documento no cambia de `display` ni de ancho. Sólo
+    // el wrapper `kapi-prose-table` o el contenedor `kapi-prose--scroll-tables` la hacen scrollear.
+    const css = sinComentarios(leer("src/styles/prose.css")).split("@media print")[0] ?? "";
+    expect(css).toMatch(/\.kapi \.kapi-prose table\s*\{[^}]*width:\s*100%/);
+    const pelada = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
+      (sel ?? "").split(",").some((rama) => /\.kapi-prose > table$/.test(rama.trim()))
+    );
+    expect(pelada.length).toBeGreaterThan(0);
+    for (const [, , cuerpo] of pelada) expect(cuerpo).not.toMatch(/display|width/);
+    // Sin `display: block` el `overflow-x` de una tabla no hace nada: eso es lo que activa el opt-in.
+    const marco =
+      /\.kapi \.kapi-prose \.kapi-prose-table,\s*\.kapi \.kapi-prose--scroll-tables > table\s*\{([^}]*)\}/.exec(
+        css
+      )?.[1];
     expect(marco).toMatch(/display:\s*block/);
     expect(marco).toMatch(/overflow-x:\s*auto/);
     expect(marco).toMatch(/max-width:\s*100%/);
@@ -135,6 +143,8 @@ describe("prose.css: la capa de documento", () => {
     expect(print).toMatch(/a\[href\^="http"\]::after\s*\{[^}]*attr\(href\)/);
     expect(print).toMatch(/white-space:\s*pre-wrap/);
     expect(print).toMatch(/break-inside:\s*avoid/);
+    // Dentro de `KapiShell` la raíz mide una pantalla y `<main>` scrollea: en papel crecen.
+    expect(print).toMatch(/\.kapi:has\(\.kapi-prose\)\s*\{[^}]*height:\s*auto/);
   });
 
   it("ata el título al texto que encabeza, no al que termina", () => {

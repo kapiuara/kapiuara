@@ -175,41 +175,46 @@
   color: var(--kapi-ink);
 }
 
-/* TABLAS ANCHAS: el marco de scroll es la propia tabla. El Markdown emite un `<table>` pelado y el
-   autor no puede envolverlo, así que la tabla se vuelve `display: block` con `overflow-x: auto`:
-   una tabla de 12 columnas scrollea dentro de la columna en vez de desbordar la página. Las filas
-   siguen siendo filas: el navegador arma una tabla anónima adentro del bloque. `width: max-content`
-   + `max-width: 100%` hace que una tabla angosta mida lo que su contenido (no se estira) y una
-   ancha se corte en el ancho disponible con scroll. El precio: la tabla angosta ya no ocupa el
-   ancho entero, que con celdas cortas es justo lo que se lee mejor.
+/* TABLAS. Por defecto una tabla del documento sigue siendo tabla y ocupa el ancho entero, como
+   siempre; sólo suma un borde de marco y el encabezado tintado de abajo.
 
-   La app que SÍ puede envolver (HTML propio, un renderer de Markdown configurable) usa
-   `<div class="kapi-prose-table">` alrededor: el marco es el div y la tabla vuelve a ser tabla. */
-.kapi .kapi-prose > table,
-.kapi .kapi-prose .kapi-prose-table {
+   TABLAS ANCHAS, dos salidas:
+   - `<div class="kapi-prose-table">` alrededor de la tabla. Es la recomendada y siempre funciona:
+     el marco de scroll es el div y la tabla sigue siendo tabla (ancho entero).
+   - `kapi-prose--scroll-tables` en el CONTENEDOR, para el Markdown pelado que el autor no puede
+     envolver. Opt-in porque cambia cómo mide una tabla: el marco pasa a ser la propia tabla
+     (`display: block` + `overflow-x: auto`, el navegador arma una tabla anónima adentro), y
+     `width: max-content` hace que una tabla angosta mida lo que su contenido en vez de estirarse.
+     Una ancha se corta en el ancho disponible y scrollea. */
+.kapi .kapi-prose > table {
+  border: 1px solid var(--kapi-line);
+}
+.kapi .kapi-prose .kapi-prose-table,
+.kapi .kapi-prose--scroll-tables > table {
   display: block;
-  width: max-content;
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--kapi-line);
   border-radius: var(--kapi-radius-sm);
 }
-/* TECLADO: un marco que scrollea tiene que poder recibir foco, o quien navega con teclado no ve
-   las columnas de la derecha (axe: `scrollable-region-focusable`). El CSS no puede poner un
-   `tabindex`: lo pone la app, en la tabla o en el wrapper, con `tabindex="0"` y un `aria-label`.
-   Acá sólo se dibuja el foco. */
-.kapi .kapi-prose > table:focus-visible,
-.kapi .kapi-prose .kapi-prose-table:focus-visible {
-  outline: 2px solid var(--kapi-primary);
-  outline-offset: 2px;
+.kapi .kapi-prose--scroll-tables > table {
+  width: max-content;
 }
 .kapi .kapi-prose .kapi-prose-table {
-  width: auto;
   margin-block: 0 1.15em;
 }
 .kapi .kapi-prose .kapi-prose-table > table {
   margin: 0;
   width: 100%;
+}
+/* TECLADO: un marco que scrollea tiene que poder recibir foco, o quien navega con teclado no ve
+   las columnas de la derecha (axe: `scrollable-region-focusable`). El CSS no puede poner un
+   `tabindex`: lo pone la app, en el wrapper o en la tabla, con `tabindex="0"` y un `aria-label`.
+   Acá sólo se dibuja el foco. */
+.kapi .kapi-prose .kapi-prose-table:focus-visible,
+.kapi .kapi-prose--scroll-tables > table:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
 }
 /* Encabezado tintado: separa los rótulos de los datos sin depender sólo del peso. El tinte es la
    tinta translúcida y no una superficie (`--kapi-soft`, `--kapi-surface`): la prosa puede ir sobre
@@ -297,14 +302,13 @@
     overflow-wrap: anywhere;
     overflow: visible;
   }
-  .kapi .kapi-prose > table,
   .kapi .kapi-prose .kapi-prose-table {
+    overflow: visible;
+  }
+  .kapi .kapi-prose--scroll-tables > table {
     display: table;
     width: 100%;
     overflow: visible;
-  }
-  .kapi .kapi-prose .kapi-prose-table {
-    display: block;
   }
   .kapi .kapi-prose a {
     color: #000;
@@ -318,6 +322,20 @@
   }
   .kapi:has(.kapi-prose) :is(.kapi-noprint, [data-slot="toc-root"], .kapi-codeblock__bar .kapi-btn),
   .kapi .kapi-prose .kapi-noprint {
+    display: none !important;
+  }
+  /* Dentro de `KapiShell`: la raíz mide `100dvh` y el contenido scrollea en `<main>`, así que en
+     papel saldría sólo lo que entra en una pantalla. Con un documento en la página, la raíz y el
+     contenido crecen con lo que tienen, y el rail y los paneles laterales no se imprimen. */
+  .kapi:has(.kapi-prose) {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .kapi:has(.kapi-prose) .kapi-content {
+    overflow: visible !important;
+    padding: 0;
+  }
+  .kapi:has(.kapi-prose) :is(.kapi-rail, .kapi-ctxslot, .kapi-ctxslot__reopen, .kapi-paneltoggle) {
     display: none !important;
   }
 }
