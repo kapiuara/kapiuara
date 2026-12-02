@@ -568,6 +568,33 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     check: "kapisel__check",
     status: "kapisel__status"
   },
+  accountButton: {
+    root: "kapi-acctbtn",
+    avatar: "kapi-acctbtn__avatar",
+    name: "kapi-acctbtn__name",
+    chevron: "kapi-acctbtn__chevron"
+  },
+  appBar: {
+    root: "kapi-appbar",
+    inner: "kapi-appbar__inner",
+    leading: "kapi-appbar__leading",
+    brand: "kapi-appbar__brand",
+    title: "kapi-appbar__title",
+    nav: "kapi-appbar__nav",
+    end: "kapi-appbar__end",
+    actions: "kapi-appbar__actions",
+    account: "kapi-appbar__account"
+  },
+  appLauncher: {
+    root: "kapi-launcher",
+    panel: "kapi-launcher__panel",
+    heading: "kapi-launcher__heading",
+    grid: "kapi-launcher__grid",
+    tile: "kapi-launcher__tile",
+    icon: "kapi-launcher__icon",
+    label: "kapi-launcher__label",
+    dot: "kapi-launcher__dot"
+  },
   frame: {
     root: "kapi-frame",
     header: "kapi-frame__header",

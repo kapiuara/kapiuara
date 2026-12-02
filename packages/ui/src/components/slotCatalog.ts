@@ -68,6 +68,9 @@ import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
 import { PRODUCT_CARD_SLOTS } from "./layout/productCardSlots";
 import { BOTTOM_NAV_SLOTS } from "./navigation/bottomNavSlots";
 import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
+import { ACCOUNT_BUTTON_SLOTS } from "./layout/accountButtonSlots";
+import { APP_BAR_SLOTS } from "./layout/appBarSlots";
+import { APP_LAUNCHER_SLOTS } from "./layout/appLauncherSlots";
 import { CONTEXT_SLOT_SLOTS } from "./layout/contextSlotSlots";
 import { PANEL_ITEM_SLOTS } from "./layout/panelItemSlots";
 import { PANEL_LIST_SLOTS } from "./layout/panelListSlots";
@@ -179,6 +182,9 @@ export const KAPI_SLOTS = {
   productCard: PRODUCT_CARD_SLOTS.parts,
   bottomNav: BOTTOM_NAV_SLOTS.parts,
   accountMenu: ACCOUNT_MENU_SLOTS.parts,
+  accountButton: ACCOUNT_BUTTON_SLOTS.parts,
+  appBar: APP_BAR_SLOTS.parts,
+  appLauncher: APP_LAUNCHER_SLOTS.parts,
   contextSlot: CONTEXT_SLOT_SLOTS.parts,
   panelItem: PANEL_ITEM_SLOTS.parts,
   panelList: PANEL_LIST_SLOTS.parts,

@@ -12,6 +12,9 @@ import { renderKapi } from "../test/renderKapi";
 
 const {
   KapiAccessCard,
+  KapiAppBar,
+  KapiAppLauncher,
+  KapiAccountButton,
   KapiAppFrame,
   KapiAppFooter,
   KapiAuthLayout,
@@ -839,6 +842,17 @@ const entries: Record<string, Entry> = {
     tag: "A"
   },
   KapiAppFrame: { render: (r) => <KapiAppFrame {...P} ref={r} />, tag: "DIV" },
+  KapiAppBar: { render: (r) => <KapiAppBar {...P} ref={r} title="Producto" />, tag: "DIV" },
+  KapiAccountButton: {
+    render: (r) => <KapiAccountButton {...P} ref={r} user={{ name: "Ana", email: "a@b.c" }} />,
+    tag: "BUTTON",
+    lands: { selector: "button" }
+  },
+  KapiAppLauncher: {
+    render: (r) => <KapiAppLauncher {...P} ref={r} items={[]} />,
+    tag: "BUTTON",
+    lands: { selector: "button" }
+  },
   KapiAuthLayout: { render: (r) => <KapiAuthLayout {...P} ref={r} />, tag: "DIV" },
   KapiAppFooter: { render: (r) => <KapiAppFooter {...P} ref={r} version="v1" />, tag: "FOOTER" },
   KapiBrandLoader: { render: (r) => <KapiBrandLoader {...P} ref={r} logo={null} />, tag: "DIV" },
