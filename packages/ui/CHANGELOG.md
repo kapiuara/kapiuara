@@ -35,6 +35,12 @@ las piezas que ya existían. Ningún componente nuevo.
 - `KapiAppBar maxWidth` acepta la misma escala con nombre que `contentWidth` (`"lg"` →
   `var(--kapi-width-lg)`); un número o un largo CSS siguen igual.
 
+### Corregido
+
+- `KapiButton` con `tone` `danger`, `success`, `warning` o `info` (y el contador del segmentado con esos
+  colores) escribía con la tinta del primario (`--kapi-primary-fg`) en lugar de la de su tono. Con un
+  primario oscuro en modo oscuro el botón de peligro bajaba a ~2,8:1. Ahora cada tono usa su `-fg`.
+
 ### Documentación
 
 - README: «Marco institucional: lo común y lo propio de cada sistema», con la tabla de combinaciones.

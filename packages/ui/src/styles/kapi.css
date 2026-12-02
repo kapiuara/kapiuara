@@ -959,23 +959,23 @@
   }
   .kapi-btn--danger {
     background: var(--kapi-danger);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-danger-fg);
     border-color: transparent;
     box-shadow: var(--kapi-shadow-danger);
   }
   .kapi-btn--success {
     background: var(--kapi-success);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-success-fg);
     border-color: transparent;
   }
   .kapi-btn--warning {
     background: var(--kapi-warning);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-warning-fg);
     border-color: transparent;
   }
   .kapi-btn--info {
     background: var(--kapi-info);
-    color: var(--kapi-primary-fg);
+    color: var(--kapi-info-fg);
     border-color: transparent;
   }
   .kapi-btn--tonal {
