@@ -6,6 +6,18 @@ import { baseSurfaces } from "./themeDeriveLogic";
 import type { KapiBrandColors, KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 import type { KapiThemeRadii } from "./themeDeriveLogic";
 
+/**
+ * The six colours an institution pins per scheme, all of them present.
+ *
+ * NOT `Required<Pick<KapiBrandColors, …>>`: with `exactOptionalPropertyTypes` the convention is
+ * `bg?: string | undefined`, and `Required` only drops the `?`, keeping the `| undefined` that was
+ * written out. So that form let a preset carry `bg: undefined` and still compile, which is exactly
+ * what pinning them was for. `-?` plus `NonNullable` strips both.
+ */
+export type KapiInstitutionColors = {
+  [K in "bg" | "card" | "line" | "ink" | "font" | "fontHeading"]-?: NonNullable<KapiBrandColors[K]>;
+};
+
 /** What an institution fixes for every one of its systems: neutrals, type and shape. */
 export type KapiInstitutionPreset = {
   /** Full name, for documentation and pickers. */
@@ -14,8 +26,8 @@ export type KapiInstitutionPreset = {
   accent: KapiAccent;
   /** Colours of each scheme (page, card, line, ink, fonts) and the shared radii. */
   brand: {
-    light: Required<Pick<KapiBrandColors, "bg" | "card" | "line" | "ink" | "font" | "fontHeading">>;
-    dark: Required<Pick<KapiBrandColors, "bg" | "card" | "line" | "ink" | "font" | "fontHeading">>;
+    light: KapiInstitutionColors;
+    dark: KapiInstitutionColors;
     radii: KapiThemeRadii;
   };
 };
@@ -27,6 +39,10 @@ const UCU_FONT_HEADING = '"Bricolage Grotesque", "Public Sans", "Roboto Variable
  * Institution presets: what makes every system of an institution look like one family. They fix
  * the neutrals, the type and the radii; the colour of each system is its `accent`, so ten systems
  * share the frame and can still be told apart.
+ *
+ * This table is NOT the set of institutions the library serves: it is the shortcut for the ones it
+ * ships. `institution` also takes a preset of your own, because the library belongs to no
+ * institution — it is used at several, and at projects that are not institutions at all.
  *
  * `ucu` (Universidad de Concepción del Uruguay) takes its values from the Portal UCU: warm page,
  * navy ink, Public Sans with Bricolage Grotesque for headings. The fonts are not bundled (the
@@ -64,8 +80,8 @@ export type KapiInstitution = keyof typeof KAPI_INSTITUTIONS;
 
 /** Inputs of `composeBrandTheme`, the three layers a root can receive. */
 export type KapiBrandLayers = {
-  /** Institution preset: the bottom layer. */
-  institution?: KapiInstitution | undefined;
+  /** Institution preset: the bottom layer. A name from `KAPI_INSTITUTIONS`, or one of your own. */
+  institution?: KapiInstitution | KapiInstitutionPreset | undefined;
   /** The app's own brand theme: wins over the institution, key by key. */
   brandTheme?: KapiBrandTheme | undefined;
   /** The system's accent: replaces the primary of both schemes, adjusted to read on each. */
@@ -112,7 +128,13 @@ export const composeBrandTheme = ({
   accent
 }: KapiBrandLayers): KapiBrandTheme | undefined => {
   if (!institution && !accent) return brandTheme;
-  const preset: KapiInstitutionPreset | undefined = institution ? KAPI_INSTITUTIONS[institution] : undefined;
+  // A name reaches only the presets the library happens to ship; an object is an institution that
+  // is not one of them. Both compose identically from here on.
+  const preset: KapiInstitutionPreset | undefined = institution
+    ? typeof institution === "string"
+      ? KAPI_INSTITUTIONS[institution]
+      : institution
+    : undefined;
   const app = splitBrand(brandTheme);
   const out: KapiBrandThemeSchemes & { radii?: KapiThemeRadii } = {};
   for (const scheme of ["light", "dark"] as const) {

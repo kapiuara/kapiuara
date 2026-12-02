@@ -22,7 +22,11 @@ import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccent } from "../../hooks/accentLogic";
-import { composeBrandTheme, type KapiInstitution } from "../../hooks/institutionLogic";
+import {
+  composeBrandTheme,
+  type KapiInstitution,
+  type KapiInstitutionPreset
+} from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
   ToneFamilyNamesContext,
@@ -47,7 +51,7 @@ export type KapiRootWiringOptions = {
   /** Tema de marca (base de los colores). */
   brandTheme?: KapiBrandTheme | undefined;
   /** Preset de la institución (ver `KapiRootProps.institution`). */
-  institution?: KapiInstitution | undefined;
+  institution?: KapiInstitution | KapiInstitutionPreset | undefined;
   /** Color del sistema (ver `KapiRootProps.accent`). */
   accent?: KapiAccent | undefined;
   /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
@@ -210,11 +214,16 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   brandTheme?: KapiBrandTheme | undefined;
   /**
    * Preset de la INSTITUCIÓN: lo común a todos sus sistemas (fondos y neutros de los dos esquemas,
-   * tipografía y radios), definido una sola vez en `KAPI_INSTITUTIONS`. Es la capa de abajo:
-   * `brandTheme` le gana clave por clave y el color de cada sistema va en `accent`. `"ucu"` toma
-   * Public Sans y Bricolage Grotesque, que carga la app (sin ellas cae en Roboto).
+   * tipografía y radios). Es la capa de abajo: `brandTheme` le gana clave por clave y el color de
+   * cada sistema va en `accent`.
+   *
+   * Acepta un NOMBRE de `KAPI_INSTITUTIONS` (`"ucu"`, que toma Public Sans y Bricolage Grotesque y
+   * las carga la app: sin ellas cae en Roboto) **o un preset propio**. Lo segundo existe porque la
+   * librería no es de una institución: los nombres que trae son los que a ella le tocó traer, y una
+   * institución que no esté en esa lista no puede quedar obligada a escribir `brandTheme` entero a
+   * mano, que es justo la capa que esta otra vino a evitar.
    */
-  institution?: KapiInstitution | undefined;
+  institution?: KapiInstitution | KapiInstitutionPreset | undefined;
   /**
    * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
    * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema

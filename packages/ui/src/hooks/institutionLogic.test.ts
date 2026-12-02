@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveAccent } from "./accentLogic";
-import { composeBrandTheme, KAPI_INSTITUTIONS } from "./institutionLogic";
+import { composeBrandTheme, KAPI_INSTITUTIONS, type KapiInstitutionPreset } from "./institutionLogic";
 import type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 
 const schemes = (brand: KapiBrandTheme | undefined): KapiBrandThemeSchemes => brand as KapiBrandThemeSchemes;
@@ -37,6 +37,51 @@ describe("composeBrandTheme", () => {
     expect(out?.radii).toEqual(ucu.brand.radii);
     expect(s.light?.primary).toBe(resolveAccent(ucu.accent, "light", ucu.brand.light));
     expect(s.dark?.primary).toBe(resolveAccent(ucu.accent, "dark", ucu.brand.dark));
+  });
+
+  it("takes a preset of its own, so an institution that is not in the library can be used", () => {
+    // Kapiuara is not UCU: it is used at UCU, UNER, SIU and the author's own projects. A name from
+    // KAPI_INSTITUTIONS only reaches the ones the library happens to ship, so a preset passed by
+    // the app has to compose exactly the same way.
+    const uner: KapiInstitutionPreset = {
+      label: "Universidad Nacional de Entre Ríos",
+      accent: "teal",
+      brand: {
+        light: {
+          bg: "#f2f6f5",
+          card: "#ffffff",
+          line: "#dde7e4",
+          ink: "#10231f",
+          font: "Inter, system-ui, sans-serif",
+          fontHeading: "Inter, system-ui, sans-serif"
+        },
+        dark: {
+          bg: "#0a1917",
+          card: "#112624",
+          line: "#1f3a36",
+          ink: "#e7f1ef",
+          font: "Inter, system-ui, sans-serif",
+          fontHeading: "Inter, system-ui, sans-serif"
+        },
+        radii: { control: "6px", box: "4px", surface: "12px" }
+      }
+    };
+    const s = schemes(composeBrandTheme({ institution: uner }));
+    expect(s.light).toMatchObject({ bg: uner.brand.light.bg, ink: uner.brand.light.ink });
+    expect(s.dark).toMatchObject({ bg: uner.brand.dark.bg, ink: uner.brand.dark.ink });
+    expect(s.light?.font).toBe(uner.brand.light.font);
+    expect(composeBrandTheme({ institution: uner })?.radii).toEqual(uner.brand.radii);
+    expect(s.light?.primary).toBe(resolveAccent(uner.accent, "light", uner.brand.light));
+  });
+
+  it("lets a system accent win over a preset of its own", () => {
+    const propio: KapiInstitutionPreset = {
+      ...KAPI_INSTITUTIONS.ucu,
+      label: "Proyecto propio",
+      accent: "violet"
+    };
+    const s = schemes(composeBrandTheme({ institution: propio, accent: "amber" }));
+    expect(s.light?.primary).toBe(resolveAccent("amber", "light", propio.brand.light));
   });
 
   it("lets the system accent replace the institution's default, measured on the institution's surfaces", () => {
