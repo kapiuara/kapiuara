@@ -1,0 +1,14 @@
+/* Entrada opt-in: las dos tipografías que nombra `KAPI_INSTITUTIONS.ucu`, self-hosteadas.
+
+       import "@kapiuara/ui/fonts-ucu.css";
+
+   Va junto con `institution="ucu"`. Sin esto el stack del preset cae a Roboto Variable y, si
+   tampoco está, a `system-ui`: los sistemas de la institución dejan de verse de la misma familia y
+   nada lo avisa.
+
+   Sin pedidos a un tercero, que es el punto: antes la única forma de tenerlas era un `<link>` a
+   Google Fonts, y eso manda la IP de cada persona que entra a un servidor ajeno. `@fontsource` trae
+   los woff2 al node_modules y los sirve tu propio build. Los dos paquetes son peers OPCIONALES: una
+   app que no sea de esta institución no los instala. */
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/bricolage-grotesque";

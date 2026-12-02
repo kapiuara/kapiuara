@@ -32,8 +32,13 @@ export type KapiInstitutionPreset = {
   };
 };
 
-const UCU_FONT = '"Public Sans", "Roboto Variable", "Roboto", system-ui, sans-serif';
-const UCU_FONT_HEADING = '"Bricolage Grotesque", "Public Sans", "Roboto Variable", system-ui, sans-serif';
+// La familia VARIABLE va primera, con su sufijo: `@fontsource-variable/public-sans` registra
+// «Public Sans Variable», no «Public Sans». Nombrar sólo la corta hace que el CSS cargue, que
+// `document.fonts` la liste, y que el texto salga igual en la genérica. Es el mismo orden que ya
+// usaba `--kapi-font` con Roboto. La estática queda detrás, por si la app sirve esa.
+const UCU_FONT = '"Public Sans Variable", "Public Sans", "Roboto Variable", "Roboto", system-ui, sans-serif';
+const UCU_FONT_HEADING =
+  '"Bricolage Grotesque Variable", "Bricolage Grotesque", "Public Sans Variable", "Roboto Variable", system-ui, sans-serif';
 
 /**
  * Institution presets: what makes every system of an institution look like one family. They fix

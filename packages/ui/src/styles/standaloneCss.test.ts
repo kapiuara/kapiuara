@@ -74,6 +74,101 @@ describe("las hojas opt-in: el export, el paso de build y el archivo", () => {
   });
 });
 
+/**
+ * Pasa `"Public Sans", "Roboto Variable", system-ui, sans-serif` a los nombres de familia reales:
+ * descarta los genéricos del final, que no son una fuente que nadie tenga que servir.
+ */
+const familias = (stack: string): string[] =>
+  stack
+    .split(",")
+    .map((f) => f.trim().replace(/^["']|["']$/g, ""))
+    .filter((f) => !["system-ui", "sans-serif", "serif", "monospace", "-apple-system"].includes(f));
+
+/** `Public Sans` → `public-sans`, que es como fontsource nombra sus paquetes. */
+const slug = (familia: string) => familia.toLowerCase().replace(/\s+/g, "-");
+
+/**
+ * Si un paquete de fontsource sirve esa familia, según su convención de nombres: la variable de
+ * `@fontsource-variable/roboto` se llama **Roboto Variable**, no «Roboto Variable» aparte. Sin esto
+ * el gate pediría un paquete `roboto-variable` que no existe.
+ */
+const sirve = (pkg: string, familia: string): boolean => {
+  const base = pkg.split("/")[1];
+  if (base === undefined) return false;
+  // `@fontsource-variable/public-sans` registra **Public Sans Variable**, con el sufijo, y NO
+  // «Public Sans». Aceptar las dos deja pasar un stack que nombra la familia sin sufijo: el CSS
+  // carga, `document.fonts` la lista, y el texto igual sale en la genérica. Pasó: el demo del
+  // portal quedó en Times New Roman con las dos fuentes cargadas y cero pedidos a Google.
+  return pkg.startsWith("@fontsource-variable/") ? familia === `${base}-variable` : familia === base;
+};
+
+/** Los paquetes que importa cada hoja de fuentes publicada. */
+const paquetesServidos = (): string[] => {
+  const salida: string[] = [];
+  for (const hoja of hojasDelBuild().filter((h) => h.startsWith("fonts"))) {
+    for (const m of leer(`src/styles/${hoja}.css`).matchAll(/@import\s+["']([^"']+)["']/g)) {
+      salida.push(m[1] as string);
+    }
+  }
+  return salida;
+};
+
+describe("fuentes: la librería sirve TODAS las que nombra", () => {
+  /**
+   * El agujero que cierra: un preset nombraba `Public Sans` y `Bricolage Grotesque` y la librería
+   * no publicaba ninguna forma de servirlas, así que cada consumidor tenía que acordarse de
+   * instalarlas por su cuenta. Medido en los tres: uno las pedía a Google Fonts (la IP de cada
+   * persona a un tercero), otro no instalaba ninguna y caía a `system-ui`, y el tercero self-hosteaba
+   * una fuente que su stack ni nombra. Tres formas distintas de equivocarse con lo mismo.
+   *
+   * Una fuente que no se puede servir no es un default: es una promesa que se rompe en silencio,
+   * porque el navegador cae al genérico sin avisar y la captura se ve "bien".
+   */
+  it("cada familia nombrada por un preset de institución tiene su hoja publicada", () => {
+    const fuente = leer("src/hooks/institutionLogic.ts");
+    const stacks = [...fuente.matchAll(/font(?:Heading)?:\s*([A-Z_]+|["'][^"']+["'])/g)].map(
+      (m) => m[1] as string
+    );
+    // Los stacks del preset salen por constante (UCU_FONT), así que se resuelven a su valor.
+    const resueltos = stacks.map((s) => {
+      if (!s.startsWith("'") && !s.startsWith('"')) {
+        const def = new RegExp(`const ${s} =\\s*(['"\`])([\\s\\S]*?)\\1`).exec(fuente);
+        return def?.[2] ?? "";
+      }
+      return s.replace(/^["']|["']$/g, "");
+    });
+    expect(resueltos.length).toBeGreaterThan(0);
+
+    const servidos = paquetesServidos();
+    // Sólo la PRIMERA familia de cada stack: es la que el preset promete y la que el navegador
+    // usa si está. Las de atrás son degradación elegante («si justo tenés la estática»), y
+    // exigirlas obligaría a publicar una hoja por cada fallback que alguien quiera listar.
+    const prometidas = resueltos.map((stack) => familias(stack)[0]).filter((f): f is string => !!f);
+    const sinServir = [...new Set(prometidas.map(slug))].filter(
+      (s) => !servidos.some((pkg) => sirve(pkg, s))
+    );
+
+    expect(
+      sinServir,
+      `estas familias las nombra un preset y la librería no publica hoja que las sirva: ${sinServir.join(", ")}`
+    ).toEqual([]);
+  });
+
+  it("la familia por defecto de --kapi-font también se sirve", () => {
+    const token = /--kapi-font:\s*([^;]+);/.exec(leer("../tokens/tokens.css"))?.[1] ?? "";
+    const servidos = paquetesServidos();
+    const principal = familias(token)[0] as string;
+    expect(servidos.some((pkg) => sirve(pkg, slug(principal)))).toBe(true);
+  });
+
+  it("ninguna hoja de fuentes pide una fuente por red a un tercero", () => {
+    for (const hoja of hojasDelBuild().filter((h) => h.startsWith("fonts"))) {
+      const css = leer(`src/styles/${hoja}.css`);
+      expect(css, `${hoja}.css pide una fuente por red`).not.toMatch(/https?:\/\//);
+    }
+  });
+});
+
 describe("host.css: el reset del host", () => {
   it("resuelve el problema que dice resolver: margen 0 en html y body", () => {
     expect(sinComentarios(leer("src/styles/host.css"))).toMatch(/html\s*,\s*body\s*\{[^}]*margin:\s*0/);

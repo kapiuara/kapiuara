@@ -12,8 +12,32 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 >
 > **Cero dependencias de runtime:** los cuatro paquetes de arriba son `peerDependencies`, así que la
 > app controla sus versiones y nunca termina con dos copias de React ni de los íconos.
-> `lucide-react` es obligatoria (la usan 45 archivos de la librería);
-> `@fontsource-variable/roboto` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
+> `lucide-react` es obligatoria (la usan 45 archivos de la librería); los tres paquetes de fuentes
+> son opcionales, y cada uno tiene su entrada CSS para no instalarlo a mano (ver **Fuentes**).
+
+### Fuentes
+
+La librería **sirve todas las fuentes que nombra**, self-hosteadas y sin pedidos a terceros. Cada
+juego es una entrada opt-in:
+
+| Import                       | Qué trae                          | Para                                    |
+| ---------------------------- | --------------------------------- | --------------------------------------- |
+| `@kapiuara/ui/fonts.css`     | Roboto Variable                   | la familia por defecto de `--kapi-font` |
+| `@kapiuara/ui/fonts-ucu.css` | Public Sans + Bricolage Grotesque | `institution="ucu"`                     |
+
+```ts
+import "@kapiuara/ui/styles.css";
+import "@kapiuara/ui/fonts.css"; // o fonts-ucu.css si usás institution="ucu"
+```
+
+Los paquetes de `@fontsource` son peers **opcionales**: traen los woff2 al `node_modules` y los
+sirve tu propio build, así que una app con otra tipografía no instala ninguno. **Nunca un `<link>` a
+Google Fonts**: eso manda la IP de cada persona que entra a un servidor ajeno, y deja la tipografía
+dependiendo de que un tercero responda.
+
+Sin la entrada, el stack cae a `system-ui` **en silencio** — el navegador no avisa y la pantalla se
+ve «bien». Por eso `src/styles/standaloneCss.test.ts` exige que toda familia nombrada por un preset
+de institución, y la de `--kapi-font`, tengan su hoja publicada.
 
 ## Comandos
 
