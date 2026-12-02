@@ -88,6 +88,10 @@ export type KapiTokenName =
   | "--kapi-space-12"
   | "--kapi-space-14"
   | "--kapi-space-18"
+  | "--kapi-width-sm"
+  | "--kapi-width-md"
+  | "--kapi-width-lg"
+  | "--kapi-width-xl"
   | "--kapi-fs-3xs"
   | "--kapi-fs-2xs"
   | "--kapi-fs-caption"
@@ -284,6 +288,14 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-space-12": "24px",
   "--kapi-space-14": "28px",
   "--kapi-space-18": "36px",
+  /** Columna angosta: un formulario o un texto corto. */
+  "--kapi-width-sm": "640px",
+  /** Columna media: lectura cómoda, un detalle con su formulario. */
+  "--kapi-width-md": "880px",
+  /** Columna ancha: la página de un portal (la del Portal UCU). */
+  "--kapi-width-lg": "1180px",
+  /** Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
+  "--kapi-width-xl": "1440px",
   /** Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol: texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
   "--kapi-fs-3xs": "10.5px",
   "--kapi-fs-2xs": "11px",

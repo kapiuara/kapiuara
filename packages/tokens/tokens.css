@@ -161,6 +161,18 @@
   --kapi-space-12: 24px;
   --kapi-space-14: 28px;
   --kapi-space-18: 36px;
+  /* Anchos de columna con nombre: el ancho máximo de un contenido de lectura, un formulario o una
+     página. Una sola escala para todos los sistemas (sm · md · lg · xl), así la columna mide lo mismo
+     en cada app sin que nadie elija un número; `contentWidth` de KapiAppFrame y `maxWidth` de
+     KapiAppBar la nombran. Sin override oscuro. */
+  /* Columna angosta: un formulario o un texto corto. */
+  --kapi-width-sm: 640px;
+  /* Columna media: lectura cómoda, un detalle con su formulario. */
+  --kapi-width-md: 880px;
+  /* Columna ancha: la página de un portal (la del Portal UCU). */
+  --kapi-width-lg: 1180px;
+  /* Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
+  --kapi-width-xl: 1440px;
   /* Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol:
      texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
   --kapi-fs-3xs: 10.5px;
