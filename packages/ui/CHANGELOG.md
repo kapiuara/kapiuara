@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## Sin publicar
+## 0.36.0
 
 ### Agregado
 
