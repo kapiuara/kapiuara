@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/tokens
 
+## 0.7.0
+
+### Agregado
+
+- **`--kapi-on-scrim`**: la tinta sobre un scrim (barra y leyenda del visor de imágenes). Los scrims son
+  oscuros en los dos temas, así que es blanca en ambos y no lleva override.
+
 ## 0.6.0
 
 ### Agregado

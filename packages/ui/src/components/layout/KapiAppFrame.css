@@ -60,9 +60,14 @@
   min-width: 0;
   overflow-y: auto;
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
-  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root; the
-     end of the content stays above it. Without a bar the variable is 0. */
-  padding-bottom: calc(var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px));
+  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root, and so
+     does the floating reopen button of a collapsed `KapiContextSlot` on phone
+     (`--kapi-reopen-space`, see `shell.css`): the end of the content stays above both. Without
+     them the variables are 0. */
+  padding-bottom: calc(
+    var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px) +
+      var(--kapi-reopen-space, 0px)
+  );
 }
 
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */
@@ -117,6 +122,14 @@
   width: var(--kapi-frame-panel, auto);
   height: 100dvh;
   z-index: 101;
+}
+
+/* The frame narrows the panel's box to `panelWidth`; a `KapiContextSlot` also sizes its inner
+   column from `--kapi-ctxslot-w` (258px by default), so without this the inner column overflowed
+   the box and its collapse button sat on the panel border. A resize still wins: the slot writes
+   the variable inline. */
+.kapi .kapi-frame--panel-ancho > .kapi-frame__body > .kapi-ctxslot {
+  --kapi-ctxslot-w: var(--kapi-frame-panel);
 }
 
 .kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content {

@@ -27,7 +27,7 @@
   .kapi-diff__skip {
     margin: 0;
     padding: var(--kapi-space-1) var(--kapi-space-3);
-    background: var(--kapi-muted-bg);
+    background: var(--kapi-surface);
     color: var(--kapi-muted);
     border-block: 1px solid var(--kapi-border);
     font-size: var(--kapi-fs-3xs);
@@ -49,7 +49,7 @@
     min-width: 0;
   }
   .kapi-diff__cell--none {
-    background: var(--kapi-muted-bg);
+    background: var(--kapi-surface);
   }
   .kapi-diff__cell--add {
     background: var(--kapi-success-bg);

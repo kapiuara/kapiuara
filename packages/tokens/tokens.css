@@ -256,6 +256,8 @@
   --kapi-scrim-drawer: rgba(20, 18, 29, 0.45); /* panel contextual (móvil) */
   --kapi-scrim-cmdk: rgba(30, 27, 60, 0.36);
   --kapi-scrim-strong: rgba(20, 16, 40, 0.6); /* visor de foto */
+  /* Tinta sobre un scrim: los scrims son oscuros en los dos temas, así que no lleva override. */
+  --kapi-on-scrim: #fff;
   --kapi-edge-shade: rgba(20, 16, 40, 0.06); /* degradé de columnas sticky */
 
   /* Datos: la paleta de los gráficos. NO reusa los colores de estado, y es a propósito: una serie

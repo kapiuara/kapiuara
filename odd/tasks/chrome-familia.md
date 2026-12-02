@@ -27,6 +27,7 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - S13. `KapiPageHeader variant="hero"`: `maxWidth` alinea el contenido a la columna aunque la banda sea más ancha que su padre; radio de la banda configurable.
 - S14. `KapiAuthLayout`: opciones para volanta, titular, bajada, acciones de la banda y superficie de tarjeta del formulario. `KapiProductCard`: `title` no se filtra a `KapiCard`; imagen que llena el área de medios y variable de fondo del área.
 - S15. "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena". Regla para todo lo nuevo: cada decisión visual que una app pueda querer cambiar (fondos, radios, alturas, anchos, sombras, colores de una parte) se expone como variable CSS del componente (`--kapi-<comp>-<prop>`) con default en un token; la app la cambia con una variable o con `brandTheme.tokens`, nunca pisando selectores de la librería. Una app que necesite `.kapi .kapi-x { … }` es un hueco.
+- S16. "no me gusta en mobile … ese coso arriba del panel en mobile, ¿no sería mejor un flotante como el que tenemos? siempre presente y que no ocupe espacio arriba" + "dale hacelo así como recomendás, como todas las apps". En el celular el botón de reabrir el panel plegado es SIEMPRE un flotante abajo al inicio (inline-start), encima de la barra inferior (`--kapi-bottomnav-space`) y del safe area, en todas las apps (KapiShell, KapiAppFrame, suelto). Ninguna cabecera lo aloja ni se reserva una fila arriba. El contenido deja espacio al final para que no tape la última línea. Variables S15 para posición/tamaño/fondo.
 
 ## Tasks
 
@@ -41,6 +42,10 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [ ] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7).
 - [ ] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal.
 
+- [ ] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
+
+- [x] T11 Tokens fantasma (timeline negro sobre verde, visor oscuro sobre oscuro) + gate `undefinedVars.test.ts`. inline.
+
 ## Log
 
 - L1 (2026-12-02) User: "dale metele hace git pull creo que la otra pc quedó prendida" — respuesta a "primero esos 3 bugs y después el kit de chrome de familia (cabecera, lanzador, tarjeta de producto, pantalla de acceso, pie y navegación inferior). ¿Arranco por eso?".
@@ -52,3 +57,6 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L7 (2026-12-02) Huecos de la adopción en el Portal (0.37): SkipLink con sombra oculto; AuthLayout banda fuera de landmarks; hero maxWidth contra el padre; AppFrame no pasa el reabrir a AppBar; tile del lanzador sin nombre personalizable; AccountMenu abierto fuera de landmarks; ProductCard `title` se cuela; faltan opciones de AuthLayout y de medios de la tarjeta.
 - L8 (2026-12-02) User: "dale con todo metele todo".
 - L9 (2026-12-02) User: "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena" → S15.
+- L10 (2026-12-02) User: "no me gusta en mobile en diseño por ejemplo ese coso arriba del panel en mobile, ¿no sería mejor un flotante como el que tenemos? siempre presente y que no ocupe espacio arriba" (captura: `»` colgado sobre "Shell composable"). Recomendé abajo al inicio sobre la barra inferior, en todas las apps; el viejo flotante arriba tapaba el título.
+- L11 (2026-12-02) User: "dale hacelo así como recomendás como todas las apps" → S16, T10. 0.38.0 mergeada (PR #205) y taggeada; el fallo visual de inscripción fue inestable (re-run verde).
+- L12 (2026-12-02) User: "en KapiTimeline los colores por ejemplo quedan raros, un color de fondo verde con ícono negro no se ve". Causa: `--kapi-on-primary` no existe; el escaneo encontró 4 tokens fantasma en 8 usos → T11.
