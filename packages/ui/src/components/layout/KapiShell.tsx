@@ -195,6 +195,8 @@ export const KapiShell = ({
                 {...slot(SHELL_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
                 onClick={reopenInfo.expand}
                 aria-label={reopenInfo.label}
+                aria-expanded={false}
+                aria-controls={reopenInfo.controls}
               >
                 {reopenInfo.side === "right" ? (
                   <ChevronsLeft className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
