@@ -440,7 +440,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
-- **`KapiContextSlot`** — Panel contextual plegable, OPCIONAL en el shell: en escritorio colapsa su ancho y en celular pasa a hoja. Funciona con o sin rail.
+- **`KapiContextSlot`** — Panel contextual plegable, OPCIONAL en el shell: en escritorio colapsa su ancho y en celular pasa a hoja (se cierra con el fondo, el botón de plegar o Escape). Funciona con o sin rail.
 - **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
 - **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical. Con `dashed`, la línea puntea: sirve para separar grupos DENTRO de una tarjeta, donde la sólida ya separa las tarjetas entre sí.
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).

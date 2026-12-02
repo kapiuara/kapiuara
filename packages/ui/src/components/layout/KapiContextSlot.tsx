@@ -40,6 +40,7 @@ import { CONTEXT_SLOT_SLOTS } from "./contextSlotSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
+import { useDismiss } from "../../hooks/useDismiss";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
@@ -257,6 +258,16 @@ export const KapiContextSlot = ({
   const widthStyle =
     liveWidth === null ? style : ({ ...style, "--kapi-ctxslot-w": `${liveWidth}px` } as CSSProperties);
 
+  // En celular el panel es un drawer superpuesto: Escape lo pliega, igual que tocar el backdrop. Sólo
+  // Escape (el clic afuera ya es del backdrop) y sólo como drawer: en escritorio el panel es
+  // persistente y Escape le pertenece a lo que tenga el foco. Con el foco adentro, el handler del
+  // contenedor consume la tecla ahí y no llega a los `onKeyDown` de la app que lo envuelven.
+  const onDrawerKeyDown = useDismiss(mobile && isOpen, {
+    zones: [slotRef],
+    outside: false,
+    onDismiss: () => setOpen(false)
+  });
+
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
@@ -309,6 +320,7 @@ export const KapiContextSlot = ({
           className
         )}
         style={widthStyle}
+        onKeyDown={onDrawerKeyDown}
       >
         {resizable && isOpen && !mobile && (
           <div
