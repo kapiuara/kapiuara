@@ -6,7 +6,7 @@ import { KapiAvatar } from "../display/KapiAvatar";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
-import { accountTriggerLabel } from "./accountButtonLogic";
+import { accountTriggerParts } from "./accountButtonLogic";
 import { ACCOUNT_BUTTON_SLOTS } from "./accountButtonSlots";
 import { compactMode, type KapiCompact } from "./appBarLogic";
 import { KapiAccountMenu, type KapiAccountMenuProps, type KapiAccountMenuUser } from "./KapiAccountMenu";
@@ -88,6 +88,7 @@ export function KapiAccountButton({
   ...rest
 }: KapiAccountButtonProps) {
   const tx = useLabels("accountButton", DEFAULT_ACCOUNT_BUTTON_LABELS, labels);
+  const nameParts = accountTriggerParts(tx.trigger);
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -107,7 +108,7 @@ export function KapiAccountButton({
         type="button"
         {...slot(ACCOUNT_BUTTON_SLOTS, "root", classNames, className)}
         data-compact={compactMode(compact)}
-        aria-label={ariaLabel ?? accountTriggerLabel(tx.trigger, user.name)}
+        aria-label={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -121,7 +122,14 @@ export function KapiAccountButton({
           size="sm"
           aria-hidden="true"
         />
+        {/* The accessible name comes from the content, so it always contains the visible name
+            (WCAG 2.5.3). The template's text around `{name}` is for screen readers only; the
+            spaces stay outside the hidden spans, where the name computation keeps them. */}
+        {nameParts.before.trim() !== "" && <span className="kapi-sr-only">{nameParts.before.trim()}</span>}
+        {/\s$/.test(nameParts.before) ? " " : null}
         <span {...slot(ACCOUNT_BUTTON_SLOTS, "name", classNames)}>{user.name}</span>
+        {/^\s/.test(nameParts.after) ? " " : null}
+        {nameParts.after.trim() !== "" && <span className="kapi-sr-only">{nameParts.after.trim()}</span>}
         <ChevronDown
           {...slot(ACCOUNT_BUTTON_SLOTS, "chevron", classNames)}
           size={16}
