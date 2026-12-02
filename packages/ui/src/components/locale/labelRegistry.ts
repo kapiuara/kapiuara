@@ -37,6 +37,8 @@ import type { KapiInputLabels } from "../inputs/KapiInput";
 import type { KapiTagInputLabels } from "../inputs/KapiTagInput";
 import type { KapiContextSlotLabels } from "../layout/KapiContextSlot";
 import type { KapiAccountMenuLabels } from "../layout/KapiAccountMenu";
+import type { KapiAccountButtonLabels } from "../layout/KapiAccountButton";
+import type { KapiAppLauncherLabels } from "../layout/KapiAppLauncher";
 import type { KapiNotificationBellLabels } from "../layout/KapiNotificationBell";
 import type { KapiOffcanvasLabels } from "../overlays/KapiOffcanvas";
 import type { KapiPhotoViewLabels } from "../overlays/KapiPhotoView";
@@ -89,8 +91,10 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
  * `canvasForm` y `unsavedGuard` solo se configuran desde el provider (sin prop `labels` propia).
  */
 export interface KapiLabelRegistry {
+  accountButton: KapiAccountButtonLabels;
   accountMenu: KapiAccountMenuLabels;
   appFooter: KapiAppFooterLabels;
+  appLauncher: KapiAppLauncherLabels;
   alert: KapiAlertLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;

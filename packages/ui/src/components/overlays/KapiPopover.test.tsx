@@ -161,3 +161,23 @@ describe("KapiPopover: popovers anidados", () => {
     expect(onOuter).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("KapiPopover: ancho propio", () => {
+  // Lo encontró una app real: `usePlacement` devuelve `width: undefined` cuando el ancho es el del
+  // contenido, y el spread lo escribía ENCIMA del `style` del consumidor, borrando su `width`.
+  it("respeta un `width` en `style` cuando el ancho no sale del ancla", async () => {
+    const { user } = renderKapi(<Harness style={{ width: 300, minWidth: 200 }} />);
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    const pop = screen.getByRole("dialog", { name: "Panel de filtros" });
+    expect(pop.style.width).toBe("300px");
+    expect(pop.style.minWidth).toBe("200px");
+  });
+
+  it("con `matchAnchorWidth` el mínimo calculado sigue ganando", async () => {
+    const { user } = renderKapi(<Harness matchAnchorWidth style={{ minWidth: 10 }} />);
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    const pop = screen.getByRole("dialog", { name: "Panel de filtros" });
+    // jsdom no hace layout: el ancla mide 0, y ese 0 calculado pisa el 10 propio.
+    expect(pop.style.minWidth).toBe("0px");
+  });
+});

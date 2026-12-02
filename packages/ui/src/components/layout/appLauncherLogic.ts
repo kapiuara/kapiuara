@@ -1,0 +1,75 @@
+// Lógica pura de KapiAppLauncher: recorrido de la grilla con teclado y nombre accesible de cada tile.
+import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
+
+/** Posición del panel: debajo del botón, alineado a su borde final (el lanzador suele ir a la derecha). */
+export const APP_LAUNCHER_PLACEMENT = { side: "bottom", align: "end", offset: 6, margin: 8 } as const;
+
+/**
+ * Adónde va el foco en la grilla de apps con una tecla (ya lógica: en RTL las flechas horizontales
+ * llegan invertidas por `logicalKeyOf`). `null` si la tecla no navega o no hay destino.
+ *
+ * - Izquierda/Derecha: anterior/siguiente elegible, con vuelta (el motor compartido de listas,
+ *   `nextEnabledIndex`, así se recorre igual que un menú).
+ * - Arriba/Abajo: la misma columna una fila arriba o abajo; si ese tile está apagado salta otra fila.
+ *   No da la vuelta: en la primera o la última fila se queda, como en una grilla de verdad.
+ * - Home/End: primero y último elegibles.
+ */
+export const launcherKeyTarget = (
+  key: string,
+  current: number,
+  count: number,
+  columns: number,
+  isDisabled: (index: number) => boolean
+): number | null => {
+  const enabled = enabledIndexes(count, isDisabled);
+  if (enabled.length === 0) return null;
+  const dir =
+    key === "ArrowRight"
+      ? "next"
+      : key === "ArrowLeft"
+        ? "prev"
+        : key === "Home"
+          ? "first"
+          : key === "End"
+            ? "last"
+            : null;
+  if (dir) return nextEnabledIndex(current, dir, enabled);
+  if (key !== "ArrowDown" && key !== "ArrowUp") return null;
+  const step = (key === "ArrowDown" ? 1 : -1) * Math.max(1, Math.floor(columns));
+  for (let i = current + step; i >= 0 && i < count; i += step) if (!isDisabled(i)) return i;
+  return null;
+};
+
+/**
+ * Si un Tab sale de la grilla: hacia adelante desde el último tile elegible, hacia atrás (`shift`)
+ * desde el primero. Entre tiles el Tab nativo recorre la grilla y no cierra nada.
+ */
+export const launcherTabLeaves = (
+  shift: boolean,
+  current: number,
+  count: number,
+  isDisabled: (index: number) => boolean
+): boolean => {
+  const enabled = enabledIndexes(count, isDisabled);
+  if (enabled.length === 0) return true;
+  return current === (shift ? enabled[0] : enabled[enabled.length - 1]);
+};
+
+/** Textos de estado que se suman al nombre accesible de un tile. */
+export type LauncherTileStateLabels = { current: string; unavailable: string };
+
+/**
+ * Nombre accesible de un tile: el nombre de la app y, entre paréntesis, si es la actual o si no está
+ * disponible («Correo (actual, no disponible)»). Empieza por el nombre visible, así se cumple que el
+ * texto que se ve esté contenido en el nombre (WCAG 2.5.3).
+ */
+export const launcherTileLabel = (
+  label: string,
+  state: { current?: boolean | undefined; unavailable?: boolean | undefined },
+  labels: LauncherTileStateLabels
+): string => {
+  const notes = [state.current && labels.current, state.unavailable && labels.unavailable].filter(
+    (n): n is string => typeof n === "string" && n !== ""
+  );
+  return notes.length === 0 ? label : `${label} (${notes.join(", ")})`;
+};
