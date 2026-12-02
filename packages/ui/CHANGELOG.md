@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 0.37.1
+
+### Corregido
+
+- El botón que reabre el panel plegado en el celular, cuando lo aloja `KapiPageHeader` o `KapiShell` (vía el bus
+  de reabrir), anuncia `aria-expanded="false"` y apunta al panel con `aria-controls`, igual que los botones propios
+  de `KapiContextSlot` desde la 0.37.0. `KapiReopenInfo` suma `controls` (el `id` del panel).
+
 ## 0.37.0
 
 Chrome de familia: las piezas que arman la cara de una app (cabecera, lanzador de apps, cuenta,

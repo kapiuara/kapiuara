@@ -39,6 +39,8 @@ export type KapiReopenInfo = {
   label: string;
   /** De qué lado sale el panel. Decide hacia dónde apunta la flecha, igual que en el slot. */
   side: "left" | "right";
+  /** `id` del panel, para el `aria-controls` del botón que lo aloja (mismo contrato que el del slot). */
+  controls: string;
 };
 
 export type KapiReopenBus = {
