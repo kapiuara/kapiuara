@@ -103,6 +103,8 @@ const {
   KapiNavBadge,
   KapiNavItem,
   KapiNavLink,
+  KapiNavPanel,
+  KapiNavRail,
   KapiNotificationBell,
   KapiNumberStepper,
   KapiPinInput,
@@ -766,6 +768,22 @@ const entries: Record<string, Entry> = {
       <KapiRoot {...P} ref={r}>
         Hola
       </KapiRoot>
+    ),
+    tag: "DIV"
+  },
+  KapiNavRail: {
+    render: (r) => <KapiNavRail {...P} ref={r} tree={[{ id: "x", label: "Inicio" }]} />,
+    tag: "NAV"
+  },
+  KapiNavPanel: {
+    render: (r) => (
+      <KapiNavPanel
+        {...P}
+        ref={r}
+        tree={[{ id: "x", label: "Inicio", children: [{ id: "y", label: "Uno" }] }]}
+        currentId="y"
+        defaultOpen
+      />
     ),
     tag: "DIV"
   },

@@ -1,0 +1,109 @@
+import { useState, type ReactNode } from "react";
+import { FileText, Settings } from "lucide-react";
+import {
+  KapiAppFrame,
+  KapiBreadcrumb,
+  KapiButton,
+  KapiCluster,
+  KapiNav,
+  KapiNavPanel,
+  useKapiNav,
+  type KapiNavNode
+} from "@kapiuara/ui";
+import { DemoCard } from "./DemoCard";
+import { DemoPage } from "./DemoPage";
+
+type NavId = "tramites" | "abiertos" | "bandeja" | "vencidos" | "cerrados" | "ajustes" | "perfil" | "avisos";
+
+// Un solo árbol: profundidad 0 = rail (acá, la barra de arriba), 1 = ítem o grupo del panel, 2 = subítem.
+const TREE: KapiNavNode<NavId>[] = [
+  {
+    id: "tramites",
+    label: "Trámites",
+    icon: <FileText size={16} aria-hidden="true" />,
+    children: [
+      {
+        id: "abiertos",
+        label: "Abiertos",
+        children: [
+          { id: "bandeja", label: "Bandeja" },
+          { id: "vencidos", label: "Vencidos", badge: 3, badgeTone: "danger", badgeLabel: "3 vencidos" }
+        ]
+      },
+      { id: "cerrados", label: "Cerrados" }
+    ]
+  },
+  {
+    id: "ajustes",
+    label: "Ajustes",
+    icon: <Settings size={16} aria-hidden="true" />,
+    children: [
+      { id: "perfil", label: "Perfil" },
+      { id: "avisos", label: "Avisos" }
+    ]
+  }
+];
+
+/** El marco va en una caja de alto fijo para que se vea entero en el catálogo (como en «Marco de aplicación»). */
+const Caja = ({ children }: { children: ReactNode }) => (
+  <div
+    style={{
+      height: 360,
+      border: "1px solid var(--kapi-line)",
+      borderRadius: "var(--kapi-radius)",
+      overflow: "hidden"
+    }}
+  >
+    {children}
+  </div>
+);
+
+export const NavModelDemo = () => {
+  // En una app, `id` sale de la URL; acá es estado local para no mover el hash del catálogo.
+  const [id, setId] = useState<NavId>("bandeja");
+  const nav = useKapiNav({ tree: TREE, currentId: id, onNavigate: setId });
+
+  return (
+    <DemoPage
+      title="Navegación desde un modelo"
+      subtitle="Un solo árbol y el id actual: de ahí salen el ítem del rail, el panel, los grupos abiertos, el ítem activo y las migas."
+    >
+      <DemoCard title="Rail → panel → grupo → subítem">
+        <p className="kapi-muted" style={{ marginTop: 0 }}>
+          Elige un ítem de arriba: va al último subítem que visitaste bajo él (o al primero). Los botones de
+          abajo son deep links: con sólo el id queda todo activo. El propio catálogo usa{" "}
+          <code className="kapi-code">KapiNavRail</code> y <code className="kapi-code">KapiNavPanel</code> con
+          el hash como id, y sus pestañas de «Stat y timeline» también entran por la URL.
+        </p>
+        <Caja>
+          <KapiAppFrame
+            headerHeight={52}
+            contentAs="section"
+            contentLabel="Contenido del modelo"
+            header={
+              <KapiCluster style={{ height: "100%", paddingInline: "var(--kapi-space-6)" }}>
+                <KapiNav
+                  aria-label="Módulos"
+                  items={TREE.map(({ id: railId, label, icon }) => ({ id: railId, label, icon }))}
+                  activeId={nav.state.railId}
+                  onSelect={nav.rail.onSelect}
+                />
+              </KapiCluster>
+            }
+            panel={<KapiNavPanel {...nav.panel} aria-label="Secciones del módulo" defaultWidth={220} />}
+          >
+            <KapiBreadcrumb items={nav.state.breadcrumb} />
+            <KapiCluster gap={8} style={{ marginTop: "var(--kapi-space-6)" }}>
+              <KapiButton size="sm" variant="ghost" onClick={() => setId("vencidos")}>
+                Ir a Trámites › Abiertos › Vencidos
+              </KapiButton>
+              <KapiButton size="sm" variant="ghost" onClick={() => setId("avisos")}>
+                Ir a Ajustes › Avisos
+              </KapiButton>
+            </KapiCluster>
+          </KapiAppFrame>
+        </Caja>
+      </DemoCard>
+    </DemoPage>
+  );
+};

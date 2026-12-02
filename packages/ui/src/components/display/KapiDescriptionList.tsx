@@ -20,7 +20,7 @@ export type KapiDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "c
   items: readonly KapiDescriptionItem[];
   /** Cantidad de columnas (default 1). */
   columns?: number | undefined;
-  /** `true`: etiqueta a la izquierda y valor a la derecha, en la misma línea. */
+  /** `true`: etiqueta a la izquierda y valor a la derecha, en la misma línea. Mide hasta 32rem para que la etiqueta y su valor no queden lejos; `--kapi-dl-inline-max: none` lo deja ocupar todo el ancho. */
   inline?: boolean | undefined;
   /** Clases por parte (`root`, `item`, `label`, `value`). Se suman a las propias. */
   classNames?: KapiDescriptionListClassNames | undefined;

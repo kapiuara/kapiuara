@@ -435,7 +435,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiNavLink`** — Lo accionable de la navegación (`href`, `render` o botón) con `active`, `icon` y `badge`;
   va en un `KapiNavItem` o suelto en otro contenedor.
 - **`KapiBottomNav`** — Barra inferior del celular: ícono arriba y etiqueta corta, área segura y `hideFrom`; mientras se ve, la raíz expone `--kapi-bottomnav-space` para que el contenido reserve su lugar.
-- **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
+- **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems. Sin controlar, se abre solo cuando el activo entra a sus subítems.
+- **`KapiNavRail`** / **`KapiNavPanel`** — Rail y panel dibujados desde un solo árbol de navegación (`KapiNavNode`) y el id actual; con `useKapiNav` el rail recuerda el último subítem y en el celular abre y cierra el drawer. Ver «Navegación desde un modelo».
 - **`KapiSkipLink`** — «Saltar al contenido», visible sólo con foco; mueve el foco al destino (o al primer `<main>`).
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
@@ -3405,14 +3406,77 @@ le ponen `role="alert"` y marcan `aria-invalid`, así que no hay que escribir el
 **Para código nuevo la ruta oficial sigue siendo `react-hook-form`** (arriba). `bindField` existe
 para no bloquear la migración de lo que ya está escrito, no para empezar formularios nuevos con él.
 
+## Navegación desde un modelo
+
+Un solo árbol de navegación y el id actual (el de la URL). De ahí se **deriva** todo, sin estado
+guardado: el ítem del rail, el panel que se muestra, los grupos abiertos, el ítem activo y las migas.
+Refrescar o entrar con un link profundo deja todo activo.
+
+```tsx
+const nav = useKapiNav({
+  tree,
+  currentId: matchNavId(tree, pathname),
+  onNavigate: (id) => navigate(paths[id])
+});
+
+<KapiShell rail={<KapiNavRail {...nav.rail} />} panel={<KapiNavPanel {...nav.panel} />}>
+  …
+</KapiShell>;
+```
+
+- **El árbol** es `KapiNavNode<Id>[]`: profundidad 0 = ítem del rail; 1 = ítem del panel, o grupo si
+  tiene hijos (`KapiPanelGroup`); 2 = subítem del grupo. Cada nodo lleva `id`, `label` y lo visual
+  (`icon`, `href`/`render`, `badge`/`badgeTone`/`badgeLabel`, `disabled`, `pinned` en el rail).
+- **`deriveNav(tree, id)`** devuelve `{ path, railId, panel, openIds, leafId, breadcrumb }`. Un id con
+  hijos (p. ej. el de un ítem del rail) se resuelve a su primera hoja. `breadcrumb` va directo a
+  `KapiBreadcrumb`. Es lógica pura: está en `@kapiuara/ui/logic` junto con `matchNavId`, `firstLeaf`
+  y `findNavPath`.
+- **`matchNavId(tree, pathname, getPath?)`** encuentra el nodo cuya ruta es el prefijo más largo de la
+  URL (por segmentos enteros: `/tramites` no matchea `/tramitesx`). Por defecto lee `href`.
+- **Memoria de la sesión:** tocar un ítem del rail lleva al último subítem que visitaste bajo él, o a
+  su primera hoja. Vive en memoria (`useNavMemory`), no se persiste: la URL ya dice dónde estás.
+- **En el celular** tocar un ítem del rail con hijos abre el panel (drawer) y elegir un subítem lo
+  cierra (`openOnRailSelect` en `useKapiNav`, `closeOnSelect` en `KapiNavPanel`, los dos `true`).
+- **`KapiPanelGroup` se abre solo** cuando el activo entra a sus subítems, sin controlar `open`. Sólo
+  en ese cambio: si el usuario lo cierra, moverse dentro del grupo no lo reabre.
+- `KapiNavRail` acepta todo lo de `KapiRail` (`brand`, `footer`, `variant`…) y `KapiNavPanel` todo lo
+  de `KapiContextSlot` (`resizable`, `collapsedMode`…), más `listLabel` y contenido extra en `children`.
+
+**Con permisos (`@kapiuara/access`).** `filterNav` devuelve el árbol filtrado con `key` en vez de
+`id`; `@kapiuara/ui` no depende de `access`, así que el puente es un mapeo de una línea. La lógica
+sólo exige la forma `KapiNavTreeLike` (`id`, `label`, `href?`, `children?`):
+
+```tsx
+const toNode = (item: NavItem<{ icon: ReactNode; href: string }>): KapiNavNode => ({
+  id: item.key,
+  label: item.label,
+  icon: item.meta?.icon,
+  href: item.meta?.href,
+  ...(item.children ? { children: item.children.map(toNode) } : {})
+});
+const tree = useMemo(() => filterNav(NAV, can).map(toNode), [can]);
+```
+
+**Las pestañas son el último nivel de la ruta.** No van en el árbol: la ruta lleva un segmento más y
+`KapiTabs` lee su `value` de ahí, así un refresco o un link cae en esa pestaña y no en la primera:
+
+```tsx
+// /tramites/412/historial → la pestaña "historial"
+const { tab = "datos" } = useParams();
+<KapiTabs items={TABS} value={tab} onChange={(next) => navigate(`/tramites/${id}/${next}`)} />;
+```
+
+El demo lo hace así: el catálogo navega con `KapiNavRail`/`KapiNavPanel` sobre el hash, y
+`#/display/stat-timeline/timeline` abre «Stat y timeline» en la pestaña Timeline.
+
 ## Integrar con el router y con un cliente OpenAPI
 
 La librería **no conoce tu router**: los links se dibujan con `render`, y la navegación es
 `activeId` + `onSelect(id)`. El ejemplo es con react-router 7, pero sirve igual para Next o TanStack.
 
 ```tsx
-import { Link, useLocation, useNavigate } from "react-router";
-import { KapiShell, KapiAnchor, KapiCard, KapiToastContainer, KapiDialogHost } from "@kapiuara/ui";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
+import { KapiShell, KapiRail, KapiAnchor, KapiCard, KapiToastContainer, KapiDialogHost } from "@kapiuara/ui";
 
 const ITEMS = [
   { id: "/expedientes", label: "Expedientes", icon: <FileText size={18} /> },
@@ -3422,13 +3486,17 @@ const ITEMS = [
 export const App = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  return (
-    <KapiShell
+  // `KapiShell` sólo acomoda las piezas: la navegación va en el `KapiRail` que le pasás en `rail`.
+  const rail = (
+    <KapiRail
       items={ITEMS}
-      // El id activo lo manda el router, no el shell: la URL es la fuente de verdad.
+      // El id activo lo manda el router, no el rail: la URL es la fuente de verdad.
       activeId={ITEMS.find((i) => pathname.startsWith(i.id))?.id}
       onSelect={(id) => navigate(id)}
-    >
+    />
+  );
+  return (
+    <KapiShell rail={rail}>
       <Outlet />
       {/* Una sola vez por página: ver la trampa 2. */}
       <KapiToastContainer />

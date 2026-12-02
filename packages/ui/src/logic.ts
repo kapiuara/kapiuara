@@ -75,6 +75,7 @@ export {
   weekStartForLocale
 } from "./components/locale/localeLogic";
 export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX } from "./components/navigation/navBadgeLogic";
+export { deriveNav, findNavPath, firstLeaf, matchNavId } from "./components/navigation/navModelLogic";
 export { PANEL_GROUP_COUNT_MAX } from "./components/navigation/panelGroupLogic";
 export { tabId } from "./components/navigation/tabsLogic";
 export { activeTocId, isAtBottom, visibleTocItems } from "./components/navigation/tocLogic";

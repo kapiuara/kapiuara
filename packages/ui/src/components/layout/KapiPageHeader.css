@@ -158,7 +158,7 @@
   .kapi-pageheader--bleed {
     margin-inline: calc((100% - var(--kapi-pageheader-bleed-w, var(--kapi-frame-content-w, 100%))) / 2);
     padding-inline: max(
-      var(--kapi-space-8),
+      var(--kapi-pageheader-bleed-pad-min, var(--kapi-space-8)),
       calc(
         (
             var(--kapi-pageheader-bleed-w, var(--kapi-frame-content-w, 100%)) -
