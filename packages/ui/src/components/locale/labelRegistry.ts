@@ -44,6 +44,8 @@ import type { KapiWizardLabels } from "../navigation/KapiWizard";
 import type { KapiStepsLabels } from "../navigation/KapiSteps";
 import type { KapiBreadcrumbLabels } from "../navigation/KapiBreadcrumb";
 import type { KapiRailLabels } from "../layout/KapiRail";
+import type { KapiProductCardLabels } from "../layout/KapiProductCard";
+import type { KapiBottomNavLabels } from "../navigation/KapiBottomNav";
 import type { KapiScrollAreaLabels } from "../layout/KapiScrollArea";
 import type { KapiFabLabels } from "../feedback/KapiFab";
 import type { KapiRatingLabels } from "../inputs/KapiRating";
@@ -79,6 +81,7 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
  * `calendar` lo comparten `KapiDatePicker` y `KapiDateRangePicker` (este suma `pickStart`/`pickEnd`
  * y, para los rangos de una sola punta, `openEnd`/`openStart`).
  * `link` lo comparten los enlaces con `newTab` (`KapiPanelGroup`, `KapiContextPanel`, `KapiRail`,
+ * `KapiCardAction`, `KapiProductCard`, `KapiBottomNav`,
  * `KapiAccessCard`).
  * `canvasForm` y `unsavedGuard` solo se configuran desde el provider (sin prop `labels` propia).
  */
@@ -91,6 +94,7 @@ export interface KapiLabelRegistry {
   imageViewer: KapiImageViewerLabels;
   autocomplete: KapiAutocompleteLabels;
   avatarGroup: KapiAvatarGroupLabels;
+  bottomNav: KapiBottomNavLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
@@ -133,6 +137,7 @@ export interface KapiLabelRegistry {
   offlineBanner: KapiOfflineBannerLabels;
   pagination: KapiPaginationLabels;
   photoView: KapiPhotoViewLabels;
+  productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
   scrollArea: KapiScrollAreaLabels;

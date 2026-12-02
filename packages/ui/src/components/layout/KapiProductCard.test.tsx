@@ -1,0 +1,122 @@
+import { screen } from "@testing-library/react";
+import { createRef, type AnchorHTMLAttributes, type Ref } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiProductCard } from "./KapiProductCard";
+
+const RouterLink = ({
+  to,
+  ref,
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string; ref?: Ref<HTMLAnchorElement> }) => (
+  <a ref={ref} href={to} {...rest} />
+);
+
+describe("KapiProductCard", () => {
+  it("el nombre accesible de la acción es SÓLO el nombre del producto; la bajada la describe", async () => {
+    const { container } = renderKapi(
+      <KapiProductCard name="Biblioteca" description="Préstamos y reservas" href="/biblioteca" />
+    );
+    const link = screen.getByRole("link", { name: "Biblioteca" });
+    expect(link).toHaveAttribute("href", "/biblioteca");
+    expect(link).toHaveAccessibleDescription("Préstamos y reservas");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("con `logo` dibuja la imagen decorativa (el nombre ya es texto) en el área de medios", () => {
+    const { container } = renderKapi(
+      <KapiProductCard name="Biblioteca" logo="/logos/biblioteca.svg" href="/biblioteca" />
+    );
+    const media = container.querySelector('[data-slot="productCard-media"]')!;
+    expect(media).toHaveAttribute("aria-hidden", "true");
+    const img = media.querySelector("img")!;
+    expect(img).toHaveAttribute("src", "/logos/biblioteca.svg");
+    expect(img).toHaveAttribute("alt", "");
+  });
+
+  it("sin logo usa el ícono y, sin ícono, la inicial del nombre en un recuadro", () => {
+    const { container, rerender } = renderKapi(
+      <KapiProductCard name="biblioteca" icon={<svg data-testid="icono" />} />
+    );
+    expect(screen.getByTestId("icono").closest(".kapi-icontile")).not.toBeNull();
+    rerender(<KapiProductCard name="biblioteca" />);
+    expect(container.querySelector(".kapi-icontile")).toHaveTextContent("B");
+  });
+
+  it("insignias en la esquina y acciones del pie que siguen siendo botones fuera del enlace", async () => {
+    const fav = vi.fn();
+    const { user } = renderKapi(
+      <KapiProductCard
+        name="Biblioteca"
+        href="/biblioteca"
+        badges={<span>Nueva</span>}
+        actions={
+          <button type="button" onClick={fav}>
+            Favorita
+          </button>
+        }
+      />
+    );
+    expect(screen.getByText("Nueva").closest('[data-slot="productCard-badges"]')).not.toBeNull();
+    const link = screen.getByRole("link", { name: "Biblioteca" });
+    expect(link.contains(screen.getByRole("button", { name: "Favorita" }))).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Favorita" }));
+    expect(fav).toHaveBeenCalledTimes(1);
+  });
+
+  it("`unavailable` marca la card, lo dice en texto y lo suma a la descripción de la acción", () => {
+    const { container } = renderKapi(
+      <KapiProductCard name="Biblioteca" description="Préstamos" href="/biblioteca" unavailable />
+    );
+    expect(container.querySelector(".kapi-productcard")).toHaveClass("kapi-productcard--unavailable");
+    const link = screen.getByRole("link", { name: "Biblioteca" });
+    expect(link).toHaveAccessibleDescription("No disponible Préstamos");
+  });
+
+  it("el texto de no disponible se traduce con `labels`", () => {
+    renderKapi(
+      <KapiProductCard name="Biblioteca" href="/b" unavailable labels={{ unavailable: "Unavailable" }} />
+    );
+    expect(screen.getByRole("link", { name: "Biblioteca" })).toHaveAccessibleDescription("Unavailable");
+  });
+
+  it("con `onClick` la acción es un botón; con `render`, el `<Link>` del router", async () => {
+    const open = vi.fn();
+    const { user, rerender } = renderKapi(<KapiProductCard name="Biblioteca" onClick={open} />);
+    await user.click(screen.getByRole("button", { name: "Biblioteca" }));
+    expect(open).toHaveBeenCalledTimes(1);
+    rerender(<KapiProductCard name="Biblioteca" render={<RouterLink to="/biblioteca" />} />);
+    expect(screen.getByRole("link", { name: "Biblioteca" })).toHaveAttribute("href", "/biblioteca");
+  });
+
+  it("sin destino no hay acción: el nombre es texto y la card no es clickeable", () => {
+    const { container } = renderKapi(<KapiProductCard name="Biblioteca" />);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector(".kapi-cardaction")).toBeNull();
+    expect(screen.getByText("Biblioteca")).toBeInTheDocument();
+  });
+
+  it("passthrough en la raíz (la card), con su `data-slot` y el `ref`", () => {
+    const ref = createRef<HTMLDivElement>();
+    const { container } = renderKapi(
+      <KapiProductCard
+        ref={ref}
+        name="Biblioteca"
+        href="/b"
+        className="mia"
+        id="prod"
+        data-testid="card"
+        classNames={{ name: "nombre" }}
+      />
+    );
+    const root = container.querySelector(".kapi-productcard")!;
+    expect(root).toHaveClass("kapi-card", "kapi-panelcard", "mia");
+    expect(root).toHaveAttribute("id", "prod");
+    expect(root).toHaveAttribute("data-testid", "card");
+    expect(root).toHaveAttribute("data-slot", "productCard");
+    expect(ref.current).toBe(root);
+    expect(screen.getByRole("link", { name: "Biblioteca" })).toHaveClass("nombre");
+  });
+});
