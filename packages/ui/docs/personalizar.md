@@ -25,6 +25,13 @@ Usá `brandTheme.font` y no un `!important`: `.kapi` declara `font-family: var(-
 **hereda a toda la app del host**. Sin el token, el menú y las tablas del host cambian de
 tipografía sin que nadie lo haya pedido.
 
+### Tamaños: antes de un token, un nombre o un número
+
+Para un tamaño casi nunca hace falta un token: `size` (`xs` … `xl`), `gap`/`pad` (`xs` … `xl`) y
+`width` (`sm` … `xl`, `full`) tienen nombres compartidos, y aceptan además un valor propio (un número
+en el `size` de un control es su alto en px). Para un grupo entero de controles alcanza con
+`--kapi-ctl-h` en el `style` del contenedor. Ver «Tamaños: una escala para todo» en el README.
+
 ## 2. `classNames`: ponerle tu clase a una parte
 
 Cada componente con partes acepta `classNames`, un objeto que nombra cada pedazo:

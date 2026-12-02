@@ -1419,6 +1419,44 @@ En el celular la barra se compacta sola (`compact="auto"`: queda el escudo, las 
 y su `nav` se esconde: si el sistema la necesita ahí, va en `bottomNav`. El lateral pasa a cajón, que se
 cierra con Escape, con el fondo o al elegir.
 
+## Tamaños: una escala para todo
+
+Para que todos los sistemas se vean de la misma institución sin elegir números, cada prop de tamaño usa
+**los mismos nombres**, y cada una acepta además un valor propio por si hace falta. Demo: «Estructura ›
+Tamaños».
+
+| Prop                        | Nombres                                                         | Valor propio                  | Dónde                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size` de un control        | `xs` · `sm` · `md` · `lg` · `xl` (24 · 32 · 40 · 48 · 56 px)    | un número: el alto en px      | `KapiButton`, `KapiMenuButton`, `KapiInput`, `KapiAutocomplete`, `KapiSelect`, `KapiTagInput`, `KapiInputGroup`, `KapiNumberStepper`                                                                          |
+| `size` de un indicador      | `xs` · `sm` · `md` · `lg` · `xl`                                | `className`/`classNames`      | `KapiBadge`, `KapiCountdown`, `KapiTag`, `KapiTabs`, `KapiSegmented`, `KapiSpinner`, `KapiProgress`, `KapiRating`, `KapiSteps`, `KapiNav`, `KapiFilterChips`                                                  |
+| `size` de un avatar o ícono | `xs` · `sm` · `md` · `lg` · `xl`                                | un número: el lado en px      | `KapiAvatar`, `KapiAvatarGroup`, `KapiIconTile`                                                                                                                                                               |
+| `gap` / `pad`               | `xs` · `sm` · `md` · `lg` · `xl` (10 · 12 · 16 · 20 · 32 px)    | un número (px) o un largo CSS | `KapiStack`, `KapiCluster`, `KapiGrid`, `KapiCenter`, `KapiMasonry`, `KapiBox`, `contentPadding` de `KapiAppFrame`                                                                                            |
+| `width`                     | `sm` · `md` · `lg` · `xl` (640 · 880 · 1180 · 1440 px) · `full` | un número (px) o un largo CSS | `width` de `KapiModal`, `KapiSplitModal` (y su `aside`), `KapiOffcanvas` (y su acompañante), `contentWidth` de `KapiAppFrame`, `maxWidth` de `KapiAppBar` y `KapiPageHeader`, `formWidth` de `KapiAuthLayout` |
+
+```tsx
+<KapiButton size="xs">Ver</KapiButton>
+<KapiInput size="xl" aria-label="Buscar" />
+<KapiStack gap="md">…</KapiStack>
+<KapiModal open={abierto} onClose={cerrar} title="Ficha" width="lg">…</KapiModal>
+```
+
+- **`sm`, `md` y `lg` se ven igual que antes**: `xs` y `xl` son los extremos nuevos. `md` sigue siendo el
+  default.
+- **Los tokens** son `--kapi-ctl-h-xs` … `--kapi-ctl-h-xl` (alto de control, con `--kapi-ctl-h-md` como
+  alias de `--kapi-ctl-h`), `--kapi-space-xs` … `--kapi-space-xl` (alias de la escala numérica, que sigue)
+  y `--kapi-width-sm` … `--kapi-width-xl`. Los altos de control se mueven con `density` y, con puntero
+  grueso, `xs` sube a `--kapi-tap` igual que `sm`.
+- **Los espacios con nombre miden lo mismo que en Mantine**, así un `gap="md"` copiado de un front migrado
+  no cambia de tamaño.
+- **Un número en el `size` de un control** fija `--kapi-ctl-h` en ese control: el alto cambia y el relleno
+  y la letra quedan los de `md`. Es exacto, así que no sube al piso táctil.
+- **Sin tocar props:** `--kapi-ctl-h` en el `style` (o en una clase) de un contenedor ajusta todos los
+  controles `md` de adentro; los demás pasos se ajustan con su token (`--kapi-ctl-h-sm`…).
+- `KapiModal size` (`sm` 460 · `md` 760 · `lg` 980 · `full`) sigue como estaba; `width` gana sobre él y
+  usa la escala compartida.
+- Quedan fuera, a propósito: `KapiText`/`KapiTitle`/`KapiAnchor` (su `size` es un cuerpo de la escala
+  tipográfica, `3xs` a `4xl`) y `KapiCodeBlock` (`sm` es la barra compacta, no un tamaño).
+
 ## Shell composable (con y sin rail)
 
 `KapiShell` es la raíz `.kapi` (tema, acento, fuente, click derecho global) y compone

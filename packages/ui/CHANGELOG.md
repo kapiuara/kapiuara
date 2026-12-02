@@ -1,5 +1,56 @@
 # Changelog — @kapiuara/ui
 
+## 0.42.0
+
+Una escala de tamaños para todo: los mismos nombres en cada `size`, `gap`/`pad` y `width`, para que todos los
+sistemas midan igual sin elegir números, y un valor propio en cada uno por si hace falta. `sm`, `md` y `lg` se
+ven igual que antes.
+
+### Agregado
+
+- **`xs` y `xl` en todo componente con `size`** (escala `KapiSize`: `xs · sm · md · lg · xl`, `md` por defecto).
+  Controles: `KapiButton`, `KapiMenuButton`, `KapiInput` (con y sin adornos), `KapiAutocomplete`, `KapiSelect`,
+  `KapiTagInput`, `KapiInputGroup` y `KapiNumberStepper` (24 · 32 · 40 · 48 · 56 px). Indicadores: `KapiBadge`,
+  `KapiCountdown`, `KapiTag`, `KapiTabs`, `KapiSegmented`, `KapiSpinner`, `KapiProgress`, `KapiRating`,
+  `KapiSteps`, `KapiNav` y `KapiFilterChips`, que pasan de dos o tres pasos a cinco. `KapiAvatar`,
+  `KapiAvatarGroup` (20 · 28 · 36 · 48 · 64) y `KapiIconTile` (28 · 36 · 48 · 56 · 72) también.
+- **Alto propio en un control:** un número en `size` (`size={36}`) fija `--kapi-ctl-h` en ese control; el
+  relleno y la letra quedan los de `md`. En `KapiInputGroup` lo heredan los controles de adentro.
+- **Espacios con nombre** en `gap` de `KapiStack`, `KapiCluster`, `KapiGrid`, `KapiCenter` y `KapiMasonry`, `pad`
+  /`padX`/`padY` de `KapiBox` y `contentPadding` de `KapiAppFrame`: `xs · sm · md · lg · xl` = 10 · 12 · 16 · 20
+  · 32 px, los mismos píxeles que Mantine. Los numéricos y los largos CSS siguen igual. Antes `gap="md"` compilaba
+  y el navegador lo descartaba.
+- **Anchos con nombre** (`sm · md · lg · xl` = 640 · 880 · 1180 · 1440 px, `full` = 100%) en `width` de
+  `KapiOffcanvas` (también al redimensionar: arranca de los px del nombre), su acompañante, el `aside` de
+  `KapiSplitModal`, `maxWidth` de `KapiPageHeader` y `formWidth` de `KapiAuthLayout`. Un número o un largo CSS
+  siguen valiendo.
+- **`KapiModal width`** (y `KapiSplitModal width`): el ancho de la tarjeta con la escala compartida; gana sobre
+  el ancho de `size`, y `style.width` le gana a los dos. `size` sigue como estaba.
+- Tipos `KapiSize`, `KapiControlSize`, `KapiSpace` y `KapiWidth`.
+- Tokens (`@kapiuara/tokens`, inlineados en el CSS): `--kapi-ctl-h-xs` (24px) y `--kapi-ctl-h-xl` (56px), que se
+  mueven con `density` y suben a `--kapi-tap` con puntero grueso (`xs`); `--kapi-ctl-h-md`, alias de
+  `--kapi-ctl-h`; `--kapi-space-xs` … `--kapi-space-xl` y `--kapi-space-16` (32px).
+
+### Cambiado
+
+- Los tipos de tamaño se ensanchan a la escala: `KapiButtonSize`, `KapiInputSize`, `KapiSelectSize`,
+  `KapiTagInputSize` y `KapiInputGroupSize` son `KapiControlSize`; `KapiBadgeSize`, `KapiTagSize`, `KapiTabsSize`,
+  `KapiSegmentedSize`, `KapiSpinnerSize`, `KapiProgressSize`, `KapiRatingSize`, `KapiStepsSize` y `KapiNavSize`
+  son `KapiSize`; `KapiAvatarSize` y `KapiIconTileSize` suman `xs`/`xl`. `KapiGap` es `KapiSpace` y
+  `KapiContentWidth` es `KapiWidth`. Todo lo que compilaba sigue compilando.
+- El tamaño por defecto se lee en la clase también en `KapiTabs` (`kapi-tabs--md`), `KapiSegmented`
+  (`kapi-seg--md`), `KapiSpinner` (`kapi-spinner--md`), `KapiSteps` (`kapi-steps--md`) y `KapiNav`
+  (`kapi-nav--md`), como ya hacían los demás.
+- `headerHeight`/`panelWidth` de `KapiAppFrame` y `minHeight` de `KapiBrandLoader` son `number | string`: no
+  son espacios, así que un nombre no se traduce a `--kapi-space-*`.
+- `base.css` pasa de 93.303 a 95.174 bytes: los pasos `xs`/`xl` de `.kapi-btn`, `.kapi-input`, `.kapi-inputbox`
+  y el spinner viven en la base, junto a su identidad.
+
+### Documentación
+
+- README: «Tamaños: una escala para todo»; `docs/personalizar.md` apunta ahí.
+- Demo: vista «Estructura › Tamaños» (controles, indicadores, espacios, anchos y valor propio).
+
 ## 0.41.0
 
 Marco institucional: lo común de una institución en la raíz y lo propio de cada sistema en su color, sobre

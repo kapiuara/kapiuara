@@ -1,0 +1,31 @@
+/* Vista «Tamaños»: una fila por paso de la escala, con la etiqueta a la izquierda. */
+.kapi .sizes-demo__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-6);
+}
+.kapi .sizes-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-6);
+}
+.kapi .sizes-demo__name {
+  flex: none;
+  width: 7rem;
+  font-size: var(--kapi-fs-sm);
+}
+.kapi .sizes-demo__field {
+  width: 11rem;
+}
+.kapi .sizes-demo__bar {
+  width: 6rem;
+}
+.kapi .sizes-demo__chip {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--kapi-primary-border);
+  border-radius: var(--kapi-radius-xs);
+  background: var(--kapi-primary-soft);
+}
