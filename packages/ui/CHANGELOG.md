@@ -1,5 +1,84 @@
 # Changelog — @kapiuara/ui
 
+## 0.37.0
+
+Chrome de familia: las piezas que arman la cara de una app (cabecera, lanzador de apps, cuenta,
+tarjeta de producto, barra inferior, pantalla de acceso, portada, pie y espera con la marca) pasan a ser
+componentes de la librería. Cada sistema elige colores y layout, y todos se reconocen como de la misma
+familia porque el chrome es el mismo. Salen de lo que el Portal UCU tuvo que hacer a mano.
+
+### Agregado
+
+- **`KapiAppBar`** (`KapiAppBarProps`, `KapiAppBarClassNames`, `KapiCompact`): la cabecera de app de la familia.
+  Zonas `leading` (el botón que reabre el panel: el lugar que le faltaba a `KapiAppFrame`), `brand` + `title`
+  (enlace con `brandHref` o `brandRender`), `nav`, `actions` y `account`; `maxWidth` centra el contenido al ancho
+  de la columna y `compact` (`"auto"` en el celular, `true`, `false`) esconde el título (sigue accesible) y la
+  navegación. Un `KapiNav` horizontal adentro toma el alto de la barra y deja su línea, así la barra del activo
+  cae sobre el borde de abajo, sin CSS de la app.
+- **`KapiAccountButton`** (`KapiAccountButtonProps`, `KapiAccountButtonMenuProps`, `KapiAccountButtonLabels`,
+  `DEFAULT_ACCOUNT_BUTTON_LABELS`): avatar, nombre y chevron que abre `KapiAccountMenu` anclado a sí mismo, fuera
+  del riel (`menu` le pasa acciones, ítems y textos). `aria-haspopup="menu"`, `aria-expanded` y `aria-controls`;
+  en el celular queda el avatar solo, con el mismo nombre accesible («Cuenta de {name}»).
+- **`KapiAppLauncher`** (`KapiAppLauncherItem`, `KapiAppLauncherProps`, `KapiAppLauncherLabels`,
+  `DEFAULT_APP_LAUNCHER_LABELS`): botón de grilla que abre los tiles de las apps (ícono o imagen y nombre; `href`,
+  `render` del router, `newTab`), con `currentId` (`aria-current` y anillo), `disabled` y `unavailable` (punto de
+  aviso y «no disponible» en el nombre, elegible igual). Flechas por la grilla, Home/End, Escape, clic afuera y Tab
+  cierran; elegir devuelve el foco al botón.
+- **`KapiCardAction`**: la acción principal de una `KapiCard` con el área de clic estirada. Su `::after` cubre la
+  card y los otros controles de adentro siguen clickeables por encima; la card toma sola el cursor, la elevación al
+  hover y el anillo de foco cuando el foco visible está en la acción. Es la forma accesible de una card clickeable
+  con botones adentro (un enlace no puede contenerlos).
+- **`KapiProductCard`** (`KapiProductCardProps`, `KapiProductCardLabels`, `KapiProductCardClassNames`,
+  `DEFAULT_PRODUCT_CARD_LABELS`): tile de producto o app sobre `KapiCard`, con área de medios (logo, ícono o
+  inicial), nombre, meta, bajada, insignias en la esquina, acciones en el pie y acción principal estirada (`href`,
+  `render` u `onClick`). El nombre accesible es sólo el del producto; la bajada y el estado `unavailable`
+  («No disponible») lo describen.
+- **`KapiBottomNav`** (`KapiBottomNavItem`, `KapiBottomNavProps`, `KapiBottomNavHideFrom`, `KapiBottomNavPosition`,
+  `KapiBottomNavLabels`, `KapiBottomNavClassNames`, `DEFAULT_BOTTOM_NAV_LABELS`): barra inferior del celular con
+  ícono arriba y etiqueta corta, el activo resaltado, `activeId` + `onSelect`, `href`/`render`, avisos con
+  `KapiNavBadge`, área segura (`env(safe-area-inset-bottom)`) y `hideFrom` (`sm`/`md`/`lg`/`false`). Mientras la
+  barra fija se ve, la raíz expone `--kapi-bottomnav-space`: la zona que scrollea reserva su lugar con
+  `padding-bottom: var(--kapi-bottomnav-space, 0px)`. Va fuera de cualquier zona con `transform` o
+  `container-type`.
+- **`KapiPageHeader variant="hero"`** (`KapiPageHeaderVariant`): banda de marca a todo el ancho para portadas. El
+  fondo es un degradé de `--kapi-primary` hacia `--kapi-primary-ink`, así que sigue a `brandTheme` y al tema oscuro
+  solo; se pisa con `--kapi-pageheader-hero-bg`/`-fg`. `maxWidth` alinea título y acciones a una columna, y
+  `overlap` hace que el contenido siguiente se monte sobre el borde inferior. Con `hero`, `sticky` y
+  `collapseOnScroll` pasan a `false` por defecto. Sin `variant`, nada cambia.
+- **`KapiAuthLayout`** (`KapiAuthLayoutProps`, `KapiAuthLayoutClassNames`): el marco de las pantallas de acceso
+  (ingresar, 2FA, elegir cuenta, restablecer contraseña). Banda de marca con `brand` y `aside`, formulario centrado
+  en el único `<main>` (`tabindex="-1"`, `mainId`, `mainAs`) y `footer` como `contentinfo`. Dos columnas en
+  escritorio; en el celular, una columna con la banda arriba y compacta. `formWidth` fija el ancho del formulario.
+- **`KapiSkipLink`** (`KapiSkipLinkProps`, `KapiSkipLinkLabels`, `DEFAULT_SKIP_LINK_LABELS`): «Saltar al
+  contenido», visible sólo con foco. Mueve el foco al destino (le pone `tabindex="-1"` si hace falta) sin navegar
+  por hash. Sin `target` salta al primer `<main>`.
+- **`KapiAppFooter`** (`KapiAppFooterProps`, `KapiAppFooterLabels`, `KapiAppFooterClassNames`,
+  `DEFAULT_APP_FOOTER_LABELS`): pie de app con `copyright`, `links` (en un `<nav>` con nombre) y `version` en
+  monoespaciada. Con un padre flex en columna se va al fondo solo.
+- **`KapiBrandLoader`** (`KapiBrandLoaderProps`, `KapiBrandLoaderSurface`, `KapiBrandLoaderLabels`,
+  `KapiBrandLoaderClassNames`, `DEFAULT_BRAND_LOADER_LABELS`): espera con la marca, el logo respirando sobre la
+  banda de marca (`surface="brand"`) o sin fondo (`"plain"`), con `fullScreen` o `minHeight`. Es un `role="status"`
+  con «Cargando…» oculto, y el logo es decorativo. Como los demás loops de carga, con movimiento reducido sigue,
+  más lento.
+- **`KapiPopover aria-labelledby`**: nombra la superficie con un título visible de adentro.
+- Partes nuevas en `classNames`/`data-slot`: `appBar`, `accountButton`, `appLauncher`, `productCard`, `bottomNav`,
+  `authLayout`, `appFooter` y `brandLoader`.
+
+### Corregido
+
+- `KapiPanelItem` y `KapiTabs` dibujados con `render={<Link />}` ya no muestran el subrayado del navegador: el
+  reset cubre cualquier `<a>` con la clase del ítem o de la pestaña.
+- Los ítems enlace de `KapiAccountMenu` (con `href` o `render`) ya no se subrayan; antes el reset sólo existía
+  dentro de los menús contextuales.
+- El área que scrollea de `KapiAppFrame` (`.kapi-frame__content`) ahora es `position: relative`: un `.kapi-sr-only`
+  cerca del final de un contenido largo ya no hace scrollear el documento entero.
+- Los botones de plegar y reabrir de `KapiContextSlot` anuncian su estado con `aria-expanded` y apuntan al panel con
+  `aria-controls` (el `id` del consumidor, o uno generado).
+- `KapiAccessCard` acepta el resto de los atributos nativos (`aria-label`, `aria-describedby`, `data-*`, handlers)
+  en sus dos formas, sin pisar el rol ni el teclado propios; el `onKeyDown` del consumidor corre primero.
+- `KapiPopover` respeta el `width` de `style`: `usePlacement` devolvía `width: undefined` cuando el ancho es el del
+  contenido y lo escribía encima del propio. Con `matchAnchorWidth` el mínimo del ancla sigue ganando.
+
 ## 0.36.0
 
 ### Agregado
