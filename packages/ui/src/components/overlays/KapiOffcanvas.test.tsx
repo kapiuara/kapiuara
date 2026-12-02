@@ -128,6 +128,29 @@ describe("KapiOffcanvas (DOM)", () => {
     expect(onClose).toHaveBeenLastCalledWith("backdrop");
   });
 
+  it.each([
+    [undefined, null],
+    ["md", null],
+    ["sm", "sm"],
+    [false, "never"]
+  ] as const)("fullWidthBelow=%s escribe data-full-width=%s en el <dialog>", (fullWidthBelow, attr) => {
+    renderKapi(
+      <KapiOffcanvas
+        open
+        title="Menú"
+        onClose={() => {}}
+        width="80%"
+        {...(fullWidthBelow === undefined ? {} : { fullWidthBelow })}
+      >
+        x
+      </KapiOffcanvas>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Menú" });
+    if (attr === null) expect(dialog).not.toHaveAttribute("data-full-width");
+    else expect(dialog).toHaveAttribute("data-full-width", attr);
+    expect(dialog.style.getPropertyValue("--kapi-offc-width")).toBe("80%");
+  });
+
   it("abierto no tiene violaciones de axe", async () => {
     const { user } = renderKapi(<Opener />);
     await user.click(screen.getByRole("button", { name: "Filtros" }));

@@ -24,6 +24,9 @@
   `KapiNumberStepperNumberProps`, `KapiNumberStepperEmptyProps`. Ojo si envolvés el componente con
   `Omit<KapiNumberStepperProps, "value" | "onChange">`: como `KapiNumberStepperProps` ahora es una unión,
   ese `Omit` deja `allowEmpty: boolean` y deja de compilar; usá `KapiNumberStepperBaseProps`.
+- **`KapiOffcanvas fullWidthBelow`** (`KapiOffcanvasFullWidthBelow`): `"md"` (≤768px, default: lo de siempre),
+  `"sm"` (≤480px) o `false` (nunca: `width` manda también en el celular, dentro de los 10px de margen). Un menú
+  de celular al 80 % es `width="80%" fullWidthBelow={false}`, sin CSS propio. Sólo `left`/`right`.
 
 ### Arreglado
 

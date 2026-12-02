@@ -293,9 +293,18 @@
   }
 }
 
-/* ---- mobile: casi todo el ancho, siempre a 10px de los bordes ---- */
+/* ---- mobile: casi todo el ancho, siempre a 10px de los bordes ----
+   El corte lo elige `fullWidthBelow`: sin atributo es `md` (≤768px, el de siempre), `sm` baja a
+   ≤480px y `never` deja que `width` mande también en el celular (el `min()` de la tarjeta la sigue
+   dejando a 10px de los bordes). El selector va en `:where()` para pesar lo mismo que la regla de
+   antes (0,1,0): una regla del consumidor sobre `.kapi-offc__panel` gana o pierde igual que antes. */
 @media (max-width: 768px) {
-  .kapi-offc__panel {
+  :where(.kapi-offc:not([data-full-width])) .kapi-offc__panel {
+    width: calc(100% - 2 * var(--kapi-offc-gap));
+  }
+}
+@media (max-width: 480px) {
+  :where(.kapi-offc[data-full-width="sm"]) .kapi-offc__panel {
     width: calc(100% - 2 * var(--kapi-offc-gap));
   }
 }

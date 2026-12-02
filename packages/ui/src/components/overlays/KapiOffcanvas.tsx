@@ -100,6 +100,9 @@ export const DEFAULT_OFFCANVAS_LABELS: KapiOffcanvasLabels = {
  * `className`/`style`/`id` (`KapiRootProps`) van al `<dialog>` (`.kapi-offc`, el contenedor que
  * ubica las tarjetas); las variables calculadas (tamaño, empuje) ganan sobre `style`.
  */
+/** Hasta qué corte la tarjeta lateral ocupa todo el ancho: `md` (≤768px), `sm` (≤480px) o nunca (`false`). */
+export type KapiOffcanvasFullWidthBelow = "md" | "sm" | false;
+
 export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   /** Controlado. Al pasar a false corre la animación de salida y recién después se desmonta. */
   open: boolean;
@@ -121,9 +124,17 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   side?: KapiOffcanvasSide | undefined;
   /**
    * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
-   * En mobile ocupa `calc(100% - 20px)`. Se ignora en `top` / `bottom` (ocupan todo el ancho).
+   * En el celular ocupa `calc(100% - 20px)` (ver `fullWidthBelow`). Se ignora en `top` / `bottom` (ocupan todo el ancho).
    */
   width?: number | string | undefined;
+  /**
+   * Hasta qué ancho de pantalla la tarjeta (`left` / `right`) ocupa todo el ancho, ignorando `width`:
+   * `"md"` (≤768px, el default de siempre), `"sm"` (≤480px) o `false` (nunca: `width` vale también en el
+   * celular, siempre dentro de los 10px de margen). Un menú de celular al 80 % es
+   * `width="80%" fullWidthBelow={false}`.
+   * @default "md"
+   */
+  fullWidthBelow?: KapiOffcanvasFullWidthBelow | undefined;
   /** Alto de la tarjeta (sólo `top` / `bottom`): number (px) o string CSS. Default `"60vh"`. Se ignora en `left` / `right`. */
   height?: number | string | undefined;
   /** Cuánto se achica este panel por cada panel abierto encima (0.04 = 4 %). Default 0.04. */
@@ -188,6 +199,7 @@ const OffcanvasDialog = ({
   side: sideProp,
   width = DEFAULT_OFFCANVAS_WIDTH,
   height,
+  fullWidthBelow = "md",
   pushRatio = DEFAULT_PUSH_RATIO,
   pushOffset = DEFAULT_PUSH_OFFSET,
   closeOnBackdrop: closeOnBackdropProp,
@@ -457,6 +469,9 @@ const OffcanvasDialog = ({
       id={id}
       {...slot(SLOTS, "root", classNames, resizing && "is-resizing", className)}
       data-side={sideDataAttr(side)}
+      data-full-width={
+        fullWidthBelow === "md" ? undefined : fullWidthBelow === false ? "never" : fullWidthBelow
+      }
       data-state={phase === "open" ? "open" : "closed"}
       data-level={level}
       data-pushed={depth > 0 ? "" : undefined}

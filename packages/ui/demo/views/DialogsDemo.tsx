@@ -212,6 +212,33 @@ const SideDemo = () => {
   );
 };
 
+/* ------------------------- ancho en el celular ------------------------- */
+
+const MobileWidthDemo = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <p className="demo-doc">
+        En el celular (≤768px) la tarjeta ocupa todo el ancho por defecto. Con{" "}
+        <code>fullWidthBelow={"{false}"}</code> manda <code>width</code> también ahí; <code>"sm"</code> baja
+        el corte a 480px.
+      </p>
+      <KapiButton tone="primary" onClick={() => setOpen(true)}>
+        Abrir menú al 80 %
+      </KapiButton>
+      <KapiOffcanvas
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Menú"
+        width="80%"
+        fullWidthBelow={false}
+      >
+        <p className="demo-doc">Al 80 % del ancho, también en el celular.</p>
+      </KapiOffcanvas>
+    </>
+  );
+};
+
 /* ------------------------- desglose (offcanvas) ------------------------- */
 
 type Arancel = { id: number; concepto: string; detalle: string; monto: number };
@@ -676,6 +703,9 @@ export const DialogsDemo = () => {
           </DemoCard>
           <DemoCard title="Offcanvas · lado de apertura">
             <SideDemo />
+          </DemoCard>
+          <DemoCard title="Offcanvas · ancho en el celular">
+            <MobileWidthDemo />
           </DemoCard>
           <DemoCard title="Offcanvas · desglose">
             <DesgloseDemo />
