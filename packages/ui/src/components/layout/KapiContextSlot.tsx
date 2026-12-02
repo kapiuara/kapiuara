@@ -161,6 +161,10 @@ export const KapiContextSlot = ({
    * uno genérico. En ese caso manda `labels.region`, que es traducible y para eso está.
    */
   const tituloId = useId();
+  // Los botones de plegar y reabrir apuntan al panel con `aria-controls`: el `id` del consumidor
+  // si lo trajo, si no uno propio.
+  const autoId = useId();
+  const panelId = id ?? autoId;
   const tituloEsTexto = typeof title === "string" && title.trim() !== "";
   const nombrePorTitulo = ariaLabelProp === undefined && tituloEsTexto;
   const ariaLabel = ariaLabelProp ?? (nombrePorTitulo ? undefined : tx.region);
@@ -307,7 +311,7 @@ export const KapiContextSlot = ({
     <>
       <div
         ref={slotRefs}
-        id={id}
+        id={panelId}
         {...slot(
           CONTEXT_SLOT_SLOTS,
           "root",
@@ -359,6 +363,8 @@ export const KapiContextSlot = ({
                   className="kapi-paneltoggle"
                   onClick={() => setOpen(false)}
                   aria-label={tx.collapse}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                 >
                   <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -375,6 +381,8 @@ export const KapiContextSlot = ({
             {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={expand}
             aria-label={tx.expand}
+            aria-expanded={isOpen}
+            aria-controls={panelId}
           >
             <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
