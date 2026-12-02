@@ -22,7 +22,6 @@ import {
 } from "../../hooks/useMediaQuery";
 import { useHydrated } from "../../hooks/useHydrated";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { useReopenBus } from "./reopenBus";
 import {
   DEFAULT_CTXPANEL_MAX_WIDTH,
   DEFAULT_CTXPANEL_MIN_WIDTH,
@@ -113,6 +112,15 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
  * Panel contextual plegable (OPCIONAL en el shell). Desktop: colapsa su ancho con
  * animación (258px ↔ 44px con botón de reabrir). Móvil: drawer superpuesto con backdrop.
  * Funciona con o sin rail: no depende de él.
+ *
+ * En móvil, plegado, el botón de reabrir es SIEMPRE un flotante abajo al inicio (al final con
+ * `side="right"`), encima de una `KapiBottomNav` fija, de la barra del rail de `KapiShell` y del
+ * área segura, en cualquier contenedor; ninguna cabecera lo aloja. Mientras se ve, la raíz publica
+ * `--kapi-reopen-space` y el contenido de `KapiShell`/`KapiAppFrame` lo suma al final. Se cambia
+ * con variables en `.kapi` (o `brandTheme.tokens`): `--kapi-ctxslot-fab-size` (default
+ * `--kapi-tap`), `--kapi-ctxslot-fab-offset` (`--kapi-space-6`), `--kapi-ctxslot-fab-bg`
+ * (`--kapi-card`), `--kapi-ctxslot-fab-fg` (`--kapi-muted`), `--kapi-ctxslot-fab-shadow`
+ * (`--kapi-shadow-ctxslot-reopen`) y `--kapi-ctxslot-fab-radius` (`--kapi-radius-pill`).
  */
 /** `region` es el nombre del panel (sin `aria-label`); `resize`, el del separador de `resizable`. */
 export type KapiContextSlotLabels = { collapse: string; expand: string; region: string; resize: string };
@@ -275,34 +283,7 @@ export const KapiContextSlot = ({
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
-  /*
-   * En celular, el botón de reabrir se lo cede a la cabecera de la página si hay alguna.
-   *
-   * Un botón `position: fixed` sobre un contenedor que scrollea no reserva lugar: despeja la
-   * primera pantalla con el `padding-top` del contenido y después el texto le pasa POR DEBAJO.
-   * Dentro de la cabecera es un elemento del flujo, así que no tapa nada nunca, y la cabecera es
-   * pegajosa, así que sigue alcanzable mientras se scrollea. El porqué largo está en `reopenBus`.
-   *
-   * Se depende de `publish` y no del bus entero a propósito: el objeto del bus cambia de identidad
-   * cada vez que se publica algo, así que depender de él haría que este efecto se volviera a
-   * disparar con cada publicación —un bucle—. `publish` es el `setState` de la cáscara y es
-   * estable.
-   */
-  const bus = useReopenBus();
-  const publish = bus?.publish;
-  // Con bus, en celular lo dibuja otro: la anfitriona si hay, si no el proveedor cuando trae
-  // respaldo (`KapiShell`). `KapiAppFrame` no trae: sin anfitriona sigue saliendo el de acá.
-  const cedido = !!bus && mobile && (bus.owner !== null || bus.drawsFallback);
   const expand = useCallback(() => setOpen(true), [setOpen]);
-  useEffect(() => {
-    if (!publish) return undefined;
-    if (!mobile || isOpen || gone) {
-      publish(null);
-      return undefined;
-    }
-    publish({ expand, label: tx.expand, side: right ? "right" : "left", controls: panelId });
-    return () => publish(null);
-  }, [publish, mobile, isOpen, gone, expand, tx.expand, right, panelId]);
   const miniState = useMemo<KapiPanelMiniState>(
     () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "start" : "end" }),
     [mini, setOpen, right]
@@ -374,9 +355,12 @@ export const KapiContextSlot = ({
             <KapiPanelMiniContext.Provider value={miniState}>{children}</KapiPanelMiniContext.Provider>
           </aside>
         </div>
-        {/* Sin cabecera que lo aloje sigue saliendo acá, que es la degradación correcta: más vale
-            un botón que tapa que ningún modo de reabrir el panel. */}
-        {!gone && !cedido && (
+        {/* Reabrir el panel plegado. En escritorio vive dentro del riel de 44px; en celular el
+            CSS lo saca a un flotante abajo al inicio (al final con `side="right"`), encima de la
+            barra inferior y del área segura, en toda app: ninguna cabecera lo aloja. La raíz
+            publica `--kapi-reopen-space` mientras se ve, y el contenido lo suma a su final para
+            que no tape la última línea (ver `shell.css`). */}
+        {!gone && (
           <button
             type="button"
             {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
