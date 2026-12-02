@@ -65,7 +65,7 @@ describe("KapiAuthLayout (DOM)", () => {
   it("`formWidth` fija el ancho de la columna del formulario", () => {
     const { container } = renderKapi(<KapiAuthLayout formWidth={420}>{form}</KapiAuthLayout>);
     const root = container.querySelector<HTMLElement>(".kapi-auth")!;
-    expect(root.style.getPropertyValue("--kapi-auth-form")).toBe("420px");
+    expect(root.style.getPropertyValue("--kapi-authlayout-form-width")).toBe("420px");
   });
 
   it("passthrough: ref, className, id y style en la raíz; classNames por parte", () => {
@@ -90,5 +90,64 @@ describe("KapiAuthLayout (DOM)", () => {
     expect(root).toHaveAttribute("data-slot", "authLayout");
     expect(container.querySelector(".kapi-auth__band")).toHaveClass("mi-banda");
     expect(container.querySelector(".kapi-auth__form")).toHaveClass("mi-form");
+  });
+
+  it("la banda es un landmark (`banner`): axe con `region` prendida no deja nada afuera", async () => {
+    renderKapi(
+      <KapiAuthLayout brand="Marca" aside={<p>Acceso</p>} footer="Pie">
+        {form}
+      </KapiAuthLayout>
+    );
+    const banner = screen.getByRole("banner");
+    expect(banner).toHaveClass("kapi-auth__band");
+    expect(banner).toHaveTextContent("Marca");
+    expect(await axe(document.body, { rules: { region: { enabled: true } } })).toHaveNoViolations();
+  });
+
+  it("volanta, titular con acento, bajada y acciones van en la banda; el <h1> sigue en el <main>", async () => {
+    const { container } = renderKapi(
+      <KapiAuthLayout
+        brand="Marca"
+        bandActions={<button type="button">Tema</button>}
+        eyebrow="Acceso único"
+        headline={
+          <>
+            Una cuenta para <em>todo</em>
+          </>
+        }
+        lead="Ingresa con tu correo."
+      >
+        {form}
+      </KapiAuthLayout>
+    );
+    const banner = screen.getByRole("banner");
+    expect(banner.querySelector(".kapi-auth__eyebrow")).toHaveTextContent("Acceso único");
+    const headline = banner.querySelector(".kapi-auth__headline")!;
+    expect(headline.tagName).toBe("P");
+    expect(headline.querySelector("em")).toHaveTextContent("todo");
+    expect(banner.querySelector(".kapi-auth__lead")).toHaveTextContent("Ingresa con tu correo.");
+    expect(banner.querySelector(".kapi-auth__actions")).toContainElement(
+      screen.getByRole("button", { name: "Tema" })
+    );
+    expect(banner.querySelector("h1, h2")).toBeNull();
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { level: 1 }));
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+    expect(await axe(document.body, { rules: { region: { enabled: true } } })).toHaveNoViolations();
+  });
+
+  it("sin volanta, titular, bajada ni acciones no deja cajas vacías", () => {
+    const { container } = renderKapi(<KapiAuthLayout>{form}</KapiAuthLayout>);
+    for (const parte of ["top", "actions", "copy", "eyebrow", "headline", "lead"]) {
+      expect(container.querySelector(`.kapi-auth__${parte}`)).toBeNull();
+    }
+  });
+
+  it("`formSurface` pone el formulario sobre una tarjeta; por defecto queda plano", () => {
+    const { container, rerender } = renderKapi(<KapiAuthLayout>{form}</KapiAuthLayout>);
+    const forma = () => container.querySelector(".kapi-auth__form")!;
+    expect(forma()).not.toHaveClass("kapi-auth__form--card");
+    rerender(<KapiAuthLayout formSurface="card">{form}</KapiAuthLayout>);
+    expect(forma()).toHaveClass("kapi-auth__form--card");
+    expect(forma()).toHaveAttribute("data-slot", "authLayout-form");
   });
 });

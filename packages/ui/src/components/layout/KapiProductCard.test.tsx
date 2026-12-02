@@ -119,4 +119,42 @@ describe("KapiProductCard", () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole("link", { name: "Biblioteca" })).toHaveClass("nombre");
   });
+
+  it("un `title` que llega desde JS no se cuela a `KapiCard` como cabecera", () => {
+    const sueltas = { title: "Título filtrado", footer: "Pie filtrado" } as Record<string, unknown>;
+    const { container } = renderKapi(<KapiProductCard name="Biblioteca" href="/b" {...sueltas} />);
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(container.querySelector(".kapi-card__header, .kapi-card__footer")).toBeNull();
+    expect(container).not.toHaveTextContent("Título filtrado");
+    expect(container).not.toHaveTextContent("Pie filtrado");
+  });
+
+  it('`mediaFit="cover"` hace que el logo llene el área de medios; por defecto se contiene', () => {
+    const { container, rerender } = renderKapi(<KapiProductCard name="Biblioteca" logo="/l.png" />);
+    const media = () => container.querySelector(".kapi-productcard__media")!;
+    const logo = () => container.querySelector(".kapi-productcard__logo")!;
+    expect(media()).not.toHaveClass("kapi-productcard__media--cover");
+    expect(logo()).not.toHaveClass("kapi-productcard__logo--cover");
+    rerender(<KapiProductCard name="Biblioteca" logo="/l.png" mediaFit="cover" />);
+    expect(media()).toHaveClass("kapi-productcard__media--cover");
+    expect(logo()).toHaveClass("kapi-productcard__logo--cover");
+  });
+
+  it("`symbol` dibuja una imagen decorativa dentro del recuadro en lugar del ícono", async () => {
+    const { container } = renderKapi(
+      <KapiProductCard name="Biblioteca" symbol="/simbolo.svg" icon={<svg data-testid="icono" />} href="/b" />
+    );
+    const img = container.querySelector<HTMLImageElement>(".kapi-icontile img.kapi-productcard__symbol")!;
+    expect(img).toHaveAttribute("src", "/simbolo.svg");
+    expect(img).toHaveAttribute("alt", "");
+    expect(img).toHaveAttribute("data-slot", "productCard-symbol");
+    expect(screen.queryByTestId("icono")).toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("con `logo` y `symbol`, gana el logo", () => {
+    const { container } = renderKapi(<KapiProductCard name="Biblioteca" logo="/l.png" symbol="/s.svg" />);
+    expect(container.querySelector(".kapi-productcard__logo")).not.toBeNull();
+    expect(container.querySelector(".kapi-productcard__symbol")).toBeNull();
+  });
 });

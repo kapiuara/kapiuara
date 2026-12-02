@@ -33,11 +33,22 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
   /** Línea chica bajo el nombre: versión, dueño, última actualización… */
   meta?: ReactNode;
   /**
-   * URL del logo completo, dibujado en el área de medios con proporción fija y sin recortarse
-   * (`object-fit: contain`). Es decorativo (`alt=""`): el nombre ya está en texto.
+   * URL del logo completo, dibujado en el área de medios con proporción fija. Es decorativo
+   * (`alt=""`): el nombre ya está en texto. Cómo entra en el área lo decide `mediaFit`.
    */
   logo?: string | undefined;
-  /** Ícono (lucide-react) en un recuadro de color cuando no hay `logo`. Sin los dos va la inicial. */
+  /**
+   * Cómo entra el `logo` en el área de medios: `"contain"` entero y con margen, sin recortarse;
+   * `"cover"` llena el área de borde a borde (una foto, una captura), recortando lo que sobra.
+   * @default "contain"
+   */
+  mediaFit?: "contain" | "cover" | undefined;
+  /**
+   * URL de la imagen del símbolo (el isotipo de la app) dibujada DENTRO del recuadro de color
+   * cuando no hay `logo`, en lugar de `icon`. Decorativa (`alt=""`). Gana sobre `icon`.
+   */
+  symbol?: string | undefined;
+  /** Ícono (lucide-react) en un recuadro de color cuando no hay `logo` ni `symbol`. Sin nada va la inicial. */
   icon?: ReactNode;
   /**
    * Color del recuadro del ícono o de la inicial: un rol o una familia de la app (`toneFamilies`).
@@ -64,7 +75,10 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
   unavailable?: boolean | undefined;
   /** Textos fijos (`unavailable`; el aviso de pestaña nueva sale de la clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiProductCardLabels & KapiLinkLabels> | undefined;
-  /** Clases por parte (`root`, `media`, `logo`, `badges`, `body`, `name`, `meta`, `status`, `description`, `actions`). */
+  /**
+   * Clases por parte (`root`, `media`, `logo`, `symbol`, `badges`, `body`, `name`, `meta`, `status`,
+   * `description`, `actions`).
+   */
   classNames?: KapiProductCardClassNames | undefined;
   /** Ref al `<div>` raíz (la card). */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -75,13 +89,22 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
  * línea de meta, bajada, insignias en la esquina y acciones en el pie. La acción principal
  * (`href`, `render` u `onClick`) estira su clic a toda la card con `KapiCardAction`, así los
  * controles del pie siguen siendo botones de verdad y el nombre accesible es sólo el del producto.
- * Atributos nativos (`aria-*`, `data-*`, `id`, `style`) van a la raíz.
+ * Atributos nativos (`aria-*`, `data-*`, `id`, `style`) van a la raíz. Las props propias de
+ * `KapiCard` que no son de la tile (`title`, `footer`, `interactive`, `responsive`) no pasan aunque
+ * lleguen desde JS sin tipos: la tile no tiene cabecera ni pie de card.
+ *
+ * Variables CSS (en una raíz `.kapi`, en `brandTheme.tokens` o con `style`; default en un token):
+ * `--kapi-productcard-media-bg` (`--kapi-surface`), `--kapi-productcard-media-border`
+ * (`--kapi-line`), `--kapi-productcard-media-ratio` (`16 / 9`) y
+ * `--kapi-productcard-media-padding` (`--kapi-space-8`; con `mediaFit="cover"` no hay margen).
  */
 export function KapiProductCard({
   name,
   description,
   meta,
   logo,
+  mediaFit = "contain",
+  symbol,
   icon,
   tone = "primary",
   badges,
@@ -95,8 +118,23 @@ export function KapiProductCard({
   className,
   classNames,
   ref,
-  ...rest
+  ...props
 }: KapiProductCardProps) {
+  // Props de `KapiCard` que la tile no usa: sin tipos (JS) llegarían en el passthrough y `title`
+  // dibujaría una cabecera de card con su encabezado.
+  const {
+    title: _title,
+    footer: _footer,
+    interactive: _interactive,
+    responsive: _responsive,
+    ...rest
+  } = props as typeof props & {
+    title?: unknown;
+    footer?: unknown;
+    interactive?: unknown;
+    responsive?: unknown;
+  };
+  const cover = mediaFit === "cover";
   const tx = useLabels("productCard", DEFAULT_PRODUCT_CARD_LABELS, labels);
   const baseId = useId();
   const statusId = unavailable ? `${baseId}-status` : undefined;
@@ -112,11 +150,28 @@ export function KapiProductCard({
       className={root.className}
       render={(props) => <div {...props} data-slot={root["data-slot"]} />}
     >
-      <div {...slot(PRODUCT_CARD_SLOTS, "media", classNames)} aria-hidden="true">
+      <div
+        {...slot(PRODUCT_CARD_SLOTS, "media", classNames, cover && "kapi-productcard__media--cover")}
+        aria-hidden="true"
+      >
         {logo !== undefined ? (
-          <img {...slot(PRODUCT_CARD_SLOTS, "logo", classNames)} src={logo} alt="" />
+          <img
+            {...slot(PRODUCT_CARD_SLOTS, "logo", classNames, cover && "kapi-productcard__logo--cover")}
+            src={logo}
+            alt=""
+          />
         ) : (
-          <KapiIconTile tone={tone} size="lg" icon={icon ?? productInitial(name)} />
+          <KapiIconTile
+            tone={tone}
+            size="lg"
+            icon={
+              symbol !== undefined ? (
+                <img {...slot(PRODUCT_CARD_SLOTS, "symbol", classNames)} src={symbol} alt="" />
+              ) : (
+                (icon ?? productInitial(name))
+              )
+            }
+          />
         )}
       </div>
       <div {...slot(PRODUCT_CARD_SLOTS, "body", classNames)}>
