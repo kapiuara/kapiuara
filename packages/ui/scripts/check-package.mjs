@@ -119,8 +119,14 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * `KapiAppFooter`, `KapiBrandLoader`) más la variante hero de `KapiPageHeader`, para que cada
  * sistema deje de escribir su chrome a mano (el Portal UCU traía ~1.300 líneas de CSS propio para
  * eso). Se decide que sí. Techos a 41.100 y 8.250 (~3% sobre cada medición), el criterio de siempre.
+ *
+ * Medido 2026-12-02 en el gate de 0.42.0: `kapi.css` 41.677, PASADO por 577 bytes; `index.js` 8.220.
+ * Lo que entró es la escala de tamaños: `xs` y `xl` (y `lg` donde faltaba) en los catorce
+ * componentes con `size`, más los tokens nuevos. Es una escala entera, no un componente: se decide
+ * que sí, porque es lo que deja a los sistemas pedir un tamaño fijo en vez de pisar alturas a mano.
+ * `kapi.css` a 42.900 (~3% sobre 41.677), el criterio de siempre; `index.js` no se mueve.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 41_100, "dist/index.js": 8_250 };
+const TECHOS_GZIP = { "dist/kapi.css": 42_900, "dist/index.js": 8_250 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
