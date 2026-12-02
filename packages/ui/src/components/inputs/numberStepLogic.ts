@@ -72,3 +72,22 @@ export const canDecrement = (value: number, { min }: StepBounds = {}): boolean =
 
 export const canIncrement = (value: number, { max }: StepBounds = {}): boolean =>
   max === undefined || value < max;
+
+/**
+ * Lo que confirma el texto tipeado al salir del campo o con Enter: un número ajustado al escalón;
+ * `null` si quedó vacío y el contador admite vacío (`allowEmpty`); y si no es un número decimal
+ * (`abc`, `0x1F`, o vacío sin `allowEmpty`), el valor que ya tenía.
+ */
+export const typedCommitValue = (
+  draft: string,
+  current: number | null,
+  bounds: StepBounds,
+  allowEmpty: boolean
+): number | null => {
+  if (allowEmpty && draft.trim() === "") return null;
+  const parsed = parseTypedNumber(draft);
+  return parsed === null ? current : snapToStep(parsed, bounds);
+};
+
+/** Desde dónde arranca un contador vacío al tocar − / + o las flechas: el 0, acotado a los límites. */
+export const startValue = (bounds: StepBounds): number => clampNumber(0, bounds);

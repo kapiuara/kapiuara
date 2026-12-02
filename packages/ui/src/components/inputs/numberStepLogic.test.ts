@@ -5,7 +5,9 @@ import {
   clampNumber,
   parseTypedNumber,
   snapToStep,
-  stepValue
+  startValue,
+  stepValue,
+  typedCommitValue
 } from "./numberStepLogic";
 
 describe("stepValue", () => {
@@ -92,5 +94,26 @@ describe("snapToStep", () => {
     expect(snapToStep(2.5, { step: 0 })).toBe(2.5);
     expect(snapToStep(2.5, { step: -1 })).toBe(2.5);
     expect(snapToStep(2.5, { step: Number.POSITIVE_INFINITY })).toBe(2.5);
+  });
+});
+
+describe("typedCommitValue (lo que confirma el texto tipeado)", () => {
+  const bounds = { min: 0, max: 10, step: 1 };
+  it("un número se ajusta al escalón; basura deja el valor como estaba", () => {
+    expect(typedCommitValue("2,6", 4, bounds, false)).toBe(3);
+    expect(typedCommitValue("abc", 4, bounds, false)).toBe(4);
+    expect(typedCommitValue("abc", null, bounds, true)).toBeNull();
+  });
+  it("vacío: sin allowEmpty vuelve al valor; con allowEmpty da null", () => {
+    expect(typedCommitValue("", 4, bounds, false)).toBe(4);
+    expect(typedCommitValue("   ", 4, bounds, true)).toBeNull();
+  });
+});
+
+describe("startValue (de dónde arranca un contador vacío al tocar − / +)", () => {
+  it("es el 0 acotado a los límites", () => {
+    expect(startValue({})).toBe(0);
+    expect(startValue({ min: 1 })).toBe(1);
+    expect(startValue({ max: -2 })).toBe(-2);
   });
 });

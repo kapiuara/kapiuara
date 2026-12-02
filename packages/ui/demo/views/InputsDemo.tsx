@@ -216,6 +216,7 @@ export const InputsDemo = () => {
   const [creditos, setCreditos] = useState(4);
   const [cupos, setCupos] = useState(10);
   const [decimal, setDecimal] = useState(0.5);
+  const [limite, setLimite] = useState<number | null>(null);
   const [stars, setStars] = useState(3);
   const [half, setHalf] = useState(3.5);
 
@@ -807,6 +808,17 @@ export const InputsDemo = () => {
                 max={2}
               />
               <KapiNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
+            </div>
+            <div className="kapi-gal__sub">Stepper numérico · allowEmpty (vacío = sin límite)</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiNumberStepper
+                label="Límite de filas"
+                help={limite === null ? "Sin límite" : `Hasta ${limite}`}
+                allowEmpty
+                min={1}
+                value={limite}
+                onChange={setLimite}
+              />
             </div>
           </DemoCard>
 
