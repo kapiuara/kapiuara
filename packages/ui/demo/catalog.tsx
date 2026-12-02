@@ -27,6 +27,7 @@ const ContextMenuDemo = view(() => import("./views/ContextMenuDemo"), "ContextMe
 const LayoutDemo = view(() => import("./views/LayoutDemo"), "LayoutDemo");
 const AppFrameDemo = view(() => import("./views/AppFrameDemo"), "AppFrameDemo");
 const AuthLayoutDemo = view(() => import("./views/AuthLayoutDemo"), "AuthLayoutDemo");
+const AppBarDemo = view(() => import("./views/AppBarDemo"), "AppBarDemo");
 const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
 const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
@@ -190,6 +191,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
       { id: "marco-app", label: "Marco de aplicación", render: () => <AppFrameDemo /> },
       { id: "acceso-portada", label: "Acceso, portada y pie", render: () => <AuthLayoutDemo /> },
+      { id: "cabecera-app", label: "Cabecera de app", render: () => <AppBarDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "producto", label: "Tarjeta de producto y barra inferior", render: () => <ProductCardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },

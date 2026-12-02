@@ -1,0 +1,118 @@
+/* KapiAppBar · cabecera de app: marca a la izquierda, navegación, herramientas y cuenta a la derecha.
+   Lo invariable de la familia (alto, espacios, tipo, línea) sale de los tokens; el color lo cambia el
+   tema o la familia de la app. El alto es el de un control grande más un margen, así acompaña a
+   `density` y al puntero grueso. */
+.kapi {
+  .kapi-appbar {
+    --kapi-appbar-h: calc(var(--kapi-ctl-h-lg) + var(--kapi-space-8));
+    box-sizing: border-box;
+    display: flex;
+    height: 100%;
+    min-height: var(--kapi-appbar-h);
+    padding-inline: var(--kapi-space-8);
+    border-bottom: 1px solid var(--kapi-line);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+  }
+
+  /* La fila de contenido: se centra al ancho de la columna (`maxWidth`) mientras el fondo y la línea
+     de la raíz siguen de borde a borde. */
+  .kapi-appbar__inner {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--kapi-space-8);
+    min-width: 0;
+    max-width: var(--kapi-appbar-max, none);
+    margin-inline: auto;
+  }
+
+  .kapi-appbar__leading,
+  .kapi-appbar__end,
+  .kapi-appbar__actions,
+  .kapi-appbar__account {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--kapi-space-2);
+  }
+
+  .kapi-appbar__brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+    border-radius: var(--kapi-radius-sm);
+    color: inherit;
+    text-decoration: none;
+  }
+  .kapi-appbar__brand:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
+  .kapi-appbar__title {
+    overflow: hidden;
+    font-family: var(--kapi-font-heading, inherit);
+    font-size: var(--kapi-fs-lg);
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* La navegación ocupa el alto entero de la fila (el `KapiNav` de adentro lo toma con
+     `kapi-nav--in-bar`) y lo que sobra del ancho. */
+  .kapi-appbar__nav {
+    display: flex;
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .kapi-appbar__end {
+    gap: var(--kapi-space-4);
+    margin-inline-start: auto;
+  }
+
+  /* Compacta: el título se esconde a la vista (sigue en el árbol de accesibilidad, mismo recorte que
+     `.kapi-sr-only`) y la navegación sale; las herramientas y la cuenta quedan. */
+  .kapi-appbar[data-compact="always"] {
+    padding-inline: var(--kapi-space-4);
+  }
+  .kapi-appbar[data-compact="always"] .kapi-appbar__inner {
+    gap: var(--kapi-space-4);
+  }
+  .kapi-appbar[data-compact="always"] .kapi-appbar__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi-appbar[data-compact="always"] .kapi-appbar__nav {
+    display: none;
+  }
+}
+
+/* Celular: el mismo corte que el shell (`SHELL_MOBILE_QUERY`). */
+@media (max-width: 768px) {
+  .kapi .kapi-appbar[data-compact="auto"] {
+    padding-inline: var(--kapi-space-4);
+  }
+  .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__inner {
+    gap: var(--kapi-space-4);
+  }
+  .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__nav {
+    display: none;
+  }
+}

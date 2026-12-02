@@ -1,4 +1,11 @@
-import { useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import {
+  useContext,
+  useMemo,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
@@ -12,7 +19,7 @@ import type { KapiTone, KapiToneName } from "../tone";
 import { KapiNavItem } from "./KapiNavItem";
 import { KapiNavLink } from "./KapiNavLink";
 import type { KapiNavBadgeValue } from "./navBadgeLogic";
-import { NavContext, type NavContextValue } from "./navContext";
+import { NavContext, NavHostContext, type NavContextValue } from "./navContext";
 import {
   navHasIndicator,
   navModifiers,
@@ -170,6 +177,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
     };
   // Una familia sin registrar vuelve como `undefined` (el primario) y avisa en desarrollo.
   const family = useToneLook("KapiNav", tone);
+  const inBar = useContext(NavHostContext) === "bar" && orientation === "horizontal";
   const withIndicator = navHasIndicator(variant);
   const tablist = role === "tablist";
   const { containerRef, indicatorRef, remeasure } = useSlidingIndicator<HTMLElement>({
@@ -210,6 +218,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
         "root",
         classNames,
         ...navModifiers({ variant, orientation, size, justify, tone: family.tone }),
+        inBar && "kapi-nav--in-bar",
         className
       )}
       {...(family.style || style ? { style: { ...family.style, ...style } } : {})}
