@@ -28,6 +28,9 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - S14. `KapiAuthLayout`: opciones para volanta, titular, bajada, acciones de la banda y superficie de tarjeta del formulario. `KapiProductCard`: `title` no se filtra a `KapiCard`; imagen que llena el área de medios y variable de fondo del área.
 - S15. "además la prioridad es mejorar el CSS, que sea fácil hacer cambios o actualizar la librería; por eso no sé si vale atomic design, pero debe ser buena, flexible y tener una identidad en sí buena". Regla para todo lo nuevo: cada decisión visual que una app pueda querer cambiar (fondos, radios, alturas, anchos, sombras, colores de una parte) se expone como variable CSS del componente (`--kapi-<comp>-<prop>`) con default en un token; la app la cambia con una variable o con `brandTheme.tokens`, nunca pisando selectores de la librería. Una app que necesite `.kapi .kapi-x { … }` es un hueco.
 - S16. "no me gusta en mobile … ese coso arriba del panel en mobile, ¿no sería mejor un flotante como el que tenemos? siempre presente y que no ocupe espacio arriba" + "dale hacelo así como recomendás, como todas las apps". En el celular el botón de reabrir el panel plegado es SIEMPRE un flotante abajo al inicio (inline-start), encima de la barra inferior (`--kapi-bottomnav-space`) y del safe area, en todas las apps (KapiShell, KapiAppFrame, suelto). Ninguna cabecera lo aloja ni se reserva una fila arriba. El contenido deja espacio al final para que no tape la última línea. Variables S15 para posición/tamaño/fondo.
+- S17. Navegación (pedido del dueño, L13): "que el rail se pueda usar con el panel de navegación … que cuando hagas click tenga en el panel los subitems y demás y que sea fácil, si quiero ir por ejemplo de un subitem de un rail a otro, poder hacerlo navegar ahí y que se quede todo active … poder refrescar un título específico, hacer click e ir con todo hecho" + "entrar de una a una tab específica y no a la primera". Un solo árbol de navegación del que se DERIVA todo desde el id actual (sin estado persistido): rail activo, panel a mostrar, grupos abiertos, ítem activo, tab activa y migas. `KapiPanelGroup` se abre solo cuando entra el activo. Memoria en sesión del último subítem por ítem del rail. En el celular, tocar un ítem del rail abre el drawer y elegir un subítem lo cierra. Compatible con `filterNav` de `@kapiuara/access`. Se corrige el ejemplo del router del README (`KapiShell` no tiene `items`/`activeId`/`onSelect`). El demo lo usa (reemplaza su cableado a mano) y sus tabs entran por la URL.
+- S18. `KapiDescriptionList inline`: ancho máximo razonable por defecto en la librería (`--kapi-dl-inline-max`), liberable con `none`; el demo deja de envolverlo en `maxWidth: 420`.
+- S19. Portal nativo pasa a `@kapiuara/ui` 0.39 (y 0.40 cuando salga): variables `--kapi-authlayout-*`, sin el hueco de 60px de la barra del admin, hero con `bleed`, opciones nuevas de `KapiAuthLayout`/`KapiProductCard`, plantilla `tile` del lanzador; borra el CSS que esas piezas reemplazan.
 
 ## Tasks
 
@@ -42,9 +45,13 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [ ] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7).
 - [ ] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal.
 
-- [ ] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
+- [x] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
 
 - [x] T11 Tokens fantasma (timeline negro sobre verde, visor oscuro sobre oscuro) + gate `undefinedVars.test.ts`. inline.
+
+- [ ] T12 (S17) Modelo de navegación. delegado (W9, paralelo).
+- [ ] T13 (S18) DescriptionList inline. inline.
+- [ ] T14 (S19) Portal nativo a 0.39. delegado (W10, paralelo, otro repo).
 
 ## Log
 
@@ -60,3 +67,5 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L10 (2026-12-02) User: "no me gusta en mobile en diseño por ejemplo ese coso arriba del panel en mobile, ¿no sería mejor un flotante como el que tenemos? siempre presente y que no ocupe espacio arriba" (captura: `»` colgado sobre "Shell composable"). Recomendé abajo al inicio sobre la barra inferior, en todas las apps; el viejo flotante arriba tapaba el título.
 - L11 (2026-12-02) User: "dale hacelo así como recomendás como todas las apps" → S16, T10. 0.38.0 mergeada (PR #205) y taggeada; el fallo visual de inscripción fue inestable (re-run verde).
 - L12 (2026-12-02) User: "en KapiTimeline los colores por ejemplo quedan raros, un color de fondo verde con ícono negro no se ve". Causa: `--kapi-on-primary` no existe; el escaneo encontró 4 tokens fantasma en 8 usos → T11.
+- L13 (2026-12-02) User (nav, ver S17) y "por ejemplo saber y entrar de una a una tab específica y no a la primera, eso lo soporta bien, no?". Evaluación: hoy cada app lo cablea a mano (~40–120 líneas); faltan modelo, apertura del grupo activo, memoria, drawer móvil; bug en el ejemplo del README.
+- L14 (2026-12-02) 0.38.0, 0.39.0 y tokens 0.7.0 publicadas. User: "dale con todo metele a ver" → S17–S19.
