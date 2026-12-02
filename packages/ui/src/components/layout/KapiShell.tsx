@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiDensity } from "../../hooks/densityLogic";
 import type { KapiTheme } from "../../hooks/useKapiTheme";
@@ -8,9 +8,9 @@ import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu"
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
-import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
-import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
+import { KapiReopenContext, useReopenBusState } from "./reopenBus";
+import { ReopenBusButton } from "./reopenBusButton";
 import "../navigation/navigation.css";
 
 /**
@@ -156,16 +156,8 @@ export const KapiShell = ({
   /* El bus de «reabrir el panel» vive acá porque el panel y el contenido son ramas HERMANAS: el
      slot cuelga de `{panel}` y la cabecera de `<main>{children}</main>`, así que el único ancestro
      común es esta cáscara. Ver `reopenBus.ts` para por qué el botón se mudó a la cabecera. */
-  const [reopenInfo, setReopenInfo] = useState<KapiReopenInfo | null>(null);
-  const [reopenHosts, setReopenHosts] = useState(0);
-  const addReopenHost = useCallback(() => {
-    setReopenHosts((n) => n + 1);
-    return () => setReopenHosts((n) => n - 1);
-  }, []);
-  const reopenBus = useMemo(
-    () => ({ info: reopenInfo, publish: setReopenInfo, hosts: reopenHosts, addHost: addReopenHost }),
-    [reopenInfo, reopenHosts, addReopenHost]
-  );
+  const reopenBus = useReopenBusState(true);
+  const reopenInfo = reopenBus.info;
 
   return (
     <KapiRootScope wiring={root}>
@@ -189,21 +181,11 @@ export const KapiShell = ({
                 precio correcto —una página con cabecera `sticky` lo conserva a mano—. Antes este
                 lugar lo ocupaba un `padding-top` de 58px puesto justamente para despejar el botón
                 flotante: mismo espacio, ahora con el botón adentro. Ver `reopenBus.ts`. */}
-            {reopenInfo && reopenHosts === 0 && (
-              <button
-                type="button"
+            {reopenInfo && reopenBus.owner === null && (
+              <ReopenBusButton
+                info={reopenInfo}
                 {...slot(SHELL_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
-                onClick={reopenInfo.expand}
-                aria-label={reopenInfo.label}
-                aria-expanded={false}
-                aria-controls={reopenInfo.controls}
-              >
-                {reopenInfo.side === "right" ? (
-                  <ChevronsLeft className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <ChevronsRight className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
-                )}
-              </button>
+              />
             )}
             {children}
           </main>
