@@ -12,7 +12,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const tokensCss = readFileSync(join(here, "../../../tokens/tokens.css"), "utf8");
 const touchCss = readFileSync(join(here, "touch.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-const SCALE = ["--kapi-ctl-h-sm", "--kapi-ctl-h", "--kapi-ctl-h-lg"] as const;
+const SCALE = [
+  "--kapi-ctl-h-xs",
+  "--kapi-ctl-h-sm",
+  "--kapi-ctl-h",
+  "--kapi-ctl-h-lg",
+  "--kapi-ctl-h-xl"
+] as const;
 type Density = "default" | "compact" | "comfortable";
 const DENSITIES: Density[] = ["default", "compact", "comfortable"];
 
@@ -77,7 +83,10 @@ describe("el piso táctil de la densidad", () => {
   });
 
   it("sin el piso, `compact` SÍ bajaría de --kapi-tap (el test de arriba no pasa en falso)", () => {
-    for (const token of SCALE) expect(resolve(tokenRules(), "compact", token)).toBeLessThan(TAP);
+    // `xl` compacto (48px) ya pasa el piso solo: no necesita regla táctil.
+    for (const token of SCALE.filter((t) => t !== "--kapi-ctl-h-xl"))
+      expect(resolve(tokenRules(), "compact", token)).toBeLessThan(TAP);
+    expect(resolve(tokenRules(), "compact", "--kapi-ctl-h-xl")).toBeGreaterThanOrEqual(TAP);
   });
 
   it("con puntero fino el piso no se aplica: compact sigue siendo compacto", () => {

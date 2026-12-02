@@ -160,7 +160,16 @@
   --kapi-space-11: 22px;
   --kapi-space-12: 24px;
   --kapi-space-14: 28px;
+  --kapi-space-16: 32px;
   --kapi-space-18: 36px;
+  /* Espacios con nombre (xs · sm · md · lg · xl): alias de la escala numérica para `gap` y `pad` de
+     las primitivas de layout (`gap="md"`). Los píxeles son los de Mantine (10 · 12 · 16 · 20 · 32), de
+     donde vienen los fronts que se migran: un `gap="md"` copiado tal cual mide lo mismo. */
+  --kapi-space-xs: var(--kapi-space-5);
+  --kapi-space-sm: var(--kapi-space-6);
+  --kapi-space-md: var(--kapi-space-8);
+  --kapi-space-lg: var(--kapi-space-10);
+  --kapi-space-xl: var(--kapi-space-16);
   /* Anchos de columna con nombre: el ancho máximo de un contenido de lectura, un formulario o una
      página. Una sola escala para todos los sistemas (sm · md · lg · xl), así la columna mide lo mismo
      en cada app sin que nadie elija un número; `contentWidth` de KapiAppFrame y `maxWidth` de
@@ -189,12 +198,16 @@
   --kapi-fs-2xl: 19px;
   --kapi-fs-3xl: 22px;
   --kapi-fs-4xl: 28px;
-  /* Escala de tamaños de control (sm / md / lg): inputs, selects y botones la
+  /* Escala de tamaños de control (xs / sm / md / lg / xl): inputs, selects y botones la
      comparten, así decís el tamaño y todos los controles coinciden. md es el
-     default (--kapi-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
+     default (--kapi-ctl-h). Pasos de 8px; cambiás estas líneas y escala todo el sistema. */
+  --kapi-ctl-h-xs: 24px;
   --kapi-ctl-h-sm: 32px;
   --kapi-ctl-h: 40px;
   --kapi-ctl-h-lg: 48px;
+  --kapi-ctl-h-xl: 56px;
+  /* El paso md con el nombre de la escala: el mismo valor que --kapi-ctl-h (y lo sigue con la densidad). */
+  --kapi-ctl-h-md: var(--kapi-ctl-h);
 
   /* Sangría vertical de una celda de tabla. Es el mismo eje que los altos de control —qué tan
      apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token:
@@ -425,26 +438,30 @@
   /* --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
 }
 
-/* Densidad: la misma escala de tamaños de control (sm / md / lg) en dos versiones más, una más
+/* Densidad: la misma escala de tamaños de control (xs / sm / md / lg / xl) en dos versiones más, una más
    apretada para pantallas administrativas y una más holgada para portales públicos. Se elige con
    la prop `density` de KapiRoot / KapiShell, que escribe `data-density` en la raíz: no hay estilos
    inline, así que el CSS del consumidor le sigue ganando. `default` no tiene bloque: es el de
-   arriba. Sólo se mueven estos tres, porque son los que ya usan los controles (botón, input,
+   arriba. Sólo se mueven estos cinco, porque son los que ya usan los controles (botón, input,
    select, grupo, stepper, tag input, buscador facetado, composer del chat): un token más acá sin
-   que nadie lo lea dejaría una UI a medio densificar, y lo caza densityScale.test.mjs. A los tres
+   que nadie lo lea dejaría una UI a medio densificar, y lo caza densityScale.test.mjs. A los cinco
    se suma `--kapi-row-y`, la sangría de fila de tabla: mismo eje, pero una tabla no es un control,
-   así que no entra en la escala sm/md/lg.
+   así que no entra en la escala xs…xl. `--kapi-ctl-h-md` no se mueve: es un alias de `--kapi-ctl-h`.
    Con :where() la especificidad baja a la de `.kapi`: el piso táctil de touch.css (que lleva
    `.kapi[data-density]`) le gana siempre, sin depender del orden de las hojas. */
 .kapi:where([data-density="compact"]) {
+  --kapi-ctl-h-xs: 20px;
   --kapi-ctl-h-sm: 28px;
   --kapi-ctl-h: 32px;
   --kapi-ctl-h-lg: 40px;
+  --kapi-ctl-h-xl: 48px;
   --kapi-row-y: 10px;
 }
 .kapi:where([data-density="comfortable"]) {
+  --kapi-ctl-h-xs: 28px;
   --kapi-ctl-h-sm: 36px;
   --kapi-ctl-h: 44px;
   --kapi-ctl-h-lg: 52px;
+  --kapi-ctl-h-xl: 60px;
   --kapi-row-y: 16px;
 }

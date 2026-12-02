@@ -1,6 +1,6 @@
 # @kapiuara/tokens
 
-Fuente única de verdad de los design tokens del ecosistema: **172 tokens** `--kapi-*`, de los
+Fuente única de verdad de los design tokens del ecosistema: **181 tokens** `--kapi-*`, de los
 cuales **97** cambian con el tema y tienen su override oscuro.
 
 Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregás un token y no los
@@ -47,9 +47,9 @@ Los tokens se declaran bajo `.kapi` y `.kapi[data-theme="dark"]`, nunca en `:roo
 así el design system convive con cualquier app host sin pisarle nada. Los tests lo verifican.
 
 Además hay dos bloques de **densidad**, `.kapi:where([data-density="compact"])` y `.kapi:where([data-density="comfortable"])`,
-que reasignan los tres tamaños de control (`--kapi-ctl-h-sm`, `--kapi-ctl-h`, `--kapi-ctl-h-lg`). No son tokens nuevos
+que reasignan los cinco tamaños de control (`--kapi-ctl-h-xs`, `--kapi-ctl-h-sm`, `--kapi-ctl-h`, `--kapi-ctl-h-lg`, `--kapi-ctl-h-xl`). No son tokens nuevos
 y por eso no entran al espejo TS ni a los conteos: los lee la prop `density` de `@kapiuara/ui`. `densityScale.test.mjs`
-exige que cada densidad mueva los tres, sin faltar ninguno.
+exige que cada densidad mueva los cinco, sin faltar ninguno (`--kapi-ctl-h-md` es un alias de `--kapi-ctl-h` y lo sigue solo).
 
 ## Consumo
 

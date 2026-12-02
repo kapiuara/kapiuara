@@ -87,7 +87,13 @@ export type KapiTokenName =
   | "--kapi-space-11"
   | "--kapi-space-12"
   | "--kapi-space-14"
+  | "--kapi-space-16"
   | "--kapi-space-18"
+  | "--kapi-space-xs"
+  | "--kapi-space-sm"
+  | "--kapi-space-md"
+  | "--kapi-space-lg"
+  | "--kapi-space-xl"
   | "--kapi-width-sm"
   | "--kapi-width-md"
   | "--kapi-width-lg"
@@ -106,9 +112,12 @@ export type KapiTokenName =
   | "--kapi-fs-2xl"
   | "--kapi-fs-3xl"
   | "--kapi-fs-4xl"
+  | "--kapi-ctl-h-xs"
   | "--kapi-ctl-h-sm"
   | "--kapi-ctl-h"
   | "--kapi-ctl-h-lg"
+  | "--kapi-ctl-h-xl"
+  | "--kapi-ctl-h-md"
   | "--kapi-row-y"
   | "--kapi-tap"
   | "--kapi-scroll-fade"
@@ -287,7 +296,14 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-space-11": "22px",
   "--kapi-space-12": "24px",
   "--kapi-space-14": "28px",
+  "--kapi-space-16": "32px",
   "--kapi-space-18": "36px",
+  /** Espacios con nombre (xs · sm · md · lg · xl): alias de la escala numérica para `gap` y `pad` de las primitivas de layout (`gap="md"`). Los píxeles son los de Mantine (10 · 12 · 16 · 20 · 32), de donde vienen los fronts que se migran: un `gap="md"` copiado tal cual mide lo mismo. */
+  "--kapi-space-xs": "var(--kapi-space-5)",
+  "--kapi-space-sm": "var(--kapi-space-6)",
+  "--kapi-space-md": "var(--kapi-space-8)",
+  "--kapi-space-lg": "var(--kapi-space-10)",
+  "--kapi-space-xl": "var(--kapi-space-16)",
   /** Columna angosta: un formulario o un texto corto. */
   "--kapi-width-sm": "640px",
   /** Columna media: lectura cómoda, un detalle con su formulario. */
@@ -311,10 +327,14 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-fs-2xl": "19px",
   "--kapi-fs-3xl": "22px",
   "--kapi-fs-4xl": "28px",
-  /** Escala de tamaños de control (sm / md / lg): inputs, selects y botones la comparten, así decís el tamaño y todos los controles coinciden. md es el default (--kapi-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
+  /** Escala de tamaños de control (xs / sm / md / lg / xl): inputs, selects y botones la comparten, así decís el tamaño y todos los controles coinciden. md es el default (--kapi-ctl-h). Pasos de 8px; cambiás estas líneas y escala todo el sistema. */
+  "--kapi-ctl-h-xs": "24px",
   "--kapi-ctl-h-sm": "32px",
   "--kapi-ctl-h": "40px",
   "--kapi-ctl-h-lg": "48px",
+  "--kapi-ctl-h-xl": "56px",
+  /** El paso md con el nombre de la escala: el mismo valor que --kapi-ctl-h (y lo sigue con la densidad). */
+  "--kapi-ctl-h-md": "var(--kapi-ctl-h)",
   /** Sangría vertical de una celda de tabla. Es el mismo eje que los altos de control —qué tan apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token: densityRows.test.ts comprueba que la celda lo lea y que se mueva con la densidad. */
   "--kapi-row-y": "13px",
   /** Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e íconos llegan a este tamaño (WCAG 2.5.5). */
