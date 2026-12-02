@@ -105,7 +105,8 @@ const BASE_DIR = join(SRC, "styles");
  *
  * Bajado a 107.300 el 2026-12-01: las partes del botón cargando (`.kapi-btn__content`,
  * `.kapi-btn__spinner`) se mudaron a `KapiButton.css` junto con su animación; en la base quedó sólo
- * el ancla `position: relative` de `.kapi-btn.is-loading`/`.is-unloading`. Medido después: 107.282.
+ * el ancla `position: relative` de `.kapi-btn.is-loading`/`.is-unloading`. El indicador de `KapiNav`
+ * se sumó a la regla compartida del indicador deslizante. Medido después: 107.282.
  */
 const BASE_MAX_BYTES = 107_300;
 

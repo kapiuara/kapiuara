@@ -54,6 +54,7 @@ const ToneFamiliesDemo = view(() => import("./views/ToneFamiliesDemo"), "ToneFam
 const DocToolingDemo = view(() => import("./views/DocToolingDemo"), "DocToolingDemo");
 const SheetDemo = view(() => import("./views/SheetDemo"), "SheetDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
+const NavDemo = view(() => import("./views/NavDemo"), "NavDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
 const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
@@ -175,6 +176,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
       { id: "panel-mini", label: "Panel plegado (mini)", render: () => <PanelMiniDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
+      { id: "nav", label: "Nav (underline, pills, tabs)", render: () => <NavDemo /> },
       { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
       { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },

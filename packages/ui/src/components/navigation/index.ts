@@ -50,6 +50,16 @@ export type {
   KapiTabsSize
 } from "./KapiTabs";
 export { tabId } from "./tabsLogic";
+export { KapiNav } from "./KapiNav";
+export type {
+  KapiNavClassNames,
+  KapiNavItem,
+  KapiNavJustify,
+  KapiNavOrientation,
+  KapiNavProps,
+  KapiNavSize,
+  KapiNavVariant
+} from "./KapiNav";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItem, KapiBreadcrumbLabels, KapiBreadcrumbProps } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItemKind } from "./breadcrumbLogic";

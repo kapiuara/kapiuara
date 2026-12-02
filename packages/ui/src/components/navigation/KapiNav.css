@@ -1,0 +1,212 @@
+/* KapiNav · navegación de enlaces con tres aspectos (underline, pills, tabs).
+   El color sale de tres variables locales de la raíz: `--kapi-tone` (barra, píldora), `--kapi-tone-fg`
+   (texto sobre la píldora) y `--kapi-nav-ink` (texto del activo sobre el fondo). Un tono de la librería
+   las fija por clase; una familia de la app llega con `--kapi-tone*` en `style` y `--family` toma la
+   tinta de ahí. Geometría, visibilidad y transición del indicador: regla compartida en kapi.css. */
+.kapi {
+  .kapi-nav {
+    --kapi-tone: var(--kapi-primary);
+    --kapi-tone-fg: var(--kapi-primary-fg);
+    --kapi-nav-ink: var(--kapi-primary-ink);
+    position: relative;
+    display: block;
+    max-width: 100%;
+  }
+  .kapi-nav--success {
+    --kapi-tone: var(--kapi-success);
+    --kapi-tone-fg: var(--kapi-success-fg);
+    --kapi-nav-ink: var(--kapi-success);
+  }
+  .kapi-nav--info {
+    --kapi-tone: var(--kapi-info);
+    --kapi-tone-fg: var(--kapi-info-fg);
+    --kapi-nav-ink: var(--kapi-info);
+  }
+  .kapi-nav--warning {
+    --kapi-tone: var(--kapi-warning);
+    --kapi-tone-fg: var(--kapi-warning-fg);
+    --kapi-nav-ink: var(--kapi-warning);
+  }
+  .kapi-nav--danger {
+    --kapi-tone: var(--kapi-danger);
+    --kapi-tone-fg: var(--kapi-danger-fg);
+    --kapi-nav-ink: var(--kapi-danger);
+  }
+  .kapi-nav--neutral {
+    --kapi-tone: var(--kapi-neutral);
+    --kapi-tone-fg: var(--kapi-neutral-fg);
+    --kapi-nav-ink: var(--kapi-ink);
+  }
+  .kapi-nav--family {
+    --kapi-nav-ink: var(--kapi-tone);
+  }
+
+  /* La lista va sobre el indicador (z-index local), así la píldora queda detrás del texto. Horizontal
+     se parte en renglones si no entra: plegarla en un menú es de la app. */
+  .kapi-nav__list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-nav--vertical .kapi-nav__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .kapi-nav__item {
+    display: flex;
+    min-width: 0;
+  }
+  .kapi-nav__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapi-space-3);
+    min-height: var(--kapi-ctl-h);
+    padding: 0 var(--kapi-space-7);
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    background: transparent;
+    color: var(--kapi-ink-3);
+    font: inherit;
+    font-size: var(--kapi-fs-base);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--kapi-dur-fast) ease,
+      background var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-nav__link:hover:not(.is-active, :disabled, [aria-disabled="true"]) {
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+  }
+  .kapi-nav__link.is-active {
+    color: var(--kapi-nav-ink);
+  }
+  .kapi-nav__link:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-nav__link:disabled,
+  .kapi-nav__link[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .kapi-nav--vertical .kapi-nav__item,
+  .kapi-nav--vertical .kapi-nav__link {
+    width: 100%;
+  }
+  .kapi-nav--vertical .kapi-nav__link {
+    justify-content: flex-start;
+  }
+
+  /* Escala: el alto sale de los tokens de control, así acompaña a `density` y al puntero grueso. */
+  .kapi-nav--sm .kapi-nav__link {
+    min-height: var(--kapi-ctl-h-sm);
+    padding: 0 var(--kapi-space-5);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-nav--lg .kapi-nav__link {
+    min-height: var(--kapi-ctl-h-lg);
+    padding: 0 var(--kapi-space-9);
+    font-size: var(--kapi-fs-lg);
+  }
+
+  /* Reparto del ancho (sólo horizontal). */
+  .kapi-nav--center .kapi-nav__list {
+    justify-content: center;
+  }
+  .kapi-nav--end .kapi-nav__list {
+    justify-content: flex-end;
+  }
+  .kapi-nav--fill:not(.kapi-nav--vertical) .kapi-nav__item {
+    flex: 1 1 auto;
+  }
+  .kapi-nav--justified:not(.kapi-nav--vertical) .kapi-nav__item {
+    flex: 1 1 0;
+  }
+  .kapi-nav--fill .kapi-nav__link,
+  .kapi-nav--justified .kapi-nav__link {
+    width: 100%;
+  }
+
+  /* underline: una línea fina bajo toda la barra y la barra de color del activo encima (el indicador
+     va sobre la lista; no recibe el puntero). En vertical, la barra va al costado y sin línea. */
+  .kapi-nav--underline:not(.kapi-nav--vertical) .kapi-nav__list {
+    box-shadow: inset 0 -1px 0 var(--kapi-border);
+  }
+  .kapi-nav--underline .kapi-nav__indicator {
+    z-index: 2;
+    box-sizing: border-box;
+    border-bottom: 2px solid var(--kapi-tone);
+  }
+  .kapi-nav--underline.kapi-nav--vertical .kapi-nav__indicator {
+    border-bottom: 0;
+    border-inline-start: 2px solid var(--kapi-tone);
+  }
+
+  /* pills: la píldora llena se desliza detrás del texto. */
+  .kapi-nav--pills .kapi-nav__indicator {
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-tone);
+  }
+  .kapi-nav--pills .kapi-nav__link.is-active {
+    color: var(--kapi-tone-fg);
+  }
+
+  /* Hasta que el indicador se mide (sin JS, antes de hidratar) el activo se marca solo, para que el
+     texto claro de la píldora nunca quede sobre el fondo. */
+  .kapi-nav--pills:not(:has(> .kapi-nav__indicator.is-visible)) .kapi-nav__link.is-active {
+    background: var(--kapi-tone);
+  }
+  .kapi-nav--underline:not(.kapi-nav--vertical, :has(> .kapi-nav__indicator.is-visible))
+    .kapi-nav__link.is-active {
+    box-shadow: inset 0 -2px 0 var(--kapi-tone);
+  }
+
+  /* tabs: pestañas con borde que se apoyan sobre la línea de abajo; la activa la tapa con el fondo
+     de la card, así parece unida al contenido. Sin indicador. */
+  .kapi-nav--tabs .kapi-nav__list {
+    gap: 0;
+    box-shadow: inset 0 -1px 0 var(--kapi-border);
+  }
+  .kapi-nav--tabs .kapi-nav__link {
+    border: 1px solid transparent;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .kapi-nav--tabs .kapi-nav__link:hover:not(.is-active, :disabled, [aria-disabled="true"]) {
+    border-color: var(--kapi-border) var(--kapi-border) transparent;
+  }
+  .kapi-nav--tabs .kapi-nav__link.is-active {
+    background: var(--kapi-card);
+    border-color: var(--kapi-border) var(--kapi-border) var(--kapi-card);
+  }
+  .kapi-nav--tabs.kapi-nav--vertical .kapi-nav__list {
+    box-shadow: none;
+    border-inline-end: 1px solid var(--kapi-border);
+  }
+  .kapi-nav--tabs.kapi-nav--vertical .kapi-nav__link {
+    margin-inline-end: -1px;
+    border-radius: var(--kapi-radius-sm);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .kapi-nav--tabs.kapi-nav--vertical
+    .kapi-nav__link:hover:not(.is-active, :disabled, [aria-disabled="true"]) {
+    border-color: var(--kapi-border);
+    border-inline-end-color: transparent;
+  }
+  .kapi-nav--tabs.kapi-nav--vertical .kapi-nav__link.is-active {
+    border-color: var(--kapi-border);
+    border-inline-end-color: var(--kapi-card);
+  }
+}

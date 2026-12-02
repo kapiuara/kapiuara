@@ -1305,13 +1305,14 @@
     overflow: visible;
     position: relative;
   }
-  /* Indicador deslizante (useSlidingIndicator): UNA sola regla compartida por los cuatro
-     consumidores (segmented, rail, tabs, ctxlist). Cada componente pone solo su forma y
+  /* Indicador deslizante (useSlidingIndicator): UNA sola regla compartida por los cinco
+     consumidores (segmented, rail, tabs, ctxlist, nav). Cada componente pone solo su forma y
      color (radio, fondo, sombra). El movimiento reducido lo resuelve el gate global. */
   .kapi-seg__indicator,
   .kapi-rail__indicator,
   .kapi-tabs__indicator,
-  .kapi-ctxlist__indicator {
+  .kapi-ctxlist__indicator,
+  .kapi-nav__indicator {
     position: absolute;
     top: 0;
     left: 0;
@@ -1324,14 +1325,16 @@
   .kapi-seg__indicator.is-visible,
   .kapi-rail__indicator.is-visible,
   .kapi-tabs__indicator.is-visible,
-  .kapi-ctxlist__indicator.is-visible.is-visible {
+  .kapi-ctxlist__indicator.is-visible,
+  .kapi-nav__indicator.is-visible {
     opacity: 1;
   }
   /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
   .kapi-seg__indicator.is-ready,
   .kapi-rail__indicator.is-ready,
   .kapi-tabs__indicator.is-ready,
-  .kapi-ctxlist__indicator.is-ready.is-ready {
+  .kapi-ctxlist__indicator.is-ready,
+  .kapi-nav__indicator.is-ready {
     transition:
       transform var(--kapi-dur-base) var(--kapi-ease),
       width var(--kapi-dur-base) var(--kapi-ease),

@@ -134,6 +134,7 @@ import { COLLAPSIBLE_PANEL_SLOTS } from "./navigation/collapsiblePanelSlots";
 import { FILTER_PILL_SLOTS } from "./navigation/filterChipsSlots";
 import { STEPS_SLOTS } from "./navigation/stepsSlots";
 import { TABS_SLOTS } from "./navigation/tabsSlots";
+import { NAV_SLOTS } from "./navigation/navSlots";
 import { WIZARD_SLOTS } from "./navigation/wizardSlots";
 import { TABLE_FILTER_SLOTS } from "./data/tableFilterSlots";
 import { AUTOCOMPLETE_SLOTS } from "./inputs/autocompleteSlots";
@@ -238,6 +239,7 @@ export const KAPI_SLOTS = {
   filterPill: FILTER_PILL_SLOTS.parts,
   steps: STEPS_SLOTS.parts,
   tabs: TABS_SLOTS.parts,
+  nav: NAV_SLOTS.parts,
   wizard: WIZARD_SLOTS.parts,
   tableFilter: TABLE_FILTER_SLOTS.parts,
   autocomplete: AUTOCOMPLETE_SLOTS.parts,

@@ -2,6 +2,30 @@
 
 ## 0.32.0
 
+### Agregado
+
+- **`KapiNav`**: una barra de enlaces (superior o lateral) con el aspecto elegible por prop, como
+  el `nav` de Bootstrap. `variant="underline"` (el default) marca el activo con una barra debajo,
+  `"pills"` con una píldora llena y `"tabs"` con pestañas de borde que se apoyan sobre el contenido.
+  La barra y la píldora se deslizan de un enlace a otro con el mismo motor del indicador que usan
+  rail, tabs, segmented y la lista del panel (`useSlidingIndicator`), y con movimiento reducido
+  saltan.
+
+  No es una variante de `KapiTabs`, a propósito: `KapiTabs` es un `tablist` que cambia un panel de
+  la misma página (flechas, roving tabindex, `aria-selected`); una barra de secciones es una lista
+  de enlaces que se recorre con Tab y marca la página actual con `aria-current="page"`. Mezclarlos
+  le hubiera dado a un lector de pantalla el rol equivocado en uno de los dos casos.
+
+  Sigue el contrato de las listas de navegación: `activeId` lo decide la app (normalmente el
+  router) y cada ítem es un `<a href>`, el `<Link>` del router con `render`, o un `<button>` que
+  llama a `onSelect(id)`. Además `orientation` (`horizontal` · `vertical`), `size` (`sm` · `md` ·
+  `lg`, con el alto derivado de los tokens de control), `tone` (cualquier `KapiTone` o una familia
+  de la app), `justify` (`start` · `center` · `end` · `fill` · `justified`), `disabled`, `newTab`
+  y `badge`/`badgeTone`/`badgeLabel` por ítem, y `classNames` por parte (`root`, `list`, `item`,
+  `link`, `indicator`). En horizontal se parte en renglones si no entra; plegarla en un menú en
+  pantallas chicas es de la app. Tipos nuevos: `KapiNavProps`, `KapiNavItem`, `KapiNavVariant`,
+  `KapiNavOrientation`, `KapiNavSize`, `KapiNavJustify` y `KapiNavClassNames`.
+
 ### Cambiado
 
 - **`KapiButton` anima el paso a `loading` y la vuelta.** El texto se desliza hacia abajo y se

@@ -16,6 +16,7 @@ import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
 import { KapiTabs } from "./navigation/KapiTabs";
+import { KapiNav } from "./navigation/KapiNav";
 import { KapiWizard } from "./navigation/KapiWizard";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
@@ -835,6 +836,24 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             ]}
             value="docs"
             onChange={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  nav: (m) => ({
+    // El indicador sólo existe con `underline`/`pills` (el default es `underline`).
+    renders: [
+      {
+        ui: (
+          <KapiNav
+            aria-label="Secciones"
+            items={[
+              { id: "a", label: "Altas", href: "/a" },
+              { id: "b", label: "Bajas", href: "/b" }
+            ]}
+            activeId="a"
             classNames={m}
           />
         )
