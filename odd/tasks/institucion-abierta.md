@@ -114,3 +114,51 @@ institución propio, que la 0.42 no acepta. **La 0.43.0 no está publicada.** Ho
 librería enlazada local (`file:`) en `node_modules` únicamente; `package.json` declara la versión
 honesta, así que un `pnpm install` limpio falla al resolver en vez de instalar una versión
 equivocada en silencio. `DEMO-portal` no es un repo git, así que no hay commit suyo.
+
+**L9** — Decisión del dueño sobre tipografías, 2026-12-02, textual: _«haceo de la mejro forma para
+que la libirar siprote todo sola no qeuir ocosa como fdspewdente de fuente extenr asimepre de
+ultiam desaxargal»_ y _«me gutraba roboto»_. O sea: que la librería lo soporte todo sola, nada
+dependiente de una fuente externa, y de última que se descargue. Resuelto en `6d02b52e`:
+
+- Dos entradas opt-in nuevas con el mecanismo que ya existía (`scripts/standalone-css.mjs` copia la
+  hoja **verbatim**, sin pasarla por Vite, así el `@import` lo resuelve el bundler del consumidor):
+  `@kapiuara/ui/fonts.css` (Roboto Variable) y `@kapiuara/ui/fonts-ucu.css` (Public Sans +
+  Bricolage Grotesque). Peers **opcionales**, como ya lo era Roboto: la regla de cero dependencias
+  de runtime no se toca.
+- El agujero que tapa: `fonts.css` existía pero era **del demo**, fuera de `exports`. La librería
+  nombraba cuatro familias y no publicaba forma de servir ninguna.
+
+**L10** — El defecto que esto destapó, y es el más caro de encontrar: **`@fontsource-variable/x`
+registra la familia con sufijo `" Variable"`.** El preset nombraba `"Public Sans"` y el paquete
+registra `"Public Sans Variable"`: no enganchan. Medido en `DEMO-portal` con el navegador: las dos
+fuentes en `document.fonts`, **cero** pedidos a Google, y todo el texto en **Times New Roman**. Es el
+mismo modo de falla de siempre: el navegador cae al genérico sin avisar y la captura se ve «bien».
+Arreglado nombrando la familia variable primero y la estática detrás, que es el orden que
+`--kapi-font` ya usaba con Roboto. El gate se endureció: un paquete `-variable` sólo acredita la
+familia con sufijo.
+
+**L11** — Lo que el gate exige, y lo que a propósito NO: sólo la **primera** familia de cada stack
+tiene que tener hoja publicada. Las de atrás son degradación elegante («si justo tenés la
+estática»), y exigirlas obligaría a publicar una hoja por cada fallback que alguien liste.
+
+**L12** — Estado verificado de `DEMO-portal` tras el arreglo, leído del navegador:
+`{"pedidosAGoogle": 0, "cuerpoEnKapi": "Public Sans Variable", "titulo": "Bricolage Grotesque
+Variable"}`, con los woff2 emitidos como assets propios del build (26,8 kB y 41,3 kB). Regresión
+visual de la librería: 495 verdes y **cero fotos movidas**, sólo se reselló la huella.
+
+**L13** — Dos defectos más de consumidor, los dos del mismo modo silencioso:
+
+1. `kapiuara-site` **descargaba Nunito y nunca la usaba**: nada pisaba `--kapi-font` y ningún CSS
+   del sitio nombraba esa familia, así que bajaba la fuente entera y renderizaba en `system-ui`.
+   Pasa a Roboto, que es la que el token pide y la que el dueño prefiere (`3ea22d5`).
+2. `ucugestion-v2` ya tiene las dos fuentes (`3e52073`) pero **todavía no se aplican**: usa la 0.42
+   de npm, cuyo preset nombra la familia sin sufijo. Anotado en el código; se resuelve al subir a
+   la 0.43 y ahí se borran las dos importaciones a favor de `@kapiuara/ui/fonts-ucu.css`.
+
+**L14** — Trampa de herramienta, para no repetirla: para ver la librería sin publicar, `link:` **no
+sirve** — el symlink hace que la librería resuelva su propio React y la app muere con
+`Cannot read properties of null (reading 'useMemo')`, dos copias de React. Va `file:`, que copia al
+store y deduplica los peers; el precio es que hay que **reinstalar después de cada build** de la
+librería, porque la copia no se actualiza sola. Y si falta un paquete de fuente, el build del
+consumidor **se cae en PostCSS** al no resolver el `@import`: ruidoso, que es el modo de falla
+correcto.
