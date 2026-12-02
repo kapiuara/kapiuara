@@ -7,6 +7,10 @@
 - **`KapiContextSlot` en celular (drawer) se cierra con Escape**, igual que con el fondo o el botón
   de plegar, y avisa `onOpenChange(false)`. En escritorio el panel es persistente y Escape no lo
   pliega.
+- **Un modal ya no se vacía mientras anima la salida.** Si el padre limpiaba el contenido al cerrar
+  (`{item && …}`, `title={item?.nombre}`), el diálogo seguía montado con `data-closing` y dibujaba
+  las props vacías. `KapiModal`, `KapiConfirm`, `KapiSplitModal`, `KapiOffcanvas` y `KapiPopover`
+  dibujan, mientras salen, lo último que mostraron abiertos.
 
 ## 0.33.1
 

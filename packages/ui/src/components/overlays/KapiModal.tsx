@@ -15,7 +15,7 @@ import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { dialogNameProps, modalClasses, resolveDismiss, type KapiModalSize } from "./dialogUtils";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
-import { useExitPresence } from "./useExitPresence";
+import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import "./KapiModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -102,7 +102,9 @@ export type KapiModalProps = {
 export const KapiModal = ({ open, ...props }: KapiModalProps) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const { present, closing } = useExitPresence(open, dialogRef);
-  return present ? <ModalDialog {...props} dialogRef={dialogRef} closing={closing} /> : null;
+  // Saliendo dibuja lo último que mostró abierto: el padre puede haber limpiado el contenido.
+  const shown = useFrozenWhileClosing(props, closing);
+  return present ? <ModalDialog {...shown} dialogRef={dialogRef} closing={closing} /> : null;
 };
 
 /** Props internas de `ModalDialog` (no son API pública). */

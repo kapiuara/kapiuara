@@ -11,7 +11,7 @@ import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import type { KapiCloseReason } from "../closeReason";
 import { usePlacement } from "../../hooks/usePlacement";
 import { KapiOverlayPortal } from "./overlayPortal";
-import { useExitPresence } from "./useExitPresence";
+import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
 import type { KapiPopoverAlign, KapiPopoverSide } from "./popoverLogic";
@@ -88,6 +88,8 @@ export function KapiPopover({
 
   // Montado mientras abierto o animando la salida (el CSS de `data-closing` define la duración).
   const { present, closing } = useExitPresence(open, popRef);
+  // Saliendo dibuja lo último que mostró abierto: el padre puede haber limpiado el contenido.
+  const content = useFrozenWhileClosing(children, closing);
 
   useLayoutEffect(() => {
     setRoot(present ? resolveKapiRoot(anchorRef.current) : null);
@@ -132,7 +134,7 @@ export function KapiPopover({
         style={{ ...styleProp, ...style }}
         onKeyDown={onLayerKeyDown}
       >
-        {children}
+        {content}
       </div>
     </KapiOverlayPortal>
   );

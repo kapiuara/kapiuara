@@ -49,7 +49,7 @@ import {
   type KapiOffcanvasSide
 } from "./offcanvasSide";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
-import { useExitPresence } from "./useExitPresence";
+import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
 import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
@@ -503,13 +503,17 @@ export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasP
     }
   }, [phase, id]);
 
+  // Saliendo dibuja lo último que mostró abierto: el padre puede haber limpiado el contenido. Mira
+  // `open` y no `phase`: la fase pasa a `exit` en un layout effect, un render DESPUÉS de las props
+  // ya limpias, y ese render habría recordado el contenido vacío.
+  const shown = useFrozenWhileClosing(props, !open);
   const root = usePortalRoot();
   if (phase === "unmounted" || !root) return null;
   const textDir = resolveDirection(root, providerDir);
 
   return createPortal(
     <OffcanvasDialog
-      {...props}
+      {...shown}
       textDir={textDir}
       side={resolveOffcanvasSide(side, textDir)}
       stackId={id}

@@ -19,6 +19,7 @@ import { KapiConfirm } from "./KapiConfirm";
 import { KapiModal } from "./KapiModal";
 import { KapiPopover } from "./KapiPopover";
 import { KapiSplitModal } from "./KapiSplitModal";
+import { KapiOffcanvas } from "./KapiOffcanvas";
 import { EXIT_SAFETY_MARGIN_MS } from "./exitPresenceLogic";
 
 const realGetComputedStyle = window.getComputedStyle.bind(window);
@@ -191,5 +192,138 @@ describe("KapiModal saliendo", () => {
     fireEvent.mouseDown(dialog);
     fireEvent.click(dialog);
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+/*
+ * El padre suele limpiar lo que mostraba al cerrar (`{item && …}`, `title={item?.nombre}`). El overlay
+ * sigue montado mientras anima la salida, así que si dibujara las props de ahora se vaciaría en
+ * pleno fade. Mientras sale, dibuja lo último que mostró abierto.
+ */
+type Item = { nombre: string } | null;
+
+const PopoverFrozen = ({ open, item }: { open: boolean; item: Item }) => {
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={anchorRef} type="button">
+        Ancla
+      </button>
+      <KapiPopover open={open} anchorRef={anchorRef} onClose={() => {}} aria-label="Panel">
+        {item && <p>Cuerpo de {item.nombre}</p>}
+      </KapiPopover>
+    </>
+  );
+};
+
+type FrozenCase = {
+  name: string;
+  render: (open: boolean, item: Item) => React.ReactElement;
+  query: () => HTMLElement;
+  /** Textos que dependen de `item`: título, cuerpo, pie. */
+  texts: (nombre: string) => string[];
+};
+
+const FROZEN: FrozenCase[] = [
+  {
+    name: "KapiModal",
+    render: (open, item) => (
+      <KapiModal
+        open={open}
+        title={item?.nombre}
+        footer={item && <span>Pie de {item.nombre}</span>}
+        onClose={() => {}}
+      >
+        {item && <p>Cuerpo de {item.nombre}</p>}
+      </KapiModal>
+    ),
+    query: () => screen.getByRole("dialog", { hidden: true }),
+    texts: (n) => [n, `Cuerpo de ${n}`, `Pie de ${n}`]
+  },
+  {
+    name: "KapiConfirm",
+    render: (open, item) => (
+      <KapiConfirm
+        open={open}
+        title={item ? `¿Borrar ${item.nombre}?` : ""}
+        onConfirm={() => {}}
+        onClose={() => {}}
+      />
+    ),
+    query: () => screen.getByRole("dialog", { hidden: true }),
+    texts: (n) => [`¿Borrar ${n}?`]
+  },
+  {
+    name: "KapiSplitModal",
+    render: (open, item) => (
+      <KapiSplitModal open={open} title={item?.nombre} onClose={() => {}}>
+        {item && <p>Cuerpo de {item.nombre}</p>}
+      </KapiSplitModal>
+    ),
+    query: () => screen.getByRole("dialog", { hidden: true }),
+    texts: (n) => [n, `Cuerpo de ${n}`]
+  },
+  {
+    name: "KapiPopover",
+    render: (open, item) => <PopoverFrozen open={open} item={item} />,
+    query: () => screen.getByRole("dialog", { name: "Panel", hidden: true }),
+    texts: (n) => [`Cuerpo de ${n}`]
+  }
+];
+
+describe.each(FROZEN)("$name saliendo conserva el contenido", (c) => {
+  it("si el padre limpia el contenido al cerrar, la salida sigue mostrando el último", () => {
+    stubExitCss();
+    const { rerender } = renderKapi(c.render(true, { nombre: "Ana" }));
+    rerender(c.render(false, null));
+    expect(c.query()).toHaveAttribute("data-closing");
+    for (const t of c.texts("Ana")) expect(screen.getByText(t)).toBeInTheDocument();
+  });
+
+  it("abierto sigue dibujando las props de ahora (y reabrir toma las nuevas)", () => {
+    stubExitCss();
+    const { rerender } = renderKapi(c.render(true, { nombre: "Ana" }));
+    rerender(c.render(true, { nombre: "Beto" }));
+    for (const t of c.texts("Beto")) expect(screen.getByText(t)).toBeInTheDocument();
+    rerender(c.render(false, null));
+    rerender(c.render(true, { nombre: "Carla" }));
+    expect(c.query()).not.toHaveAttribute("data-closing");
+    for (const t of c.texts("Carla")) expect(screen.getByText(t)).toBeInTheDocument();
+  });
+});
+
+describe("KapiOffcanvas saliendo conserva el contenido", () => {
+  /** Simula la transición de salida del panel: sin ella el offcanvas se desmonta en el acto. */
+  const stubTransition = () =>
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) => {
+      const real = realGetComputedStyle(el, pseudo);
+      const exit: Record<string, string> = { transitionDuration: "0.15s", transitionDelay: "0s" };
+      return new Proxy(real, {
+        get: (t, k) => {
+          if (typeof k === "string" && k in exit) return exit[k];
+          const v: unknown = Reflect.get(t, k, t);
+          return typeof v === "function" ? v.bind(t) : v;
+        }
+      });
+    });
+
+  const ui = (open: boolean, item: Item) => (
+    <KapiOffcanvas
+      open={open}
+      title={item?.nombre}
+      footer={item && <span>Pie de {item.nombre}</span>}
+      onClose={() => {}}
+    >
+      {item && <p>Cuerpo de {item.nombre}</p>}
+    </KapiOffcanvas>
+  );
+
+  it("si el padre limpia el contenido al cerrar, la salida sigue mostrando el último", () => {
+    stubTransition();
+    const { rerender } = renderKapi(ui(true, { nombre: "Ana" }));
+    rerender(ui(false, null));
+    expect(screen.getByText("Cuerpo de Ana")).toBeInTheDocument();
+    expect(screen.getByText("Pie de Ana")).toBeInTheDocument();
+    expect(screen.getByText("Ana")).toBeInTheDocument();
   });
 });
