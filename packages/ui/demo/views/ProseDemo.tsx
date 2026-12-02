@@ -1,0 +1,124 @@
+import { KapiCallout, KapiCodeBlock } from "@kapiuara/ui";
+import "../../src/styles/prose.css";
+import { DemoPage } from "./DemoPage";
+
+const COMANDO = `pnpm --filter @kapiuara/ui build
+pnpm --filter @kapiuara/ui check:package`;
+
+/** Un artículo de wiki con la capa de prosa: notas de los cuatro tonos y código con la barra compacta. */
+export const ProseDemo = () => (
+  <DemoPage
+    title="Prosa y notas"
+    subtitle="Un documento con prose.css: notas de los cuatro tonos y un bloque de código con la barra compacta."
+  >
+    <article className="kapi-prose">
+      <h2>Publicar una versión</h2>
+      <p>
+        El release lo corta un tag. Antes de taggear, el paquete tiene que pasar el gate entero en la máquina
+        que publica.
+      </p>
+      <KapiCallout title="Qué entra en cada versión">
+        <p>
+          Lo dice el <code>CHANGELOG.md</code> del paquete, bajo su número.
+        </p>
+      </KapiCallout>
+      <KapiCallout tone="success" title="Consejo">
+        Corre un solo gate a la vez: dos suites en paralelo fallan por tiempo, no por aserción.
+      </KapiCallout>
+      <KapiCallout tone="warning" title="Antes de taggear">
+        <ul>
+          <li>La versión del tag coincide con la del paquete.</li>
+          <li>Esa versión no está publicada todavía.</li>
+        </ul>
+      </KapiCallout>
+      <KapiCallout tone="danger" title="No muevas un tag publicado">
+        Un tag es de un solo uso: si hace falta corregir, se corta la versión siguiente.
+      </KapiCallout>
+      <KapiCodeBlock code={COMANDO} lang="sh" title="gate.sh" size="sm" />
+    </article>
+  </DemoPage>
+);
+
+const FILAS = [
+  ["Inscripción", "Alumno", "Bedelía", "3 días hábiles", "Portal", "Sí", "No", "Res. 12/24", "TRM-INS-0001"],
+  [
+    "Equivalencias",
+    "Alumno",
+    "Secretaría Académica",
+    "30 días",
+    "Mesa de Entradas",
+    "No",
+    "Sí",
+    "Res. 4/23",
+    "TRM-EQV-0002"
+  ],
+  [
+    "Certificado de alumno regular",
+    "Alumno",
+    "Bedelía",
+    "1 día hábil",
+    "Portal",
+    "Sí",
+    "No",
+    "—",
+    "TRM-CER-0003"
+  ],
+  [
+    "Cambio de plan",
+    "Alumno",
+    "Consejo Directivo",
+    "45 días",
+    "Mesa de Entradas",
+    "No",
+    "Sí",
+    "Res. 9/22",
+    "TRM-PLN-0004"
+  ]
+];
+const COLUMNAS = ["Trámite", "Inicia", "Resuelve", "Plazo", "Canal", "En línea", "Firma", "Norma", "Código"];
+/** La ancha suma dos columnas de identificadores largos, que no se parten: su mínimo pasa la columna. */
+const ANCHAS = ["Expediente modelo", "Plantilla de resolución"];
+const anchas = (fila: string[]) => [`EXP-2026-${fila[8]}-0000001`, `resolucion-${fila[8]}-plantilla.docx`];
+
+/* La ancha scrollea, y un marco que scrollea tiene que poder tomar foco: `tabIndex` + nombre. */
+const Tabla = ({ ancha = false }: { ancha?: boolean }) => (
+  <table {...(ancha ? { tabIndex: 0, "aria-label": "Trámites y sus plantillas" } : {})}>
+    <thead>
+      <tr>
+        {(ancha ? [...COLUMNAS, ...ANCHAS] : COLUMNAS).map((c) => (
+          <th key={c}>{c}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {FILAS.map((fila) => (
+        <tr key={fila[0]}>
+          {(ancha ? [...fila, ...anchas(fila)] : fila).map((celda, i) => (
+            <td key={i}>{celda}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+/** Tablas de un documento: la ancha scrollea dentro de la columna; rayada y densa son opt-in. */
+export const ProseTablesDemo = () => (
+  <DemoPage
+    title="Tablas en prosa"
+    subtitle="Una tabla de Markdown sin envolver: scrollea dentro de la columna. Rayada y densa se piden en el contenedor."
+  >
+    <article className="kapi-prose">
+      <h2>Tabla ancha</h2>
+      <Tabla ancha />
+    </article>
+    <article className="kapi-prose kapi-prose--striped">
+      <h2>Rayada</h2>
+      <Tabla />
+    </article>
+    <article className="kapi-prose kapi-prose--striped kapi-prose--dense">
+      <h2>Rayada y densa</h2>
+      <Tabla />
+    </article>
+  </DemoPage>
+);

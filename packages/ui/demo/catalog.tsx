@@ -52,6 +52,8 @@ const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
 const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
 const ToneFamiliesDemo = view(() => import("./views/ToneFamiliesDemo"), "ToneFamiliesDemo");
 const DocToolingDemo = view(() => import("./views/DocToolingDemo"), "DocToolingDemo");
+const ProseDemo = view(() => import("./views/ProseDemo"), "ProseDemo");
+const ProseTablesDemo = view(() => import("./views/ProseDemo"), "ProseTablesDemo");
 const SheetDemo = view(() => import("./views/SheetDemo"), "SheetDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
 const NavDemo = view(() => import("./views/NavDemo"), "NavDemo");
@@ -128,6 +130,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "texto", label: "Texto y cajas", render: () => <TextPrimitivesDemo /> },
       { id: "familias-tono", label: "Familias de tono", render: () => <ToneFamiliesDemo /> },
       { id: "documentacion", label: "Documentación", render: () => <DocToolingDemo /> },
+      { id: "prosa", label: "Prosa y notas", render: () => <ProseDemo /> },
+      { id: "prosa-tablas", label: "Tablas en prosa", render: () => <ProseTablesDemo /> },
       { id: "playground", label: "Playground", render: () => <PlaygroundDemo /> },
       { id: "props", label: "Referencia de props", render: () => <PropsReferenceDemo /> }
     ]
