@@ -5,8 +5,8 @@ import { AUTH_LAYOUT_SLOTS } from "./authLayoutSlots";
 import "./KapiAuthLayout.css";
 
 /**
- * Partes de `KapiAuthLayout` que acepta `classNames`: `root`, `band`, `brand`, `aside`, `main`,
- * `form` y `footer`.
+ * Partes de `KapiAuthLayout` que acepta `classNames`: `root`, `band`, `top`, `brand`, `actions`,
+ * `copy`, `eyebrow`, `headline`, `lead`, `aside`, `main`, `form` y `footer`.
  */
 export type KapiAuthLayoutClassNames = {
   [P in keyof typeof AUTH_LAYOUT_SLOTS.parts]?: string | undefined;
@@ -24,9 +24,24 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
    */
   brand?: ReactNode;
   /**
-   * Texto de la banda: qué es el sistema, a qué se accede. En escritorio ocupa la columna de la
-   * marca; en el celular va compacto en la banda de arriba. Va fuera del `<main>`: usá párrafos
-   * o, como mucho, un `<h2>`; el `<h1>` es de la pantalla y va en `children`.
+   * Controles en el extremo final de la fila de la marca (el cambio de tema, el idioma). Van en
+   * la tinta de la banda.
+   */
+  bandActions?: ReactNode;
+  /** Volanta: línea corta en mayúsculas sobre el titular («Acceso único»), en el color de acento. */
+  eyebrow?: ReactNode;
+  /**
+   * Titular grande de la banda. Se dibuja como `<p>`: el `<h1>` es de la pantalla y va en
+   * `children`. La parte que se marca con `<em>` va en el color de acento
+   * (`--kapi-authlayout-accent`) y sin itálica: `<>Una cuenta para <em>todo</em></>`.
+   */
+  headline?: ReactNode;
+  /** Bajada bajo el titular: una o dos líneas que explican a qué se accede. */
+  lead?: ReactNode;
+  /**
+   * Texto libre de la banda, debajo de la bajada: qué es el sistema, a qué se accede. En
+   * escritorio ocupa la columna de la marca; en el celular va compacto en la banda de arriba. Va
+   * fuera del `<main>`: usá párrafos; el `<h1>` es de la pantalla y va en `children`.
    */
   aside?: ReactNode;
   /**
@@ -55,6 +70,13 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
    * @default "26rem"
    */
   formWidth?: KapiGap | undefined;
+  /**
+   * Superficie de la columna del formulario: `"card"` lo pone sobre una tarjeta elevada (fondo,
+   * borde, radio, sombra y relleno, cada uno con su variable `--kapi-authlayout-card-*`);
+   * `"plain"` lo deja sobre el fondo de la página.
+   * @default "plain"
+   */
+  formSurface?: "card" | "plain" | undefined;
 };
 
 /**
@@ -67,14 +89,35 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
  *   con el pie abajo.
  * - Celular (≤ 768px): una columna. La banda pasa arriba, compacta, y el formulario sigue.
  *
- * Landmarks: `children` va en el único `<main>` (con `tabindex="-1"`, destino de
- * `KapiSkipLink`); `footer` es el `contentinfo`. La banda queda fuera de los dos. El fondo de la
- * banda se pisa con `--kapi-auth-band-bg` y su tinta con `--kapi-auth-band-fg`.
+ * Landmarks: la banda es un `<header>` (el `banner` de la página: marca, acciones, volanta,
+ * titular y bajada); `children` va en el único `<main>` (con `tabindex="-1"`, destino de
+ * `KapiSkipLink`); `footer` es el `contentinfo`. Ningún texto queda fuera de un landmark. Con
+ * `mainAs` distinto de `"main"` (el marco dentro de otra página), el `<header>` queda adentro del
+ * landmark de afuera y deja de ser `banner`, que es lo correcto.
+ *
+ * Variables CSS (se cambian en una raíz `.kapi`, en `brandTheme.tokens` o con `style`; nunca
+ * pisando selectores). Todas tienen default en un token:
+ * - Página: `--kapi-authlayout-bg` (`--kapi-bg`).
+ * - Banda: `--kapi-authlayout-band-bg` (degradé del primario), `--kapi-authlayout-band-fg`
+ *   (`--kapi-primary-fg`), `--kapi-authlayout-band-muted` (la bajada: la tinta de la banda al
+ *   82%), `--kapi-authlayout-band-padding` (`--kapi-space-18`), `--kapi-authlayout-accent`
+ *   (volanta y `<em>` del titular; por defecto la tinta de la banda).
+ * - Titular: `--kapi-authlayout-headline-font` (`--kapi-font-heading`) y
+ *   `--kapi-authlayout-headline-size` (de `--kapi-fs-2xl` a `--kapi-fs-4xl` según el ancho).
+ * - Formulario: `--kapi-authlayout-form-width` (`26rem`, también con `formWidth`).
+ * - Tarjeta (`formSurface="card"`): `--kapi-authlayout-card-bg` (`--kapi-card`),
+ *   `--kapi-authlayout-card-border` (`--kapi-line`), `--kapi-authlayout-card-radius`
+ *   (`--kapi-radius`), `--kapi-authlayout-card-shadow` (`--kapi-shadow-card`) y
+ *   `--kapi-authlayout-card-padding` (`--kapi-space-14` `--kapi-space-12`).
  *
  * ```tsx
  * <KapiAuthLayout
  *   brand={<MiLogo />}
- *   aside={<p>Un solo acceso para todas tus aplicaciones.</p>}
+ *   bandActions={<MiCambioDeTema />}
+ *   eyebrow="Acceso único"
+ *   headline={<>Una cuenta para <em>todas tus aplicaciones</em></>}
+ *   lead="Ingresa una vez y entra a todo."
+ *   formSurface="card"
  *   footer={<span>Conexión segura</span>}
  * >
  *   <h1>Ingresar</h1>
@@ -88,28 +131,59 @@ export function KapiAuthLayout({
   className,
   style,
   brand,
+  bandActions,
+  eyebrow,
+  headline,
+  lead,
   aside,
   children,
   footer,
   mainId,
   mainAs: Contenido = "main",
   formWidth,
+  formSurface = "plain",
   ...rest
 }: KapiAuthLayoutProps) {
   const ancho = gapValue(formWidth);
-  const rootStyle = ancho === undefined ? style : ({ "--kapi-auth-form": ancho, ...style } as CSSProperties);
+  const rootStyle =
+    ancho === undefined ? style : ({ "--kapi-authlayout-form-width": ancho, ...style } as CSSProperties);
+  const hasTop = brand != null || bandActions != null;
+  const hasCopy = eyebrow != null || headline != null || lead != null || aside != null;
   return (
     <div {...rest} ref={ref} {...slot(AUTH_LAYOUT_SLOTS, "root", classNames, className)} style={rootStyle}>
-      <div {...slot(AUTH_LAYOUT_SLOTS, "band", classNames)}>
-        {brand != null && <div {...slot(AUTH_LAYOUT_SLOTS, "brand", classNames)}>{brand}</div>}
-        {aside != null && <div {...slot(AUTH_LAYOUT_SLOTS, "aside", classNames)}>{aside}</div>}
-      </div>
+      <header {...slot(AUTH_LAYOUT_SLOTS, "band", classNames)}>
+        {hasTop && (
+          <div {...slot(AUTH_LAYOUT_SLOTS, "top", classNames)}>
+            {brand != null && <div {...slot(AUTH_LAYOUT_SLOTS, "brand", classNames)}>{brand}</div>}
+            {bandActions != null && (
+              <div {...slot(AUTH_LAYOUT_SLOTS, "actions", classNames)}>{bandActions}</div>
+            )}
+          </div>
+        )}
+        {hasCopy && (
+          <div {...slot(AUTH_LAYOUT_SLOTS, "copy", classNames)}>
+            {eyebrow != null && <p {...slot(AUTH_LAYOUT_SLOTS, "eyebrow", classNames)}>{eyebrow}</p>}
+            {headline != null && <p {...slot(AUTH_LAYOUT_SLOTS, "headline", classNames)}>{headline}</p>}
+            {lead != null && <p {...slot(AUTH_LAYOUT_SLOTS, "lead", classNames)}>{lead}</p>}
+            {aside != null && <div {...slot(AUTH_LAYOUT_SLOTS, "aside", classNames)}>{aside}</div>}
+          </div>
+        )}
+      </header>
       <Contenido
         {...slot(AUTH_LAYOUT_SLOTS, "main", classNames)}
         {...(mainId === undefined ? {} : { id: mainId })}
         tabIndex={-1}
       >
-        <div {...slot(AUTH_LAYOUT_SLOTS, "form", classNames)}>{children}</div>
+        <div
+          {...slot(
+            AUTH_LAYOUT_SLOTS,
+            "form",
+            classNames,
+            formSurface === "card" ? "kapi-auth__form--card" : undefined
+          )}
+        >
+          {children}
+        </div>
       </Contenido>
       {footer != null && <footer {...slot(AUTH_LAYOUT_SLOTS, "footer", classNames)}>{footer}</footer>}
     </div>

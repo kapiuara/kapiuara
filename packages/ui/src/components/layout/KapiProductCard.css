@@ -6,20 +6,37 @@
     flex-direction: column;
     overflow: hidden;
   }
-  /* Área de medios con proporción fija: todas las tiles de una grilla miden lo mismo, haya logo o no. */
+  /* Área de medios con proporción fija: todas las tiles de una grilla miden lo mismo, haya logo o no.
+     Fondo, borde, proporción y margen son variables `--kapi-productcard-media-*` (default en un
+     token): una app con un panel de marca para los logos las cambia sin pisar selectores. */
   .kapi-productcard__media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--kapi-productcard-media-ratio, 16 / 9);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--kapi-space-8);
-    background: var(--kapi-surface);
-    border-bottom: 1px solid var(--kapi-line);
+    padding: var(--kapi-productcard-media-padding, var(--kapi-space-8));
+    background: var(--kapi-productcard-media-bg, var(--kapi-surface));
+    border-bottom: 1px solid var(--kapi-productcard-media-border, var(--kapi-line));
   }
   .kapi-productcard__logo {
     display: block;
     width: 100%;
     height: 100%;
+    object-fit: contain;
+  }
+  /* `mediaFit="cover"`: el logo llena el área de borde a borde. */
+  .kapi-productcard__media--cover {
+    padding: 0;
+  }
+  .kapi-productcard__logo--cover {
+    object-fit: cover;
+  }
+  /* `symbol`: la imagen llena el recuadro del ícono (el recuadro dimensiona glifos, no imágenes). */
+  .kapi-productcard__symbol {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
     object-fit: contain;
   }
   .kapi-productcard__badges {
@@ -47,7 +64,13 @@
     color: var(--kapi-ink);
     overflow-wrap: anywhere;
   }
+  /* Una línea: si trae un ícono (la etiqueta de una versión), va alineado al texto. */
   .kapi-productcard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    font-variant-numeric: tabular-nums;
     font-size: var(--kapi-fs-xs);
     font-weight: 600;
     color: var(--kapi-muted);
