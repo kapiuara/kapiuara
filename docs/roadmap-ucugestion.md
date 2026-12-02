@@ -2,7 +2,7 @@
 
 Qué necesita el front de gestión (`ucugestionfront`) y los otros consumidores (Portal, wiki,
 digesto) de `@kapiuara/ui`, y qué hay hoy. Relevado el 2026-12-01 sobre `ucugestionfront/src`
-(unos 1.364 archivos JS/JSX, sin TypeScript) y sobre `@kapiuara/ui` 0.33.1.
+(unos 1.364 archivos JS/JSX, sin TypeScript) y sobre `@kapiuara/ui` 0.33.1; estados al día con 0.36.0.
 
 ## Qué usa gestión hoy
 
@@ -36,7 +36,7 @@ O organismo · P plantilla.
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------ | ----- |
 | Grilla `Row`/`Col` (gestión)                                                      | `KapiGrid`, `KapiCol`, `KapiStack`, `KapiCluster`                                              | ✅     | P     |
 | Tarjeta (gestión)                                                                 | `KapiCard` + `Header`/`Body`/`Footer`                                                          | ✅     | M     |
-| Tarjeta como enlace, con `as`/`render` (wiki, Portal)                             | `KapiAccessCard` (sin `render`), `KapiCard` (siempre `div`)                                    | 🟡     | M     |
+| Tarjeta como enlace, con `as`/`render` (wiki, Portal)                             | `KapiCard render` (desde 0.34), `KapiAccessCard`                                               | ✅     | M     |
 | Botón, botón de ícono, grupo (gestión)                                            | `KapiButton`, `KapiIconButton`, `KapiInputGroup`                                               | ✅     | A     |
 | Input, textarea, label, checkbox, switch, radio (gestión)                         | `KapiInput`, `KapiTextarea`, `KapiField`, `KapiCheckbox`, `KapiSwitch`, `KapiRadio`            | ✅     | A     |
 | Contraseña con mostrar/ocultar (gestión)                                          | `KapiInput reveal`                                                                             | ✅     | A     |
@@ -44,10 +44,10 @@ O organismo · P plantilla.
 | Select simple, múltiple y con búsqueda remota (gestión)                           | `KapiSelect` (`multiple`, `loadOptions`), `KapiAutocomplete`, `KapiTagInput`                   | ✅     | M     |
 | Badge / píldora de estado (gestión)                                               | `KapiBadge`, `KapiTag`                                                                         | ✅     | A     |
 | Alerta (gestión)                                                                  | `KapiAlert`                                                                                    | ✅     | M     |
-| Callout de documentación: borde izquierdo, ícono, contenido rico (wiki)           | `KapiAlert` sin aspecto callout                                                                | 🟡     | M     |
+| Callout de documentación: borde izquierdo, ícono, contenido rico (wiki)           | `KapiCallout` (desde 0.35)                                                                     | ✅     | M     |
 | Spinner, skeleton, overlay de carga (gestión)                                     | `KapiSpinner`, `KapiSkeleton`, `KapiLoading`                                                   | ✅     | A     |
 | Modal, pantalla completa, offcanvas con formulario (gestión)                      | `KapiModal` (`size="full"`), `KapiOffcanvas`, `KapiCanvasForm`                                 | ✅     | O     |
-| Modal que conserva el contenido mientras anima la salida (Portal)                 | `useExitPresence` mantiene montado pero no congela los hijos                                   | 🟡     | O     |
+| Modal que conserva el contenido mientras anima la salida (Portal)                 | `useExitPresence` congela los hijos en la salida (desde 0.34)                                  | ✅     | O     |
 | Confirmación imperativa, reemplazo de sweetalert2 (208 archivos)                  | `kapiConfirm()` + `KapiDialogHost`                                                             | ✅     | O     |
 | Toast (gestión)                                                                   | `KapiToastContainer` + store                                                                   | ✅     | M     |
 | Pestañas (gestión)                                                                | `KapiTabs`, `KapiNav` (compuesto, como reactstrap)                                             | ✅     | M     |
@@ -55,7 +55,7 @@ O organismo · P plantilla.
 | Wizard / stepper (gestión)                                                        | `KapiWizard`, `KapiSteps`                                                                      | ✅     | O     |
 | Tooltip, popover, dropdown, menú contextual (gestión)                             | `KapiTooltip`, `KapiPopover`, `KapiMenuButton`, `KapiContextMenu`                              | ✅     | M     |
 | Anclaje de popovers dentro de contenedores con scroll (Portal)                    | `usePlacement` escucha scroll en captura                                                       | ✅     | —     |
-| Menú de cuenta anclado a su disparador fuera del rail (Portal)                    | `KapiAccountMenu` usa coordenadas fijas del rail                                               | ❌ bug | O     |
+| Menú de cuenta anclado a su disparador fuera del rail (Portal)                    | `KapiAccountMenu placement` (desde 0.34)                                                       | ✅     | O     |
 | Acordeón, collapse (gestión)                                                      | `KapiAccordion`, `KapiCollapse`                                                                | ✅     | M     |
 | ListGroup (gestión, 59 archivos)                                                  | `KapiPanelList`, `KapiDescriptionList` cubren parte                                            | 🟡     | M     |
 | Progreso, timeline, countdown, avatar, estadística (gestión)                      | `KapiProgress`, `KapiTimeline`, `KapiCountdown`, `KapiAvatar`, `KapiStat`                      | ✅     | A/M   |
@@ -75,14 +75,14 @@ O organismo · P plantilla.
 | Paleta: `onQueryChange`, resaltado del texto buscado, descripción por ítem (wiki) | —                                                                                              | ❌     | O     |
 | Barra inferior de pestañas para apps móviles, suelta (Portal)                     | sólo el rail dentro de `KapiShell`                                                             | 🟡     | O     |
 | Índice `KapiToc` con `scrollRoot` y `sticky` (wiki, digesto)                      | mide contra la ventana                                                                         | ❌     | M     |
-| Tablas de prosa: marco con scroll, cabecera teñida, rayado, densa (wiki, digesto) | `prose.css` con tabla básica                                                                   | 🟡     | T/A   |
-| Reglas de impresión de la prosa (digesto)                                         | no hay `@media print`                                                                          | ❌     | T     |
+| Tablas de prosa: marco con scroll, cabecera teñida, rayado, densa (wiki, digesto) | `prose.css`: marco, cabecera teñida; scroll y variantes opt-in (desde 0.35)                    | ✅     | T/A   |
+| Reglas de impresión de la prosa (digesto)                                         | `prose.css` con `@media print` (desde 0.35)                                                    | ✅     | T     |
 | `KapiRoot` siguiendo al sistema + interruptor de tema (wiki)                      | sigue al sistema por defecto; no hay interruptor suelto                                        | 🟡     | A     |
-| `KapiCodeBlock` con barra más chica (wiki)                                        | barra fija                                                                                     | ❌     | M     |
-| Cajón / `KapiContextSlot` que cierra con Esc (wiki)                               | el offcanvas sí; el slot en modo cajón no                                                      | ❌ bug | O     |
+| `KapiCodeBlock` con barra más chica (wiki)                                        | `KapiCodeBlock size="sm"` (desde 0.35)                                                         | ✅     | M     |
+| Cajón / `KapiContextSlot` que cierra con Esc (wiki)                               | el slot en modo cajón cierra con Esc (desde 0.34)                                              | ✅     | O     |
 | Árbol con texto en varias líneas y guías por nivel (wiki)                         | siempre elipsis, sin guías                                                                     | ❌     | O     |
 
-**Cuenta:** 46 necesidades: 26 ✅, 10 🟡, 10 ❌ (2 de ellas son bugs).
+**Cuenta:** 47 necesidades: 36 ✅, 5 🟡, 6 ❌ (con 0.36.0; en 0.33.1 eran 28 ✅, 9 🟡, 10 ❌, 2 de ellas bugs).
 
 ## Lo que pidió la migración del Digesto
 
@@ -93,7 +93,7 @@ tienen que pasar a la librería:
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----- |
 | `KapiStack` / `KapiCluster` con `render` (`nav`, `li`, `<Link>`)                                                                                  | sólo `div`                             | P     |
 | Grilla de N columnas iguales por breakpoint (`cols={{ base, sm, md, lg }}`)                                                                       | `KapiGrid` con `cols` fijo o `min`     | P     |
-| `KapiAnchor underline="hover" \| "never"`: tipado pero sin estilo                                                                                 | ❌ bug                                 | A     |
+| `KapiAnchor underline="hover" \| "never"`: tipado pero sin estilo                                                                                 | ✅ desde 0.36                          | A     |
 | Botón de copiar con aspecto de enlace + `copyText` exportado                                                                                      | `KapiCopyButton`                       | 🟡    | A   |
 | Botón sin estilo (reset accesible)                                                                                                                | —                                      | A     |
 | Marco simple: cabecera + barra lateral que se pliega en celular                                                                                   | `KapiShell` es rail + panel            | P     |
@@ -103,12 +103,13 @@ tienen que pasar a la librería:
 | `KapiAlert` con tono neutro                                                                                                                       | sólo cuatro tonos                      | M     |
 | `KapiBadge` con variante `outline`                                                                                                                | `subtle` / `solid`                     | A     |
 | `KapiList` (lista con ícono/marcador)                                                                                                             | —                                      | M     |
-| `brandTheme` no puede fijar los colores derivados (bordes, texto apagado, divisores, fondos de alerta): van inline y la app necesita `!important` | ❌ defecto de diseño                   | T     |
-| `KapiOffcanvas` ocupa todo el ancho ≤768px sin opción                                                                                             | fijo                                   | O     |
-| `KapiNumberStepper` no puede quedar vacío                                                                                                         | —                                      | A     |
-| `KapiSelect` no se puede deseleccionar (verificar `clearable`)                                                                                    | por verificar                          | M     |
+| `brandTheme` no puede fijar los colores derivados (bordes, texto apagado, divisores, fondos de alerta): van inline y la app necesita `!important` | ✅ desde 0.36 (`tokens`)               | T     |
+| `KapiOffcanvas` ocupa todo el ancho ≤768px sin opción                                                                                             | ✅ desde 0.36 (`fullWidthBelow`)       | O     |
+| `KapiNumberStepper` no puede quedar vacío                                                                                                         | ✅ desde 0.36 (`allowEmpty`)           | A     |
+| `KapiSelect` no se puede deseleccionar (verificar `clearable`)                                                                                    | ✅ desde 0.36 (`allowDeselect`)        | M     |
 
-Prioridad: los dos bugs (`underline` y `brandTheme`) y lo que comparten Portal y wiki.
+Prioridad: los dos bugs (`underline` y `brandTheme`) y lo que comparten Portal y wiki. Los dos
+bugs y los tres huecos de formulario salieron en 0.36.0.
 
 ## Orden de trabajo
 
