@@ -190,6 +190,19 @@ describe("KapiAppLauncher", () => {
     expect(screen.getByRole("button", { name: "Productos" })).toBeInTheDocument();
   });
 
+  it("`labels.tile` cambia el nombre accesible de cada tile y conserva el nombre visible y el estado", async () => {
+    const { user } = renderKapi(
+      <KapiAppLauncher items={APPS} currentId="correo" labels={{ tile: "Ingresar a {name}" }} />
+    );
+    const panel = await openLauncher(user);
+    expect(within(panel).getByRole("button", { name: "Ingresar a Correo (actual)" })).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("button", { name: "Ingresar a Notas (no disponible)" })
+    ).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: /^Ingresar a Documentos / })).toBeInTheDocument();
+    expect(await axe(panel)).toHaveNoViolations();
+  });
+
   it("passthrough: className, id y ref al botón", () => {
     const ref = createRef<HTMLButtonElement>();
     renderKapi(<KapiAppLauncher ref={ref} items={APPS} id="apps" className="mio" />);
