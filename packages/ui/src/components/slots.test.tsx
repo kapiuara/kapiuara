@@ -1566,6 +1566,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             header={<span>Cabecera</span>}
             headerHeight={52}
             panel={<nav aria-label="Secciones">panel</nav>}
+            contentWidth="lg"
           >
             <p>Una página con cabecera y panel.</p>
           </KapiAppFrame>
