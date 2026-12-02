@@ -296,3 +296,62 @@ describe("brandTheme.fontHeading: una segunda familia para los titulares", () =>
     expect(style["--kapi-font-heading"]).toBeUndefined();
   });
 });
+
+describe("brandTheme.tokens: la marca fija un derivado sin !important", () => {
+  const base = { font: "roboto" as const, accent: "" };
+
+  it("cambiar el color base de la marca mueve sus derivados (borde, divisor, texto apagado)", () => {
+    const a = themeRootStyle({ ...base, theme: "light" }, { line: "#ece8f7", ink: "#342f4a" }) as Record<
+      string,
+      string
+    >;
+    const b = themeRootStyle({ ...base, theme: "light" }, { line: "#c0d6d0", ink: "#10302a" }) as Record<
+      string,
+      string
+    >;
+    for (const token of ["--kapi-border", "--kapi-border-control", "--kapi-divider", "--kapi-muted"])
+      expect(b[token], token).not.toBe(a[token]);
+  });
+
+  it("un derivado fijado en `tokens` gana sobre el calculado, y los demás siguen derivándose", () => {
+    const derived = themeRootStyle({ ...base, theme: "light" }, { line: "#c0d6d0" }) as Record<
+      string,
+      string
+    >;
+    const pinned = themeRootStyle(
+      { ...base, theme: "light" },
+      { line: "#c0d6d0", tokens: { "--kapi-border": "#dddddd", "--kapi-success-bg": "#eefaf3" } }
+    ) as Record<string, string>;
+    expect(pinned["--kapi-border"]).toBe("#dddddd");
+    expect(pinned["--kapi-success-bg"]).toBe("#eefaf3");
+    expect(pinned["--kapi-divider"]).toBe(derived["--kapi-divider"]);
+  });
+
+  it("por esquema: cada mitad fija sus derivados y no se filtran a la otra", () => {
+    const brand = {
+      light: { primary: "#0f766e", tokens: { "--kapi-muted": "#5c6b68" } },
+      dark: { primary: "#5eead4", tokens: { "--kapi-muted": "#9fb3ae" } }
+    };
+    const light = themeRootStyle({ ...base, theme: "light" }, brand) as Record<string, string>;
+    const dark = themeRootStyle({ ...base, theme: "dark" }, brand) as Record<string, string>;
+    expect(light["--kapi-muted"]).toBe("#5c6b68");
+    expect(dark["--kapi-muted"]).toBe("#9fb3ae");
+  });
+
+  it("lo que deriva la persona (tema propio) le gana a lo que fijó la marca", () => {
+    const style = themeRootStyle(
+      { ...base, theme: "light", customTheme: { line: "#334455" } },
+      { tokens: { "--kapi-border": "#dddddd", "--kapi-radius-md": "4px" } }
+    ) as Record<string, string>;
+    expect(style["--kapi-border"]).not.toBe("#dddddd");
+    // Un token que la persona no movió sigue siendo el de la marca.
+    expect(style["--kapi-radius-md"]).toBe("4px");
+  });
+
+  it("ignora claves que no son tokens y valores vacíos", () => {
+    const style = themeRootStyle(base, {
+      tokens: { "--kapi-border": "  ", color: "red" } as Record<`--kapi-${string}`, string>
+    }) as Record<string, string>;
+    expect(style).toEqual({ "--kapi-font": FONTS.roboto });
+  });
+});

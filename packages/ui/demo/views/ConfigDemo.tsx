@@ -1,9 +1,48 @@
 import { useState } from "react";
 import { Monitor, Moon, Sun, Zap, ZapOff } from "lucide-react";
-import { KapiButton, KapiDatePicker, KapiNumberStepper, useKapiTheme } from "@kapiuara/ui";
+import {
+  KapiAlert,
+  KapiButton,
+  KapiDatePicker,
+  KapiInput,
+  KapiNumberStepper,
+  KapiRoot,
+  KapiStack,
+  useKapiTheme,
+  type KapiBrandTheme
+} from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import { ThemeEditor } from "./ThemeEditor";
+
+/** Una marca que sólo da sus colores base: bordes, texto apagado y tintes se derivan de ellos. */
+const DERIVED_BRAND: KapiBrandTheme = {
+  light: { primary: "#0f766e", line: "#cfe3de" },
+  dark: { primary: "#5eead4", line: "#24413b" }
+};
+
+/** La misma marca, con los derivados del manual de marca fijados por nombre (sin `!important`). */
+const PINNED_BRAND: KapiBrandTheme = {
+  light: {
+    primary: "#0f766e",
+    line: "#cfe3de",
+    tokens: { "--kapi-border-control": "#0f766e", "--kapi-success-bg": "#e3f5ee" }
+  },
+  dark: {
+    primary: "#5eead4",
+    line: "#24413b",
+    tokens: { "--kapi-border-control": "#5eead4", "--kapi-success-bg": "#12352c" }
+  }
+};
+
+const BrandSample = ({ brand, caption }: { brand: KapiBrandTheme; caption: string }) => (
+  <KapiRoot brandTheme={brand} style={{ flex: "1 1 260px" }}>
+    <KapiStack gap={8}>
+      <KapiInput aria-label={`Campo, ${caption}`} placeholder={caption} />
+      <KapiAlert tone="success">Guardado</KapiAlert>
+    </KapiStack>
+  </KapiRoot>
+);
 
 /**
  * Preferencias de apariencia del demo: tema, editor de colores y tipografía (persisten en localStorage
@@ -96,6 +135,19 @@ export const ConfigDemo = () => {
       </DemoCard>
 
       <ThemeEditor />
+
+      <DemoCard title="Marca: derivados calculados o fijados">
+        <div className="kapi-cluster" style={{ alignItems: "flex-start" }}>
+          <BrandSample brand={DERIVED_BRAND} caption="Derivados de la marca" />
+          <BrandSample brand={PINNED_BRAND} caption="Con brandTheme tokens" />
+        </div>
+        <p className="demo-doc" style={{ marginTop: 10 }}>
+          <code className="kapi-code">brandTheme</code> deriva bordes, divisores, texto apagado y tintes de
+          los colores base; <code className="kapi-code">tokens</code> fija los que el manual de marca define
+          por su cuenta. Los dos se escriben en línea en la raíz, así que no hace falta{" "}
+          <code className="kapi-code">!important</code>.
+        </p>
+      </DemoCard>
 
       <DemoCard title="Movimiento">
         <div className="kapi-cluster">

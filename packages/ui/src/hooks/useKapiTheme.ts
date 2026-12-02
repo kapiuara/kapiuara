@@ -20,6 +20,7 @@ import {
   resolveBrandRadii,
   resolveBrandTheme,
   type KapiBrandTheme,
+  sanitizeBrandTokens,
   sanitizeThemeColors,
   serializeThemeColors
 } from "./themeColorsLogic";
@@ -236,11 +237,25 @@ export const themeRootStyle = (
     colors,
     radii: mergeThemeRadii(resolveBrandRadii(brand), state.radii)
   });
+  // Los derivados que fija la marca (`tokens`) le ganan al cálculo, pero no a la persona: un token
+  // que mueven su acento, su tema propio, sus radios o la fuente que eligió sigue siendo suyo.
+  const pinned = sanitizeBrandTokens(schemeBrand?.tokens);
+  if (Object.keys(pinned).length) {
+    const userColors = mergeThemeColors(state.accent ? { primary: state.accent } : null, state.customTheme);
+    const userTokens = new Set(
+      Object.keys(deriveTheme({ base: scheme, colors: userColors, radii: state.radii ?? NO_THEME_RADII }))
+    );
+    if (userColors.primary) userTokens.add("--kapi-primary");
+    if (state.fontChosen) userTokens.add("--kapi-font").add("--kapi-font-heading");
+    for (const key of userTokens) delete pinned[key as `--kapi-${string}`];
+  }
+  const resolved = { ...derived, ...pinned };
   return {
     "--kapi-font": FONTS[state.font] ?? FONTS.roboto,
     ...derived,
     ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {}),
-    ...toneFamilyTokens(toneFamilies, scheme, derived)
+    ...pinned,
+    ...toneFamilyTokens(toneFamilies, scheme, resolved)
   } as CSSProperties;
 };
 

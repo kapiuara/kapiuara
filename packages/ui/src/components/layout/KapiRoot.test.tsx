@@ -110,6 +110,18 @@ describe("KapiRoot: raíz mínima para embeber (DOM)", () => {
     expect(root.querySelector("main, nav, aside, .kapi-content")).toBeNull();
   });
 
+  it("brandTheme.tokens escribe el derivado en la raíz: la app no necesita !important", () => {
+    render(
+      <KapiRoot theme="light" brandTheme={{ line: "#c0d6d0", tokens: { "--kapi-divider": "#e5e5e5" } }}>
+        x
+      </KapiRoot>
+    );
+    const root = document.querySelector<HTMLElement>(".kapi")!;
+    expect(root.style.getPropertyValue("--kapi-divider")).toBe("#e5e5e5");
+    expect(root.style.getPropertyPriority("--kapi-divider")).toBe("");
+    expect(root.style.getPropertyValue("--kapi-border")).not.toBe("");
+  });
+
   it("className, style, id, ref y atributos nativos van a la raíz; dir propio o del KapiLocaleProvider", () => {
     const ref = createRef<HTMLDivElement>();
     render(
