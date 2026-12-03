@@ -308,7 +308,7 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-sm": "640px",
   /** Columna media: lectura cómoda, un detalle con su formulario. */
   "--kapi-width-md": "880px",
-  /** Columna ancha: la página de un portal (la del Portal UCU). */
+  /** Columna ancha: la página de un portal (la de un portal de usuario). */
   "--kapi-width-lg": "1180px",
   /** Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
   "--kapi-width-xl": "1440px",

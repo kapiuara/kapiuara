@@ -934,18 +934,18 @@ describe("el aspecto por defecto del botón", () => {
 describe("marca de migración", () => {
   const L = 'import { Button, Alert } from "@mantine/core";\n';
   const marca = (body, header = L) =>
-    migrateMantine(`${header}const x = <>${body}</>;\n`, { filename: "x.jsx", markClass: "ucu-mantine" });
+    migrateMantine(`${header}const x = <>${body}</>;\n`, { filename: "x.jsx", markClass: "app-mantine" });
 
   // Un front a medio migrar tiene componentes de las dos librerías conviviendo, y no se
   // parecen píxel a píxel. Sin una marca, cualquier regla CSS que arregle lo migrado pisa
   // también lo que ya era de Kapi.
   it("pone la clase en lo que convierte", () => {
-    expect(marca("<Alert />").text).toContain('<KapiAlert className="ucu-mantine" />');
+    expect(marca("<Alert />").text).toContain('<KapiAlert className="app-mantine" />');
   });
 
   it("la suma a la clase que ya había en vez de duplicar el atributo", () => {
     const r = marca('<Alert className="propia" />');
-    expect(r.text).toContain('className="propia ucu-mantine"');
+    expect(r.text).toContain('className="propia app-mantine"');
     expect(r.text.match(/className=/g)).toHaveLength(1);
   });
 
@@ -1219,8 +1219,8 @@ describe("la marca se fusiona con la clase del traductor", () => {
    * Pasó migrando el portal y corrió columnas de tabla enteras.
    */
   it("`Code` con marca sale con UNA sola `className`, con las dos clases", () => {
-    const r = run("<Code>x</Code>", M2("Code"), { markClass: "ucu-mantine" });
-    expect(r.text).toContain('<code className="kapi-code ucu-mantine">');
+    const r = run("<Code>x</Code>", M2("Code"), { markClass: "app-mantine" });
+    expect(r.text).toContain('<code className="kapi-code app-mantine">');
     expect(r.text.match(/className=/g)).toHaveLength(1);
   });
 

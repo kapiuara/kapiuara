@@ -181,7 +181,7 @@
     padding-top: var(--kapi-space-2);
   }
 
-  /* Detalle · reproduce especialidad-detalle (ucugestionfront v2) */
+  /* Detalle · reproduce un detalle de especialidad de un front real */
   .scr__list--tight {
     gap: 9px;
   }

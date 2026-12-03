@@ -31,9 +31,9 @@ describe("bindField", () => {
     const { estado, onChange } = fuente("");
     const props = bindField({ value: "", onChange, error: "Falta el correo" });
 
-    props.onChange?.(eventoDe({ type: "text", value: "ana@ucu.edu.ar" }));
+    props.onChange?.(eventoDe({ type: "text", value: "ana@example.com" }));
 
-    expect(estado.valor).toBe("ana@ucu.edu.ar");
+    expect(estado.valor).toBe("ana@example.com");
     expect(props.value).toBe("");
     // El mensaje viaja: los controles que se envuelven solos lo pintan y marcan `aria-invalid`.
     expect(props.error).toBe("Falta el correo");

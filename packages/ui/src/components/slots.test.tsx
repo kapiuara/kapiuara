@@ -1068,7 +1068,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           <KapiAccountMenu
             open
             onClose={() => {}}
-            user={{ name: "Ana Pérez", email: "ana@ucu.edu.uy", role: "Administración" }}
+            user={{ name: "Ana Pérez", email: "ana@example.com", role: "Administración" }}
             notificationsCount={3}
             items={[{ header: "Atajos" }, { label: "Ayuda" }]}
             classNames={m}

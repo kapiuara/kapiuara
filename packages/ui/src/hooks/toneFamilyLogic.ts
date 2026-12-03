@@ -1,4 +1,4 @@
-// Semantic colour families an app registers itself (`ucuBlue`, `ember`…), usable wherever `tone`
+// Semantic colour families an app registers itself (`navy`, `ember`…), usable wherever `tone`
 // is accepted. Pure: no DOM, no React. `KapiTone` stays the closed set the library ships; this is
 // the open part, and it is declared as DATA (a colour per scheme), never as CSS.
 //

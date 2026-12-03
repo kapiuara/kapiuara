@@ -1,6 +1,6 @@
 /* ========================================================================
    Estilos base de los componentes
-   Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
+   Portado tal cual del primer front que lo usó (layouts/v2/v2.scss). CSS plano con
    nesting nativo, SCOPEADO bajo .kapi: nada se escribe en :root ni en
    <body>, así convive con cualquier app host.
    Los tokens (custom properties) NO viven acá: son de @kapiuara/tokens y

@@ -17,17 +17,17 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 
 ### Fuentes
 
-La librería **sirve todas las fuentes que nombra**, self-hosteadas y sin pedidos a terceros. Cada
-juego es una entrada opt-in:
+La librería **sirve todas las fuentes que nombra** (sólo Roboto), self-hosteadas y sin pedidos a
+terceros. Otra tipografía (la de una institución) la instala y la importa la app, con su paquete de
+`@fontsource`:
 
-| Import                       | Qué trae                          | Para                                    |
-| ---------------------------- | --------------------------------- | --------------------------------------- |
-| `@kapiuara/ui/fonts.css`     | Roboto Variable                   | la familia por defecto de `--kapi-font` |
-| `@kapiuara/ui/fonts-ucu.css` | Public Sans + Bricolage Grotesque | `institution="ucu"`                     |
+| Import                   | Qué trae        | Para                                    |
+| ------------------------ | --------------- | --------------------------------------- |
+| `@kapiuara/ui/fonts.css` | Roboto Variable | la familia por defecto de `--kapi-font` |
 
 ```ts
 import "@kapiuara/ui/styles.css";
-import "@kapiuara/ui/fonts.css"; // o fonts-ucu.css si usás institution="ucu"
+import "@kapiuara/ui/fonts.css";
 ```
 
 Los paquetes de `@fontsource` son peers **opcionales**: traen los woff2 al `node_modules` y los
@@ -1391,9 +1391,11 @@ Los sistemas de una institución se reconocen como de la misma familia porque co
 distinguen por el color. Todo se arma con piezas que ya existen, y **todas son opcionales**: cada sistema
 elige la navegación que le resulte cómoda.
 
-- **Lo común** va en la raíz, con una prop: `institution="ucu"` (`KAPI_INSTITUTIONS`) fija los neutros de
-  los dos esquemas, la tipografía y los radios. Las fuentes de la institución las carga la app; sin ellas
-  cae en Roboto.
+- **Lo común** va en la raíz, con una prop: `institution` recibe un `KapiInstitutionPreset` que escribe la
+  app (la librería no trae instituciones: no es de ninguna) y fija los neutros de los dos esquemas, la
+  tipografía y los radios. Las fuentes que nombre las carga la app; sin ellas cae en Roboto. Un preset
+  vive en el código de la institución (un paquete propio si lo comparten varios sistemas) y se pasa
+  igual a todas sus raíces.
 - **Lo propio de cada sistema** es `accent`: un preset de `KAPI_ACCENTS` (`red`, `orange`, `amber`,
   `lime`, `green`, `teal`, `cyan`, `blue`, `indigo`, `violet`, `pink`, `slate`) o cualquier color. Se
   ajusta solo en cada esquema hasta leerse con AA (4,5:1) sobre el fondo y la tarjeta; de él salen el
@@ -1409,7 +1411,7 @@ elige la navegación que le resulte cómoda.
   tono) le pone el color del sistema; `maxWidth` acepta la misma escala que `contentWidth`.
 
 ```tsx
-<KapiRoot fullscreen institution="ucu" accent="teal">
+<KapiRoot fullscreen institution={MI_INSTITUCION} accent="teal">
   <KapiAppFrame
     before={<KapiSkipLink />}
     header={
@@ -3056,23 +3058,23 @@ const MARCA: KapiBrandTheme = {
 
 ### Familias de tono propias
 
-`KapiTone` es cerrado (seis valores). Para un color semántico propio de la app (`ucuBlue`, `ember`…) se
+`KapiTone` es cerrado (seis valores). Para un color semántico propio de la app (`navy`, `ember`…) se
 registra una **familia**: datos, no CSS.
 
 ```tsx
 const toneFamilies = defineToneFamilies({
-  ucuBlue: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
+  navy: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
   ember: { color: "#a8431c" } // sólo claro: el oscuro se adapta solo
 });
 
-// Una vez en la app: hace que `tone="ucuBlue"` compile, con autocompletado.
+// Una vez en la app: hace que `tone="navy"` compile, con autocompletado.
 declare module "@kapiuara/ui" {
   interface KapiCustomTones extends Record<keyof typeof toneFamilies, true> {}
 }
 
 <KapiShell toneFamilies={toneFamilies}>
-  <KapiBadge tone="ucuBlue">Vigente</KapiBadge>
-  <KapiButton tone="ucuBlue" variant="outline">
+  <KapiBadge tone="navy">Vigente</KapiBadge>
+  <KapiButton tone="navy" variant="outline">
     Guardar
   </KapiButton>
   <KapiAlert tone="ember">…</KapiAlert>

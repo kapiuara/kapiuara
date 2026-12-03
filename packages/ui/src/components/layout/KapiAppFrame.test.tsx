@@ -170,7 +170,7 @@ describe("KapiAppFrame", () => {
 });
 
 /*
- * EN CELULAR EL PANEL NO RESERVA SU ANCHO. Medido en Chromium sobre el Portal UCU a 390×844: con
+ * EN CELULAR EL PANEL NO RESERVA SU ANCHO. Medido en Chromium sobre un portal real a 390×844: con
  * `layout="fixed"` y `panelWidth={240}`, el panel estaba fuera de pantalla (drawer, x=-240) pero el
  * `<main>` seguía corrido 240px por `padding-inline-start`. La variable viaja en línea, así que
  * el host no la puede pisar en un `@media`: lo tiene que resolver el marco.

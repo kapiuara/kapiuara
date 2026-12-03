@@ -23,7 +23,7 @@ const memoryStorage = (failing = false): StorageLike & { data: Map<string, strin
 
 describe("storageKey", () => {
   it("antepone el namespace con ':'", () => {
-    expect(storageKey("ucu", "theme")).toBe("ucu:theme");
+    expect(storageKey("app", "theme")).toBe("app:theme");
   });
   it("sin namespace usa el default `kapi`", () => {
     expect(DEFAULT_STORAGE_NAMESPACE).toBe("kapi");

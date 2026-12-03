@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ACCENT_MIN_CONTRAST, KAPI_ACCENTS, resolveAccent, type KapiAccentSurfaces } from "./accentLogic";
 import { contrastRatio, parseColor, readableForeground, type KapiRgbColor } from "./colorLogic";
 import { baseSurfaces } from "./themeDeriveLogic";
-import { KAPI_INSTITUTIONS } from "./institutionLogic";
+import { EXAMPLE_INSTITUTIONS } from "../test/institutions";
 
 const rgb = (hex: string): KapiRgbColor => parseColor(hex) as KapiRgbColor;
 
@@ -35,7 +35,7 @@ const NEAR_BLACK = rgb("#0f0d17");
 const SURFACES: Array<[string, "light" | "dark", KapiAccentSurfaces]> = (["light", "dark"] as const).flatMap(
   (scheme) => [
     ["base", scheme, baseSurfaces(scheme)] as [string, "light" | "dark", KapiAccentSurfaces],
-    ...Object.entries(KAPI_INSTITUTIONS).map(([name, inst]) => {
+    ...Object.entries(EXAMPLE_INSTITUTIONS).map(([name, inst]) => {
       const colors = inst.brand[scheme];
       return [name, scheme, { bg: colors.bg, card: colors.card }] as [
         string,
@@ -103,9 +103,9 @@ describe("resolveAccent", () => {
   });
 
   it("measures against the surfaces it is given", () => {
-    const ucuDark = { bg: "#0b1626", card: "#13223a" };
-    const out = resolveAccent("#1565c0", "dark", ucuDark) as string;
-    expect(contrastRatio(rgb(out), rgb(ucuDark.card))).toBeGreaterThanOrEqual(ACCENT_MIN_CONTRAST);
+    const navyDark = { bg: "#0b1626", card: "#13223a" };
+    const out = resolveAccent("#1565c0", "dark", navyDark) as string;
+    expect(contrastRatio(rgb(out), rgb(navyDark.card))).toBeGreaterThanOrEqual(ACCENT_MIN_CONTRAST);
   });
 
   it("resolves a preset name through its seed", () => {
