@@ -134,3 +134,40 @@ este.
    blanca al acento del sistema.
 3. **Derivar todo del primario.** Rompe la división elemento/superficie, se ve mal con acentos
    cálidos y lava los scrims.
+
+## 8. Sacar toda referencia a UCU (o a cualquier sistema) de la librería
+
+Decisión del dueño, 2026-12-03:
+
+> "quiero borrar toda referencia a UCU o algún sistema de la librería. No es una librería de UCU,
+> es una librería que se va a usar en UCU."
+
+Y la aclaración de por qué esto no es un refactor grande:
+
+> "cómo va a ser grande si es un principio lógico y base de la librería? ¿por qué te pensás que la
+> estoy haciendo aparte? además lo de UCU o cosas así se decidió hace mucho, por eso se dejó
+> genérico todo."
+
+O sea: la librería ya se construyó genérica a propósito, y lo de UCU son las pocas puntas que
+quedaron sueltas, no una trama que haya que desarmar.
+
+Incluye al menos (sin analizar todavía, queda para la próxima sesión):
+
+- `KAPI_INSTITUTIONS.ucu` en `packages/ui/src/hooks/institutionLogic.ts`, y `KapiInstitution` como
+  `keyof typeof KAPI_INSTITUTIONS`. Desde la 0.43.0 `institution` ya acepta un
+  `KapiInstitutionPreset` propio, así que el preset incluido no es el único camino. Esto reemplaza
+  al punto 3 de este documento, que planteaba lo mismo como pregunta abierta: ya está decidido.
+- La entrada `@kapiuara/ui/fonts-ucu.css` y `packages/ui/src/styles/fonts-ucu.css`.
+- Los tests que fijan el preset y el marco institucional.
+- La excepción escrita en `CLAUDE.md` ("excepción explícita a «lo específico de UCU va a `@ucu/*`»")
+  y las menciones en `docs/integracion.md` y `docs/identidad.md`, que hoy explican la familia con
+  UCU como ejemplo.
+- `docs/roadmap-ucugestion.md`.
+
+**Ojo al medir el alcance:** un `grep -i ucu` da falsos positivos por substring, que es el mismo
+filo que ya documenta `CLAUDE.md` para los renombres. Contar con límites de palabra antes de
+estimar.
+
+Rompe, y en este repo eso está previsto: una sola versión viva, y el removal va al CHANGELOG bajo
+«Quitado (rompe)» con el reemplazo nombre por nombre. Lo que se saca no se pierde: el preset es un
+objeto literal y afuera (en `@ucu/*`) compone idéntico.
