@@ -5,37 +5,39 @@ Handoff para quien siga. El plan completo, con specs y bitácora, está en
 
 ## Estado al corte
 
-- **Publicado en npm:** `@kapiuara/ui` 0.37.0, 0.37.1, 0.38.0, 0.39.0 y 0.40.0, y `@kapiuara/tokens` 0.7.0.
-  Todas salieron por el workflow de release desde un tag.
+- **Publicado en npm:** `@kapiuara/ui` 0.37.0 → 0.43.0 (la 0.41–0.43 salieron la noche del 2026-12-02:
+  marco institucional, escala de tamaños xs–xl, `institution` con preset propio y fuentes servidas por la
+  librería). Todas por el workflow de release desde un tag.
 - **Portal nativo** (UCU GitLab, rama `feature/20957-kapiuara-nativo`, worktree `ucu/portal-nativo`) está en
   `@kapiuara/ui` 0.40.0, subido (`0838e2b`). `frontend/src/theme/ucu.css`: 1345 → 542 líneas. Pasan 415 tests,
   eslint y build. El build de producción está verificado.
 - **Rama abierta en kapiuara:** `fix/lista-inline` (este archivo va en ella).
 
-## 1. Terminar la 0.40.1: `KapiDescriptionList inline` (rama `fix/lista-inline`)
+## 1. Terminar la 0.43.1: `KapiDescriptionList inline` (rama `fix/lista-inline`, rebasada sobre la 0.43 el 2026-12-03)
 
-El código está commiteado (`7df71e5`) y pasan sus tests. El cambio responde a un pedido del dueño: «el inline
+El código está commiteado (`296a9a3`) y pasan sus tests. El cambio responde a un pedido del dueño: «el inline
 no ocupa todo el espacio, queda con espacio a la derecha en blanco» y «que sea lógico y estándar».
 
 - **Qué hace ahora:** la lista lee el ancho de su contenedor (container query).
   - Angosta (un panel): etiqueta al inicio y valor al final.
   - Desde 32rem: una columna de etiquetas (`--kapi-dl-label-w`, default `minmax(8rem, 30%)`) y el valor al lado.
-  - Reemplaza el tope de 32rem de la 0.40.0.
+  - Reemplaza el tope de 32rem de la 0.40.0, que sigue en la 0.43.0.
 - **Falta:**
   1. `cd packages/ui && sh visual/run.sh --update` **con la máquina descargada**. Dos corridas fallaron por
      timeout en rutas sin relación con el cambio (carga 21, por un `jest` ajeno). La regla es una corrida a la
      vez, ver Gotchas en `CLAUDE.md`. Van a moverse `light-display-descripcion-tag*.png` y quizá
      `pantallas/politica` (usa `inline`). Mirá las capturas antes de aceptarlas.
   2. Commitear las baselines y `visual/.fingerprint`, y correr `pnpm check` (el sello lo exige).
-  3. Agregar `## 0.40.1` al CHANGELOG (Corregido: lo de arriba; Quitado: `--kapi-dl-inline-max`), subir
-     `packages/ui/package.json` a 0.40.1 en su propio commit, y después PR → CI verde → merge →
-     `git tag ui-v0.40.1 <commit del bump> && git push origin ui-v0.40.1`.
-  4. Verificar en `https://registry.npmjs.org/@kapiuara/ui/0.40.1`. Un 404 es propagación: esperar, nunca
+  3. Agregar `## 0.43.1` al CHANGELOG (Corregido: lo de arriba; Quitado: `--kapi-dl-inline-max`), subir
+     `packages/ui/package.json` a 0.43.1 en su propio commit, y después PR → CI verde → merge →
+     `git tag ui-v0.43.1 <commit del bump> && git push origin ui-v0.43.1`.
+  4. Verificar en `https://registry.npmjs.org/@kapiuara/ui/0.43.1`. Un 404 es propagación: esperar, nunca
      republicar.
 
-## 2. Próxima tanda (0.41): lo que el Portal todavía escribe a mano
+## 2. Próxima tanda: lo que el Portal todavía escribe a mano
 
-Sale de la adopción de la 0.40 (L17). La regla S15 dice que, si una app tiene que pisar `.kapi .kapi-x`, es
+Sale de la adopción de la 0.40 (L17). Antes de arrancar, revisar qué cubrieron ya la 0.41–0.43 (el marco
+institucional agregó «columna con nombre y barra inferior», que puede cerrar el ítem de `KapiAppFrame`). La regla S15 dice que, si una app tiene que pisar `.kapi .kapi-x`, es
 un hueco de la librería.
 
 **Variables u opciones que faltan:**
