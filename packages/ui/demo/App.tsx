@@ -64,6 +64,7 @@ export const App = () => {
   const route = useHashRoute();
   const avisos = useTramitesAvisos();
   const [withPanelRight, setWithPanelRight] = useState(false);
+  const [inset, setInset] = useState(false);
   const [withRail, setWithRail] = useState(
     () => new URLSearchParams(window.location.search).get("rail") !== "0"
   ); // ?rail=0 arranca sin rail
@@ -164,6 +165,14 @@ export const App = () => {
     />
   );
 
+  const insetToggle = (
+    <KapiCheckbox
+      checked={inset}
+      onChange={(e) => setInset(e.target.checked)}
+      label="Marco envolvente (contenido encastrado en el marco)"
+    />
+  );
+
   const activeScreen = route.section || "personas";
   const demoChrome = railToggle;
 
@@ -189,6 +198,7 @@ export const App = () => {
     <KapiNavPanel {...nav.panel} aria-label="Secciones del catálogo" listLabel="Componentes" resizable>
       {railToggle}
       {panelRightToggle}
+      {insetToggle}
       <KapiPanelHint>
         Cada ítem muestra esa familia en vivo. Doble click derecho abre el menú del sistema.
       </KapiPanelHint>
@@ -200,6 +210,7 @@ export const App = () => {
       toneFamilies={DEMO_TONE_FAMILIES}
       {...(startDir ? { dir: startDir } : {})}
       rail={rail}
+      surface={inset ? "inset" : "flat"}
       panel={panel}
       panelRight={
         withPanelRight ? (
