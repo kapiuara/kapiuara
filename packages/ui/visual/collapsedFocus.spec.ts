@@ -66,15 +66,17 @@ const collapse = async (page: import("@playwright/test").Page, slotIndex: number
 };
 
 test('plegado con collapsedMode="hidden" no deja nada enfocable', async ({ page }) => {
-  await openRoute(page, { group: "estructura", section: "panel-derecho" }, "light");
+  await openRoute(page, { group: "estructura", section: "panel-mini" }, "light");
 
-  // El primer slot de la ruta es el panel del shell, con el `collapsedMode` por defecto.
-  const open = await countFocusable(page, 0);
+  // El primer slot es el panel del shell (mini, el default); el segundo, el de la tarjeta
+  // `collapsedMode="hidden"`, que arranca plegado: se despliega para contar y se vuelve a plegar.
+  await page.locator(".kapi-ctxslot").nth(1).locator(".kapi-ctxslot__reopen").click();
+  const open = await countFocusable(page, 1);
   expect(open.candidates).toBeGreaterThan(0);
   expect(open.focused).toBe(open.candidates);
 
-  await collapse(page, 0);
-  const collapsed = await countFocusable(page, 0);
+  await collapse(page, 1);
+  const collapsed = await countFocusable(page, 1);
   expect(collapsed.classes).toContain("is-collapsed");
   expect(collapsed.candidates).toBe(open.candidates);
   expect(collapsed.focused).toBe(0);
