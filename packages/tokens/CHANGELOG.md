@@ -6,8 +6,9 @@
 
 - **Neutros del tema oscuro más claros**, con más distancia entre capas: `--kapi-bg` `#1e1c29`,
   `--kapi-card` `#292636`, `--kapi-surface` `#332f42`, `--kapi-soft` `#272435`, `--kapi-line`
-  `#3f3c51`, `--kapi-border` `#4b475f` y `--kapi-border-control` `#7c7790` (sigue en 3:1 sobre las
-  superficies). Los textos siguen en AA.
+  `#3f3c51`, `--kapi-border` `#403d54` y `--kapi-border-control` `#7c7790` (sigue en 3:1 sobre las
+  superficies). `--kapi-muted` (`#ada8c6`) y `--kapi-muted-2` (`#a6a1c2`) suben para seguir en AA
+  sobre las superficies nuevas, incluidas las píldoras de contador, que usan `--kapi-border` de fondo.
 
 ### Agregado
 

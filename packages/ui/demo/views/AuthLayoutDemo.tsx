@@ -79,7 +79,7 @@ const Acceso = ({ layout }: { layout: "split" | "centered" }) => (
     <form aria-labelledby={`demo-auth-${layout}`} onSubmit={(e) => e.preventDefault()}>
       <KapiStack gap={16}>
         <h2 id={`demo-auth-${layout}`} style={{ margin: 0 }}>
-          Ingresar
+          {layout === "centered" ? "Iniciar sesión" : "Ingresar"}
         </h2>
         <KapiField label="Correo">
           <KapiInput type="email" autoComplete="email" />
