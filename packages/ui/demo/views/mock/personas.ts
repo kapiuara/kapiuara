@@ -1,6 +1,6 @@
 import type { Persona, Perspectiva } from "./types";
 
-/** Listado de personas (adaptado de ucugestionfront/views/v2/mock/personas.json). */
+/** Listado de personas (adaptado de un mock de personas de un front real). */
 export const PERSONAS: ReadonlyArray<Persona> = [
   {
     id: "3998210",

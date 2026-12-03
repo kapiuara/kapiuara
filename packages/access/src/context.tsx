@@ -12,7 +12,7 @@ import { makeChecks, type AccessChecks, type AccessSnapshot, type Permission } f
 
 /**
  * EL PUERTO. Cada proyecto implementa de dónde salen los permisos del usuario actual.
- * En UCU devuelve lo que trae el IAM; en otro trabajo, otra fuente. El motor no cambia.
+ * En una app devuelve lo que trae su IAM; en otra, otra fuente. El motor no cambia.
  */
 export type AccessResolver = () => AccessSnapshot | Promise<AccessSnapshot>;
 

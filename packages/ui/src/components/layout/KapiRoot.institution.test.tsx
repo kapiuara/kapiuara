@@ -7,8 +7,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveAccent } from "../../hooks/accentLogic";
-import { KAPI_INSTITUTIONS } from "../../hooks/institutionLogic";
 import { useKapiTheme } from "../../hooks/useKapiTheme";
+import { EXAMPLE_UNIVERSITY } from "../../test/institutions";
 import { KapiRoot } from "./KapiRoot";
 import { KapiShell } from "./KapiShell";
 
@@ -43,25 +43,25 @@ describe("KapiRoot institution / accent", () => {
   });
 
   it("`institution` applies the shared neutrals and type with one prop", () => {
-    const ucu = KAPI_INSTITUTIONS.ucu.brand.light;
+    const uni = EXAMPLE_UNIVERSITY.brand.light;
     render(
-      <KapiRoot theme="light" institution="ucu">
+      <KapiRoot theme="light" institution={EXAMPLE_UNIVERSITY}>
         <p>x</p>
       </KapiRoot>
     );
     const root = rootOf("x");
-    expect(token(root, "--kapi-bg")).toBe(ucu.bg);
-    expect(token(root, "--kapi-font")).toBe(ucu.font);
-    expect(token(root, "--kapi-font-heading")).toBe(ucu.fontHeading);
+    expect(token(root, "--kapi-bg")).toBe(uni.bg);
+    expect(token(root, "--kapi-font")).toBe(uni.font);
+    expect(token(root, "--kapi-font-heading")).toBe(uni.fontHeading);
   });
 
   it("two systems of one institution share the neutrals and differ only in the accent", () => {
     render(
       <>
-        <KapiRoot theme="light" institution="ucu" accent="green">
+        <KapiRoot theme="light" institution={EXAMPLE_UNIVERSITY} accent="green">
           <p>a</p>
         </KapiRoot>
-        <KapiRoot theme="light" institution="ucu" accent="pink">
+        <KapiRoot theme="light" institution={EXAMPLE_UNIVERSITY} accent="pink">
           <p>b</p>
         </KapiRoot>
       </>
@@ -91,12 +91,12 @@ describe("KapiRoot institution / accent", () => {
 
   it("works the same on `KapiShell`, the root of a whole app", () => {
     render(
-      <KapiShell theme="light" institution="ucu" accent="orange">
+      <KapiShell theme="light" institution={EXAMPLE_UNIVERSITY} accent="orange">
         <p>x</p>
       </KapiShell>
     );
     expect(token(rootOf("x"), "--kapi-primary")).toBe(
-      resolveAccent("orange", "light", KAPI_INSTITUTIONS.ucu.brand.light)
+      resolveAccent("orange", "light", EXAMPLE_UNIVERSITY.brand.light)
     );
   });
 });

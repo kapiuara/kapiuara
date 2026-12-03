@@ -1,6 +1,6 @@
 # Huecos encontrados migrando un front de Mantine
 
-Medido migrando el Portal UCU (266 usos de Mantine). Cobertura: **36 componentes con equivalente
+Medido migrando un portal real (266 usos de Mantine). Cobertura: **36 componentes con equivalente
 (234 usos), 6 sin equivalente (15 usos)**. La librería cubre el 94% por uso; esto es el 6% restante
 más los defectos de API que aparecieron al usarla en serio.
 
