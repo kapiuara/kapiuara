@@ -36,7 +36,7 @@ describe("KapiAuthLayout (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("`layout` centered pone la banda de fondo y conserva los mismos landmarks", async () => {
+  it("`layout` centered marca la raíz y conserva los mismos landmarks", async () => {
     const { container, rerender } = renderKapi(
       <KapiAuthLayout brand={<span>Mi producto</span>} footer={<span>Pie</span>}>
         {form}

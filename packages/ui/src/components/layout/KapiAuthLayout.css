@@ -144,8 +144,8 @@
   font-size: var(--kapi-fs-xs);
 }
 
-/* `layout="centered"`: la banda es el fondo de toda la página y el contenido va centrado en un
-   ancho máximo. La cabecera ocupa las dos columnas del medio y las dos primeras filas con
+/* `layout="centered"`: sin banda de color. La página es el fondo normal y el contenido va centrado
+   en un ancho máximo, con la tinta de siempre y la volanta en el primario. La cabecera ocupa las dos columnas del medio y las dos primeras filas con
    `subgrid`, así la fila de la marca cruza de lado a lado y el texto queda en la columna de
    inicio; el `<main>` se apoya encima, en la columna del final. Cada parte conserva su landmark. */
 .kapi .kapi-auth--centered {
@@ -155,8 +155,16 @@
   grid-template-rows: auto 1fr auto;
   grid-template-areas: none;
   column-gap: var(--kapi-space-18);
-  background: var(--kapi-authlayout-band-bg, var(--kapi-band-bg));
-  color: var(--kapi-authlayout-band-fg, var(--kapi-band-fg));
+}
+.kapi .kapi-auth--centered .kapi-auth__band {
+  color: var(--kapi-ink);
+}
+.kapi .kapi-auth--centered .kapi-auth__eyebrow,
+.kapi .kapi-auth--centered .kapi-auth__headline em {
+  color: var(--kapi-authlayout-accent, var(--kapi-primary));
+}
+.kapi .kapi-auth--centered .kapi-auth__lead {
+  color: var(--kapi-muted);
 }
 .kapi .kapi-auth--centered .kapi-auth__band {
   grid-column: 2 / 4;
@@ -188,8 +196,6 @@
 .kapi .kapi-auth--centered .kapi-auth__footer {
   grid-column: 2 / 4;
   grid-row: 3;
-  color: inherit;
-  opacity: 0.8;
 }
 
 /* Celular: una columna, la banda arriba y compacta (marca y texto en un bloque corto). Mismo

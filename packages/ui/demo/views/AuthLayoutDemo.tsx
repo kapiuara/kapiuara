@@ -113,8 +113,8 @@ export const AuthLayoutDemo = () => (
 
     <DemoCard title="Pantalla de acceso centrada">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
-        layout=&quot;centered&quot;: la banda es el fondo de toda la página y el contenido va centrado, con la
-        marca y las acciones arriba, el texto a un lado y la tarjeta al otro. Mismos landmarks y variables.
+        layout=&quot;centered&quot;: sin banda de color, sobre el fondo normal de la página, con el contenido
+        centrado: la marca y las acciones arriba, el texto a un lado y la tarjeta al otro. Mismos landmarks.
       </p>
       <Caja height={520}>
         <Acceso layout="centered" />
