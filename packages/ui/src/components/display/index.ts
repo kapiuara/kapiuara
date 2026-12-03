@@ -78,3 +78,15 @@ export type {
   KapiDiffView
 } from "./KapiDiff";
 export { diffHunks, diffLines, diffRows } from "./diffLogic";
+export { KapiRangeAxis, KapiRangeBar, KapiRangeLegend } from "./KapiRangeBar";
+export type {
+  KapiRangeAxisClassNames,
+  KapiRangeAxisProps,
+  KapiRangeBarClassNames,
+  KapiRangeBarProps,
+  KapiRangeLegendClassNames,
+  KapiRangeLegendItem,
+  KapiRangeLegendProps,
+  KapiRangeSegment,
+  KapiRangeVariant
+} from "./KapiRangeBar";

@@ -855,6 +855,19 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     arc: "kapi-progress__arc",
     center: "kapi-progress__center"
   },
+  rangebar: {
+    root: "kapi-rangebar",
+    segment: "kapi-rangebar__segment"
+  },
+  rangelegend: {
+    root: "kapi-rangelegend",
+    item: "kapi-rangelegend__item",
+    swatch: "kapi-rangelegend__swatch"
+  },
+  rangeaxis: {
+    root: "kapi-rangeaxis",
+    tick: "kapi-rangeaxis__tick"
+  },
   tour: {
     root: "kapi-tour",
     highlight: "kapi-tour__hl",
