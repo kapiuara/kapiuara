@@ -166,6 +166,7 @@ const {
   KapiTitle,
   KapiToastContainer,
   KapiToc,
+  KapiEdgeTab,
   KapiViewport,
   KapiImageViewer,
   KapiTooltip,
@@ -654,6 +655,7 @@ const entries: Record<string, Entry> = {
   KapiSkeleton: { render: (r) => <KapiSkeleton {...P} ref={r} />, tag: "SPAN" },
   KapiSpinner: { render: (r) => <KapiSpinner {...P} ref={r} />, tag: "DIV" },
   KapiFab: { render: (r) => <KapiFab {...P} ref={r} label="Nuevo" />, tag: "DIV" },
+  KapiEdgeTab: { render: (r) => <KapiEdgeTab {...P} ref={r} label="Índice" />, tag: "BUTTON" },
   KapiTour: {
     render: (r) => (
       <>

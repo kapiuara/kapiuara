@@ -67,6 +67,7 @@ import { CARD_SLOTS } from "./layout/cardSlots";
 import { ACCESS_CARD_SLOTS } from "./layout/accessCardSlots";
 import { PRODUCT_CARD_SLOTS } from "./layout/productCardSlots";
 import { BOTTOM_NAV_SLOTS } from "./navigation/bottomNavSlots";
+import { EDGE_TAB_SLOTS } from "./navigation/edgeTabSlots";
 import { ACCOUNT_MENU_SLOTS } from "./layout/accountMenuSlots";
 import { ACCOUNT_BUTTON_SLOTS } from "./layout/accountButtonSlots";
 import { APP_BAR_SLOTS } from "./layout/appBarSlots";
@@ -233,6 +234,7 @@ export const KAPI_SLOTS = {
   heatmap: HEATMAP_SLOTS.parts,
   toast: TOAST_SLOTS.parts,
   fab: FAB_SLOTS.parts,
+  edgetab: EDGE_TAB_SLOTS.parts,
   progress: PROGRESS_SLOTS.parts,
   tour: TOUR_SLOTS.parts,
   bulkBar: BULK_BAR_SLOTS.parts,
