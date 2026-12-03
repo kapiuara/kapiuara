@@ -20,7 +20,7 @@ export const nextRadioIndex = (
 
 /**
  * Valor de `data-tone` / `data-color` de un ítem. Una familia propia de la app NO va por su nombre
- * —`[data-tone="ucuBlue"]` no existe en ninguna hoja y el ítem quedaría sin teñir—: va por el
+ * —`[data-tone="navy"]` no existe en ninguna hoja y el ítem quedaría sin teñir—: va por el
  * valor fijo `family`, y sus colores llegan por los slots locales (`--kapi-tone`) que el
  * componente pone inline.
  */

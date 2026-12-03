@@ -1,6 +1,6 @@
 {
   "name": "@kapiuara/ui",
-  "version": "0.43.0",
+  "version": "0.44.0",
   "license": "MIT",
   "author": "Nicolás Arquiel",
   "publishConfig": {
@@ -37,7 +37,6 @@
     "./prose.css": "./dist/prose.css",
     "./mantine-compat.css": "./dist/mantine-compat.css",
     "./fonts.css": "./dist/fonts.css",
-    "./fonts-ucu.css": "./dist/fonts-ucu.css",
     "./package.json": "./package.json"
   },
   "imports": {
@@ -68,20 +67,12 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
-    "@fontsource-variable/public-sans": "^5.2.0",
     "@fontsource-variable/roboto": "^5.3.0",
     "lucide-react": "^1.57.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@fontsource-variable/bricolage-grotesque": {
-      "optional": true
-    },
-    "@fontsource-variable/public-sans": {
-      "optional": true
-    },
     "@fontsource-variable/roboto": {
       "optional": true
     }
@@ -89,8 +80,6 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
-    "@fontsource-variable/public-sans": "^5.2.0",
     "@fontsource-variable/roboto": "^5.3.0",
     "@kapiuara/tokens": "workspace:*",
     "@playwright/test": "1.63.0",

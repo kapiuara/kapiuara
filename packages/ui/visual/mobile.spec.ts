@@ -88,7 +88,7 @@ const medirDesborde = (page: import("@playwright/test").Page) =>
           .map((el) => (el.textContent || "").trim().slice(0, 20))
       : [];
     // Dónde arranca el contenido de cada `KapiAppFrame` fijo, medido desde el borde del marco:
-    // el borde de la caja de `__content` más su relleno de inicio. Con el defecto del Portal UCU
+    // el borde de la caja de `__content` más su relleno de inicio. Con el defecto de un portal real
     // daba 256 (240 del panel + 16 de relleno) contra un panel que en celular no está acoplado.
     const marcos = [...document.querySelectorAll<HTMLElement>(".kapi-frame--fijo")].map((marco) => {
       const contenido = marco.querySelector<HTMLElement>(":scope > .kapi-frame__body > .kapi-frame__content");

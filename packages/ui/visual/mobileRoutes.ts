@@ -18,7 +18,7 @@ export const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
 export const MOBILE_ROUTES: readonly CatalogRoute[] = [
   { group: "estructura", section: "shell" },
   // El marco con `layout="fixed"` y `panelWidth`: el contenido no puede reservar el ancho de un
-  // panel que en celular no está acoplado (pasó en el Portal UCU: 240px corridos contra un hueco).
+  // panel que en celular no está acoplado (pasó en un portal real: 240px corridos contra un hueco).
   { group: "estructura", section: "marco-app" },
   { group: "pantallas", section: "portal" },
   { group: "pantallas", section: "personas" },

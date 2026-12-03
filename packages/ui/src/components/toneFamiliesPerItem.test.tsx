@@ -13,9 +13,9 @@ import { KapiRoot } from "./layout/KapiRoot";
 import { KapiSegmented } from "./inputs/KapiSegmented";
 import { KapiTimeline } from "./display/KapiTimeline";
 
-// `ucuBlue` y `ember` se declaran en `tone.types.test.tsx` (la ampliación de `KapiCustomTones`).
+// `navy` y `ember` se declaran en `tone.types.test.tsx` (la ampliación de `KapiCustomTones`).
 const families = defineToneFamilies({
-  ucuBlue: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
+  navy: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
   ember: { color: "#a8431c" }
 });
 
@@ -39,7 +39,7 @@ describe("KapiTimeline: un tono por ítem", () => {
       <KapiRoot toneFamilies={families}>
         <KapiTimeline
           items={[
-            { text: "Ingresó", tone: "ucuBlue" },
+            { text: "Ingresó", tone: "navy" },
             { text: "En curso", tone: "ember" },
             { text: "Archivado", tone: "muted" },
             { text: "Sin tono" }
@@ -51,10 +51,10 @@ describe("KapiTimeline: un tono por ítem", () => {
     expect(dots).toHaveLength(4);
     expect(dots[0]?.className).toContain("kapi-timeline__dot--family");
     expect(slots(dots[0] as HTMLElement)).toEqual({
-      color: "var(--kapi-family-ucuBlue)",
-      bg: "var(--kapi-family-ucuBlue-bg)",
-      fg: "var(--kapi-family-ucuBlue-fg)",
-      border: "var(--kapi-family-ucuBlue-border)"
+      color: "var(--kapi-family-navy)",
+      bg: "var(--kapi-family-navy-bg)",
+      fg: "var(--kapi-family-navy-fg)",
+      border: "var(--kapi-family-navy-border)"
     });
     // Dos familias distintas en la misma lista: cada punto lleva las SUYAS, no las del primero.
     expect(slots(dots[1] as HTMLElement).color).toBe("var(--kapi-family-ember)");
@@ -82,8 +82,8 @@ describe("KapiTimeline: un tono por ítem", () => {
       <KapiRoot toneFamilies={families}>
         <KapiTimeline
           items={[
-            { text: "A", tone: "ucuBlu" as never },
-            { text: "B", tone: "ucuBlu" as never }
+            { text: "A", tone: "nvy" as never },
+            { text: "B", tone: "nvy" as never }
           ]}
         />
       </KapiRoot>
@@ -94,7 +94,7 @@ describe("KapiTimeline: un tono por ítem", () => {
     // Dos ítems con el mismo typo: UN aviso, no uno por punto.
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain("KapiTimeline");
-    expect(String(warn.mock.calls[0]?.[0])).toContain('tone="ucuBlu"');
+    expect(String(warn.mock.calls[0]?.[0])).toContain('tone="nvy"');
   });
 });
 
@@ -102,13 +102,13 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
   it("el avatar toma la familia, y `auto` sigue sacando el color del nombre", async () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={families}>
-        <KapiAvatar name="Ana Pérez" tone="ucuBlue" />
+        <KapiAvatar name="Ana Pérez" tone="navy" />
         <KapiAvatar name="Ana Pérez" />
       </KapiRoot>
     );
     const [conFamilia, auto] = [...container.querySelectorAll<HTMLElement>(".kapi-avatar")];
     expect(conFamilia?.className).toContain("kapi-avatar--family");
-    expect(slots(conFamilia as HTMLElement).bg).toBe("var(--kapi-family-ucuBlue-bg)");
+    expect(slots(conFamilia as HTMLElement).bg).toBe("var(--kapi-family-navy-bg)");
     // `auto` es un nombre reservado: nunca se lee como familia, así que no hay aviso.
     expect(auto?.className).not.toContain("family");
     expect(auto?.getAttribute("style")).toBeNull();
@@ -122,7 +122,7 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
         <KapiAvatarGroup
           max={2}
           items={[
-            { name: "Ana Pérez", tone: "ucuBlue" },
+            { name: "Ana Pérez", tone: "navy" },
             { name: "Beto Díaz", tone: "ember" },
             { name: "Caro Ruiz" },
             { name: "Dani Mota" }
@@ -131,7 +131,7 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
       </KapiRoot>
     );
     const avatares = [...container.querySelectorAll<HTMLElement>(".kapi-avatar")];
-    expect(slots(avatares[0] as HTMLElement).color).toBe("var(--kapi-family-ucuBlue)");
+    expect(slots(avatares[0] as HTMLElement).color).toBe("var(--kapi-family-navy)");
     expect(slots(avatares[1] as HTMLElement).color).toBe("var(--kapi-family-ember)");
     // El «+N» no es una persona: no tiene familia, va neutral.
     const mas = container.querySelector<HTMLElement>(".kapi-avatargroup__more") as HTMLElement;
@@ -146,7 +146,7 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
     // que ser el MISMO que sin tono, porque los dos salen del nombre.
     const { container } = renderKapi(
       <KapiRoot toneFamilies={families}>
-        <KapiAvatar name="Ana Pérez" tone={"ucuBlu" as never} />
+        <KapiAvatar name="Ana Pérez" tone={"nvy" as never} />
         <KapiAvatar name="Ana Pérez" />
       </KapiRoot>
     );
@@ -161,12 +161,12 @@ describe("KapiAvatar y KapiAvatarGroup: un tono por persona", () => {
   it("el tamaño en px del avatar convive con los slots de la familia", () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={families}>
-        <KapiAvatar name="Ana" tone="ucuBlue" size={64} />
+        <KapiAvatar name="Ana" tone="navy" size={64} />
       </KapiRoot>
     );
     const avatar = container.querySelector<HTMLElement>(".kapi-avatar") as HTMLElement;
     expect(avatar.style.width).toBe("64px");
-    expect(slots(avatar).color).toBe("var(--kapi-family-ucuBlue)");
+    expect(slots(avatar).color).toBe("var(--kapi-family-navy)");
   });
 });
 
@@ -179,7 +179,7 @@ describe("KapiSegmented: un tono por opción", () => {
           value="b"
           onChange={() => undefined}
           items={[
-            { id: "a", label: "Demorados", tone: "ucuBlue", count: 41 },
+            { id: "a", label: "Demorados", tone: "navy", count: 41 },
             { id: "b", label: "Activos", activeTone: "ember" },
             { id: "c", label: "Todos" }
           ]}
@@ -190,7 +190,7 @@ describe("KapiSegmented: un tono por opción", () => {
     // Sin elegir: el `tone` permanente, por `data-tone`, con sus slots.
     expect(a?.getAttribute("data-tone")).toBe("family");
     expect(a?.getAttribute("data-color")).toBeNull();
-    expect(slots(a as HTMLElement).color).toBe("var(--kapi-family-ucuBlue)");
+    expect(slots(a as HTMLElement).color).toBe("var(--kapi-family-navy)");
     // Elegida: el `activeTone`, por `data-color`.
     expect(b?.getAttribute("data-color")).toBe("family");
     expect(slots(b as HTMLElement).color).toBe("var(--kapi-family-ember)");
@@ -211,7 +211,7 @@ describe("KapiSegmented: un tono por opción", () => {
           aria-label="Estado"
           value="a"
           onChange={() => undefined}
-          items={[{ id: "a", label: "Uno", tone: "ucuBlue", activeTone: "ember" }]}
+          items={[{ id: "a", label: "Uno", tone: "navy", activeTone: "ember" }]}
         />
       </KapiRoot>
     );

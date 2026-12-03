@@ -4,20 +4,32 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /*
- * `KapiDescriptionList inline` puts the label at the start and the value at the end of each row.
- * At full card width the eye has to cross the whole card to pair them, so the list carries a
- * sensible default width; an app frees it with `--kapi-dl-inline-max: none`. jsdom applies no CSS,
- * so the rule is checked in the source.
+ * `KapiDescriptionList inline` reads the width of its container. Narrow (a side panel): label at
+ * the start, value at the end, like an order summary. Wide: a label column of fixed width and the
+ * value right next to it, so a full-width card has no blank half and no label/value pair ends up
+ * at opposite edges (a 32rem cap tried before left the right side empty). jsdom applies no CSS,
+ * so the rules are checked in the source.
  */
 const css = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "..", "components", "display", "display.css"),
   "utf8"
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 
+const flat = css.replace(/\s+/g, " ");
+const rule = (selector: string) => {
+  const at = flat.indexOf(`${selector} {`);
+  return at === -1 ? "" : flat.slice(at, flat.indexOf("}", at));
+};
+
 describe("KapiDescriptionList inline", () => {
-  it("has a default max width from a component variable", () => {
-    const at = css.indexOf(".kapi-dl--inline {");
-    const rule = css.slice(at, css.indexOf("}", at));
-    expect(rule).toContain("max-inline-size: var(--kapi-dl-inline-max, 32rem)");
+  it("is a size container and has no width cap", () => {
+    expect(rule(".kapi-dl--inline")).toContain("container-type: inline-size");
+    expect(flat).not.toContain("--kapi-dl-inline-max");
+  });
+
+  it("from 32rem: fixed label column and the value next to it", () => {
+    const wide = flat.slice(flat.indexOf("@container (min-width: 32rem)"));
+    expect(wide).toContain("grid-template-columns: var(--kapi-dl-label-w, minmax(8rem, 30%)) minmax(0, 1fr)");
+    expect(wide).toContain("text-align: start");
   });
 });

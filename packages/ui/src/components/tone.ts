@@ -9,10 +9,10 @@ export type KapiTone = "neutral" | "primary" | "success" | "info" | "warning" | 
 /**
  * Familias de tono propias de la app, por nombre. Vacía a propósito: la librería no sabe cómo se
  * llaman. La app registra las suyas (`toneFamilies` en `KapiRoot`/`KapiShell`) y las declara acá
- * con una ampliación de módulo, y desde ahí `tone="ucuBlue"` compila en los componentes que lo
+ * con una ampliación de módulo, y desde ahí `tone="navy"` compila en los componentes que lo
  * aceptan, con autocompletado, y un nombre que no declaró sigue siendo un error de tipos:
  *
- *   const toneFamilies = defineToneFamilies({ ucuBlue: { color: "#1f4e9c" } });
+ *   const toneFamilies = defineToneFamilies({ navy: { color: "#1f4e9c" } });
  *   declare module "@kapiuara/ui" {
  *     interface KapiCustomTones extends Record<keyof typeof toneFamilies, true> {}
  *   }

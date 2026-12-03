@@ -21,7 +21,7 @@ export const linkAttrs = (opts: {
 };
 
 /**
- * Classes of an access card. A tone family does NOT go by its name — `.kapi-accesscard--ucuBlue`
+ * Classes of an access card. A tone family does NOT go by its name — `.kapi-accesscard--navy`
  * exists in no stylesheet and the icon tile would lose its colour — it goes through the fixed
  * `--family` class, which reads the local slots the component sets inline.
  */

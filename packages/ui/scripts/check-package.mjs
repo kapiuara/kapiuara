@@ -117,7 +117,7 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * propósito: diez componentes de chrome (`KapiAppBar`, `KapiAccountButton`, `KapiAppLauncher`,
  * `KapiProductCard`, `KapiCardAction`, `KapiBottomNav`, `KapiAuthLayout`, `KapiSkipLink`,
  * `KapiAppFooter`, `KapiBrandLoader`) más la variante hero de `KapiPageHeader`, para que cada
- * sistema deje de escribir su chrome a mano (el Portal UCU traía ~1.300 líneas de CSS propio para
+ * sistema deje de escribir su chrome a mano (un portal real traía ~1.300 líneas de CSS propio para
  * eso). Se decide que sí. Techos a 41.100 y 8.250 (~3% sobre cada medición), el criterio de siempre.
  *
  * Medido 2026-12-02 en el gate de 0.42.0: `kapi.css` 41.677, PASADO por 577 bytes; `index.js` 8.220.

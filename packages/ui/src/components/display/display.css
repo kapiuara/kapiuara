@@ -317,11 +317,12 @@
     color: var(--kapi-ink);
     overflow-wrap: anywhere;
   }
-  /* Label at the start, value at the end: at full card width the eye loses which value belongs to
-     which label, so the list keeps a reading width. `--kapi-dl-inline-max: none` frees it. */
+  /* Inline reads its container's width. Narrow (a side panel): label at the start, value at the
+     end, like an order summary. From 32rem: a label column and the value right next to it, so a
+     wide card has no blank half and no pair ends up at opposite edges. */
   .kapi-dl--inline {
     gap: 0 var(--kapi-space-12);
-    max-inline-size: var(--kapi-dl-inline-max, 32rem);
+    container-type: inline-size;
   }
   .kapi-dl--inline .kapi-dl__item {
     flex-direction: row;
@@ -336,6 +337,15 @@
   }
   .kapi-dl--inline .kapi-dl__value {
     text-align: end;
+  }
+  @container (min-width: 32rem) {
+    .kapi-dl--inline .kapi-dl__item {
+      display: grid;
+      grid-template-columns: var(--kapi-dl-label-w, minmax(8rem, 30%)) minmax(0, 1fr);
+    }
+    .kapi-dl--inline .kapi-dl__value {
+      text-align: start;
+    }
   }
 
   /* ---------- KapiTag ---------- */

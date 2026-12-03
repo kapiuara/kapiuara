@@ -6,7 +6,7 @@
 
 - `odd/tasks/*.md` (raíz del monorepo): seguimiento por feature.
 - `packages/ui/CHANGELOG.md`: qué se publicó.
-- `CLAUDE.md` (raíz): decisiones vigentes. Por ejemplo, el scope es `@kapiuara/*` y `kapiuara` es un nombre de trabajo provisorio, así que la recomendación `@ucu/suave` de abajo quedó superada.
+- `CLAUDE.md` (raíz): decisiones vigentes. Por ejemplo, el scope es `@kapiuara/*` y `kapiuara` es un nombre de trabajo provisorio, así que la recomendación de scope institucional de abajo quedó superada.
 
 Estado real al 2026-10-23: 186 archivos de test (1877 casos, medidos con `vitest run`), el repo está en GitHub y lleva 32 PRs mergeados.
 
@@ -18,7 +18,7 @@ Estado real al 2026-10-23: 186 archivos de test (1877 casos, medidos con `vitest
 
 > **Nombre provisional.** `ds-suave` es placeholder; el nombre real se decide después (no se creó repo git ni GitLab).
 
-Design system "Suave" extraído del `src/layouts/v2` de ucugestionfront, como proyecto separado en **React 19 + TypeScript + Vite**. Librería propia, **CSS nativo** (tokens = custom properties), componentes de comportamiento sobre **`<dialog>` nativo** (sin Radix ni libs externas de UI).
+Design system "Suave" extraído del `src/layouts/v2` del primer front que lo usó, como proyecto separado en **React 19 + TypeScript + Vite**. Librería propia, **CSS nativo** (tokens = custom properties), componentes de comportamiento sobre **`<dialog>` nativo** (sin Radix ni libs externas de UI).
 
 ### Cómo correrlo
 
@@ -78,14 +78,14 @@ Sección **"Pantallas"** del demo: **Personas (listado)** y **Detalle de persona
 ### Decisiones tomadas (ver también memoria del proyecto)
 
 - Librería propia, no extensión de Bootstrap; CSS nativo; `<dialog>` nativo para overlays (sin Radix).
-- Paquetes chicos opt-in (no un framework monolítico tipo `@ucu/ui`): UI (`@ucu/suave`), y a futuro `@ucu/permisos` y `@ucu/auth` (lógica).
+- Paquetes chicos opt-in (no un framework monolítico): UI, y a futuro permisos y auth (lógica).
 - Rail NO obligatorio: el shell lo compone; funciona sin rail.
 - Breadcrumb minimalista (el rail + panel dan ubicación).
 
 ### ⚠️ Decisiones pendientes para vos (mañana)
 
 1. **Tabla potente**: ✅ HECHO (ver `odd/tasks/v2table-enhancements.md`). Veredicto previo: **NO adoptar `@tanstack/react-table`** (el ~95% de los call-sites reales solo necesita paginación + orden server). Se agregaron a la `V2Table` nativa las 4 piezas que faltaban, cero deps nuevas: (a) **footer de paginación** (`pagination`, presentacional/server — no corta filas), (b) **`manualSort`** (apaga el orden local cuando ordena el server), (c) **`isLoading`/`emptyMessage` + `isRowSelectable`** (saca la fila del "seleccionar todo" y deshabilita su checkbox), (d) **fila expandible** `renderSubComponent` (abre una sub-fila a ancho completo; sirve para anidar otra `V2Table`; deshabilitada bajo `virtual`). `pnpm check` verde (158 tests). Pendiente menor: verificar el look del footer/spinner/expander en el browser.
-2. **Nombre** del paquete y scope: recomendado **`@ucu/suave`** (ver memoria). Sin aplicar aún.
+2. **Nombre** del paquete y scope: resuelto después: `@kapiuara/*`.
 3. ~~ESLint/Prettier~~ ✅ HECHO (ver Fase 3). Nota: se bajó TypeScript a 6.x por incompatibilidad de typescript-eslint con TS7.
 4. Componentes de dominio (CarreraPanel, AgentePanel, etc.) quedan como **ejemplos**, no como librería base.
 
