@@ -88,20 +88,49 @@ Corolario que conviene dejar escrito, porque es fácil equivocarse al revés: **
 puede ser la firma de cada sistema**, justamente porque está fija. Es un gris frío constante, y como
 `--kapi-shadow-card` está al 6% de opacidad, ni siquiera se percibe como violeta.
 
-Arreglarlo es una decisión, no un refactor obvio:
+### La división actual no es arbitraria: conviene conservarla
 
-- Una sombra es oclusión de luz. Teñirla con el color de marca funciona con un violeta o un azul y
-  se ve mal con un amarillo o un verde lima.
-- Los scrims profundos (`rgba(20, 16, 40, 0.4)`) teñidos con un primario claro se lavan.
-- Al 6%, derivarlas del primario daría consistencia en el papel y cero cambio visible.
+Antes de tocar nada, vale ver que el reparto de hoy tiene sentido, y que mirarlo como "unas siguen
+al acento y otras no" lo hace parecer peor de lo que es:
 
-Tres caminos, para elegir uno:
+- Las cuatro que derivan del primario cuelgan de **elementos coloreados** (botón primario, FAB). Un
+  elemento violeta proyectando un halo violeta es correcto.
+- Las demás cuelgan de **superficies** (tarjeta blanca, menú, popover). Una tarjeta blanca no
+  proyecta el color de marca: su sombra es oclusión de luz.
 
-1. **Dejarlas neutras y corregir la documentación.** Hoy `CLAUDE.md` dice "las sombras son violeta",
-   lo que promete algo que el token no cumple. El arreglo sería al texto, no al código.
-2. **Derivar sólo las sutiles** (tarjeta, menú, popover) del primario y dejar neutros los scrims
-   profundos.
-3. **Derivar todo** del primario.
+Teñir las de superficie con el primario (el camino 3 de abajo) rompería esto, y además se vería mal
+con un acento amarillo o verde lima, y lavaría los scrims profundos.
 
-Si se toma el camino 2 o 3, el cambio es de tokens y lo cubren los gates existentes; lo que hay que
-decidir primero es cuál de los tres.
+### El defecto real es más chico, y más preciso
+
+Las de superficie **no son neutras: están teñidas hacia el violeta base.** `rgba(60, 55, 110, …)` es
+la familia de `--kapi-ink: #342f4a`, el neutro de la librería de fábrica. Pero `ink` **cambia por
+institución**: el preset `ucu` lo tiene en `#0e1b2c`, azul marino.
+
+Entonces, bajo el marco institucional, los neutros pasan a marino y **las sombras se quedan
+violetas**. El marco cambia la tinta y no cambia la sombra que debería acompañarla. Eso sí es un
+error, y no se ve porque al 6% el tinte es imperceptible: aparecería al primer preset con un neutro
+cálido.
+
+### Recomendado: derivarlas de `--kapi-ink`, no del primario ni de un violeta fijo
+
+Es el nivel correcto. La sombra de una tarjeta pertenece al **marco** (institución), no al **acento**
+(sistema), que es exactamente la división que ya tiene la librería. Un `color-mix` sobre
+`var(--kapi-ink)` conserva la opacidad de cada receta y hace que el tinte acompañe al neutro de cada
+institución, sin tocar las cuatro que siguen al primario, que ya están bien.
+
+Las profundas (`--kapi-scrim*`, modal, tour, visor de foto) **quedan como están**: ahí lo que hace
+falta es casi-negro para que el contenido de arriba se lea, y un tinte las lavaría.
+
+El cambio es de tokens y lo cubren los gates existentes. Lo que faltaba era decidir el nivel, y es
+este.
+
+### Alternativas descartadas, con el motivo
+
+1. **Dejarlas neutras y corregir la documentación.** Es el más barato y deja de prometer algo que
+   el token no cumple, pero no arregla que el marco institucional cambie los neutros y no las
+   sombras.
+2. **Derivar sólo las sutiles del primario.** Mejor que el 3, pero sigue atando una superficie
+   blanca al acento del sistema.
+3. **Derivar todo del primario.** Rompe la división elemento/superficie, se ve mal con acentos
+   cálidos y lava los scrims.
