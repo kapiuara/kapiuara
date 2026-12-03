@@ -1,5 +1,23 @@
 # Changelog — @kapiuara/ui
 
+## 0.46.0
+
+### Agregado
+
+- **`surface="inset"` en `KapiAppFrame` y `KapiShell`: el marco como una sola pieza.** Cabecera,
+  rail y paneles se unen sin línea contra el contenido (la de rail y panel queda, son dos niveles) y el contenido queda encastrado, con esquinas
+  redondeadas y un margen; sólo scrollea el contenido. No cambia ningún color: el marco conserva
+  la superficie de tarjeta y el contenido el fondo de la página, en claro y en oscuro. En celular
+  no cambia nada (los paneles siguen siendo drawers). El default sigue siendo `"flat"`. El demo
+  suma la casilla «Marco envolvente» para comparar los dos layouts.
+
+### Corregido
+
+- **La tira mini del panel plegado ya no corta los íconos con el CSS por componente.** La base fija
+  el panel plegado en 44px con la misma especificidad que el ancho de la tira (60px), y con la
+  condición `kapi-css` la base puede cargar después: la tira quedaba en 44px y los ítems, corridos
+  8px, se cortaban. Las reglas de la tira suben una clase y ganan en cualquier orden.
+
 ## 0.45.0
 
 ### Agregado

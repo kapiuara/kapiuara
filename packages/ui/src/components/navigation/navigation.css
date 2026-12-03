@@ -871,15 +871,19 @@
   .kapi-ctxpanel.kapi-navmini {
     --kapi-mini-w: 60px;
   }
-  .kapi-ctxslot.is-mini {
+  /* `.is-collapsed.is-mini` y no `.is-mini` solo: la base fija `.kapi-ctxslot.is-collapsed` en
+     44px con la misma especificidad, y con el CSS por componente la base puede cargar DESPUÉS de
+     esta hoja. Pasó en el Portal: la tira quedaba en 44px y los ítems de 44px, corridos 8px, se
+     cortaban. Con una clase más gana siempre, en cualquier orden (`miniStrip.test.ts`). */
+  .kapi-ctxslot.is-collapsed.is-mini {
     width: var(--kapi-mini-w);
   }
-  .kapi-ctxslot.is-mini .kapi-ctxslot__inner {
+  /* Sin `opacity`: la base sólo apaga el interior plegado que NO es mini. */
+  .kapi-ctxslot.is-collapsed.is-mini .kapi-ctxslot__inner {
     width: var(--kapi-mini-w);
-    opacity: 1;
   }
   /* El botón de desplegar queda arriba de la tira (el que ya muestra el slot plegado), centrado. */
-  .kapi-ctxslot.is-mini .kapi-ctxslot__reopen {
+  .kapi-ctxslot.is-collapsed.is-mini .kapi-ctxslot__reopen {
     inset-inline-start: calc((var(--kapi-mini-w) - 32px) / 2);
   }
   /* KapiContextPanel plegado en mini: el botón de desplegar va primero, en el flujo de la tira. */

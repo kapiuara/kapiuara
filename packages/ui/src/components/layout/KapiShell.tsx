@@ -12,6 +12,7 @@ import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
 import "../navigation/navigation.css";
+import "./KapiShell.css";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
@@ -25,6 +26,18 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   ref?: Ref<HTMLDivElement> | undefined;
   /** Navegación principal (típicamente `<KapiRail />`). OPCIONAL. */
   rail?: ReactNode;
+  /**
+   * How the shell draws its parts.
+   *
+   * - `"flat"` (default): rail, panels and content are separate surfaces split by lines.
+   * - `"inset"`: the edge that faces the content goes, so rail and panels read as one piece around
+   *   the page (the line between rail and panel stays), and the content is set into it with rounded corners and a margin. No colour
+   *   changes: the frame keeps the card surface and the content the page background. On a phone
+   *   the panels are drawers again.
+   *
+   * @default "flat"
+   */
+  surface?: "flat" | "inset" | undefined;
   /** Panel contextual (típicamente `<KapiContextSlot />`). OPCIONAL. */
   panel?: ReactNode;
   /**
@@ -135,6 +148,7 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
  */
 export const KapiShell = ({
   rail,
+  surface = "flat",
   panel,
   panelRight,
   children,
@@ -179,7 +193,7 @@ export const KapiShell = ({
       <div
         {...(root.dir ? { dir: root.dir } : {})}
         {...rest}
-        {...slot(SHELL_SLOTS, "root", classNames, className)}
+        {...slot(SHELL_SLOTS, "root", classNames, surface === "inset" && "kapi-shell--inset", className)}
         {...root.attrs}
       >
         {rail}

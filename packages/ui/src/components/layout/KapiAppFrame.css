@@ -168,3 +168,45 @@
     padding-inline-start: var(--kapi-frame-pad, var(--kapi-space-8));
   }
 }
+
+/* ---------------------------------------------------------------------------
+   `surface="inset"`: the frame as one piece, the content set into it.
+
+   No colour changes: header, rail and panels keep their card surface and the content keeps the page
+   background. What changes is how they join: no line between the frame pieces, so they read as one
+   surface around the page, and the content is set into it with rounded corners and a margin. The
+   pieces are the app's (`KapiAppBar`, `KapiRail`, `KapiContextSlot`, anything), so their lines are
+   turned off from here with a more specific selector, never by relying on the order of the sheets.
+
+   Desktop only: on a phone the panels are drawers over the content and keep their own edge.
+   --------------------------------------------------------------------------- */
+@media (min-width: 769px) {
+  .kapi .kapi-frame--inset {
+    background: var(--kapi-card);
+  }
+
+  .kapi .kapi-frame--inset > .kapi-frame__header > *,
+  .kapi .kapi-frame--inset > .kapi-frame__body > :not(.kapi-frame__content) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content {
+    margin: 0 var(--kapi-space-6) var(--kapi-space-6);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius);
+    background: var(--kapi-bg);
+  }
+
+  /* Without a header the content keeps the same gap at the top; next to a panel the panel is the
+     gap on that side, so the content does not add a second one. */
+  .kapi .kapi-frame--inset.kapi-frame--sin-cabecera > .kapi-frame__body > .kapi-frame__content {
+    margin-top: var(--kapi-space-6);
+  }
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content:not(:first-child) {
+    margin-inline-start: 0;
+  }
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content:not(:last-child) {
+    margin-inline-end: 0;
+  }
+}
