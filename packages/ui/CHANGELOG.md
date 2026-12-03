@@ -1,5 +1,42 @@
 # Changelog — @kapiuara/ui
 
+## 0.45.0
+
+### Agregado
+
+- **`KapiAuthLayout layout="centered"`:** un acceso sin banda de color, sobre el fondo normal de la
+  página, con el contenido centrado en un ancho máximo: la marca y las acciones arriba, el texto a un lado y el formulario al
+  otro. En el celular queda en una columna. `"split"` sigue siendo el default.
+- **`KapiInstitutionPreset.brand.dark` es opcional.** Sin él, el oscuro es el de kapiuara (el mismo
+  en todos los sistemas de la familia) con las fuentes de la institución.
+
+### Cambiado
+
+- **El modo oscuro es más claro y separa mejor las capas** (viene de `@kapiuara/tokens`): fondo,
+  tarjeta, superficie y bordes suben a un gris violáceo, en vez de casi negro. El borde de los
+  controles sube para seguir en 3:1.
+- **Un panel plegado ya no queda vacío.** `collapsedMode` de `KapiContextSlot` y `KapiContextPanel`
+  pasa a `mini` por defecto: plegado deja los ítems como íconos (o su inicial) con tooltip y avisos.
+  Para volver al panel que sólo deja el botón de reabrir: `collapsedMode="hidden"`.
+
+### Corregido
+
+- **`deriveTheme` mide el borde de control ya redondeado a hex:** en una superficie oscura el
+  redondeo solo bajaba un candidato de 3,00 a 2,98:1.
+- **`KapiAuthLayout` en oscuro:** la banda de color usaba el acento aclarado para oscuro y quedaba un
+  bloque claro con un corte brusco contra la página oscura. Ahora usa `--kapi-band-bg` de
+  `@kapiuara/tokens`, que en oscuro se hunde en el fondo. `--kapi-authlayout-band-bg` sigue pisándola.
+- **La franja de `KapiAppBar accent="stripe"` ya no la tapa el hover de la navegación:** era una
+  sombra interior, que se pinta debajo de los ítems; ahora es una capa encima.
+- **El hover de `KapiNav` dentro de `KapiAppBar` ya no es un bloque flotante:** el link ocupa el alto
+  de la barra, así que su fondo de hover iba del borde de arriba al de abajo. Ahora anticipa la línea
+  del activo: un subrayado tenue sobre el borde de la barra.
+- **`KapiAppBar` mide lo que su contenido.** Tenía `height: 100%` y, dentro de una tarjeta o una
+  celda de grilla, se estiraba al alto del contenedor y empujaba el resto afuera.
+- **La cabecera del panel lateral es una cabecera de verdad.** Al scrollear, las filas de la lista
+  se pintaban encima del título fijado (mismo `z-index`). Ahora queda por encima, opaca, y una línea
+  la separa de la lista cuando hay contenido pasando por debajo.
+
 ## 0.44.0
 
 ### Quitado (rompe)

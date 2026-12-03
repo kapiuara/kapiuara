@@ -692,30 +692,6 @@
     width: 100%;
   }
 
-  .kapi-ctxpanel__head {
-    /* Se queda a la vista mientras el contenido scrollea: el botón de plegar vive acá y es el
-       único modo de cerrar el panel, así que con un contenido largo se iba de pantalla.
-
-       NO lleva compensación de layout, y eso costó dos intentos. En un contenedor que scrollea
-       `top: 0` se mide desde el borde interno del padding, no desde el borde de la caja, así que
-       el head ya está donde se va a fijar. Mover el padding del panel al head rompe los paneles
-       SIN head; subirlo con margen negativo es peor, porque sticky también acota por arriba y lo
-       devuelve 18px más abajo. La sombra sin desenfoque tapa la franja de padding que queda sobre
-       el head fijado, sin ocupar lugar. */
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--kapi-card);
-    box-shadow: 0 calc(-1 * var(--kapi-space-9)) 0 var(--kapi-card);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .kapi-ctxpanel__head > span {
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xl);
-    color: var(--kapi-ink);
-  }
   .kapi-ctxsearch {
     display: flex;
     align-items: center;

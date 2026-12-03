@@ -36,7 +36,7 @@ const SURFACES: Array<[string, "light" | "dark", KapiAccentSurfaces]> = (["light
   (scheme) => [
     ["base", scheme, baseSurfaces(scheme)] as [string, "light" | "dark", KapiAccentSurfaces],
     ...Object.entries(EXAMPLE_INSTITUTIONS).map(([name, inst]) => {
-      const colors = inst.brand[scheme];
+      const colors = inst.brand[scheme] ?? baseSurfaces(scheme);
       return [name, scheme, { bg: colors.bg, card: colors.card }] as [
         string,
         "light" | "dark",

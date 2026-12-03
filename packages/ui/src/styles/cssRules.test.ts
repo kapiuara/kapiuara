@@ -131,7 +131,7 @@ const BASE_DIR = join(SRC, "styles");
  * la base porque su identidad vive ahí, y en una hoja co-locada empatarían en especificidad con la
  * regla base, que puede cargar después (`cssOrder.test.ts`) y les ganaría. Medido después: 95.174.
  */
-const BASE_MAX_BYTES = 95_200;
+const BASE_MAX_BYTES = 94_100;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

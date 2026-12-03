@@ -1,11 +1,4 @@
-import {
-  KAPI_ACCENTS,
-  KapiAnchor,
-  KapiAppBar,
-  KapiButton,
-  KapiRoot,
-  type KapiAccentName
-} from "@kapiuara/ui";
+import { KAPI_ACCENTS, KapiAnchor, KapiAppBar, KapiRoot, type KapiAccentName } from "@kapiuara/ui";
 import { INSTITUCION_DEMO } from "../marco/institucion";
 import { SISTEMAS } from "../marco/sistemas";
 import { DemoCard } from "./DemoCard";
@@ -54,9 +47,6 @@ export const MarcoInstitucionalDemo = () => (
             className="demo-marco__muestra"
           >
             <KapiAppBar brand={<Escudo />} title={accent} accent="stripe" compact={false} />
-            <div style={{ padding: "var(--kapi-space-6)" }}>
-              <KapiButton size="sm">Acción</KapiButton>
-            </div>
           </KapiRoot>
         ))}
       </div>
