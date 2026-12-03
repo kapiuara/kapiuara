@@ -125,6 +125,9 @@ const {
   KapiProgress,
   KapiPropsForm,
   KapiRadio,
+  KapiRangeAxis,
+  KapiRangeBar,
+  KapiRangeLegend,
   KapiRail,
   KapiRailAccount,
   KapiRating,
@@ -670,6 +673,20 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiProgress: { render: (r) => <KapiProgress {...P} ref={r} value={40} aria-label="Avance" />, tag: "DIV" },
+  KapiRangeBar: {
+    render: (r) => (
+      <KapiRangeBar {...P} ref={r} min={0} max={10} segments={[{ from: 2, to: 5 }]} aria-label="Turno" />
+    ),
+    tag: "DIV"
+  },
+  KapiRangeLegend: {
+    render: (r) => <KapiRangeLegend {...P} ref={r} items={[{ label: "Fichado" }]} />,
+    tag: "UL"
+  },
+  KapiRangeAxis: {
+    render: (r) => <KapiRangeAxis {...P} ref={r} min={0} max={10} ticks={[0, 10]} />,
+    tag: "DIV"
+  },
   KapiEmpty: { render: (r) => <KapiEmpty {...P} ref={r} title="Nada" />, tag: "DIV" },
   KapiCountdown: { render: (r) => <KapiCountdown {...P} ref={r} to={Date.now() + 60_000} />, tag: "SPAN" },
   KapiUnsavedBar: {

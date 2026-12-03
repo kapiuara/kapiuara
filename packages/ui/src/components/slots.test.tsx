@@ -103,6 +103,7 @@ import { KapiToastContainer } from "./feedback/KapiToastContainer";
 import { kapiToast, toastStore } from "./feedback/toastStore";
 import { KapiFab } from "./feedback/KapiFab";
 import { KapiProgress } from "./feedback/KapiProgress";
+import { KapiRangeAxis, KapiRangeBar, KapiRangeLegend } from "./display/KapiRangeBar";
 import { KapiTour } from "./feedback/KapiTour";
 import { KapiBulkBar } from "./feedback/KapiBulkBar";
 import { KapiOfflineBanner } from "./feedback/KapiOfflineBanner";
@@ -514,6 +515,21 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       { ui: <KapiProgress value={40} label="Avance" showValue classNames={m} /> },
       { ui: <KapiProgress variant="circle" value={40} label="Avance" showValue classNames={m} /> }
     ]
+  }),
+  rangebar: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiRangeBar min={6} max={20} segments={[{ from: 8, to: 15, label: "Horario" }]} classNames={m} />
+        )
+      }
+    ]
+  }),
+  rangelegend: (m) => ({
+    renders: [{ ui: <KapiRangeLegend items={[{ label: "Fichado" }]} classNames={m} /> }]
+  }),
+  rangeaxis: (m) => ({
+    renders: [{ ui: <KapiRangeAxis min={6} max={20} ticks={[6, 13, 20]} classNames={m} /> }]
   }),
   tour: (m) => ({
     // El paso apunta a un elemento que tiene que existir: sin él el tour se cierra solo.
