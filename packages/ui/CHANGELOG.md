@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Corregido
+
+- **La tira mini del panel plegado ya no corta los íconos con el CSS por componente.** La base fija
+  el panel plegado en 44px con la misma especificidad que el ancho de la tira (60px), y con la
+  condición `kapi-css` la base puede cargar después: la tira quedaba en 44px y los ítems, corridos
+  8px, se cortaban. Las reglas de la tira suben una clase y ganan en cualquier orden.
+
 ## 0.45.0
 
 ### Agregado
