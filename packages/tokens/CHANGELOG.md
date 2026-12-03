@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+### Cambiado
+
+- **Neutros del tema oscuro más claros**, con más distancia entre capas: `--kapi-bg` `#1e1c29`,
+  `--kapi-card` `#292636`, `--kapi-surface` `#332f42`, `--kapi-soft` `#272435`, `--kapi-line`
+  `#3f3c51`, `--kapi-border` `#4b475f` y `--kapi-border-control` `#7c7790` (sigue en 3:1 sobre las
+  superficies). Los textos siguen en AA.
+
 ### Agregado
 
 - **Banda de marca** `--kapi-band-bg` / `--kapi-band-fg`, con override oscuro: el lado de color de un ingreso o
