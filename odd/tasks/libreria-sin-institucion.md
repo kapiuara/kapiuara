@@ -24,12 +24,12 @@ ni docs del paquete; lo de cada institución vive en su app. Rama `refactor/libr
 
 ## Tasks
 
-- [ ] T1 (S2, S3) API: preset fuera, entrada de fuentes fuera, peers fuera. inline.
-- [ ] T2 (S4) Neutralizar ejemplos, demo, tests y comentarios. inline.
-- [ ] T3 (S5) Gate + regla en `CLAUDE.md`. inline (RED primero).
+- [x] T1 (S2, S3) API: preset fuera, entrada de fuentes fuera, peers fuera. inline. `c445909`.
+- [x] T2 (S4) Neutralizar ejemplos, demo, tests y comentarios. inline. `c445909`.
+- [x] T3 (S5) Gate + regla en `CLAUDE.md`. inline. RED 238 apariciones → GREEN. `c445909`.
 - [ ] T4 Integración: CHANGELOG 0.44.0 (con la lista inline), `pnpm check`, visual, release.
 - [ ] T5 (S6) Portal nativo a 0.44 con su preset propio. delegado (otro repo).
-- [ ] T6 `docs/pendientes.md` al día.
+- [x] T6 `docs/pendientes.md` al día.
 
 ## Log
 
@@ -37,3 +37,6 @@ ni docs del paquete; lo de cada institución vive en su app. Rama `refactor/libr
   ejemplo, el preset `KAPI_INSTITUTIONS.ucu` con colores y fuentes del Portal, `fonts-ucu.css`, dos peers
   opcionales, comentarios de procedencia). Los consumidores del nombre: el Portal nativo
   (`frontend/src/theme/marco.js`, `INSTITUCION = "ucu"`) y `DEMO-portal`.
+- **L2** (2026-12-03) `pnpm check`: 6242 verdes; sólo la huella visual en rojo, como se esperaba. Visual
+  `--update`: 495 verdes, se movieron `display/descripcion-tag` (×2, la lista inline, revisada) y
+  `estructura/marco-institucional` (la universidad inventada con Roboto, revisada).
