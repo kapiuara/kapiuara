@@ -126,11 +126,33 @@ describe('KapiContextSlot collapsedMode="mini" (DOM)', () => {
       <KapiContextPanel
         title="Personas"
         collapsed
+        collapsedMode="hidden"
         onCollapsedChange={onCollapsedChange}
         sections={[{ id: "s", items: [{ id: "a", label: "Alumnos" }] }]}
       />
     );
     expect(screen.queryByRole("button", { name: "Alumnos" })).toBeNull();
+  });
+
+  it("sin collapsedMode, plegado queda en mini: el panel nunca se ve vacío", () => {
+    renderKapi(
+      <KapiContextPanel
+        title="Personas"
+        collapsed
+        sections={[{ id: "s", items: [{ id: "a", label: "Alumnos" }] }]}
+      />
+    );
+    expect(screen.getByRole("complementary")).toHaveClass("is-collapsed", "is-mini");
+    expect(screen.getByRole("button", { name: "Alumnos" })).toBeInTheDocument();
+  });
+
+  it("KapiContextSlot sin collapsedMode también pliega en mini", () => {
+    renderKapi(
+      <KapiContextSlot title="Sistemas" open={false}>
+        <KapiContextSections sections={[{ id: "s", items: [{ id: "a", label: "Alumnos" }] }]} />
+      </KapiContextSlot>
+    );
+    expect(screen.getByRole("button", { name: "Alumnos" })).toHaveClass("kapi-ctxitem--mini");
   });
 
   it("un ítem enlace en mini es un <a> que navega solo (no llama a onSelect, igual que desplegado)", async () => {

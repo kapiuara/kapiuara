@@ -1,5 +1,21 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Cambiado
+
+- **Un panel plegado ya no queda vacío.** `collapsedMode` de `KapiContextSlot` y `KapiContextPanel`
+  pasa a `mini` por defecto: plegado deja los ítems como íconos (o su inicial) con tooltip y avisos.
+  Para volver al panel que sólo deja el botón de reabrir: `collapsedMode="hidden"`.
+
+### Corregido
+
+- **`KapiAppBar` mide lo que su contenido.** Tenía `height: 100%` y, dentro de una tarjeta o una
+  celda de grilla, se estiraba al alto del contenedor y empujaba el resto afuera.
+- **La cabecera del panel lateral es una cabecera de verdad.** Al scrollear, las filas de la lista
+  se pintaban encima del título fijado (mismo `z-index`). Ahora queda por encima, opaca, y una línea
+  la separa de la lista cuando hay contenido pasando por debajo.
+
 ## 0.44.0
 
 ### Quitado (rompe)
