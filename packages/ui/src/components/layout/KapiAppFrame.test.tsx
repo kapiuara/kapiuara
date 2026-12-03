@@ -270,4 +270,34 @@ describe("KapiAppFrame · ancho del contenido", () => {
       if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
     }
   });
+
+  it('surface="inset" marks the root, keeps flat by default and is ignored in layout="fixed"', () => {
+    const { container, rerender } = render(
+      <KapiAppFrame header="h" panel={<nav>p</nav>}>
+        c
+      </KapiAppFrame>
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toHaveClass("kapi-frame--inset");
+    rerender(
+      <KapiAppFrame header="h" panel={<nav>p</nav>} surface="inset">
+        c
+      </KapiAppFrame>
+    );
+    expect(root).toHaveClass("kapi-frame--inset");
+    rerender(
+      <KapiAppFrame header="h" panel={<nav>p</nav>} surface="inset" layout="fixed">
+        c
+      </KapiAppFrame>
+    );
+    expect(root).not.toHaveClass("kapi-frame--inset");
+  });
+
+  it('surface="inset" changes no colour: the frame keeps the card and the content the page background', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiAppFrame.css"), "utf8");
+    const inset = css.slice(css.indexOf('`surface="inset"`'));
+    expect(inset).toMatch(/\.kapi-frame--inset \{\s*background: var\(--kapi-card\);/);
+    expect(inset).toMatch(/background: var\(--kapi-bg\);/);
+    expect(inset).not.toMatch(/color-mix|#[0-9a-f]{3,8}\b/i);
+  });
 });
