@@ -64,8 +64,9 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right" | undefined;
   /**
-   * Qué queda al plegar en desktop: `hidden` (default) deja el botón de reabrir; `mini` deja una tira de íconos
-   * (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip y avisos;
+   * Qué queda al plegar en desktop: `mini` (default) deja una tira de íconos
+   * (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip y avisos,
+   * o la inicial de la etiqueta si no hay ícono; `hidden` deja sólo el botón de reabrir;
    * `none` no deja nada (ni tira, ni botón, ancho 0). CUIDADO con `none`: con `open` sin controlar, al plegar el
    * panel no hay forma de volver a abrirlo; exige `open` + `onOpenChange` y un gesto propio para reabrir. En
    * móvil siempre es un drawer y el modo no aplica.
@@ -140,7 +141,7 @@ export const KapiContextSlot = ({
   defaultOpen,
   onOpenChange,
   side = "left",
-  collapsedMode = "hidden",
+  collapsedMode = "mini",
   resizable = false,
   width,
   defaultWidth,

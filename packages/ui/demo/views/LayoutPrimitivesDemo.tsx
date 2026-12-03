@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { KapiCluster, KapiGrid, KapiStack } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
+import { ColumnGridSections } from "./ColumnGridDemo";
 
 /** Caja de muestra para que se vea el acomodo de cada primitiva. */
 const Box = ({ children }: { children: ReactNode }) => (
@@ -72,5 +73,6 @@ export const LayoutPrimitivesDemo = () => (
         <Box>F</Box>
       </KapiGrid>
     </DemoCard>
+    <ColumnGridSections />
   </DemoPage>
 );

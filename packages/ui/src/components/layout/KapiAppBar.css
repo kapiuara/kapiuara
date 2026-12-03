@@ -7,7 +7,8 @@
     --kapi-appbar-h: calc(var(--kapi-ctl-h-lg) + var(--kapi-space-8));
     box-sizing: border-box;
     display: flex;
-    height: 100%;
+    /* No `height: 100%`: the bar measures its content (at least `--kapi-appbar-h`). Stretched to its
+       container's height it pushed the rest of a card out of the box. */
     min-height: var(--kapi-appbar-h);
     padding-inline: var(--kapi-space-8);
     border-bottom: 1px solid var(--kapi-line);
