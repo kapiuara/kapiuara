@@ -24,14 +24,17 @@ Objetivo: los defectos de coherencia que el dueño vio recorriendo el demo el 20
 
 ## Tasks
 
-- [ ] T1 (S2) `KapiAppBar` mide lo que su contenido. inline.
-- [ ] T2 (S3) Cabecera del panel con fondo, sobre la lista, y divisor al scrollear. inline.
-- [ ] T3 (S4) `collapsedMode` default `mini`. inline.
-- [ ] T4 (S5, S6, S7 parte demo) Demo: links con `KapiAnchor`, una sola página de grilla, barra inferior
-      fuera de «producto», muestras del marco sin el botón suelto. inline.
+- [x] T1 (S2) `KapiAppBar` mide lo que su contenido. inline. `8b3b7f8`.
+- [x] T2 (S3) Cabecera del panel con fondo, sobre la lista, y divisor al scrollear. inline. `8b3b7f8`.
+- [x] T3 (S4) `collapsedMode` default `mini`. inline. RED 2 tests → GREEN. `8b3b7f8`, `fda1600`.
+- [x] T4 (S5, S6) Demo: links con `KapiAnchor`, una sola página de grilla, barra inferior
+      fuera de «producto» (sigue, va con T5), muestras del marco sin el botón suelto. inline. `8b3b7f8`.
 - [ ] T5 (S7) Una sola barra inferior. Bloqueada por la decisión del dueño.
 - [ ] T6 Integración, release y wiki/Portal al día.
 
 ## Log
 
 - **L1** (2026-12-03) Pedidos de S1–S7 textuales. Medido en Chromium sobre el demo (S2, S3).
+- **L2** (2026-12-03) `pnpm check` 6246 verdes; visual `--update` 492 verdes (`0116ce3`). Un `@keyframes`
+  anidado en `.kapi {}` pasa `pnpm check` pero rompe `vite build` (lightningcss): va a nivel de archivo.
+  El gate `collapsedFocus` asumía el default viejo; ahora usa un ejemplo explícito de `hidden`.
