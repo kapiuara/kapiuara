@@ -29,11 +29,8 @@
   flex-direction: column;
   gap: var(--kapi-space-18);
   padding: var(--kapi-authlayout-band-padding, var(--kapi-space-18));
-  background: var(
-    --kapi-authlayout-band-bg,
-    linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink))
-  );
-  color: var(--kapi-authlayout-band-fg, var(--kapi-primary-fg));
+  background: var(--kapi-authlayout-band-bg, var(--kapi-band-bg));
+  color: var(--kapi-authlayout-band-fg, var(--kapi-band-fg));
 }
 /* Fila de arriba: la marca al inicio, las acciones (tema, idioma) al final. */
 .kapi .kapi-auth__top {

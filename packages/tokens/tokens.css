@@ -85,6 +85,11 @@
      `-bg`, que es el tinte al 12%: la tinta de ese es `--kapi-primary-ink`. Juntarlos da blanco
      sobre lavanda, 1.18:1. La misma regla vale para los `-fg` semánticos más abajo. */
   --kapi-primary-fg: #fff;
+  /* Banda de marca: el lado de color de un ingreso o una portada (`KapiAuthLayout`). En claro es el
+     acento pleno; en oscuro se hunde en el fondo de la página, para que no encandile al lado de una
+     página oscura y su borde lejano llegue al fondo sin un corte brusco. */
+  --kapi-band-bg: linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink));
+  --kapi-band-fg: var(--kapi-primary-fg);
   --kapi-primary-bg: var(--kapi-primary-soft);
   --kapi-primary-border: color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card));
   --kapi-ink: #342f4a;
@@ -344,6 +349,12 @@
   --kapi-primary-soft: color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card));
   /* Misma regla que en claro: `-bg` va con `--kapi-primary-ink`, no con `-fg`. */
   --kapi-primary-fg: #14121d;
+  --kapi-band-bg: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--kapi-primary) 40%, var(--kapi-bg)),
+    color-mix(in oklab, var(--kapi-primary) 8%, var(--kapi-bg))
+  );
+  --kapi-band-fg: var(--kapi-ink);
   --kapi-primary-bg: var(--kapi-primary-soft);
   --kapi-primary-border: color-mix(in oklab, var(--kapi-primary) 66%, #000);
   --kapi-ink: #ece9f7;

@@ -79,10 +79,20 @@
   }
 
   /* El color del sistema (`accent`): la misma barra en toda la familia, con el `--kapi-primary` de la
-     raíz como franja arriba o como fondo en tono. La franja es una sombra interior y no un borde:
-     no le suma alto a la barra ni corre su contenido. */
+     raíz como franja arriba o como fondo en tono. La franja es una capa encima del contenido, no un
+     borde (no le suma alto ni corre nada) ni una sombra interior: la sombra se pinta en el fondo de
+     la barra, y el hover de un ítem de la navegación, que ocupa el alto entero, la tapaba. */
   .kapi-appbar[data-accent="stripe"] {
-    box-shadow: inset 0 var(--kapi-appbar-accent-size, 3px) 0 var(--kapi-appbar-accent, var(--kapi-primary));
+    position: relative;
+  }
+  .kapi-appbar[data-accent="stripe"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: var(--kapi-appbar-accent-size, 3px);
+    background: var(--kapi-appbar-accent, var(--kapi-primary));
+    pointer-events: none;
   }
   .kapi-appbar[data-accent="tonal"] {
     background: var(--kapi-appbar-tonal-bg, var(--kapi-primary-soft));
