@@ -120,6 +120,7 @@ import { HEATMAP_SLOTS } from "./data/heatmapSlots";
 import { TOAST_SLOTS } from "./feedback/toastSlots";
 import { FAB_SLOTS } from "./feedback/fabSlots";
 import { PROGRESS_SLOTS } from "./feedback/progressSlots";
+import { RANGEAXIS_SLOTS, RANGEBAR_SLOTS, RANGELEGEND_SLOTS } from "./display/rangeBarSlots";
 import { TOUR_SLOTS } from "./feedback/tourSlots";
 import { BULK_BAR_SLOTS } from "./feedback/bulkBarSlots";
 import { OFFLINE_BANNER_SLOTS } from "./feedback/offlineBannerSlots";
@@ -234,6 +235,9 @@ export const KAPI_SLOTS = {
   toast: TOAST_SLOTS.parts,
   fab: FAB_SLOTS.parts,
   progress: PROGRESS_SLOTS.parts,
+  rangebar: RANGEBAR_SLOTS.parts,
+  rangelegend: RANGELEGEND_SLOTS.parts,
+  rangeaxis: RANGEAXIS_SLOTS.parts,
   tour: TOUR_SLOTS.parts,
   bulkBar: BULK_BAR_SLOTS.parts,
   offlineBanner: OFFLINE_BANNER_SLOTS.parts,

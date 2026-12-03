@@ -569,6 +569,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiFab`** — Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape.
 - **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
 - **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos.
+- **`KapiRangeBar`** — Rangos sobre una misma pista (jornada, reserva, turno): segmentos `soft`/`solid`/`open` con tono; **`KapiRangeLegend`** y **`KapiRangeAxis`** dibujan la leyenda y las marcas del eje para la cabecera de una columna.
 - **`KapiSkeleton`** — Placeholder con shimmer: `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`.
 - **`KapiSpinner`** — Indicador de carga en línea: el disco solo, con `role="status"` y nombre accesible, entre la clase suelta `.kapi-spinner` y el overlay `KapiLoading`.
 - **`KapiToastContainer`** — Montalo una vez en la app: apila los toasts (nunca se enciman) en `.kapi`.
