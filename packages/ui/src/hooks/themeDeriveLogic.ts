@@ -158,9 +158,9 @@ const BASE_COLORS: Record<"light" | "dark", Resolved> = {
     danger: "#b02240"
   },
   dark: {
-    bg: "#14121d",
-    card: "#1e1b2b",
-    line: "#322d45",
+    bg: "#1e1c29",
+    card: "#292636",
+    line: "#3f3c51",
     primary: "#967ff2",
     ink: "#ece9f7",
     success: "#4ec98a",
@@ -246,7 +246,10 @@ const toward = (
  */
 const controlBorder = (border: KapiRgbColor, ink: KapiRgbColor, surfaces: KapiRgbColor[]): KapiRgbColor => {
   for (let pct = 100; pct >= 0; pct--) {
-    const candidate = mixColors(border, ink, pct);
+    // Rounded to whole channels before measuring: the token is written as hex, and on a dark surface
+    // the rounding alone moved a candidate that measured 3.00 down to 2.98.
+    const mixed = mixColors(border, ink, pct);
+    const candidate = { ...mixed, r: Math.round(mixed.r), g: Math.round(mixed.g), b: Math.round(mixed.b) };
     if (surfaces.every((s) => contrastRatio(candidate, s) >= CONTROL_BORDER_MIN_CONTRAST)) return candidate;
   }
   return ink;

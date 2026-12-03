@@ -445,13 +445,13 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
 
 /** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
 export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
-  "--kapi-bg": "#14121d",
-  "--kapi-card": "#1e1b2b",
-  "--kapi-surface": "#262137",
-  "--kapi-line": "#322d45",
-  "--kapi-soft": "#241f33",
-  "--kapi-border": "#3a3450",
-  "--kapi-border-control": "#716c84",
+  "--kapi-bg": "#1e1c29",
+  "--kapi-card": "#292636",
+  "--kapi-surface": "#332f42",
+  "--kapi-line": "#3f3c51",
+  "--kapi-soft": "#272435",
+  "--kapi-border": "#4b475f",
+  "--kapi-border-control": "#7c7790",
   "--kapi-divider": "#2a2539",
   "--kapi-tab": "#2a2539",
   "--kapi-sk-base": "#2a2539",
