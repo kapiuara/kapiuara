@@ -42,10 +42,10 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [x] T4 (S8) Hero de `KapiPageHeader`, layout de acceso, saltar al contenido, pie de app, `KapiBrandLoader`. delegado (W4). 30bdac5, 4ae0dbe.
 - [x] T5 (S1-S8) Integración: merge de los worktrees, barriles/`publicApi`, CHANGELOG, demo, `pnpm check`, `test:visual` (una sola corrida). inline.
 
-- [ ] T6 (S10, S11) SkipLink, AccountMenu landmark, nombre de tile del lanzador. delegado (W5).
-- [ ] T7 (S12, S13) AppFrame → AppBar reabrir; hero maxWidth/radio. delegado (W6).
-- [ ] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7).
-- [ ] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal.
+- [x] T6 (S10, S11) SkipLink, AccountMenu landmark, nombre de tile del lanzador. delegado (W5). En la 0.38.0 (PR #205).
+- [x] T7 (S12, S13) AppFrame → AppBar reabrir; hero maxWidth/radio. delegado (W6). En la 0.38.0 (PR #205); el alojamiento del reabrir lo reemplazó T10 en la 0.39.
+- [x] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7). En la 0.38.0 (PR #205).
+- [x] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal. 0.38.0 publicada (merge edc0d6c, tag sobre 608a9f7); el Portal nativo la adoptó y siguió hasta la 0.41.
 
 - [x] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
 
