@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/tokens
 
-## Sin publicar
+## 0.8.0
 
 ### Cambiado
 
