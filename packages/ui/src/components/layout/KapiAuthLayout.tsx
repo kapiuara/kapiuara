@@ -1,3 +1,4 @@
+import { joinClasses } from "../rootProps";
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { slot } from "../slotsLogic";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
@@ -79,6 +80,14 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
    * @default "plain"
    */
   formSurface?: "card" | "plain" | undefined;
+  /**
+   * Forma del marco. `"split"`: la banda ocupa una columna de arriba abajo y el formulario la otra.
+   * `"centered"`: la banda es el fondo de toda la página y el contenido va centrado en un ancho
+   * máximo, con la marca y las acciones arriba, el texto a un lado y el formulario al otro. En el
+   * celular las dos quedan en una columna.
+   * @default "split"
+   */
+  layout?: "split" | "centered" | undefined;
 };
 
 /**
@@ -146,6 +155,7 @@ export function KapiAuthLayout({
   mainAs: Contenido = "main",
   formWidth,
   formSurface = "plain",
+  layout = "split",
   ...rest
 }: KapiAuthLayoutProps) {
   const ancho = resolveContentWidth(formWidth);
@@ -154,7 +164,17 @@ export function KapiAuthLayout({
   const hasTop = brand != null || bandActions != null;
   const hasCopy = eyebrow != null || headline != null || lead != null || aside != null;
   return (
-    <div {...rest} ref={ref} {...slot(AUTH_LAYOUT_SLOTS, "root", classNames, className)} style={rootStyle}>
+    <div
+      {...rest}
+      ref={ref}
+      {...slot(
+        AUTH_LAYOUT_SLOTS,
+        "root",
+        classNames,
+        joinClasses(layout === "centered" ? "kapi-auth--centered" : undefined, className)
+      )}
+      style={rootStyle}
+    >
       <header {...slot(AUTH_LAYOUT_SLOTS, "band", classNames)}>
         {hasTop && (
           <div {...slot(AUTH_LAYOUT_SLOTS, "top", classNames)}>
