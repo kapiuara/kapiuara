@@ -5,7 +5,7 @@
 ### Agregado
 
 - **`surface="inset"` en `KapiAppFrame` y `KapiShell`: el marco como una sola pieza.** Cabecera,
-  rail y paneles se unen sin línea entre ellos y el contenido queda encastrado, con esquinas
+  rail y paneles se unen sin línea contra el contenido (la de rail y panel queda, son dos niveles) y el contenido queda encastrado, con esquinas
   redondeadas y un margen; sólo scrollea el contenido. No cambia ningún color: el marco conserva
   la superficie de tarjeta y el contenido el fondo de la página, en claro y en oscuro. En celular
   no cambia nada (los paneles siguen siendo drawers). El default sigue siendo `"flat"`. El demo

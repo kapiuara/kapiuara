@@ -169,7 +169,7 @@ export const App = () => {
     <KapiCheckbox
       checked={inset}
       onChange={(e) => setInset(e.target.checked)}
-      label="Marco envolvente (rail y panel unidos, contenido encastrado)"
+      label="Marco envolvente (contenido encastrado en el marco)"
     />
   );
 

@@ -2,8 +2,9 @@
  * `KapiShell surface="inset"`: the shell as one piece, the content set into it.
  *
  * No colour changes: rail and panels keep their card surface and the content keeps the page
- * background. What changes is how they join: no line between rail and panels, so they read as one
- * surface around the page, and the content is set into it with rounded corners and a margin. Same
+ * background. What changes is how they join: the edge that faces the content goes, so the frame
+ * reads as one surface around the page, and the content is set into it with rounded corners and a
+ * margin. The line between rail and panel stays: they are two levels of navigation. Same
  * rules as `KapiAppFrame surface="inset"`. Desktop only: on a phone the panel is a drawer.
  */
 @media (min-width: 769px) {
@@ -11,7 +12,10 @@
     background: var(--kapi-card);
   }
 
-  .kapi.kapi-shell--inset > :is(.kapi-rail, .kapi-ctxslot) {
+  /* Only the edge that faces the content goes: the content is set apart by being inset. The line
+     between rail and panel stays, so the two navigation levels still read as two. */
+  .kapi.kapi-shell--inset > .kapi-ctxslot,
+  .kapi.kapi-shell--inset > .kapi-rail:has(+ .kapi-content) {
     border-color: transparent;
     box-shadow: none;
   }
