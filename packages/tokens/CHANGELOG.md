@@ -4,6 +4,8 @@
 
 ### Agregado
 
+- **Banda de marca** `--kapi-band-bg` / `--kapi-band-fg`, con override oscuro: el lado de color de un ingreso o
+  una portada. En claro es el acento pleno; en oscuro se hunde en el fondo, sin el corte brusco contra la página.
 - **Escala de anchos de columna** `--kapi-width-sm` (640px), `--kapi-width-md` (880px), `--kapi-width-lg`
   (1180px) y `--kapi-width-xl` (1440px), sin override oscuro. La nombran `contentWidth` de `KapiAppFrame` y
   `maxWidth` de `KapiAppBar`. `@kapiuara/ui` 0.41.0 ya la trae inlineada en su CSS.

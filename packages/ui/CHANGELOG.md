@@ -10,6 +10,11 @@
 
 ### Corregido
 
+- **`KapiAuthLayout` en oscuro:** la banda de color usaba el acento aclarado para oscuro y quedaba un
+  bloque claro con un corte brusco contra la página oscura. Ahora usa `--kapi-band-bg` de
+  `@kapiuara/tokens`, que en oscuro se hunde en el fondo. `--kapi-authlayout-band-bg` sigue pisándola.
+- **La franja de `KapiAppBar accent="stripe"` ya no la tapa el hover de la navegación:** era una
+  sombra interior, que se pinta debajo de los ítems; ahora es una capa encima.
 - **`KapiAppBar` mide lo que su contenido.** Tenía `height: 100%` y, dentro de una tarjeta o una
   celda de grilla, se estiraba al alto del contenedor y empujaba el resto afuera.
 - **La cabecera del panel lateral es una cabecera de verdad.** Al scrollear, las filas de la lista
