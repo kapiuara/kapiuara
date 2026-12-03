@@ -78,6 +78,17 @@ afuera `KapiModal --grow` contra `--origin` de la base (animation), que pueden i
 - **Ramas:** `feature/20957-portal-go`, con el Draft MR !86, tiene su propio `docs/pendientes-portal-go.md`. La
   variante nativa y la de rediseño son ramas aparte. Mergear cualquiera requiere autorización explícita.
 
+## 4. Pendientes que dejó la tanda de la 0.41–0.43 (revisado el 2026-12-03)
+
+- **`DEMO-portal` (T4 de `odd/tasks/institucion-abierta.md`):** quedó «hecha, bloqueada para instalar»
+  porque declara `^0.43.0` y la 0.43 no estaba publicada. **Ya lo está**: falta un `pnpm install` limpio
+  (sin el enlace `file:`) y verificar typecheck y build. No es un repo git y no está en esta máquina.
+- **Portal con Mantine** (`odd/tasks/migracion-portal-mantine.md`): `portal-go` y `portal-rediseno`
+  siguen en `^0.31.0`. Subirlos a la última mueve píxeles, así que es una tarea propia con la línea
+  base resellada, y después queda bajar las 87 reglas que pisan la librería y las 75 de `.ucu-mantine`.
+- **Portal nativo:** la tanda de anoche lo llevó a `^0.41.0` (4 commits `ref #20957`, subidos). Le
+  faltan la 0.42 y la 0.43.
+
 ## Cómo seguir
 
 - **Commits de kapiuara:** Conventional Commits en español, sin Co-Authored-By. Release: bump en su propio commit,
