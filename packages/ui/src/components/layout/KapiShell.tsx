@@ -30,8 +30,8 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * How the shell draws its parts.
    *
    * - `"flat"` (default): rail, panels and content are separate surfaces split by lines.
-   * - `"inset"`: rail and panels join with no line between them, so they read as one piece around
-   *   the page, and the content is set into it with rounded corners and a margin. No colour
+   * - `"inset"`: the edge that faces the content goes, so rail and panels read as one piece around
+   *   the page (the line between rail and panel stays), and the content is set into it with rounded corners and a margin. No colour
    *   changes: the frame keeps the card surface and the content the page background. On a phone
    *   the panels are drawers again.
    *
