@@ -1,7 +1,7 @@
 # @kapiuara/access
 
 Motor de permisos **headless** y reutilizable. Define el _puerto_; cada proyecto enchufa su _adaptador_.
-No conoce ningún negocio: no sabe qué es UCU, ni de dónde salen los permisos. Vos se los das.
+No conoce ningún negocio: no sabe de qué institución es, ni de dónde salen los permisos. Vos se los das.
 
 ## Idea en 10 segundos
 

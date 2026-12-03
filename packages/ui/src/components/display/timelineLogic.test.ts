@@ -9,7 +9,7 @@ describe("timelineDotClass", () => {
     expect(timelineDotClass("danger")).toBe("kapi-tl-dot kapi-timeline__dot--danger");
   });
   it("una familia va por `--family`, que lee los slots locales, y nunca por su nombre", () => {
-    // Una clase `kapi-timeline__dot--ucuBlue` no existe en ninguna hoja: el punto quedaría sin
+    // Una clase `kapi-timeline__dot--navy` no existe en ninguna hoja: el punto quedaría sin
     // color. El nombre de la familia NO aparece en el CSS; sus valores llegan por `style`.
     expect(timelineDotClass(undefined, true)).toBe("kapi-tl-dot kapi-timeline__dot--family");
   });
@@ -25,7 +25,7 @@ describe("isTimelineTone", () => {
     }
   });
   it("rechaza lo que no es un tono propio", () => {
-    expect(isTimelineTone("ucuBlue")).toBe(false);
+    expect(isTimelineTone("navy")).toBe(false);
     expect(isTimelineTone("neutral")).toBe(false);
     expect(isTimelineTone(undefined)).toBe(false);
   });
@@ -42,7 +42,7 @@ describe("needsToneResolver", () => {
     expect(needsToneResolver(undefined)).toBe(false);
   });
   it("un nombre que no es de acá sí va al resolver", () => {
-    expect(needsToneResolver("ucuBlue")).toBe(true);
+    expect(needsToneResolver("navy")).toBe(true);
   });
 });
 

@@ -20,7 +20,7 @@ import { KapiTag } from "./KapiTag";
  * Y lo que hacía antes era peor que rechazarla: emitía `kapi-<bloque>--<nombre>`, una clase que no
  * existe en ningún CSS. O sea que ACEPTABA la familia y no pintaba nada.
  */
-const FAMILIAS = { ucuBlue: { color: "#0B2545" } };
+const FAMILIAS = { navy: { color: "#0B2545" } };
 
 const CASOS = [
   {
@@ -73,7 +73,7 @@ describe("familias de tono propias de la app", () => {
   >) {
     it(`${nombre}: usa la clase de familia y emite sus variables`, () => {
       const { container } = renderKapi(
-        <KapiRoot toneFamilies={FAMILIAS}>{render({ tone: "ucuBlue" })}</KapiRoot>
+        <KapiRoot toneFamilies={FAMILIAS}>{render({ tone: "navy" })}</KapiRoot>
       );
       const el = container.querySelector(caja);
       expect(el, `no encontré ${caja}`).not.toBeNull();
@@ -90,7 +90,7 @@ describe("familias de tono propias de la app", () => {
     it(`${nombre}: el \`style\` del consumidor gana en la MISMA variable`, () => {
       const { container } = renderKapi(
         <KapiRoot toneFamilies={FAMILIAS}>
-          {render({ tone: "ucuBlue", style: { "--kapi-tone": "rgb(1, 2, 3)" } as CSSProperties })}
+          {render({ tone: "navy", style: { "--kapi-tone": "rgb(1, 2, 3)" } as CSSProperties })}
         </KapiRoot>
       );
       expect(container.querySelector(cajaStyle ?? caja)!.getAttribute("style")).toContain("rgb(1, 2, 3)");
@@ -107,12 +107,12 @@ describe("KapiSparkline con una familia", () => {
   it("el trazo usa la variable de la familia, no una inexistente", () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={FAMILIAS}>
-        <KapiSparkline values={[1, 4, 2, 7]} tone={"ucuBlue" as never} />
+        <KapiSparkline values={[1, 4, 2, 7]} tone={"navy" as never} />
       </KapiRoot>
     );
     const caja = container.querySelector(".kapi-sparkline")!;
     expect(caja.getAttribute("style")).toContain("var(--kapi-tone)");
-    expect(caja.getAttribute("style")).not.toContain("var(--kapi-ucuBlue)");
+    expect(caja.getAttribute("style")).not.toContain("var(--kapi-navy)");
   });
 
   it("un tono de la librería sigue igual", () => {

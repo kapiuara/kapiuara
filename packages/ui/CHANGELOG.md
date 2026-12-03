@@ -1,5 +1,33 @@
 # Changelog — @kapiuara/ui
 
+## 0.44.0
+
+### Quitado (rompe)
+
+- **La librería ya no trae instituciones.** No es de ninguna: se usa en varias y en proyectos que no
+  son instituciones. Se borraron:
+  - `KAPI_INSTITUTIONS` (con su único preset, `ucu`) y el tipo `KapiInstitution`. `institution`
+    recibe sólo un `KapiInstitutionPreset`, que escribe la app. Reemplazo: copiar los valores que
+    daba el preset a un objeto propio (`label`, `accent`, `brand.light`, `brand.dark`, `brand.radii`)
+    y pasarlo igual a todas las raíces: `institution={MI_INSTITUCION}`.
+  - La entrada `@kapiuara/ui/fonts-ucu.css` y los peers opcionales `@fontsource-variable/public-sans`
+    y `@fontsource-variable/bricolage-grotesque`. Reemplazo: la app los instala y hace
+    `import "@fontsource-variable/public-sans"` y `import "@fontsource-variable/bricolage-grotesque"`.
+  - `--kapi-dl-inline-max`, ver abajo.
+
+### Corregido
+
+- **`KapiDescriptionList inline` ya no deja media tarjeta en blanco.** Lee el ancho de su contenedor:
+  angosta (un panel), la etiqueta al inicio y el valor al final; desde 32rem, una columna de
+  etiquetas (`--kapi-dl-label-w`, default `minmax(8rem, 30%)`) y el valor al lado. Reemplaza el tope
+  de 32rem de la 0.40.0, que dejaba el lado derecho vacío.
+
+### Cambiado
+
+- Los ejemplos, el demo y los tests usan instituciones inventadas (`tone="navy"` en vez del nombre de
+  una), y un gate nuevo (`scripts/noInstitution.test.mjs`) falla si un archivo del repo vuelve a
+  nombrar una.
+
 ## 0.43.0
 
 ### Agregado

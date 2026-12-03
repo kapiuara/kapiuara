@@ -40,7 +40,7 @@ describe("navModifiers", () => {
   });
 
   it("una familia propia de la app lleva --family (el color llega por style)", () => {
-    expect(navModifiers({ tone: "ucuBlue" as never })).toEqual([
+    expect(navModifiers({ tone: "navy" as never })).toEqual([
       "kapi-nav--underline",
       "kapi-nav--md",
       "kapi-nav--family"

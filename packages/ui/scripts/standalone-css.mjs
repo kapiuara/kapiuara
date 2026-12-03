@@ -9,7 +9,7 @@
 import { copyFileSync, statSync } from "node:fs";
 import { URL } from "node:url";
 
-export const HOJAS = ["host", "prose", "mantine-compat", "fonts", "fonts-ucu"];
+export const HOJAS = ["host", "prose", "mantine-compat", "fonts"];
 
 for (const hoja of HOJAS) {
   const destino = new URL(`../dist/${hoja}.css`, import.meta.url);
