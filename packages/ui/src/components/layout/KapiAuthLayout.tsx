@@ -82,9 +82,9 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   formSurface?: "card" | "plain" | undefined;
   /**
    * Forma del marco. `"split"`: la banda ocupa una columna de arriba abajo y el formulario la otra.
-   * `"centered"`: la banda es el fondo de toda la página y el contenido va centrado en un ancho
-   * máximo, con la marca y las acciones arriba, el texto a un lado y el formulario al otro. En el
-   * celular las dos quedan en una columna.
+   * `"centered"`: sin banda de color; sobre el fondo normal de la página, el contenido va centrado
+   * en un ancho máximo, con la marca y las acciones arriba, el texto a un lado y el formulario al
+   * otro. En el celular las dos quedan en una columna.
    * @default "split"
    */
   layout?: "split" | "centered" | undefined;

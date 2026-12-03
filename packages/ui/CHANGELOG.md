@@ -4,8 +4,8 @@
 
 ### Agregado
 
-- **`KapiAuthLayout layout="centered"`:** la banda es el fondo de toda la página y el contenido va
-  centrado en un ancho máximo: la marca y las acciones arriba, el texto a un lado y el formulario al
+- **`KapiAuthLayout layout="centered"`:** un acceso sin banda de color, sobre el fondo normal de la
+  página, con el contenido centrado en un ancho máximo: la marca y las acciones arriba, el texto a un lado y el formulario al
   otro. En el celular queda en una columna. `"split"` sigue siendo el default.
 - **`KapiInstitutionPreset.brand.dark` es opcional.** Sin él, el oscuro es el de kapiuara (el mismo
   en todos los sistemas de la familia) con las fuentes de la institución.
