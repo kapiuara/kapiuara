@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 0.47.0
+
+### Agregado
+
+- **`KapiRangeBar`, `KapiRangeLegend` y `KapiRangeAxis`: rangos sobre una misma pista.** Para una
+  jornada (horario previsto, lo fichado, una entrada sin salida), una reserva o un turno. Cada
+  segmento lleva `from`/`to` en las unidades de `min`/`max`, un `tone` y un `variant`: `soft`
+  (franja suave, el plan), `solid` (barra llena encima, lo que pasó) u `open` (barra rayada, sin
+  `to`: corre hasta el final de la pista). Un segmento corto no desaparece (ancho mínimo) y uno
+  fuera de la pista no se dibuja. La barra es una imagen para lectores de pantalla y se nombra
+  sola con sus segmentos con `label` («Horario 8:00–15:00; Fichado 8:30–14:00»), salvo que pases
+  `aria-label`. `KapiRangeLegend` dibuja una muestra igual a cada tipo de segmento y
+  `KapiRangeAxis` las marcas del eje para la cabecera de una columna. La geometría es pura
+  (`rangeBarLogic.ts`). Demo en Display · «Barra de rangos».
+
 ## 0.46.0
 
 ### Agregado

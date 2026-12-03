@@ -62,6 +62,7 @@ const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyD
 const NavDemo = view(() => import("./views/NavDemo"), "NavDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
+const RangeBarDemo = view(() => import("./views/RangeBarDemo"), "RangeBarDemo");
 const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
 const ProductCardDemo = view(() => import("./views/ProductCardDemo"), "ProductCardDemo");
 const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
@@ -251,6 +252,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
       { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
       { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
+      { id: "barra-rangos", label: "Barra de rangos", render: () => <RangeBarDemo /> },
       { id: "nav-badge", label: "Badge de navegación", render: () => <NavBadgeDemo /> },
       { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
     ]
