@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+### Agregado
+
+- **`surface="inset"` en `KapiAppFrame` y `KapiShell`: el marco como una sola pieza.** Cabecera,
+  rail y paneles se unen sin línea entre ellos y el contenido queda encastrado, con esquinas
+  redondeadas y un margen; sólo scrollea el contenido. No cambia ningún color: el marco conserva
+  la superficie de tarjeta y el contenido el fondo de la página, en claro y en oscuro. En celular
+  no cambia nada (los paneles siguen siendo drawers). El default sigue siendo `"flat"`. El demo
+  suma la casilla «Marco envolvente» para comparar los dos layouts.
+
 ### Corregido
 
 - **La tira mini del panel plegado ya no corta los íconos con el CSS por componente.** La base fija

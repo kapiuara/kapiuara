@@ -79,6 +79,18 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    */
   layout?: "flow" | "fixed" | undefined;
   /**
+   * How the frame draws its parts.
+   *
+   * - `"flat"` (default): header, panels and content are three surfaces split by lines.
+   * - `"inset"`: header, rail and panels join with no line between them, so they read as one
+   *   piece around the page, and the content is set into it with rounded corners and a margin.
+   *   No colour changes: the frame keeps the card surface and the content the page background.
+   *   On a phone the panels are drawers again. Only in `layout="flow"`.
+   *
+   * @default "flat"
+   */
+  surface?: "flat" | "inset" | undefined;
+  /**
    * Ancho del panel izquierdo. SÓLO en `layout="fixed"`: ahí el marco tiene que saberlo para
    * correr el contenido, porque un elemento fijo no empuja a nadie. En `flow` lo decide el
    * panel y el marco no necesita enterarse. En celular (`SHELL_MOBILE_QUERY`, ≤ 768px) el panel
@@ -171,6 +183,7 @@ export function KapiAppFrame({
   contentLabel,
   contentAs: Contenido = "main",
   layout = "flow",
+  surface = "flat",
   panelWidth,
   before,
   contentId,
@@ -203,6 +216,7 @@ export function KapiAppFrame({
         "root",
         classNames,
         layout === "fixed" && "kapi-frame--fijo",
+        layout !== "fixed" && surface === "inset" && "kapi-frame--inset",
         layout === "fixed" && anchoPanel !== undefined && "kapi-frame--panel-ancho",
         header == null && "kapi-frame--sin-cabecera",
         className
