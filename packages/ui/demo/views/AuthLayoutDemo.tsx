@@ -50,6 +50,49 @@ const PIE = (
   </>
 );
 
+const Acceso = ({ layout }: { layout: "split" | "centered" }) => (
+  <KapiAuthLayout
+    layout={layout}
+    mainAs="section"
+    style={{ minHeight: "100%" }}
+    brand={<Marca />}
+    bandActions={
+      <KapiButton
+        variant="ghost"
+        size="sm"
+        iconOnly
+        icon={<Moon size={18} aria-hidden="true" />}
+        aria-label="Cambiar tema"
+        style={{ color: "inherit" }}
+      />
+    }
+    eyebrow="Acceso único"
+    headline={
+      <>
+        Una cuenta para <em>todas tus aplicaciones</em>
+      </>
+    }
+    lead="Ingresa una vez y entra a todo lo que usas."
+    formSurface="card"
+    footer={PIE}
+  >
+    <form aria-labelledby={`demo-auth-${layout}`} onSubmit={(e) => e.preventDefault()}>
+      <KapiStack gap={16}>
+        <h2 id={`demo-auth-${layout}`} style={{ margin: 0 }}>
+          Ingresar
+        </h2>
+        <KapiField label="Correo">
+          <KapiInput type="email" autoComplete="email" />
+        </KapiField>
+        <KapiField label="Contraseña">
+          <KapiInput type="password" autoComplete="current-password" />
+        </KapiField>
+        <KapiButton type="submit">Continuar</KapiButton>
+      </KapiStack>
+    </form>
+  </KapiAuthLayout>
+);
+
 const APPS = ["Trámites", "Calendario", "Documentos"];
 
 export const AuthLayoutDemo = () => (
@@ -64,45 +107,17 @@ export const AuthLayoutDemo = () => (
         celular la banda pasa arriba, compacta. Colores, radios y rellenos son variables --kapi-authlayout-*.
       </p>
       <Caja height={520}>
-        <KapiAuthLayout
-          mainAs="section"
-          style={{ minHeight: "100%" }}
-          brand={<Marca />}
-          bandActions={
-            <KapiButton
-              variant="ghost"
-              size="sm"
-              iconOnly
-              icon={<Moon size={18} aria-hidden="true" />}
-              aria-label="Cambiar tema"
-              style={{ color: "inherit" }}
-            />
-          }
-          eyebrow="Acceso único"
-          headline={
-            <>
-              Una cuenta para <em>todas tus aplicaciones</em>
-            </>
-          }
-          lead="Ingresa una vez y entra a todo lo que usas."
-          formSurface="card"
-          footer={PIE}
-        >
-          <form aria-labelledby="demo-auth-titulo" onSubmit={(e) => e.preventDefault()}>
-            <KapiStack gap={16}>
-              <h2 id="demo-auth-titulo" style={{ margin: 0 }}>
-                Ingresar
-              </h2>
-              <KapiField label="Correo">
-                <KapiInput type="email" autoComplete="email" />
-              </KapiField>
-              <KapiField label="Contraseña">
-                <KapiInput type="password" autoComplete="current-password" />
-              </KapiField>
-              <KapiButton type="submit">Continuar</KapiButton>
-            </KapiStack>
-          </form>
-        </KapiAuthLayout>
+        <Acceso layout="split" />
+      </Caja>
+    </DemoCard>
+
+    <DemoCard title="Pantalla de acceso centrada">
+      <p className="kapi-muted" style={{ marginTop: 0 }}>
+        layout=&quot;centered&quot;: la banda es el fondo de toda la página y el contenido va centrado, con la
+        marca y las acciones arriba, el texto a un lado y la tarjeta al otro. Mismos landmarks y variables.
+      </p>
+      <Caja height={520}>
+        <Acceso layout="centered" />
       </Caja>
     </DemoCard>
 
