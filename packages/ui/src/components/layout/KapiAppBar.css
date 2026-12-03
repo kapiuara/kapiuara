@@ -7,7 +7,8 @@
     --kapi-appbar-h: calc(var(--kapi-ctl-h-lg) + var(--kapi-space-8));
     box-sizing: border-box;
     display: flex;
-    height: 100%;
+    /* No `height: 100%`: the bar measures its content (at least `--kapi-appbar-h`). Stretched to its
+       container's height it pushed the rest of a card out of the box. */
     min-height: var(--kapi-appbar-h);
     padding-inline: var(--kapi-space-8);
     border-bottom: 1px solid var(--kapi-line);
@@ -78,10 +79,20 @@
   }
 
   /* El color del sistema (`accent`): la misma barra en toda la familia, con el `--kapi-primary` de la
-     raíz como franja arriba o como fondo en tono. La franja es una sombra interior y no un borde:
-     no le suma alto a la barra ni corre su contenido. */
+     raíz como franja arriba o como fondo en tono. La franja es una capa encima del contenido, no un
+     borde (no le suma alto ni corre nada) ni una sombra interior: la sombra se pinta en el fondo de
+     la barra, y el hover de un ítem de la navegación, que ocupa el alto entero, la tapaba. */
   .kapi-appbar[data-accent="stripe"] {
-    box-shadow: inset 0 var(--kapi-appbar-accent-size, 3px) 0 var(--kapi-appbar-accent, var(--kapi-primary));
+    position: relative;
+  }
+  .kapi-appbar[data-accent="stripe"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: var(--kapi-appbar-accent-size, 3px);
+    background: var(--kapi-appbar-accent, var(--kapi-primary));
+    pointer-events: none;
   }
   .kapi-appbar[data-accent="tonal"] {
     background: var(--kapi-appbar-tonal-bg, var(--kapi-primary-soft));

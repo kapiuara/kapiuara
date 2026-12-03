@@ -24,10 +24,14 @@ export type KapiInstitutionPreset = {
   label: string;
   /** Accent of a system that has not picked its own (a preset name or a colour). */
   accent: KapiAccent;
-  /** Colours of each scheme (page, card, line, ink, fonts) and the shared radii. */
+  /**
+   * Colours of each scheme (page, card, line, ink, fonts) and the shared radii. `dark` is optional:
+   * without it the dark scheme is kapiuara's own (the same for every system of the family) with the
+   * institution's fonts, which is what most institutions want.
+   */
   brand: {
     light: KapiInstitutionColors;
-    dark: KapiInstitutionColors;
+    dark?: KapiInstitutionColors | undefined;
     radii: KapiThemeRadii;
   };
 };
@@ -74,6 +78,18 @@ const surfacesOf = (colors: KapiBrandColors, scheme: Scheme): { bg: string; card
   return { bg: readable(colors.bg, base.bg), card: readable(colors.card, base.card) };
 };
 
+/** The institution's colours for one scheme; a preset without `dark` lends only its fonts to it. */
+const institutionColors = (
+  preset: KapiInstitutionPreset | undefined,
+  scheme: Scheme
+): KapiBrandColors | undefined => {
+  if (!preset) return undefined;
+  const own = preset.brand[scheme];
+  if (own) return own;
+  const { font, fontHeading } = preset.brand.light;
+  return { font, fontHeading };
+};
+
 /**
  * Folds the three layers into one per-scheme brand theme: institution < `brandTheme` < accent.
  * Colours and pinned `tokens` stack key by key; radii come from the brand, else the institution.
@@ -94,7 +110,7 @@ export const composeBrandTheme = ({
   const out: KapiBrandThemeSchemes & { radii?: KapiThemeRadii } = {};
   for (const scheme of ["light", "dark"] as const) {
     const own = app.schemes[scheme];
-    const merged: KapiBrandColors = { ...preset?.brand[scheme], ...own };
+    const merged: KapiBrandColors = { ...institutionColors(preset, scheme), ...own };
     const tokens = { ...own?.tokens };
     if (Object.keys(tokens).length) merged.tokens = tokens;
     const wanted = accent ?? (own?.primary ? undefined : preset?.accent);

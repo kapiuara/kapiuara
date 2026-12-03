@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { FileText, Settings } from "lucide-react";
 import {
   KapiAppFrame,
   KapiBreadcrumb,
-  KapiButton,
+  KapiAnchor,
   KapiCluster,
   KapiNav,
   KapiNavPanel,
@@ -62,6 +62,10 @@ export const NavModelDemo = () => {
   // En una app, `id` sale de la URL; acá es estado local para no mover el hash del catálogo.
   const [id, setId] = useState<NavId>("bandeja");
   const nav = useKapiNav({ tree: TREE, currentId: id, onNavigate: setId });
+  const goTo = (event: MouseEvent<HTMLAnchorElement>, target: NavId) => {
+    event.preventDefault();
+    setId(target);
+  };
 
   return (
     <DemoPage
@@ -70,7 +74,7 @@ export const NavModelDemo = () => {
     >
       <DemoCard title="Rail → panel → grupo → subítem">
         <p className="kapi-muted" style={{ marginTop: 0 }}>
-          Elige un ítem de arriba: va al último subítem que visitaste bajo él (o al primero). Los botones de
+          Elige un ítem de arriba: va al último subítem que visitaste bajo él (o al primero). Los enlaces de
           abajo son deep links: con sólo el id queda todo activo. El propio catálogo usa{" "}
           <code className="kapi-code">KapiNavRail</code> y <code className="kapi-code">KapiNavPanel</code> con
           el hash como id, y sus pestañas de «Stat y timeline» también entran por la URL.
@@ -93,13 +97,15 @@ export const NavModelDemo = () => {
             panel={<KapiNavPanel {...nav.panel} aria-label="Secciones del módulo" defaultWidth={220} />}
           >
             <KapiBreadcrumb items={nav.state.breadcrumb} />
-            <KapiCluster gap={8} style={{ marginTop: "var(--kapi-space-6)" }}>
-              <KapiButton size="sm" variant="ghost" onClick={() => setId("vencidos")}>
+            <KapiCluster gap={16} style={{ marginTop: "var(--kapi-space-6)" }}>
+              {/* Deep links are links: in an app `href` is the route and the router's `<Link>` goes in
+                  `render`. Here the id is local state, so the click stays in the page. */}
+              <KapiAnchor href="/tramites/abiertos/vencidos" onClick={(event) => goTo(event, "vencidos")}>
                 Ir a Trámites › Abiertos › Vencidos
-              </KapiButton>
-              <KapiButton size="sm" variant="ghost" onClick={() => setId("avisos")}>
+              </KapiAnchor>
+              <KapiAnchor href="/ajustes/avisos" onClick={(event) => goTo(event, "avisos")}>
                 Ir a Ajustes › Avisos
-              </KapiButton>
+              </KapiAnchor>
             </KapiCluster>
           </KapiAppFrame>
         </Caja>

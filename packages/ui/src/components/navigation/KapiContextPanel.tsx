@@ -160,8 +160,8 @@ export type KapiContextPanelProps<Id extends string = string> = KapiContextSecti
     /** Ancho máximo en px al redimensionar. Por defecto 420. */
     maxWidth?: number | undefined;
     /**
-     * Cómo queda plegado: `hidden` (default) deja sólo el botón de desplegar; `mini` suma debajo los ítems como
-     * íconos con tooltip y avisos.
+     * Cómo queda plegado: `mini` (default) suma debajo del botón de desplegar los ítems como íconos (o su
+     * inicial) con tooltip y avisos, para que el panel plegado nunca quede vacío; `hidden` deja sólo el botón.
      */
     collapsedMode?: KapiPanelCollapsedMode | undefined;
     /** Nombre accesible del `<aside>`; gana sobre el nombre de `labels`. */
@@ -397,7 +397,7 @@ export const KapiContextPanel = <Id extends string = string>({
   collapseLabel: collapseLabelProp,
   expandLabel: expandLabelProp,
   side = "left",
-  collapsedMode = "hidden",
+  collapsedMode = "mini",
   resizable = false,
   minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
   maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,

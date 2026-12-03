@@ -14,7 +14,7 @@ describe("NavModelDemo", () => {
     await user.click(modules().getByRole("button", { name: /Trámites/ }));
     expect(screen.getByRole("button", { name: "Cerrados" })).toHaveAttribute("aria-current", "page");
 
-    await user.click(screen.getByRole("button", { name: /Vencidos$/ }));
+    await user.click(screen.getByRole("link", { name: /Vencidos$/ }));
     expect(screen.getByRole("button", { name: /^Abiertos/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: /^Vencidos/ })).toHaveAttribute("aria-current", "page");
     expect(await axe(container)).toHaveNoViolations();

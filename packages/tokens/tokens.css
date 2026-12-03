@@ -85,6 +85,11 @@
      `-bg`, que es el tinte al 12%: la tinta de ese es `--kapi-primary-ink`. Juntarlos da blanco
      sobre lavanda, 1.18:1. La misma regla vale para los `-fg` semánticos más abajo. */
   --kapi-primary-fg: #fff;
+  /* Banda de marca: el lado de color de un ingreso o una portada (`KapiAuthLayout`). En claro es el
+     acento pleno; en oscuro se hunde en el fondo de la página, para que no encandile al lado de una
+     página oscura y su borde lejano llegue al fondo sin un corte brusco. */
+  --kapi-band-bg: linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink));
+  --kapi-band-fg: var(--kapi-primary-fg);
   --kapi-primary-bg: var(--kapi-primary-soft);
   --kapi-primary-border: color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card));
   --kapi-ink: #342f4a;
@@ -322,13 +327,13 @@
    Los cambios de color de acento se hacen sobrescribiendo --kapi-primary inline
    en la raíz (ver KapiShell + useKapiTheme). */
 .kapi[data-theme="dark"] {
-  --kapi-bg: #14121d;
-  --kapi-card: #1e1b2b;
-  --kapi-surface: #262137;
-  --kapi-line: #322d45;
-  --kapi-soft: #241f33;
-  --kapi-border: #3a3450;
-  --kapi-border-control: #716c84;
+  --kapi-bg: #1e1c29;
+  --kapi-card: #292636;
+  --kapi-surface: #332f42;
+  --kapi-line: #3f3c51;
+  --kapi-soft: #272435;
+  --kapi-border: #403d54;
+  --kapi-border-control: #7c7790;
   --kapi-divider: #2a2539;
   --kapi-tab: #2a2539;
   --kapi-sk-base: #2a2539;
@@ -344,13 +349,19 @@
   --kapi-primary-soft: color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card));
   /* Misma regla que en claro: `-bg` va con `--kapi-primary-ink`, no con `-fg`. */
   --kapi-primary-fg: #14121d;
+  --kapi-band-bg: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--kapi-primary) 40%, var(--kapi-bg)),
+    color-mix(in oklab, var(--kapi-primary) 8%, var(--kapi-bg))
+  );
+  --kapi-band-fg: var(--kapi-ink);
   --kapi-primary-bg: var(--kapi-primary-soft);
   --kapi-primary-border: color-mix(in oklab, var(--kapi-primary) 66%, #000);
   --kapi-ink: #ece9f7;
   --kapi-ink-2: #cdc9e2;
   --kapi-ink-3: #b4afca;
-  --kapi-muted: #a29dbd;
-  --kapi-muted-2: #9c97b8;
+  --kapi-muted: #ada8c6;
+  --kapi-muted-2: #a6a1c2;
   --kapi-success: #4ec98a;
   --kapi-success-bg: #163020;
   --kapi-success-fg: #0f1a14;

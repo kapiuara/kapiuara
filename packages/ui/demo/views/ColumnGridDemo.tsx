@@ -1,5 +1,4 @@
 import { KapiCard, KapiCol, KapiGrid, KapiText } from "@kapiuara/ui";
-import { DemoPage } from "./DemoPage";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
 
@@ -12,11 +11,17 @@ const Cell = ({ children }: { children: string }) => (
   </KapiCard>
 );
 
-export const ColumnGridDemo = () => (
-  <DemoPage
-    title="Grilla de columnas"
-    subtitle="KapiGrid columns + KapiCol: span, offset y order por breakpoint, medidos sobre el ancho de la grilla (o de la ventana, con viewport)."
-  >
+/**
+ * The 12-column mode of `KapiGrid` (`columns` + `KapiCol`). It is the same component as the primitives
+ * page, so it lives on that page instead of having a page of its own.
+ */
+export const ColumnGridSections = () => (
+  <>
+    <SectionTitle>KapiGrid columns + KapiCol · grilla de 12 columnas</SectionTitle>
+    <KapiText muted>
+      Span, offset y order por breakpoint, medidos sobre el ancho de la grilla (o de la ventana, con{" "}
+      <code className="kapi-code">viewport</code>).
+    </KapiText>
     <SectionTitle>Span por breakpoint</SectionTitle>
     <KapiText muted>
       El caso de Bootstrap <code className="kapi-code">{'<Col xs="6" md="4" lg="3" xl="2">'}</code>. Reduce el
@@ -105,5 +110,5 @@ export const ColumnGridDemo = () => (
         </KapiCol>
       </KapiGrid>
     </div>
-  </DemoPage>
+  </>
 );
