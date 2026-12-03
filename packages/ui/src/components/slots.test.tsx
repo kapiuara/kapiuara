@@ -11,6 +11,7 @@ import { KapiCallout } from "./display/KapiCallout";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
+import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
 import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
@@ -980,6 +981,14 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   highlight: (m) => ({
     renders: [{ ui: <KapiHighlight text="un trámite" query="trámite" classNames={m} /> }]
+  }),
+  edgetab: (m) => ({
+    // Con `icon`, porque esa parte sólo se dibuja cuando hay ícono.
+    renders: [
+      {
+        ui: <KapiEdgeTab label="Índice" icon={<svg />} classNames={m} />
+      }
+    ]
   }),
   toc: (m) => ({
     renders: [

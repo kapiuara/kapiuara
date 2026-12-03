@@ -101,6 +101,7 @@ const NavBadgeDemo = view(() => import("./views/NavBadgeDemo"), "NavBadgeDemo");
 const ResponsiveDemo = view(() => import("./views/ResponsiveDemo"), "ResponsiveDemo");
 const CollapsingHeaderDemo = view(() => import("./views/CollapsingHeaderDemo"), "CollapsingHeaderDemo");
 const RightPanelDemo = view(() => import("./views/RightPanelDemo"), "RightPanelDemo");
+const EdgeTabDemo = view(() => import("./views/EdgeTabDemo"), "EdgeTabDemo");
 const PanelGroupDemo = view(() => import("./views/PanelGroupDemo"), "PanelGroupDemo");
 const NavModelDemo = view(() => import("./views/NavModelDemo"), "NavModelDemo");
 const ChatBubbleDemo = view(() => import("./views/ChatBubbleDemo"), "ChatBubbleDemo");
@@ -185,6 +186,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
       { id: "panel-mini", label: "Panel plegado (mini)", render: () => <PanelMiniDemo /> },
+      { id: "marcador-borde", label: "Marcador de borde", render: () => <EdgeTabDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
       { id: "nav", label: "Nav (underline, pills, tabs)", render: () => <NavDemo /> },
       { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },

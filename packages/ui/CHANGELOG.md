@@ -1,5 +1,22 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado
+
+- **`KapiEdgeTab`** — marcador anclado al borde de la ventana: una pestaña siempre visible, con las
+  esquinas de afuera cuadradas contra el borde, para colgar una acción que tiene que estar a mano
+  en cualquier pantalla (abrir un panel, volver al índice).
+
+  **No se desplaza al apuntarlo, y vale decir por qué**, porque es lo primero que se va a querer
+  agregar: la idea original era un señalador que descansa medio escondido y se asoma con el hover.
+  El invariante de `styles/motionLifts.test.ts` ("ningún :hover desplaza") lo prohíbe, y ese
+  invariante existe porque antes hubo tres opt-out por componente para cancelar el lift de 1px del
+  botón. El hover cambia la sombra, igual que `.kapi-btn--primary`.
+
+  `side` es lógico (`start`/`end`) y viaja así al DOM: el lado lo resuelven `inset-inline-*` y los
+  radios lógicos, no el JS, así en RTL se da vuelta solo.
+
 ## 0.43.0
 
 ### Agregado

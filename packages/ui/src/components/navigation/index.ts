@@ -124,3 +124,6 @@ export type { KapiContextPanelSide } from "./contextPanelLogic";
 export { KapiToc, DEFAULT_TOC_LABELS } from "./KapiToc";
 export type { KapiTocItem, KapiTocLabels, KapiTocPosition, KapiTocProps } from "./KapiToc";
 export { activeTocId, isAtBottom, visibleTocItems } from "./tocLogic";
+export { KapiEdgeTab } from "./KapiEdgeTab";
+export type { KapiEdgeTabClassNames, KapiEdgeTabProps, KapiEdgeTabSide } from "./KapiEdgeTab";
+export { edgeTabVars } from "./edgeTabLogic";

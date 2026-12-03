@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (172)
+  // Componentes, contextos y constantes con prefijo Kapi (173)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -82,6 +82,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiDivider",
   "KapiDniInput",
   "KapiEmpty",
+  "KapiEdgeTab",
   "KapiFab",
   "KapiFacetedSearch",
   "KapiField",
@@ -356,7 +357,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (94)
+  // Helpers y lógica pura (95)
   "deriveNav",
   "findNavPath",
   "firstLeaf",
@@ -420,6 +421,7 @@ const PUBLIC_RUNTIME_API = [
   "prefersReducedMotion",
   "rafThrottle",
   "panBounds",
+  "edgeTabVars",
   "readableForeground",
   "reconcilePropsFormValues",
   "relativeLuminance",
@@ -508,7 +510,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (701)
+  // Tipos y componentes con prefijo Kapi (704)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -734,6 +736,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFabAction",
   "KapiFabClassNames",
   "KapiFabLabels",
+  "KapiEdgeTabClassNames",
+  "KapiEdgeTabProps",
+  "KapiEdgeTabSide",
   "KapiFabPlacement",
   "KapiFabProps",
   "KapiFacet",

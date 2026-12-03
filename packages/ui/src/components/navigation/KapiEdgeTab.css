@@ -1,0 +1,87 @@
+/* `KapiEdgeTab`: marcador pegado al borde de la ventana.
+
+   La posición va por una variable que pone el componente (`--kapi-edgetab-offset`) y el resto sale
+   de tokens: acá no hay largos ni colores sueltos.
+
+   EL LADO LO RESUELVE ESTE ARCHIVO, NO EL JS. `data-side` guarda el lado LÓGICO (`start`/`end`) y
+   todo lo que depende de él usa propiedades lógicas (`inset-inline-*`, `border-*-*-radius`), así
+   que en RTL se da vuelta solo. Resolverlo en JS obligaría a propiedades físicas —que el gate
+   `styles/rtlCss.test.ts` prohíbe— y a un segundo lugar donde la dirección puede quedar mal.
+
+   POR QUÉ NO SE MUEVE AL APUNTARLO, que es lo primero que se va a querer agregar:
+
+   La idea original era un señalador que descansa medio escondido y se asoma con el hover. No entra,
+   y no por una limitación técnica: la librería lo prohíbe con un invariante propio
+   (`styles/motionLifts.test.ts`, "ningún :hover desplaza"). Ese invariante reemplazó a tres opt-out
+   por componente —`KapiInputGroup`, el «más» del rail y el compositor del chat cancelaban cada uno
+   el lift de 1px del botón—, y la conclusión que quedó escrita fue que tres parches para cancelar
+   un default significan que el default estaba mal. Sumar una excepción acá sería el cuarto parche.
+
+   El argumento de fondo es del propio test: el `:active` puede mover porque dura lo que dura el
+   click, mientras que el hover movería el elemento debajo de un puntero que ya está quieto.
+
+   Entonces el marcador está SIEMPRE entero y el hover hace lo que la librería permite: sombra, igual
+   que `.kapi-btn--primary:hover`. De paso resuelve gratis lo que el escondite obligaba a resolver
+   aparte, porque un reposo a medias no se puede asomar donde el hover no existe. */
+
+.kapi .kapi-edgetab {
+  position: fixed;
+  top: var(--kapi-edgetab-offset);
+  z-index: var(--kapi-z-sticky);
+  /* Centra el marcador sobre su `offset`, para que un `50%` quede en el medio de la ventana y no
+     empezando en el medio. Va en `translate` y no en `transform` porque es posición, no
+     movimiento: así ninguna regla que toque `transform` puede descentrarlo sin querer. */
+  translate: 0 -50%;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+
+  min-height: var(--kapi-ctl-h);
+  padding: var(--kapi-space-2) var(--kapi-space-4);
+
+  color: var(--kapi-primary-ink);
+  background: var(--kapi-primary);
+  border: 0;
+  box-shadow: var(--kapi-shadow-primary);
+
+  font: inherit;
+  font-size: var(--kapi-fs-caption);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition: box-shadow var(--kapi-dur-base) var(--kapi-ease);
+}
+
+/* Cada lado se pega al suyo y redondea sólo las esquinas de adentro: contra el borde, las de afuera
+   quedan cuadradas, que es lo que hace que parezca salir de la pantalla. */
+.kapi .kapi-edgetab[data-side="start"] {
+  inset-inline-start: 0;
+  border-start-end-radius: var(--kapi-radius-ctl-sm);
+  border-end-end-radius: var(--kapi-radius-ctl-sm);
+}
+
+.kapi .kapi-edgetab[data-side="end"] {
+  inset-inline-end: 0;
+  border-start-start-radius: var(--kapi-radius-ctl-sm);
+  border-end-start-radius: var(--kapi-radius-ctl-sm);
+}
+
+/* El hover y el foco de teclado hacen lo MISMO, en la misma regla. Separarlos es como se termina
+   con un control que el mouse destaca y el teclado no. */
+.kapi .kapi-edgetab:hover,
+.kapi .kapi-edgetab:focus-visible {
+  box-shadow: var(--kapi-shadow-primary-hover);
+}
+
+.kapi .kapi-edgetab__ico {
+  display: inline-flex;
+  flex: none;
+}
+
+/* El texto no se parte: el marcador vive sobre el borde y crecer hacia abajo lo descentraría. */
+.kapi .kapi-edgetab__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
