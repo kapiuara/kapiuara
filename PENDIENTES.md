@@ -72,3 +72,36 @@ De `docs/integracion.md` y `docs/identidad.md`:
 - **El panel no puede cederle el control a la app.** `KapiContextSlot` dibuja siempre su botón de
   plegar y no hay prop para apagarlo; el rodeo es `collapsedMode="none"`, que apaga el de reabrir
   pero deja el otro.
+
+## 7. Las sombras no siguen al acento, y hoy eso se contradice con la regla
+
+Medido en `packages/tokens/tokens.css`: de unas treinta sombras y scrims, **sólo cuatro derivan del
+primario** (`--kapi-shadow-primary`, `-primary-hover`, `-fab`, `-fab-main`, con
+`color-mix(in srgb, var(--kapi-primary) N%, transparent)`). Todas las demás tienen el violeta
+escrito a mano: `rgba(60, 55, 110, …)` en tarjeta, menú, popup y segmented; `rgba(20, 16, 40, …)` y
+`rgba(30, 25, 70, …)` en modales, tooltips y scrims.
+
+**Entonces un sistema con acento verde tiene botones verdes y tarjetas con sombra violeta.** Eso
+contradice la regla de que el color es de cada sistema.
+
+Corolario que conviene dejar escrito, porque es fácil equivocarse al revés: **la sombra violeta NO
+puede ser la firma de cada sistema**, justamente porque está fija. Es un gris frío constante, y como
+`--kapi-shadow-card` está al 6% de opacidad, ni siquiera se percibe como violeta.
+
+Arreglarlo es una decisión, no un refactor obvio:
+
+- Una sombra es oclusión de luz. Teñirla con el color de marca funciona con un violeta o un azul y
+  se ve mal con un amarillo o un verde lima.
+- Los scrims profundos (`rgba(20, 16, 40, 0.4)`) teñidos con un primario claro se lavan.
+- Al 6%, derivarlas del primario daría consistencia en el papel y cero cambio visible.
+
+Tres caminos, para elegir uno:
+
+1. **Dejarlas neutras y corregir la documentación.** Hoy `CLAUDE.md` dice "las sombras son violeta",
+   lo que promete algo que el token no cumple. El arreglo sería al texto, no al código.
+2. **Derivar sólo las sutiles** (tarjeta, menú, popover) del primario y dejar neutros los scrims
+   profundos.
+3. **Derivar todo** del primario.
+
+Si se toma el camino 2 o 3, el cambio es de tokens y lo cubren los gates existentes; lo que hay que
+decidir primero es cuál de los tres.
