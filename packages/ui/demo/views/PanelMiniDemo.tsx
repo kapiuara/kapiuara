@@ -1,5 +1,7 @@
+import { KapiContextSlot } from "../../src/components/layout/KapiContextSlot";
 import {
   KapiContextPanel,
+  KapiContextSections,
   type KapiContextPanelSection
 } from "../../src/components/navigation/KapiContextPanel";
 import { MiniNavItem as KapiMiniNavItem } from "../../src/components/navigation/MiniNavItem";
@@ -60,6 +62,20 @@ export const PanelMiniDemo = () => (
           collapsedMode="mini"
           defaultCollapsed
         />
+        <div className="demo-split__main">Contenido principal</div>
+      </div>
+    </DemoCard>
+
+    <DemoCard title='collapsedMode="hidden": plegado deja sólo el botón'>
+      <p>
+        <code>mini</code> es el modo por defecto, así un panel plegado nunca queda vacío. Si la pantalla
+        necesita todo el ancho, <code>collapsedMode="hidden"</code> deja sólo el botón de desplegar y saca el
+        interior del orden de tabulación.
+      </p>
+      <div className="demo-split demo-split--ctx">
+        <KapiContextSlot title="Personas" collapsedMode="hidden" defaultOpen={false}>
+          <KapiContextSections sections={SECCIONES} activeId="equipos" />
+        </KapiContextSlot>
         <div className="demo-split__main">Contenido principal</div>
       </div>
     </DemoCard>
