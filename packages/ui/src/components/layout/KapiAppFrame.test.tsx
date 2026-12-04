@@ -248,6 +248,18 @@ describe("KapiAppFrame · alto del marco", () => {
     expect(fija).toMatch(/(^|[\s;])height:\s*auto/);
     expect(fija).toMatch(/max-height:\s*none/);
   });
+
+  /* `KapiRoot fullscreen` (y `KapiShell`) dibuja una raíz `.kapi` de `100dvh` con `overflow: hidden`.
+     El modo fijo necesita que scrollee el DOCUMENTO, así que con esa raíz alrededor el contenido
+     largo quedaba recortado: ni rueda ni End llegaban al final. Medido en un portal real. */
+  it("en modo fijo la raíz `.kapi` que lo contiene deja de medir la ventana y de recortar", () => {
+    // Sólo el marco hijo directo: uno anidado en una página de `KapiShell` no es el layout de la raíz.
+    expect(css).not.toContain(".kapi:not(.kapi--embed):has(.kapi-frame--fijo)");
+    const raiz = regla(".kapi:not(.kapi--embed):has(> .kapi-frame--fijo)");
+    expect(raiz).toMatch(/(^|[\s;])height:\s*auto/);
+    expect(raiz).toMatch(/min-height:\s*100dvh/);
+    expect(raiz).toMatch(/overflow:\s*visible/);
+  });
 });
 
 /* El ancho del contenido viaja como variable para que una banda (`KapiPageHeader variant="hero"
