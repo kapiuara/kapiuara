@@ -20,6 +20,13 @@ legales), cada uno con su test.
   especificidad cero: el tema del highlighter, si la app lo carga, gana. El fondo pasa a ser el token
   `--kapi-code-bg`.
 
+- **Estado de error con reintento: `KapiEmpty tone="danger"` + `onRetry`.** Las pantallas lo
+  armaban a mano con un `KapiAlert` y un botón, cada una distinto. Con `tone="danger"` el círculo del
+  ícono toma el color de peligro (con el ícono del tono si no se pasa otro) y la raíz se anuncia como
+  `role="alert"`; `onRetry` dibuja «Reintentar» (después de `action`) y `retrying` lo deja `loading`.
+  El texto sale del registro de locale (clave `empty`, `DEFAULT_EMPTY_LABELS`). Tipos nuevos:
+  `KapiEmptyTone`, `KapiEmptyLabels`.
+
 ### Quitado (rompe)
 
 - **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
