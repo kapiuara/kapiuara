@@ -38,4 +38,19 @@ describe("KapiHighlight", () => {
     expect(raiz?.className).toContain("mia");
     expect(raiz?.getAttribute("data-testid")).toBe("hl");
   });
+
+  it("sin tildes ni mayúsculas en la consulta igual marca, y `words` marca cada palabra", () => {
+    const { container } = renderKapi(
+      <KapiHighlight text="Reglamento de Trámites Académicos" query="tramites academicos" words />
+    );
+    expect([...container.querySelectorAll("mark")].map((m) => m.textContent)).toEqual([
+      "Trámites",
+      "Académicos"
+    ]);
+  });
+
+  it("`accentSensitive` vuelve a exigir la tilde", () => {
+    const { container } = renderKapi(<KapiHighlight text="trámite" query="tramite" accentSensitive />);
+    expect(container.querySelectorAll("mark")).toHaveLength(0);
+  });
 });

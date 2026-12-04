@@ -86,12 +86,13 @@ export const DocToolingDemo = () => {
             label="Buscar en el texto"
             value={consulta}
             onChange={(e) => setConsulta(e.currentTarget.value)}
-            help="La consulta se compara como texto, nunca como expresión regular: probá con «(» o «.»."
+            help="Sin tildes ni mayúsculas y palabra por palabra: prueba «tramite plazo». Se compara como texto, nunca como expresión regular."
           />
           <KapiText id="doc-resaltado">
             <KapiHighlight
               text="El plazo de presentación es de 45 días hábiles; vencido el plazo, el trámite se archiva."
               query={consulta}
+              words
             />
           </KapiText>
         </KapiStack>

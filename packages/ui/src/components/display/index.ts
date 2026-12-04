@@ -56,7 +56,7 @@ export type { KapiVisuallyHiddenProps } from "./KapiVisuallyHidden";
 export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
 export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTitleLevel } from "./textLogic";
 export { KapiHighlight } from "./KapiHighlight";
-export type { KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
+export type { KapiHighlightOptions, KapiHighlightProps, KapiHighlightSegment } from "./KapiHighlight";
 export { splitByQuery } from "./highlightLogic";
 export { KapiCodeBlock, DEFAULT_CODE_BLOCK_LABELS } from "./KapiCodeBlock";
 export type { KapiCodeBlockLabels, KapiCodeBlockProps, KapiCodeBlockSize } from "./KapiCodeBlock";
