@@ -39,7 +39,8 @@
       .kapi-stepper__btn,
       .kapi-tablefoot__btn,
       .kapi-dp__nav,
-      .kapi-dp__day
+      .kapi-dp__day,
+      .kapi-tab
     ) {
     min-width: var(--kapi-tap);
     min-height: var(--kapi-tap);

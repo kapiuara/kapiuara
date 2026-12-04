@@ -240,8 +240,11 @@
 .kapi .kapi-table2.kapi-table2--plain tbody tr:nth-child(even) :is(td, th) {
   background: var(--kapi-card);
 }
-.kapi .kapi-table2--hover tbody tr:hover th {
-  background: var(--kapi-primary-soft);
+/* Row hover only where a pointer hovers: on touch a tap leaves `:hover` stuck on the row. */
+@media (hover: hover) {
+  .kapi .kapi-table2--hover tbody tr:hover th {
+    background: var(--kapi-primary-soft);
+  }
 }
 .kapi .kapi-table2 tbody tr.is-selected th {
   background: var(--kapi-primary-soft);
@@ -389,8 +392,10 @@
   .kapi-table2--card tbody tr:nth-child(even) td {
     background: var(--kapi-surface);
   }
-  .kapi-table2--card.kapi-table2--hover tbody tr:hover td {
-    background: var(--kapi-primary-soft);
+  @media (hover: hover) {
+    .kapi-table2--card.kapi-table2--hover tbody tr:hover td {
+      background: var(--kapi-primary-soft);
+    }
   }
   .kapi-table2--card tbody tr.is-selected td {
     background: var(--kapi-primary-soft);

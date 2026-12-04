@@ -64,11 +64,12 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
   /**
-   * Acción en curso: deshabilita el botón (`disabled` nativo, así que tampoco manda el formulario con Enter),
-   * marca `aria-busy` y dibuja un spinner centrado sin cambiar el ancho. El texto baja y se desvanece
-   * mientras el spinner entra desde arriba, y al terminar hace el camino inverso; con movimiento
-   * reducido el cambio es instantáneo. El botón pierde el foco al deshabilitarse, por eso el anuncio
-   * del estado pertenece a una región viva de la app, no al botón.
+   * Acción en curso: el botón no responde (ni `onClick`, ni Enter/Espacio, ni el envío del formulario),
+   * marca `aria-busy` y `aria-disabled`, y dibuja un spinner centrado sin cambiar el ancho. NO usa
+   * `disabled` nativo a propósito: un botón deshabilitado pierde el foco y el teclado vuelve al
+   * principio de la página; así el foco se queda donde estaba. El texto baja y se desvanece mientras
+   * el spinner entra desde arriba, y al terminar hace el camino inverso; con movimiento reducido el
+   * cambio es instantáneo.
    * @default false
    */
   loading?: boolean | undefined;
@@ -128,6 +129,11 @@ export const buttonClasses = ({
 };
 
 /** Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
+// While loading the button keeps native focus (no `disabled`), so the click is stopped here: it
+// cancels the activation, the consumer's `onClick` and the implicit submit of a `type="submit"`
+// (Enter in a field clicks the form's default button, and a cancelled click submits nothing).
+const frenarClick = (event: { preventDefault(): void }) => event.preventDefault();
+
 export const KapiButton = ({
   tone,
   variant,
@@ -212,7 +218,14 @@ export const KapiButton = ({
   }
 
   return (
-    <button ref={ref} type={type} {...propias} disabled={apagado} {...(loading ? { "aria-busy": true } : {})}>
+    <button
+      ref={ref}
+      type={type}
+      {...propias}
+      disabled={disabled}
+      {...(loading ? { "aria-busy": true } : {})}
+      {...(loading && !disabled ? { "aria-disabled": true, onClick: frenarClick } : {})}
+    >
       {contenido}
     </button>
   );
