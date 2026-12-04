@@ -133,3 +133,16 @@ describe("KapiAlert: icon y onClose (DOM)", () => {
     expect(screen.getByRole("alert")).toHaveClass("kapi-alert", "kapi-alert--danger", "extra");
   });
 });
+
+/* `tone="neutral"`: a note that is not news (a page's rules, how a form works). Consumers used
+   `info`, which paints blue and says «something happened». */
+describe('KapiAlert tone="neutral"', () => {
+  it("is a status with the neutral background and the muted icon", async () => {
+    const { container } = renderKapi(<KapiAlert tone="neutral">Cómo funciona</KapiAlert>);
+    const root = screen.getByRole("status");
+    expect(root).toHaveClass("kapi-alert--neutral");
+    expect(alertRole("neutral")).toBe("status");
+    expect(container.querySelector(".kapi-alert__ico")?.getAttribute("stroke")).toBe("var(--kapi-muted)");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

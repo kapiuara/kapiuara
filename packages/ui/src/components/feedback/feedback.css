@@ -3,6 +3,10 @@
 .kapi-alert--family {
   background: var(--kapi-tone-bg);
 }
+/* `tone="neutral"`: una nota, no una novedad. El fondo neutro de los botones tonales neutros. */
+.kapi-alert--neutral {
+  background: var(--kapi-neutral-bg);
+}
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }
