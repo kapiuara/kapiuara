@@ -14,6 +14,30 @@
   resto del panel (`.kapi-mini-keep` los deja pasar). Sin `footer` el panel es el de siempre. Partes
   nuevas para `classNames`: `body` y `footer`.
 
+### Corregido
+
+- **Los títulos de grupo del panel (`KapiPanelLabel`) dentro de un `KapiPanelList` llevan espacio
+  arriba.** Con dos grupos, el segundo título quedaba pegado al último ítem del primero. Todo título
+  menos el primero toma `margin-block-start: var(--kapi-space-8)` (el primer hijo de la lista es la
+  píldora del indicador, y el selector la salta). Sin cambio de API.
+
+### Cambiado
+
+- **`KapiFilterChips`: la píldora sin elegir tiene relleno sólido y la elegida lleva un tilde.** Antes
+  el fondo era `transparent`, y sobre una página de fondo teñido (los filtros de una búsqueda) la
+  píldora se leía hueca, como un contorno. Ahora el relleno es `--kapi-card` con el borde de siempre;
+  al pasar el mouse se oscurece un poco (en tema oscuro se aclara); la deshabilitada conserva el
+  relleno. La elegida sigue con `--kapi-primary-soft` y suma un tilde adelante (parte nueva `check`
+  para `classNames`), para que el estado no dependa sólo del color. Sin cambio de API: sigue siendo
+  un grupo de botones con `aria-pressed` y flechas.
+
+### Documentado
+
+- **Para que el indicador deslizante viaje entre grupos, los grupos van en UNA lista.** El indicador
+  es de la lista (`KapiPanelList`, `KapiContextSections`): con una lista por grupo se oculta en uno y
+  aparece de golpe en el otro. Con `KapiPanelLabel` entre los ítems de una sola `KapiPanelList` se
+  desliza igual entre grupos (lo mide el mismo `useSlidingIndicator`).
+
 ## 0.49.0
 
 Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos
