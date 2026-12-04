@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 0.49.0
+
+Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos
+legales), cada uno con su test.
+
+### Corregido
+
+- **`KapiRoot fullscreen` + `KapiAppFrame layout="fixed"` ya no recorta la página.** La raíz medía
+  la ventana con `overflow: hidden` y el modo fijo necesita que scrollee el documento: el contenido
+  largo quedaba cortado, sin rueda ni End. Ahora una raíz cuyo hijo directo es un marco fijo crece con el
+  contenido (mínimo, la ventana) y no recorta. Medido en Chromium a 360 y 1366: el documento pasó
+  de medir la ventana (760px) a medir el contenido, y el final de la página se alcanza.
+
 ## 0.48.0
 
 Cierra los diez huecos que encontró la auditoría con las pautas de UX de UI UX Pro Max
