@@ -221,3 +221,53 @@ describe("KapiAppLauncher", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+/*
+ * The cross-system rule refetches the app list on every open, so the panel has to say «loading» and
+ * «it failed» instead of opening empty. Found building a real portal.
+ */
+describe("KapiAppLauncher · loading and error", () => {
+  it("loading with no items shows a status instead of an empty grid, and takes the focus", async () => {
+    const { user } = renderKapi(<KapiAppLauncher items={[]} loading />);
+    const panel = await openLauncher(user);
+    expect(within(panel).queryByRole("list")).toBeNull();
+    const status = within(panel).getByRole("status");
+    expect(status).toHaveTextContent("Cargando aplicaciones");
+    expect(panel.contains(document.activeElement)).toBe(true);
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+
+  it("loading with items keeps the grid and marks it busy", async () => {
+    const { user } = renderKapi(<KapiAppLauncher items={APPS} loading />);
+    const panel = await openLauncher(user);
+    expect(within(panel).getByRole("list")).toHaveAttribute("aria-busy", "true");
+    expect(within(panel).getByRole("button", { name: "Correo" })).toHaveFocus();
+  });
+
+  it("error shows an alert with a retry that keeps the panel open", async () => {
+    const onRetry = vi.fn();
+    const { user } = renderKapi(<KapiAppLauncher items={APPS} error onRetry={onRetry} />);
+    const panel = await openLauncher(user);
+    expect(within(panel).queryByRole("list")).toBeNull();
+    expect(within(panel).getByRole("alert")).toHaveTextContent("No se pudieron cargar las aplicaciones");
+    const retry = within(panel).getByRole("button", { name: "Reintentar" });
+    expect(retry).toHaveFocus();
+    await user.click(retry);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("dialog", { name: "Aplicaciones" })).toBeInTheDocument();
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+
+  it("the loading and error texts come from the locale registry", async () => {
+    const { user } = renderKapi(
+      <KapiLocaleProvider labels={{ appLauncher: { loading: "Loading apps", error: "Apps failed" } }}>
+        <KapiAppLauncher items={[]} loading />
+        <KapiAppLauncher items={[]} error aria-label="Otra" />
+      </KapiLocaleProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "Aplicaciones" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loading apps");
+    await user.click(screen.getByRole("button", { name: "Otra" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Apps failed");
+  });
+});
