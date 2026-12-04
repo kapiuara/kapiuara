@@ -44,6 +44,13 @@ tone="danger"` y, con `onRetry`, «Reintentar», que deja el panel abierto. El f
   funciona un formulario), con el fondo neutro y el ícono apagado. Se anuncia como `status`. Antes
   había que usar `info`, que pinta de azul y dice «pasó algo».
 
+- **`as` en `KapiStack`, `KapiCluster` y `KapiTitle`.** Los consumidores envolvían una pila en un
+  `<ul>` (o copiaban las clases a mano) para tener una lista con el espaciado de la pila, y dibujaban
+  un `<p className="kapi-heading …">` para un título que no debe ser encabezado. `KapiStack` y
+  `KapiCluster` aceptan contenedores, listas y formularios (`KapiLayoutElement`); `KapiTitle` acepta
+  `p`, `div`, `span` y `legend` (`KapiTitleElement`), y `level` sigue eligiendo el tamaño. El `ref`
+  de los tres pasa a `Ref<HTMLElement>` (un `useRef<HTMLDivElement>` sigue sirviendo).
+
 ### Quitado (rompe)
 
 - **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
