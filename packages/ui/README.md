@@ -389,7 +389,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### Campos (28)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
-- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Con `loading` el
+- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`: `solid`, `outline`, `tonal`, `ghost` o `link`, que se lee como un link dentro de un texto), tamaños, sólo ícono, borde y `fullWidth` (todo el ancho del contenedor). Con `loading` el
   texto baja y se desvanece mientras el spinner entra desde arriba (y al revés al terminar), sin cambiar el ancho.
 - **`KapiCopyButton`** — Copia un valor al portapapeles y **confirma sólo si copió de verdad**: el portapapeles pide contexto seguro y permiso, así que puede no existir o rechazar, y un botón que dice «Copiado» pase lo que pase deja a la persona creyendo que tiene el valor. Avisa el resultado real con `onCopy(ok)`.
 - **`KapiCalendar`** — Calendario de un mes, siempre visible.
@@ -561,7 +561,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 
 ### Avisos (13)
 
-- **`KapiAlert`** — Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
+- **`KapiAlert`** — Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas. `neutral` es una nota que no es una novedad.
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
