@@ -13,6 +13,13 @@ legales), cada uno con su test.
   Con `words`, «tramites academicos» marca «Trámites» y «Académicos» por separado, en cualquier
   orden; donde dos palabras empiezan juntas gana la más larga. Tipo nuevo: `KapiHighlightOptions`.
 
+- **`KapiCodeBlock` pinta el resaltado de Prism y highlight.js con la paleta `--kapi-code-*`** de
+  `@kapiuara/tokens` 0.9.0 (AA sobre el fondo del bloque en los dos temas). La librería sigue sin
+  traer highlighter: la app usa el suyo y sus clases (`.token.keyword`, `.hljs-string`…) toman los
+  colores sin escribir CSS; con otro highlighter, la app asigna los mismos tokens. Va con
+  especificidad cero: el tema del highlighter, si la app lo carga, gana. El fondo pasa a ser el token
+  `--kapi-code-bg`.
+
 ### Quitado (rompe)
 
 - **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
@@ -22,6 +29,10 @@ legales), cada uno con su test.
 
 ### Corregido
 
+- **El `<pre>` de `KapiCodeBlock` se alcanza con el teclado** (axe `scrollable-region-focusable`):
+  una línea larga lo hace scrollear en horizontal y sin foco el teclado no llegaba al final. Lleva
+  `tabIndex=0`, `role="group"` (no `region`: dos bloques del mismo lenguaje repetirían un landmark)
+  y el nombre del bloque; el anillo de foco va hacia adentro porque la caja recorta.
 - **`KapiRoot fullscreen` + `KapiAppFrame layout="fixed"` ya no recorta la página.** La raíz medía
   la ventana con `overflow: hidden` y el modo fijo necesita que scrollee el documento: el contenido
   largo quedaba cortado, sin rueda ni End. Ahora una raíz cuyo hijo directo es un marco fijo crece con el

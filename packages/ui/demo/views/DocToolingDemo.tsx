@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   KapiCard,
   KapiCodeBlock,
@@ -43,6 +43,42 @@ const CODIGO = `import { KapiToc } from "@kapiuara/ui";
   maxLevel={3}
   onActiveIdChange={(id) => router.replace(\`#\${id}\`)}
 />;`;
+
+/*
+ * Un resaltador de juguete, para mostrar el contrato: el highlighter lo trae la app (acá, unas
+ * expresiones regulares; en una app real, Prism o highlight.js) y dibuja clases `token …` que el
+ * bloque pinta con la paleta `--kapi-code-*`. Lo que se copia sigue siendo `code`.
+ */
+const TOKEN =
+  /(\/\/.*$)|("[^"]*"|`(?:[^`\\]|\\.)*`)|\b(import|from|const|return)\b|\b(\d+)\b|\b([A-Z]\w*)\b|\b(\w+)(?==)|\b(\w+)(?=\()|([{}()[\];,.<>/=])/gm;
+const CLASES = [
+  "comment",
+  "string",
+  "keyword",
+  "number",
+  "class-name",
+  "attr-name",
+  "function",
+  "punctuation"
+];
+
+const resaltar = (code: string): ReactNode[] => {
+  const out: ReactNode[] = [];
+  let desde = 0;
+  for (const m of code.matchAll(TOKEN)) {
+    const at = m.index;
+    if (at > desde) out.push(code.slice(desde, at));
+    const grupo = m.slice(1).findIndex((g) => g !== undefined);
+    out.push(
+      <span key={at} className={`token ${CLASES[grupo] ?? ""}`}>
+        {m[0]}
+      </span>
+    );
+    desde = at + m[0].length;
+  }
+  if (desde < code.length) out.push(code.slice(desde));
+  return out;
+};
 
 const TITULOS = [
   { id: "doc-resaltado", label: "Resaltado", level: 2 },
@@ -100,7 +136,9 @@ export const DocToolingDemo = () => {
 
       <SectionTitle>Bloque de código</SectionTitle>
       <div id="doc-codigo">
-        <KapiCodeBlock code={CODIGO} lang="tsx" title="indice.tsx" lineNumbers />
+        <KapiCodeBlock code={CODIGO} lang="tsx" title="indice.tsx" lineNumbers>
+          {resaltar(CODIGO)}
+        </KapiCodeBlock>
       </div>
 
       <SectionTitle>Diferencias entre versiones</SectionTitle>

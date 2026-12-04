@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { axe } from "../../test/axe";
@@ -45,5 +48,47 @@ describe("KapiCodeBlock · size", () => {
     rerender(<KapiCodeBlock code="x" title="a.ts" size="sm" />);
     expect(raiz?.className).toContain("kapi-codeblock--sm");
     expect(screen.getByRole("button", { name: /copiar/i })).toBeInTheDocument();
+  });
+
+  /* axe `scrollable-region-focusable`: una línea larga hace scrollear el `<pre>` en horizontal, y
+     sin foco el teclado no puede llegar al final de esa línea. Lo encontró una wiki real. */
+  it("el `<pre>` entra al orden del tab con un nombre, para scrollear con el teclado", async () => {
+    const { container } = renderKapi(<KapiCodeBlock code={"x".repeat(400)} lang="ts" />);
+    const pre = container.querySelector("pre");
+    expect(pre?.getAttribute("tabindex")).toBe("0");
+    expect(pre?.getAttribute("role")).toBe("group");
+    expect(pre?.getAttribute("aria-label")).toBe("Bloque de código ts");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("dos bloques del mismo lenguaje no repiten un landmark (el `<pre>` es grupo, no región)", async () => {
+    const { container } = renderKapi(
+      <>
+        <KapiCodeBlock code="a" lang="ts" />
+        <KapiCodeBlock code="b" lang="ts" />
+      </>
+    );
+    expect(container.querySelectorAll('pre[role="region"]')).toHaveLength(0);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiCodeBlock · CSS", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiCodeBlock.css"), "utf8");
+
+  it("el fondo es el token `--kapi-code-bg`, sin un fallback que lo esconda", () => {
+    expect(css).toMatch(/background: var\(--kapi-code-bg\);/);
+  });
+
+  it("los highlighters comunes (Prism, highlight.js) toman la paleta `--kapi-code-*`", () => {
+    for (const role of ["keyword", "string", "number", "comment", "function"]) {
+      expect(css).toContain(`var(--kapi-code-${role})`);
+    }
+    expect(css).toContain(".token.keyword");
+    expect(css).toContain(".hljs-keyword");
+  });
+
+  it("el anillo de foco del `<pre>` va hacia adentro: la caja recorta lo que sale", () => {
+    expect(css).toMatch(/\.kapi-codeblock__pre:focus-visible \{[^}]*outline-offset: -2px/);
   });
 });
