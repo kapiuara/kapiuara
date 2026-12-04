@@ -509,7 +509,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
-- **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
+- **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap). `as` dibuja otro contenedor (`"ul"`, `"nav"`, `"footer"`…).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — Panel contextual plegable, OPCIONAL en el shell: en escritorio colapsa su ancho y en celular pasa a hoja (se cierra con el fondo, el botón de plegar o Escape). Funciona con o sin rail.
 - **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
@@ -530,7 +530,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
 - **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
 - **`KapiShell`** — Marco de la app.
-- **`KapiStack`** — Pila vertical (flex column).
+- **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila.
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
 ### Contenido (23)
@@ -555,7 +555,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
 - **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.
 - **`KapiTimeline`** — Línea de tiempo vertical (historial).
-- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla.
+- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla. `as` (`"p"`, `"div"`, `"span"`, `"legend"`) da el aspecto de título a algo que no es un encabezado.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 - **`KapiVisuallyHidden`** — Texto que sólo recibe quien usa un lector de pantalla. No es esconderlo: `display: none` y `visibility: hidden` lo sacan también del árbol de accesibilidad, así que nadie lo recibe; esto lo recorta a un píxel y lo deja en el árbol. Para lo contrario —decoración que el lector NO debe anunciar— va `aria-hidden`, no esto.
 

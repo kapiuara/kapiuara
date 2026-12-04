@@ -11,6 +11,24 @@ export type KapiAlign = "start" | "center" | "end" | "stretch";
 export type KapiClusterAlign = KapiAlign | "baseline";
 export type KapiClusterJustify = "start" | "center" | "end" | "between";
 
+/**
+ * Elementos que pueden dibujar `KapiStack` y `KapiCluster` con `as`: contenedores, secciones,
+ * listas y formularios. No texto ni tablas: eso no se apila con un flex.
+ */
+export type KapiLayoutElement =
+  | "div"
+  | "section"
+  | "article"
+  | "aside"
+  | "header"
+  | "footer"
+  | "main"
+  | "nav"
+  | "ul"
+  | "ol"
+  | "form"
+  | "fieldset";
+
 const ALIGN: Record<KapiClusterAlign, string> = {
   start: "flex-start",
   center: "center",

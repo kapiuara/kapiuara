@@ -49,7 +49,7 @@ export type { KapiTruncateClassNames, KapiTruncateProps } from "./KapiTruncate";
 export { KapiText } from "./KapiText";
 export type { KapiTextElement, KapiTextProps } from "./KapiText";
 export { KapiTitle } from "./KapiTitle";
-export type { KapiTitleProps } from "./KapiTitle";
+export type { KapiTitleElement, KapiTitleProps } from "./KapiTitle";
 export { KapiAnchor } from "./KapiAnchor";
 export { KapiVisuallyHidden } from "./KapiVisuallyHidden";
 export type { KapiVisuallyHiddenProps } from "./KapiVisuallyHidden";
