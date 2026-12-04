@@ -25,9 +25,8 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
   /** Ref a la raíz de la barra. */
   ref?: Ref<HTMLElement> | undefined;
   /**
-   * Antes de la marca: una hamburguesa, un «volver». Dentro de `KapiAppFrame`, en el celular, el
-   * botón que reabre un `KapiContextSlot` plegado aparece acá solo, antes de lo que pongas: no hace
-   * falta pasarlo ni reservarle lugar.
+   * Antes de la marca: una hamburguesa, un «volver». La barra NO aloja el botón que reabre un
+   * `KapiContextSlot` plegado: en el celular ese botón es siempre un flotante del propio slot.
    */
   leading?: ReactNode;
   /** Logo del producto, a la izquierda del título. Si es una imagen, con `alt=""`: el nombre lo da `title`. */
