@@ -1,5 +1,49 @@
 # Changelog — @kapiuara/ui
 
+## 0.48.0
+
+Cierra los diez huecos que encontró la auditoría con las pautas de UX de UI UX Pro Max
+(`docs/ux-guidelines/README.md`), cada uno con su test.
+
+### Agregado
+
+- **`shortLabel` en los ítems de `KapiRail` y en `KapiNavNode`: la etiqueta de la barra de
+  celular.** Ahí cada ítem tiene unos 44px y una etiqueta larga se cortaba con puntos suspensivos
+  («Funda…»). En la barra inferior `shortLabel` reemplaza a `label` del todo, también como nombre
+  accesible, para que lo que se ve y lo que se dice coincidan; en escritorio y en el menú «Más»
+  sigue `label`.
+
+### Cambiado
+
+- **`KapiButton` con `loading` conserva el foco.** Ya no pone `disabled` nativo, que sacaba el foco
+  del botón y lo mandaba al principio de la página (el login, un paso de `KapiWizard` que falla).
+  Ahora marca `aria-disabled` y `aria-busy`, y frena el click: no dispara `onClick`, ni con Enter
+  ni con Espacio, y un `type="submit"` no envía el formulario. Rompe un test, no la app: un
+  `expect(boton).toBeDisabled()` sobre un botón cargando pasa a ser
+  `toHaveAttribute("aria-disabled", "true")`. Lo mismo vale para el confirmar de `KapiConfirm`,
+  `KapiDialogHost` y `KapiCanvasForm` mientras esperan.
+
+### Corregido
+
+- **Un botón deshabilitado se ve deshabilitado.** No había un estilo genérico: un `KapiButton
+disabled` se veía igual que uno activo. Ahora se desvanece (todas las variantes y tonos, nativo o
+  `aria-disabled`) con el cursor de no permitido.
+- **Un campo de sólo lectura se distingue de uno editable.** `KapiInput` y `KapiTextarea` con
+  `readOnly` llevan el relleno suave y el borde punteado, con la tinta normal (a diferencia del
+  deshabilitado, se lee).
+- **El contenido de `KapiAppFrame` ya no dibuja un anillo de foco alrededor de toda la página**
+  cuando el skip link o un cambio de ruta lo enfocan: es un destino de foco, no un control.
+- **El botón de reabrir de `KapiContextSlot` ya no queda en el orden del tab** mientras el panel
+  está abierto (estaba oculto sólo con opacidad): es `inert` hasta que el panel se pliega.
+- **Enter en plena composición de un IME ya no confirma** en `KapiTagInput` (no agrega la etiqueta)
+  ni en `KapiAutocomplete` (no elige la opción activa): confirma el texto compuesto.
+- **Una URL o un id largo ya no desborda su caja** (alertas, estados vacíos, tarjetas): la raíz
+  `.kapi` hereda `overflow-wrap: break-word`, que no cambia el tamaño de las columnas de una tabla.
+- **El hover de fila de `KapiTable` ya no queda pegado en pantallas táctiles:** va dentro de
+  `@media (hover: hover)`.
+- **Las pestañas de `KapiTabs` llegan al área táctil mínima** con puntero grueso (antes medían
+  29px): `.kapi-tab` entra al piso de `--kapi-tap` de `touch.css`.
+
 ## 0.47.0
 
 ### Agregado
