@@ -8,6 +8,7 @@ import type { KapiTableLabels } from "../data/KapiTable";
 import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
 import type { KapiPaginationLabels } from "../data/KapiPagination";
 import type { KapiAlertLabels } from "../feedback/KapiAlert";
+import type { KapiEmptyLabels } from "../feedback/KapiEmpty";
 import type { KapiSpinnerLabels } from "../feedback/KapiSpinner";
 import type { KapiBrandLoaderLabels } from "../feedback/KapiBrandLoader";
 import type { KapiShortcutsHelpLabels } from "../overlays/KapiShortcutsHelp";
@@ -96,6 +97,7 @@ export interface KapiLabelRegistry {
   appFooter: KapiAppFooterLabels;
   appLauncher: KapiAppLauncherLabels;
   alert: KapiAlertLabels;
+  empty: KapiEmptyLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;
   viewport: KapiViewportLabels;

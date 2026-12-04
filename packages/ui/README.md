@@ -565,7 +565,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
-- **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados.
+- **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados. Con `tone="danger"` y `onRetry` es el **error con reintento** de una lista o una sección que no cargó (se anuncia como `alert`, dibuja «Reintentar» y `retrying` lo deja ocupado sin perder el foco): no hace falta armarlo con un `KapiAlert` y un botón.
 - **`KapiFab`** — Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape.
 - **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
 - **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos.

@@ -1,8 +1,26 @@
+import { useState } from "react";
 import { Inbox, SearchX } from "lucide-react";
 import { KapiButton, KapiEmpty } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
+
+/** El reintento simula una carga que tarda y vuelve a fallar. */
+const ErrorConReintento = () => {
+  const [reintentando, setReintentando] = useState(false);
+  return (
+    <KapiEmpty
+      tone="danger"
+      title="No se pudieron cargar los trámites"
+      description="Revisa tu conexión y vuelve a intentarlo."
+      retrying={reintentando}
+      onRetry={() => {
+        setReintentando(true);
+        setTimeout(() => setReintentando(false), 1200);
+      }}
+    />
+  );
+};
 
 export const EmptyDemo = () => (
   <DemoPage title="Estado vacío" subtitle="KapiEmpty: ícono, título, descripción y acción opcionales.">
@@ -28,6 +46,11 @@ export const EmptyDemo = () => (
     <SectionTitle>Mínimo (sólo título)</SectionTitle>
     <div className="kapi-card">
       <KapiEmpty title="No hay nada para mostrar" />
+    </div>
+
+    <SectionTitle>Error con reintento</SectionTitle>
+    <div className="kapi-card">
+      <ErrorConReintento />
     </div>
   </DemoPage>
 );
