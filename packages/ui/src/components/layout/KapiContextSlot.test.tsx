@@ -369,3 +369,94 @@ describe("KapiContextSlot · the reopen button only exists for the keyboard whil
     expect(reabrir()).not.toHaveAttribute("inert");
   });
 });
+
+describe("KapiContextSlot footer (DOM)", () => {
+  it("sin `footer` el panel es el de siempre: sin cuerpo ni pie, el contenido va directo", () => {
+    renderKapi(<KapiContextSlot title="Filtros">contenido</KapiContextSlot>);
+    expect(document.querySelector(".kapi-ctxpanel__body")).toBeNull();
+    expect(document.querySelector(".kapi-ctxpanel__footer")).toBeNull();
+    expect(document.querySelector(".kapi-ctxpanel")).not.toHaveAttribute("data-split");
+  });
+
+  it("con `footer` parte el panel: cabecera, cuerpo que scrollea (con fade) y pie fijo, en ese orden", () => {
+    renderKapi(
+      <KapiContextSlot title="Filtros" footer={<span>v1.2.3</span>}>
+        <p>arbol</p>
+      </KapiContextSlot>
+    );
+    const panel = document.querySelector(".kapi-ctxpanel")!;
+    expect(panel).toHaveAttribute("data-split");
+    const hijos = Array.from(panel.children).map((c) => c.className.split(" ")[0]);
+    expect(hijos).toEqual(["kapi-ctxpanel__head", "kapi-ctxpanel__body", "kapi-ctxpanel__footer"]);
+    const cuerpo = panel.querySelector(".kapi-ctxpanel__body")!;
+    expect(cuerpo).toHaveClass("kapi-fade-y");
+    expect(cuerpo).toHaveTextContent("arbol");
+    expect(panel.querySelector(".kapi-ctxpanel__footer")).toHaveTextContent("v1.2.3");
+    // El pie no está dentro de lo que scrollea.
+    expect(cuerpo).not.toHaveTextContent("v1.2.3");
+  });
+
+  it("`footer={null}` deja el cuerpo con fade y no dibuja el pie", () => {
+    renderKapi(
+      <KapiContextSlot title="Filtros" footer={null}>
+        <p>arbol</p>
+      </KapiContextSlot>
+    );
+    expect(document.querySelector(".kapi-ctxpanel__body")).not.toBeNull();
+    expect(document.querySelector(".kapi-ctxpanel__footer")).toBeNull();
+  });
+
+  it("el fade marca sólo el borde con más contenido (data-edge-*) según el scroll del cuerpo", async () => {
+    // jsdom no tiene layout: la geometría del cuerpo se simula con getters en el prototipo.
+    const geo = { clientHeight: 100, scrollHeight: 400 };
+    const esCuerpo = (el: HTMLElement) => el.classList.contains("kapi-ctxpanel__body");
+    for (const key of Object.keys(geo) as Array<keyof typeof geo>) {
+      Object.defineProperty(HTMLElement.prototype, key, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return esCuerpo(this) ? geo[key] : 0;
+        }
+      });
+    }
+    try {
+      renderKapi(
+        <KapiContextSlot title="Filtros" footer="pie">
+          <p>arbol</p>
+        </KapiContextSlot>
+      );
+      const cuerpo = document.querySelector<HTMLElement>(".kapi-ctxpanel__body")!;
+      // Arriba del todo: hay más hacia abajo y nada hacia arriba.
+      expect(cuerpo).toHaveAttribute("data-edge-end");
+      expect(cuerpo).not.toHaveAttribute("data-edge-start");
+      // En el medio: más contenido para los dos lados.
+      const mover = async (top: number) => {
+        cuerpo.scrollTop = top;
+        await act(async () => {
+          fireEvent.scroll(cuerpo);
+          await new Promise((r) => requestAnimationFrame(() => r(null)));
+        });
+      };
+      await mover(100);
+      expect(cuerpo).toHaveAttribute("data-edge-start");
+      expect(cuerpo).toHaveAttribute("data-edge-end");
+      // Al fondo: desaparece el fade de abajo.
+      await mover(300);
+      expect(cuerpo).toHaveAttribute("data-edge-start");
+      expect(cuerpo).not.toHaveAttribute("data-edge-end");
+    } finally {
+      for (const key of Object.keys(geo)) {
+        Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => 0 });
+      }
+    }
+  });
+
+  it("en la tira mini el pie y el cuerpo siguen visibles y filtran lo que no cabe", () => {
+    renderKapi(
+      <KapiContextSlot title="Filtros" open={false} footer={<span className="kapi-mini-keep">salida</span>}>
+        <p>arbol</p>
+      </KapiContextSlot>
+    );
+    expect(slot()).toHaveClass("is-mini");
+    expect(document.querySelector(".kapi-ctxpanel__footer")).toHaveTextContent("salida");
+  });
+});

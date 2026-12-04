@@ -387,7 +387,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     backdrop: "kapi-ctxslot__backdrop",
     panel: "kapi-ctxpanel",
     head: "kapi-ctxpanel__head",
-    actions: "kapi-ctxpanel__actions"
+    actions: "kapi-ctxpanel__actions",
+    body: "kapi-ctxpanel__body",
+    footer: "kapi-ctxpanel__footer"
   },
   panelItem: {
     root: "kapi-ctxitem",

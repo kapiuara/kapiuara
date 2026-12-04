@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 0.50.0
+
+### Agregado
+
+- **`KapiContextSlot footer`: pie fijo y cuerpo que scrollea con fade.** Con un árbol largo, lo que
+  iba al final del panel (la versión, «Volver», «Cerrar sesión») scrolleaba junto con él: había que
+  bajar todo para verlo. Pasar `footer` (aunque sea `null`) parte el panel en cabecera fija, cuerpo y
+  pie fijo; sólo el cuerpo (`children`) scrollea, y desvanece el borde que tiene más contenido, el
+  mismo `.kapi-fade-y` de `KapiScrollArea` (una máscara: sirve en claro y oscuro y no anima, así que
+  no depende de `prefers-reduced-motion`). Desaparece al llegar a cada extremo. En la tira plegada
+  (`collapsedMode="mini"`) el pie y el cuerpo siguen a la vista y filtran lo que no cabe, como el
+  resto del panel (`.kapi-mini-keep` los deja pasar). Sin `footer` el panel es el de siempre. Partes
+  nuevas para `classNames`: `body` y `footer`.
+
 ## 0.49.0
 
 Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos

@@ -915,7 +915,15 @@
    */
   .kapi-navmini.kapi-ctxslot
     .kapi-ctxpanel
-    > :not(.kapi-mini-keep, .kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup),
+    > :not(
+      .kapi-mini-keep,
+      .kapi-ctxlist,
+      .kapi-ctxsection,
+      .kapi-ctxdivider,
+      .kapi-panelgroup,
+      .kapi-ctxpanel__body,
+      .kapi-ctxpanel__footer
+    ),
   .kapi-ctxpanel.kapi-navmini
     > :not(
       .kapi-mini-keep,
@@ -925,6 +933,13 @@
       .kapi-ctxdivider,
       .kapi-panelgroup
     ) {
+    display: none;
+  }
+  /* El cuerpo y el pie de un panel con `footer` son envoltorios: se filtra lo que llevan adentro. */
+  .kapi-navmini.kapi-ctxslot
+    .kapi-ctxpanel
+    :is(.kapi-ctxpanel__body, .kapi-ctxpanel__footer)
+    > :not(.kapi-mini-keep, .kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup) {
     display: none;
   }
   /* Lo que no cabe en una tira de íconos: título, etiquetas de sección, buscador, ayuda y cuerpo de los grupos. */
@@ -956,6 +971,40 @@
     font-weight: 800;
     font-size: var(--kapi-fs-2xl);
     color: var(--kapi-ink);
+  }
+  /*
+   * Panel con pie (`KapiContextSlot footer`): cabecera fija, cuerpo que scrollea y pie fijo. El
+   * `aside` ya es una columna flex de altura completa; acá deja de scrollear él y scrollea sólo el
+   * cuerpo, así el pie queda siempre a la vista aunque el contenido sea más largo que el panel.
+   * La cabecera sale del modo "pegada": ya no hay nada que pase por debajo, así que ni sombra de
+   * tapa ni hairline por scroll. El fade del borde con más contenido es el `.kapi-fade-y` de
+   * `kapi.css` (máscara, sin animación: no depende de `prefers-reduced-motion`).
+   */
+  .kapi-ctxpanel[data-split] {
+    overflow: hidden;
+  }
+  .kapi-ctxpanel[data-split] > .kapi-ctxpanel__head {
+    position: static;
+    flex: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .kapi-ctxpanel__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* El mismo gap que entre los hijos directos del panel. */
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .kapi-ctxpanel__footer {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
   }
   .kapi-navmini .kapi-ctxpanel__head,
   .kapi-navmini .kapi-ct,
