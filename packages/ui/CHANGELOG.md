@@ -5,6 +5,21 @@
 Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos
 legales), cada uno con su test.
 
+### Agregado
+
+- **`KapiHighlight` ignora las tildes por defecto y marca palabra por palabra con `words`.** En un
+  buscador en español nadie escribe las tildes: «tramite» marca «Trámite» (la marca conserva el
+  texto original, y una tilde ya descompuesta queda adentro). `accentSensitive` vuelve a exigirlas.
+  Con `words`, «tramites academicos» marca «Trámites» y «Académicos» por separado, en cualquier
+  orden; donde dos palabras empiezan juntas gana la más larga. Tipo nuevo: `KapiHighlightOptions`.
+
+### Quitado (rompe)
+
+- **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
+  tercer parámetro booleano se reemplaza por `{ caseSensitive, accentSensitive, words }`:
+  `splitByQuery(t, q, true)` es `splitByQuery(t, q, { caseSensitive: true })`. Y el default cambia:
+  sin opciones ya no distingue tildes (`{ accentSensitive: true }` para el comportamiento anterior).
+
 ### Corregido
 
 - **`KapiRoot fullscreen` + `KapiAppFrame layout="fixed"` ya no recorta la página.** La raíz medía

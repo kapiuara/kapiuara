@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { splitByQuery } from "./highlightLogic";
+import { splitByQuery, type KapiHighlightOptions } from "./highlightLogic";
 
-const plano = (text: string, query: string, caseSensitive?: boolean) =>
-  splitByQuery(text, query, caseSensitive)
+const plano = (text: string, query: string, options?: KapiHighlightOptions) =>
+  splitByQuery(text, query, options)
     .map((s) => (s.match ? `[${s.text}]` : s.text))
     .join("");
 
@@ -13,7 +13,7 @@ describe("splitByQuery", () => {
 
   it("ignora mayúsculas por defecto, y las respeta cuando se pide", () => {
     expect(plano("Trámite y trámite", "trámite")).toBe("[Trámite] y [trámite]");
-    expect(plano("Trámite y trámite", "trámite", true)).toBe("Trámite y [trámite]");
+    expect(plano("Trámite y trámite", "trámite", { caseSensitive: true })).toBe("Trámite y [trámite]");
   });
 
   it("conserva el texto ORIGINAL en el segmento marcado, no el de la comparación", () => {
@@ -79,6 +79,59 @@ describe("splitByQuery", () => {
     ] as const) {
       expect(
         splitByQuery(texto, consulta)
+          .map((s) => s.text)
+          .join("")
+      ).toBe(texto);
+    }
+  });
+
+  /* Lo que encontraron tres consumidores reales: un buscador en español no puede pedirle al usuario
+     que escriba las tildes. «tramite» tiene que marcar «trámite», y «TRAMITE» también. */
+  it("ignora las tildes por defecto, y conserva el texto original en la marca", () => {
+    expect(plano("un trámite y otro tramite", "tramite")).toBe("un [trámite] y otro [tramite]");
+    expect(plano("Ñandú y ñandu", "NANDU")).toBe("[Ñandú] y [ñandu]");
+    expect(plano("un trámite", "trámite")).toBe("un [trámite]");
+  });
+
+  it("respeta las tildes cuando se pide", () => {
+    expect(plano("un trámite y otro tramite", "tramite", { accentSensitive: true })).toBe(
+      "un trámite y otro [tramite]"
+    );
+  });
+
+  it("una tilde ya descompuesta (NFD) en el texto queda dentro de la marca", () => {
+    // `e` + U+0301: si la marca cortara antes del acento, el acento quedaría suelto afuera.
+    const texto = "cafe\u0301 solo";
+    const [primero] = splitByQuery(texto, "cafe");
+    expect(primero).toEqual({ text: "cafe\u0301", match: true });
+  });
+
+  it("en modo palabras marca cada palabra de la consulta, en cualquier orden", () => {
+    expect(plano("Reglamento de trámites académicos", "academicos tramites", { words: true })).toBe(
+      "Reglamento de [trámites] [académicos]"
+    );
+  });
+
+  it("en modo palabras gana la palabra más larga que empieza en el mismo lugar", () => {
+    expect(plano("trámites", "tram tramites", { words: true })).toBe("[trámites]");
+  });
+
+  it("en modo palabras los espacios de más no marcan nada", () => {
+    expect(plano("a b", "  ", { words: true })).toBe("a b");
+    expect(plano("uno dos", " uno  ", { words: true })).toBe("[uno] dos");
+  });
+
+  it("sin modo palabras la consulta es una frase", () => {
+    expect(plano("trámites académicos", "academicos tramites")).toBe("trámites académicos");
+  });
+
+  it("los segmentos reconstruyen el texto original con tildes y palabras", () => {
+    for (const [texto, consulta] of [
+      ["Ñandú İstanbul cafe\u0301", "nandu istanbul cafe"],
+      ["aéa", "e"]
+    ] as const) {
+      expect(
+        splitByQuery(texto, consulta, { words: true })
           .map((s) => s.text)
           .join("")
       ).toBe(texto);
