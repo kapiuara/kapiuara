@@ -114,6 +114,8 @@ export type CatalogSection = { id: string; label: string; render?: () => ReactNo
 export type CatalogGroup = {
   id: string;
   label: string;
+  /** Short label for the phone bottom bar. */
+  shortLabel?: string;
   icon: ReactNode;
   sections: CatalogSection[];
   screens?: boolean;
@@ -130,6 +132,7 @@ export const CATALOG: CatalogGroup[] = [
   {
     id: "fundamentos",
     label: "Fundamentos",
+    shortLabel: "Base",
     icon: <Type {...ICON} />,
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
@@ -181,6 +184,7 @@ export const CATALOG: CatalogGroup[] = [
   {
     id: "estructura",
     label: "Estructura",
+    shortLabel: "Layout",
     icon: <Navigation {...ICON} />,
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },

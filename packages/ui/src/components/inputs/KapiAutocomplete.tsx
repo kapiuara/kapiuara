@@ -329,7 +329,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
         break;
       }
       case "Enter": {
-        if (open && active >= 0) {
+        // Enter while an IME composes confirms the composed text, not the highlighted option.
+        if (open && active >= 0 && !event.nativeEvent.isComposing) {
           event.preventDefault();
           const chosen = visible[active];
           if (chosen !== undefined) choose(chosen);

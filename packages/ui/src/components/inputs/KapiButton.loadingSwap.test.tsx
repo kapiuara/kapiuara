@@ -95,7 +95,7 @@ describe("KapiButton · cambio animado de loading", () => {
     const button = screen.getByRole("button", { name: "Guardar" });
     expect(button).toHaveClass("is-loading");
     expect(button).not.toHaveClass("is-unloading");
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
   });
 
   it('con data-motion="reduced" el cambio es instantáneo: no queda is-unloading', () => {

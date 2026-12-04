@@ -257,7 +257,8 @@ export function KapiTagInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled || readOnly) return;
+    // Enter while an IME composes confirms the composed text; it is not "add the tag".
+    if (disabled || readOnly || event.nativeEvent.isComposing) return;
     if (event.key === "Enter" && draft.trim()) {
       event.preventDefault();
       commit(splitTags(draft));

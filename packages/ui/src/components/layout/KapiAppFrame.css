@@ -69,6 +69,13 @@
       var(--kapi-reopen-space, 0px)
   );
 }
+/* The content is focusable only as a target (`tabIndex=-1`: the skip link and route changes move
+   focus there so a screen reader starts at the page). It is not a control, so it draws no ring:
+   the global fallback ring (`[tabindex]:focus-visible` in kapi.css) put a 2px outline around the
+   whole page after every skip link. Same as `KapiAuthLayout`'s main. */
+.kapi .kapi-frame__content:focus-visible {
+  outline: none;
+}
 
 /* `contentWidth`: la columna centrada dentro del `<main>`. El ancho viaja en `--kapi-frame-max` (un
    token de la escala `--kapi-width-*` o el valor que pasó la app); el fondo y el scroll siguen

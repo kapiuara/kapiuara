@@ -38,6 +38,17 @@ describe("KapiTagInput (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("Enter during IME composition does not commit (it confirms the composed text)", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Controlled onChange={onChange} />);
+    await user.type(input(), "かな");
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input()).toHaveValue("かな");
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(onChange).toHaveBeenLastCalledWith(["かな"]);
+  });
+
   it("paste splits on commas and newlines", async () => {
     const { user } = renderKapi(<Controlled />);
     await user.click(input());

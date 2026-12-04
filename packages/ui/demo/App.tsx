@@ -101,9 +101,10 @@ export const App = () => {
   // navegación; cambian el store y el árbol se recalcula. Pantallas no tiene hijos: su panel es propio.
   const tree = useMemo<KapiNavNode[]>(
     () =>
-      CATALOG.map(({ id, label, icon, sections }) => ({
+      CATALOG.map(({ id, label, shortLabel, icon, sections }) => ({
         id,
         label,
+        ...(shortLabel === undefined ? {} : { shortLabel }),
         icon,
         ...(id === "config" ? { pinned: "end" as const } : {}),
         ...(id === SCREEN_GROUP

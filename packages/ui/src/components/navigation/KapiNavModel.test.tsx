@@ -141,3 +141,12 @@ describe("useKapiNav", () => {
     expect(slotOf("Trámites")).toHaveClass("is-collapsed");
   });
 });
+
+describe("KapiNavRail · a node's shortLabel reaches the phone bar", () => {
+  it("on the phone the rail item shows and is named by the node's shortLabel", () => {
+    setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true });
+    const tree: KapiNavNode[] = [{ id: "fund", label: "Fundamentos", shortLabel: "Base", icon: <span /> }];
+    renderKapi(<KapiNavRail tree={tree} />);
+    expect(screen.getByRole("button", { name: "Base" })).toBeInTheDocument();
+  });
+});
