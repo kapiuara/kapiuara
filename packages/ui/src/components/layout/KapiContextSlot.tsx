@@ -309,23 +309,6 @@ export const KapiContextSlot = ({
         style={widthStyle}
         onKeyDown={onDrawerKeyDown}
       >
-        {resizable && isOpen && !mobile && (
-          <div
-            {...slot(CONTEXT_SLOT_SLOTS, "resize", classNames)}
-            role="separator"
-            aria-orientation="vertical"
-            aria-label={tx.resize}
-            aria-valuemin={minWidth}
-            aria-valuemax={maxWidth}
-            aria-valuenow={clampCtxPanelWidth(liveWidth ?? DEFAULT_CTXPANEL_WIDTH, minWidth, maxWidth)}
-            tabIndex={0}
-            onPointerDown={onHandleDown}
-            onPointerMove={onHandleMove}
-            onPointerUp={onHandleUp}
-            onPointerCancel={onHandleUp}
-            onKeyDown={onHandleKey}
-          />
-        )}
         {/* `inert` y no sólo CSS: el contenido de un panel plegado no puede quedar en el orden de
             tabulación, y `visibility: hidden` heredado NO alcanza, porque cualquier descendiente que
             declare `visibility: visible` lo pisa — `.kapi-panelgroup__body` de un grupo abierto y la
@@ -356,6 +339,26 @@ export const KapiContextSlot = ({
             <KapiPanelMiniContext.Provider value={miniState}>{children}</KapiPanelMiniContext.Provider>
           </aside>
         </div>
+        {/* After the panel, not before: it is absolutely positioned on the edge, so the DOM order
+            only decides the Tab order, and first it was the first Tab stop of the whole page,
+            ahead of the navigation the panel holds. */}
+        {resizable && isOpen && !mobile && (
+          <div
+            {...slot(CONTEXT_SLOT_SLOTS, "resize", classNames)}
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={tx.resize}
+            aria-valuemin={minWidth}
+            aria-valuemax={maxWidth}
+            aria-valuenow={clampCtxPanelWidth(liveWidth ?? DEFAULT_CTXPANEL_WIDTH, minWidth, maxWidth)}
+            tabIndex={0}
+            onPointerDown={onHandleDown}
+            onPointerMove={onHandleMove}
+            onPointerUp={onHandleUp}
+            onPointerCancel={onHandleUp}
+            onKeyDown={onHandleKey}
+          />
+        )}
         {/* Reabrir el panel plegado. En escritorio vive dentro del riel de 44px; en celular el
             CSS lo saca a un flotante abajo al inicio (al final con `side="right"`), encima de la
             barra inferior y del área segura, en toda app: ninguna cabecera lo aloja. La raíz

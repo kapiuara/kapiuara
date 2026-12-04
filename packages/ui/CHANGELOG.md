@@ -29,6 +29,12 @@ legales), cada uno con su test.
 
 ### Corregido
 
+- **El separador de `KapiContextSlot resizable` ya no es la primera parada del Tab de la página:**
+  iba antes del panel en el DOM y le ganaba a la navegación que el panel contiene. Ahora va después
+  (está posicionado en el borde, así que no se mueve nada en pantalla).
+- **Los JSDoc de `KapiAppBar.leading` y `KapiAppFrame.panel` dicen lo que pasa:** el botón de
+  reabrir un `KapiContextSlot` plegado es siempre un flotante del slot y ninguna cabecera lo aloja
+  (desde la 0.39). Decían que se mudaba solo a la barra.
 - **El `<pre>` de `KapiCodeBlock` se alcanza con el teclado** (axe `scrollable-region-focusable`):
   una línea larga lo hace scrollear en horizontal y sin foco el teclado no llegaba al final. Lleva
   `tabIndex=0`, `role="group"` (no `region`: dos bloques del mismo lenguaje repetirían un landmark)
