@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -97,5 +100,25 @@ describe("KapiFilterChips (DOM)", () => {
   it("no tiene violaciones de axe", async () => {
     const { container } = renderKapi(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiFilterChips: el estado elegido no es sólo color", () => {
+  it("sólo el chip elegido lleva el tilde, y el tilde es decorativo", async () => {
+    renderKapi(<Harness />);
+    const [todos, activos] = chips();
+    expect(activos?.querySelector(".kapi-filterpill__check")).toHaveAttribute("aria-hidden", "true");
+    expect(todos?.querySelector(".kapi-filterpill__check")).toBeNull();
+    expect(activos).toHaveAttribute("aria-pressed", "true");
+    expect(todos).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("la píldora sin elegir tiene relleno sólido, también deshabilitada (no queda hueca sobre un fondo teñido)", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterChips.css"), "utf8");
+    expect(css).not.toMatch(/background:\s*transparent/);
+    expect(css).toMatch(/\.kapi-filterpill\s*\{[^}]*background:\s*var\(--kapi-card\)/);
+    expect(css).toMatch(
+      /\.kapi-filterpill:disabled:not\(\.is-on\):hover\s*\{\s*background:\s*var\(--kapi-card\)/
+    );
   });
 });

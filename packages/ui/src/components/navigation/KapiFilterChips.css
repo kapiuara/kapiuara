@@ -20,7 +20,9 @@
   align-items: center;
   gap: 7px;
   border: 1px solid var(--kapi-border);
-  background: transparent;
+  /* Relleno sólido, no transparente: sobre un fondo teñido (la página del consumidor) una píldora
+     transparente se lee hueca, como un contorno. La tarjeta es la superficie de un control. */
+  background: var(--kapi-card);
   color: var(--kapi-ink-3);
   border-radius: var(--kapi-radius-pill);
   padding: 5px var(--kapi-space-6);
@@ -53,7 +55,8 @@
   font-size: var(--kapi-fs-lg);
 }
 .kapi .kapi-filterpill:hover {
-  background: var(--kapi-surface);
+  /* El relleno se oscurece un poco (en tema oscuro se aclara): se nota sin llegar al activo. */
+  background: color-mix(in srgb, var(--kapi-ink) 6%, var(--kapi-card));
   color: var(--kapi-ink);
 }
 .kapi .kapi-filterpill:disabled {
@@ -61,7 +64,7 @@
   cursor: not-allowed;
 }
 .kapi .kapi-filterpill:disabled:not(.is-on):hover {
-  background: transparent;
+  background: var(--kapi-card);
   color: var(--kapi-ink-3);
 }
 .kapi .kapi-filterpill:focus-visible {
@@ -87,6 +90,14 @@
   background: var(--kapi-danger-bg);
   color: var(--kapi-danger);
   border-color: var(--kapi-danger);
+}
+
+/* Tilde de la píldora elegida: el estado no se lee sólo por el color. */
+.kapi .kapi-filterpill__check {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
 }
 
 /* Contador */
