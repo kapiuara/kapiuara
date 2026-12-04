@@ -11,6 +11,7 @@ import {
   type ReactNode
 } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { openOnZoneCross, shellZone } from "../../hooks/breakpointOpenLogic";
@@ -43,7 +44,7 @@ import { useDismiss } from "../../hooks/useDismiss";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
- * `backdrop`, `panel`, `head`, `actions`).
+ * `backdrop`, `panel`, `head`, `actions`, `body`, `footer`).
  */
 export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
 
@@ -55,6 +56,13 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   actions?: ReactNode;
   /** Contenido del panel (usa KapiPanelItem, KapiPanelSection…). */
   children?: ReactNode;
+  /**
+   * Pie fijo del panel (la versión, una salida, «Cerrar sesión»). Pasarlo, aunque sea `null`, parte el
+   * panel en cabecera fija, cuerpo y pie fijo: sólo el cuerpo (`children`) scrollea, y desvanece el
+   * borde que tiene más contenido (como `KapiScrollArea`). Sin él, el panel entero scrollea con la
+   * cabecera pegada arriba, como siempre.
+   */
+  footer?: ReactNode;
   /** Estado controlado. Si se omite, el slot maneja su propio estado. */
   open?: boolean | undefined;
   /** Estado inicial no controlado. Por defecto: abierto en desktop, cerrado en móvil. */
@@ -137,6 +145,7 @@ export const KapiContextSlot = ({
   title,
   actions,
   children,
+  footer,
   open,
   defaultOpen,
   onOpenChange,
@@ -285,6 +294,10 @@ export const KapiContextSlot = ({
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
   const expand = useCallback(() => setOpen(true), [setOpen]);
+  // Con `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
+  // sólo se engancha al nodo cuando existe.
+  const split = footer !== undefined;
+  const { ref: bodyRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const miniState = useMemo<KapiPanelMiniState>(
     () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "start" : "end" }),
     [mini, setOpen, right]
@@ -319,6 +332,7 @@ export const KapiContextSlot = ({
           <aside
             {...slot(CONTEXT_SLOT_SLOTS, "panel", classNames)}
             {...(ariaLabel === undefined ? { "aria-labelledby": tituloId } : { "aria-label": ariaLabel })}
+            data-split={split ? "" : undefined}
           >
             <div {...slot(CONTEXT_SLOT_SLOTS, "head", classNames)}>
               <span id={tituloId}>{title}</span>
@@ -336,7 +350,23 @@ export const KapiContextSlot = ({
                 </button>
               </div>
             </div>
-            <KapiPanelMiniContext.Provider value={miniState}>{children}</KapiPanelMiniContext.Provider>
+            <KapiPanelMiniContext.Provider value={miniState}>
+              {split ? (
+                <>
+                  <div
+                    ref={bodyRef}
+                    {...slot(CONTEXT_SLOT_SLOTS, "body", classNames, "kapi-fade-y")}
+                    data-edge-start={edges.start ? "" : undefined}
+                    data-edge-end={edges.end ? "" : undefined}
+                  >
+                    {children}
+                  </div>
+                  {footer !== null && <div {...slot(CONTEXT_SLOT_SLOTS, "footer", classNames)}>{footer}</div>}
+                </>
+              ) : (
+                children
+              )}
+            </KapiPanelMiniContext.Provider>
           </aside>
         </div>
         {/* After the panel, not before: it is absolutely positioned on the edge, so the DOM order
