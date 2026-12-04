@@ -34,3 +34,13 @@ export const READY_TEXT: Readonly<Record<string, string>> = {
   // Vista cargada bajo demanda (chunk propio): se espera a la tabla de props.
   "fundamentos/props": "Por defecto"
 };
+
+/**
+ * Rutas donde un botón queda deshabilitado mientras dura una carga simulada: el spec espera a que
+ * se habilite antes de capturar. Hace falta desde que un botón deshabilitado se VE deshabilitado
+ * (0.48.0): antes se veía igual, así que la foto no dependía de si la carga había terminado.
+ */
+export const READY_ENABLED: Readonly<Record<string, string>> = {
+  // El total del «servidor» llega a los 1200 ms y recién ahí se habilita el botón.
+  "data/tabla-seleccion": "Volver a pedir el total"
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../demo/catalog";
-import { READY_TEXT, readCatalogRoutes } from "./catalogRoutes";
+import { READY_ENABLED, READY_TEXT, readCatalogRoutes } from "./catalogRoutes";
 
 describe("readCatalogRoutes", () => {
   it("lee exactamente los grupos y secciones de CATALOG (ninguna queda fuera de la regresión visual)", () => {
@@ -11,6 +11,11 @@ describe("readCatalogRoutes", () => {
   it("cada clave de READY_TEXT es una ruta del catálogo", () => {
     const routes = readCatalogRoutes().map((r) => `${r.group}/${r.section}`);
     for (const key of Object.keys(READY_TEXT)) expect(routes).toContain(key);
+  });
+
+  it("cada clave de READY_ENABLED es una ruta del catálogo", () => {
+    const routes = readCatalogRoutes().map((r) => `${r.group}/${r.section}`);
+    for (const key of Object.keys(READY_ENABLED)) expect(routes).toContain(key);
   });
 
   // `captureContent` nombra la pantalla N de una ruta `<tema>-<grupo>-<seccion>-pN.png`. Una
