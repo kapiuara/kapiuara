@@ -1,5 +1,10 @@
 /* Navigation · sólo lo que no está en kapi.css (ContextPanel / CollapsiblePanel). */
 .kapi {
+  /* Título de grupo entre los ítems de UNA lista: todos menos el primero llevan aire arriba. El
+     primer hijo de la lista es la píldora del indicador, y el selector la salta. */
+  .kapi-ctxlist > :not(.kapi-ctxlist__indicator) ~ .kapi-ct {
+    margin-block-start: var(--kapi-space-8);
+  }
   .kapi-ctxsection {
     display: flex;
     flex-direction: column;
