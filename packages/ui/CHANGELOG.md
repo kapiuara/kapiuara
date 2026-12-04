@@ -1,5 +1,81 @@
 # Changelog — @kapiuara/ui
 
+## 0.49.0
+
+Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos
+legales), cada uno con su test.
+
+### Agregado
+
+- **`KapiHighlight` ignora las tildes por defecto y marca palabra por palabra con `words`.** En un
+  buscador en español nadie escribe las tildes: «tramite» marca «Trámite» (la marca conserva el
+  texto original, y una tilde ya descompuesta queda adentro). `accentSensitive` vuelve a exigirlas.
+  Con `words`, «tramites academicos» marca «Trámites» y «Académicos» por separado, en cualquier
+  orden; donde dos palabras empiezan juntas gana la más larga. Tipo nuevo: `KapiHighlightOptions`.
+
+- **`KapiCodeBlock` pinta el resaltado de Prism y highlight.js con la paleta `--kapi-code-*`** de
+  `@kapiuara/tokens` 0.9.0 (AA sobre el fondo del bloque en los dos temas). La librería sigue sin
+  traer highlighter: la app usa el suyo y sus clases (`.token.keyword`, `.hljs-string`…) toman los
+  colores sin escribir CSS; con otro highlighter, la app asigna los mismos tokens. Va con
+  especificidad cero: el tema del highlighter, si la app lo carga, gana. El fondo pasa a ser el token
+  `--kapi-code-bg`.
+
+- **Estado de error con reintento: `KapiEmpty tone="danger"` + `onRetry`.** Las pantallas lo
+  armaban a mano con un `KapiAlert` y un botón, cada una distinto. Con `tone="danger"` el círculo del
+  ícono toma el color de peligro (con el ícono del tono si no se pasa otro) y la raíz se anuncia como
+  `role="alert"`; `onRetry` dibuja «Reintentar» (después de `action`) y `retrying` lo deja `loading`.
+  El texto sale del registro de locale (clave `empty`, `DEFAULT_EMPTY_LABELS`). Tipos nuevos:
+  `KapiEmptyTone`, `KapiEmptyLabels`.
+
+- **`KapiAppLauncher` con `loading` y `error`.** Una regla entre sistemas pide la lista de apps en
+  cada apertura, y el panel abría vacío. `loading` sin apps muestra «Cargando aplicaciones» (con
+  apps, la grilla queda y se marca `aria-busy`); `error` muestra el error con `KapiEmpty
+tone="danger"` y, con `onRetry`, «Reintentar», que deja el panel abierto. El foco va al estado (o
+  al «Reintentar») al abrir. Textos nuevos en el registro: `appLauncher.loading` y
+  `appLauncher.error`.
+
+- **`KapiButton fullWidth`:** ocupa todo el ancho de su contenedor (el botón de un login, las
+  acciones en el celular). Los consumidores lo escribían con `width: 100%` en su CSS.
+- **`KapiButton variant="link"`:** una acción que se lee como un link dentro de un texto, sin la caja
+  del control (alto, relleno, borde, fondo), con la letra del texto y subrayada. Sin `tone` es
+  primary; acepta todos los tonos y las familias. Como `KapiButtonAppearance` lo comparten,
+  `KapiIconButton` y `KapiMenuButton` también lo aceptan.
+- **`KapiAlert tone="neutral"`:** una nota que no es una novedad (las reglas de una página, cómo
+  funciona un formulario), con el fondo neutro y el ícono apagado. Se anuncia como `status`. Antes
+  había que usar `info`, que pinta de azul y dice «pasó algo».
+
+- **`as` en `KapiStack`, `KapiCluster` y `KapiTitle`.** Los consumidores envolvían una pila en un
+  `<ul>` (o copiaban las clases a mano) para tener una lista con el espaciado de la pila, y dibujaban
+  un `<p className="kapi-heading …">` para un título que no debe ser encabezado. `KapiStack` y
+  `KapiCluster` aceptan contenedores, listas y formularios (`KapiLayoutElement`); `KapiTitle` acepta
+  `p`, `div`, `span` y `legend` (`KapiTitleElement`), y `level` sigue eligiendo el tamaño. El `ref`
+  de los tres pasa a `Ref<HTMLElement>` (un `useRef<HTMLDivElement>` sigue sirviendo).
+
+### Quitado (rompe)
+
+- **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
+  tercer parámetro booleano se reemplaza por `{ caseSensitive, accentSensitive, words }`:
+  `splitByQuery(t, q, true)` es `splitByQuery(t, q, { caseSensitive: true })`. Y el default cambia:
+  sin opciones ya no distingue tildes (`{ accentSensitive: true }` para el comportamiento anterior).
+
+### Corregido
+
+- **El separador de `KapiContextSlot resizable` ya no es la primera parada del Tab de la página:**
+  iba antes del panel en el DOM y le ganaba a la navegación que el panel contiene. Ahora va después
+  (está posicionado en el borde, así que no se mueve nada en pantalla).
+- **Los JSDoc de `KapiAppBar.leading` y `KapiAppFrame.panel` dicen lo que pasa:** el botón de
+  reabrir un `KapiContextSlot` plegado es siempre un flotante del slot y ninguna cabecera lo aloja
+  (desde la 0.39). Decían que se mudaba solo a la barra.
+- **El `<pre>` de `KapiCodeBlock` se alcanza con el teclado** (axe `scrollable-region-focusable`):
+  una línea larga lo hace scrollear en horizontal y sin foco el teclado no llegaba al final. Lleva
+  `tabIndex=0`, `role="group"` (no `region`: dos bloques del mismo lenguaje repetirían un landmark)
+  y el nombre del bloque; el anillo de foco va hacia adentro porque la caja recorta.
+- **`KapiRoot fullscreen` + `KapiAppFrame layout="fixed"` ya no recorta la página.** La raíz medía
+  la ventana con `overflow: hidden` y el modo fijo necesita que scrollee el documento: el contenido
+  largo quedaba cortado, sin rueda ni End. Ahora una raíz cuyo hijo directo es un marco fijo crece con el
+  contenido (mínimo, la ventana) y no recorta. Medido en Chromium a 360 y 1366: el documento pasó
+  de medir la ventana (760px) a medir el contenido, y el final de la página se alcanza.
+
 ## 0.48.0
 
 Cierra los diez huecos que encontró la auditoría con las pautas de UX de UI UX Pro Max

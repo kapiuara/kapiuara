@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/tokens
 
+## 0.9.0
+
+### Agregado
+
+- **Paleta de resaltado de sintaxis `--kapi-code-*`:** `keyword`, `string`, `number`, `comment`,
+  `function`, `type`, `property` y `punctuation`, con override oscuro, más `--kapi-code-bg` (el
+  fondo del bloque de código, `var(--kapi-surface)`). Cada color pasa AA (4.5:1) sobre el fondo del
+  código y sobre la card en los dos temas, verificado en `src/tokens.test.ts`. Existe porque los
+  consumidores inventaban tokens que no había para colorear su highlighter. Quedan 192 tokens, 107
+  con override oscuro.
+
 ## 0.8.0
 
 ### Cambiado

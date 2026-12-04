@@ -103,6 +103,24 @@ describe("KapiContextSlot resizable (DOM)", () => {
     expect(widthVar()).toBe("300px");
   });
 
+  /* Lo encontró un portal real: el separador iba ANTES del panel en el DOM, así que era la primera
+     parada del Tab de toda la página, antes que la navegación que el panel contiene. */
+  it("el separador va después del contenido del panel en el orden del tab", async () => {
+    const { user } = renderKapi(
+      <KapiContextSlot title="Filtros" resizable>
+        <a href="#uno">Uno</a>
+      </KapiContextSlot>
+    );
+    await user.tab();
+    expect(document.activeElement).not.toBe(handle());
+    const tabbables = [...slot().querySelectorAll<HTMLElement>('a[href], button, [tabindex="0"]')].filter(
+      (el) => !el.closest("[inert]")
+    );
+    expect(tabbables.indexOf(handle())).toBeGreaterThan(
+      tabbables.indexOf(screen.getByRole("link", { name: "Uno" }))
+    );
+  });
+
   it("las flechas cambian el ancho y acotan en el mínimo y en el máximo", async () => {
     const { user } = renderKapi(
       <KapiContextSlot title="Filtros" resizable defaultWidth={300} minWidth={284} maxWidth={316} />

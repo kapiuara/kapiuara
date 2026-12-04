@@ -34,7 +34,10 @@ export type KapiCodeBlockProps = Omit<HTMLAttributes<HTMLElement>, "children" | 
    * `code`, así que el resaltado nunca puede ensuciar el portapapeles.
    */
   children?: ReactNode;
-  /** Lenguaje, para el rótulo y el `data-lang`. No cambia el dibujo. */
+  /**
+   * Lenguaje, para el rótulo y el `data-lang`. No cambia el dibujo. El `<pre>` entra al orden del
+   * tab (una línea larga scrollea y el teclado tiene que poder llegar) con el mismo nombre.
+   */
   lang?: string | undefined;
   /** Título sobre el bloque (nombre de archivo, ruta). */
   title?: ReactNode;
@@ -81,12 +84,13 @@ export function KapiCodeBlock({
 }: KapiCodeBlockProps) {
   const tx = useLabels("codeBlock", DEFAULT_CODE_BLOCK_LABELS, labels);
   const lineas = lineNumbers ? code.split("\n") : null;
+  const name = tx.region.replace("{lang}", lang ?? "").trim();
   return (
     <figure
       {...rest}
       {...slot(CODE_BLOCK_SLOTS, "root", classNames, size === "sm" && "kapi-codeblock--sm", className)}
       data-lang={lang}
-      aria-label={tx.region.replace("{lang}", lang ?? "").trim()}
+      aria-label={name}
     >
       {(title !== undefined || !noCopy) && (
         <figcaption {...slot(CODE_BLOCK_SLOTS, "bar", classNames)}>
@@ -102,7 +106,10 @@ export function KapiCodeBlock({
           )}
         </figcaption>
       )}
-      <pre {...slot(CODE_BLOCK_SLOTS, "pre", classNames)}>
+      {/* Focusable with a name: a long line scrolls the `<pre>` sideways, and without focus the
+          keyboard cannot reach the end of it (axe `scrollable-region-focusable`). `group` and not
+          `region`: two blocks of the same language would repeat a landmark name. */}
+      <pre {...slot(CODE_BLOCK_SLOTS, "pre", classNames)} tabIndex={0} role="group" aria-label={name}>
         {lineas && (
           // `aria-hidden`: los números son orientación visual; leerlos intercalados con el código
           // convierte el bloque en una lista de cifras.

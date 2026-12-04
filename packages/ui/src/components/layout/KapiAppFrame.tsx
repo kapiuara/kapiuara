@@ -31,8 +31,8 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * `KapiContextSlot` (que trae ancho configurable, colapso a riel y redimensionado), un
    * `KapiRail`, o tu propia navegación. El marco sólo resuelve DÓNDE va, no QUÉ es: ésa es la
    * diferencia con `KapiShell`, que trae los suyos y por eso no sirve cuando necesitás otros.
-   * En el celular, el botón que reabre un `KapiContextSlot` plegado se muda solo a la
-   * `KapiAppBar` de `header` (o a una `KapiPageHeader` del contenido); sin ninguna, queda el del slot.
+   * En el celular, el botón que reabre un `KapiContextSlot` plegado es un flotante del propio
+   * slot, abajo al inicio; ninguna cabecera lo aloja, y el contenido le deja lugar al final.
    */
   panel?: ReactNode;
   /** Panel del otro lado, a la derecha del contenido. */

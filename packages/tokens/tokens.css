@@ -321,6 +321,20 @@
      que es donde vive un gráfico; un gráfico sobre otro fondo la pisa. La grilla y los ejes NO
      tienen tokens propios: usan --kapi-divider y --kapi-muted, porque son chrome, no dato. */
   --kapi-chart-surface: var(--kapi-card);
+
+  /* Resaltado de sintaxis. La librería no trae un highlighter (cero dependencias): la app inyecta el
+     suyo en `KapiCodeBlock` y le asigna estos colores a sus clases. Existen porque los consumidores
+     inventaban tokens que no había (`--kapi-success-fg` como color de un string). Cada color pasa AA
+     (4.5:1) sobre --kapi-code-bg y sobre la card, en los dos temas: lo fija `tokens.test.ts`. */
+  --kapi-code-bg: var(--kapi-surface); /* fondo del bloque de código; sigue al tema por la superficie */
+  --kapi-code-keyword: #7b3fc0; /* if, const, return */
+  --kapi-code-string: #17733a; /* literales de texto */
+  --kapi-code-number: #a14a0a; /* números, booleanos, null */
+  --kapi-code-comment: #646179; /* comentarios */
+  --kapi-code-function: #1f5db0; /* nombres de función y método */
+  --kapi-code-type: #0d6e7a; /* tipos, clases, etiquetas */
+  --kapi-code-property: #a12d68; /* propiedades, atributos, claves */
+  --kapi-code-punctuation: #575371; /* llaves, comas, operadores */
 }
 
 /* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .kapi).
@@ -447,6 +461,14 @@
   --kapi-seq-4: #8370ce;
   --kapi-seq-5: #6b5ca9;
   /* --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
+  --kapi-code-keyword: #c9a6ff;
+  --kapi-code-string: #86d39a;
+  --kapi-code-number: #f0b07a;
+  --kapi-code-comment: #a7a3bd;
+  --kapi-code-function: #8dbdff;
+  --kapi-code-type: #6dd3d3;
+  --kapi-code-property: #f29cc6;
+  --kapi-code-punctuation: #c6c2da;
 }
 
 /* Densidad: la misma escala de tamaños de control (xs / sm / md / lg / xl) en dos versiones más, una más
