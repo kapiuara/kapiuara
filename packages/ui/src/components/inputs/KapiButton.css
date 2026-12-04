@@ -52,3 +52,53 @@
     }
   }
 }
+
+/* `fullWidth`: todo el ancho del contenedor. Tres clases para ganarle al `inline-flex` de la base sin
+   depender del orden de las hojas. */
+.kapi .kapi-btn.kapi-btn--full {
+  display: flex;
+  width: 100%;
+}
+
+/* `variant="link"`: una acción que se lee como un link dentro de un texto. Sin la caja del control
+   (alto, relleno, borde, fondo) y con la letra del texto que la rodea; el subrayado es lo que dice
+   «se puede tocar», así que no se quita. Con puntero grueso, `touch.css` no la agranda: no está en
+   su lista, igual que un link de texto. El color va por tono, como el resto de las formas. */
+.kapi .kapi-btn.kapi-btn--link {
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--kapi-radius-xs);
+  background: transparent;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.kapi .kapi-btn.kapi-btn--link:hover {
+  text-decoration-thickness: 2px;
+}
+.kapi .kapi-btn.kapi-btn--link:active {
+  transform: none;
+}
+.kapi .kapi-btn.kapi-btn--link-neutral {
+  color: var(--kapi-ink-2);
+}
+.kapi .kapi-btn.kapi-btn--link-primary {
+  color: var(--kapi-primary-ink);
+}
+.kapi .kapi-btn.kapi-btn--link-success {
+  color: var(--kapi-success);
+}
+.kapi .kapi-btn.kapi-btn--link-info {
+  color: var(--kapi-info);
+}
+.kapi .kapi-btn.kapi-btn--link-warning {
+  color: var(--kapi-warning);
+}
+.kapi .kapi-btn.kapi-btn--link-danger {
+  color: var(--kapi-danger);
+}
+.kapi .kapi-btn.kapi-btn--family-link {
+  color: var(--kapi-tone);
+}

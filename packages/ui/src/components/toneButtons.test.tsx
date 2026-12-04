@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderKapi } from "../test/renderKapi";
@@ -147,5 +150,61 @@ describe("ítems de menú: tone en vez de danger", () => {
     const nuevo = within(menu).getByRole("menuitem", { name: "Nuevo" });
     expect(nuevo).toHaveClass("is-danger");
     expect(within(menu).getByRole("menuitem", { name: "Neutro" })).not.toHaveClass("is-danger");
+  });
+});
+
+/* `variant="link"`: an action that reads like a link inside running text («ver el detalle»). The
+   consumers drew a `ghost` and fought its padding and height. Without `tone` it is primary, like a
+   link. */
+describe('KapiButton variant="link"', () => {
+  it("is primary by default and keeps the shared `kapi-btn--link` geometry", () => {
+    expect(resolveButtonLook(undefined, "link")).toEqual({ tone: "primary", appearance: "link" });
+    expect(buttonClasses({ variant: "link" })).toBe(
+      "kapi-btn kapi-btn--link-primary kapi-btn--link kapi-btn--md"
+    );
+    expect(buttonClasses({ tone: "neutral", variant: "link" })).toBe(
+      "kapi-btn kapi-btn--link-neutral kapi-btn--link kapi-btn--md"
+    );
+    expect(buttonClasses({ tone: "danger", variant: "link" })).toBe(
+      "kapi-btn kapi-btn--link-danger kapi-btn--link kapi-btn--md"
+    );
+  });
+
+  it("the CSS drops the control box and underlines, for every tone", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "inputs", "KapiButton.css"),
+      "utf8"
+    );
+    const regla = /\.kapi \.kapi-btn\.kapi-btn--link \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(regla).toMatch(/min-height: 0/);
+    expect(regla).toMatch(/padding: 0/);
+    expect(regla).toMatch(/text-decoration: underline/);
+    for (const tone of ["neutral", "primary", "success", "info", "warning", "danger"]) {
+      expect(css).toContain(`.kapi-btn--link-${tone}`);
+    }
+    expect(css).toContain(".kapi-btn--family-link");
+  });
+});
+
+/* `fullWidth`: the consumers wrote `width: 100%` in their own CSS for the login button and the
+   mobile actions. */
+describe("KapiButton fullWidth", () => {
+  it("adds the full-width class only when asked", () => {
+    renderKapi(
+      <>
+        <KapiButton fullWidth>ancho</KapiButton>
+        <KapiButton>normal</KapiButton>
+      </>
+    );
+    expect(screen.getByRole("button", { name: "ancho" })).toHaveClass("kapi-btn--full");
+    expect(screen.getByRole("button", { name: "normal" })).not.toHaveClass("kapi-btn--full");
+  });
+
+  it("the CSS takes the whole width of its container", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "inputs", "KapiButton.css"),
+      "utf8"
+    );
+    expect(/\.kapi \.kapi-btn\.kapi-btn--full \{([^}]*)\}/.exec(css)?.[1]).toMatch(/width: 100%/);
   });
 });

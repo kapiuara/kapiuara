@@ -40,10 +40,13 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   tone?: KapiButtonTone | undefined;
   /**
    * Forma: `solid` (color pleno) · `outline` (borde de color) · `tonal` (fondo suave) · `ghost`
-   * (sin fondo).
+   * (sin fondo) · `link` (texto subrayado, sin la caja del control: una acción dentro de un texto;
+   * sin `tone` es primary). Si navega, va `KapiLink` o un `<a>` con `render`.
    * @default "solid"
    */
   variant?: KapiButtonAppearance | undefined;
+  /** Ocupa todo el ancho de su contenedor (el botón de un login, las acciones en el celular). @default false */
+  fullWidth?: boolean | undefined;
   /**
    * Escala de control compartida con inputs y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
    * el alto en px (escape: relleno y letra quedan los de `md`).
@@ -105,10 +108,11 @@ export const buttonClasses = ({
   iconOnly = false,
   bordered = false,
   loading = false,
+  fullWidth = false,
   className = ""
 }: Pick<
   KapiButtonProps,
-  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
+  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "fullWidth" | "className"
 > = {}): string => {
   // Una familia propia no tiene una clase por forma y color: son cuatro formas que leen los slots
   // locales (`--kapi-tone*`) que el componente pone en `style`.
@@ -118,9 +122,11 @@ export const buttonClasses = ({
   return [
     "kapi-btn",
     modifier !== null && `kapi-btn--${modifier}`,
+    variant === "link" && "kapi-btn--link",
     `kapi-btn--${controlSizeName(size)}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
+    fullWidth && "kapi-btn--full",
     loading && "is-loading",
     className
   ]
@@ -140,6 +146,7 @@ export const KapiButton = ({
   size = "md",
   iconOnly = false,
   bordered = false,
+  fullWidth = false,
   icon,
   endIcon,
   loading = false,
@@ -186,6 +193,7 @@ export const KapiButton = ({
       iconOnly,
       bordered,
       loading,
+      fullWidth,
       className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
     }),
     ...(family.style || style || typeof size === "number"

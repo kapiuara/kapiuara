@@ -116,6 +116,24 @@
   min-height: 100dvh;
 }
 
+/*
+ * La raíz que lo contiene. `KapiRoot fullscreen` (y cualquier `.kapi` que no sea `--embed`) mide la
+ * ventana (`100dvh`, `shell.css`) y recorta (`overflow: hidden`, `kapi.css`): es el modelo de
+ * `flow`, donde scrollea el `<main>`. En modo fijo scrollea el DOCUMENTO, así que con esa raíz
+ * alrededor el documento nunca crecía y el contenido largo quedaba cortado: ni la rueda ni End
+ * llegaban al final. Medido en un portal real con `KapiRoot fullscreen` + `layout="fixed"`. La raíz
+ * pasa a crecer con el contenido (mínimo, la ventana) y deja de recortar; la cabecera y los paneles
+ * son `fixed`, así que no los afecta. `:has()` porque la raíz no sabe qué layout trae adentro, y
+ * `:not(.kapi--embed)` porque la raíz embebida ya crece y no recorta. Sólo un marco HIJO DIRECTO
+ * (`> `): un marco fijo de ejemplo dentro de una página de `KapiShell` (el demo) agrandaba la raíz
+ * del shell y le empujaba la barra inferior fuera de la ventana; lo cazó la regresión visual.
+ */
+.kapi:not(.kapi--embed):has(> .kapi-frame--fijo) {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
 .kapi .kapi-frame--fijo > .kapi-frame__header {
   position: fixed;
   top: 0;

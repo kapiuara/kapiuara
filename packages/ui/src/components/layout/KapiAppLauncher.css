@@ -49,6 +49,21 @@
     padding: 0;
     list-style: none;
   }
+  /* Cargando o con error: ocupa el ancho de la grilla, así el panel no salta al llegar las apps. */
+  .kapi-launcher__state {
+    display: flex;
+    justify-content: center;
+    width: calc(
+      var(--kapi-launcher-cols, 3) * var(--kapi-tap) * 2 + (var(--kapi-launcher-cols, 3) - 1) *
+        var(--kapi-space-2)
+    );
+    padding: var(--kapi-space-4) 0;
+    outline: none;
+  }
+  /* El estado vacío trae el relleno de una página; en el panel va compacto. */
+  .kapi-launcher__state > .kapi-empty {
+    padding: 0 var(--kapi-space-2);
+  }
   .kapi-launcher__grid > li {
     display: flex;
   }

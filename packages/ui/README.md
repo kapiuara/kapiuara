@@ -389,7 +389,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### Campos (28)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
-- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Con `loading` el
+- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`: `solid`, `outline`, `tonal`, `ghost` o `link`, que se lee como un link dentro de un texto), tamaños, sólo ícono, borde y `fullWidth` (todo el ancho del contenedor). Con `loading` el
   texto baja y se desvanece mientras el spinner entra desde arriba (y al revés al terminar), sin cambiar el ancho.
 - **`KapiCopyButton`** — Copia un valor al portapapeles y **confirma sólo si copió de verdad**: el portapapeles pide contexto seguro y permiso, así que puede no existir o rechazar, y un botón que dice «Copiado» pase lo que pase deja a la persona creyendo que tiene el valor. Avisa el resultado real con `onCopy(ok)`.
 - **`KapiCalendar`** — Calendario de un mes, siempre visible.
@@ -500,7 +500,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAccountButton`** — Disparador de cuenta (avatar + nombre + chevron) que abre `KapiAccountMenu` anclado a sí mismo, fuera del riel; en el celular queda el avatar solo.
 - **`KapiAppBar`** — Cabecera de app de la familia: `leading` (el botón que reabre el panel), marca y título, `nav`, `actions` y `account`. Va en el `header` de `KapiAppFrame`; un `KapiNav` adentro toma el alto de la barra.
 - **`KapiAppFooter`** — Pie de app: `copyright`, `links` y `version`, en tinta apagada.
-- **`KapiAppLauncher`** — Lanzador de apps: botón de grilla que abre los tiles de los productos, con la app actual marcada, «no disponible» y teclado por la grilla.
+- **`KapiAppLauncher`** — Lanzador de apps: botón de grilla que abre los tiles de los productos, con la app actual marcada, «no disponible» y teclado por la grilla. Si la lista se pide al abrir, `loading` muestra la carga (o marca la grilla `aria-busy` si ya hay apps) y `error` + `onRetry` el error con «Reintentar», sin cerrar el panel.
 - **`KapiAuthLayout`** — Marco de las pantallas de acceso (ingresar, 2FA, elegir cuenta): banda de marca y formulario en dos columnas; en el celular, la banda compacta arriba.
 - **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
 - **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`.
@@ -509,7 +509,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
-- **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
+- **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap). `as` dibuja otro contenedor (`"ul"`, `"nav"`, `"footer"`…).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — Panel contextual plegable, OPCIONAL en el shell: en escritorio colapsa su ancho y en celular pasa a hoja (se cierra con el fondo, el botón de plegar o Escape). Funciona con o sin rail.
 - **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
@@ -530,7 +530,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
 - **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
 - **`KapiShell`** — Marco de la app.
-- **`KapiStack`** — Pila vertical (flex column).
+- **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila.
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
 ### Contenido (23)
@@ -541,7 +541,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
 - **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
 - **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
-- **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio.
+- **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio. Las clases de Prism y highlight.js toman solas la paleta `--kapi-code-*` de `@kapiuara/tokens` (AA en los dos temas); con otro highlighter, asigna esos tokens a sus clases. El `<pre>` es enfocable, para scrollear una línea larga con el teclado.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
@@ -549,23 +549,23 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
-- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo.
+- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo. Ignora mayúsculas y **tildes** por defecto («tramite» marca «Trámite»; `accentSensitive` las vuelve a exigir) y con `words` marca cada palabra de la consulta por separado, en cualquier orden.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
 - **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.
 - **`KapiTimeline`** — Línea de tiempo vertical (historial).
-- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla.
+- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla. `as` (`"p"`, `"div"`, `"span"`, `"legend"`) da el aspecto de título a algo que no es un encabezado.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 - **`KapiVisuallyHidden`** — Texto que sólo recibe quien usa un lector de pantalla. No es esconderlo: `display: none` y `visibility: hidden` lo sacan también del árbol de accesibilidad, así que nadie lo recibe; esto lo recorta a un píxel y lo deja en el árbol. Para lo contrario —decoración que el lector NO debe anunciar— va `aria-hidden`, no esto.
 
 ### Avisos (13)
 
-- **`KapiAlert`** — Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
+- **`KapiAlert`** — Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas. `neutral` es una nota que no es una novedad.
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
-- **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados.
+- **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados. Con `tone="danger"` y `onRetry` es el **error con reintento** de una lista o una sección que no cargó (se anuncia como `alert`, dibuja «Reintentar» y `retrying` lo deja ocupado sin perder el foco): no hace falta armarlo con un `KapiAlert` y un botón.
 - **`KapiFab`** — Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape.
 - **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
 - **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos.
