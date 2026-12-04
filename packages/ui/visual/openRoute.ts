@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { READY_TEXT, type CatalogRoute } from "./catalogRoutes";
+import { READY_ENABLED, READY_TEXT, type CatalogRoute } from "./catalogRoutes";
 
 export type Theme = "light" | "dark";
 
@@ -44,6 +44,10 @@ export const openRoute = async (
   await expect(page.locator("[data-demo-loading]")).toHaveCount(0);
   const ready = READY_TEXT[`${group}/${section}`];
   if (ready) await page.locator("main.kapi-content").getByText(ready).first().waitFor();
+  const enabled = READY_ENABLED[`${group}/${section}`];
+  if (enabled) {
+    await expect(page.locator("main.kapi-content").getByRole("button", { name: enabled })).toBeEnabled();
+  }
   // Fuentes listas y dos frames: los indicadores deslizantes se re-miden solos al cargar la fuente.
   await page.evaluate(async () => {
     await document.fonts.ready;

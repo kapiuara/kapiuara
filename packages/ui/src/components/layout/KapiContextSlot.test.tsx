@@ -333,3 +333,21 @@ describe("KapiContextSlot · plegar y reabrir anuncian el estado (aria-expanded/
     expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveAttribute("aria-controls", "mi-panel");
   });
 });
+
+describe("KapiContextSlot · the reopen button only exists for the keyboard while it shows", () => {
+  it("with the panel open it is inert (opacity alone left it in the Tab order); collapsed it is not", () => {
+    const { rerender } = renderKapi(
+      <KapiContextSlot title="Filtros" open>
+        contenido
+      </KapiContextSlot>
+    );
+    const reabrir = () => document.querySelector(".kapi-ctxslot__reopen");
+    expect(reabrir()).toHaveAttribute("inert");
+    rerender(
+      <KapiContextSlot title="Filtros" open={false}>
+        contenido
+      </KapiContextSlot>
+    );
+    expect(reabrir()).not.toHaveAttribute("inert");
+  });
+});

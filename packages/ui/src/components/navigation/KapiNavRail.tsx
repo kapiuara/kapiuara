@@ -15,6 +15,7 @@ export type KapiNavRailProps<Id extends string = string> = Omit<KapiRailProps<Id
 const toRailItem = <Id extends string>(node: KapiNavNode<Id>): KapiRailItem<Id> => ({
   id: node.id,
   label: node.label,
+  ...(node.shortLabel !== undefined ? { shortLabel: node.shortLabel } : {}),
   icon: node.icon ?? null,
   ...(node.href !== undefined ? { href: node.href } : {}),
   ...(node.render !== undefined ? { render: node.render } : {}),

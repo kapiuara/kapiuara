@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -54,6 +54,20 @@ describe("KapiAutocomplete (DOM)", () => {
     // Y no quedó suelto en la raíz `.kapi`, que es el caso que se veía mal.
     expect(listbox.closest("dialog")).toBe(dialog);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("Enter durante una composición de IME no elige la opción activa", async () => {
+    const onText = vi.fn();
+    const { user } = renderKapi(<Sync onText={onText} />);
+    await user.type(combo(), "Con");
+    await user.keyboard("{ArrowDown}");
+    expect(activeOption()).not.toBeNull();
+    onText.mockClear();
+    fireEvent.keyDown(combo(), { key: "Enter", isComposing: true });
+    expect(onText).not.toHaveBeenCalled();
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(combo(), { key: "Enter" });
+    expect(onText).toHaveBeenCalled();
   });
 
   it("al enfocar abre el listbox; escribir filtra y resalta el fragmento", async () => {

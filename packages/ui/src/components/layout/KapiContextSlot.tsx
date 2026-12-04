@@ -366,6 +366,9 @@ export const KapiContextSlot = ({
             type="button"
             {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={expand}
+            // Open, the button is only faded out (it fades back in when the panel folds), so
+            // `inert` takes it out of the Tab order and the accessibility tree meanwhile.
+            inert={isOpen}
             aria-label={tx.expand}
             aria-expanded={isOpen}
             aria-controls={panelId}
