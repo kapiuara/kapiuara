@@ -1021,7 +1021,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     body: "kapi-cpanel__body"
   },
   filterPill: {
-    count: "kapi-filterpill__count"
+    count: "kapi-filterpill__count",
+    check: "kapi-filterpill__check"
   },
   steps: {
     item: "kapi-steps__item",
