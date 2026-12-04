@@ -541,7 +541,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
 - **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
 - **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
-- **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio.
+- **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio. Las clases de Prism y highlight.js toman solas la paleta `--kapi-code-*` de `@kapiuara/tokens` (AA en los dos temas); con otro highlighter, asigna esos tokens a sus clases. El `<pre>` es enfocable, para scrollear una línea larga con el teclado.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
