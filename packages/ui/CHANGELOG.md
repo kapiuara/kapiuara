@@ -27,6 +27,13 @@ legales), cada uno con su test.
   El texto sale del registro de locale (clave `empty`, `DEFAULT_EMPTY_LABELS`). Tipos nuevos:
   `KapiEmptyTone`, `KapiEmptyLabels`.
 
+- **`KapiAppLauncher` con `loading` y `error`.** Una regla entre sistemas pide la lista de apps en
+  cada apertura, y el panel abría vacío. `loading` sin apps muestra «Cargando aplicaciones» (con
+  apps, la grilla queda y se marca `aria-busy`); `error` muestra el error con `KapiEmpty
+tone="danger"` y, con `onRetry`, «Reintentar», que deja el panel abierto. El foco va al estado (o
+  al «Reintentar») al abrir. Textos nuevos en el registro: `appLauncher.loading` y
+  `appLauncher.error`.
+
 ### Quitado (rompe)
 
 - **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
