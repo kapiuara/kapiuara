@@ -63,6 +63,20 @@ export const ButtonsDemo = () => (
     <DemoCard title="Carga animada">
       <LoadingSwap />
     </DemoCard>
+    <DemoCard title="Link y ancho completo">
+      <p>
+        El trámite quedó guardado como borrador. <KapiButton variant="link">Ver el detalle</KapiButton> o{" "}
+        <KapiButton variant="link" tone="danger">
+          descartarlo
+        </KapiButton>
+        .
+      </p>
+      <div style={{ maxWidth: 320 }}>
+        <KapiButton tone="primary" fullWidth>
+          Ingresar
+        </KapiButton>
+      </div>
+    </DemoCard>
   </DemoPage>
 );
 

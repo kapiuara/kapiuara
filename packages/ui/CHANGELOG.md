@@ -34,6 +34,16 @@ tone="danger"` y, con `onRetry`, «Reintentar», que deja el panel abierto. El f
   al «Reintentar») al abrir. Textos nuevos en el registro: `appLauncher.loading` y
   `appLauncher.error`.
 
+- **`KapiButton fullWidth`:** ocupa todo el ancho de su contenedor (el botón de un login, las
+  acciones en el celular). Los consumidores lo escribían con `width: 100%` en su CSS.
+- **`KapiButton variant="link"`:** una acción que se lee como un link dentro de un texto, sin la caja
+  del control (alto, relleno, borde, fondo), con la letra del texto y subrayada. Sin `tone` es
+  primary; acepta todos los tonos y las familias. Como `KapiButtonAppearance` lo comparten,
+  `KapiIconButton` y `KapiMenuButton` también lo aceptan.
+- **`KapiAlert tone="neutral"`:** una nota que no es una novedad (las reglas de una página, cómo
+  funciona un formulario), con el fondo neutro y el ícono apagado. Se anuncia como `status`. Antes
+  había que usar `info`, que pinta de azul y dice «pasó algo».
+
 ### Quitado (rompe)
 
 - **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
