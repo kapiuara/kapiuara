@@ -29,3 +29,49 @@ describe("superficie pública de @kapiuara/tokens", () => {
     for (const key of Object.keys(tokensDark)) expect(Object.keys(tokens)).toContain(key);
   });
 });
+
+/*
+ * La paleta de resaltado de sintaxis. Tres consumidores reales inventaron tokens que no existían
+ * (`--kapi-success-fg` como color de un string) porque no había una familia para esto. Cada color
+ * tiene que leerse sobre el fondo del bloque de código (`--kapi-code-bg`, la superficie) y sobre la
+ * tarjeta, en los dos temas: el código va en letra chica, así que el piso es AA de texto normal.
+ */
+const CODE_ROLES = ["keyword", "string", "number", "comment", "function", "type", "property", "punctuation"];
+
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+describe("paleta de código (`--kapi-code-*`)", () => {
+  const tema = { claro: tokens, oscuro: { ...tokens, ...tokensDark } } as const;
+  const valor = (t: Record<string, string>, name: string): string => t[name] ?? "";
+
+  it("el fondo del bloque es la superficie, así que sigue al tema sin override propio", () => {
+    expect(tokens["--kapi-code-bg" as KapiTokenName]).toBe("var(--kapi-surface)");
+  });
+
+  for (const role of CODE_ROLES) {
+    it(`${role}: existe en los dos temas y pasa AA sobre el fondo del código y la tarjeta`, () => {
+      const name = `--kapi-code-${role}`;
+      expect(Object.keys(tokensDark), `${name} sin override oscuro`).toContain(name);
+      for (const [nombre, t] of Object.entries(tema)) {
+        const color = valor(t, name);
+        expect(color, `${name} (${nombre})`).toMatch(/^#[0-9a-f]{6}$/i);
+        for (const fondo of ["--kapi-surface", "--kapi-card"]) {
+          expect(
+            contrast(color, valor(t, fondo)),
+            `${name} sobre ${fondo} (${nombre})`
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+});

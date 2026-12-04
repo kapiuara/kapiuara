@@ -185,7 +185,16 @@ export type KapiTokenName =
   | "--kapi-seq-3"
   | "--kapi-seq-4"
   | "--kapi-seq-5"
-  | "--kapi-chart-surface";
+  | "--kapi-chart-surface"
+  | "--kapi-code-bg"
+  | "--kapi-code-keyword"
+  | "--kapi-code-string"
+  | "--kapi-code-number"
+  | "--kapi-code-comment"
+  | "--kapi-code-function"
+  | "--kapi-code-type"
+  | "--kapi-code-property"
+  | "--kapi-code-punctuation";
 
 /** Valores del tema claro, por nombre de token. Espejo del bloque `.kapi` de tokens.css. */
 export const tokens: Readonly<Record<KapiTokenName, string>> = {
@@ -440,7 +449,25 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-seq-4": "#5641ac",
   "--kapi-seq-5": "#3c2d79",
   /** Superficie contra la que se valida la paleta y sobre la que se dibuja. Por defecto la card, que es donde vive un gráfico; un gráfico sobre otro fondo la pisa. La grilla y los ejes NO tienen tokens propios: usan --kapi-divider y --kapi-muted, porque son chrome, no dato. */
-  "--kapi-chart-surface": "var(--kapi-card)"
+  "--kapi-chart-surface": "var(--kapi-card)",
+  /** fondo del bloque de código; sigue al tema por la superficie */
+  "--kapi-code-bg": "var(--kapi-surface)",
+  /** if, const, return */
+  "--kapi-code-keyword": "#7b3fc0",
+  /** literales de texto */
+  "--kapi-code-string": "#17733a",
+  /** números, booleanos, null */
+  "--kapi-code-number": "#a14a0a",
+  /** comentarios */
+  "--kapi-code-comment": "#646179",
+  /** nombres de función y método */
+  "--kapi-code-function": "#1f5db0",
+  /** tipos, clases, etiquetas */
+  "--kapi-code-type": "#0d6e7a",
+  /** propiedades, atributos, claves */
+  "--kapi-code-property": "#a12d68",
+  /** llaves, comas, operadores */
+  "--kapi-code-punctuation": "#575371"
 };
 
 /** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
@@ -550,5 +577,14 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-seq-2": "#b1a0f5",
   "--kapi-seq-3": "#967ff2",
   "--kapi-seq-4": "#8370ce",
-  "--kapi-seq-5": "#6b5ca9"
+  "--kapi-seq-5": "#6b5ca9",
+  /** --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
+  "--kapi-code-keyword": "#c9a6ff",
+  "--kapi-code-string": "#86d39a",
+  "--kapi-code-number": "#f0b07a",
+  "--kapi-code-comment": "#a7a3bd",
+  "--kapi-code-function": "#8dbdff",
+  "--kapi-code-type": "#6dd3d3",
+  "--kapi-code-property": "#f29cc6",
+  "--kapi-code-punctuation": "#c6c2da"
 };
