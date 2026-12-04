@@ -40,19 +40,22 @@ nuevo y se cambia el commit de arriba. Lo propio de kapiuara va en este README.
 | 15 capas (z-index)                | tokens `--kapi-z-*`                                              |
 | 48, 52 peso y división del código | `preserveModules` + techo de bytes de `check:package`            |
 
-### Huecos encontrados
+### Huecos encontrados y cerrados
 
-| Pautas (No)  | Componente                                  | Hueco                                                                                          |
-| ------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 31, 134      | `KapiButton`                                | No hay estilo genérico de deshabilitado: un botón `disabled` se ve habilitado.                 |
-| 32, 100, 109 | `KapiButton` con `loading`, `KapiWizard`    | `loading` pone `disabled` nativo y el foco cae a `body` (login, paso del asistente que falla). |
-| 28, 102      | `KapiAppFrame` / `KapiShell`                | El contenido (`tabIndex=-1`) recibe el anillo de foco global: borde de 2px alrededor de todo.  |
-| 62           | `KapiInput`                                 | Un campo `readOnly` se ve igual que uno editable.                                              |
-| 100, 17      | `KapiContextSlot` (botón de reabrir)        | Oculto sólo con opacidad: queda en el tab; en celular flota encima del contenido.              |
-| 120          | `KapiTagInput`, `KapiAutocomplete`          | Enter confirma en plena composición de un IME (sin guarda de `isComposing`).                   |
-| 111          | `KapiAlert`, `KapiEmpty`, cuerpo de tarjeta | Una URL larga desborda: la base no declara `overflow-wrap`.                                    |
-| 11           | `KapiTable`                                 | El hover de fila no está dentro de `@media (hover: hover)`: queda pegado en táctil.            |
-| 116          | `KapiRail` (barra inferior)                 | Las etiquetas largas se cortan con elipsis y sin forma de leerlas enteras.                     |
-| 22           | `KapiTabs`                                  | 29px de alto con puntero grueso.                                                               |
+Los diez huecos de la auditoría se cerraron en la 0.48.0, cada uno con su test (los de CSS en
+`packages/ui/src/styles/uxGaps048.test.ts`, el resto junto a su componente):
 
-Cuando un hueco se cierra, sale de esta tabla en el mismo commit que el arreglo y su test.
+| Pautas (No)  | Componente                           | Cómo se cerró                                                                              |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 31, 134      | `KapiButton`                         | Deshabilitado (nativo o `aria-disabled`) se desvanece y muestra el cursor de no permitido. |
+| 32, 100, 109 | `KapiButton` con `loading`           | Ya no usa `disabled` nativo: conserva el foco, con `aria-disabled` y el click frenado.     |
+| 28, 102      | `KapiAppFrame`                       | El contenido (`tabIndex=-1`) es un destino de foco, no un control: no dibuja anillo.       |
+| 62           | `KapiInput`, `KapiTextarea`          | Sólo lectura: relleno suave y borde punteado, con la tinta normal.                         |
+| 100, 17      | `KapiContextSlot` (botón de reabrir) | `inert` mientras el panel está abierto: fuera del tab y del árbol de accesibilidad.        |
+| 120          | `KapiTagInput`, `KapiAutocomplete`   | Enter en plena composición de un IME confirma el texto, no agrega ni elige.                |
+| 111          | Toda la librería                     | La raíz `.kapi` hereda `overflow-wrap: break-word` (no cambia el tamaño de las tablas).    |
+| 11           | `KapiTable`                          | El hover de fila va dentro de `@media (hover: hover)`.                                     |
+| 116          | `KapiRail` (barra inferior)          | `shortLabel` por ítem (y por nodo de `KapiNavNode`): la etiqueta de la barra de celular.   |
+| 22           | `KapiTabs`                           | `.kapi-tab` entra al piso táctil de `touch.css` (`--kapi-tap`) con puntero grueso.         |
+
+Un hueco nuevo se anota en una tabla igual a esta, y sale en el mismo commit que el arreglo y su test.

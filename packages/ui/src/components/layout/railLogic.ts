@@ -15,6 +15,13 @@ export type KapiRailZone = KapiRailPinned | "scroll";
 export type KapiRailItem<Id extends string = string> = {
   id: Id;
   label: string;
+  /**
+   * Etiqueta corta para la barra inferior de celular, donde cada ítem tiene ~44px y una etiqueta
+   * larga se corta con puntos suspensivos (`"Fundamentos"` → `"Funda…"`). Ahí reemplaza a `label`
+   * del todo, también como nombre accesible, para que lo que se ve y lo que se dice coincidan (un
+   * comando de voz usa lo que se ve). En escritorio y en el menú «Más» se usa `label`.
+   */
+  shortLabel?: string | undefined;
   /** Ícono (lucide-react), p. ej. `<Home size={21} strokeWidth={1.8} />`. */
   icon: ReactNode;
   /**

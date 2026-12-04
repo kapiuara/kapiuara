@@ -102,7 +102,7 @@ describe("KapiDialogHost (DOM)", () => {
     });
     const confirm = screen.getByRole("button", { name: "Sí" });
     await user.click(confirm);
-    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute("aria-disabled", "true");
     expect(confirm).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
     await user.keyboard("{Escape}");

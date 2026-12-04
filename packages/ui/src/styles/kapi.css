@@ -137,6 +137,8 @@
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
   background: var(--kapi-bg);
+  /* A long URL or id breaks instead of overflowing its box; `break-word` keeps table sizing. */
+  overflow-wrap: break-word;
   display: flex;
   overflow: hidden;
 
@@ -283,6 +285,12 @@
     /* Un botón dibujado con `render={<Link/>}` es un `<a>`, y el navegador lo subraya. No hay
        botón subrayado en ningún diseño: la clase lo apaga para las dos formas. */
     text-decoration: none;
+  }
+  /* Disabled, every variant: it fades. `aria-disabled` is the `render` form; loading is busy, not off. */
+  .kapi-btn:where(:disabled, [aria-disabled="true"]):not(.is-loading) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
   }
   .kapi-btn--primary {
     background: var(--kapi-primary);
@@ -1357,6 +1365,12 @@
     border-color: var(--kapi-danger);
     box-shadow: var(--kapi-ring-danger);
   }
+  /* Read-only: normal ink (it is read, unlike disabled), soft fill and dashed border. */
+  .kapi-input:where([readonly]),
+  .kapi-inputbox:has(.kapi-inputbox__control[readonly]) {
+    background: var(--kapi-soft);
+    border-style: dashed;
+  }
   .kapi-inputbox.is-disabled {
     background: var(--kapi-soft);
     color: var(--kapi-muted);
@@ -2193,8 +2207,10 @@
   .kapi-table2 tbody tr:nth-child(even) td {
     background: var(--kapi-surface);
   }
-  .kapi-table2--hover tbody tr:hover td {
-    background: var(--kapi-primary-soft);
+  @media (hover: hover) {
+    .kapi-table2--hover tbody tr:hover td {
+      background: var(--kapi-primary-soft);
+    }
   }
   .kapi-table2 .is-sticky {
     position: sticky;

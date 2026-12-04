@@ -443,3 +443,26 @@ describe("KapiRail (DOM, «Más» en la barra inferior)", () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });
+
+describe("KapiRail · shortLabel for the phone bar", () => {
+  afterEach(() => resetMatchMedia());
+  const items = [
+    { id: "fund", label: "Fundamentos", shortLabel: "Base", icon: <span /> },
+    { id: "data", label: "Data", icon: <span /> }
+  ];
+
+  it("on the phone bar the short label is the visible text and the accessible name", () => {
+    setMediaMatches({ "(max-width: 768px)": true });
+    renderKapi(<KapiRail items={items} />);
+    expect(screen.getByRole("button", { name: "Base" })).toHaveTextContent("Base");
+    expect(screen.queryByText("Fundamentos")).toBeNull();
+    expect(screen.getByRole("button", { name: "Data" })).toBeInTheDocument();
+  });
+
+  it("on desktop it keeps the full label", () => {
+    setMediaMatches({ "(max-width: 768px)": false });
+    renderKapi(<KapiRail items={items} />);
+    expect(screen.getByRole("button", { name: "Fundamentos" })).toBeInTheDocument();
+    expect(screen.queryByText("Base")).toBeNull();
+  });
+});

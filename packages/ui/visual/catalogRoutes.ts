@@ -8,8 +8,9 @@ export type CatalogRoute = { group: string; section: string };
 const CATALOG_FILE = join(dirname(fileURLToPath(import.meta.url)), "../demo/catalog.tsx");
 
 // Un grupo abre con `{ id, label, icon`; una sección con `{ id, label` (sin icon).
-const GROUP_RE = /\{\s*id: "([^"]+)",\s*label: "[^"]*",\s*icon:/g;
-const SECTION_RE = /\{\s*id: "([^"]+)",\s*label: "[^"]*"(?!,\s*icon:)/g;
+// A group may carry a `shortLabel` (the phone bar's label) between `label` and `icon`.
+const GROUP_RE = /\{\s*id: "([^"]+)",\s*label: "[^"]*",\s*(?:shortLabel: "[^"]*",\s*)?icon:/g;
+const SECTION_RE = /\{\s*id: "([^"]+)",\s*label: "[^"]*"(?!,\s*(?:shortLabel: "[^"]*",\s*)?icon:)/g;
 
 /**
  * Rutas `#/grupo/seccion` leídas del texto de `demo/catalog.tsx` (no se importa: arrastraría
