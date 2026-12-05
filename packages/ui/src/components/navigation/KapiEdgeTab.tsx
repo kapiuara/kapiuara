@@ -45,7 +45,10 @@ export type KapiEdgeTabProps = Omit<
  *
  * Dos cosas que no se deducen del código:
  *
- * 1. **El teclado ve lo mismo que el mouse**: `:focus-visible` comparte la regla del `:hover`.
+ * 1. **El teclado ve lo mismo que el mouse**, pero ya NO por compartir la regla: el `:hover` vive
+ *    dentro de `@media (hover: hover)` (pauta 11, para que un tap no deje la sombra pegada) y el
+ *    `:focus-visible` queda afuera, porque en una pantalla táctil existe con un teclado externo.
+ *    Son dos reglas con el mismo efecto, y `KapiEdgeTab.test.tsx` fija que sigan siendo las dos.
  * 2. **`side` viaja lógico al DOM** y lo resuelve el CSS con `inset-inline-*`, así en RTL se da
  *    vuelta solo. No hay resolución en JS: sería un segundo lugar donde la dirección puede quedar
  *    mal, y obligaría a propiedades físicas que `styles/rtlCss.test.ts` prohíbe.
