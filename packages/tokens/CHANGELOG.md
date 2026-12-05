@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/tokens
 
+## 1.0.0 — 2026-12-05
+
+**Primera versión mayor.** No cambia ningún token: cambia el contrato de versionado. Desde acá, un
+token que se renombra o se borra exige subir el major, que es lo que corresponde cuando lo que se
+publica es el vocabulario del que dependen los demás paquetes.
+
+El fundamento es que **este paquete no rompió nunca**: nueve versiones publicadas y ninguna entrada
+de «rompe» en este changelog. La 1.0 no promete estabilidad nueva, reconoce la que ya tenía.
+
+Para quien lo consume desde npm, el caret pasa a servir: en `0.x` sólo admitía parches, así que los
+minors no llegaban solos. `@kapiuara/ui` no se entera, porque lo toma por `workspace:*` e inlinea su
+CSS en el build.
+
 ## 0.9.0
 
 ### Agregado
