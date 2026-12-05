@@ -170,7 +170,7 @@ describe("KapiAppFrame", () => {
 });
 
 /*
- * EN CELULAR EL PANEL NO RESERVA SU ANCHO. Medido en Chromium sobre el Portal UCU a 390×844: con
+ * EN CELULAR EL PANEL NO RESERVA SU ANCHO. Medido en Chromium sobre un portal real a 390×844: con
  * `layout="fixed"` y `panelWidth={240}`, el panel estaba fuera de pantalla (drawer, x=-240) pero el
  * `<main>` seguía corrido 240px por `padding-inline-start`. La variable viaja en línea, así que
  * el host no la puede pisar en un `@media`: lo tiene que resolver el marco.
@@ -248,6 +248,18 @@ describe("KapiAppFrame · alto del marco", () => {
     expect(fija).toMatch(/(^|[\s;])height:\s*auto/);
     expect(fija).toMatch(/max-height:\s*none/);
   });
+
+  /* `KapiRoot fullscreen` (y `KapiShell`) dibuja una raíz `.kapi` de `100dvh` con `overflow: hidden`.
+     El modo fijo necesita que scrollee el DOCUMENTO, así que con esa raíz alrededor el contenido
+     largo quedaba recortado: ni rueda ni End llegaban al final. Medido en un portal real. */
+  it("en modo fijo la raíz `.kapi` que lo contiene deja de medir la ventana y de recortar", () => {
+    // Sólo el marco hijo directo: uno anidado en una página de `KapiShell` no es el layout de la raíz.
+    expect(css).not.toContain(".kapi:not(.kapi--embed):has(.kapi-frame--fijo)");
+    const raiz = regla(".kapi:not(.kapi--embed):has(> .kapi-frame--fijo)");
+    expect(raiz).toMatch(/(^|[\s;])height:\s*auto/);
+    expect(raiz).toMatch(/min-height:\s*100dvh/);
+    expect(raiz).toMatch(/overflow:\s*visible/);
+  });
 });
 
 /* El ancho del contenido viaja como variable para que una banda (`KapiPageHeader variant="hero"
@@ -269,5 +281,35 @@ describe("KapiAppFrame · ancho del contenido", () => {
     } finally {
       if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
     }
+  });
+
+  it('surface="inset" marks the root, keeps flat by default and is ignored in layout="fixed"', () => {
+    const { container, rerender } = render(
+      <KapiAppFrame header="h" panel={<nav>p</nav>}>
+        c
+      </KapiAppFrame>
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toHaveClass("kapi-frame--inset");
+    rerender(
+      <KapiAppFrame header="h" panel={<nav>p</nav>} surface="inset">
+        c
+      </KapiAppFrame>
+    );
+    expect(root).toHaveClass("kapi-frame--inset");
+    rerender(
+      <KapiAppFrame header="h" panel={<nav>p</nav>} surface="inset" layout="fixed">
+        c
+      </KapiAppFrame>
+    );
+    expect(root).not.toHaveClass("kapi-frame--inset");
+  });
+
+  it('surface="inset" changes no colour: the frame keeps the card and the content the page background', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiAppFrame.css"), "utf8");
+    const inset = css.slice(css.indexOf('`surface="inset"`'));
+    expect(inset).toMatch(/\.kapi-frame--inset \{\s*background: var\(--kapi-card\);/);
+    expect(inset).toMatch(/background: var\(--kapi-bg\);/);
+    expect(inset).not.toMatch(/color-mix|#[0-9a-f]{3,8}\b/i);
   });
 });

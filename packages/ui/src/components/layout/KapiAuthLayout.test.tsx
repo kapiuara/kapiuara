@@ -36,6 +36,31 @@ describe("KapiAuthLayout (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("`layout` centered marca la raíz y conserva los mismos landmarks", async () => {
+    const { container, rerender } = renderKapi(
+      <KapiAuthLayout brand={<span>Mi producto</span>} footer={<span>Pie</span>}>
+        {form}
+      </KapiAuthLayout>
+    );
+    const root = container.querySelector(".kapi-auth");
+    expect(root).not.toHaveClass("kapi-auth--centered");
+    rerender(
+      <KapiAuthLayout
+        layout="centered"
+        className="mio"
+        brand={<span>Mi producto</span>}
+        footer={<span>Pie</span>}
+      >
+        {form}
+      </KapiAuthLayout>
+    );
+    expect(root).toHaveClass("kapi-auth", "kapi-auth--centered", "mio");
+    expect(screen.getByRole("banner")).toHaveTextContent("Mi producto");
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("form", { name: "Ingresar" }));
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("Pie");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("el <main> es destino de un salto: tabindex=-1 y el id que se pida", () => {
     renderKapi(<KapiAuthLayout mainId="contenido">{form}</KapiAuthLayout>);
     const main = screen.getByRole("main");

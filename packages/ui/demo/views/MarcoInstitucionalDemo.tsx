@@ -1,11 +1,5 @@
-import {
-  KAPI_ACCENTS,
-  KapiAnchor,
-  KapiAppBar,
-  KapiButton,
-  KapiRoot,
-  type KapiAccentName
-} from "@kapiuara/ui";
+import { KAPI_ACCENTS, KapiAnchor, KapiAppBar, KapiRoot, type KapiAccentName } from "@kapiuara/ui";
+import { INSTITUCION_DEMO } from "../marco/institucion";
 import { SISTEMAS } from "../marco/sistemas";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -21,10 +15,10 @@ export const MarcoInstitucionalDemo = () => (
   >
     <DemoCard title="Cuatro sistemas, un marco">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
-        La raíz lleva <code className="kapi-code">institution=&quot;ucu&quot;</code> y el color del sistema en{" "}
-        <code className="kapi-code">accent</code>. Cada uno arma el marco con las piezas que necesita: todas
-        son opcionales. Se abren a pantalla completa, porque la barra inferior y el cajón miran el ancho de la
-        ventana.
+        La raíz lleva <code className="kapi-code">institution</code> (un preset que escribe la app: acá, una
+        universidad inventada) y el color del sistema en <code className="kapi-code">accent</code>. Cada uno
+        arma el marco con las piezas que necesita: todas son opcionales. Se abren a pantalla completa, porque
+        la barra inferior y el cajón miran el ancho de la ventana.
       </p>
       <ul style={{ margin: 0, paddingInlineStart: "var(--kapi-space-10)" }}>
         {SISTEMAS.map((s) => (
@@ -46,11 +40,13 @@ export const MarcoInstitucionalDemo = () => (
       </p>
       <div className="demo-marco__muestras">
         {ACENTOS.map((accent) => (
-          <KapiRoot key={accent} institution="ucu" accent={accent} className="demo-marco__muestra">
+          <KapiRoot
+            key={accent}
+            institution={INSTITUCION_DEMO}
+            accent={accent}
+            className="demo-marco__muestra"
+          >
             <KapiAppBar brand={<Escudo />} title={accent} accent="stripe" compact={false} />
-            <div style={{ padding: "var(--kapi-space-6)" }}>
-              <KapiButton size="sm">Acción</KapiButton>
-            </div>
           </KapiRoot>
         ))}
       </div>

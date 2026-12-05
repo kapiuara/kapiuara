@@ -1,0 +1,98 @@
+/* KapiRangeBar · ranges laid over one track (a working day, a booking, a shift), with its legend
+   and its axis. The colour of a segment is its tone; the shape is its variant: `soft` a tinted
+   band the full height (the plan), `solid` a thinner full bar on top (what happened), `open` the
+   same bar striped (it started and has no end yet). */
+.kapi {
+  /* Below ~10rem the ticks and the short segments stop reading: the bar keeps that width and a
+     narrow container scrolls (gestión's bar kept 160px for the same reason). */
+  .kapi-rangebar {
+    position: relative;
+    min-width: 10rem;
+    height: var(--kapi-space-10);
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-soft);
+    box-shadow: inset 0 0 0 1px var(--kapi-line);
+    overflow: hidden;
+  }
+
+  .kapi-rangebar__segment,
+  .kapi-rangelegend__swatch {
+    --kapi-rangebar-color: var(--kapi-primary);
+    border-radius: var(--kapi-radius-xs);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-tone="neutral"] {
+    --kapi-rangebar-color: var(--kapi-muted);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-tone="success"] {
+    --kapi-rangebar-color: var(--kapi-success);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-tone="info"] {
+    --kapi-rangebar-color: var(--kapi-info);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-tone="warning"] {
+    --kapi-rangebar-color: var(--kapi-warning);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-tone="danger"] {
+    --kapi-rangebar-color: var(--kapi-danger);
+  }
+
+  .kapi-rangebar__segment {
+    position: absolute;
+    inset-block: 3px;
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-variant="soft"] {
+    background: color-mix(in oklab, var(--kapi-rangebar-color) 28%, transparent);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-variant="solid"] {
+    background: var(--kapi-rangebar-color);
+  }
+  :is(.kapi-rangebar__segment, .kapi-rangelegend__swatch)[data-variant="open"] {
+    background: repeating-linear-gradient(90deg, var(--kapi-rangebar-color) 0 4px, transparent 4px 6px);
+  }
+  .kapi-rangebar__segment:is([data-variant="solid"], [data-variant="open"]) {
+    inset-block: 7px;
+  }
+
+  .kapi-rangelegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-2) var(--kapi-space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-muted);
+  }
+  .kapi-rangelegend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-rangelegend__swatch {
+    flex: none;
+    width: 18px;
+    height: var(--kapi-space-4);
+  }
+
+  /* The axis: tick labels over the same track width; the first and last align to the ends. */
+  .kapi-rangeaxis {
+    position: relative;
+    min-width: 10rem;
+    height: 1.4em;
+    font-size: var(--kapi-fs-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--kapi-muted);
+  }
+  .kapi-rangeaxis__tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .kapi-rangeaxis__tick[data-edge="start"] {
+    transform: none;
+  }
+  .kapi-rangeaxis__tick[data-edge="end"] {
+    transform: translateX(-100%);
+  }
+}

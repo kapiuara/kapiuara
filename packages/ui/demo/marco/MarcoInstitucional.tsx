@@ -34,6 +34,7 @@ import {
   type KapiAppLauncherItem,
   type KapiNavNode
 } from "@kapiuara/ui";
+import { INSTITUCION_DEMO } from "./institucion";
 import { SISTEMAS, type MarcoSistema } from "./sistemas";
 
 /*
@@ -266,7 +267,7 @@ const MarcoDigesto = ({ sistema }: { sistema: MarcoSistema }) => {
 export const MarcoInstitucional = ({ id, tema }: { id: string; tema: string | null }) => {
   const sistema = SISTEMAS.find((s) => s.id === id) ?? SISTEMAS[0]!;
   return (
-    <KapiRoot fullscreen institution="ucu" accent={sistema.accent} storageNamespace="marco-demo">
+    <KapiRoot fullscreen institution={INSTITUCION_DEMO} accent={sistema.accent} storageNamespace="marco-demo">
       <TemaInicial tema={tema} />
       {sistema.forma === "superior-lateral" ? (
         <MarcoGestion sistema={sistema} />

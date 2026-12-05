@@ -19,7 +19,7 @@
 /*
  * `height`, no `min-height`. Con un mínimo la raíz crece con el contenido: el `__content` nunca
  * desborda, no scrollea, y termina scrolleando el documento entero con la cabecera adentro. Lo
- * encontró el Portal UCU al pedir el scroll «como Gmail». `max-height: 100%` lo deja entrar en una
+ * encontró un portal real al pedir el scroll «como Gmail». `max-height: 100%` lo deja entrar en una
  * caja de alto fijo (una tarjeta, un iframe); con un padre sin alto definido no hace nada.
  */
 .kapi .kapi-frame {
@@ -69,6 +69,13 @@
       var(--kapi-reopen-space, 0px)
   );
 }
+/* The content is focusable only as a target (`tabIndex=-1`: the skip link and route changes move
+   focus there so a screen reader starts at the page). It is not a control, so it draws no ring:
+   the global fallback ring (`[tabindex]:focus-visible` in kapi.css) put a 2px outline around the
+   whole page after every skip link. Same as `KapiAuthLayout`'s main. */
+.kapi .kapi-frame__content:focus-visible {
+  outline: none;
+}
 
 /* `contentWidth`: la columna centrada dentro del `<main>`. El ancho viaja en `--kapi-frame-max` (un
    token de la escala `--kapi-width-*` o el valor que pasó la app); el fondo y el scroll siguen
@@ -107,6 +114,24 @@
   height: auto;
   max-height: none;
   min-height: 100dvh;
+}
+
+/*
+ * La raíz que lo contiene. `KapiRoot fullscreen` (y cualquier `.kapi` que no sea `--embed`) mide la
+ * ventana (`100dvh`, `shell.css`) y recorta (`overflow: hidden`, `kapi.css`): es el modelo de
+ * `flow`, donde scrollea el `<main>`. En modo fijo scrollea el DOCUMENTO, así que con esa raíz
+ * alrededor el documento nunca crecía y el contenido largo quedaba cortado: ni la rueda ni End
+ * llegaban al final. Medido en un portal real con `KapiRoot fullscreen` + `layout="fixed"`. La raíz
+ * pasa a crecer con el contenido (mínimo, la ventana) y deja de recortar; la cabecera y los paneles
+ * son `fixed`, así que no los afecta. `:has()` porque la raíz no sabe qué layout trae adentro, y
+ * `:not(.kapi--embed)` porque la raíz embebida ya crece y no recorta. Sólo un marco HIJO DIRECTO
+ * (`> `): un marco fijo de ejemplo dentro de una página de `KapiShell` (el demo) agrandaba la raíz
+ * del shell y le empujaba la barra inferior fuera de la ventana; lo cazó la regresión visual.
+ */
+.kapi:not(.kapi--embed):has(> .kapi-frame--fijo) {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
 }
 
 .kapi .kapi-frame--fijo > .kapi-frame__header {
@@ -155,7 +180,7 @@
  * Celular (mismo breakpoint que el shell, `SHELL_MOBILE_QUERY`): el panel no está acoplado. Un
  * `KapiContextSlot` pasa a drawer superpuesto y el panel de un host suele quedar fuera de pantalla,
  * así que reservarle el ancho corría el contenido 240px contra un hueco vacío (medido en el Portal
- * UCU a 390px). `--kapi-frame-panel` viaja en línea y el host no la puede pisar en un `@media`: por
+ * real a 390px). `--kapi-frame-panel` viaja en línea y el host no la puede pisar en un `@media`: por
  * eso lo resuelve el marco, dejando de CONSUMIRLA acá en vez de no escribirla en JS (así también
  * sale bien del servidor, que no conoce el viewport).
  */
@@ -166,5 +191,47 @@
 
   .kapi .kapi-frame--fijo > .kapi-frame__body > .kapi-frame__content {
     padding-inline-start: var(--kapi-frame-pad, var(--kapi-space-8));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   `surface="inset"`: the frame as one piece, the content set into it.
+
+   No colour changes: header, rail and panels keep their card surface and the content keeps the page
+   background. What changes is how they join: no line between the frame pieces, so they read as one
+   surface around the page, and the content is set into it with rounded corners and a margin. The
+   pieces are the app's (`KapiAppBar`, `KapiRail`, `KapiContextSlot`, anything), so their lines are
+   turned off from here with a more specific selector, never by relying on the order of the sheets.
+
+   Desktop only: on a phone the panels are drawers over the content and keep their own edge.
+   --------------------------------------------------------------------------- */
+@media (min-width: 769px) {
+  .kapi .kapi-frame--inset {
+    background: var(--kapi-card);
+  }
+
+  .kapi .kapi-frame--inset > .kapi-frame__header > *,
+  .kapi .kapi-frame--inset > .kapi-frame__body > :not(.kapi-frame__content) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content {
+    margin: 0 var(--kapi-space-6) var(--kapi-space-6);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius);
+    background: var(--kapi-bg);
+  }
+
+  /* Without a header the content keeps the same gap at the top; next to a panel the panel is the
+     gap on that side, so the content does not add a second one. */
+  .kapi .kapi-frame--inset.kapi-frame--sin-cabecera > .kapi-frame__body > .kapi-frame__content {
+    margin-top: var(--kapi-space-6);
+  }
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content:not(:first-child) {
+    margin-inline-start: 0;
+  }
+  .kapi .kapi-frame--inset > .kapi-frame__body > .kapi-frame__content:not(:last-child) {
+    margin-inline-end: 0;
   }
 }

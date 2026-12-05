@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useRef, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import {
   activeChipIndex,
@@ -112,6 +113,7 @@ export function KapiFilterChips<Id extends string = string>({
           onClick={() => setValue(it.id)}
           onKeyDown={(e) => onKeyDown(e, i)}
         >
+          {it.id === value && <Check {...slot(FILTER_PILL_SLOTS, "check", classNames)} aria-hidden="true" />}
           <span>{it.label}</span>
           {/*
             El espacio es TEXTO, no `gap`. La separación visual la da el `gap: 7px` del botón, pero

@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (173)
+  // Componentes, contextos y constantes con prefijo Kapi (176)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -137,6 +137,9 @@ const PUBLIC_RUNTIME_API = [
   "KapiPinInput",
   "KapiPropsForm",
   "KapiRadio",
+  "KapiRangeAxis",
+  "KapiRangeBar",
+  "KapiRangeLegend",
   "KapiRail",
   "KapiRailAccount",
   "KapiRating",
@@ -237,7 +240,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (86)
+  // Textos y valores por defecto (87)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -248,6 +251,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_CALLOUT_LABELS",
   "DEFAULT_COPY_BUTTON_LABELS",
   "DEFAULT_ALERT_LABELS",
+  "DEFAULT_EMPTY_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
   "DEFAULT_BULK_BAR_LABELS",
@@ -325,14 +329,13 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (23)
+  // Constantes (22)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "EMPTY_ELEMENT_SIZE",
   "FONTS",
   "KAPI_ACCENTS",
-  "KAPI_INSTITUTIONS",
   "KAPI_ROOT_SELECTOR",
   "KAPI_SLOTS",
   "NAV_BADGE_MAX",
@@ -510,7 +513,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (704)
+  // Tipos y componentes con prefijo Kapi (717)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -639,6 +642,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDiffRow",
   "KapiDiffView",
   "KapiFabPanelApi",
+  "KapiHighlightOptions",
   "KapiHighlightProps",
   "KapiHighlightSegment",
   "KapiImageViewerClassNames",
@@ -662,6 +666,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCheckedFieldProps",
   "KapiClusterAlign",
   "KapiClusterJustify",
+  "KapiLayoutElement",
   "KapiClusterProps",
   "KapiColOrder",
   "KapiCollapseProps",
@@ -731,7 +736,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDividerProps",
   "KapiDniInputProps",
   "KapiEmptyClassNames",
+  "KapiEmptyLabels",
   "KapiEmptyProps",
+  "KapiEmptyTone",
   "KapiEventFieldProps",
   "KapiFabAction",
   "KapiFabClassNames",
@@ -893,6 +900,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPopoverWidth",
   "KapiProgressClassNames",
   "KapiProgressProps",
+  "KapiRangeAxisClassNames",
+  "KapiRangeAxisProps",
+  "KapiRangeBarClassNames",
+  "KapiRangeBarProps",
+  "KapiRangeLegendClassNames",
+  "KapiRangeLegendItem",
+  "KapiRangeLegendProps",
+  "KapiRangeSegment",
+  "KapiRangeVariant",
   "KapiProgressSize",
   "KapiProgressTone",
   "KapiPinInputLabels",
@@ -1052,6 +1068,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCloseReason",
   "KapiRender",
   "KapiTitleLevel",
+  "KapiTitleElement",
   "KapiTitleProps",
   "KapiCustomTones",
   "KapiFamilyTone",
@@ -1205,7 +1222,6 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAccentName",
   "KapiAccentSurfaces",
   "KapiBrandLayers",
-  "KapiInstitution",
   "KapiInstitutionColors",
   "KapiInstitutionPreset",
   "KapiAppBarAccent",

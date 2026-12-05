@@ -104,6 +104,7 @@ import { KapiToastContainer } from "./feedback/KapiToastContainer";
 import { kapiToast, toastStore } from "./feedback/toastStore";
 import { KapiFab } from "./feedback/KapiFab";
 import { KapiProgress } from "./feedback/KapiProgress";
+import { KapiRangeAxis, KapiRangeBar, KapiRangeLegend } from "./display/KapiRangeBar";
 import { KapiTour } from "./feedback/KapiTour";
 import { KapiBulkBar } from "./feedback/KapiBulkBar";
 import { KapiOfflineBanner } from "./feedback/KapiOfflineBanner";
@@ -515,6 +516,21 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       { ui: <KapiProgress value={40} label="Avance" showValue classNames={m} /> },
       { ui: <KapiProgress variant="circle" value={40} label="Avance" showValue classNames={m} /> }
     ]
+  }),
+  rangebar: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiRangeBar min={6} max={20} segments={[{ from: 8, to: 15, label: "Horario" }]} classNames={m} />
+        )
+      }
+    ]
+  }),
+  rangelegend: (m) => ({
+    renders: [{ ui: <KapiRangeLegend items={[{ label: "Fichado" }]} classNames={m} /> }]
+  }),
+  rangeaxis: (m) => ({
+    renders: [{ ui: <KapiRangeAxis min={6} max={20} ticks={[6, 13, 20]} classNames={m} /> }]
   }),
   tour: (m) => ({
     // El paso apunta a un elemento que tiene que existir: sin él el tour se cierra solo.
@@ -1077,7 +1093,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           <KapiAccountMenu
             open
             onClose={() => {}}
-            user={{ name: "Ana Pérez", email: "ana@ucu.edu.uy", role: "Administración" }}
+            user={{ name: "Ana Pérez", email: "ana@example.com", role: "Administración" }}
             notificationsCount={3}
             items={[{ header: "Atajos" }, { label: "Ayuda" }]}
             classNames={m}
@@ -1189,11 +1205,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   contextSlot: (m) => ({
     // `resize` existe sólo con `resizable`, abierto y en escritorio; `reopen` sale con el modo plegado
-    // por defecto (`hidden`).
+    // por defecto (`hidden`); `body` y `footer` sólo con la prop `footer`.
     renders: [
       {
         ui: (
-          <KapiContextSlot title="Filtros" resizable defaultOpen classNames={m}>
+          <KapiContextSlot title="Filtros" resizable defaultOpen footer="pie" classNames={m}>
             panel
           </KapiContextSlot>
         )

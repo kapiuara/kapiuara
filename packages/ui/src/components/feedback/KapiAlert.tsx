@@ -1,6 +1,6 @@
-import type { HTMLAttributes, ReactNode, Ref } from "react";
+import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import type { KapiCloseReason } from "../closeReason";
-import { X } from "lucide-react";
+import { X, type LucideProps } from "lucide-react";
 import { STATUS_TONE_ICONS } from "../toneIcons";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import type { KapiFamilyTone, KapiTone } from "../tone";
@@ -22,8 +22,11 @@ export type KapiAlertLabels = {
 
 export const DEFAULT_ALERT_LABELS: KapiAlertLabels = { close: "Cerrar aviso" };
 
-/** Tonos de `KapiAlert` (subconjunto de `KapiTone`). */
-export type KapiAlertTone = Extract<KapiTone, "info" | "success" | "warning" | "danger">;
+/**
+ * Tonos de `KapiAlert` (subconjunto de `KapiTone`). `neutral` es una nota que no es una novedad (las
+ * reglas de una página, cómo funciona un formulario): sin el azul de `info`, que dice «pasó algo».
+ */
+export type KapiAlertTone = Extract<KapiTone, "neutral" | "info" | "success" | "warning" | "danger">;
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
@@ -69,7 +72,8 @@ export const alertRole = (tone: KapiAlertTone, override?: KapiAlertRole): "alert
   return role === "none" ? undefined : role;
 };
 
-const ICO: Record<KapiAlertTone, { Icon: (typeof STATUS_TONE_ICONS)[KapiAlertTone]; color: string }> = {
+const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: string }> = {
+  neutral: { Icon: STATUS_TONE_ICONS.info, color: "var(--kapi-muted)" },
   info: { Icon: STATUS_TONE_ICONS.info, color: "var(--kapi-info)" },
   success: { Icon: STATUS_TONE_ICONS.success, color: "var(--kapi-success)" },
   warning: { Icon: STATUS_TONE_ICONS.warning, color: "var(--kapi-warning)" },
@@ -77,7 +81,7 @@ const ICO: Record<KapiAlertTone, { Icon: (typeof STATUS_TONE_ICONS)[KapiAlertTon
 };
 
 /**
- * Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
+ * Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas.
  * `danger` se anuncia como `role="alert"`; el resto como `role="status"` (ver `role`).
  */
 export const KapiAlert = ({

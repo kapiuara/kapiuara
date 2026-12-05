@@ -18,7 +18,8 @@ const ALERTS: { tone: KapiAlertTone; title: string; msg: string }[] = [
   { tone: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
   { tone: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
   { tone: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
-  { tone: "danger", title: "Error", msg: "No se pudo completar la operación." }
+  { tone: "danger", title: "Error", msg: "No se pudo completar la operación." },
+  { tone: "neutral", title: "Nota", msg: "El plazo se cuenta en días hábiles." }
 ];
 
 type FabMode = "single" | "dial";

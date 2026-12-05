@@ -29,11 +29,8 @@
   flex-direction: column;
   gap: var(--kapi-space-18);
   padding: var(--kapi-authlayout-band-padding, var(--kapi-space-18));
-  background: var(
-    --kapi-authlayout-band-bg,
-    linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink))
-  );
-  color: var(--kapi-authlayout-band-fg, var(--kapi-primary-fg));
+  background: var(--kapi-authlayout-band-bg, var(--kapi-band-bg));
+  color: var(--kapi-authlayout-band-fg, var(--kapi-band-fg));
 }
 /* Fila de arriba: la marca al inicio, las acciones (tema, idioma) al final. */
 .kapi .kapi-auth__top {
@@ -147,6 +144,60 @@
   font-size: var(--kapi-fs-xs);
 }
 
+/* `layout="centered"`: sin banda de color. La página es el fondo normal y el contenido va centrado
+   en un ancho máximo, con la tinta de siempre y la volanta en el primario. La cabecera ocupa las dos columnas del medio y las dos primeras filas con
+   `subgrid`, así la fila de la marca cruza de lado a lado y el texto queda en la columna de
+   inicio; el `<main>` se apoya encima, en la columna del final. Cada parte conserva su landmark. */
+.kapi .kapi-auth--centered {
+  grid-template-columns:
+    minmax(var(--kapi-space-12), 1fr) minmax(0, 36rem)
+    minmax(0, var(--kapi-authlayout-form-width, 26rem)) minmax(var(--kapi-space-12), 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: none;
+  column-gap: var(--kapi-space-18);
+}
+.kapi .kapi-auth--centered .kapi-auth__band {
+  color: var(--kapi-ink);
+}
+.kapi .kapi-auth--centered .kapi-auth__eyebrow,
+.kapi .kapi-auth--centered .kapi-auth__headline em {
+  color: var(--kapi-authlayout-accent, var(--kapi-primary));
+}
+.kapi .kapi-auth--centered .kapi-auth__lead {
+  color: var(--kapi-muted);
+}
+.kapi .kapi-auth--centered .kapi-auth__band {
+  grid-column: 2 / 4;
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  gap: 0 var(--kapi-space-18);
+  padding: 0;
+  background: none;
+}
+.kapi .kapi-auth--centered .kapi-auth__top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-block: var(--kapi-space-14);
+}
+.kapi .kapi-auth--centered .kapi-auth__copy {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  margin-block: 0;
+}
+.kapi .kapi-auth--centered .kapi-auth__main {
+  grid-column: 3;
+  grid-row: 2;
+  z-index: 1;
+  padding: var(--kapi-space-12) 0;
+}
+.kapi .kapi-auth--centered .kapi-auth__footer {
+  grid-column: 2 / 4;
+  grid-row: 3;
+}
+
 /* Celular: una columna, la banda arriba y compacta (marca y texto en un bloque corto). Mismo
    corte que el shell (`SHELL_MOBILE_QUERY`). */
 @media (max-width: 768px) {
@@ -172,5 +223,27 @@
   .kapi .kapi-auth__main {
     align-items: flex-start;
     padding: var(--kapi-space-12) var(--kapi-space-8);
+  }
+  .kapi .kapi-auth--centered {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 0;
+  }
+  .kapi .kapi-auth--centered .kapi-auth__band {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    padding: var(--kapi-space-10) var(--kapi-space-8) 0;
+  }
+  .kapi .kapi-auth--centered .kapi-auth__top {
+    padding-block: 0 var(--kapi-space-6);
+  }
+  .kapi .kapi-auth--centered .kapi-auth__main {
+    grid-column: 1;
+    grid-row: 3;
+    padding: var(--kapi-space-10) var(--kapi-space-8);
+  }
+  .kapi .kapi-auth--centered .kapi-auth__footer {
+    grid-column: 1;
+    grid-row: 4;
   }
 }

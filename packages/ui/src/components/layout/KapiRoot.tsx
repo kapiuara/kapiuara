@@ -22,11 +22,7 @@ import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccent } from "../../hooks/accentLogic";
-import {
-  composeBrandTheme,
-  type KapiInstitution,
-  type KapiInstitutionPreset
-} from "../../hooks/institutionLogic";
+import { composeBrandTheme, type KapiInstitutionPreset } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
   ToneFamilyNamesContext,
@@ -51,7 +47,7 @@ export type KapiRootWiringOptions = {
   /** Tema de marca (base de los colores). */
   brandTheme?: KapiBrandTheme | undefined;
   /** Preset de la institución (ver `KapiRootProps.institution`). */
-  institution?: KapiInstitution | KapiInstitutionPreset | undefined;
+  institution?: KapiInstitutionPreset | undefined;
   /** Color del sistema (ver `KapiRootProps.accent`). */
   accent?: KapiAccent | undefined;
   /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
@@ -217,13 +213,10 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * tipografía y radios). Es la capa de abajo: `brandTheme` le gana clave por clave y el color de
    * cada sistema va en `accent`.
    *
-   * Acepta un NOMBRE de `KAPI_INSTITUTIONS` (`"ucu"`, que toma Public Sans y Bricolage Grotesque y
-   * las carga la app: sin ellas cae en Roboto) **o un preset propio**. Lo segundo existe porque la
-   * librería no es de una institución: los nombres que trae son los que a ella le tocó traer, y una
-   * institución que no esté en esa lista no puede quedar obligada a escribir `brandTheme` entero a
-   * mano, que es justo la capa que esta otra vino a evitar.
+   * Lo escribe la app (`KapiInstitutionPreset`): la librería no trae instituciones, porque no es de
+   * ninguna. Las fuentes que nombre el preset las carga la app; sin ellas cae en Roboto.
    */
-  institution?: KapiInstitution | KapiInstitutionPreset | undefined;
+  institution?: KapiInstitutionPreset | undefined;
   /**
    * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
    * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema
@@ -233,10 +226,10 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   accent?: KapiAccent | undefined;
   /**
-   * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
+   * Familias de tono propias de la app: colores semánticos nuevos (`navy`, `ember`…) que valen
    * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
    * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
-   * tinta, o se fijan a mano. Para que `tone="ucuBlue"` compile hay que declararla en
+   * tinta, o se fijan a mano. Para que `tone="navy"` compile hay que declararla en
    * `KapiCustomTones` (ver el README). Declararla fuera del componente o con `useMemo`: un objeto
    * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
    */

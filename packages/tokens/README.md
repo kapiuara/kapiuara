@@ -1,7 +1,7 @@
 # @kapiuara/tokens
 
-Fuente única de verdad de los design tokens del ecosistema: **181 tokens** `--kapi-*`, de los
-cuales **97** cambian con el tema y tienen su override oscuro.
+Fuente única de verdad de los design tokens del ecosistema: **192 tokens** `--kapi-*`, de los
+cuales **107** cambian con el tema y tienen su override oscuro.
 
 Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregás un token y no los
 actualizás, `pnpm check` te lo dice.
@@ -17,6 +17,14 @@ actualizás, `pnpm check` te lo dice.
 
 El generador vive en `scripts/tokensFromCss.mjs` (puro, testeado) y el gate de deriva en
 `scripts/tokensSync.test.mjs`.
+
+## La paleta de código
+
+`--kapi-code-*` colorea el resaltado de sintaxis: `keyword`, `string`, `number`, `comment`,
+`function`, `type`, `property` y `punctuation`, más `--kapi-code-bg` (el fondo del bloque, que es la
+superficie). La librería no trae un highlighter: la app usa el suyo y asigna estos colores a sus
+clases (`.token.keyword { color: var(--kapi-code-keyword) }`). Cada color pasa AA sobre el fondo del
+código y sobre la card en los dos temas, y lo verifica `src/tokens.test.ts`.
 
 ## La paleta de datos
 

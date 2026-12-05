@@ -97,7 +97,7 @@ describe("useKapiThemeState", () => {
 });
 
 /*
- * SIN ELECCIÓN, MANDA EL SO. Medido en Chromium sobre un front real (Portal UCU) con
+ * SIN ELECCIÓN, MANDA EL SO. Medido en Chromium sobre un front real (un portal) con
  * `prefers-color-scheme: dark` y el storage vacío: se veía claro y el hook dejaba guardado
  * `kapi:theme="light"`, así que la preferencia del sistema no se seguía NUNCA más, ni siquiera
  * después de que la persona cambiara la de su SO. El default era `light` y se persistía al montar.

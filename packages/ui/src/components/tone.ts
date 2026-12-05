@@ -9,10 +9,10 @@ export type KapiTone = "neutral" | "primary" | "success" | "info" | "warning" | 
 /**
  * Familias de tono propias de la app, por nombre. Vacía a propósito: la librería no sabe cómo se
  * llaman. La app registra las suyas (`toneFamilies` en `KapiRoot`/`KapiShell`) y las declara acá
- * con una ampliación de módulo, y desde ahí `tone="ucuBlue"` compila en los componentes que lo
+ * con una ampliación de módulo, y desde ahí `tone="navy"` compila en los componentes que lo
  * aceptan, con autocompletado, y un nombre que no declaró sigue siendo un error de tipos:
  *
- *   const toneFamilies = defineToneFamilies({ ucuBlue: { color: "#1f4e9c" } });
+ *   const toneFamilies = defineToneFamilies({ navy: { color: "#1f4e9c" } });
  *   declare module "@kapiuara/ui" {
  *     interface KapiCustomTones extends Record<keyof typeof toneFamilies, true> {}
  *   }
@@ -53,21 +53,27 @@ export const isFamilyTone = (value: unknown): value is KapiFamilyTone =>
 export const isKapiTone = (value: unknown): value is KapiTone =>
   typeof value === "string" && TONES.has(value);
 
-/** Forma de un botón: `solid` (color pleno), `outline` (borde de color), `tonal` (fondo suave) o `ghost` (sin fondo). */
-export type KapiButtonAppearance = "solid" | "outline" | "tonal" | "ghost";
+/**
+ * Forma de un botón: `solid` (color pleno), `outline` (borde de color), `tonal` (fondo suave), `ghost`
+ * (sin fondo) o `link` (texto subrayado, sin la caja del control).
+ */
+export type KapiButtonAppearance = "solid" | "outline" | "tonal" | "ghost" | "link";
 
 type ButtonLook = { tone: KapiTone; appearance: KapiButtonAppearance };
 
 /**
  * Color y forma de un botón: el color va en `tone` y la forma en `variant`. Sin `tone`, el color es
- * `neutral`, salvo `variant="tonal"` sola, que es primary.
+ * `neutral`, salvo `variant="tonal"` y `variant="link"` solas, que son primary (un link es primary).
  */
 export const resolveButtonLook = (
   tone: KapiTone | undefined,
   variant: KapiButtonAppearance | undefined
 ): ButtonLook => {
   const appearance = variant ?? "solid";
-  return { tone: tone ?? (appearance === "tonal" ? "primary" : "neutral"), appearance };
+  return {
+    tone: tone ?? (appearance === "tonal" || appearance === "link" ? "primary" : "neutral"),
+    appearance
+  };
 };
 
 /**
@@ -75,6 +81,7 @@ export const resolveButtonLook = (
  * no tiene relleno propio: `solid` y `outline` son el botón por defecto (borde + card).
  */
 export const buttonLookModifier = ({ tone, appearance }: ButtonLook): string | null => {
+  if (appearance === "link") return `link-${tone}`;
   if (tone === "neutral") {
     return appearance === "tonal" ? "tonal-neutral" : appearance === "ghost" ? "ghost" : null;
   }

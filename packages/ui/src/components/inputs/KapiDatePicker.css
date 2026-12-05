@@ -245,7 +245,7 @@
    disparador de KapiDropdown, así una fila que mezcle dropdown y picker queda a la misma altura y
    línea base por construcción. Antes el consumidor tenía que envolver el picker en un div propio con
    `kapi-filterchip` y aplanar `.kapi-dp__field` por CSS: eso se midió en la vista de reportes de
-   ucugestion-v3 y es el defecto que esto cierra.
+   un consumidor real y es el defecto que esto cierra.
    Todo va bajo `.kapi-dp--chip`, que sólo emiten los dos pickers: las `kapi-dp__*` son las clases del
    calendario COMPARTIDO y `KapiCalendar` nunca lleva el modificador, así que no se mueve. */
 .kapi {

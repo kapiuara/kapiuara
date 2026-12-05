@@ -74,7 +74,12 @@ describe("KapiContextPanel (DOM)", () => {
   it("plegar/desplegar mantiene el foco en el botón del panel", async () => {
     const onCollapsedChange = vi.fn();
     const { user } = renderKapi(
-      <KapiContextPanel title="Alumno" sections={makeSections()} onCollapsedChange={onCollapsedChange} />
+      <KapiContextPanel
+        title="Alumno"
+        sections={makeSections()}
+        collapsedMode="hidden"
+        onCollapsedChange={onCollapsedChange}
+      />
     );
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
     expect(onCollapsedChange).toHaveBeenLastCalledWith(true);

@@ -17,9 +17,9 @@ import { KapiTimeline } from "./display/KapiTimeline";
 
 // Así declara una app sus familias. Se hace por el barril, que es lo que importa el consumidor
 // (`declare module "@kapiuara/ui"`): si la ampliación no atravesara el re-export, esta línea fallaría.
-// Es global al proyecto de tipos: `ucuBlue` y `ember` valen en todos los tests de este paquete.
+// Es global al proyecto de tipos: `navy` y `ember` valen en todos los tests de este paquete.
 const families = defineToneFamilies({
-  ucuBlue: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
+  navy: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
   ember: { color: "#a8431c" }
 });
 
@@ -30,12 +30,12 @@ declare module "../index" {
 
 describe("tipos de las familias de tono", () => {
   it("`defineToneFamilies` conserva los nombres como literales", () => {
-    expectTypeOf<keyof typeof families>().toEqualTypeOf<"ucuBlue" | "ember">();
+    expectTypeOf<keyof typeof families>().toEqualTypeOf<"navy" | "ember">();
   });
 
   it("las familias declaradas se suman a los seis tonos, sin perder ninguno", () => {
-    expectTypeOf<"ucuBlue" | "ember">().toExtend<KapiFamilyTone>();
-    expectTypeOf<KapiTone | "ucuBlue" | "ember">().toExtend<KapiToneName>();
+    expectTypeOf<"navy" | "ember">().toExtend<KapiFamilyTone>();
+    expectTypeOf<KapiTone | "navy" | "ember">().toExtend<KapiToneName>();
     expectTypeOf<"danger">().toExtend<KapiToneName>();
   });
 
@@ -47,19 +47,19 @@ describe("tipos de las familias de tono", () => {
 
   it("un tono propio compila en los componentes con familias, sin argumento de tipo", () => {
     expectTypeOf(KapiBadge).parameter(0).toHaveProperty("tone");
-    void (<KapiBadge tone="ucuBlue" />);
+    void (<KapiBadge tone="navy" />);
     void (<KapiBadge tone="ember" variant="solid" />);
-    void (<KapiButton tone="ucuBlue" variant="outline" />);
+    void (<KapiButton tone="navy" variant="outline" />);
     void (<KapiAlert tone="ember" />);
-    void (<KapiText tone="ucuBlue" />);
-    void (<KapiTitle tone="ucuBlue" />);
+    void (<KapiText tone="navy" />);
+    void (<KapiTitle tone="navy" />);
     void (<KapiBadge tone="success" />);
     void (<KapiRoot toneFamilies={families} />);
   });
 
   it("un nombre que la app no declaró se rechaza", () => {
-    // @ts-expect-error -- `ucuBlu` no está en `KapiCustomTones`
-    void (<KapiBadge tone="ucuBlu" />);
+    // @ts-expect-error -- `nvy` no está en `KapiCustomTones`
+    void (<KapiBadge tone="nvy" />);
     // @ts-expect-error -- ni en un botón
     void (<KapiButton tone="nope" />);
     // @ts-expect-error -- ni en un alert
@@ -69,19 +69,19 @@ describe("tipos de las familias de tono", () => {
   });
 
   it("un tono POR ÍTEM también acepta familias, y no sólo el primer ítem", () => {
-    void (<KapiNavBadge tone="ucuBlue" />);
-    void (<KapiAvatar name="Ana" tone="ucuBlue" />);
+    void (<KapiNavBadge tone="navy" />);
+    void (<KapiAvatar name="Ana" tone="navy" />);
     void (
       <KapiTimeline
         items={[
-          { text: "a", tone: "ucuBlue" },
+          { text: "a", tone: "navy" },
           { text: "b", tone: "ember" },
           { text: "c", tone: "muted" }
         ]}
       />
     );
     void (
-      <KapiSegmented aria-label="x" items={[{ id: "a", label: "A", tone: "ucuBlue", activeTone: "ember" }]} />
+      <KapiSegmented aria-label="x" items={[{ id: "a", label: "A", tone: "navy", activeTone: "ember" }]} />
     );
   });
 
@@ -92,12 +92,12 @@ describe("tipos de las familias de tono", () => {
        menú sólo distingue la acción destructiva (`is-danger`), que es semántica, no color de
        marca. Si alguna vez entran, entran con una respuesta a eso, no ampliando el tipo. */
     // @ts-expect-error -- `KapiConfirm`: el tono elige ícono y texto del botón, no sólo color
-    void (<KapiConfirm open tone="ucuBlue" onClose={() => undefined} onConfirm={() => undefined} />);
+    void (<KapiConfirm open tone="navy" onClose={() => undefined} onConfirm={() => undefined} />);
     void (
       <KapiMenuButton
         label="x"
         // @ts-expect-error -- un ítem de menú sólo marca la acción destructiva
-        items={[{ id: "a", label: "A", tone: "ucuBlue" }]}
+        items={[{ id: "a", label: "A", tone: "navy" }]}
       />
     );
   });

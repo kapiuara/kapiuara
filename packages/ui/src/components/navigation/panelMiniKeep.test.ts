@@ -20,7 +20,9 @@ const CSS = readFileSync(join(import.meta.dirname, "navigation.css"), "utf8").re
 describe("modo mini · la salida para contenido propio de la app", () => {
   const reglas = CSS.split("}")
     .filter((b) => b.includes(".kapi-navmini") && b.includes(":not("))
-    .filter((b) => /\.kapi-ctxlist/.test(b));
+    .filter((b) => /\.kapi-ctxlist/.test(b))
+    // El cuerpo y el pie de `KapiContextSlot footer` filtran lo que llevan adentro: regla aparte.
+    .filter((b) => !b.includes(":is(.kapi-ctxpanel__body"));
 
   it("hay exactamente dos listas de excepción, una por contexto (slot y panel)", () => {
     expect(reglas).toHaveLength(1);
@@ -35,6 +37,13 @@ describe("modo mini · la salida para contenido propio de la app", () => {
 
   it("y siguen ocultando el resto del contenido propio", () => {
     expect(reglas[0]).toContain("display: none");
+  });
+
+  it("el cuerpo y el pie de un panel con `footer` filtran lo que llevan adentro, con la misma salida", () => {
+    const envoltorios = CSS.split("}").filter((b) => b.includes(":is(.kapi-ctxpanel__body"));
+    expect(envoltorios).toHaveLength(1);
+    expect(envoltorios[0]).toContain(".kapi-mini-keep");
+    expect(envoltorios[0]).toContain("display: none");
   });
 
   it("el hook nombra la clase, para que no haya que descubrirla", () => {

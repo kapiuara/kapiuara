@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import type { CSSProperties, ElementType, HTMLAttributes, Ref } from "react";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { joinClasses } from "../rootProps";
 import {
@@ -13,9 +13,21 @@ import {
 } from "./textLogic";
 import "./typography.css";
 
-export type KapiTitleProps = HTMLAttributes<HTMLHeadingElement> & {
-  /** Ref al `<h1>`–`<h6>`. */
-  ref?: Ref<HTMLHeadingElement> | undefined;
+/**
+ * Elementos que puede dibujar `KapiTitle` con `as` en vez del encabezado: el aspecto de un título en
+ * algo que NO es un encabezado. Otro nivel de encabezado va en `level`, no acá.
+ */
+export type KapiTitleElement = "p" | "div" | "span" | "legend";
+
+export type KapiTitleProps = HTMLAttributes<HTMLElement> & {
+  /** Ref al `<h1>`–`<h6>` (o al elemento de `as`). */
+  ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Dibuja otro elemento con el aspecto del título, sin que sea un encabezado: el título de una
+   * tarjeta que no debe entrar al índice de la página, el `<legend>` de un `fieldset`. `level` sigue
+   * eligiendo el tamaño por defecto.
+   */
+  as?: KapiTitleElement | undefined;
   /**
    * Nivel del encabezado (`h1` a `h6`): es la estructura del documento, lo que leen los lectores de
    * pantalla. NO decide el tamaño; para eso está `size`.
@@ -45,6 +57,7 @@ export type KapiTitleProps = HTMLAttributes<HTMLHeadingElement> & {
  * `h4` para que se vea chico rompe la estructura que usan los lectores de pantalla.
  */
 export const KapiTitle = ({
+  as,
   level = 2,
   size,
   tone,
@@ -56,7 +69,9 @@ export const KapiTitle = ({
   ref,
   ...rest
 }: KapiTitleProps) => {
-  const Tag = `h${level}` as const;
+  // `ElementType`: a union of intrinsic tags would type the props as the INTERSECTION of the
+  // elements. The prop types already limit `as` and `level`.
+  const Tag = (as ?? `h${level}`) as ElementType;
   const lines = truncateLines(truncate);
   // Una familia sin registrar vuelve como `undefined` (la tinta del sistema) y avisa en desarrollo.
   const family = useToneLook("KapiTitle", tone);

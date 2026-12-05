@@ -48,7 +48,9 @@ const NOT_THE_SAME_ELEMENT: Record<string, string> = {
   "components/inputs/KapiInputGroup.css .kapi .kapi-inputgroup > .kapi-btn--iconbtn ~ .kapi .kapi-cbcol--presets .kapi-btn":
     "Ídem: la cabecera de selección de KapiTable no aloja un KapiInputGroup.",
   "components/layout/KapiRail.css .kapi .kapi-rail__more > .kapi-btn ~ .kapi .kapi-cbcol--presets .kapi-btn":
-    "El «Más» del rail vive en la barra de navegación, nunca dentro de la cabecera de una tabla."
+    "El «Más» del rail vive en la barra de navegación, nunca dentro de la cabecera de una tabla.",
+  "components/inputs/KapiButton.css .kapi .kapi-btn.kapi-btn--link ~ .kapi .kapi-cbcol--presets .kapi-btn":
+    'La cabecera de selección de KapiTable dibuja sus botones de condición, nunca un `variant="link"`.'
 };
 
 /**

@@ -13,6 +13,8 @@ export type KapiNavNode<Id extends string = string> = {
   id: Id;
   /** Texto del nodo (rail, panel y migas). */
   label: string;
+  /** Etiqueta corta para la barra inferior de celular (ver `shortLabel` de `KapiRailItem`). */
+  shortLabel?: string | undefined;
   /** Ícono (lucide-react); en el rail es el que se ve. */
   icon?: ReactNode;
   /** Ruta del nodo: enlace nativo, y lo que lee `matchNavId` por defecto. */

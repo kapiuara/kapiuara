@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveAccent } from "./accentLogic";
-import { composeBrandTheme, KAPI_INSTITUTIONS, type KapiInstitutionPreset } from "./institutionLogic";
+import { EXAMPLE_INSTITUTE, EXAMPLE_UNIVERSITY } from "../test/institutions";
+import { composeBrandTheme, type KapiInstitutionPreset } from "./institutionLogic";
 import type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 
 const schemes = (brand: KapiBrandTheme | undefined): KapiBrandThemeSchemes => brand as KapiBrandThemeSchemes;
@@ -19,70 +20,59 @@ describe("composeBrandTheme", () => {
   });
 
   it("applies the institution: neutrals, fonts and radii for both schemes, plus its default accent", () => {
-    const ucu = KAPI_INSTITUTIONS.ucu;
-    const out = composeBrandTheme({ institution: "ucu" });
+    const uni = EXAMPLE_UNIVERSITY;
+    const out = composeBrandTheme({ institution: EXAMPLE_UNIVERSITY });
     const s = schemes(out);
     expect(s.light).toMatchObject({
-      bg: ucu.brand.light.bg,
-      card: ucu.brand.light.card,
-      ink: ucu.brand.light.ink
+      bg: uni.brand.light.bg,
+      card: uni.brand.light.card,
+      ink: uni.brand.light.ink
     });
     expect(s.dark).toMatchObject({
-      bg: ucu.brand.dark.bg,
-      card: ucu.brand.dark.card,
-      ink: ucu.brand.dark.ink
+      bg: uni.brand.dark?.bg,
+      card: uni.brand.dark?.card,
+      ink: uni.brand.dark?.ink
     });
-    expect(s.light?.font).toBe(ucu.brand.light.font);
-    expect(s.light?.fontHeading).toBe(ucu.brand.light.fontHeading);
-    expect(out?.radii).toEqual(ucu.brand.radii);
-    expect(s.light?.primary).toBe(resolveAccent(ucu.accent, "light", ucu.brand.light));
-    expect(s.dark?.primary).toBe(resolveAccent(ucu.accent, "dark", ucu.brand.dark));
+    expect(s.light?.font).toBe(uni.brand.light.font);
+    expect(s.light?.fontHeading).toBe(uni.brand.light.fontHeading);
+    expect(out?.radii).toEqual(uni.brand.radii);
+    expect(s.light?.primary).toBe(resolveAccent(uni.accent, "light", uni.brand.light));
+    expect(s.dark?.primary).toBe(resolveAccent(uni.accent, "dark", uni.brand.dark));
   });
 
-  it("takes a preset of its own, so an institution that is not in the library can be used", () => {
-    // Kapiuara is not UCU: it is used at UCU, UNER, SIU and the author's own projects. A name from
-    // KAPI_INSTITUTIONS only reaches the ones the library happens to ship, so a preset passed by
-    // the app has to compose exactly the same way.
-    const uner: KapiInstitutionPreset = {
-      label: "Universidad Nacional de Entre Ríos",
-      accent: "teal",
-      brand: {
-        light: {
-          bg: "#f2f6f5",
-          card: "#ffffff",
-          line: "#dde7e4",
-          ink: "#10231f",
-          font: "Inter, system-ui, sans-serif",
-          fontHeading: "Inter, system-ui, sans-serif"
-        },
-        dark: {
-          bg: "#0a1917",
-          card: "#112624",
-          line: "#1f3a36",
-          ink: "#e7f1ef",
-          font: "Inter, system-ui, sans-serif",
-          fontHeading: "Inter, system-ui, sans-serif"
-        },
-        radii: { control: "6px", box: "4px", surface: "12px" }
-      }
-    };
-    const s = schemes(composeBrandTheme({ institution: uner }));
-    expect(s.light).toMatchObject({ bg: uner.brand.light.bg, ink: uner.brand.light.ink });
-    expect(s.dark).toMatchObject({ bg: uner.brand.dark.bg, ink: uner.brand.dark.ink });
-    expect(s.light?.font).toBe(uner.brand.light.font);
-    expect(composeBrandTheme({ institution: uner })?.radii).toEqual(uner.brand.radii);
+  it("without a dark scheme of its own, dark keeps kapiuara's neutrals and takes only the fonts", () => {
+    const { dark: _dark, ...brand } = EXAMPLE_UNIVERSITY.brand;
+    const preset: KapiInstitutionPreset = { ...EXAMPLE_UNIVERSITY, brand };
+    const out = composeBrandTheme({ institution: preset }) as KapiBrandThemeSchemes;
+    expect(out.dark?.bg).toBeUndefined();
+    expect(out.dark?.card).toBeUndefined();
+    expect(out.dark?.ink).toBeUndefined();
+    expect(out.dark?.font).toBe(brand.light.font);
+    expect(out.dark?.fontHeading).toBe(brand.light.fontHeading);
+    expect(out.dark?.primary).toBe(resolveAccent(preset.accent, "dark", { bg: "#1e1c29", card: "#292636" }));
+    expect(out.light?.bg).toBe(brand.light.bg);
+  });
+
+  it("takes the preset the app writes", () => {
+    // The library ships no institution: the app writes its preset and passes the object.
+    const inst = EXAMPLE_INSTITUTE;
+    const s = schemes(composeBrandTheme({ institution: inst }));
+    expect(s.light).toMatchObject({ bg: inst.brand.light.bg, ink: inst.brand.light.ink });
+    expect(s.dark).toMatchObject({ bg: inst.brand.dark?.bg, ink: inst.brand.dark?.ink });
+    expect(s.light?.font).toBe(inst.brand.light.font);
+    expect(composeBrandTheme({ institution: inst })?.radii).toEqual(inst.brand.radii);
     // Los DOS esquemas: el acento del preset se mide contra las superficies de cada uno, así que
     // los dos primarios son distintos. Con sólo el claro, media capa queda sin fijar.
-    expect(s.light?.primary).toBe(resolveAccent(uner.accent, "light", uner.brand.light));
-    expect(s.dark?.primary).toBe(resolveAccent(uner.accent, "dark", uner.brand.dark));
+    expect(s.light?.primary).toBe(resolveAccent(inst.accent, "light", inst.brand.light));
+    expect(s.dark?.primary).toBe(resolveAccent(inst.accent, "dark", inst.brand.dark));
     expect(s.light?.primary).not.toBe(s.dark?.primary);
   });
 
   it("lets a brand theme win over a preset of its own, key by key", () => {
-    // La capa del medio con un preset propio, no con uno de la tabla: es lo que hace el Portal UCU,
-    // cuyo primario es marino en claro y ÁMBAR en oscuro. Dos tonos distintos, que `accent` no
+    // La capa del medio con un preset propio: un consumidor real tiene el primario marino en claro y
+    // ÁMBAR en oscuro. Dos tonos distintos, que `accent` no
     // puede expresar porque adapta UNO solo a los dos esquemas.
-    const propio: KapiInstitutionPreset = { ...KAPI_INSTITUTIONS.ucu, label: "Portal" };
+    const propio: KapiInstitutionPreset = { ...EXAMPLE_UNIVERSITY, label: "Portal" };
     const s = schemes(
       composeBrandTheme({
         institution: propio,
@@ -93,12 +83,12 @@ describe("composeBrandTheme", () => {
     expect(s.dark?.primary).toBe("#f2b705");
     // Y el marco del preset propio sobrevive: la marca sólo nombró el primario.
     expect(s.light?.bg).toBe(propio.brand.light.bg);
-    expect(s.dark?.ink).toBe(propio.brand.dark.ink);
+    expect(s.dark?.ink).toBe(propio.brand.dark?.ink);
   });
 
   it("lets a system accent win over a preset of its own", () => {
     const propio: KapiInstitutionPreset = {
-      ...KAPI_INSTITUTIONS.ucu,
+      ...EXAMPLE_UNIVERSITY,
       label: "Proyecto propio",
       accent: "violet"
     };
@@ -107,27 +97,27 @@ describe("composeBrandTheme", () => {
   });
 
   it("lets the system accent replace the institution's default, measured on the institution's surfaces", () => {
-    const ucu = KAPI_INSTITUTIONS.ucu;
-    const s = schemes(composeBrandTheme({ institution: "ucu", accent: "orange" }));
-    expect(s.light?.primary).toBe(resolveAccent("orange", "light", ucu.brand.light));
-    expect(s.dark?.primary).toBe(resolveAccent("orange", "dark", ucu.brand.dark));
+    const uni = EXAMPLE_UNIVERSITY;
+    const s = schemes(composeBrandTheme({ institution: EXAMPLE_UNIVERSITY, accent: "orange" }));
+    expect(s.light?.primary).toBe(resolveAccent("orange", "light", uni.brand.light));
+    expect(s.dark?.primary).toBe(resolveAccent("orange", "dark", uni.brand.dark));
     // Same marco, same neutrals: only the accent changes from one system to the next.
-    expect(s.light?.bg).toBe(ucu.brand.light.bg);
+    expect(s.light?.bg).toBe(uni.brand.light.bg);
   });
 
   it("stacks institution < brandTheme < accent, key by key", () => {
     const s = schemes(
       composeBrandTheme({
-        institution: "ucu",
+        institution: EXAMPLE_UNIVERSITY,
         brandTheme: { light: { ink: "#000000", primary: "#ff0000", tokens: { "--kapi-border": "#ccc" } } },
         accent: "green"
       })
     );
     expect(s.light?.ink).toBe("#000000");
     expect(s.light?.tokens).toEqual({ "--kapi-border": "#ccc" });
-    expect(s.light?.primary).toBe(resolveAccent("green", "light", KAPI_INSTITUTIONS.ucu.brand.light));
+    expect(s.light?.primary).toBe(resolveAccent("green", "light", EXAMPLE_UNIVERSITY.brand.light));
     // A scheme the brand left out keeps the institution's values.
-    expect(s.dark?.ink).toBe(KAPI_INSTITUTIONS.ucu.brand.dark.ink);
+    expect(s.dark?.ink).toBe(EXAMPLE_UNIVERSITY.brand.dark?.ink);
   });
 
   it("reads a flat brand theme as the same colours for both schemes, and keeps its radii", () => {

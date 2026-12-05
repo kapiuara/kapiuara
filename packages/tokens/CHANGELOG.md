@@ -1,9 +1,30 @@
 # Changelog — @kapiuara/tokens
 
-## Sin publicar
+## 0.9.0
 
 ### Agregado
 
+- **Paleta de resaltado de sintaxis `--kapi-code-*`:** `keyword`, `string`, `number`, `comment`,
+  `function`, `type`, `property` y `punctuation`, con override oscuro, más `--kapi-code-bg` (el
+  fondo del bloque de código, `var(--kapi-surface)`). Cada color pasa AA (4.5:1) sobre el fondo del
+  código y sobre la card en los dos temas, verificado en `src/tokens.test.ts`. Existe porque los
+  consumidores inventaban tokens que no había para colorear su highlighter. Quedan 192 tokens, 107
+  con override oscuro.
+
+## 0.8.0
+
+### Cambiado
+
+- **Neutros del tema oscuro más claros**, con más distancia entre capas: `--kapi-bg` `#1e1c29`,
+  `--kapi-card` `#292636`, `--kapi-surface` `#332f42`, `--kapi-soft` `#272435`, `--kapi-line`
+  `#3f3c51`, `--kapi-border` `#403d54` y `--kapi-border-control` `#7c7790` (sigue en 3:1 sobre las
+  superficies). `--kapi-muted` (`#ada8c6`) y `--kapi-muted-2` (`#a6a1c2`) suben para seguir en AA
+  sobre las superficies nuevas, incluidas las píldoras de contador, que usan `--kapi-border` de fondo.
+
+### Agregado
+
+- **Banda de marca** `--kapi-band-bg` / `--kapi-band-fg`, con override oscuro: el lado de color de un ingreso o
+  una portada. En claro es el acento pleno; en oscuro se hunde en el fondo, sin el corte brusco contra la página.
 - **Escala de anchos de columna** `--kapi-width-sm` (640px), `--kapi-width-md` (880px), `--kapi-width-lg`
   (1180px) y `--kapi-width-xl` (1440px), sin override oscuro. La nombran `contentWidth` de `KapiAppFrame` y
   `maxWidth` de `KapiAppBar`. `@kapiuara/ui` 0.41.0 ya la trae inlineada en su CSS.

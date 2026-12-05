@@ -2,7 +2,7 @@
 
 **Objective:** Add the three small pieces the real-world table usage needs, so the native `V2Table` covers ~95% of cases without adopting `@tanstack/react-table`.
 
-**Why:** Analysis of real call-sites (`@ucu/ui`/caja/convenios/contable) showed ~95% of tables only need pagination + server sort; nobody uses resizing/reordering/grouping/persistence. `V2Table` already covers the rest.
+**Why:** Analysis of real call-sites (four consuming fronts) showed ~95% of tables only need pagination + server sort; nobody uses resizing/reordering/grouping/persistence. `V2Table` already covers the rest.
 
 **Scope (authorized):** `src/components/data/{tableLogic.ts,tableLogic.test.ts,V2Table.tsx,V2Table.css}` and `demo/views/DataDemo.tsx`. No new dependencies. Follow the existing controlled-or-internal pattern.
 

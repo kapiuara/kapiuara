@@ -124,6 +124,7 @@
     color: var(--kapi-muted);
     box-shadow: none;
     cursor: not-allowed;
+    opacity: 1;
   }
   .kapi-inputgroup > .kapi-btn--iconbtn {
     width: var(--kapi-inputgroup-h);

@@ -11,14 +11,14 @@ import { KapiTag } from "./KapiTag";
  * cada sistema pone SU color en la librería. Andaba en cinco componentes de veintidós, así que una
  * marca propia servía en un badge y no en una etiqueta, que es su hermana directa.
  */
-// `ucuBlue` es una de las familias que el repo declara en su ampliación de módulo.
-const FAMILIAS = { ucuBlue: { color: "#0B2545" } };
+// `navy` es una de las familias que el repo declara en su ampliación de módulo.
+const FAMILIAS = { navy: { color: "#0B2545" } };
 
 describe("KapiTag con una familia de la app", () => {
   it("usa la clase de familia y emite sus variables de color", () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={FAMILIAS}>
-        <KapiTag tone="ucuBlue">Grado</KapiTag>
+        <KapiTag tone="navy">Grado</KapiTag>
       </KapiRoot>
     );
     const tag = container.querySelector(".kapi-tag")!;
@@ -49,7 +49,7 @@ describe("KapiTag con una familia de la app", () => {
   it("el `style` del consumidor gana sobre el de la familia en la MISMA variable", () => {
     const { container } = renderKapi(
       <KapiRoot toneFamilies={FAMILIAS}>
-        <KapiTag tone="ucuBlue" style={{ "--kapi-tone": "rgb(1, 2, 3)" } as CSSProperties}>
+        <KapiTag tone="navy" style={{ "--kapi-tone": "rgb(1, 2, 3)" } as CSSProperties}>
           Grado
         </KapiTag>
       </KapiRoot>

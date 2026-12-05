@@ -3,6 +3,10 @@
 .kapi-alert--family {
   background: var(--kapi-tone-bg);
 }
+/* `tone="neutral"`: una nota, no una novedad. El fondo neutro de los botones tonales neutros. */
+.kapi-alert--neutral {
+  background: var(--kapi-neutral-bg);
+}
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }
@@ -393,7 +397,17 @@
     color: var(--kapi-muted);
   }
   .kapi-empty__action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--kapi-space-3);
     margin-top: var(--kapi-space-6);
+  }
+  /* `tone="danger"`: el error que reemplaza a lo que no cargó. Sólo cambia el círculo del ícono; el
+     título y el texto siguen en la tinta de siempre, que es lo que se lee. */
+  .kapi-empty--danger .kapi-empty__icon {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
   }
 }
 

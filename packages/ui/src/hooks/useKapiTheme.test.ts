@@ -225,7 +225,7 @@ describe("brandTheme.radii: la marca declara su forma", () => {
       { font: "roboto", accent: "" },
       { primary: "#0B2545", radii: { control: "999px", surface: "22px" } }
     ) as Record<string, string>;
-    // La identidad del Portal UCU: controles en píldora y tarjetas de 22px.
+    // La identidad de un portal real: controles en píldora y tarjetas de 22px.
     // `control` es el ANCLA de su escala, no un token suelto: emite `--kapi-radius-md` con el
     // valor dado y deriva el resto del escalón (`ctl-sm` sale 899.1px, que sigue siendo píldora).
     expect(style["--kapi-radius-md"]).toBe("999px");
