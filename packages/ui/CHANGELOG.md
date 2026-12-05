@@ -17,6 +17,262 @@
   `side` es lógico (`start`/`end`) y viaja así al DOM: el lado lo resuelven `inset-inline-*` y los
   radios lógicos, no el JS, así en RTL se da vuelta solo.
 
+## 0.50.0
+
+### Agregado
+
+- **`KapiContextSlot footer`: pie fijo y cuerpo que scrollea con fade.** Con un árbol largo, lo que
+  iba al final del panel (la versión, «Volver», «Cerrar sesión») scrolleaba junto con él: había que
+  bajar todo para verlo. Pasar `footer` (aunque sea `null`) parte el panel en cabecera fija, cuerpo y
+  pie fijo; sólo el cuerpo (`children`) scrollea, y desvanece el borde que tiene más contenido, el
+  mismo `.kapi-fade-y` de `KapiScrollArea` (una máscara: sirve en claro y oscuro y no anima, así que
+  no depende de `prefers-reduced-motion`). Desaparece al llegar a cada extremo. En la tira plegada
+  (`collapsedMode="mini"`) el pie y el cuerpo siguen a la vista y filtran lo que no cabe, como el
+  resto del panel (`.kapi-mini-keep` los deja pasar). Sin `footer` el panel es el de siempre. Partes
+  nuevas para `classNames`: `body` y `footer`.
+
+### Corregido
+
+- **Los títulos de grupo del panel (`KapiPanelLabel`) dentro de un `KapiPanelList` llevan espacio
+  arriba.** Con dos grupos, el segundo título quedaba pegado al último ítem del primero. Todo título
+  menos el primero toma `margin-block-start: var(--kapi-space-8)` (el primer hijo de la lista es la
+  píldora del indicador, y el selector la salta). Sin cambio de API.
+
+### Cambiado
+
+- **`KapiFilterChips`: la píldora sin elegir tiene relleno sólido y la elegida lleva un tilde.** Antes
+  el fondo era `transparent`, y sobre una página de fondo teñido (los filtros de una búsqueda) la
+  píldora se leía hueca, como un contorno. Ahora el relleno es `--kapi-card` con el borde de siempre;
+  al pasar el mouse se oscurece un poco (en tema oscuro se aclara); la deshabilitada conserva el
+  relleno. La elegida sigue con `--kapi-primary-soft` y suma un tilde adelante (parte nueva `check`
+  para `classNames`), para que el estado no dependa sólo del color. Sin cambio de API: sigue siendo
+  un grupo de botones con `aria-pressed` y flechas.
+
+### Documentado
+
+- **Para que el indicador deslizante viaje entre grupos, los grupos van en UNA lista.** El indicador
+  es de la lista (`KapiPanelList`, `KapiContextSections`): con una lista por grupo se oculta en uno y
+  aparece de golpe en el otro. Con `KapiPanelLabel` entre los ítems de una sola `KapiPanelList` se
+  desliza igual entre grupos (lo mide el mismo `useSlidingIndicator`).
+
+## 0.49.0
+
+Cierra los huecos que encontraron tres consumidores reales (una wiki, un portal y una app de textos
+legales), cada uno con su test.
+
+### Agregado
+
+- **`KapiHighlight` ignora las tildes por defecto y marca palabra por palabra con `words`.** En un
+  buscador en español nadie escribe las tildes: «tramite» marca «Trámite» (la marca conserva el
+  texto original, y una tilde ya descompuesta queda adentro). `accentSensitive` vuelve a exigirlas.
+  Con `words`, «tramites academicos» marca «Trámites» y «Académicos» por separado, en cualquier
+  orden; donde dos palabras empiezan juntas gana la más larga. Tipo nuevo: `KapiHighlightOptions`.
+
+- **`KapiCodeBlock` pinta el resaltado de Prism y highlight.js con la paleta `--kapi-code-*`** de
+  `@kapiuara/tokens` 0.9.0 (AA sobre el fondo del bloque en los dos temas). La librería sigue sin
+  traer highlighter: la app usa el suyo y sus clases (`.token.keyword`, `.hljs-string`…) toman los
+  colores sin escribir CSS; con otro highlighter, la app asigna los mismos tokens. Va con
+  especificidad cero: el tema del highlighter, si la app lo carga, gana. El fondo pasa a ser el token
+  `--kapi-code-bg`.
+
+- **Estado de error con reintento: `KapiEmpty tone="danger"` + `onRetry`.** Las pantallas lo
+  armaban a mano con un `KapiAlert` y un botón, cada una distinto. Con `tone="danger"` el círculo del
+  ícono toma el color de peligro (con el ícono del tono si no se pasa otro) y la raíz se anuncia como
+  `role="alert"`; `onRetry` dibuja «Reintentar» (después de `action`) y `retrying` lo deja `loading`.
+  El texto sale del registro de locale (clave `empty`, `DEFAULT_EMPTY_LABELS`). Tipos nuevos:
+  `KapiEmptyTone`, `KapiEmptyLabels`.
+
+- **`KapiAppLauncher` con `loading` y `error`.** Una regla entre sistemas pide la lista de apps en
+  cada apertura, y el panel abría vacío. `loading` sin apps muestra «Cargando aplicaciones» (con
+  apps, la grilla queda y se marca `aria-busy`); `error` muestra el error con `KapiEmpty
+tone="danger"` y, con `onRetry`, «Reintentar», que deja el panel abierto. El foco va al estado (o
+  al «Reintentar») al abrir. Textos nuevos en el registro: `appLauncher.loading` y
+  `appLauncher.error`.
+
+- **`KapiButton fullWidth`:** ocupa todo el ancho de su contenedor (el botón de un login, las
+  acciones en el celular). Los consumidores lo escribían con `width: 100%` en su CSS.
+- **`KapiButton variant="link"`:** una acción que se lee como un link dentro de un texto, sin la caja
+  del control (alto, relleno, borde, fondo), con la letra del texto y subrayada. Sin `tone` es
+  primary; acepta todos los tonos y las familias. Como `KapiButtonAppearance` lo comparten,
+  `KapiIconButton` y `KapiMenuButton` también lo aceptan.
+- **`KapiAlert tone="neutral"`:** una nota que no es una novedad (las reglas de una página, cómo
+  funciona un formulario), con el fondo neutro y el ícono apagado. Se anuncia como `status`. Antes
+  había que usar `info`, que pinta de azul y dice «pasó algo».
+
+- **`as` en `KapiStack`, `KapiCluster` y `KapiTitle`.** Los consumidores envolvían una pila en un
+  `<ul>` (o copiaban las clases a mano) para tener una lista con el espaciado de la pila, y dibujaban
+  un `<p className="kapi-heading …">` para un título que no debe ser encabezado. `KapiStack` y
+  `KapiCluster` aceptan contenedores, listas y formularios (`KapiLayoutElement`); `KapiTitle` acepta
+  `p`, `div`, `span` y `legend` (`KapiTitleElement`), y `level` sigue eligiendo el tamaño. El `ref`
+  de los tres pasa a `Ref<HTMLElement>` (un `useRef<HTMLDivElement>` sigue sirviendo).
+
+### Quitado (rompe)
+
+- **`splitByQuery(text, query, caseSensitive)` pasa a `splitByQuery(text, query, options)`.** El
+  tercer parámetro booleano se reemplaza por `{ caseSensitive, accentSensitive, words }`:
+  `splitByQuery(t, q, true)` es `splitByQuery(t, q, { caseSensitive: true })`. Y el default cambia:
+  sin opciones ya no distingue tildes (`{ accentSensitive: true }` para el comportamiento anterior).
+
+### Corregido
+
+- **El separador de `KapiContextSlot resizable` ya no es la primera parada del Tab de la página:**
+  iba antes del panel en el DOM y le ganaba a la navegación que el panel contiene. Ahora va después
+  (está posicionado en el borde, así que no se mueve nada en pantalla).
+- **Los JSDoc de `KapiAppBar.leading` y `KapiAppFrame.panel` dicen lo que pasa:** el botón de
+  reabrir un `KapiContextSlot` plegado es siempre un flotante del slot y ninguna cabecera lo aloja
+  (desde la 0.39). Decían que se mudaba solo a la barra.
+- **El `<pre>` de `KapiCodeBlock` se alcanza con el teclado** (axe `scrollable-region-focusable`):
+  una línea larga lo hace scrollear en horizontal y sin foco el teclado no llegaba al final. Lleva
+  `tabIndex=0`, `role="group"` (no `region`: dos bloques del mismo lenguaje repetirían un landmark)
+  y el nombre del bloque; el anillo de foco va hacia adentro porque la caja recorta.
+- **`KapiRoot fullscreen` + `KapiAppFrame layout="fixed"` ya no recorta la página.** La raíz medía
+  la ventana con `overflow: hidden` y el modo fijo necesita que scrollee el documento: el contenido
+  largo quedaba cortado, sin rueda ni End. Ahora una raíz cuyo hijo directo es un marco fijo crece con el
+  contenido (mínimo, la ventana) y no recorta. Medido en Chromium a 360 y 1366: el documento pasó
+  de medir la ventana (760px) a medir el contenido, y el final de la página se alcanza.
+
+## 0.48.0
+
+Cierra los diez huecos que encontró la auditoría con las pautas de UX de UI UX Pro Max
+(`docs/ux-guidelines/README.md`), cada uno con su test.
+
+### Agregado
+
+- **`shortLabel` en los ítems de `KapiRail` y en `KapiNavNode`: la etiqueta de la barra de
+  celular.** Ahí cada ítem tiene unos 44px y una etiqueta larga se cortaba con puntos suspensivos
+  («Funda…»). En la barra inferior `shortLabel` reemplaza a `label` del todo, también como nombre
+  accesible, para que lo que se ve y lo que se dice coincidan; en escritorio y en el menú «Más»
+  sigue `label`.
+
+### Cambiado
+
+- **`KapiButton` con `loading` conserva el foco.** Ya no pone `disabled` nativo, que sacaba el foco
+  del botón y lo mandaba al principio de la página (el login, un paso de `KapiWizard` que falla).
+  Ahora marca `aria-disabled` y `aria-busy`, y frena el click: no dispara `onClick`, ni con Enter
+  ni con Espacio, y un `type="submit"` no envía el formulario. Rompe un test, no la app: un
+  `expect(boton).toBeDisabled()` sobre un botón cargando pasa a ser
+  `toHaveAttribute("aria-disabled", "true")`. Lo mismo vale para el confirmar de `KapiConfirm`,
+  `KapiDialogHost` y `KapiCanvasForm` mientras esperan.
+
+### Corregido
+
+- **Un botón deshabilitado se ve deshabilitado.** No había un estilo genérico: un `KapiButton
+disabled` se veía igual que uno activo. Ahora se desvanece (todas las variantes y tonos, nativo o
+  `aria-disabled`) con el cursor de no permitido.
+- **Un campo de sólo lectura se distingue de uno editable.** `KapiInput` y `KapiTextarea` con
+  `readOnly` llevan el relleno suave y el borde punteado, con la tinta normal (a diferencia del
+  deshabilitado, se lee).
+- **El contenido de `KapiAppFrame` ya no dibuja un anillo de foco alrededor de toda la página**
+  cuando el skip link o un cambio de ruta lo enfocan: es un destino de foco, no un control.
+- **El botón de reabrir de `KapiContextSlot` ya no queda en el orden del tab** mientras el panel
+  está abierto (estaba oculto sólo con opacidad): es `inert` hasta que el panel se pliega.
+- **Enter en plena composición de un IME ya no confirma** en `KapiTagInput` (no agrega la etiqueta)
+  ni en `KapiAutocomplete` (no elige la opción activa): confirma el texto compuesto.
+- **Una URL o un id largo ya no desborda su caja** (alertas, estados vacíos, tarjetas): la raíz
+  `.kapi` hereda `overflow-wrap: break-word`, que no cambia el tamaño de las columnas de una tabla.
+- **El hover de fila de `KapiTable` ya no queda pegado en pantallas táctiles:** va dentro de
+  `@media (hover: hover)`.
+- **Las pestañas de `KapiTabs` llegan al área táctil mínima** con puntero grueso (antes medían
+  29px): `.kapi-tab` entra al piso de `--kapi-tap` de `touch.css`.
+
+## 0.47.0
+
+### Agregado
+
+- **`KapiRangeBar`, `KapiRangeLegend` y `KapiRangeAxis`: rangos sobre una misma pista.** Para una
+  jornada (horario previsto, lo fichado, una entrada sin salida), una reserva o un turno. Cada
+  segmento lleva `from`/`to` en las unidades de `min`/`max`, un `tone` y un `variant`: `soft`
+  (franja suave, el plan), `solid` (barra llena encima, lo que pasó) u `open` (barra rayada, sin
+  `to`: corre hasta el final de la pista). Un segmento corto no desaparece (ancho mínimo) y uno
+  fuera de la pista no se dibuja. La barra es una imagen para lectores de pantalla y se nombra
+  sola con sus segmentos con `label` («Horario 8:00–15:00; Fichado 8:30–14:00»), salvo que pases
+  `aria-label`. `KapiRangeLegend` dibuja una muestra igual a cada tipo de segmento y
+  `KapiRangeAxis` las marcas del eje para la cabecera de una columna. La geometría es pura
+  (`rangeBarLogic.ts`). Demo en Display · «Barra de rangos».
+
+## 0.46.0
+
+### Agregado
+
+- **`surface="inset"` en `KapiAppFrame` y `KapiShell`: el marco como una sola pieza.** Cabecera,
+  rail y paneles se unen sin línea contra el contenido (la de rail y panel queda, son dos niveles) y el contenido queda encastrado, con esquinas
+  redondeadas y un margen; sólo scrollea el contenido. No cambia ningún color: el marco conserva
+  la superficie de tarjeta y el contenido el fondo de la página, en claro y en oscuro. En celular
+  no cambia nada (los paneles siguen siendo drawers). El default sigue siendo `"flat"`. El demo
+  suma la casilla «Marco envolvente» para comparar los dos layouts.
+
+### Corregido
+
+- **La tira mini del panel plegado ya no corta los íconos con el CSS por componente.** La base fija
+  el panel plegado en 44px con la misma especificidad que el ancho de la tira (60px), y con la
+  condición `kapi-css` la base puede cargar después: la tira quedaba en 44px y los ítems, corridos
+  8px, se cortaban. Las reglas de la tira suben una clase y ganan en cualquier orden.
+
+## 0.45.0
+
+### Agregado
+
+- **`KapiAuthLayout layout="centered"`:** un acceso sin banda de color, sobre el fondo normal de la
+  página, con el contenido centrado en un ancho máximo: la marca y las acciones arriba, el texto a un lado y el formulario al
+  otro. En el celular queda en una columna. `"split"` sigue siendo el default.
+- **`KapiInstitutionPreset.brand.dark` es opcional.** Sin él, el oscuro es el de kapiuara (el mismo
+  en todos los sistemas de la familia) con las fuentes de la institución.
+
+### Cambiado
+
+- **El modo oscuro es más claro y separa mejor las capas** (viene de `@kapiuara/tokens`): fondo,
+  tarjeta, superficie y bordes suben a un gris violáceo, en vez de casi negro. El borde de los
+  controles sube para seguir en 3:1.
+- **Un panel plegado ya no queda vacío.** `collapsedMode` de `KapiContextSlot` y `KapiContextPanel`
+  pasa a `mini` por defecto: plegado deja los ítems como íconos (o su inicial) con tooltip y avisos.
+  Para volver al panel que sólo deja el botón de reabrir: `collapsedMode="hidden"`.
+
+### Corregido
+
+- **`deriveTheme` mide el borde de control ya redondeado a hex:** en una superficie oscura el
+  redondeo solo bajaba un candidato de 3,00 a 2,98:1.
+- **`KapiAuthLayout` en oscuro:** la banda de color usaba el acento aclarado para oscuro y quedaba un
+  bloque claro con un corte brusco contra la página oscura. Ahora usa `--kapi-band-bg` de
+  `@kapiuara/tokens`, que en oscuro se hunde en el fondo. `--kapi-authlayout-band-bg` sigue pisándola.
+- **La franja de `KapiAppBar accent="stripe"` ya no la tapa el hover de la navegación:** era una
+  sombra interior, que se pinta debajo de los ítems; ahora es una capa encima.
+- **El hover de `KapiNav` dentro de `KapiAppBar` ya no es un bloque flotante:** el link ocupa el alto
+  de la barra, así que su fondo de hover iba del borde de arriba al de abajo. Ahora anticipa la línea
+  del activo: un subrayado tenue sobre el borde de la barra.
+- **`KapiAppBar` mide lo que su contenido.** Tenía `height: 100%` y, dentro de una tarjeta o una
+  celda de grilla, se estiraba al alto del contenedor y empujaba el resto afuera.
+- **La cabecera del panel lateral es una cabecera de verdad.** Al scrollear, las filas de la lista
+  se pintaban encima del título fijado (mismo `z-index`). Ahora queda por encima, opaca, y una línea
+  la separa de la lista cuando hay contenido pasando por debajo.
+
+## 0.44.0
+
+### Quitado (rompe)
+
+- **La librería ya no trae instituciones.** No es de ninguna: se usa en varias y en proyectos que no
+  son instituciones. Se borraron:
+  - `KAPI_INSTITUTIONS` (con su único preset, `ucu`) y el tipo `KapiInstitution`. `institution`
+    recibe sólo un `KapiInstitutionPreset`, que escribe la app. Reemplazo: copiar los valores que
+    daba el preset a un objeto propio (`label`, `accent`, `brand.light`, `brand.dark`, `brand.radii`)
+    y pasarlo igual a todas las raíces: `institution={MI_INSTITUCION}`.
+  - La entrada `@kapiuara/ui/fonts-ucu.css` y los peers opcionales `@fontsource-variable/public-sans`
+    y `@fontsource-variable/bricolage-grotesque`. Reemplazo: la app los instala y hace
+    `import "@fontsource-variable/public-sans"` y `import "@fontsource-variable/bricolage-grotesque"`.
+  - `--kapi-dl-inline-max`, ver abajo.
+
+### Corregido
+
+- **`KapiDescriptionList inline` ya no deja media tarjeta en blanco.** Lee el ancho de su contenedor:
+  angosta (un panel), la etiqueta al inicio y el valor al final; desde 32rem, una columna de
+  etiquetas (`--kapi-dl-label-w`, default `minmax(8rem, 30%)`) y el valor al lado. Reemplaza el tope
+  de 32rem de la 0.40.0, que dejaba el lado derecho vacío.
+
+### Cambiado
+
+- Los ejemplos, el demo y los tests usan instituciones inventadas (`tone="navy"` en vez del nombre de
+  una), y un gate nuevo (`scripts/noInstitution.test.mjs`) falla si un archivo del repo vuelve a
+  nombrar una.
+
 ## 0.43.0
 
 ### Agregado

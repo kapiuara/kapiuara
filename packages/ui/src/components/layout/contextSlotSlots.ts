@@ -9,6 +9,9 @@ import { defineSlots } from "../slotsLogic";
  * `backdrop` es HERMANO de la raíz, no descendiente (sólo se ve en celular, donde el panel es un
  * drawer), así que un selector bajado de `root` no lo alcanza y por eso es una parte propia.
  *
+ * `body`/`footer` sólo existen con la prop `footer`: el panel pasa a ser cabecera fija, cuerpo que
+ * scrollea (con el fade de `.kapi-fade-y` en el borde que tiene más) y pie fijo.
+ *
  * `panel`/`head`/`actions` son el panel que el slot dibuja adentro y su cabecera. Llevan clases del
  * bloque `kapi-ctxpanel`, que también dibuja `KapiContextPanel` con su propia tabla
  * (`contextPanel-head`, `contextPanel-actions`): misma clase, `data-slot` propio, porque el
@@ -23,5 +26,7 @@ export const CONTEXT_SLOT_SLOTS = defineSlots("contextSlot", {
   backdrop: "kapi-ctxslot__backdrop",
   panel: "kapi-ctxpanel",
   head: "kapi-ctxpanel__head",
-  actions: "kapi-ctxpanel__actions"
+  actions: "kapi-ctxpanel__actions",
+  body: "kapi-ctxpanel__body",
+  footer: "kapi-ctxpanel__footer"
 } as const);

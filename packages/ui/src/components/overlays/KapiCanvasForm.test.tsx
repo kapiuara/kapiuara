@@ -53,7 +53,7 @@ describe("KapiCanvasForm (DOM)", () => {
     const input = screen.getByRole("textbox", { name: "Nombre" });
     await user.type(input, "{Enter}");
     const save = screen.getByRole("button", { name: "Guardar" });
-    expect(save).toBeDisabled();
+    expect(save).toHaveAttribute("aria-disabled", "true");
     expect(save).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
     await user.type(input, "{Enter}");
@@ -61,7 +61,7 @@ describe("KapiCanvasForm (DOM)", () => {
     await user.keyboard("{Escape}");
     expect(onClose).not.toHaveBeenCalled();
     pending.resolve();
-    await waitFor(() => expect(save).not.toBeDisabled());
+    await waitFor(() => expect(save).not.toHaveAttribute("aria-disabled"));
     expect(save).not.toHaveAttribute("aria-busy");
   });
 

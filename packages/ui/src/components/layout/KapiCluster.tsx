@@ -1,15 +1,22 @@
-import type { HTMLAttributes, Ref } from "react";
+import type { ElementType, HTMLAttributes, Ref } from "react";
 import {
   clusterProps,
   type KapiClusterAlign,
   type KapiClusterJustify,
-  type KapiGap
+  type KapiGap,
+  type KapiLayoutElement
 } from "./layoutPrimitives";
 import "./layout-primitives.css";
 
-export type KapiClusterProps = HTMLAttributes<HTMLDivElement> & {
-  /** Ref al `<div>` raíz. */
-  ref?: Ref<HTMLDivElement> | undefined;
+export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
+  /** Ref al elemento raíz (`<div>` salvo que `as` diga otro). */
+  ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Elemento que se dibuja: una lista (`"ul"`), un `nav`, un `footer` de acciones. La fila es la
+   * misma; cambia lo que lee un lector de pantalla.
+   * @default "div"
+   */
+  as?: KapiLayoutElement | undefined;
   /** Espacio entre hijos: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
   gap?: KapiGap | undefined;
   /** Distribución en el eje principal (`justify-content`). */
@@ -22,6 +29,7 @@ export type KapiClusterProps = HTMLAttributes<HTMLDivElement> & {
 
 /** Fila horizontal que envuelve (flex row wrap). */
 export function KapiCluster({
+  as = "div",
   gap,
   justify,
   align,
@@ -31,9 +39,12 @@ export function KapiCluster({
   children,
   ...rest
 }: KapiClusterProps) {
+  // `ElementType`: a union of intrinsic tags would type the props as the INTERSECTION of the
+  // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
+  const Tag = as as ElementType;
   return (
-    <div {...rest} {...clusterProps({ gap, justify, align, wrap, className, style })}>
+    <Tag {...rest} {...clusterProps({ gap, justify, align, wrap, className, style })}>
       {children}
-    </div>
+    </Tag>
   );
 }

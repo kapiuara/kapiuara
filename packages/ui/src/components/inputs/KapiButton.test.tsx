@@ -38,7 +38,7 @@ describe("KapiButton (DOM)", () => {
     const { container } = renderKapi(<KapiButton loading>Guardando…</KapiButton>);
     const button = screen.getByRole("button", { name: "Guardando…" });
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveClass("is-loading");
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -52,6 +52,40 @@ describe("KapiButton (DOM)", () => {
     );
     await user.click(screen.getByRole("button", { name: "Guardar" }));
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("loading conserva el foco: el botón que se tocó sigue enfocado mientras carga", async () => {
+    const { user, rerender } = renderKapi(<KapiButton>Guardar</KapiButton>);
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    rerender(<KapiButton loading>Guardar</KapiButton>);
+    const button = screen.getByRole("button", { name: "Guardar" });
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+  });
+
+  it("loading no dispara onClick con Enter ni con Espacio", async () => {
+    const onClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiButton loading onClick={onClick}>
+        Guardar
+      </KapiButton>
+    );
+    screen.getByRole("button", { name: "Guardar" }).focus();
+    await user.keyboard("{Enter} ");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("un type=submit con loading no envía el formulario al hacer click", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const { user } = renderKapi(
+      <form onSubmit={onSubmit}>
+        <KapiButton type="submit" loading>
+          Enviar
+        </KapiButton>
+      </form>
+    );
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("el spinner es aria-hidden y sigue siendo .kapi-spinner (gate de movimiento)", () => {

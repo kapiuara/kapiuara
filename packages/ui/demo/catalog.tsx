@@ -62,6 +62,7 @@ const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyD
 const NavDemo = view(() => import("./views/NavDemo"), "NavDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
+const RangeBarDemo = view(() => import("./views/RangeBarDemo"), "RangeBarDemo");
 const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
 const ProductCardDemo = view(() => import("./views/ProductCardDemo"), "ProductCardDemo");
 const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
@@ -77,7 +78,6 @@ const DividerDemo = view(() => import("./views/DividerDemo"), "DividerDemo");
 const PartsStylingDemo = view(() => import("./views/PartsStylingDemo"), "PartsStylingDemo");
 const DensityDemo = view(() => import("./views/DensityDemo"), "DensityDemo");
 const SizesDemo = view(() => import("./views/SizesDemo"), "SizesDemo");
-const ColumnGridDemo = view(() => import("./views/ColumnGridDemo"), "ColumnGridDemo");
 const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
 const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
 const AccountMenuDemo = view(() => import("./views/AccountMenuDemo"), "AccountMenuDemo");
@@ -115,6 +115,8 @@ export type CatalogSection = { id: string; label: string; render?: () => ReactNo
 export type CatalogGroup = {
   id: string;
   label: string;
+  /** Short label for the phone bottom bar. */
+  shortLabel?: string;
   icon: ReactNode;
   sections: CatalogSection[];
   screens?: boolean;
@@ -131,6 +133,7 @@ export const CATALOG: CatalogGroup[] = [
   {
     id: "fundamentos",
     label: "Fundamentos",
+    shortLabel: "Base",
     icon: <Type {...ICON} />,
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
@@ -182,6 +185,7 @@ export const CATALOG: CatalogGroup[] = [
   {
     id: "estructura",
     label: "Estructura",
+    shortLabel: "Layout",
     icon: <Navigation {...ICON} />,
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
@@ -204,7 +208,6 @@ export const CATALOG: CatalogGroup[] = [
       { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },
       { id: "tamanos", label: "Tamaños", render: () => <SizesDemo /> },
       { id: "densidad", label: "Densidad", render: () => <DensityDemo /> },
-      { id: "grilla-columnas", label: "Grilla de columnas", render: () => <ColumnGridDemo /> },
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
@@ -255,6 +258,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
       { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
       { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
+      { id: "barra-rangos", label: "Barra de rangos", render: () => <RangeBarDemo /> },
       { id: "nav-badge", label: "Badge de navegación", render: () => <NavBadgeDemo /> },
       { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
     ]

@@ -6,7 +6,7 @@
 // conocido, el componente cae a su aspecto por defecto, y lo que se ve es un botón contorneado
 // donde había uno relleno. Sin error, sin warning, sin una línea en consola.
 //
-// Pasó de verdad, migrando el Portal UCU: el botón «Guardar» cambió de relleno a contorno y
+// Pasó de verdad, migrando un portal real: el botón «Guardar» cambió de relleno a contorno y
 // costó una bisección encontrarlo. Este codemod existe por eso: la librería ya traía uno para
 // migrar DESDE Mantine y no tenía ninguno para sus propios renombres, que es al revés de como
 // debería ser.

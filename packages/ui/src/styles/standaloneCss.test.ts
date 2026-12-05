@@ -124,34 +124,13 @@ describe("fuentes: la librería sirve TODAS las que nombra", () => {
    * Una fuente que no se puede servir no es un default: es una promesa que se rompe en silencio,
    * porque el navegador cae al genérico sin avisar y la captura se ve "bien".
    */
-  it("cada familia nombrada por un preset de institución tiene su hoja publicada", () => {
+  it("ningún preset de la librería nombra una fuente: las de una institución las sirve su app", () => {
+    // Hubo un preset de institución dentro de la librería, con dos familias propias y una hoja para
+    // servirlas. Se borró (la librería no es de ninguna institución), y con él la única fuente que
+    // la librería nombraba fuera de su token. Si vuelve a aparecer un stack acá, vuelve el agujero
+    // de arriba: una familia prometida que nadie sirve.
     const fuente = leer("src/hooks/institutionLogic.ts");
-    const stacks = [...fuente.matchAll(/font(?:Heading)?:\s*([A-Z_]+|["'][^"']+["'])/g)].map(
-      (m) => m[1] as string
-    );
-    // Los stacks del preset salen por constante (UCU_FONT), así que se resuelven a su valor.
-    const resueltos = stacks.map((s) => {
-      if (!s.startsWith("'") && !s.startsWith('"')) {
-        const def = new RegExp(`const ${s} =\\s*(['"\`])([\\s\\S]*?)\\1`).exec(fuente);
-        return def?.[2] ?? "";
-      }
-      return s.replace(/^["']|["']$/g, "");
-    });
-    expect(resueltos.length).toBeGreaterThan(0);
-
-    const servidos = paquetesServidos();
-    // Sólo la PRIMERA familia de cada stack: es la que el preset promete y la que el navegador
-    // usa si está. Las de atrás son degradación elegante («si justo tenés la estática»), y
-    // exigirlas obligaría a publicar una hoja por cada fallback que alguien quiera listar.
-    const prometidas = resueltos.map((stack) => familias(stack)[0]).filter((f): f is string => !!f);
-    const sinServir = [...new Set(prometidas.map(slug))].filter(
-      (s) => !servidos.some((pkg) => sirve(pkg, s))
-    );
-
-    expect(
-      sinServir,
-      `estas familias las nombra un preset y la librería no publica hoja que las sirva: ${sinServir.join(", ")}`
-    ).toEqual([]);
+    expect([...fuente.matchAll(/font(?:Heading)?:\s*["'A-Z_]/g)]).toEqual([]);
   });
 
   it("la familia por defecto de --kapi-font también se sirve", () => {

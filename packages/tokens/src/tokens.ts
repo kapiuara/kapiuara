@@ -30,6 +30,8 @@ export type KapiTokenName =
   | "--kapi-primary-ink"
   | "--kapi-primary-soft"
   | "--kapi-primary-fg"
+  | "--kapi-band-bg"
+  | "--kapi-band-fg"
   | "--kapi-primary-bg"
   | "--kapi-primary-border"
   | "--kapi-ink"
@@ -183,7 +185,16 @@ export type KapiTokenName =
   | "--kapi-seq-3"
   | "--kapi-seq-4"
   | "--kapi-seq-5"
-  | "--kapi-chart-surface";
+  | "--kapi-chart-surface"
+  | "--kapi-code-bg"
+  | "--kapi-code-keyword"
+  | "--kapi-code-string"
+  | "--kapi-code-number"
+  | "--kapi-code-comment"
+  | "--kapi-code-function"
+  | "--kapi-code-type"
+  | "--kapi-code-property"
+  | "--kapi-code-punctuation";
 
 /** Valores del tema claro, por nombre de token. Espejo del bloque `.kapi` de tokens.css. */
 export const tokens: Readonly<Record<KapiTokenName, string>> = {
@@ -226,6 +237,9 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-primary-soft": "color-mix(in srgb, var(--kapi-primary) 12%, var(--kapi-card))",
   /** Tinta sobre el primario SÓLIDO (`background: var(--kapi-primary)`). NO es la pareja de `-bg`, que es el tinte al 12%: la tinta de ese es `--kapi-primary-ink`. Juntarlos da blanco sobre lavanda, 1.18:1. La misma regla vale para los `-fg` semánticos más abajo. */
   "--kapi-primary-fg": "#fff",
+  /** Banda de marca: el lado de color de un ingreso o una portada (`KapiAuthLayout`). En claro es el acento pleno; en oscuro se hunde en el fondo de la página, para que no encandile al lado de una página oscura y su borde lejano llegue al fondo sin un corte brusco. */
+  "--kapi-band-bg": "linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink))",
+  "--kapi-band-fg": "var(--kapi-primary-fg)",
   "--kapi-primary-bg": "var(--kapi-primary-soft)",
   "--kapi-primary-border": "color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card))",
   "--kapi-ink": "#342f4a",
@@ -308,7 +322,7 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-sm": "640px",
   /** Columna media: lectura cómoda, un detalle con su formulario. */
   "--kapi-width-md": "880px",
-  /** Columna ancha: la página de un portal (la del Portal UCU). */
+  /** Columna ancha: la página de un portal (la de un portal de usuario). */
   "--kapi-width-lg": "1180px",
   /** Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
   "--kapi-width-xl": "1440px",
@@ -435,18 +449,36 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-seq-4": "#5641ac",
   "--kapi-seq-5": "#3c2d79",
   /** Superficie contra la que se valida la paleta y sobre la que se dibuja. Por defecto la card, que es donde vive un gráfico; un gráfico sobre otro fondo la pisa. La grilla y los ejes NO tienen tokens propios: usan --kapi-divider y --kapi-muted, porque son chrome, no dato. */
-  "--kapi-chart-surface": "var(--kapi-card)"
+  "--kapi-chart-surface": "var(--kapi-card)",
+  /** fondo del bloque de código; sigue al tema por la superficie */
+  "--kapi-code-bg": "var(--kapi-surface)",
+  /** if, const, return */
+  "--kapi-code-keyword": "#7b3fc0",
+  /** literales de texto */
+  "--kapi-code-string": "#17733a",
+  /** números, booleanos, null */
+  "--kapi-code-number": "#a14a0a",
+  /** comentarios */
+  "--kapi-code-comment": "#646179",
+  /** nombres de función y método */
+  "--kapi-code-function": "#1f5db0",
+  /** tipos, clases, etiquetas */
+  "--kapi-code-type": "#0d6e7a",
+  /** propiedades, atributos, claves */
+  "--kapi-code-property": "#a12d68",
+  /** llaves, comas, operadores */
+  "--kapi-code-punctuation": "#575371"
 };
 
 /** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
 export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
-  "--kapi-bg": "#14121d",
-  "--kapi-card": "#1e1b2b",
-  "--kapi-surface": "#262137",
-  "--kapi-line": "#322d45",
-  "--kapi-soft": "#241f33",
-  "--kapi-border": "#3a3450",
-  "--kapi-border-control": "#716c84",
+  "--kapi-bg": "#1e1c29",
+  "--kapi-card": "#292636",
+  "--kapi-surface": "#332f42",
+  "--kapi-line": "#3f3c51",
+  "--kapi-soft": "#272435",
+  "--kapi-border": "#403d54",
+  "--kapi-border-control": "#7c7790",
   "--kapi-divider": "#2a2539",
   "--kapi-tab": "#2a2539",
   "--kapi-sk-base": "#2a2539",
@@ -457,13 +489,16 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-primary-soft": "color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card))",
   /** Misma regla que en claro: `-bg` va con `--kapi-primary-ink`, no con `-fg`. */
   "--kapi-primary-fg": "#14121d",
+  "--kapi-band-bg":
+    "linear-gradient( 160deg, color-mix(in oklab, var(--kapi-primary) 40%, var(--kapi-bg)), color-mix(in oklab, var(--kapi-primary) 8%, var(--kapi-bg)) )",
+  "--kapi-band-fg": "var(--kapi-ink)",
   "--kapi-primary-bg": "var(--kapi-primary-soft)",
   "--kapi-primary-border": "color-mix(in oklab, var(--kapi-primary) 66%, #000)",
   "--kapi-ink": "#ece9f7",
   "--kapi-ink-2": "#cdc9e2",
   "--kapi-ink-3": "#b4afca",
-  "--kapi-muted": "#a29dbd",
-  "--kapi-muted-2": "#9c97b8",
+  "--kapi-muted": "#ada8c6",
+  "--kapi-muted-2": "#a6a1c2",
   "--kapi-success": "#4ec98a",
   "--kapi-success-bg": "#163020",
   "--kapi-success-fg": "#0f1a14",
@@ -542,5 +577,14 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-seq-2": "#b1a0f5",
   "--kapi-seq-3": "#967ff2",
   "--kapi-seq-4": "#8370ce",
-  "--kapi-seq-5": "#6b5ca9"
+  "--kapi-seq-5": "#6b5ca9",
+  /** --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
+  "--kapi-code-keyword": "#c9a6ff",
+  "--kapi-code-string": "#86d39a",
+  "--kapi-code-number": "#f0b07a",
+  "--kapi-code-comment": "#a7a3bd",
+  "--kapi-code-function": "#8dbdff",
+  "--kapi-code-type": "#6dd3d3",
+  "--kapi-code-property": "#f29cc6",
+  "--kapi-code-punctuation": "#c6c2da"
 };

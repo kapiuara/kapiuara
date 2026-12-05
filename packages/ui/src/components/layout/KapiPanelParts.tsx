@@ -94,7 +94,13 @@ export type KapiPanelListProps = Omit<DivProps, "children"> & {
   classNames?: KapiPanelListClassNames | undefined;
 };
 
-/** Lista vertical de ítems del panel. Atributos nativos al contenedor `.kapi-ctxlist`. */
+/**
+ * Lista vertical de ítems del panel. Atributos nativos al contenedor `.kapi-ctxlist`.
+ *
+ * Los grupos con título van en UNA sola lista: `KapiPanelLabel` entre los ítems. El indicador
+ * deslizante es de la lista, así que con una lista por grupo no puede viajar de un grupo a otro (se
+ * oculta en uno y aparece de golpe en el otro). Todo título menos el primero lleva espacio arriba.
+ */
 export const KapiPanelList = ({ children, className, classNames, ...rest }: KapiPanelListProps) => (
   <CtxSlidingList
     {...rest}

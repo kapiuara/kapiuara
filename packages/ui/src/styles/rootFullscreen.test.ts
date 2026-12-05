@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * El precio lo pagaba la otra forma de usar la raíz: una app que ocupa la ventana con `fullscreen`
  * y arma su propio layout quiere lo contrario —cabecera arriba, cuerpo abajo, los dos a todo el
  * ancho—, y en una fila cada hijo se medía por su contenido. Medido en una app real
- * (`ucu/DEMO-portal`, Chromium, ventana de 1360): 749px. Nada en el JSDoc lo anticipaba y el
+ * (un portal de demo, Chromium, ventana de 1360): 749px. Nada en el JSDoc lo anticipaba y el
  * síntoma no señala a la raíz.
  *
  * Este gate exige las dos mitades: que `kapi--app` apile en columna, y que `.kapi` NO cambie de

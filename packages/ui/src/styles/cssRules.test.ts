@@ -130,8 +130,15 @@ const BASE_DIR = join(SRC, "styles");
  * `.kapi-btn`, `.kapi-input`, `.kapi-inputbox` y `.kapi-spinner` (más `lg`/`xl` del spinner) van en
  * la base porque su identidad vive ahí, y en una hoja co-locada empatarían en especificidad con la
  * regla base, que puede cargar después (`cssOrder.test.ts`) y les ganaría. Medido después: 95.174.
+ *
+ * Subido a 94.800 el 2026-12-04 (0.48.0) por los huecos de la auditoría de pautas de UX: el aspecto
+ * de `.kapi-btn` deshabilitado y el de `.kapi-input`/`.kapi-inputbox` de sólo lectura (sus clases
+ * las dibujan componentes que no importan `KapiButton.css` ni `inputsExtra.css`: `KapiTour`,
+ * `KapiEventCalendar`, todo lo que usa `inputLogic`; en una hoja co-locada no las recibirían), el
+ * `overflow-wrap` de la raíz `.kapi`, el hover de fila de `KapiTable` dentro de
+ * `@media (hover: hover)` y `.kapi-tab` en el piso táctil de `touch.css`. Medido después: 94.746.
  */
-const BASE_MAX_BYTES = 95_200;
+const BASE_MAX_BYTES = 94_800;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

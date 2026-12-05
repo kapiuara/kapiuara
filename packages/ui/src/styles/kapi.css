@@ -1,6 +1,6 @@
 /* ========================================================================
    Estilos base de los componentes
-   Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
+   Portado tal cual del primer front que lo usó (layouts/v2/v2.scss). CSS plano con
    nesting nativo, SCOPEADO bajo .kapi: nada se escribe en :root ni en
    <body>, así convive con cualquier app host.
    Los tokens (custom properties) NO viven acá: son de @kapiuara/tokens y
@@ -137,6 +137,8 @@
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
   background: var(--kapi-bg);
+  /* A long URL or id breaks instead of overflowing its box; `break-word` keeps table sizing. */
+  overflow-wrap: break-word;
   display: flex;
   overflow: hidden;
 
@@ -283,6 +285,12 @@
     /* Un botón dibujado con `render={<Link/>}` es un `<a>`, y el navegador lo subraya. No hay
        botón subrayado en ningún diseño: la clase lo apaga para las dos formas. */
     text-decoration: none;
+  }
+  /* Disabled, every variant: it fades. `aria-disabled` is the `render` form; loading is busy, not off. */
+  .kapi-btn:where(:disabled, [aria-disabled="true"]):not(.is-loading) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
   }
   .kapi-btn--primary {
     background: var(--kapi-primary);
@@ -692,30 +700,6 @@
     width: 100%;
   }
 
-  .kapi-ctxpanel__head {
-    /* Se queda a la vista mientras el contenido scrollea: el botón de plegar vive acá y es el
-       único modo de cerrar el panel, así que con un contenido largo se iba de pantalla.
-
-       NO lleva compensación de layout, y eso costó dos intentos. En un contenedor que scrollea
-       `top: 0` se mide desde el borde interno del padding, no desde el borde de la caja, así que
-       el head ya está donde se va a fijar. Mover el padding del panel al head rompe los paneles
-       SIN head; subirlo con margen negativo es peor, porque sticky también acota por arriba y lo
-       devuelve 18px más abajo. La sombra sin desenfoque tapa la franja de padding que queda sobre
-       el head fijado, sin ocupar lugar. */
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--kapi-card);
-    box-shadow: 0 calc(-1 * var(--kapi-space-9)) 0 var(--kapi-card);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .kapi-ctxpanel__head > span {
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xl);
-    color: var(--kapi-ink);
-  }
   .kapi-ctxsearch {
     display: flex;
     align-items: center;
@@ -1380,6 +1364,12 @@
   .kapi-inputbox--err:focus-within {
     border-color: var(--kapi-danger);
     box-shadow: var(--kapi-ring-danger);
+  }
+  /* Read-only: normal ink (it is read, unlike disabled), soft fill and dashed border. */
+  .kapi-input:where([readonly]),
+  .kapi-inputbox:has(.kapi-inputbox__control[readonly]) {
+    background: var(--kapi-soft);
+    border-style: dashed;
   }
   .kapi-inputbox.is-disabled {
     background: var(--kapi-soft);
@@ -2217,8 +2207,10 @@
   .kapi-table2 tbody tr:nth-child(even) td {
     background: var(--kapi-surface);
   }
-  .kapi-table2--hover tbody tr:hover td {
-    background: var(--kapi-primary-soft);
+  @media (hover: hover) {
+    .kapi-table2--hover tbody tr:hover td {
+      background: var(--kapi-primary-soft);
+    }
   }
   .kapi-table2 .is-sticky {
     position: sticky;

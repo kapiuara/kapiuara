@@ -42,10 +42,10 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - [x] T4 (S8) Hero de `KapiPageHeader`, layout de acceso, saltar al contenido, pie de app, `KapiBrandLoader`. delegado (W4). 30bdac5, 4ae0dbe.
 - [x] T5 (S1-S8) Integración: merge de los worktrees, barriles/`publicApi`, CHANGELOG, demo, `pnpm check`, `test:visual` (una sola corrida). inline.
 
-- [ ] T6 (S10, S11) SkipLink, AccountMenu landmark, nombre de tile del lanzador. delegado (W5).
-- [ ] T7 (S12, S13) AppFrame → AppBar reabrir; hero maxWidth/radio. delegado (W6).
-- [ ] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7).
-- [ ] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal.
+- [x] T6 (S10, S11) SkipLink, AccountMenu landmark, nombre de tile del lanzador. delegado (W5). En la 0.38.0 (PR #205).
+- [x] T7 (S12, S13) AppFrame → AppBar reabrir; hero maxWidth/radio. delegado (W6). En la 0.38.0 (PR #205); el alojamiento del reabrir lo reemplazó T10 en la 0.39.
+- [x] T8 (S10, S14) AuthLayout landmarks + opciones; ProductCard title y medios. delegado (W7). En la 0.38.0 (PR #205).
+- [x] T9 Integración, release 0.38.0 y adopción en el Portal. inline + escritor del Portal. 0.38.0 publicada (merge edc0d6c, tag sobre 608a9f7); el Portal nativo la adoptó y siguió hasta la 0.41.
 
 - [x] T10 (S16) Reabrir flotante abajo en el celular; se quita el alojamiento por cabeceras. delegado (contexto).
 
@@ -76,3 +76,5 @@ Objetivo: que kapiuara traiga como componentes listos el chrome de una app (cabe
 - L14 (2026-12-02) 0.38.0, 0.39.0 y tokens 0.7.0 publicadas. User: "dale con todo metele a ver" → S17–S19.
 - L15 (2026-12-02) Portal nativo a 0.39 (W10): `745f969 ref #20957` local, ucu.css 656→557, 415 tests, axe limpio en login/launcher/cuenta. Encontró el bug de orden de CSS (S20) y los huecos de S21. Escaneo: `scratchpad/orderscan-keep.py`.
 - L16 (2026-12-02) W9 (modelo de navegación), W11 (orden del CSS: 24 empates, base 106.667→93.303 B, gate cssOrder) y W12 (huecos del Portal) integrados; los 4 empates pendientes cerrados a mano. Queda conocido: `KapiModal --grow` vs `--origin` de la base (dos modificadores del mismo bloque, el gate no los mira).
+- L17 (2026-12-02) 0.40.0 publicada (PR #207). Portal nativo a 0.40 (`0838e2b ref #20957`, subido): ucu.css 557→542; build de producción verificado (flush sin padding, migas centradas, toggle con la tinta de la banda, hero alineado en celular). Huecos que quedan (próxima tanda): contenido del marco como columna flex con pie abajo y `scrollbar-gutter` (`--kapi-frame-content-*`); `KapiCard` con `tone`/borde y `--kapi-card-padding`; `KapiPinInput align`; piso táctil en celular angosto (no sólo `pointer: coarse`) para `--kapi-ctl-h-sm` y el botón de revelar contraseña; componentes que el Portal se escribe solo: fila de lista, tabla apilada, tarjeta de opción seleccionable, `KapiStat` como link, celda de persona, checklist de requisitos de contraseña, `KapiNav` variante pill, nivel de encabezado en el título de `KapiCard`/`KapiAlert`, título/subtítulo de la tarjeta de `KapiAuthLayout`.
+- L18 (2026-12-02) User sobre la lista inline con límite de 32rem: "¿el inline está bien que no ocupe todo el espacio? queda con espacio a la derecha en blanco" + "fijate que quede bien con las cosas y que sea lógico y estándar" → container query: angosta etiqueta/valor a los extremos; desde 32rem, columna de etiquetas (`--kapi-dl-label-w`) y el valor al lado. Rama `fix/lista-inline`.

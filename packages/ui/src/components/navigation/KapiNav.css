@@ -240,4 +240,13 @@
   .kapi-nav--tabs.kapi-nav--in-bar .kapi-nav__link {
     align-self: end;
   }
+  /* In the bar the link is as tall as the bar, so the generic hover fill became a floating block
+     from the top edge to the bottom one. Here hover previews the active line instead: a faint
+     underline on the bar's bottom edge, where the active one sits. */
+  .kapi-nav--in-bar:not(.kapi-nav--tabs)
+    .kapi-nav__link:hover:not(.is-active, :disabled, [aria-disabled="true"]) {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--kapi-border);
+  }
 }

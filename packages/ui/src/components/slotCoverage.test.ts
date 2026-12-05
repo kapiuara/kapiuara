@@ -85,6 +85,8 @@ const PENDING_BLOCKS: readonly string[] = [];
  * motivo. Un wrapper estructural o un texto sólo para lectores de pantalla no es un slot.
  */
 const NOT_A_SLOT: Readonly<Record<string, string>> = {
+  "kapi-launcher__state":
+    "contenedor del estado de carga o de error del panel; lo que se ve es un `KapiSpinner` o un `KapiEmpty`, que se retocan con los suyos",
   "kapi-collapse__clip":
     "existe sólo para que la fila del grid pueda llegar a 0fr (`min-height: 0; overflow: hidden`); retocarlo rompería la animación",
   kapisel__inputwrap: "wrapper de posicionamiento del input y su placeholder; sin estilo propio que retocar",
@@ -390,7 +392,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     backdrop: "kapi-ctxslot__backdrop",
     panel: "kapi-ctxpanel",
     head: "kapi-ctxpanel__head",
-    actions: "kapi-ctxpanel__actions"
+    actions: "kapi-ctxpanel__actions",
+    body: "kapi-ctxpanel__body",
+    footer: "kapi-ctxpanel__footer"
   },
   panelItem: {
     root: "kapi-ctxitem",
@@ -860,6 +864,19 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     arc: "kapi-progress__arc",
     center: "kapi-progress__center"
   },
+  rangebar: {
+    root: "kapi-rangebar",
+    segment: "kapi-rangebar__segment"
+  },
+  rangelegend: {
+    root: "kapi-rangelegend",
+    item: "kapi-rangelegend__item",
+    swatch: "kapi-rangelegend__swatch"
+  },
+  rangeaxis: {
+    root: "kapi-rangeaxis",
+    tick: "kapi-rangeaxis__tick"
+  },
   tour: {
     root: "kapi-tour",
     highlight: "kapi-tour__hl",
@@ -1009,7 +1026,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     body: "kapi-cpanel__body"
   },
   filterPill: {
-    count: "kapi-filterpill__count"
+    count: "kapi-filterpill__count",
+    check: "kapi-filterpill__check"
   },
   steps: {
     item: "kapi-steps__item",

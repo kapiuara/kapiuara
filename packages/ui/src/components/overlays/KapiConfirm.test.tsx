@@ -129,7 +129,7 @@ describe("KapiConfirm (DOM)", () => {
       <KapiConfirm open loading title="¿Enviar?" tone="question" onConfirm={() => {}} onClose={onClose} />
     );
     const confirm = screen.getByRole("button", { name: "Sí" });
-    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute("aria-disabled", "true");
     expect(confirm).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
     await user.keyboard("{Escape}");

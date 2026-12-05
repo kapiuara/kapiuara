@@ -1,6 +1,6 @@
 import type { Persona, PersonaDetalle } from "./types";
 
-/** Plantilla de detalle (adaptada de ucugestionfront/views/v2/mock/especialidad.json). */
+/** Plantilla de detalle (adaptada de un mock de especialidad de un front real). */
 const slug = (nombre: string): string =>
   nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, ".");
 

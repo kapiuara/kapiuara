@@ -240,4 +240,16 @@ describe("KapiShell: raíz y overlays sin ancla (DOM)", () => {
     expect((await openModal()).parentElement).toBe(custom);
     custom.remove();
   });
+
+  it('surface="inset" marks the root, and the default stays flat', () => {
+    const { container, rerender } = render(<KapiShell rail={<nav>r</nav>}>c</KapiShell>);
+    const root = container.querySelector(".kapi") as HTMLElement;
+    expect(root).not.toHaveClass("kapi-shell--inset");
+    rerender(
+      <KapiShell rail={<nav>r</nav>} surface="inset">
+        c
+      </KapiShell>
+    );
+    expect(root).toHaveClass("kapi-shell--inset");
+  });
 });

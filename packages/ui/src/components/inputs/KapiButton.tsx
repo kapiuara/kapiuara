@@ -40,10 +40,13 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   tone?: KapiButtonTone | undefined;
   /**
    * Forma: `solid` (color pleno) · `outline` (borde de color) · `tonal` (fondo suave) · `ghost`
-   * (sin fondo).
+   * (sin fondo) · `link` (texto subrayado, sin la caja del control: una acción dentro de un texto;
+   * sin `tone` es primary). Si navega, va `KapiLink` o un `<a>` con `render`.
    * @default "solid"
    */
   variant?: KapiButtonAppearance | undefined;
+  /** Ocupa todo el ancho de su contenedor (el botón de un login, las acciones en el celular). @default false */
+  fullWidth?: boolean | undefined;
   /**
    * Escala de control compartida con inputs y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
    * el alto en px (escape: relleno y letra quedan los de `md`).
@@ -64,11 +67,12 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
   /**
-   * Acción en curso: deshabilita el botón (`disabled` nativo, así que tampoco manda el formulario con Enter),
-   * marca `aria-busy` y dibuja un spinner centrado sin cambiar el ancho. El texto baja y se desvanece
-   * mientras el spinner entra desde arriba, y al terminar hace el camino inverso; con movimiento
-   * reducido el cambio es instantáneo. El botón pierde el foco al deshabilitarse, por eso el anuncio
-   * del estado pertenece a una región viva de la app, no al botón.
+   * Acción en curso: el botón no responde (ni `onClick`, ni Enter/Espacio, ni el envío del formulario),
+   * marca `aria-busy` y `aria-disabled`, y dibuja un spinner centrado sin cambiar el ancho. NO usa
+   * `disabled` nativo a propósito: un botón deshabilitado pierde el foco y el teclado vuelve al
+   * principio de la página; así el foco se queda donde estaba. El texto baja y se desvanece mientras
+   * el spinner entra desde arriba, y al terminar hace el camino inverso; con movimiento reducido el
+   * cambio es instantáneo.
    * @default false
    */
   loading?: boolean | undefined;
@@ -104,10 +108,11 @@ export const buttonClasses = ({
   iconOnly = false,
   bordered = false,
   loading = false,
+  fullWidth = false,
   className = ""
 }: Pick<
   KapiButtonProps,
-  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
+  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "fullWidth" | "className"
 > = {}): string => {
   // Una familia propia no tiene una clase por forma y color: son cuatro formas que leen los slots
   // locales (`--kapi-tone*`) que el componente pone en `style`.
@@ -117,9 +122,11 @@ export const buttonClasses = ({
   return [
     "kapi-btn",
     modifier !== null && `kapi-btn--${modifier}`,
+    variant === "link" && "kapi-btn--link",
     `kapi-btn--${controlSizeName(size)}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
+    fullWidth && "kapi-btn--full",
     loading && "is-loading",
     className
   ]
@@ -128,12 +135,18 @@ export const buttonClasses = ({
 };
 
 /** Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
+// While loading the button keeps native focus (no `disabled`), so the click is stopped here: it
+// cancels the activation, the consumer's `onClick` and the implicit submit of a `type="submit"`
+// (Enter in a field clicks the form's default button, and a cancelled click submits nothing).
+const frenarClick = (event: { preventDefault(): void }) => event.preventDefault();
+
 export const KapiButton = ({
   tone,
   variant,
   size = "md",
   iconOnly = false,
   bordered = false,
+  fullWidth = false,
   icon,
   endIcon,
   loading = false,
@@ -180,6 +193,7 @@ export const KapiButton = ({
       iconOnly,
       bordered,
       loading,
+      fullWidth,
       className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
     }),
     ...(family.style || style || typeof size === "number"
@@ -212,7 +226,14 @@ export const KapiButton = ({
   }
 
   return (
-    <button ref={ref} type={type} {...propias} disabled={apagado} {...(loading ? { "aria-busy": true } : {})}>
+    <button
+      ref={ref}
+      type={type}
+      {...propias}
+      disabled={disabled}
+      {...(loading ? { "aria-busy": true } : {})}
+      {...(loading && !disabled ? { "aria-disabled": true, onClick: frenarClick } : {})}
+    >
       {contenido}
     </button>
   );

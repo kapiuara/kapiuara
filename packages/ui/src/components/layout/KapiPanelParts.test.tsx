@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiPanelItem, KapiPanelList, KapiPanelSearch } from "./KapiPanelParts";
+import { KapiPanelItem, KapiPanelLabel, KapiPanelList, KapiPanelSearch } from "./KapiPanelParts";
 
 describe("KapiPanelItem (DOM)", () => {
   it("sin `icon` el contenido queda igual que antes: hijos y luego `trailing`", () => {
@@ -79,5 +82,30 @@ describe("KapiPanelSearch", () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0]?.[0]?.target?.value).toBe("a");
+  });
+});
+
+describe("KapiPanelList con títulos de grupo", () => {
+  it("dos grupos con título en una lista comparten UN indicador, que es el que viaja entre grupos", () => {
+    const { container } = renderKapi(
+      <KapiPanelList>
+        <KapiPanelLabel>Trabajo</KapiPanelLabel>
+        <KapiPanelItem active>Firmas</KapiPanelItem>
+        <KapiPanelLabel>Administración</KapiPanelLabel>
+        <KapiPanelItem>Usuarios</KapiPanelItem>
+      </KapiPanelList>
+    );
+    expect(container.querySelectorAll(".kapi-ctxlist")).toHaveLength(1);
+    expect(container.querySelectorAll(".kapi-ctxlist__indicator")).toHaveLength(1);
+  });
+
+  it("el título que no es el primero lleva margen superior de un token; el primero no", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../navigation/navigation.css"),
+      "utf8"
+    );
+    expect(css).toMatch(
+      /\.kapi-ctxlist > :not\(\.kapi-ctxlist__indicator\) ~ \.kapi-ct\s*\{\s*margin-block-start: var\(--kapi-space-\d+\);/
+    );
   });
 });

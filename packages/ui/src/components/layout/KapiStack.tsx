@@ -1,10 +1,16 @@
-import type { HTMLAttributes, Ref } from "react";
-import { stackProps, type KapiAlign, type KapiGap } from "./layoutPrimitives";
+import type { ElementType, HTMLAttributes, Ref } from "react";
+import { stackProps, type KapiAlign, type KapiGap, type KapiLayoutElement } from "./layoutPrimitives";
 import "./layout-primitives.css";
 
-export type KapiStackProps = HTMLAttributes<HTMLDivElement> & {
-  /** Ref al `<div>` raíz. */
-  ref?: Ref<HTMLDivElement> | undefined;
+export type KapiStackProps = HTMLAttributes<HTMLElement> & {
+  /** Ref al elemento raíz (`<div>` salvo que `as` diga otro). */
+  ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Elemento que se dibuja: una lista (`"ul"`, con `<li>` adentro), una sección, un formulario. La
+   * pila es la misma; cambia lo que lee un lector de pantalla.
+   * @default "div"
+   */
+  as?: KapiLayoutElement | undefined;
   /** Espacio entre hijos: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
   gap?: KapiGap | undefined;
   /** Alineación en el eje horizontal (`align-items`). */
@@ -24,10 +30,22 @@ export type KapiStackProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 /** Pila vertical (flex column). */
-export function KapiStack({ gap, align, fill, className, style, children, ...rest }: KapiStackProps) {
+export function KapiStack({
+  as = "div",
+  gap,
+  align,
+  fill,
+  className,
+  style,
+  children,
+  ...rest
+}: KapiStackProps) {
+  // `ElementType`: a union of intrinsic tags would type the props as the INTERSECTION of the
+  // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
+  const Tag = as as ElementType;
   return (
-    <div {...rest} {...stackProps({ gap, align, fill, className, style })}>
+    <Tag {...rest} {...stackProps({ gap, align, fill, className, style })}>
       {children}
-    </div>
+    </Tag>
   );
 }

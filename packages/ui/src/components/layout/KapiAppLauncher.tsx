@@ -19,6 +19,8 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
 import { navLinkProps } from "../navigation/navLinkLogic";
+import { KapiEmpty } from "../feedback/KapiEmpty";
+import { KapiSpinner } from "../feedback/KapiSpinner";
 import { KapiPopover } from "../overlays/KapiPopover";
 import { renderSlot, type KapiRender } from "../renderSlot";
 import { slot } from "../slotsLogic";
@@ -74,6 +76,10 @@ export type KapiAppLauncherLabels = {
   current: string;
   /** Se suma al nombre de una app no disponible: «Correo (no disponible)». */
   unavailable: string;
+  /** Estado de `loading` sin apps todavía. */
+  loading: string;
+  /** Estado de `error`: la lista no se pudo cargar. */
+  error: string;
 };
 
 export const DEFAULT_APP_LAUNCHER_LABELS: KapiAppLauncherLabels = {
@@ -81,7 +87,9 @@ export const DEFAULT_APP_LAUNCHER_LABELS: KapiAppLauncherLabels = {
   panel: "Aplicaciones",
   tile: "{name}",
   current: "actual",
-  unavailable: "no disponible"
+  unavailable: "no disponible",
+  loading: "Cargando aplicaciones",
+  error: "No se pudieron cargar las aplicaciones"
 };
 
 /**
@@ -121,6 +129,20 @@ export type KapiAppLauncherProps<Id extends string = string> = Omit<
   defaultOpen?: boolean | undefined;
   /** Cambio de apertura (el botón, Escape, clic afuera, sacar el foco o elegir una app). */
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /**
+   * La lista se está pidiendo (p. ej. se vuelve a pedir en cada apertura). Sin apps, el panel muestra
+   * un estado de carga en vez de una grilla vacía; con apps, la grilla queda y se marca `aria-busy`.
+   * @default false
+   */
+  loading?: boolean | undefined;
+  /**
+   * La lista no se pudo cargar: el panel muestra el error (`KapiEmpty tone="danger"`) en vez de la
+   * grilla, con «Reintentar» si hay `onRetry`. Gana sobre `loading`.
+   * @default false
+   */
+  error?: boolean | undefined;
+  /** Dibuja «Reintentar» en el estado de `error`. El panel queda abierto: la app vuelve a pedir la lista. */
+  onRetry?: (() => void) | undefined;
   /** Textos del botón y del panel. */
   labels?: KapiLabelsOverride<KapiAppLauncherLabels> | undefined;
   /** Clases por parte: `classNames={{ tile: "mi-tile" }}`. Se suman a las propias. */
@@ -148,6 +170,9 @@ export function KapiAppLauncher<Id extends string = string>({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  loading = false,
+  error = false,
+  onRetry,
   labels,
   className,
   classNames,
@@ -177,6 +202,14 @@ export function KapiAppLauncher<Id extends string = string>({
   const focusOnMount = useCallback((grid: HTMLUListElement | null) => {
     grid?.querySelector<HTMLElement>(`[data-launcher-index="${startRef.current}"]`)?.focus();
   }, []);
+  // Sin grilla (cargando o con error), el foco va al «Reintentar» o al propio estado: el panel es un
+  // diálogo y abrirlo sin mover el foco deja el teclado en el botón, del otro lado del portal.
+  const focusStateOnMount = useCallback((state: HTMLDivElement | null) => {
+    (state?.querySelector<HTMLElement>("button") ?? state)?.focus();
+  }, []);
+  const showError = error;
+  const showLoading = !error && loading && items.length === 0;
+  const cols = { "--kapi-launcher-cols": Math.max(1, Math.floor(columns)) } as Record<string, number>;
 
   const close = () => setOpen(false);
   const closeAndReturn = () => {
@@ -305,16 +338,27 @@ export function KapiAppLauncher<Id extends string = string>({
               {heading}
             </h2>
           )}
-          <ul
-            ref={focusOnMount}
-            {...slot(APP_LAUNCHER_SLOTS, "grid", classNames)}
-            style={{ "--kapi-launcher-cols": Math.max(1, Math.floor(columns)) } as Record<string, number>}
-            onKeyDown={onGridKeyDown}
-          >
-            {items.map((item, index) => (
-              <li key={item.id}>{tile(item, index)}</li>
-            ))}
-          </ul>
+          {showError || showLoading ? (
+            <div ref={focusStateOnMount} className="kapi-launcher__state" style={cols} tabIndex={-1}>
+              {showError ? (
+                <KapiEmpty tone="danger" title={tx.error} onRetry={onRetry} />
+              ) : (
+                <KapiSpinner label={tx.loading} labelVisible />
+              )}
+            </div>
+          ) : (
+            <ul
+              ref={focusOnMount}
+              {...slot(APP_LAUNCHER_SLOTS, "grid", classNames)}
+              style={cols}
+              aria-busy={loading || undefined}
+              onKeyDown={onGridKeyDown}
+            >
+              {items.map((item, index) => (
+                <li key={item.id}>{tile(item, index)}</li>
+              ))}
+            </ul>
+          )}
         </div>
       </KapiPopover>
     </>

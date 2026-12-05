@@ -5,7 +5,7 @@
 
    POR QUÉ EXISTE. La librería tenía las PIEZAS de documentación (`KapiCodeBlock`, `KapiDiff`) pero
    nada que ordenara un documento entero, así que cada app que renderiza Markdown reinventaba el
-   interlineado, el ancho de línea y el ritmo vertical. Medido en la wiki de la UCU antes de esta
+   interlineado, el ancho de línea y el ritmo vertical. Medido en una wiki real antes de esta
    hoja: `line-height: normal` (≈1.2), líneas de 108 caracteres y 8 de 9 párrafos con margen 0.
    Se leía apretado y difícil, y no era un defecto de la app: era un hueco de la librería.
 

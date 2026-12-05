@@ -170,7 +170,8 @@ export const KapiRail = <Id extends string = string>({
 
   const renderItem = ({
     id,
-    label,
+    label: fullText,
+    shortLabel,
     icon,
     href,
     render,
@@ -180,6 +181,8 @@ export const KapiRail = <Id extends string = string>({
     badgeTone,
     badgeLabel
   }: KapiRailItem<Id>) => {
+    // On the phone bar the short label is THE label (visible and spoken); elsewhere, the full one.
+    const label = mobile && shortLabel !== undefined ? shortLabel : fullText;
     const active = activeId === id;
     const current = active ? "page" : undefined;
     const notice = navBadgeA11yText(badge, badgeLabel);
