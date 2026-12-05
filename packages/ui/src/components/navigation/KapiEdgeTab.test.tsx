@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 
@@ -43,12 +47,43 @@ describe("KapiEdgeTab", () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it("no se desplaza al apuntarlo: el hover de la librería no mueve", () => {
-    // Fija la decisión, no el detalle: el invariante de `styles/motionLifts.test.ts` prohíbe que
-    // un :hover desplace, así que este componente no declara ningún `transform` propio. El
-    // centrado vive en `translate`, que es posición y no movimiento.
-    renderKapi(<KapiEdgeTab label="Índice" />);
-    expect(tab().style.transform).toBe("");
+  /*
+   * Fija la decisión de que el marcador NO se asoma al apuntarlo (el motivo está en la cabecera de
+   * `KapiEdgeTab.css`). Lee el CSS DESDE DISCO, y eso no es un rodeo: jsdom no aplica CSS, así que
+   * un `expect(tab().style.transform).toBe("")` —que es lo que había acá— no prueba nada. Lee el
+   * estilo INLINE, que este componente nunca escribe, así que pasaría en verde incluso con un
+   * `transform: translateX(8px)` declarado en la regla `:hover`. Un test cuyo nombre promete un
+   * invariante y cuya aserción no puede fallar es peor que no tenerlo: ocupa el lugar del que sí
+   * serviría. Lo detectaron dos lentes de revisión por separado.
+   *
+   * `styles/motionLifts.test.ts` cubre `transform`, y sólo eso. Acá se miran también las otras
+   * formas de desplazar un elemento posicionado, que en este componente son las que importan
+   * porque el lado y el centrado salen de `inset-inline-*` y `translate`.
+   */
+  it("ninguna regla de hover o foco declara algo que lo desplace", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "KapiEdgeTab.css"),
+      "utf8"
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+
+    const MUEVE =
+      /(?:^|[;{\s])(transform|translate|top|bottom|inset|inset-block[\w-]*|inset-inline[\w-]*|margin[\w-]*)\s*:/;
+
+    const reglas = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map(([, selector = "", cuerpo = ""]) => ({
+        selector: selector.replace(/\s+/g, " ").trim(),
+        cuerpo
+      }))
+      .filter(({ selector }) => /:hover|:focus-visible/.test(selector));
+
+    // Si el selector cambia de forma, el filtro de arriba se queda en cero y el test pasaría en
+    // verde sin mirar nada: es el mismo modo de falla que vino a arreglar.
+    expect(reglas.length).toBeGreaterThan(0);
+
+    const culpables = reglas
+      .filter(({ cuerpo }) => MUEVE.test(cuerpo))
+      .map(({ selector, cuerpo }) => `${selector} → ${MUEVE.exec(cuerpo)?.[1]}`);
+    expect(culpables, "el hover sólo puede cambiar la sombra, no la posición").toEqual([]);
   });
 
   it("pasa className, style e id sin pisar lo propio", () => {
