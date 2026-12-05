@@ -1,6 +1,17 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 1.0.0 — 2026-12-05
+
+**Primera versión mayor.** Lo que cambia es el contrato de versionado, no la política: desde acá un
+cambio que rompe exige subir el major. **La política de no mantener compatibilidad no cambia** —sigue
+habiendo una sola versión viva, la última, sin backports ni alias de compatibilidad (`CLAUDE.md`,
+«Decisiones»)—, cambia el número con el que se anuncia.
+
+Para los consumidores hay una diferencia concreta: en `0.x` el caret de npm sólo admitía parches
+(`^0.43.0` resolvía a `>=0.43.0 <0.44.0`), así que los minors no llegaban solos y había que subir el
+rango a mano. Con `^1.0.0` sí llegan los minors y los parches, y un breaking queda fuera del rango
+hasta que se suba el major a propósito.
+
 
 ### Agregado
 
