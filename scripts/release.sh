@@ -1,0 +1,129 @@
+#!/bin/sh
+# Release a mano de un paquete de kapiuara, con el MISMO gate que `.github/workflows/release.yml`.
+#
+# Existe porque el workflow lleva tres releases seguidos sin publicar: sin cuota de Actions los jobs
+# mueren en segundos sin asignar runner, y con el PAT devolviendo 404 sobre la org no se pueden ni
+# mirar las corridas ni despachar el workflow. Cuando eso pasa, el release se corta a mano — y
+# repetir doce pasos de memoria es justo como se publica "lo que había en la máquina de alguien".
+# Esto es esa secuencia, escrita una vez.
+#
+#   sh scripts/release.sh <paquete> [--dry-run]
+#
+# `--dry-run` corre TODOS los guards y el gate, y frena justo antes de publicar. Es la forma de
+# probar el script sin quemar un número de versión.
+#
+# Lo que NO hace, a propósito: no sube la versión, no escribe el CHANGELOG, no crea el tag y no lo
+# empuja. Esas son decisiones, y el commit de release ya las dejó tomadas antes de llegar acá.
+
+set -eu
+
+RAIZ=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$RAIZ"
+
+PKG=${1:-}
+DRY=${2:-}
+
+if [ -z "$PKG" ]; then
+  echo "uso: sh scripts/release.sh <paquete> [--dry-run]" >&2
+  echo "     paquetes: $(ls packages | tr '\n' ' ')" >&2
+  exit 2
+fi
+
+if [ ! -f "packages/$PKG/package.json" ]; then
+  echo "ERROR: no existe packages/$PKG/package.json" >&2
+  exit 1
+fi
+
+paso() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+fallo() { printf '\033[31mERROR: %s\033[0m\n' "$1" >&2; exit 1; }
+
+VERSION=$(node -p "require('./packages/$PKG/package.json').version")
+TAG="$PKG-v$VERSION"
+
+paso "Paquete @kapiuara/$PKG · versión $VERSION · tag esperado $TAG"
+
+# ---------------------------------------------------------------- Guard 1: el tag existe y coincide
+# El workflow saca la versión DEL TAG y la compara contra el package.json. Acá se hace al revés
+# —se parte del package.json y se exige que exista ese tag— porque a mano el riesgo no es taggear
+# mal: es publicar un árbol que nadie taggeó, y que después nadie pueda decir qué commit salió.
+paso "Guard 1: el tag $TAG existe y apunta a este commit"
+git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1 \
+  || fallo "no existe el tag $TAG. Creálo sobre el commit de main que querés publicar: git tag -a $TAG -m \"@kapiuara/$PKG $VERSION\""
+TAG_COMMIT=$(git rev-parse "$TAG^{commit}")
+HEAD_COMMIT=$(git rev-parse HEAD)
+[ "$TAG_COMMIT" = "$HEAD_COMMIT" ] \
+  || fallo "HEAD ($(git rev-parse --short HEAD)) no es el commit del tag ($(git rev-parse --short "$TAG^{commit}")). Hacé checkout del tag."
+echo "   OK  tag y HEAD son $(git rev-parse --short HEAD)"
+
+# ------------------------------------------------- El árbol limpio y publicado == lo que está en git
+# Sin esto, "se publicó el commit X" es mentira: sale lo que haya en el disco.
+paso "El árbol está limpio y sincronizado con el remoto"
+[ -z "$(git status --porcelain)" ] || fallo "hay cambios sin commitear; un publish local sin esto publica lo que había en la máquina de alguien:
+$(git status --short)"
+git fetch -q origin main
+git merge-base --is-ancestor HEAD origin/main \
+  || fallo "este commit no está en origin/main. Un release sale de main, no de una rama suelta."
+echo "   OK  árbol limpio y el commit está en origin/main"
+
+# -------------------------------------------------------- Guard 2: la versión no está publicada ya
+# Falla cerrado: cualquier respuesta que no sea 404 ni 200 frena. Si no se puede saber, no se publica.
+paso "Guard 2: @kapiuara/$PKG@$VERSION no está publicada todavía"
+CODE=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@kapiuara%2F$PKG/$VERSION")
+case "$CODE" in
+  404) echo "   OK  libre en el registro (HTTP 404)" ;;
+  200) fallo "@kapiuara/$PKG@$VERSION YA está publicada; las versiones de npm son inmutables" ;;
+  *)   fallo "el registro contestó HTTP $CODE; no se puede saber si existe, así que no se publica" ;;
+esac
+
+# ------------------------------------------------------------------------------ El gate, completo
+# El workflow corre `pnpm check` sobre los TRES paquetes, no sólo el que se publica, porque comparten
+# tokens y lockfile. Y después el artefacto, no sólo el fuente: `check:package` sobre el tarball
+# atrapó dos defectos de empaquetado que llegaron en verde hasta el release (un techo de bytes pasado
+# y `/logic` sin resolver con `moduleResolution: node`). Un release que confía en que otro workflow
+# verificó, no verifica.
+paso "Gate: pnpm check (los tres paquetes)"
+pnpm check
+
+paso "Gate: pnpm build"
+pnpm build
+
+paso "Gate: check:package sobre el tarball de @kapiuara/$PKG"
+pnpm --filter "@kapiuara/$PKG" check:package
+
+# ------------------------------------------------------------------------------------- El publish
+if [ "$DRY" = "--dry-run" ]; then
+  paso "DRY RUN: todo el gate pasó. NO se publicó nada."
+  echo "   Para publicar de verdad: sh scripts/release.sh $PKG"
+  exit 0
+fi
+
+# `pnpm publish` desde el directorio del paquete, NUNCA `pnpm --filter … publish`: la forma filtrada
+# SALTEA en silencio un paquete cuya versión ya existe ("There are no new packages that should be
+# published") y termina en VERDE sin publicar nada. El `prepublishOnly` reconstruye `dist` acá, así
+# que no se puede publicar un build viejo. `--no-git-checks` porque el checkout de un tag es un HEAD
+# desacoplado y pnpm si no rechaza publicar.
+paso "Publicando @kapiuara/$PKG@$VERSION"
+( cd "packages/$PKG" && pnpm publish --no-git-checks --access public )
+
+# --------------------------------------------------------------------- Verificar contra el registro
+# `npm view` NO sirve: después de escribir, el packument sale cacheado de la CDN y `no-cache` no la
+# saltea. Se lee la URL de la versión. Un 404 al principio es propagación, no fallo: se espera y se
+# relee, NUNCA se republica (las versiones son inmutables y el segundo intento falla por duplicado).
+paso "Verificando contra el registro (la propagación puede tardar un par de minutos)"
+i=0
+while [ $i -lt 40 ]; do
+  CODE=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@kapiuara%2F$PKG/$VERSION")
+  if [ "$CODE" = "200" ]; then
+    printf '\033[32m   OK  @kapiuara/%s@%s visible tras %ss\033[0m\n' "$PKG" "$VERSION" "$((i * 15))"
+    curl -sS -H "Accept: application/vnd.npm.install-v1+json" "https://registry.npmjs.org/@kapiuara/$PKG" \
+      | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log('   dist-tag latest:', JSON.parse(s)['dist-tags'].latest))"
+    exit 0
+  fi
+  i=$((i + 1))
+  sleep 15
+done
+echo ""
+echo "AVISO: npm aceptó el publish pero el registro todavía no sirve la versión tras $((i * 15))s."
+echo "Eso es propagación de la CDN. NO republiques: volvé a leer"
+echo "  https://registry.npmjs.org/@kapiuara%2F$PKG/$VERSION"
+exit 1
