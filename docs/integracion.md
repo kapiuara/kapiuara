@@ -6,30 +6,40 @@ antes de escribir el `main.tsx`.
 
 ## 1. Las hojas, y qué hace cada una
 
-| Import                       | Obligatoria      | Qué hace                                                                                                 |
-| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `@kapiuara/ui/styles.css`    | sí               | Todo: tokens, componentes, temas.                                                                        |
-| `@kapiuara/ui/fonts-ucu.css` | si vestís de UCU | `@import` de los `@fontsource` que están en las dependencias. Los `woff2` salen como assets de TU build. |
-| `@kapiuara/ui/host.css`      | no, es opt-in    | Un reset mínimo: `margin: 0` y `height: 100%` en `html, body, body > #root`. **Cero reglas de fondo.**   |
+| Import                    | Obligatoria   | Qué hace                                                                                                  |
+| ------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| `@kapiuara/ui/styles.css` | sí            | Todo: tokens, componentes, temas.                                                                         |
+| `@kapiuara/ui/fonts.css`  | no, es opt-in | La tipografía POR DEFECTO de la librería (Roboto Variable), self-hosteada. Los `woff2` salen de TU build. |
+| `@kapiuara/ui/host.css`   | no, es opt-in | Un reset mínimo: `margin: 0` y `height: 100%` en `html, body, body > #root`. **Cero reglas de fondo.**    |
 
 `host.css` es opt-in a propósito: una aplicación que se monta como isla dentro de otra no puede
 imponerle `margin: 0` al `body` de su anfitrión.
 
-## 2. Sin `fonts-ucu.css` la tipografía cae EN SILENCIO
+## 2. Una tipografía que no cargaste cae EN SILENCIO
 
 Es la trampa más cara de todas, porque no se rompe nada: la pantalla se ve «bien», sólo que con la
 tipografía del navegador. Nadie avisa.
 
-Medido: una aplicación sin ese import renderizó **Roboto Variable** donde debía decir Public Sans,
-y sus títulos en Roboto donde debía decir Bricolage Grotesque. Comparada contra otra que sí lo
+Medido: una aplicación sin la hoja de fuentes renderizó **Roboto Variable** donde debía decir Public
+Sans, y sus títulos en Roboto donde debía decir Bricolage Grotesque. Comparada contra otra que sí la
 importa, el esqueleto coincidía (radios de 10px, 18px y 999px, idénticos) y la piel no.
 
-Nunca pongas un `<link>` a Google Fonts para arreglarlo: manda la IP de cada persona que entra a un
-servidor ajeno. Las fuentes salen de tu build o no salen.
+**Hay dos formas de caer acá, y son distintas:**
 
-Los dos paquetes de `@fontsource` **siguen en las dependencias y no se borran**: son lo que la hoja
-importa. Si faltan, el build se cae en PostCSS al no resolver el `@import`, y ese es el modo de
-falla correcto: ruidoso, en vez de una pantalla que se ve bien con la fuente equivocada.
+1. **No importar `@kapiuara/ui/fonts.css`.** Es la tipografía por defecto de la librería:
+   `--kapi-font` arranca en «Roboto Variable» y esa hoja es la única que la sirve. Su peer
+   (`@fontsource-variable/roboto`) es **opcional**, justamente para que una app con otra tipografía
+   no lo instale, así que nadie te obliga a tenerlo y el navegador cae a `system-ui` sin chistar.
+2. **Declarar un preset con `font`/`fontHeading` y no cargar esas familias.** Desde la 0.44 la
+   librería no trae fuentes de ninguna institución: el preset NOMBRA la familia, servirla es tarea
+   de tu app. Nombrar una familia que el navegador no tiene no es un error, es un fallback.
+
+Nunca pongas un `<link>` a Google Fonts para arreglarlo: manda la IP de cada persona que entra a un
+servidor ajeno. Las fuentes salen de tu build o no salen — es lo que hace `@fontsource`, que baja
+los `woff2` a `node_modules` para que los sirva tu propio build.
+
+Un `document.fonts.check()` en desarrollo, contra las familias que tu preset nombra, cierra el
+agujero: convierte una pantalla que se ve bien con la fuente equivocada en un aviso ruidoso.
 
 ## 3. La librería NO pinta el lienzo de la página
 
@@ -80,10 +90,15 @@ queda forma de reabrirlo. Sólo usá `"none"` si otro control, fuera del panel, 
 
 Esto se malinterpreta seguido, así que va explícito: **que dos sistemas tengan primarios distintos
 no es un defecto, es la decisión.** El marco compartido —neutros de los dos esquemas, tipografía y
-radios— vive en el preset `KAPI_INSTITUTIONS.ucu` y se aplica con `institution="ucu"` en la raíz.
-El color lo elige cada sistema con `accent`, justamente para que más de diez sistemas se vean de la
-misma familia **y aun así se distingan entre sí**. Si todos usaran el mismo color sobre la misma
-plantilla, nadie sabría en cuál está parado.
+radios— viaja en un `KapiInstitutionPreset` que **escribe tu organización, no la librería**, y se
+pasa a `institution` en la raíz. El color lo elige cada sistema con `accent`, justamente para que
+muchos sistemas se vean de la misma familia **y aun así se distingan entre sí**. Si todos usaran el
+mismo color sobre la misma plantilla, nadie sabría en cuál está parado.
+
+Si varios sistemas comparten el marco, ese preset va en **un paquete de ustedes** que los tres
+importen, no copiado en cada repo: es un objeto literal, así que compone igual desde afuera. La
+librería no trae ninguno a propósito, y lo sostiene un gate (`scripts/noInstitution.test.mjs`):
+nada en `packages/` nombra una institución.
 
 Entonces, al auditar si dos sistemas «son de la misma familia», mirá el marco: neutros, tipografía
 y radios. Un primario distinto no prueba nada; una tipografía distinta sí.

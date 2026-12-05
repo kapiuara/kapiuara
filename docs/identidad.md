@@ -54,7 +54,12 @@ apurarse a cerrarlo**: la flexibilidad es la razón de que la librería sirva en
 Conviene nombrarlas porque son lo que hay que repetir, no lo que hay que trabar.
 
 - **Sombras violetas en claro, negro neutro en oscuro.** Es la decisión más inusual del sistema:
-  casi todos usan sombras negras o grises en los dos esquemas. Es la mejor candidata a firma.
+  casi todos usan sombras negras o grises en los dos esquemas. **Ojo con el paso de más que es fácil
+  dar acá** —se dio en una versión previa de este documento—: que sea inusual no la vuelve la firma
+  de cada sistema. El violeta está escrito a mano en el token y no sigue al acento, así que es un
+  gris frío constante, y a la opacidad de `--kapi-shadow-card` (6%) no se percibe como violeta. Lo
+  distintivo es el ESQUEMA (teñida en claro, neutra en oscuro), no el tono. Ver `PENDIENTES.md`
+  punto 6, que propone derivarlas de `--kapi-ink` para que el tinte acompañe al marco.
 - **Una sombra con nombre por receta** (`--kapi-shadow-card`, `-dialog`, `-fab`…) en vez de una
   escala genérica. Una pantalla que usa la receta correcta se parece a las demás sin esfuerzo.
 - **La escala de radios** con `--kapi-radius` = 16px, y las formas derivadas.
@@ -114,21 +119,21 @@ sistemas. No es una lista de tokens: es qué hacer y qué no, al componer.
    claro: cuando hubo que escribir tres excepciones para cancelar un default, la conclusión fue que
    el default estaba mal, no que faltaba la cuarta.
 
-## 3. El preset de institución no debería vivir acá
+## 3. El preset de institución no vive acá — resuelto en la 0.44.0
 
-El `CLAUDE.md` ya lo marca como _"excepción explícita a «lo específico de UCU va a `@ucu/*`»"_. La
-excepción se tomó cuando `institution` sólo aceptaba un nombre de una tabla cerrada: era el único
-modo de que varios sistemas compartieran marco.
+Esta sección planteaba que el preset incluido confundía el mensaje: la primera cosa concreta que un
+consumidor nuevo encontraba en la tabla de presets era una institución que no era la suya. **Ya está
+hecho**, y es ahora una regla con gate, no una recomendación.
 
-**Esa razón ya no existe.** Desde la 0.43.0 `institution` acepta un `KapiInstitutionPreset` armado
-por la app. Con eso, `KAPI_INSTITUTIONS.ucu` pasó de ser el único camino a ser un atajo — y es un
-atajo que viaja en cada instalación pública del paquete, con los colores y las tipografías de una
-universidad adentro.
+`c4459097` borró `KAPI_INSTITUTIONS`, el tipo `KapiInstitution` y la entrada de fuentes de la
+institución. `institution` recibe sólo el preset que escribe la app, y `scripts/noInstitution.test.mjs`
+falla si un archivo versionado de `packages/` vuelve a nombrar una.
 
-Para una librería que quiere que la use cualquiera, eso confunde el mensaje: la primera cosa
-concreta que un consumidor nuevo encuentra en la tabla de presets es una institución que no es la
-suya. El preset no se pierde al salir: es un objeto literal, y afuera sigue componiendo idéntico.
+Vale conservar por qué salir no costó nada: el preset es **un objeto literal**, así que afuera
+compone idéntico. Lo que se movió fue la propiedad, no la capacidad — que es la prueba de que
+`institution` estaba bien diseñado desde el principio.
 
-Mover `KAPI_INSTITUTIONS.ucu` a `@ucu/*` es un cambio que rompe, y eso en este repo no es un
-problema: hay una sola versión viva y los renombres van al CHANGELOG bajo «Quitado (rompe)». Queda
-como decisión del dueño, no como algo que se haga de paso.
+Lo que esto deja como pregunta abierta, y es más interesante: **nada verifica que un sistema esté en
+la familia.** `institution` es opcional y omitirlo es legal, así que un sistema puede salir andando
+con los neutros de fábrica sin que nadie lo note. Es exactamente lo que le pasó a la wiki (ver el
+punto 1). Queda en `PENDIENTES.md`.
