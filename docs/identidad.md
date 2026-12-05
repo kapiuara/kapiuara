@@ -30,11 +30,18 @@ Los cuatro consumidores de hoy, contando overrides en su propio código:
 | Portal UCU  | 0                          | 1                        | 0                               |
 | DEMO-portal | 0                          | 0                        | 0                               |
 
-**Cero tokens del sistema pisados, en los cuatro.** Los cinco `--kapi-*` que aparecen en el portal
-son variables locales de componente —`--kapi-inputbox-pad`, `--kapi-inputbox-ico`,
-`--kapi-frame-panel`, `--kapi-icontile-icon`—, que el `CLAUDE.md` del repo declara válidas: _"un
-`--kapi-*` dentro de la regla de un componente sigue siendo válido: es una variable local, no un
-token del sistema"_. O sea, perillas previstas, no overrides.
+**Cero tokens del sistema pisados, en los cuatro.** Y la distinción que hace que ese cero valga es
+**leer un token no es pisarlo**: el portal nombra 14 `--kapi-*` distintos, pero sólo **redefine 4
+declaraciones, de 3 variables** —`--kapi-inputbox-pad` (dos veces), `--kapi-inputbox-ico` y
+`--kapi-frame-panel`, todas en `frontend/src/theme/ucu.css`—, y las tres son variables locales de
+componente, que el `CLAUDE.md` del repo declara válidas: _"un `--kapi-*` dentro de la regla de un
+componente sigue siendo válido: es una variable local, no un token del sistema"_. O sea, perillas
+previstas. Los otros 11 son tokens del sistema que el portal **consume**, que es justo lo contrario
+de pelearlos.
+
+(Una versión previa de este párrafo decía «los cinco» y nombraba cuatro variables, una de ellas
+—`--kapi-icontile-icon`— inexistente en el portal. Los números de arriba están medidos con
+`grep -rnoE '^\s*--kapi-[a-z-]+\s*:'` sobre su fuente, separando redefinición de lectura.)
 
 Los trece `!important` de los consumidores tampoco pelean con nada: son el reset estándar de
 `prefers-reduced-motion` y las clases utilitarias propias de cada app (`.ucu-oculto-desde-sm`).

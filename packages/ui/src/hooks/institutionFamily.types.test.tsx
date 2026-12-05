@@ -6,8 +6,10 @@
  * todos usan el mismo color no se distinguen, que es justo lo que `accent` vino a evitar—, sino el
  * reparto de abajo: lo que un preset de institución alcanza, y lo que NO alcanza.
  *
- * Lo que `KapiInstitutionPreset` alcanza es la PIEL: seis colores por esquema (página, tarjeta,
- * línea, tinta y las dos familias tipográficas) y los radios. Nada más.
+ * Lo que `KapiInstitutionPreset` alcanza es la PIEL: por esquema, **cuatro colores** (página,
+ * tarjeta, línea y tinta) y **dos familias tipográficas**, más los radios. Nada más. Son seis claves
+ * en total, pero no seis colores: la distinción importa porque el test de abajo las enumera y leerlas
+ * como «seis colores» hace buscar dos que no existen.
  *
  * Lo que NO alcanza es el ESQUELETO, y ahí vive la familia:
  *
