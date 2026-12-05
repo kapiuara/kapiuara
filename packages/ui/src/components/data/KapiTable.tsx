@@ -536,6 +536,11 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       rowActions: slot(TABLE_SLOTS, "rowActions", classNames),
       rowMenuButton: slot(TABLE_SLOTS, "rowMenuButton", classNames, "kapi-actcol__dots")
     }),
+    // A propósito se memoiza contra los VALORES de `classNames`, no contra el objeto. Agregar
+    // `classNames` acá, que es lo que pide la regla, re-renderizaría todas las filas en cuanto una
+    // app lo escriba inline —que es como se escribe—, y eso es justo lo que mide
+    // `KapiTable.rowMemo.test.tsx`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ver el comentario de arriba
     [
       classNames?.cell,
       classNames?.cellValue,
