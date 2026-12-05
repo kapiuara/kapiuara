@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/access
 
+## 1.0.2 — 2026-12-05
+
+Igual que la `1.0.1` más los arreglos del script de release y sus tests. La `1.0.0` y la `1.0.1` se
+taggearon y **ninguna llegó a publicarse**: el gate corre `pnpm check` sobre los tres paquetes a la
+vez, y cada arreglo movía `HEAD` e invalidaba el tag ya creado. Mover un tag no se hace, así que las
+dos quedan superadas y el número que sale al registro es este.
+
+La causa de fondo era de orden, y quedó arreglada en el script: taggear antes de saber si el gate
+pasa quema un número por iteración. Ahora `--dry-run` corre el gate completo sin exigir el tag, así
+que el orden sano es dry-run hasta verde, taggear, publicar.
+
 ## 1.0.1 — 2026-12-05
 
 Igual que la `1.0.0` más el arreglo de lint de `KapiTable`. La `1.0.0` se taggeó y **no llegó a
