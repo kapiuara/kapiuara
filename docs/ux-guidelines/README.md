@@ -58,4 +58,22 @@ Los diez huecos de la auditoría se cerraron en la 0.48.0, cada uno con su test 
 | 116          | `KapiRail` (barra inferior)          | `shortLabel` por ítem (y por nodo de `KapiNavNode`): la etiqueta de la barra de celular.   |
 | 22           | `KapiTabs`                           | `.kapi-tab` entra al piso táctil de `touch.css` (`--kapi-tap`) con puntero grueso.         |
 
+### Huecos de `KapiEdgeTab` (auditoría del 2026-12-05, sobre la rama `feat/contrato-de-familia`)
+
+El componente se escribió antes de que estas pautas estuvieran en el repo, así que se auditó aparte.
+Tres huecos cerrados y uno abierto:
+
+| Pautas (No) | Qué pasaba                                                                                                                                        | Cómo se cerró                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 11          | El `:hover` estaba sin guarda de puntero: en táctil un tap deja la sombra PEGADA, porque el dedo no tiene «salir del elemento»                    | El `:hover` pasó a `@media (hover: hover)`; el `:focus-visible` queda afuera, porque en táctil existe con un teclado externo |
+| 116, 113    | El `text-overflow: ellipsis` del label era **código muerto**: un flex item trae `min-width: auto` y sin un techo de ancho nunca se encoge         | `min-width: 0` en el label y `max-width: 40vw` en la raíz, así el corte ocurre y se ve                                       |
+| 17          | Se pegaba al borde del viewport, no del área segura: con un notch quedaba debajo                                                                  | `max(env(safe-area-inset-left), env(safe-area-inset-right))`, el mayor de los dos porque acá el lado es lógico               |
+| 102         | Nada probaba que el anillo de foco del respaldo de `kapi.css` siguiera llegando (declarar `outline` acá lo apagaría, y la sombra no lo reemplaza) | Un test lee el CSS y exige que no se declare `outline`                                                                       |
+
+**Hueco abierto — pautas 2 y 17 (`docs/pendientes.md`):** el marcador tapa contenido y no reserva su
+espacio. El botón de reabrir de `KapiContextSlot` sí lo hace: publica `--kapi-reopen-space` y
+`shell.css` lo suma al `padding` del contenido. `KapiEdgeTab` no puede copiarlo tal cual porque se
+usa suelto, fuera del Shell, y una custom property hereda hacia abajo, nunca hacia arriba (ver
+`docs/integracion.md`, punto 3). Cerrarlo pide decidir el mecanismo, así que queda anotado.
+
 Un hueco nuevo se anota en una tabla igual a esta, y sale en el mismo commit que el arreglo y su test.

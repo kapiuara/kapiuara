@@ -58,7 +58,7 @@ Conviene nombrarlas porque son lo que hay que repetir, no lo que hay que trabar.
   dar acá** —se dio en una versión previa de este documento—: que sea inusual no la vuelve la firma
   de cada sistema. El violeta está escrito a mano en el token y no sigue al acento, así que es un
   gris frío constante, y a la opacidad de `--kapi-shadow-card` (6%) no se percibe como violeta. Lo
-  distintivo es el ESQUEMA (teñida en claro, neutra en oscuro), no el tono. Ver `PENDIENTES.md`
+  distintivo es el ESQUEMA (teñida en claro, neutra en oscuro), no el tono. Ver `docs/pendientes.md`
   punto 6, que propone derivarlas de `--kapi-ink` para que el tinte acompañe al marco.
 - **Una sombra con nombre por receta** (`--kapi-shadow-card`, `-dialog`, `-fab`…) en vez de una
   escala genérica. Una pantalla que usa la receta correcta se parece a las demás sin esfuerzo.
@@ -136,4 +136,4 @@ compone idéntico. Lo que se movió fue la propiedad, no la capacidad — que es
 Lo que esto deja como pregunta abierta, y es más interesante: **nada verifica que un sistema esté en
 la familia.** `institution` es opcional y omitirlo es legal, así que un sistema puede salir andando
 con los neutros de fábrica sin que nadie lo note. Es exactamente lo que le pasó a la wiki (ver el
-punto 1). Queda en `PENDIENTES.md`.
+punto 1). Queda en `docs/pendientes.md`.

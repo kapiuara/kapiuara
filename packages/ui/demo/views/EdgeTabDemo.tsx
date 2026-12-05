@@ -28,8 +28,11 @@ export const EdgeTabDemo = () => {
       <div className="kapi-card" style={{ padding: "18px 20px" }}>
         <p className="kapi-muted">
           Pasá el puntero por encima: cambia la sombra y nada se mueve. Lo fija el invariante de movimiento de
-          la librería (ningún <code className="kapi-code">:hover</code> desplaza), y el foco de teclado hace
-          exactamente lo mismo que el puntero: probá con Tab.
+          la librería (ningún <code className="kapi-code">:hover</code> desplaza). Con Tab, el foco llega al
+          mismo resultado y además trae el anillo del tema, que la sombra no reemplaza. El{" "}
+          <code className="kapi-code">:hover</code> va dentro de{" "}
+          <code className="kapi-code">@media (hover: hover)</code>: en una pantalla táctil un tap dejaría la
+          sombra pegada, porque el dedo no tiene «salir del elemento».
         </p>
       </div>
 
@@ -48,14 +51,20 @@ export const EdgeTabDemo = () => {
         </KapiContextSlot>
       </div>
 
-      {!abierta && (
-        <KapiEdgeTab
-          label="Navegación"
-          icon={<PanelLeft size={16} />}
-          offset="38%"
-          onClick={() => setAbierta(true)}
-        />
-      )}
+      {/* Queda MONTADO con el panel abierto, y eso no es un descuido: desmontarlo en el click
+          (`{!abierta && …}`, que es lo que había acá) deja el foco en el aire, porque el elemento
+          que lo tenía desaparece y el navegador lo devuelve al `body`. Un usuario de teclado abría
+          el panel con Enter y perdía el lugar. Es el mismo patrón que usa el botón de reabrir de
+          `KapiContextSlot`: `inert` lo saca del tab y del árbol de accesibilidad mientras no hace
+          falta, sin sacarlo del DOM. */}
+      <KapiEdgeTab
+        label="Navegación"
+        icon={<PanelLeft size={16} />}
+        offset="38%"
+        inert={abierta}
+        style={{ opacity: abierta ? 0 : 1 }}
+        onClick={() => setAbierta(true)}
+      />
       <KapiEdgeTab label="Índice" icon={<BookMarked size={16} />} side="end" offset="62%" />
     </DemoPage>
   );
