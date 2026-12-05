@@ -9,6 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "build:demo": "pnpm -r build:demo",
     "check": "pnpm -r --if-present check",
+    "release": "sh scripts/release.sh",
     "rename-brand": "node packages/ui/scripts/rename-brand.mjs",
     "rename-prefix": "node packages/ui/scripts/rename-brand.mjs --prefix",
     "migrate-mantine": "node packages/ui/scripts/migrate-mantine.mjs",
