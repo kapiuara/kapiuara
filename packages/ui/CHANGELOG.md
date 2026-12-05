@@ -12,7 +12,6 @@ Para los consumidores hay una diferencia concreta: en `0.x` el caret de npm sól
 rango a mano. Con `^1.0.0` sí llegan los minors y los parches, y un breaking queda fuera del rango
 hasta que se suba el major a propósito.
 
-
 ### Agregado
 
 - **`KapiEdgeTab`** — marcador anclado al borde de la ventana: una pestaña siempre visible, con las
