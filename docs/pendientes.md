@@ -10,9 +10,9 @@ volver a discutirlo desde cero.
 
 ## Estado (corte 2026-12-05)
 
-- **Publicado en npm:** `@kapiuara/ui` hasta la **0.50.0**. Todo por el workflow de release desde un
+- **Publicado en npm:** `@kapiuara/ui` hasta la **1.0.0** (2026-12-05, la primera mayor; se publicó a mano porque el workflow no consiguió runner, ver `CLAUDE.md`). Todo por el workflow de release desde un
   tag. La autoridad de cuál es la última es el registro, no este archivo.
-- **Sin publicar:** `KapiEdgeTab`, en la rama `feat/contrato-de-familia`. Ver el punto 2.
+- **`KapiEdgeTab` ya salió**, en la 1.0.0: la rama `feat/contrato-de-familia` entró a `main` por fast-forward. Sigue sin consumidor, que es el punto 1.
 - **Consumidores:** wiki (`develop`) y digesto en `^0.50.0`; **portal y ucugestión-v2 en `^0.43.0`**,
   siete minors atrás; la rama del demo de la wiki en `^0.28.0`.
 
