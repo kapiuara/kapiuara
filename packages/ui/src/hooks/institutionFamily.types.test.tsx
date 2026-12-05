@@ -33,6 +33,11 @@
  *
  * Si mañana se decide a propósito que una institución sí pueda mover el ritmo, se cambia la lista
  * de acá **en el mismo commit**, y entonces la decisión se ve en el diff en vez de colarse.
+ *
+ * **Quién verifica este archivo: `pnpm typecheck`, NO vitest.** `expectTypeOf` no ejecuta nada —es
+ * un no-op en runtime—, así que correr este test siempre da verde, incluso con la aserción mal.
+ * Lo que lo pone en rojo es `tsc --noEmit`. Verificado mutando: agregar `"space"` a las claves
+ * esperadas produce `TS2344`, y la corrida de vitest no se entera.
  */
 import { describe, expectTypeOf, it } from "vitest";
 import type { KapiInstitutionColors, KapiInstitutionPreset } from "./institutionLogic";

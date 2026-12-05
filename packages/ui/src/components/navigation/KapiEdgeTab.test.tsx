@@ -100,6 +100,37 @@ describe("KapiEdgeTab", () => {
    * querer, y la sombra que sí se declara no lo reemplaza: una sombra difusa no cumple la pauta 102
    * (perímetro de 2px, 3:1 de contraste). La revisión lo marcó como no probado, y tenía razón.
    */
+  it("el hover vive dentro de @media (hover: hover) y el foco queda afuera", () => {
+    // El test de arriba fija que existan las DOS reglas, pero no dónde. La regex de reglas no
+    // entiende anidado, así que el `:hover` aparece igual esté dentro o fuera del `@media`: sin
+    // esto, sacar la guarda de puntero (pauta 11) no pondría nada en rojo.
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "KapiEdgeTab.css"),
+      "utf8"
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+
+    const inicio = css.indexOf("@media (hover: hover)");
+    expect(inicio, "desapareció la guarda de puntero de la pauta 11").toBeGreaterThan(-1);
+
+    // Recorta el bloque contando llaves.
+    const abre = css.indexOf("{", inicio);
+    let prof = 0;
+    let fin = abre;
+    for (; fin < css.length; fin++) {
+      if (css[fin] === "{") prof += 1;
+      else if (css[fin] === "}") {
+        prof -= 1;
+        if (prof === 0) break;
+      }
+    }
+    const dentro = css.slice(abre + 1, fin);
+
+    expect(dentro, "el :hover tiene que estar DENTRO de la guarda").toMatch(/\.kapi-edgetab:hover/);
+    expect(dentro, "el :focus-visible NO: en táctil existe con un teclado externo").not.toMatch(
+      /:focus-visible/
+    );
+  });
+
   it("no pisa el anillo de foco del respaldo de la librería", () => {
     const css = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), "KapiEdgeTab.css"),

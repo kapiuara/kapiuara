@@ -45,31 +45,24 @@ Lo que le queda propio a `KapiEdgeTab` es lo que el `reopen` no hace: un marcado
 etiqueta de texto**, para colgar una acción cualquiera, no el panel. Ese caso hoy no tiene consumidor,
 y por eso el punto 2 no es urgente.
 
-## 2. El componente no está publicado, y le falta la corrida visual
+## 2. El componente no está publicado
 
-**Lo primero, porque bloquea:** la rama tiene el gate de baselines viejas en rojo
-(`scripts/visualFingerprint.mjs`). No es una regresión de hoy —la rama nunca tocó
-`visual/.fingerprint`—: viene desde que `KapiEdgeTab` entró al catálogo del demo. La ruta
-`estructura/marcador-borde` **no tiene ninguna captura**, así que hace falta
-`pnpm --filter @kapiuara/ui test:visual:update` (dentro de la imagen de Playwright, nunca con un
-Playwright local) y commitear los PNG nuevos junto al sello.
+La corrida visual **ya se hizo** (2026-12-05, con la máquina en `load average` 2,26): 498 pruebas en
+verde dentro de la imagen de Playwright, una captura nueva (`light-estructura-marcador-borde.png`) y
+cuatro movidas, todas medidas y miradas antes de aceptarlas. El sello de `visual/.fingerprint` quedó
+commiteado, así que el gate de baselines viejas está en verde.
 
-Dos avisos del `CLAUDE.md` que acá aplican de lleno: una sola corrida pesada a la vez, y **bajo carga
-`captureContent` puede agrandar el viewport, así que un `--update` en ese estado escribe una baseline
-equivocada**. Al 2026-12-05 la máquina estaba con `load average` 10 por los tres stacks levantados, y
-por eso quedó sin correr. Conviene hacerlo con la máquina descargada y **mirar** las capturas que se
-muevan antes de aceptarlas.
+**Lo que encontró esa corrida, y es el motivo por el que conviene no saltearla:** el texto del
+marcador era **ilegible**, contraste 1.28:1 donde AA pide 4.5:1, porque el CSS cruzaba el par de
+tokens (`--kapi-primary-ink` sobre `--kapi-primary`, violeta sobre violeta). `pnpm check` entero, el
+typecheck, el lint y dos revisiones completas habían pasado en verde encima, porque `src/test/axe.ts`
+desactiva `color-contrast` (jsdom no resuelve colores computados). Está arreglado y anotado en
+`docs/ux-guidelines/README.md`.
 
-Ojo con lo que esa corrida NO va a probar: las capturas de ruta fotografían `main.kapi-content`, y
-`KapiEdgeTab` es `position: fixed` fuera de `main`, así que probablemente **no aparezca en su propia
-captura** —el mismo punto ciego que tienen el panel y el rail—. Para verlo hace falta una foto de
-página completa con un spec temporal, o sumar la ruta a `visual/mobileRoutes.ts`, que sí fotografía
-página completa.
-
-`KapiEdgeTab` vive en `feat/contrato-de-familia` y en ninguna versión del registro. Para que un
-consumidor lo tenga hay que cortar una versión y subir la dependencia allá. **Es una decisión del
-dueño**, no algo que se haga de paso: no hay backports ni versiones paralelas, así que publicar mueve
-a todos los consumidores a la vez.
+**Lo que falta para publicar es la decisión, no una corrida:** la rama no está pusheada y el
+componente no tiene consumidor (ver el punto 1). Dos avisos del `CLAUDE.md` siguen valiendo para la
+próxima vez: una sola corrida pesada a la vez, y **bajo carga `captureContent` puede agrandar el
+viewport, así que un `--update` en ese estado escribe una baseline equivocada**.
 
 ## 3. `KapiEdgeTab` tapa contenido y no reserva su espacio
 
@@ -82,7 +75,7 @@ Cerrarlo pide decidir el mecanismo, y por eso queda acá en vez de resolverse de
 cerró en el componente: la guarda `@media (hover: hover)` (pauta 11), el techo de ancho que hace vivir
 al `text-overflow` (116), el área segura lateral (17) y un test del anillo de foco (102).
 
-## 3. Casos de uso reales
+## 4. Casos de uso reales
 
 El demo tiene pantallas de verdad y se recorren clic a clic, pero eso cubre «la librería sabe armar
 esta pantalla», no «un sistema real vive encima». Lo que falta es terminar la migración de
@@ -92,7 +85,7 @@ El caso más informativo sigue siendo la wiki: **salió andando sin que nadie no
 al resto** (tipografía por defecto, sin preset). Un caso de uso real no es una pantalla que funciona,
 es una que alguien mira y reconoce.
 
-## 4. Qué es tema y qué es marca
+## 5. Qué es tema y qué es marca
 
 Medido: los cuatro consumidores pisan **cero tokens del sistema**, y los `!important` que tienen son
 el reset de `prefers-reduced-motion` y sus propias utilitarias. Nadie está peleando la librería, así
@@ -108,7 +101,7 @@ como tema por omisión:
 Si algún día se reserva alguna, el camino es chico: `KapiBrandTokens` filtra por prefijo, así que una
 lista de tokens no pisables es un filtro y un test.
 
-## 5. Agujeros de la integración que siguen abiertos
+## 6. Agujeros de la integración que siguen abiertos
 
 De `docs/integracion.md` y `docs/identidad.md`:
 
@@ -125,7 +118,7 @@ De `docs/integracion.md` y `docs/identidad.md`:
   que apaga el de reabrir pero deja el otro. Verificado contra la 0.50.0, que tocó el componente
   para sumarle `footer` y no cambió esto.
 
-## 6. Las sombras no siguen al acento, y hoy eso se contradice con la regla
+## 7. Las sombras no siguen al acento, y hoy eso se contradice con la regla
 
 Medido en `packages/tokens/tokens.css`, reverificado en la 0.50.0: de unas treinta sombras y scrims,
 **sólo cuatro derivan del primario** (`--kapi-shadow-primary`, `-primary-hover`, `-fab`,
@@ -193,10 +186,12 @@ este.
 3. **Derivar todo del primario.** Rompe la división elemento/superficie, se ve mal con acentos
    cálidos y lava los scrims.
 
-## 7. Consumidores que todavía escriben su preset a mano
+## 8. Consumidores que todavía NO escriben su preset
 
-Lo que daba el preset incluido está en el CHANGELOG de la 0.43 y en git. Cada sistema pasa a escribir
-su `KapiInstitutionPreset` en su propio código y a instalar sus fuentes.
+Escribir el preset en el código de cada sistema **es el diseño querido**, no el pendiente: la librería
+no es de ninguna institución y por eso dejó de traer uno (0.44.0). El pendiente es que estos
+consumidores **todavía no lo hicieron**, porque siguen en versiones que aún lo incluían. Lo que daba
+el preset está en el CHANGELOG de la 0.43 y en git.
 
 - **Portal** (`ucu/portal`): hoy en `^0.43.0`. Al subirlo, su marco pasa a ser el objeto preset y la
   app instala sus `@fontsource`.
@@ -208,7 +203,7 @@ su `KapiInstitutionPreset` en su propio código y a instalar sus fuentes.
   87 reglas que pisan la librería y las 75 de la capa de compatibilidad. **Ojo:** al 2026-12-05 esos
   dos directorios no están en esta máquina, así que el dato viene de este archivo, no de medirlo.
 
-## 8. Próxima tanda de la librería
+## 9. Próxima tanda de la librería
 
 Lo que un portal real todavía escribe a mano.
 
@@ -229,7 +224,7 @@ variante pill de `KapiNav`.
 **Gate de orden:** `cssOrder.test.ts` no compara dos modificadores del mismo bloque, y así queda
 afuera `KapiModal --grow` contra `--origin` de la base.
 
-## 9. Decisiones abiertas del dueño sobre el Portal
+## 10. Decisiones abiertas del dueño sobre el Portal
 
 - Unir Inicio y Aplicaciones y llevar Perfil al menú del avatar.
 - El lanzador muestra nombre + ícono; la especificación #19928 pedía sólo íconos.
