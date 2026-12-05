@@ -17,6 +17,19 @@
   `side` es lógico (`start`/`end`) y viaja así al DOM: el lado lo resuelven `inset-inline-*` y los
   radios lógicos, no el JS, así en RTL se da vuelta solo.
 
+  **Auditado contra `docs/ux-guidelines`** (que entró al repo después de escribirlo), con tres huecos
+  cerrados y uno anotado en `docs/pendientes.md`:
+
+  - El `:hover` va dentro de `@media (hover: hover)` (pauta 11): en táctil un tap dejaba la sombra
+    pegada, porque el dedo no tiene «salir del elemento». El `:focus-visible` queda afuera de la media
+    query, porque en táctil existe con un teclado externo.
+  - El label lleva `min-width: 0` y la raíz `max-width: 40vw` (pautas 116 y 113). Sin el techo, el
+    `text-overflow: ellipsis` era código muerto: un flex item trae `min-width: auto` y no se encoge por
+    debajo de su contenido.
+  - El lado se pega al borde del **área segura**, no del viewport (pauta 17), con el mayor de los dos
+    insets laterales porque `env()` sólo existe en forma física y acá el lado es lógico.
+  - Queda abierto que el marcador tapa contenido y no reserva su espacio (pautas 2 y 17).
+
 ## 0.50.0
 
 ### Agregado

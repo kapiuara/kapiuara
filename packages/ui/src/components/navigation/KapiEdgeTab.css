@@ -45,6 +45,11 @@
   border: 0;
   box-shadow: var(--kapi-shadow-primary);
 
+  /* Techo relativo al viewport, no un largo del sistema: lo que importa de un elemento fijo es qué
+     fracción de pantalla se come. Es además lo que le da sentido al `text-overflow` del label. Una
+     etiqueta que llega a truncar es señal de que el texto va en otro lado: acá entra una acción. */
+  max-width: 40vw;
+
   font: inherit;
   font-size: var(--kapi-fs-caption);
   line-height: 1;
@@ -55,22 +60,50 @@
 }
 
 /* Cada lado se pega al suyo y redondea sólo las esquinas de adentro: contra el borde, las de afuera
-   quedan cuadradas, que es lo que hace que parezca salir de la pantalla. */
+   quedan cuadradas, que es lo que hace que parezca salir de la pantalla.
+
+   El `0` es el borde del ÁREA SEGURA, no el del viewport (pauta 17 de `docs/ux-guidelines`: un
+   elemento fijo tiene que contar el área segura). Se toma el MAYOR de los dos insets laterales
+   porque `env()` sólo existe en forma física (`-left`/`-right`) y acá el lado es lógico: en RTL,
+   `start` es la derecha. Tomar el mayor sobra unos píxeles en el lado sin notch y nunca queda
+   debajo de él, que es el error que importa. */
+.kapi .kapi-edgetab[data-side="start"],
+.kapi .kapi-edgetab[data-side="end"] {
+  --kapi-edgetab-safe: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
 .kapi .kapi-edgetab[data-side="start"] {
-  inset-inline-start: 0;
+  inset-inline-start: var(--kapi-edgetab-safe);
   border-start-end-radius: var(--kapi-radius-ctl-sm);
   border-end-end-radius: var(--kapi-radius-ctl-sm);
 }
 
 .kapi .kapi-edgetab[data-side="end"] {
-  inset-inline-end: 0;
+  inset-inline-end: var(--kapi-edgetab-safe);
   border-start-start-radius: var(--kapi-radius-ctl-sm);
   border-end-start-radius: var(--kapi-radius-ctl-sm);
 }
 
-/* El hover y el foco de teclado hacen lo MISMO, en la misma regla. Separarlos es como se termina
-   con un control que el mouse destaca y el teclado no. */
-.kapi .kapi-edgetab:hover,
+/* El hover y el foco de teclado llegan al MISMO resultado, y eso es deliberado: un control que el
+   mouse destaca y el teclado no es un control a medias.
+
+   Van en reglas separadas por una sola razón, que no es estética: el `:hover` necesita la guarda
+   `@media (hover: hover)` y el `:focus-visible` no. Sin la guarda, en táctil un tap deja la sombra
+   de hover PEGADA, porque el dedo no tiene «salir del elemento» (pauta 11 de `docs/ux-guidelines`,
+   severidad alta; es el mismo motivo por el que `KapiTable` envuelve el hover de fila). El foco de
+   teclado, en cambio, existe en táctil con un teclado externo, así que encerrarlo en esa media
+   query lo apagaría justo donde más se nota.
+
+   Y ojo con lo que el foco hace ADEMÁS: el anillo sale del respaldo de `kapi.css`
+   (`:where(button, …):focus-visible { outline: 2px solid var(--kapi-primary) }`). Acá no se declara
+   `outline` a propósito — declararlo pisaría ese anillo, y una sombra no es un indicador de foco
+   (pauta 102: el indicador pide un perímetro de 2px y 3:1 de contraste). Lo fija un test. */
+@media (hover: hover) {
+  .kapi .kapi-edgetab:hover {
+    box-shadow: var(--kapi-shadow-primary-hover);
+  }
+}
+
 .kapi .kapi-edgetab:focus-visible {
   box-shadow: var(--kapi-shadow-primary-hover);
 }
@@ -80,8 +113,15 @@
   flex: none;
 }
 
-/* El texto no se parte: el marcador vive sobre el borde y crecer hacia abajo lo descentraría. */
+/* El texto no se parte: el marcador vive sobre el borde y crecer hacia abajo lo descentraría.
+
+   El `text-overflow` de acá ERA CÓDIGO MUERTO y vale decir por qué, porque es un filo que se repite:
+   un flex item trae `min-width: auto`, así que no se encoge por debajo de su contenido y sin un
+   ancho que lo fuerce el ellipsis no aparece nunca. Hacen falta las tres cosas juntas —`min-width: 0`
+   acá, y un techo en la raíz—. Lo pedía la pauta 116 de `docs/ux-guidelines`: una etiqueta compacta
+   se mantiene en una línea y, si no hay más remedio que cortarla, el corte se tiene que ver. */
 .kapi .kapi-edgetab__label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

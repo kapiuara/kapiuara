@@ -66,8 +66,10 @@ describe("KapiEdgeTab", () => {
       "utf8"
     ).replace(/\/\*[\s\S]*?\*\//g, "");
 
+    // `left`/`right` entran aunque `styles/rtlCss.test.ts` ya las prohíba: un gate que delega en
+    // otro deja de valer el día que el otro gana una excepción, y acá cuesta una alternativa más.
     const MUEVE =
-      /(?:^|[;{\s])(transform|translate|top|bottom|inset|inset-block[\w-]*|inset-inline[\w-]*|margin[\w-]*)\s*:/;
+      /(?:^|[;{\s])(transform|translate|top|bottom|left|right|inset|inset-block[\w-]*|inset-inline[\w-]*|margin[\w-]*)\s*:/;
 
     const reglas = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .map(([, selector = "", cuerpo = ""]) => ({
@@ -77,13 +79,33 @@ describe("KapiEdgeTab", () => {
       .filter(({ selector }) => /:hover|:focus-visible/.test(selector));
 
     // Si el selector cambia de forma, el filtro de arriba se queda en cero y el test pasaría en
-    // verde sin mirar nada: es el mismo modo de falla que vino a arreglar.
-    expect(reglas.length).toBeGreaterThan(0);
+    // verde sin mirar nada: es el mismo modo de falla que vino a arreglar. Son DOS reglas y tienen
+    // que estar las dos: el `:hover` vive dentro de `@media (hover: hover)` (pauta 11) y el
+    // `:focus-visible` afuera. Verificado mutando: con un `transform` dentro del `@media`, falla.
+    expect(reglas.map(({ selector }) => selector).sort()).toEqual([
+      ".kapi .kapi-edgetab:focus-visible",
+      ".kapi .kapi-edgetab:hover"
+    ]);
 
     const culpables = reglas
       .filter(({ cuerpo }) => MUEVE.test(cuerpo))
       .map(({ selector, cuerpo }) => `${selector} → ${MUEVE.exec(cuerpo)?.[1]}`);
     expect(culpables, "el hover sólo puede cambiar la sombra, no la posición").toEqual([]);
+  });
+
+  /*
+   * El anillo de foco NO lo dibuja este componente: sale del respaldo de `kapi.css`
+   * (`:where(button, …):focus-visible`), que aporta especificidad CERO justamente para que la regla
+   * de cualquier componente le gane. O sea que alcanza con declarar `outline` acá para apagarlo sin
+   * querer, y la sombra que sí se declara no lo reemplaza: una sombra difusa no cumple la pauta 102
+   * (perímetro de 2px, 3:1 de contraste). La revisión lo marcó como no probado, y tenía razón.
+   */
+  it("no pisa el anillo de foco del respaldo de la librería", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "KapiEdgeTab.css"),
+      "utf8"
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).not.toMatch(/outline/);
   });
 
   it("pasa className, style e id sin pisar lo propio", () => {

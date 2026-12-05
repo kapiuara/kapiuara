@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode, Ref } from "react";
 
 import "./KapiEdgeTab.css";
-import { edgeTabVars, type EdgeTabSide } from "./edgeTabLogic";
+import { EDGE_TAB_DEFAULT_OFFSET, edgeTabVars, type EdgeTabSide } from "./edgeTabLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { EDGE_TAB_SLOTS } from "./edgeTabSlots";
@@ -54,7 +54,7 @@ export const KapiEdgeTab = ({
   label,
   icon,
   side = "start",
-  offset = "50%",
+  offset = EDGE_TAB_DEFAULT_OFFSET,
   classNames,
   className,
   style,
