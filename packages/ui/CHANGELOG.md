@@ -17,8 +17,8 @@
   `side` es lógico (`start`/`end`) y viaja así al DOM: el lado lo resuelven `inset-inline-*` y los
   radios lógicos, no el JS, así en RTL se da vuelta solo.
 
-  **Auditado contra `docs/ux-guidelines`** (que entró al repo después de escribirlo), con tres huecos
-  cerrados y uno anotado en `docs/pendientes.md`:
+  **Auditado contra `docs/ux-guidelines`** (que entró al repo después de escribirlo), con cuatro
+  huecos cerrados y uno anotado en `docs/pendientes.md`:
 
   - El `:hover` va dentro de `@media (hover: hover)` (pauta 11): en táctil un tap dejaba la sombra
     pegada, porque el dedo no tiene «salir del elemento». El `:focus-visible` queda afuera de la media
@@ -28,6 +28,10 @@
     debajo de su contenido.
   - El lado se pega al borde del **área segura**, no del viewport (pauta 17), con el mayor de los dos
     insets laterales porque `env()` sólo existe en forma física y acá el lado es lógico.
+  - La etiqueta usa `--kapi-primary-fg` y no `--kapi-primary-ink` (pautas 36 y 76). El par estaba
+    cruzado y el texto quedaba en **1.28:1**, violeta sobre violeta, donde AA pide 4.5:1. La regla:
+    `-fg` es la tinta del color **sólido**, `-ink` es el color oscurecido y va sobre el tinte `-bg`.
+    Lo encontró `visual/a11y.spec.ts`, el único gate que mide contraste.
   - Queda abierto que el marcador tapa contenido y no reserva su espacio (pautas 2 y 17).
 
 ## 0.50.0

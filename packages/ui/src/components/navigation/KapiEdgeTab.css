@@ -40,7 +40,13 @@
   min-height: var(--kapi-ctl-h);
   padding: var(--kapi-space-2) var(--kapi-space-4);
 
-  color: var(--kapi-primary-ink);
+  /* `-fg`, NO `-ink`, y el par importa: `--kapi-primary-fg` es la tinta sobre el primario SÓLIDO
+     (es `#fff`, y es lo que usa `.kapi-btn--primary`), mientras que `--kapi-primary-ink` es el
+     primario oscurecido —`color-mix(… 89%, #000)`— que va sobre `--kapi-primary-bg`, el tinte al
+     12%. Acá estaba `-ink` sobre `--kapi-primary`: violeta sobre violeta, **1.28:1**. Lo encontró
+     `visual/a11y.spec.ts`, que es el único lugar del pipeline que mide contraste (jsdom no resuelve
+     colores computados, así que los tests DOM no lo ven). */
+  color: var(--kapi-primary-fg);
   background: var(--kapi-primary);
   border: 0;
   box-shadow: var(--kapi-shadow-primary);
