@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/access
 
+## 1.0.1 — 2026-12-05
+
+Igual que la `1.0.0` más el arreglo de lint de `KapiTable`. La `1.0.0` se taggeó y **no llegó a
+publicarse**: el gate del release corre `pnpm check` sobre los tres paquetes a la vez —comparten
+tokens y lockfile— y estaba en rojo desde el 2026-11-28 por un warning en `@kapiuara/ui`. Mover un
+tag no se hace, así que la `1.0.0` queda superada y el número que sale al registro es este.
+
 ## 1.0.0 — 2026-12-05
 
 **Primera versión mayor.** No cambia la API: cambia el contrato de versionado. Desde acá, un cambio
