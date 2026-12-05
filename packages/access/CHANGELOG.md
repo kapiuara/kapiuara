@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/access
 
+## 1.0.0 — 2026-12-05
+
+**Primera versión mayor.** No cambia la API: cambia el contrato de versionado. Desde acá, un cambio
+que rompe exige subir el major.
+
+Dicho con todas las letras, porque el número puede prometer de más: el motor es headless, sin
+dependencias de runtime, y **no rompió nunca** en sus versiones publicadas. Pero también es el
+paquete con menos uso real del repo, así que la 1.0 acompaña al resto del ecosistema más de lo que
+certifica kilómetros. Lo que sí garantiza es lo de siempre: un cambio que rompe se va a ver en el
+número.
+
 ## 0.1.1
 
 ### Arreglado
