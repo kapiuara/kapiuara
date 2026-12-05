@@ -7,7 +7,7 @@
 # repetir doce pasos de memoria es justo como se publica "lo que había en la máquina de alguien".
 # Esto es esa secuencia, escrita una vez.
 #
-#   sh scripts/release.sh <paquete> [--dry-run]
+#   pnpm release <paquete> [--dry-run]
 #
 # `--dry-run` corre TODOS los guards y el gate, y frena justo antes de publicar. Es la forma de
 # probar el script sin quemar un número de versión.
@@ -17,14 +17,17 @@
 
 set -eu
 
-RAIZ=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+# Tres niveles: packages/ui/scripts -> raíz del monorepo. Vive acá, y no en una carpeta propia de
+# la raíz, porque es donde el repo ya guarda sus scripts de alcance monorepo (`rename-brand` y
+# compañía) y porque así su test entra en el proyecto `logic` de vitest, que mira `scripts/**/*.test.mjs`.
+RAIZ=$(CDPATH='' cd -- "$(dirname -- "$0")/../../.." && pwd)
 cd "$RAIZ"
 
 PKG=${1:-}
 DRY=${2:-}
 
 if [ -z "$PKG" ]; then
-  echo "uso: sh scripts/release.sh <paquete> [--dry-run]" >&2
+  echo "uso: pnpm release <paquete> [--dry-run]" >&2
   echo "     paquetes: $(ls packages | tr '\n' ' ')" >&2
   exit 2
 fi
@@ -46,24 +49,55 @@ paso "Paquete @kapiuara/$PKG · versión $VERSION · tag esperado $TAG"
 # El workflow saca la versión DEL TAG y la compara contra el package.json. Acá se hace al revés
 # —se parte del package.json y se exige que exista ese tag— porque a mano el riesgo no es taggear
 # mal: es publicar un árbol que nadie taggeó, y que después nadie pueda decir qué commit salió.
+# En `--dry-run` el tag NO es obligatorio, y la razón salió de usar el script: el gate puede fallar,
+# y cada arreglo mueve HEAD e invalida el tag, así que taggear primero quema un número de versión por
+# iteración. El orden sano es dry-run hasta verde, taggear, publicar.
 paso "Guard 1: el tag $TAG existe y apunta a este commit"
-git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1 \
-  || fallo "no existe el tag $TAG. Creálo sobre el commit de main que querés publicar: git tag -a $TAG -m \"@kapiuara/$PKG $VERSION\""
-TAG_COMMIT=$(git rev-parse "$TAG^{commit}")
-HEAD_COMMIT=$(git rev-parse HEAD)
-[ "$TAG_COMMIT" = "$HEAD_COMMIT" ] \
-  || fallo "HEAD ($(git rev-parse --short HEAD)) no es el commit del tag ($(git rev-parse --short "$TAG^{commit}")). Hacé checkout del tag."
-echo "   OK  tag y HEAD son $(git rev-parse --short HEAD)"
+if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
+  [ "$DRY" = "--dry-run" ] \
+    || fallo "no existe el tag $TAG. Creálo sobre el commit de main que querés publicar: git tag -a $TAG -m \"@kapiuara/$PKG $VERSION\""
+  echo "   (dry-run) todavía no existe el tag $TAG; se verifica el resto igual"
+else
+  TAG_COMMIT=$(git rev-parse "$TAG^{commit}")
+  HEAD_COMMIT=$(git rev-parse HEAD)
+  if [ "$TAG_COMMIT" != "$HEAD_COMMIT" ]; then
+    [ "$DRY" = "--dry-run" ] \
+      || fallo "HEAD ($(git rev-parse --short HEAD)) no es el commit del tag ($(git rev-parse --short "$TAG^{commit}")). Hacé checkout del tag."
+    echo "   (dry-run) el tag $TAG apunta a $(git rev-parse --short "$TAG^{commit}") y HEAD es $(git rev-parse --short HEAD)"
+  else
+    echo "   OK  tag y HEAD son $(git rev-parse --short HEAD)"
+  fi
+fi
 
 # ------------------------------------------------- El árbol limpio y publicado == lo que está en git
 # Sin esto, "se publicó el commit X" es mentira: sale lo que haya en el disco.
 paso "El árbol está limpio y sincronizado con el remoto"
-[ -z "$(git status --porcelain)" ] || fallo "hay cambios sin commitear; un publish local sin esto publica lo que había en la máquina de alguien:
+if [ -n "$(git status --porcelain)" ]; then
+  [ "$DRY" = "--dry-run" ] \
+    || fallo "hay cambios sin commitear; un publish local sin esto publica lo que había en la máquina de alguien:
 $(git status --short)"
-git fetch -q origin main
-git merge-base --is-ancestor HEAD origin/main \
-  || fallo "este commit no está en origin/main. Un release sale de main, no de una rama suelta."
-echo "   OK  árbol limpio y el commit está en origin/main"
+  echo "   (dry-run) AVISO: hay cambios sin commitear, así que lo que se verifica NO es lo que se"
+  echo "             publicaría. Sirve para iterar; antes de publicar hay que commitear y repetir."
+else
+  echo "   OK  árbol limpio"
+fi
+
+git fetch -q origin main || fallo "no se pudo traer origin/main del remoto"
+
+# Sin el `else rc=$?` esto confundía dos cosas distintas: `--is-ancestor` devuelve 1 cuando el commit
+# NO es ancestro, pero >1 cuando git falló (una ref que no existe, un repo roto). Mandar los dos al
+# mismo mensaje hacía que un error de git se reportara como "no está en main", que manda a buscar al
+# lugar equivocado.
+if git merge-base --is-ancestor HEAD origin/main; then
+  echo "   OK  el commit está en origin/main"
+else
+  rc=$?
+  [ "$rc" -eq 1 ] \
+    || fallo "git merge-base falló (exit $rc); no se puede saber si el commit está en origin/main"
+  [ "$DRY" = "--dry-run" ] \
+    || fallo "este commit no está en origin/main. Un release sale de main, no de una rama suelta."
+  echo "   (dry-run) este commit todavía no está en origin/main"
+fi
 
 # -------------------------------------------------------- Guard 2: la versión no está publicada ya
 # Falla cerrado: cualquier respuesta que no sea 404 ni 200 frena. Si no se puede saber, no se publica.
@@ -93,7 +127,7 @@ pnpm --filter "@kapiuara/$PKG" check:package
 # ------------------------------------------------------------------------------------- El publish
 if [ "$DRY" = "--dry-run" ]; then
   paso "DRY RUN: todo el gate pasó. NO se publicó nada."
-  echo "   Para publicar de verdad: sh scripts/release.sh $PKG"
+  echo "   Para publicar de verdad: pnpm release $PKG"
   exit 0
 fi
 
