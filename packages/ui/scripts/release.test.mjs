@@ -117,6 +117,24 @@ describe("release.sh: los guards", () => {
   });
 });
 
+describe("release.sh: el 409 de staging no es un fallo", () => {
+  it("deja pasar un staging en curso pero frena con cualquier otro error", () => {
+    // npm publica en DOS fases. Si la primera entró y falta el commit del registro, un intento
+    // posterior contesta 409 «previously staged version», que significa que la versión ya está en
+    // camino. Tratarlo como fallo hace perder un número por nada: pasó en la 0.20.0 y otra vez con
+    // `access@1.0.2`, y las dos veces se resolvió solo. Lo que decide es la relectura del registro.
+    const src = readFileSync(SCRIPT, "utf8");
+    const caso = src.indexOf('*"previously staged version"*)');
+    expect(caso, "desapareció el manejo del staging").toBeGreaterThan(-1);
+
+    // Y lo que NO es staging tiene que seguir frenando: sin esto, la rama de arriba se convierte en
+    // un «cualquier error del publish se ignora».
+    const resto = src.slice(caso);
+    const generico = resto.indexOf("*) fallo");
+    expect(generico, "el caso genérico tiene que llamar a `fallo`").toBeGreaterThan(-1);
+  });
+});
+
 describe("release.sh: el dry-run no puede publicar", () => {
   it("sale antes de la línea del publish", () => {
     // Estructural a propósito: ejercitarlo de verdad pediría pasar el gate entero (minutos) y

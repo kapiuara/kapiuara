@@ -136,8 +136,26 @@ fi
 # published") y termina en VERDE sin publicar nada. El `prepublishOnly` reconstruye `dist` acá, así
 # que no se puede publicar un build viejo. `--no-git-checks` porque el checkout de un tag es un HEAD
 # desacoplado y pnpm si no rechaza publicar.
+# El 409 de staging NO es un fallo del release, y tratarlo como tal hace perder un número de
+# versión por nada. npm publica en dos fases: si la primera entró y falta el commit del lado del
+# registro, un intento posterior contesta `409 Cannot publish over previously staged version` — y eso
+# significa que la versión YA está en camino, no que haya que republicarla. Pasó en la 0.20.0 y
+# volvió a pasar acá con `access@1.0.2`: se resolvió solo. Así que un 409 de staging cae a la
+# verificación de abajo, que es la que decide; cualquier otro error sí frena.
 paso "Publicando @kapiuara/$PKG@$VERSION"
-( cd "packages/$PKG" && pnpm publish --no-git-checks --access public )
+SALIDA_PUBLISH=$( cd "packages/$PKG" && pnpm publish --no-git-checks --access public 2>&1 ) && PUB_RC=0 || PUB_RC=$?
+printf '%s\n' "$SALIDA_PUBLISH"
+if [ "$PUB_RC" -ne 0 ]; then
+  case "$SALIDA_PUBLISH" in
+    *"previously staged version"*)
+      echo ""
+      echo "   AVISO: npm contestó 409 «previously staged version». Eso quiere decir que la versión"
+      echo "   ya entró en su fase de staging y le falta el commit del registro. NO se republica:"
+      echo "   se espera y se vuelve a leer, que es lo que hace el paso siguiente."
+      ;;
+    *) fallo "el publish falló y no es un staging en curso; mirá la salida de arriba" ;;
+  esac
+fi
 
 # --------------------------------------------------------------------- Verificar contra el registro
 # `npm view` NO sirve: después de escribir, el packument sale cacheado de la CDN y `no-cache` no la
