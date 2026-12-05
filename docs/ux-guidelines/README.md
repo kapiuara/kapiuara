@@ -61,19 +61,27 @@ Los diez huecos de la auditoría se cerraron en la 0.48.0, cada uno con su test 
 ### Huecos de `KapiEdgeTab` (auditoría del 2026-12-05, sobre la rama `feat/contrato-de-familia`)
 
 El componente se escribió antes de que estas pautas estuvieran en el repo, así que se auditó aparte.
-Tres huecos cerrados y uno abierto:
+Cinco huecos cerrados y uno abierto:
 
-| Pautas (No) | Qué pasaba                                                                                                                                        | Cómo se cerró                                                                                                                |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 11          | El `:hover` estaba sin guarda de puntero: en táctil un tap deja la sombra PEGADA, porque el dedo no tiene «salir del elemento»                    | El `:hover` pasó a `@media (hover: hover)`; el `:focus-visible` queda afuera, porque en táctil existe con un teclado externo |
-| 116, 113    | El `text-overflow: ellipsis` del label era **código muerto**: un flex item trae `min-width: auto` y sin un techo de ancho nunca se encoge         | `min-width: 0` en el label y `max-width: 40vw` en la raíz, así el corte ocurre y se ve                                       |
-| 17          | Se pegaba al borde del viewport, no del área segura: con un notch quedaba debajo                                                                  | `max(env(safe-area-inset-left), env(safe-area-inset-right))`, el mayor de los dos porque acá el lado es lógico               |
-| 102         | Nada probaba que el anillo de foco del respaldo de `kapi.css` siguiera llegando (declarar `outline` acá lo apagaría, y la sombra no lo reemplaza) | Un test lee el CSS y exige que no se declare `outline`                                                                       |
+| Pautas (No) | Qué pasaba                                                                                                                                                                                  | Cómo se cerró                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 11          | El `:hover` estaba sin guarda de puntero: en táctil un tap deja la sombra PEGADA, porque el dedo no tiene «salir del elemento»                                                              | El `:hover` pasó a `@media (hover: hover)`; el `:focus-visible` queda afuera, porque en táctil existe con un teclado externo  |
+| 116, 113    | El `text-overflow: ellipsis` del label era **código muerto**: un flex item trae `min-width: auto` y sin un techo de ancho nunca se encoge                                                   | `min-width: 0` en el label y `max-width: 40vw` en la raíz, así el corte ocurre y se ve                                        |
+| 17          | Se pegaba al borde del viewport, no del área segura: con un notch quedaba debajo                                                                                                            | `max(env(safe-area-inset-left), env(safe-area-inset-right))`, el mayor de los dos porque acá el lado es lógico                |
+| 102         | Nada probaba que el anillo de foco del respaldo de `kapi.css` siguiera llegando (declarar `outline` acá lo apagaría, y la sombra no lo reemplaza)                                           | Un test lee el CSS y exige que no se declare `outline`                                                                        |
+| 36, 76      | **El texto del marcador era ilegible: contraste 1.28:1** donde AA pide 4.5:1. Pintaba `color: var(--kapi-primary-ink)` sobre `background: var(--kapi-primary)`, o sea violeta sobre violeta | `--kapi-primary-fg` (`#fff`), que es la tinta del primario SÓLIDO; `-ink` es el primario oscurecido y va sobre el tinte `-bg` |
 
 **Hueco abierto — pautas 2 y 17 (`docs/pendientes.md`):** el marcador tapa contenido y no reserva su
 espacio. El botón de reabrir de `KapiContextSlot` sí lo hace: publica `--kapi-reopen-space` y
 `shell.css` lo suma al `padding` del contenido. `KapiEdgeTab` no puede copiarlo tal cual porque se
 usa suelto, fuera del Shell, y una custom property hereda hacia abajo, nunca hacia arriba (ver
 `docs/integracion.md`, punto 3). Cerrarlo pide decidir el mecanismo, así que queda anotado.
+
+**Sobre el último:** lo encontró el gate, no la auditoría a mano, y por eso la tabla de arriba lo
+lista como cubierto por `visual/a11y.spec.ts`. Vale anotar el modo de falla: `pnpm check` entero
+pasaba en verde con un texto invisible, porque `src/test/axe.ts` desactiva `color-contrast` (jsdom
+no resuelve colores computados). La regla del par vale para toda la librería: **`--kapi-X-fg` va
+sobre el color sólido, `--kapi-X-ink` va sobre el tinte `--kapi-X-bg`**; cruzarlos da ~1:1. Se buscó
+el mismo cruce en el resto de `src` y no hay ningún otro caso.
 
 Un hueco nuevo se anota en una tabla igual a esta, y sale en el mismo commit que el arreglo y su test.

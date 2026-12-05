@@ -3,11 +3,17 @@ import { BookMarked, PanelLeft } from "lucide-react";
 
 import { KapiEdgeTab, KapiContextSlot, KapiPanelItem } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
+import "./EdgeTabDemo.css";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
 
 export const EdgeTabDemo = () => {
-  const [abierta, setAbierta] = useState(false);
+  // Arranca ABIERTO a propósito: con el panel cerrado, el único control que lo abre es el marcador
+  // de la izquierda, que es `position: fixed` contra la ventana y queda FUERA del recorte de la
+  // captura (`main.kapi-content`). O sea que la sección se veía como un recuadro vacío, tanto en el
+  // sello visual como para quien entra de primera. Abierto se ve el panel, y cerrarlo hace aparecer
+  // el marcador, que es justamente lo que esta sección explica.
+  const [abierta, setAbierta] = useState(true);
 
   return (
     <DemoPage
@@ -44,11 +50,19 @@ export const EdgeTabDemo = () => {
           que la aplicación tiene que poner el control de reabrir: un marcador de borde es visible sin ocupar
           una cabecera, y queda <strong>un solo control</strong>.
         </p>
-        <KapiContextSlot open={abierta} onOpenChange={setAbierta} collapsedMode="none" title="Navegación">
-          <KapiPanelItem>Introducción</KapiPanelItem>
-          <KapiPanelItem>Instalación</KapiPanelItem>
-          <KapiPanelItem>Componentes</KapiPanelItem>
-        </KapiContextSlot>
+        {/* El panel va dentro de un marco acotado y rotulado, y no suelto en la tarjeta. Motivo:
+            `KapiContextSlot` está pensado para ser HERMANO de `main` dentro de un `KapiShell`, no
+            para vivir en una tarjeta; suelto acá, con el panel cerrado la tarjeta quedaba con un
+            vacío de más de 200px que se leía como un defecto. Encuadrarlo deja claro qué es ese
+            espacio: el lugar donde viviría el panel en una aplicación de verdad. */}
+        <div className="kapi-edgetab-demo__marco">
+          <span className="kapi-muted kapi-edgetab-demo__rotulo">Área del panel en la aplicación</span>
+          <KapiContextSlot open={abierta} onOpenChange={setAbierta} collapsedMode="none" title="Navegación">
+            <KapiPanelItem>Introducción</KapiPanelItem>
+            <KapiPanelItem>Instalación</KapiPanelItem>
+            <KapiPanelItem>Componentes</KapiPanelItem>
+          </KapiContextSlot>
+        </div>
       </div>
 
       {/* Queda MONTADO con el panel abierto, y eso no es un descuido: desmontarlo en el click
