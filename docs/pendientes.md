@@ -45,7 +45,7 @@ Lo que le queda propio a `KapiEdgeTab` es lo que el `reopen` no hace: un marcado
 etiqueta de texto**, para colgar una acción cualquiera, no el panel. Ese caso hoy no tiene consumidor,
 y por eso el punto 2 no es urgente.
 
-## 2. El componente no está publicado
+## 2. El componente está publicado, pero nadie lo usa todavía
 
 La corrida visual **ya se hizo** (2026-12-05, con la máquina en `load average` 2,26): 498 pruebas en
 verde dentro de la imagen de Playwright, una captura nueva (`light-estructura-marcador-borde.png`) y
@@ -59,8 +59,14 @@ typecheck, el lint y dos revisiones completas habían pasado en verde encima, po
 desactiva `color-contrast` (jsdom no resuelve colores computados). Está arreglado y anotado en
 `docs/ux-guidelines/README.md`.
 
-**Lo que falta para publicar es la decisión, no una corrida:** la rama no está pusheada y el
-componente no tiene consumidor (ver el punto 1). Dos avisos del `CLAUDE.md` siguen valiendo para la
+**Publicado en `@kapiuara/ui@1.0.0`** (2026-12-05): `feat/contrato-de-familia` se mergeó a `main` y
+salió a npm. Lo que sigue abierto no es la publicación sino el consumidor: **ningún proyecto lo usa**
+(ver el punto 1), así que el componente está en la librería sin uso real que lo valide.
+
+Y hay una consecuencia del salto a 1.0 que conviene tener presente: los cuatro consumidores lo
+declaran con un rango `^0.x`, que **no cruza un major**, así que ninguno va a recibir la `1.0.0` por
+su cuenta. Subir cada rango es un paso a mano, proyecto por proyecto. Dos avisos del `CLAUDE.md`
+siguen valiendo para la
 próxima vez: una sola corrida pesada a la vez, y **bajo carga `captureContent` puede agrandar el
 viewport, así que un `--update` en ese estado escribe una baseline equivocada**.
 
