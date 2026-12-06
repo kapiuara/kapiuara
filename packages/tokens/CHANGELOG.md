@@ -7,6 +7,9 @@
 - **`--kapi-scroll-offset` (12px)**: el aire arriba de un destino de ancla (un título al que salta
   un enlace `#seccion` o el índice), para que no quede pegado al borde ni debajo de una cabecera
   pegajosa. Una app con cabecera sticky lo sube a su alto.
+- **`--kapi-code-variable`**: el color de las variables en el código resaltado (`$HOME`, `$x`,
+  `--var`), con override oscuro; AA sobre el fondo del código y la tarjeta en los dos temas, como el
+  resto de la paleta `--kapi-code-*`.
 
 ## 1.1.0 — 2026-12-06
 

@@ -61,30 +61,71 @@
    app asigna esos mismos tokens a sus clases. Especificidad baja (`:where`) para que el tema del
    highlighter, si la app lo carga, gane. */
 :where(.kapi .kapi-codeblock__code) {
-  :where(.token.keyword, .hljs-keyword, .hljs-built_in, .hljs-literal) {
+  :where(.token.keyword, .token.atrule, .token.important, .hljs-keyword, .hljs-built_in, .hljs-literal) {
     color: var(--kapi-code-keyword);
   }
-  :where(.token.string, .token.char, .token.template-string, .hljs-string, .hljs-regexp) {
+  :where(
+    .token.string,
+    .token.char,
+    .token.template-string,
+    .token.attr-value,
+    .token.regex,
+    .token.url,
+    .token.inserted,
+    .hljs-string,
+    .hljs-regexp,
+    .hljs-link,
+    .hljs-addition
+  ) {
     color: var(--kapi-code-string);
   }
-  :where(.token.number, .token.boolean, .token.constant, .hljs-number) {
+  :where(.token.number, .token.boolean, .token.constant, .token.symbol, .hljs-number, .hljs-symbol) {
     color: var(--kapi-code-number);
   }
-  :where(.token.comment, .token.prolog, .token.doctype, .hljs-comment, .hljs-meta) {
+  :where(.token.comment, .token.prolog, .token.doctype, .token.cdata, .hljs-comment, .hljs-meta) {
     color: var(--kapi-code-comment);
     font-style: italic;
   }
   :where(.token.function, .hljs-title.function_, .hljs-function .hljs-title) {
     color: var(--kapi-code-function);
   }
-  :where(.token.class-name, .token.tag, .token.builtin, .hljs-type, .hljs-title.class_, .hljs-name) {
+  :where(
+    .token.class-name,
+    .token.tag,
+    .token.builtin,
+    .token.namespace,
+    .hljs-type,
+    .hljs-title.class_,
+    .hljs-name
+  ) {
     color: var(--kapi-code-type);
   }
-  :where(.token.property, .token.attr-name, .token.selector, .hljs-attr, .hljs-attribute, .hljs-property) {
+  :where(
+    .token.property,
+    .token.attr-name,
+    .token.selector,
+    .token.entity,
+    .token.deleted,
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-property,
+    .hljs-selector-class,
+    .hljs-selector-id,
+    .hljs-deletion
+  ) {
     color: var(--kapi-code-property);
   }
   :where(.token.punctuation, .token.operator, .hljs-punctuation, .hljs-operator) {
     color: var(--kapi-code-punctuation);
+  }
+  :where(.token.variable, .token.parameter, .hljs-variable, .hljs-template-variable, .hljs-params) {
+    color: var(--kapi-code-variable);
+  }
+  :where(.token.bold, .hljs-strong) {
+    font-weight: 700;
+  }
+  :where(.token.italic, .hljs-emphasis) {
+    font-style: italic;
   }
 }
 

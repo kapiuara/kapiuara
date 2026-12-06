@@ -196,7 +196,8 @@ export type KapiTokenName =
   | "--kapi-code-function"
   | "--kapi-code-type"
   | "--kapi-code-property"
-  | "--kapi-code-punctuation";
+  | "--kapi-code-punctuation"
+  | "--kapi-code-variable";
 
 /** Valores del tema claro, por nombre de token. Espejo del bloque `.kapi` de tokens.css. */
 export const tokens: Readonly<Record<KapiTokenName, string>> = {
@@ -473,7 +474,9 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** propiedades, atributos, claves */
   "--kapi-code-property": "#a12d68",
   /** llaves, comas, operadores */
-  "--kapi-code-punctuation": "#575371"
+  "--kapi-code-punctuation": "#575371",
+  /** variables ($HOME, $x, --var) */
+  "--kapi-code-variable": "#b3261e"
 };
 
 /** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
@@ -592,5 +595,6 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-code-function": "#8dbdff",
   "--kapi-code-type": "#6dd3d3",
   "--kapi-code-property": "#f29cc6",
-  "--kapi-code-punctuation": "#c6c2da"
+  "--kapi-code-punctuation": "#c6c2da",
+  "--kapi-code-variable": "#ff9c8a"
 };

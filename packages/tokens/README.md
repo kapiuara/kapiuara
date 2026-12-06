@@ -1,7 +1,7 @@
 # @kapiuara/tokens
 
-Fuente única de verdad de los design tokens del ecosistema: **194 tokens** `--kapi-*`, de los
-cuales **107** cambian con el tema y tienen su override oscuro.
+Fuente única de verdad de los design tokens del ecosistema: **195 tokens** `--kapi-*`, de los
+cuales **108** cambian con el tema y tienen su override oscuro.
 
 Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregás un token y no los
 actualizás, `pnpm check` te lo dice.
