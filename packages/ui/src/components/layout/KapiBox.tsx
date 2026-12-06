@@ -38,7 +38,8 @@ export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
   minHeight?: number | string | undefined;
   /**
    * Medida: ancho máximo de la caja, que ocupa todo el ancho hasta ahí. Un nombre de la escala
-   * (`"sm"` … `"xl"`), número = px o largo CSS (`"70ch"`, `"32.5rem"`). `"full"` u omitido: sin tope.
+   * (`"sm"` … `"xl"`) o de uso (`"narrow"` 420px, `"form"` 620px, `"reading"` 720px). `"full"` u
+   * omitido: sin tope. Número = px o largo CSS siguen andando, en desuso.
    */
   maxWidth?: KapiWidth | undefined;
   /**

@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Agregado
+
+- **Anchos con nombre de uso: `--kapi-width-narrow` (420px), `--kapi-width-form` (620px) y
+  `--kapi-width-reading` (720px)**: un formulario corto o un aviso, un formulario de una columna y la
+  medida de lectura de un texto largo. Los usan los `maxWidth`/`contentWidth` con nombre de
+  `@kapiuara/ui`.
+
 ## 1.2.0 — 2026-12-06
 
 ### Agregado

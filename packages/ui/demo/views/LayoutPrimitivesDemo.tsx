@@ -146,5 +146,16 @@ export const LayoutPrimitivesDemo = () => (
       </span>
     </DemoCard>
     <ColumnGridSections />
+    <DemoCard title="2.0 · anchos con nombre: maxWidth form · reading · narrow, sideWidth narrow">
+      <KapiBox maxWidth="narrow" className="kapi-card">
+        narrow · 420px: un formulario corto o un aviso
+      </KapiBox>
+      <KapiBox maxWidth="form" className="kapi-card">
+        form · 620px: un formulario de una columna
+      </KapiBox>
+      <KapiSplit side={<Box>Filtros</Box>} sideWidth="narrow" mainWidth="reading">
+        <Box>reading · el texto largo al lado de unos filtros, en la medida de lectura</Box>
+      </KapiSplit>
+    </DemoCard>
   </DemoPage>
 );
