@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
@@ -23,5 +25,18 @@ describe("KapiPerson", () => {
     const root = screen.getByTestId("p");
     expect(root.querySelector(".kapi-person__detail")).toBeNull();
     expect(root.querySelector(".kapi-avatar")).toHaveClass("kapi-avatar--lg");
+  });
+});
+
+describe("KapiPerson en una celda de tabla", () => {
+  // jsdom no mide: lo medido en Chrome (celda fija de 180px con un correo de 286px) fue que el
+  // detalle pisaba la celda de al lado. El corte con «…» lo resuelve sin tocar la lista ni la
+  // columna `flex`, donde el texto sigue partiendo.
+  const css = readFileSync(join(import.meta.dirname, "KapiPerson.css"), "utf8");
+  it.each(["name", "detail"])("%s se corta con «…» si no puede partir, y parte si puede", (parte) => {
+    const regla = new RegExp(`\\.kapi-person__${parte} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+    expect(regla).toMatch(/overflow-wrap: anywhere;/);
+    expect(regla).toMatch(/overflow: hidden;/);
+    expect(regla).toMatch(/text-overflow: ellipsis;/);
   });
 });

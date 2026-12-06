@@ -1,5 +1,7 @@
 /* KapiPerson · avatar + nombre + una línea de detalle: la celda de una persona en una tabla o una
-   lista. El texto parte en cualquier punto (un correo largo) en vez de ensanchar la columna. */
+   lista. Donde el texto puede partir (una lista, una columna `flex`) parte en cualquier punto (un
+   correo largo). En una celda de tabla, que no parte líneas, se corta con «…» cuando la columna
+   tiene un ancho fijo (fijada o redimensionada) en vez de pisar la celda de al lado. */
 .kapi {
   .kapi-person {
     display: flex;
@@ -16,10 +18,14 @@
     font-weight: 600;
     color: var(--kapi-ink);
     overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .kapi-person__detail {
     font-size: var(--kapi-fs-sm);
     color: var(--kapi-muted);
     overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
