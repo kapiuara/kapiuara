@@ -2033,6 +2033,19 @@ const [nodes, setNodes] = useState(UNIDADES);
 - Su nombre accesible nombra al nodo (`labels.actions`, «Acciones de {label}»): «Más acciones» repetido por fila
   no le sirve a nadie que navegue por lista de botones.
 
+## Árbol de navegación: `wrap`, `guides` y `strongRoots`
+
+```tsx
+<KapiTree aria-label="Documentos" nodes={secciones} wrap guides strongRoots />
+```
+
+- `wrap` parte las etiquetas largas en renglones en vez de cortarlas con «…»; el chevron queda con el primero.
+- `guides` dibuja una línea por grupo bajo el chevron del padre. No aplica con `virtual` (lista plana).
+- `strongRoots` pone el primer nivel en seminegrita y tinta plena; el nodo seleccionado conserva su estilo.
+
+Las tres son clases modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`): no hace falta
+pisar `.kapi-tree__*` desde la app.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx

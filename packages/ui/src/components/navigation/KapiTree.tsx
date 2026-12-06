@@ -160,6 +160,18 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * @default 400
    */
   maxHeight?: number | string | undefined;
+  /**
+   * Las etiquetas largas se parten en renglones en vez de cortarse con «…»: para un árbol de navegación
+   * donde el nombre entero es lo que dice a dónde lleva. El chevron queda alineado con el primer renglón.
+   */
+  wrap?: boolean | undefined;
+  /**
+   * Una línea vertical por grupo, bajo el chevron del padre: en un árbol hondo se ve a qué rama pertenece
+   * cada nodo. Sin efecto con `virtual`, que dibuja la lista plana.
+   */
+  guides?: boolean | undefined;
+  /** Los nodos de primer nivel pesan más (seminegrita, tinta plena): son el mapa de secciones del árbol. */
+  strongRoots?: boolean | undefined;
 };
 
 /** Alto estimado de un nodo del árbol virtual (una línea, `--kapi-ctl-h-sm` + separación), en px. */
@@ -191,6 +203,9 @@ export function KapiTree<T = unknown, Id extends string = string>({
   labels,
   virtual = false,
   maxHeight = VIRTUAL_VIEW_HEIGHT,
+  wrap = false,
+  guides = false,
+  strongRoots = false,
   className,
   style,
   ref,
@@ -523,7 +538,9 @@ export function KapiTree<T = unknown, Id extends string = string>({
        * `aria-setsize` y `aria-posinset` en cada nodo. La prueba está en el propio modo virtual,
        * que ya dibuja la lista entera PLANA, sin un solo `role="group"`, y se anuncia bien.
        */
-      <li key={node.id} role="none">
+      /* El nivel va en el `<li>` y no en la fila: la fila lo hereda para su sangría y el grupo de
+         hijos, que es hermano de la fila, lo hereda del padre para dibujar su guía (`guides`). */
+      <li key={node.id} role="none" style={{ "--kapi-tree-level": info.level } as CSSProperties}>
         <div
           ref={(el) => {
             if (el) items.current.set(node.id, el);
@@ -550,11 +567,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
           aria-busy={loading || undefined}
           tabIndex={tabStop === node.id ? 0 : -1}
         >
-          <div
-            {...slot(TREE_SLOTS, "row", classNames)}
-            style={{ "--kapi-tree-level": info.level } as CSSProperties}
-            onClick={() => select(node)}
-          >
+          <div {...slot(TREE_SLOTS, "row", classNames)} onClick={() => select(node)}>
             {expandable ? (
               <span
                 {...slot(TREE_SLOTS, "toggle", classNames)}
@@ -726,7 +739,16 @@ export function KapiTree<T = unknown, Id extends string = string>({
         role="tree"
         aria-multiselectable={multiple || undefined}
         ref={virtual ? mergedRef : ref}
-        {...slot(TREE_SLOTS, "root", classNames, virtual && "kapi-tree--virtual", className)}
+        {...slot(
+          TREE_SLOTS,
+          "root",
+          classNames,
+          virtual && "kapi-tree--virtual",
+          wrap && "kapi-tree--wrap",
+          guides && !virtual && "kapi-tree--guides",
+          strongRoots && "kapi-tree--strong-roots",
+          className
+        )}
         style={virtual ? { maxHeight, ...style } : style}
         {...(tabStopDrawn ? {} : { tabIndex: 0 })}
         onKeyDown={handleKeyDown}
