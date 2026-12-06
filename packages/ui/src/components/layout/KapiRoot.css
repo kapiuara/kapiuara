@@ -89,3 +89,12 @@
     --kapi-neutral-border: #888 !important;
   }
 }
+
+/* En un teléfono los pasos grandes de la escala con nombre se achican: `"lg"` 20 → 16px, `"xl"`
+   32 → 20px. Todo `gap`/`pad` con nombre se aprieta solo en una pantalla angosta. */
+@media (max-width: 575px) {
+  .kapi {
+    --kapi-space-lg: var(--kapi-space-8);
+    --kapi-space-xl: var(--kapi-space-10);
+  }
+}

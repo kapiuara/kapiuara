@@ -157,3 +157,40 @@ describe("KapiOffcanvas (DOM)", () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });
+
+describe("KapiOffcanvas sheetBelow", () => {
+  const conPantalla = (angosta: boolean) =>
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: angosta && query.includes("max-width: 480px"),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {}
+        }) as unknown as MediaQueryList
+    );
+
+  it("en una pantalla angosta se abre desde abajo con 85 % de alto", () => {
+    const spy = conPantalla(true);
+    renderKapi(
+      <KapiOffcanvas open onClose={() => {}} title="Filtros" sheetBelow="sm" width={420}>
+        x
+      </KapiOffcanvas>
+    );
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog).toHaveAttribute("data-side", "bottom");
+    expect(dialog.style.getPropertyValue("--kapi-offc-height")).toBe("85%");
+    spy.mockRestore();
+  });
+
+  it("en una ancha, o sin sheetBelow, desde su borde de siempre", () => {
+    const spy = conPantalla(false);
+    renderKapi(
+      <KapiOffcanvas open onClose={() => {}} title="Filtros" sheetBelow="sm">
+        x
+      </KapiOffcanvas>
+    );
+    expect(document.querySelector("dialog")).not.toHaveAttribute("data-side");
+    spy.mockRestore();
+  });
+});

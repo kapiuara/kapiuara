@@ -60,6 +60,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { OFFCANVAS_SLOTS as SLOTS } from "./offcanvasSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 
 /**
@@ -137,6 +138,13 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
    * @default "md"
    */
   fullWidthBelow?: KapiOffcanvasFullWidthBelow | undefined;
+  /**
+   * En una pantalla angosta se abre desde ABAJO, como una hoja (`"sm"` ≤480px, `"md"` ≤768px), con
+   * 85 % de alto salvo que `height` diga otro; en una ancha, desde `side`. Reemplaza el
+   * `useMediaQuery` de la app que elegía el borde según el teléfono.
+   * @default false
+   */
+  sheetBelow?: KapiOffcanvasFullWidthBelow | undefined;
   /** Alto de la tarjeta (sólo `top` / `bottom`): number (px) o string CSS. Default `"60vh"`. Se ignora en `left` / `right`. */
   height?: number | string | undefined;
   /** Cuánto se achica este panel por cada panel abierto encima (0.04 = 4 %). Default 0.04. */
@@ -198,9 +206,10 @@ const OffcanvasDialog = ({
   subtitle,
   children,
   footer,
-  side: sideProp,
+  side: sideAsked,
   width = DEFAULT_OFFCANVAS_WIDTH,
-  height,
+  height: heightAsked,
+  sheetBelow = false,
   fullWidthBelow = "md",
   pushRatio = DEFAULT_PUSH_RATIO,
   pushOffset = DEFAULT_PUSH_OFFSET,
@@ -225,6 +234,12 @@ const OffcanvasDialog = ({
   const closeLabel = closeLabelProp ?? tx.close;
   const titleId = useId();
   const companionTitleId = useId();
+  // `sheetBelow`: en una pantalla angosta, una hoja desde abajo (85 % de alto si no dicen otro).
+  const sheet = useMediaQuery(
+    sheetBelow === false ? "not all" : `(max-width: ${sheetBelow === "sm" ? 480 : 768}px)`
+  );
+  const sideProp = sheet ? "bottom" : sideAsked;
+  const height = sheet && heightAsked === undefined ? "85%" : heightAsked;
   const side = normalizeSide(sideProp);
   const panelRef = useRef<HTMLDivElement>(null);
   const stack = useSyncExternalStore(

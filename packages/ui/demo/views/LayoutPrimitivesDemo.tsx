@@ -180,5 +180,15 @@ export const LayoutPrimitivesDemo = () => (
         <Box>Sección</Box>
       </KapiStack>
     </DemoCard>
+    <DemoCard title="2.0 · KapiSplit collapse hide (achicá la ventana)">
+      <KapiSplit
+        side={<Box>Filtros</Box>}
+        sideWidth="narrow"
+        collapse="hide"
+        sideFallback={<Box>Botón «Filtros»</Box>}
+      >
+        <Box>Resultados</Box>
+      </KapiSplit>
+    </DemoCard>
   </DemoPage>
 );

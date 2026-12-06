@@ -82,6 +82,19 @@
   font-size: var(--kapi-fs-5xl);
   line-height: 1.15;
 }
+/* En un teléfono los títulos grandes bajan un paso: 36 → 28, 28 → 22, 22 → 19px. La app no elige el
+   tamaño según el ancho. */
+@media (max-width: 575px) {
+  .kapi .kapi-text.kapi-text--5xl {
+    font-size: var(--kapi-fs-4xl);
+  }
+  .kapi .kapi-text.kapi-text--4xl {
+    font-size: var(--kapi-fs-3xl);
+  }
+  .kapi .kapi-text.kapi-text--3xl {
+    font-size: var(--kapi-fs-2xl);
+  }
+}
 
 /* `break`: cómo parte una palabra que no entra. */
 .kapi .kapi-text.kapi-text--break-word {

@@ -10,6 +10,7 @@ const MAX = 900;
 export const OffcanvasResizeDemo = () => {
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(DEFAULT_OFFCANVAS_WIDTH);
+  const [hoja, setHoja] = useState(false);
 
   return (
     <DemoPage
@@ -46,6 +47,18 @@ export const OffcanvasResizeDemo = () => {
           Mínimo: {MIN}px · Máximo: {MAX}px
         </p>
       </KapiOffcanvas>
+      <DemoCard title="2.0 · sheetBelow: una hoja desde abajo en un teléfono">
+        <KapiButton onClick={() => setHoja(true)}>Abrir filtros</KapiButton>
+        <KapiOffcanvas
+          open={hoja}
+          onClose={() => setHoja(false)}
+          title="Filtros"
+          width="narrow"
+          sheetBelow="sm"
+        >
+          En una pantalla ancha sale desde la derecha con 420px; en un teléfono, desde abajo con 85 % de alto.
+        </KapiOffcanvas>
+      </DemoCard>
     </DemoPage>
   );
 };
