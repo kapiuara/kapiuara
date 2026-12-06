@@ -130,6 +130,11 @@
   el nombre accesible sigue siendo el `title`). Partes nuevas `kapi-appbar__search` y
   `kapi-appbar__short`; tipo nuevo `KapiAppBarNavAlign`.
 
+- **`KapiAppFrame footer`**: el pie del contenido (el de una página pública) va dentro del `<main>`
+  después de la página y queda abajo de todo aunque la página sea corta. Parte nueva
+  `kapi-frame__footer`. Reemplaza la página en columna con `min-height` calculado que una app
+  escribía para empujar su pie.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

@@ -6,5 +6,6 @@ export const FRAME_SLOTS = defineSlots("frame", {
   header: "kapi-frame__header",
   body: "kapi-frame__body",
   content: "kapi-frame__content",
-  column: "kapi-frame__column"
+  column: "kapi-frame__column",
+  footer: "kapi-frame__footer"
 } as const);

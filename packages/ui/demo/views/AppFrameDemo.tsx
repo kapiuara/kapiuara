@@ -1,4 +1,4 @@
-import { KapiAppFrame, KapiButton, KapiCluster, KapiContextSlot, KapiTree } from "@kapiuara/ui";
+import { KapiText, KapiAppFrame, KapiButton, KapiCluster, KapiContextSlot, KapiTree } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
@@ -76,6 +76,18 @@ export const AppFrameDemo = () => (
           Vista de impresión
         </KapiButton>
       </KapiCluster>
+    </DemoCard>
+
+    <DemoCard title="Pie abajo de todo (footer)">
+      <Caja>
+        <KapiAppFrame
+          header={<Cabecera />}
+          headerHeight={52}
+          footer={<KapiText muted>Institución · Contacto</KapiText>}
+        >
+          <p>Una página corta: el pie queda abajo igual.</p>
+        </KapiAppFrame>
+      </Caja>
     </DemoCard>
 
     <DemoCard title="Con cabecera y panel">
