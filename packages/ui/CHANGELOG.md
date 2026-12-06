@@ -13,6 +13,15 @@
   El nivel `--kapi-tree-level` pasa de la fila al `<li>` que la envuelve, así el grupo de hijos lo
   hereda del padre.
 
+- **`KapiAppFrame` y `KapiShell` se imprimen como documento.** Un `@media print` propio de cada
+  marco: la raíz, el marco, el cuerpo y el contenido pasan a crecer con lo que tienen (antes salía
+  sólo lo que entraba en una pantalla), la cabecera, el rail, los paneles y sus botones de plegar
+  no se imprimen, y el contenido va a todo el ancho, sin el engaste de `surface="inset"`, sin el
+  relleno de `layout="fixed"` ni el tope de `contentWidth`. `kapi-noprint` vale en cualquier página
+  del marco, no sólo con `prose.css`. Sin `!important`: reemplaza las anulaciones de `.kapi-frame*`
+  que una app de documentos escribía para imprimir. Los enlaces de una `KapiCallout` también salen
+  en negro.
+
 ## 1.1.0 — 2026-12-06
 
 ### Agregado

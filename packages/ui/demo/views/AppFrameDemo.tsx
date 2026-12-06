@@ -65,6 +65,19 @@ export const AppFrameDemo = () => (
     title="Marco de aplicación"
     subtitle="Cabecera arriba, panel al costado y el contenido en el medio. El marco resuelve dónde va cada cosa; el panel lo ponés vos, así que sirve con un KapiContextSlot, un KapiRail o tu propia navegación."
   >
+    <DemoCard title="Impresión: el marco fluye en papel">
+      <KapiCluster gap="md">
+        <p className="kapi-muted">
+          Al imprimir, KapiAppFrame y KapiShell dejan de medir una pantalla: el contenido fluye a todo el
+          ancho, y la cabecera, los paneles y lo marcado con <code className="kapi-code">kapi-noprint</code>{" "}
+          no salen.
+        </p>
+        <KapiButton variant="outline" size="sm" className="kapi-noprint" onClick={() => window.print()}>
+          Vista de impresión
+        </KapiButton>
+      </KapiCluster>
+    </DemoCard>
+
     <DemoCard title="Con cabecera y panel">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
         El panel es un KapiContextSlot: trae ancho configurable, colapso a riel y redimensionado. El marco no

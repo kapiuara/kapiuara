@@ -72,7 +72,8 @@
       border-inline-start-width: 4px;
     }
     .kapi-callout__ico,
-    .kapi-callout__title {
+    .kapi-callout__title,
+    .kapi-callout__content a {
       color: #000;
     }
   }

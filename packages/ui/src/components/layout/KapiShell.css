@@ -35,3 +35,36 @@
     margin-inline-end: 0;
   }
 }
+
+/*
+ * Impresión: en papel la cáscara no es una fila del alto de la ventana con el `<main>` scrolleando
+ * adentro, es un documento que fluye. La raíz y el contenido crecen con lo que tienen; el rail, los
+ * paneles y sus botones de plegar no se imprimen; y el contenido va a todo el ancho, sin el engaste
+ * de `surface="inset"`. Vale para cualquier página (`prose.css` ya lo hacía, pero sólo con un
+ * `.kapi-prose` adentro). Lo demás que la app no quiera impreso lleva `kapi-noprint`.
+ *
+ * `:has(> .kapi-content)` reconoce la raíz de la cáscara: `KapiRoot` emite la misma clase `kapi`.
+ * Sin `!important`: la especificidad empata con la de `surface="inset"` y la regla va después.
+ */
+@media print {
+  .kapi:not(.kapi--embed):has(> .kapi-content) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .kapi:has(> .kapi-content) > :is(.kapi-rail, .kapi-ctxslot),
+  .kapi:has(> .kapi-content) :is(.kapi-ctxslot__reopen, .kapi-paneltoggle, .kapi-noprint) {
+    display: none;
+  }
+
+  .kapi:has(> .kapi-content) > .kapi-content {
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+}
