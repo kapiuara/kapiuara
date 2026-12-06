@@ -1047,6 +1047,10 @@ const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del com
   su propia fuente, la marca pierde las dos: elegir familia suele ser una decisión de accesibilidad y dejarle los
   titulares a la marca la dejaría a medias. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
   que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
+- **El tamaño de texto base.** La raíz hereda el tamaño y el interlineado de la página. Para fijarlos sin CSS en
+  `body`, van en el tema: `brandTheme={{ textSize: "0.9375rem", lineHeight: "1.6" }}` (con `{ light, dark }`, en
+  los dos). Emiten `--kapi-text-size` y `--kapi-text-lh`; la escala de los componentes (`--kapi-fs-*`) no se
+  mueve. Usá `rem` o `px`: un `em` se multiplicaría en cada raíz anidada.
 - **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Con
   `theme` puesto, el interruptor de tema pasa a ser de la app: un `setTheme()` de un componente de
   adentro guarda la preferencia pero no mueve nada, así que un botón propio parecería roto. Sin eso cada una

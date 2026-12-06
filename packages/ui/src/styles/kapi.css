@@ -135,6 +135,8 @@
 
 .kapi {
   font-family: var(--kapi-font);
+  font-size: var(--kapi-text-size, inherit);
+  line-height: var(--kapi-text-lh, inherit);
   color: var(--kapi-ink);
   background: var(--kapi-bg);
   /* A long URL or id breaks instead of overflowing its box; `break-word` keeps table sizing. */

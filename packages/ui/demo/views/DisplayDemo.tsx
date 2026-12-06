@@ -35,6 +35,7 @@ import { KapiImageFrame } from "../../src/components/display/KapiImageFrame";
 import { KapiFlowFrame, KapiFlowNode } from "../../src/components/display/KapiFlow";
 import { KapiHeadingAnchor } from "../../src/components/display/KapiHeadingAnchor";
 import { KapiTitle } from "../../src/components/display/KapiTitle";
+import { KapiRoot } from "../../src/components/layout/KapiRoot";
 
 const LOGO_DEMO =
   "data:image/svg+xml;utf8," +
@@ -164,6 +165,13 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="brandTheme textSize · tamaño de texto base de una raíz">
+        <KapiRoot brandTheme={{ textSize: "1.125rem", lineHeight: "1.8" }}>
+          <p>
+            Este párrafo hereda 18px con interlineado 1.8 de su raíz; los componentes conservan su escala.
+          </p>
+        </KapiRoot>
+      </DemoCard>
       <DemoCard title="KapiHeadingAnchor · el # de un título (pasá el mouse)">
         <KapiTitle level={3} id="demo-ancla-alta">
           Alta de usuarios <KapiHeadingAnchor target="demo-ancla-alta" />
