@@ -50,12 +50,13 @@ label`…) se envuelve en un `KapiField`, que dibuja lo mismo.
   el riel cae abajo de borde a borde, como en `KapiShell`, y el flotante que reabre un panel plegado
   se apoya encima de esa barra (`--kapi-ctxslot-fab-floor`), cosa que sólo pasaba con el riel de
   `KapiShell`. `layout="fixed"` no cambia.
-- **El contenido de `KapiAppFrame` es una columna flex**, como el de `KapiShell`: `KapiStack fill` y
-  `KapiTable fill` toman el alto del `<main>` y scrollea sólo la tabla. Antes era un bloque y `fill`
-  no tenía de quién tomar el alto. Los hijos conservan su alto cuando la página desborda (una regla
-  `flex-shrink: 0` de especificidad cero), así que nada se encoge que antes no se encogiera; lo que
-  pide llenar (`fill`, un `flex: 1` de la app) gana. Diferencia con el bloque: los márgenes verticales
-  entre hijos ya no se colapsan.
+- **`KapiAppFrame` deja llenar el alto con `fill`.** Cuando el contenido tiene como hijo un
+  `KapiStack fill` o un `KapiTable fill`, pasa a ser una columna flex, como el de `KapiShell`: la
+  pantalla de listado toma el alto del `<main>` y scrollea sólo la tabla. Antes era siempre un bloque
+  y `fill` no tenía de quién tomar el alto. Sin un hijo así el contenido sigue siendo un bloque, así
+  que ninguna otra página cambia: ni el ancho de un hijo centrado con `max-width`, ni el colapso de
+  márgenes entre un título y su párrafo. Los hermanos del que llena conservan su alto
+  (`flex-shrink: 0` de especificidad cero).
 - **`KapiTable card` dentro de una `KapiCard` va plana**: sin relleno, radio, fondo ni sombra, para
   no dibujar una tarjeta dentro de otra. La tabla conserva su pie y su barra.
 - **Una fila de filtros con campos etiquetados alinea sus controles por abajo.** `.kapi-filters`

@@ -134,14 +134,22 @@ describe("2 y 3. KapiAppFrame: cuerpo en columna en el celular y contenido como 
     expect(valor(cuerpo(sinMedia(css), ".kapi .kapi-frame__body"), "flex-direction")).toBeUndefined();
   });
 
-  it("el contenido es una columna flex, así `KapiStack fill` y `KapiTable fill` toman su alto", () => {
+  const LLENA = ".kapi .kapi-frame__content:has(> .kapi-stackx--fill, > .kapi-table-shell--fill)";
+
+  it("sin un hijo que pida llenar, el contenido sigue siendo un bloque (márgenes y anchos de siempre)", () => {
     const contenido = cuerpo(sinMedia(css), ".kapi .kapi-frame__content");
+    expect(valor(contenido, "display")).toBeUndefined();
+    expect(valor(contenido, "flex-direction")).toBeUndefined();
+  });
+
+  it("con `KapiStack fill` o `KapiTable fill` como hijo, el contenido es una columna flex", () => {
+    const contenido = cuerpo(sinMedia(css), LLENA);
     expect(valor(contenido, "display")).toBe("flex");
     expect(valor(contenido, "flex-direction")).toBe("column");
   });
 
-  it("sus hijos no se aplastan salvo que pidan llenar: `flex-shrink: 0` con especificidad cero", () => {
-    expect(valor(cuerpo(sinMedia(css), ":where(.kapi .kapi-frame__content > *)"), "flex-shrink")).toBe("0");
+  it("ahí los hermanos no se aplastan salvo que pidan llenar: `flex-shrink: 0` con especificidad cero", () => {
+    expect(valor(cuerpo(sinMedia(css), `:where(${LLENA} > *)`), "flex-shrink")).toBe("0");
   });
 
   it("con un riel en el cuerpo, el flotante de reabrir se apoya sobre la barra del riel", () => {
