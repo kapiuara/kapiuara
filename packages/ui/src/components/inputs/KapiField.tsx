@@ -3,6 +3,7 @@ import {
   useContext,
   useId,
   useMemo,
+  type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
   type Ref
@@ -24,6 +25,7 @@ import {
   type KapiFieldVisualStatus
 } from "./fieldLogic";
 import { present } from "./inputLogic";
+import { lengthValue } from "../layout/layoutPrimitives";
 
 /**
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
@@ -68,8 +70,41 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   status?: KapiFieldStatus | undefined;
   /** Solo lectura: el control que va adentro se enfoca y se copia, pero no se edita ni se abre. */
   readOnly?: boolean | undefined;
+  /**
+   * Ancho del campo (número = px, string tal cual: `"20rem"`). Para una fila de filtros
+   * (`.kapi-filters`) o un `KapiCluster`, sin `style` inline.
+   */
+  width?: number | string | undefined;
+  /** Ancho mínimo del campo (número = px, string tal cual): en una fila que baja de línea, no se achica de ahí. */
+  minWidth?: number | string | undefined;
+  /**
+   * Crece con el espacio libre de la fila: `true` reparte en partes iguales (`flex: 1`), un número es
+   * la proporción (`grow={2}` toma el doble que un `grow`). Junto con `minWidth`, el campo se estira
+   * y baja de línea al llegar a su mínimo.
+   */
+  grow?: boolean | number | undefined;
   /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
   children: ReactNode;
+};
+
+/**
+ * Estilo de tamaño del contenedor: sólo las propiedades pedidas, y el `style` del consumidor encima
+ * (gana en la misma propiedad). Sin nada pedido devuelve el `style` tal cual.
+ */
+const fieldSizeStyle = (
+  width: number | string | undefined,
+  minWidth: number | string | undefined,
+  grow: boolean | number | undefined,
+  style: CSSProperties | undefined
+): CSSProperties | undefined => {
+  const flex = grow === true ? 1 : typeof grow === "number" ? grow : undefined;
+  if (width === undefined && minWidth === undefined && flex === undefined) return style;
+  return {
+    ...(width === undefined ? {} : { width: lengthValue(width) }),
+    ...(minWidth === undefined ? {} : { minWidth: lengthValue(minWidth) }),
+    ...(flex === undefined ? {} : { flex }),
+    ...style
+  };
 };
 
 const FieldContext = createContext<KapiFieldContextValue | null>(null);
@@ -100,7 +135,11 @@ export const KapiField = ({
   invalid: invalidProp,
   status: statusProp,
   readOnly,
+  width,
+  minWidth,
+  grow,
   className,
+  style,
   children,
   ...rest
 }: KapiFieldProps) => {
@@ -133,7 +172,7 @@ export const KapiField = ({
 
   return (
     <FieldContext.Provider value={ctx}>
-      <div {...rest} className={fieldClasses(className)}>
+      <div {...rest} className={fieldClasses(className)} style={fieldSizeStyle(width, minWidth, grow, style)}>
         {label != null && (
           <label id={labelId} htmlFor={controlId}>
             {label}
