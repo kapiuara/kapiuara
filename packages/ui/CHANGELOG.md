@@ -15,7 +15,7 @@
   que aparece al pasar por el título o al enfocarlo (siempre visible en pantallas táctiles, nunca
   impreso), con nombre accesible propio (`labels.link`, «Enlace a esta sección»). La clase sirve
   sola en el HTML de un Markdown dentro de `.kapi-prose`. Los títulos y los destinos de ancla
-  (`:target`) llevan `scroll-margin-top: var(--kapi-scroll-offset)`, un token nuevo de
+  (`:target`), dentro de cualquier raíz, llevan `scroll-margin-top: var(--kapi-scroll-offset)`, un token nuevo de
   `@kapiuara/tokens` (12px), así un salto del índice no los deja pegados al borde ni bajo una
   cabecera pegajosa. Reemplaza las anclas con CSS propio de una app.
 - **`KapiCodeBlock` pinta las variables y los tokens de Prism y highlight.js que faltaban.**
