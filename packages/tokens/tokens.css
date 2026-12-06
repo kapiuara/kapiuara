@@ -187,6 +187,11 @@
   --kapi-width-lg: 1180px;
   /* Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
   --kapi-width-xl: 1440px;
+  /* Anchos con nombre de uso: un formulario corto o un aviso (narrow), un formulario de una columna
+     (form) y la medida de lectura de un texto largo (reading). */
+  --kapi-width-narrow: 420px;
+  --kapi-width-form: 620px;
+  --kapi-width-reading: 720px;
   /* Aire arriba de un destino de ancla (`#seccion`, un salto del índice): el título no queda pegado al
      borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky lo sube a su alto. */
   --kapi-scroll-offset: 12px;

@@ -128,3 +128,26 @@ describe("KapiSplit (CSS)", () => {
     expect(CSS).toMatch(rule);
   });
 });
+
+describe("KapiSplit anchos con nombre", () => {
+  it("sideWidth narrow/wide y mainWidth reading se resuelven a sus pistas", () => {
+    renderKapi(
+      <>
+        <KapiSplit side="a" sideWidth="narrow" mainWidth="reading" data-testid="a">
+          b
+        </KapiSplit>
+        <KapiSplit side="a" sideWidth="wide" data-testid="b">
+          b
+        </KapiSplit>
+        <KapiSplit side="a" sideWidth="normal" data-testid="c">
+          b
+        </KapiSplit>
+      </>
+    );
+    const a = screen.getByTestId("a").style;
+    expect(a.getPropertyValue("--kapi-split-side")).toBe("12.5rem");
+    expect(a.getPropertyValue("--kapi-split-main")).toBe("minmax(0, var(--kapi-width-reading))");
+    expect(screen.getByTestId("b").style.getPropertyValue("--kapi-split-side")).toBe("minmax(300px, 380px)");
+    expect(screen.getByTestId("c").style.getPropertyValue("--kapi-split-side")).toBe("minmax(240px, 280px)");
+  });
+});

@@ -12,6 +12,24 @@ export type KapiSplitSide = "start" | "end";
  */
 export type KapiSplitBreakpoint = "sm" | "md" | "lg" | "xl";
 
+/**
+ * Anchos con nombre de la columna lateral: `narrow` (12.5rem, unos filtros), `normal` (240–280px, un
+ * índice o una navegación; el de siempre) y `wide` (300–380px, un panel con contenido).
+ */
+export type KapiSplitSideWidth = "narrow" | "normal" | "wide";
+
+/** Pistas de grilla de cada ancho con nombre de la columna lateral. */
+const SIDE_WIDTHS: Readonly<Record<KapiSplitSideWidth, string>> = {
+  narrow: "12.5rem",
+  normal: "minmax(240px, 280px)",
+  wide: "minmax(300px, 380px)"
+};
+
+const sideTrackOf = (width: KapiSplitSideWidth | number | string | undefined): string | undefined =>
+  typeof width === "string" && width in SIDE_WIDTHS
+    ? SIDE_WIDTHS[width as KapiSplitSideWidth]
+    : lengthValue(width);
+
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van a la raíz. */
 export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz (el contenedor de las container queries). */
@@ -30,17 +48,19 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    */
   sidePosition?: KapiSplitSide | undefined;
   /**
-   * Ancho de la columna lateral: número = px fijos; string = una pista de grilla CSS
-   * (`"minmax(16rem, 1fr)"`, `"20rem"`).
-   * @default "minmax(240px, 280px)"
+   * Ancho de la columna lateral: un nombre (`"narrow"` unos filtros, `"normal"` un índice, `"wide"`
+   * un panel). Un número (px) o una pista de grilla CSS (`"minmax(16rem, 1fr)"`) siguen andando,
+   * pero están en desuso: el ancho lo decide la librería.
+   * @default "normal"
    */
-  sideWidth?: number | string | undefined;
+  sideWidth?: KapiSplitSideWidth | number | (string & {}) | undefined;
   /**
-   * Pista de la columna principal. Cambiala para repartir proporciones con un lado flexible
-   * (`mainWidth="minmax(0, 2fr)"` + `sideWidth="minmax(16rem, 1fr)"`).
+   * Pista de la columna principal. `"reading"` la acota a la medida de lectura
+   * (`--kapi-width-reading`), para un texto largo al lado de unos filtros. Una pista CSS
+   * (`"minmax(0, 2fr)"`) sigue andando para repartir proporciones.
    * @default "minmax(0, 1fr)"
    */
-  mainWidth?: string | undefined;
+  mainWidth?: "reading" | (string & {}) | undefined;
   /** Espacio entre las columnas (y entre ellas apiladas): un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
   gap?: KapiGap | undefined;
   /**
@@ -69,10 +89,11 @@ export function KapiSplit({
 }: KapiSplitProps) {
   const solo = side === null || side === undefined || side === false;
   const vars: Record<string, string> = {};
-  const sideTrack = lengthValue(sideWidth);
+  const sideTrack = sideTrackOf(sideWidth);
   const gapTrack = gapValue(gap);
   if (sideTrack !== undefined) vars["--kapi-split-side"] = sideTrack;
-  if (mainWidth !== undefined) vars["--kapi-split-main"] = mainWidth;
+  if (mainWidth !== undefined)
+    vars["--kapi-split-main"] = mainWidth === "reading" ? "minmax(0, var(--kapi-width-reading))" : mainWidth;
   if (gapTrack !== undefined) vars["--kapi-split-gap"] = gapTrack;
   const sideCol = solo ? null : <div className="kapi-splitx-side">{side}</div>;
   const mainCol = <div className="kapi-splitx-main">{children}</div>;

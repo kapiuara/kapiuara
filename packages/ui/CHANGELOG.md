@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.0.0 — sin publicar
+
+Versión mayor: la librería decide el espaciado, los anchos y el comportamiento responsive; la app
+configura color y marca. Los props numéricos siguen andando (en desuso), pero algunos valores por
+defecto cambian. Ver «Migración a 2.0» al final de esta sección.
+
+### Agregado
+
+- **Anchos con nombre de uso: `narrow` (420px), `form` (620px) y `reading` (720px)**, junto a
+  `sm` … `xl`, en todo lo que toma un ancho (`KapiBox maxWidth`, `KapiAppFrame contentWidth`,
+  `KapiModal`/`KapiOffcanvas width`…). Leen los tokens nuevos `--kapi-width-narrow|form|reading`.
+  `KapiSplit` suma `sideWidth="narrow" | "normal" | "wide"` (unos filtros, un índice, un panel) y
+  `mainWidth="reading"` (tipo nuevo `KapiSplitSideWidth`). Los números siguen andando, en desuso.
+
 ## 1.4.1 — 2026-12-06
 
 ### Corregido

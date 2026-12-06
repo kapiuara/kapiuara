@@ -46,6 +46,9 @@ describe("escala de tamaños compartida", () => {
 describe("anchos con nombre", () => {
   it("un nombre es su token, full es 100%, un número px y otro string pasa", () => {
     expect(resolveWidth("lg")).toBe("var(--kapi-width-lg)");
+    expect(resolveWidth("form")).toBe("var(--kapi-width-form)");
+    expect(resolveWidth("reading")).toBe("var(--kapi-width-reading)");
+    expect(resolveWidth("narrow")).toBe("var(--kapi-width-narrow)");
     expect(resolveWidth("full")).toBe("100%");
     expect(resolveWidth(420)).toBe("420px");
     expect(resolveWidth("60ch")).toBe("60ch");

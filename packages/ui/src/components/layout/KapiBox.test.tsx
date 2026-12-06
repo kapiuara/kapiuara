@@ -166,3 +166,20 @@ describe("KapiCluster minHeight", () => {
     expect(screen.getByTestId("d").style.minHeight).toBe("");
   });
 });
+
+describe("KapiBox maxWidth con nombre de uso", () => {
+  it("form, reading y narrow leen sus tokens", () => {
+    renderKapi(
+      <>
+        <KapiBox data-testid="f" maxWidth="form" />
+        <KapiBox data-testid="r" maxWidth="reading" />
+        <KapiBox data-testid="n" maxWidth="narrow" />
+      </>
+    );
+    expect(screen.getByTestId("f").style.getPropertyValue("--kapi-box-max")).toBe("var(--kapi-width-form)");
+    expect(screen.getByTestId("r").style.getPropertyValue("--kapi-box-max")).toBe(
+      "var(--kapi-width-reading)"
+    );
+    expect(screen.getByTestId("n").style.getPropertyValue("--kapi-box-max")).toBe("var(--kapi-width-narrow)");
+  });
+});

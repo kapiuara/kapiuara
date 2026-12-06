@@ -100,6 +100,9 @@ export type KapiTokenName =
   | "--kapi-width-md"
   | "--kapi-width-lg"
   | "--kapi-width-xl"
+  | "--kapi-width-narrow"
+  | "--kapi-width-form"
+  | "--kapi-width-reading"
   | "--kapi-scroll-offset"
   | "--kapi-lh-tight"
   | "--kapi-lh-normal"
@@ -333,6 +336,10 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-lg": "1180px",
   /** Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
   "--kapi-width-xl": "1440px",
+  /** Anchos con nombre de uso: un formulario corto o un aviso (narrow), un formulario de una columna (form) y la medida de lectura de un texto largo (reading). */
+  "--kapi-width-narrow": "420px",
+  "--kapi-width-form": "620px",
+  "--kapi-width-reading": "720px",
   /** Aire arriba de un destino de ancla (`#seccion`, un salto del índice): el título no queda pegado al borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky lo sube a su alto. */
   "--kapi-scroll-offset": "12px",
   /** Interlineado: tight para títulos y rótulos, normal para la interfaz, relaxed para la prosa y loose para la lectura larga de un texto normativo. */

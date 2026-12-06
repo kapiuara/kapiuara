@@ -60,8 +60,12 @@ export const resolveSpace = (space: KapiSpace | undefined): string | undefined =
   return isKapiSize(space) ? `var(--kapi-space-${space})` : space;
 };
 
-/** Named widths of the shared scale (`--kapi-width-sm` … `--kapi-width-xl` in `@kapiuara/tokens`). */
-export type KapiWidthName = "sm" | "md" | "lg" | "xl";
+/**
+ * Named widths of the shared scale (`--kapi-width-*` in `@kapiuara/tokens`): the sizes `sm` … `xl`
+ * and the widths named by use, `narrow` (a short form or a notice, 420px), `form` (a one-column
+ * form, 620px) and `reading` (the measure of a long text, 720px).
+ */
+export type KapiWidthName = "sm" | "md" | "lg" | "xl" | "narrow" | "form" | "reading";
 
 /**
  * A width: a name of the scale, `"full"` (all the room there is), a number (px) or any CSS length
@@ -69,7 +73,15 @@ export type KapiWidthName = "sm" | "md" | "lg" | "xl";
  */
 export type KapiWidth = KapiWidthName | "full" | number | (string & {});
 
-const WIDTH_NAMES: ReadonlySet<string> = new Set<KapiWidthName>(["sm", "md", "lg", "xl"]);
+const WIDTH_NAMES: ReadonlySet<string> = new Set<KapiWidthName>([
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "narrow",
+  "form",
+  "reading"
+]);
 
 /** Whether `value` names a step of the width scale. */
 export const isKapiWidthName = (value: unknown): value is KapiWidthName =>
@@ -83,7 +95,10 @@ export const KAPI_WIDTH_PX: Readonly<Record<KapiWidthName, number>> = {
   sm: 640,
   md: 880,
   lg: 1180,
-  xl: 1440
+  xl: 1440,
+  narrow: 420,
+  form: 620,
+  reading: 720
 };
 
 /**

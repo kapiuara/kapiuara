@@ -108,7 +108,8 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   contentAs?: "main" | "section" | "div" | undefined;
   /**
    * Ancho máximo del contenido: una columna centrada dentro del `<main>`. Un nombre de la escala
-   * compartida (`"sm"` · `"md"` · `"lg"` · `"xl"`, los tokens `--kapi-width-*`), `"full"` (de borde a
+   * compartida (`"sm"` · `"md"` · `"lg"` · `"xl"`, y los de uso `"narrow"` · `"form"` · `"reading"`:
+   * los tokens `--kapi-width-*`), `"full"` (de borde a
    * borde, lo mismo que no pasarlo), un número (px) o cualquier largo CSS (`"70ch"`) como escape.
    * El fondo y el scroll siguen siendo del `<main>` entero; sólo la columna se angosta. Para que la
    * marca de la `KapiAppBar` caiga sobre el borde de la columna, pasale el mismo valor a su

@@ -120,7 +120,7 @@ export type { KapiGridProps } from "./KapiGrid";
 export { KapiSplit } from "./KapiSplit";
 export { KapiVisible } from "./KapiVisible";
 export type { KapiVisibleBreakpoint, KapiVisiblePrint, KapiVisibleProps } from "./KapiVisible";
-export type { KapiSplitBreakpoint, KapiSplitProps, KapiSplitSide } from "./KapiSplit";
+export type { KapiSplitBreakpoint, KapiSplitProps, KapiSplitSide, KapiSplitSideWidth } from "./KapiSplit";
 export { KapiMasonry } from "./KapiMasonry";
 export type { KapiMasonryClassNames, KapiMasonryProps } from "./KapiMasonry";
 export type {
