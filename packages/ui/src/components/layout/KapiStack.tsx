@@ -1,6 +1,13 @@
+import { joinClasses } from "../rootProps";
 import type { ElementType, HTMLAttributes, Ref } from "react";
 import type { KapiHeight } from "../scaleLogic";
-import { stackProps, type KapiAlign, type KapiGap, type KapiLayoutElement } from "./layoutPrimitives";
+import {
+  stackProps,
+  type KapiAlign,
+  type KapiGap,
+  type KapiLayoutDensity,
+  type KapiLayoutElement
+} from "./layoutPrimitives";
 import "./layout-primitives.css";
 
 export type KapiStackProps = HTMLAttributes<HTMLElement> & {
@@ -12,7 +19,16 @@ export type KapiStackProps = HTMLAttributes<HTMLElement> & {
    * @default "div"
    */
   as?: KapiLayoutElement | undefined;
-  /** Espacio entre hijos: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
+  /**
+   * Densidad con nombre: `compact` junta, `relaxed` separa. Sin esto, el espacio lo decide el
+   * contexto (la columna de la página, un formulario, un diálogo, una pila dentro de otra).
+   */
+  density?: KapiLayoutDensity | undefined;
+  /**
+   * Espacio entre hijos, en desuso: el espacio lo decide el contexto (20px en la columna de la página,
+   * 16px en un formulario, 8px en un diálogo o dentro de otra pila; 12px si no hay contexto) y
+   * `density` lo ajusta con nombre. Un nombre de la escala, número = px o largo CSS siguen andando.
+   */
   gap?: KapiGap | undefined;
   /** Alineación en el eje horizontal (`align-items`). */
   align?: KapiAlign | undefined;
@@ -40,6 +56,7 @@ export type KapiStackProps = HTMLAttributes<HTMLElement> & {
 export function KapiStack({
   as = "div",
   gap,
+  density,
   align,
   fill,
   minHeight,
@@ -52,7 +69,17 @@ export function KapiStack({
   // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...stackProps({ gap, align, fill, minHeight, className, style })}>
+    <Tag
+      {...rest}
+      {...stackProps({
+        gap,
+        align,
+        fill,
+        minHeight,
+        className: joinClasses(density && `kapi-stackx--${density}`, className),
+        style
+      })}
+    >
       {children}
     </Tag>
   );

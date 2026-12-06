@@ -1,10 +1,28 @@
 /* Primitivas de layout (KapiStack / KapiCluster / KapiGrid): flex + grid intrínsecos, sin 12 columnas.
-   El gap por defecto vive acá; el prop `gap` lo pisa vía style inline. */
+
+   EL ESPACIO LO DECIDE EL CONTEXTO. Cada primitiva lee su gap de una custom property que NO se
+   hereda (`@property … inherits: false`): el contenedor que sabe qué es (la columna de la página, un
+   formulario, un diálogo) la fija en sus hijos DIRECTOS y una pila anidada más abajo no se entera.
+   Sin contexto, el default de la primitiva. `density` (`compact` / `relaxed`) gana sobre el contexto
+   por especificidad, y el prop `gap` (en desuso) gana sobre todo vía style inline. */
+@property --kapi-stack-gap {
+  syntax: "*";
+  inherits: false;
+}
+@property --kapi-cluster-gap {
+  syntax: "*";
+  inherits: false;
+}
+@property --kapi-gridx-gap {
+  syntax: "*";
+  inherits: false;
+}
+
 .kapi {
   .kapi-stackx {
     display: flex;
     flex-direction: column;
-    gap: var(--kapi-space-6);
+    gap: var(--kapi-stack-gap, var(--kapi-space-6));
     min-width: 0;
   }
   /*
@@ -28,13 +46,13 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--kapi-space-6);
+    gap: var(--kapi-cluster-gap, var(--kapi-space-4));
     min-width: 0;
   }
   .kapi-gridx {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: var(--kapi-space-6);
+    gap: var(--kapi-gridx-gap, var(--kapi-space-8));
     min-width: 0;
   }
 }
@@ -65,4 +83,56 @@
   box-sizing: border-box;
   min-height: 100dvh;
   padding: var(--kapi-space-8);
+}
+
+/* Contextos: el gap que lleva cada primitiva según dónde está (valores medidos en las apps).
+   - Columna de la página (hijo directo de la columna de `KapiAppFrame`): 20px, 16px en un teléfono.
+   - Un formulario (`<form>` o `KapiFieldset`): 16px entre campos.
+   - Una pila dentro de otra: un subgrupo (rótulo y valor, título y bajada), 8px.
+   - Dentro de un diálogo (`KapiModal`, `KapiOffcanvas`): 8px. */
+.kapi {
+  .kapi-frame__column > .kapi-stackx {
+    --kapi-stack-gap: var(--kapi-space-10);
+  }
+  @media (max-width: 575px) {
+    .kapi-frame__column > .kapi-stackx {
+      --kapi-stack-gap: var(--kapi-space-8);
+    }
+  }
+  /* `:where` deja la pila anidada en la especificidad más baja: cualquier otro contexto (un
+     formulario dentro de la columna) le gana. */
+  :where(.kapi-stackx) > .kapi-stackx,
+  :is(.kapi-modal__body, .kapi-offc__body) > .kapi-stackx {
+    --kapi-stack-gap: var(--kapi-space-4);
+  }
+  :is(form, fieldset).kapi-stackx,
+  :is(form, fieldset) > .kapi-stackx {
+    --kapi-stack-gap: var(--kapi-space-8);
+  }
+  :is(form, fieldset) > .kapi-gridx {
+    --kapi-gridx-gap: var(--kapi-space-8);
+  }
+}
+
+/* density: el mismo componente en otro contexto, con nombre y sin número. Gana sobre el contexto. */
+.kapi {
+  .kapi-stackx.kapi-stackx--compact {
+    gap: var(--kapi-space-3);
+  }
+  .kapi-stackx.kapi-stackx--relaxed {
+    gap: var(--kapi-space-10);
+  }
+  .kapi-clusterx.kapi-clusterx--compact {
+    gap: var(--kapi-space-2);
+  }
+  .kapi-clusterx.kapi-clusterx--relaxed {
+    gap: var(--kapi-space-8);
+  }
+  /* La grilla va por su variable: la de `columns` (KapiCol) calcula los desplazamientos con ella. */
+  .kapi-gridx.kapi-gridx--compact {
+    --kapi-gridx-gap: var(--kapi-space-4);
+  }
+  .kapi-gridx.kapi-gridx--relaxed {
+    --kapi-gridx-gap: var(--kapi-space-10);
+  }
 }

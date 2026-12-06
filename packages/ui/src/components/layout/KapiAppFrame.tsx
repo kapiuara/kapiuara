@@ -5,6 +5,7 @@ import { gapValue, lengthValue, type KapiGap } from "./layoutPrimitives";
 import { FRAME_SLOTS } from "./frameSlots";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
+import "./layout-primitives.css";
 
 /**
  * Partes de `KapiAppFrame` que acepta `classNames`: `root`, `header`, `body` y `content`

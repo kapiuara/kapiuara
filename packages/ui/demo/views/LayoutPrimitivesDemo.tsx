@@ -163,5 +163,22 @@ export const LayoutPrimitivesDemo = () => (
         La fila no baja de 64px y su contenido queda centrado.
       </KapiCluster>
     </DemoCard>
+    <DemoCard title="2.0 · density: el mismo componente en otro contexto, sin números">
+      <KapiStack density="compact">
+        <span className="kapi-muted">compact · 6px</span>
+        <Box>Rótulo</Box>
+        <Box>Valor</Box>
+      </KapiStack>
+      <KapiStack>
+        <span className="kapi-muted">sin density · el gap de su contexto</span>
+        <Box>A</Box>
+        <Box>B</Box>
+      </KapiStack>
+      <KapiStack density="relaxed">
+        <span className="kapi-muted">relaxed · 20px</span>
+        <Box>Sección</Box>
+        <Box>Sección</Box>
+      </KapiStack>
+    </DemoCard>
   </DemoPage>
 );

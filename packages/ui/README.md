@@ -1561,9 +1561,29 @@ Tamaños».
 ```tsx
 <KapiButton size="xs">Ver</KapiButton>
 <KapiInput size="xl" aria-label="Buscar" />
-<KapiStack gap="md">…</KapiStack>
+<KapiStack density="compact">…</KapiStack>
 <KapiModal open={abierto} onClose={cerrar} title="Ficha" width="lg">…</KapiModal>
 ```
+
+### El espacio lo decide el contexto (2.0)
+
+Desde la 2.0 una app no escribe números de espaciado: cada primitiva toma el gap de **dónde está**.
+
+| Contexto                                                   | Gap                        |
+| ---------------------------------------------------------- | -------------------------- |
+| Hijo directo de la columna de `KapiAppFrame` (la página)   | 20px (16px en un teléfono) |
+| `<form>` o `KapiFieldset` (y una pila o grilla adentro)    | 16px                       |
+| Una pila dentro de otra pila (rótulo y valor, un subgrupo) | 8px                        |
+| Una pila en el cuerpo de `KapiModal` u `KapiOffcanvas`     | 8px                        |
+| `KapiStack` sin contexto                                   | 12px                       |
+| `KapiCluster` (una fila: acciones, filtros, ícono y texto) | 8px                        |
+| `KapiGrid`                                                 | 16px                       |
+| Entre las columnas de `KapiSplit`                          | 24px (16px apiladas)       |
+
+Cuando el mismo componente sirve a otro contexto, `density="compact"` junta (pila 6px, fila 4px, grilla 8px) y
+`density="relaxed"` separa (pila 20px, fila 16px, grilla 20px). `gap` con número sigue andando y gana sobre
+todo, pero está **en desuso**. Las variables de contexto no se heredan (`@property … inherits: false`): el
+contenedor afecta sólo a sus hijos directos.
 
 - **`sm`, `md` y `lg` se ven igual que antes**: `xs` y `xl` son los extremos nuevos. `md` sigue siendo el
   default.
