@@ -4,6 +4,9 @@ import { KapiAvatar } from "../../src/components/display/KapiAvatar";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiPageHeader } from "../../src/components/layout/KapiPageHeader";
 import { DemoPage } from "./DemoPage";
+import { DemoCard } from "./DemoCard";
+import { KapiCard } from "../../src/components/layout/KapiCard";
+import { KapiText } from "../../src/components/display/KapiText";
 
 const FILLER = Array.from({ length: 40 }, (_, i) => i + 1);
 
@@ -15,6 +18,17 @@ export function CollapsingHeaderDemo() {
       title="Header colapsable"
       subtitle="Desplázate dentro del marco: el título grande se reduce a una barra sticky compacta."
     >
+      <DemoCard title='KapiPageHeader variant="plain" · cabecera dentro de una hoja'>
+        <KapiCard>
+          <KapiPageHeader
+            variant="plain"
+            title="Usuarios"
+            subtitle="Quién puede editar cada espacio"
+            actions={<KapiButton size="sm">Agregar</KapiButton>}
+          />
+          <KapiText muted>El contenido de la hoja sigue acá, sin una banda encima.</KapiText>
+        </KapiCard>
+      </DemoCard>
       <div
         ref={setFrame}
         tabIndex={0}

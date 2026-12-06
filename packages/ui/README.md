@@ -541,7 +541,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
-- **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll. `back` dibuja la flecha de volver alineada con el título y `leading` algo antes del título (un avatar).
+- **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll. `back` dibuja la flecha de volver alineada con el título y `leading` algo antes del título (un avatar). `variant="plain"` es la misma disposición sin la banda (sin fondo, borde ni relleno lateral), para una cabecera dentro de una hoja o tarjeta; arranca sin `sticky` ni `collapseOnScroll`.
 - **`KapiPanelDivider`** — Separador del panel.
 - **`KapiPanelHint`** — Texto de ayuda al pie del panel.
 - **`KapiPanelItem`** — Ítem de navegación del panel contextual.

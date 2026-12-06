@@ -194,6 +194,10 @@
   `--kapi-fs-5xl`, para el título de una portada. Ningún nivel lo trae por defecto. Necesita
   `@kapiuara/tokens` con ese token.
 
+- **`KapiPageHeader variant="plain"`**: la misma disposición (título, subtítulo, acciones, volver)
+  sin la banda: sin fondo, borde, sombra ni relleno lateral, para una cabecera dentro de una hoja o
+  una tarjeta. Arranca sin `sticky` ni `collapseOnScroll`; si se piden, mandan.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

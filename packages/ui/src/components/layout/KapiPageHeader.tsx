@@ -51,9 +51,11 @@ export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
 
 /**
  * Forma de la cabecera: `"default"` es la barra de página de siempre; `"hero"` es la banda de
- * marca a todo el ancho (portadas: inicio, mis aplicaciones, perfil).
+ * marca a todo el ancho (portadas: inicio, mis aplicaciones, perfil); `"plain"` es la misma
+ * disposición sin la banda (sin fondo, borde ni relleno lateral), para una cabecera dentro de una
+ * hoja o una tarjeta que ya pone su propio fondo.
  */
-export type KapiPageHeaderVariant = "default" | "hero";
+export type KapiPageHeaderVariant = "default" | "hero" | "plain";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
@@ -101,6 +103,8 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * (relleno arriba y abajo, default `--kapi-space-18` y `--kapi-space-14`). Dentro de
    * `KapiAppFrame` se come el relleno del contenido para llegar de borde a borde. Con `"hero"`,
    * `sticky` y `collapseOnScroll` pasan a `false` por defecto: una portada no se pega ni se achica.
+   * `"plain"`: la misma disposición sin la banda (sin fondo, borde ni relleno lateral), para una
+   * cabecera dentro de una hoja o tarjeta; también arranca sin `sticky` ni `collapseOnScroll`.
    * @default "default"
    */
   variant?: KapiPageHeaderVariant | undefined;
@@ -133,12 +137,12 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   bleed?: boolean | undefined;
   /**
    * Se reduce a una barra compacta al scrollear.
-   * @default true (false con `variant="hero"`)
+   * @default true (false con `variant="hero"` o `"plain"`)
    */
   collapseOnScroll?: boolean | undefined;
   /**
    * `position: sticky; top: 0`.
-   * @default true (false con `variant="hero"`)
+   * @default true (false con `variant="hero"` o `"plain"`)
    */
   sticky?: boolean | undefined;
   /** Contenedor con scroll (default: viewport). */
@@ -239,10 +243,11 @@ export function KapiPageHeader({
 }: KapiPageHeaderProps) {
   const tx = useLabels("pageHeader", DEFAULT_PAGE_HEADER_LABELS, labels);
   const hero = variant === "hero";
+  const plain = variant === "plain";
   const hasLeading = leading !== undefined && leading !== null && leading !== false;
   const hasCrumbs = breadcrumbs !== undefined && breadcrumbs.length > 0;
-  const collapseOnScroll = collapseOnScrollProp ?? !hero;
-  const sticky = stickyProp ?? !hero;
+  const collapseOnScroll = collapseOnScrollProp ?? !(hero || plain);
+  const sticky = stickyProp ?? !(hero || plain);
   const columna = hero ? resolveContentWidth(maxWidth) : undefined;
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
@@ -353,6 +358,7 @@ export function KapiPageHeader({
     "kapi-pageheader",
     sticky && "kapi-pageheader--sticky",
     hero && "kapi-pageheader--hero",
+    plain && "kapi-pageheader--plain",
     hero && overlap && "kapi-pageheader--overlap",
     hero && bleed && "kapi-pageheader--bleed",
     responsive && "kapi-pageheader--cq",

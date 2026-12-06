@@ -168,6 +168,16 @@
       flex-basis: 100%;
     }
   }
+  /* `variant="plain"` · la misma disposición sin la banda: sin fondo, borde, sombra ni relleno
+     lateral, para una cabecera dentro de una hoja que ya pone su fondo. Doble clase para ganarle a
+     la barra colapsada, que también fija relleno, borde y sombra. */
+  .kapi-pageheader.kapi-pageheader--plain {
+    padding-inline: 0;
+    padding-block: 0 var(--kapi-space-8);
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
   /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
      primario hacia `--kapi-primary-ink`, que en claro es el primario oscurecido y en oscuro el
      primario aclarado: en los dos temas el degradé se ALEJA de la tinta `--kapi-primary-fg`, así
