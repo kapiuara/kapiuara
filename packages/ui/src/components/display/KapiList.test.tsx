@@ -53,4 +53,20 @@ describe("KapiList (CSS)", () => {
     );
     expect(CSS).toMatch(/\.kapi-list--divided > li\s*\{[^}]*padding-block:\s*var\(--kapi-space-/);
   });
+
+  it("marker pone viñeta o número con su sangría; por defecto ninguno", () => {
+    const { rerender } = renderKapi(
+      <KapiList data-testid="l">
+        <li>a</li>
+      </KapiList>
+    );
+    expect(screen.getByTestId("l").className).toBe("kapi-list");
+    rerender(
+      <KapiList data-testid="l" marker="disc">
+        <li>a</li>
+      </KapiList>
+    );
+    expect(screen.getByTestId("l")).toHaveClass("kapi-list--disc");
+    expect(CSS).toMatch(/\.kapi-list\.kapi-list--disc\s*\{[^}]*list-style:\s*disc/);
+  });
 });

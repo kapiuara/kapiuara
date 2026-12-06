@@ -12,7 +12,7 @@ export { KapiTimeline } from "./KapiTimeline";
 export type { KapiTimelineClassNames, KapiTimelineItem, KapiTimelineProps } from "./KapiTimeline";
 export type { KapiTimelineTone } from "./timelineLogic";
 export { KapiList } from "./KapiList";
-export type { KapiListElement, KapiListProps } from "./KapiList";
+export type { KapiListElement, KapiListMarker, KapiListProps } from "./KapiList";
 export { KapiDescriptionList } from "./KapiDescriptionList";
 export type {
   KapiDescriptionItem,
