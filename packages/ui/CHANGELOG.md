@@ -120,6 +120,9 @@
 - **`kapi-prose--ruled`**: variante del contenedor de prosa con una línea fina bajo cada `h2` (se ve
   de un vistazo dónde empieza cada parte de una página larga) y sin el `hr` pegado a un `h2`.
 
+- **`KapiViewport height`** (número = px o largo CSS): el marco encuadra solo, sin que la app le dé
+  alto a un contenedor. Sin `height` sigue llenando el alto del suyo.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

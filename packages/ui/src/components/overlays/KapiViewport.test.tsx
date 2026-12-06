@@ -235,4 +235,27 @@ describe("KapiViewport", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("height le da alto al marco (px o largo CSS); sin height, nada en línea", () => {
+    const { container, rerender } = renderKapi(
+      <KapiViewport contentWidth={400} contentHeight={400}>
+        <div />
+      </KapiViewport>
+    );
+    const raiz = () => container.querySelector<HTMLElement>(".kapi-viewport");
+    expect(raiz()?.style.blockSize).toBe("");
+    rerender(
+      <KapiViewport contentWidth={400} contentHeight={400} height="26rem" style={{ color: "red" }}>
+        <div />
+      </KapiViewport>
+    );
+    expect(raiz()?.style.blockSize).toBe("26rem");
+    expect(raiz()?.style.color).toBe("red");
+    rerender(
+      <KapiViewport contentWidth={400} contentHeight={400} height={300}>
+        <div />
+      </KapiViewport>
+    );
+    expect(raiz()?.style.blockSize).toBe("300px");
+  });
 });

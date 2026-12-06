@@ -510,7 +510,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiShapeSheet`** — «Container transform»: el FAB circular se TRANSFORMA en panel (tamaño, radio y color). Diálogo no modal, en el flujo de la página; cierra con el botón, con click fuera y con Escape, y el foco vuelve al FAB.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
 - **`KapiShortcutsHelp`** — La ayuda «?» que lista los atajos registrados con `useHotkey` que declararon `description`.
-- **`KapiViewport`** — Marco con zoom y arrastre: rueda, doble clic, pellizco, ajustar y pantalla completa. La matemática vive en `viewportLogic.ts`.
+- **`KapiViewport`** — Marco con zoom y arrastre: rueda, doble clic, pellizco, ajustar y pantalla completa. La matemática vive en `viewportLogic.ts`. Llena el alto de su contenedor; `height="26rem"` le da uno propio (para encuadrar un diagrama dentro de una card).
 - **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
