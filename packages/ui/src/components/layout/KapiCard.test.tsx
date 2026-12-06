@@ -123,4 +123,17 @@ describe("KapiCard render", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("titleAs pone el título en el esquema de la página; sin él es un span", () => {
+    const { rerender } = renderKapi(<KapiCard title="Aranceles">x</KapiCard>);
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(
+      <KapiCard title="Aranceles" titleAs="h3">
+        x
+      </KapiCard>
+    );
+    const h = screen.getByRole("heading", { level: 3, name: "Aranceles" });
+    expect(h.parentElement).toHaveClass("kapi-panelcard__head");
+    expect(h.parentElement?.firstElementChild).toBe(h);
+  });
 });

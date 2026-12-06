@@ -45,7 +45,13 @@ export type {
   KapiPanelSearchProps
 } from "./KapiPanelParts";
 export { KapiCard, KapiCardAction, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
-export type { KapiCardActionProps, KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
+export type {
+  KapiCardActionProps,
+  KapiCardClassNames,
+  KapiCardHeaderProps,
+  KapiCardProps,
+  KapiCardTitleElement
+} from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";
 export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";

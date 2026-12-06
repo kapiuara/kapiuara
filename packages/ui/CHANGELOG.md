@@ -108,6 +108,10 @@
   app con `aria-current`. Con `render={<button type="button" />}` la tarjeta entera se toca y no
   hereda el aspecto del botón nativo. Reemplaza la «tarjeta elegible» que una app dibujaba a mano.
 
+- **`KapiCard` y `KapiCardHeader` suman `titleAs`** (`"h2"` … `"h6"`): el título entra en el
+  esquema de la página con el mismo aspecto. Sin él sigue siendo un `<span>`. Tipo nuevo
+  `KapiCardTitleElement`.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no

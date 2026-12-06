@@ -46,7 +46,7 @@ export const CardDemo = () => (
 
     <SectionTitle>Composición</SectionTitle>
     <KapiCard>
-      <KapiCardHeader title="Aranceles" actions={<KapiButton size="sm">Ver todo</KapiButton>} />
+      <KapiCardHeader title="Aranceles" titleAs="h3" actions={<KapiButton size="sm">Ver todo</KapiButton>} />
       <KapiCardBody>
         <p className="demo-doc">Cuerpo libre dentro de KapiCardBody.</p>
       </KapiCardBody>

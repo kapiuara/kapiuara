@@ -15,6 +15,9 @@ export type KapiCardClassNames = KapiClassNames<"card">;
 
 type DivProps = Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
+/** Nivel de encabezado del título de una card. */
+export type KapiCardTitleElement = "h2" | "h3" | "h4" | "h5" | "h6";
+
 type KapiCardSectionProps = DivProps & {
   /** Ref al `<div>` de la sección. */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -27,6 +30,11 @@ export type KapiCardHeaderProps = DivProps & {
   ref?: Ref<HTMLDivElement> | undefined;
   /** Título a la izquierda de la cabecera. */
   title?: ReactNode;
+  /**
+   * Nivel de encabezado del título (`"h2"` … `"h6"`), para que entre en el esquema de la página. Sin
+   * esto es un `<span>`: el mismo aspecto, sin nivel. El tamaño no cambia con el nivel.
+   */
+  titleAs?: KapiCardTitleElement | undefined;
   /** Acciones a la derecha (botones, badge, link…). */
   actions?: ReactNode;
   /** Clases por parte (acá cuentan `header`, `title` y `actions`). Se suman a las propias. */
@@ -36,15 +44,17 @@ export type KapiCardHeaderProps = DivProps & {
 /** Cabecera de card: título a la izquierda, acciones a la derecha. */
 export function KapiCardHeader({
   title,
+  titleAs,
   actions,
   className,
   classNames,
   children,
   ...rest
 }: KapiCardHeaderProps) {
+  const Titulo = titleAs ?? "span";
   return (
     <div {...rest} {...slot(CARD_SLOTS, "header", classNames, className)}>
-      {title != null && <span {...slot(CARD_SLOTS, "title", classNames)}>{title}</span>}
+      {title != null && <Titulo {...slot(CARD_SLOTS, "title", classNames)}>{title}</Titulo>}
       {children}
       {actions != null && <span {...slot(CARD_SLOTS, "actions", classNames)}>{actions}</span>}
     </div>
@@ -66,6 +76,8 @@ export type KapiCardProps = DivProps & {
   ref?: Ref<HTMLDivElement> | undefined;
   /** Atajo: si se pasa, renderiza un `KapiCardHeader`. */
   title?: ReactNode;
+  /** Nivel de encabezado del título (`"h2"` … `"h6"`); sin esto es un `<span>`. */
+  titleAs?: KapiCardTitleElement | undefined;
   /** Atajo: acciones a la derecha de la cabecera (botones, badge, link…). */
   actions?: ReactNode;
   /** Atajo: si se pasa, renderiza un `KapiCardFooter`. */
@@ -112,6 +124,7 @@ export type KapiCardProps = DivProps & {
  */
 export function KapiCard({
   title,
+  titleAs,
   actions,
   footer,
   flush = false,
@@ -129,7 +142,12 @@ export function KapiCard({
   const content = (
     <>
       {hasCardHeader(title, actions) && (
-        <KapiCardHeader title={title} actions={actions} classNames={classNames} />
+        <KapiCardHeader
+          title={title}
+          actions={actions}
+          classNames={classNames}
+          {...(titleAs === undefined ? {} : { titleAs })}
+        />
       )}
       {shortcut ? <KapiCardBody classNames={classNames}>{children}</KapiCardBody> : children}
       {footer != null && <KapiCardFooter classNames={classNames}>{footer}</KapiCardFooter>}
