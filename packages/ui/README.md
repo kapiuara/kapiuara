@@ -653,6 +653,15 @@ vista (sigue nombrando la acción para lectores de pantalla), `meta` y `descript
 <KapiProductCard name="Agenda" logo={logoAgenda} href="/agenda" logoOnly actions={<KapiIconButton … />} />
 ```
 
+## Una persona en una celda: `KapiPerson`
+
+Avatar, nombre y una línea de detalle (correo, cargo), para la celda de una tabla o una lista. El avatar es
+decorativo (el nombre ya está al lado) y el texto parte en cualquier punto en vez de ensanchar la columna.
+
+```tsx
+<KapiPerson name="Ana Pérez" detail="ana.perez@example.org" />
+```
+
 ## Lo que se usa SIN componentes
 
 La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada

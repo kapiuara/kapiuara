@@ -8,6 +8,7 @@ import { renderKapi } from "../test/renderKapi";
 import { KapiPageHeader } from "./layout/KapiPageHeader";
 import { KapiCodeBlock } from "./display/KapiCodeBlock";
 import { KapiCallout } from "./display/KapiCallout";
+import { KapiPerson } from "./display/KapiPerson";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
@@ -962,6 +963,9 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  person: (m) => ({
+    renders: [{ ui: <KapiPerson name="Ana Pérez" detail="ana@example.org" classNames={m} /> }]
   }),
   prevNext: (m) => ({
     renders: [

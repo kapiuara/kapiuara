@@ -64,6 +64,12 @@
   `meta` y `description` no se dibujan y las `actions` flotan en la esquina de abajo del medio, sin
   franja propia. Reemplaza las anulaciones de `__media` y `__actions` que escribía un portal.
 
+- **`KapiPerson`: avatar, nombre y una línea de detalle.** La celda de una persona en una tabla o
+  una lista: `name`, `detail` (correo, cargo), `src`, `avatarSize` y `tone` del avatar. El avatar es
+  decorativo (el nombre se lee una vez) y el texto parte en cualquier punto en vez de ensanchar la
+  columna. Partes de `classNames`: `root`, `avatar`, `text`, `name`, `detail`. Reemplaza la celda de
+  persona que un portal se armaba con CSS propio.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
