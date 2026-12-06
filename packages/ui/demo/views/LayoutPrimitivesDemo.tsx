@@ -40,6 +40,12 @@ export const LayoutPrimitivesDemo = () => (
         </KapiCluster>
       </KapiStack>
     </DemoCard>
+    <DemoCard title="KapiCluster minHeight · una fila con piso, centrada">
+      <KapiCluster minHeight={64} gap="sm" className="kapi-card">
+        <KapiBadge>Estado</KapiBadge>
+        La fila mide al menos 64px y su contenido queda centrado.
+      </KapiCluster>
+    </DemoCard>
     <DemoCard title="KapiBox padTop · padBottom · minHeight">
       <KapiBox pad="md" padTop="xl" padBottom="xs" minHeight={120} className="kapi-card">
         Arriba más aire que abajo, y 120px de alto reservado aunque el contenido sea corto.

@@ -97,6 +97,7 @@ export const clusterProps = ({
   justify,
   align,
   wrap = true,
+  minHeight,
   className,
   style
 }: {
@@ -104,6 +105,7 @@ export const clusterProps = ({
   justify?: KapiClusterJustify | undefined;
   align?: KapiClusterAlign | undefined;
   wrap?: boolean | undefined;
+  minHeight?: number | string | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
@@ -113,7 +115,8 @@ export const clusterProps = ({
       gap: gapValue(gap),
       justifyContent: justify && JUSTIFY[justify],
       alignItems: align && ALIGN[align],
-      flexWrap: wrap ? undefined : "nowrap"
+      flexWrap: wrap ? undefined : "nowrap",
+      minHeight: lengthValue(minHeight)
     }),
     ...style
   }
