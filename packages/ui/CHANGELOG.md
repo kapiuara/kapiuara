@@ -4,6 +4,39 @@
 
 ### Agregado
 
+- **`KapiSplit`: columna lateral + contenido.** Una columna de ancho acotado (`side`, por defecto
+  `minmax(240px, 280px)`; `sideWidth` acepta px o cualquier pista de grilla) y el contenido fluido al
+  lado (`children`, `mainWidth`), alineados arriba y con el `gap` de la escala. `sidePosition="end"`
+  pone el lado a la derecha y después del contenido también en el DOM. Se apila en una columna cuando
+  su **contenedor** baja de `collapseBelow` (`sm` · `md` · `lg` · `xl`, los umbrales de `KapiGrid
+columns`; `md` por defecto, `false` nunca), con container queries y sin JS. Sin `side`, el
+  contenido ocupa todo el ancho. Reemplaza la grilla de dos columnas que cada pantalla con secciones
+  a un costado o un panel de detalle se escribía a mano.
+- **`KapiPageHeader` suma `back` y `leading`.** `back` dibuja la flecha de volver al inicio, alineada
+  con la línea del título en todos los estados (colapsado, angosto, con migas): `{ onClick }`,
+  `{ href }` o `{ render: <Link … /> }`, con nombre accesible de `label` o del locale (clave nueva
+  `pageHeader`, `DEFAULT_PAGE_HEADER_LABELS`, «Volver»). `leading` pone algo antes del título (un
+  `KapiAvatar`). Con alguno de los dos, en un contenedor angosto el título se queda al lado y son las
+  acciones las que bajan a su fila. Partes nuevas de `classNames`: `back` y `leading`. Sin las props
+  nuevas la cabecera no cambia. Tipos nuevos: `KapiPageHeaderBack`, `KapiPageHeaderLabels`.
+- **`KapiList`: lista simple.** `<ul>` (o `as="ol"`) sin viñetas ni relleno; con `divided`, cada fila
+  lleva relleno vertical y una línea `--kapi-border` entre filas. Los hijos son `<li>`.
+- **`KapiCheckCard` acepta `icon`.** Un ícono a la izquierda del texto, después del control:
+  decorativo (`aria-hidden`, la tarjeta se sigue nombrando con título y detalle), con el color del
+  texto de la tarjeta también en oscuro y sin achicarse ante un título largo. Con `type="radio"` arma
+  las tarjetas de elección (un reporte, un indicador) que las apps dibujaban con `KapiCard` + CSS
+  propio, con el resaltado de selección que la tarjeta ya traía.
+- **`KapiStat` puede ser un enlace: `href` y `render`.** Con `href` la tarjeta entera es un `<a>`
+  nativo; con `render` dibuja el `<Link>` del router (`render={<Link to="/inscriptos" />}`), con la
+  misma convención que `KapiCard render`, y gana sobre `href`. Como enlace toma el color de texto de
+  la tarjeta (no el de los links), la sombra de hover de una card interactiva y el anillo de foco
+  del sistema, y es la celda de la grilla, así que se estira al alto de la fila sin envoltorio.
+- **`KapiField` acepta `width`, `minWidth` y `grow`.** Dimensionan el campo en una fila de filtros
+  sin `style` inline: `width`/`minWidth` en px si son número o tal cual si son string, y `grow`
+  reparte el espacio libre (`true` = `flex: 1`, un número es la proporción). El `style` del
+  consumidor se suma y gana en la misma propiedad. Para un control con `label` propio (`KapiSelect
+label`…) se envuelve en un `KapiField`, que dibuja lo mismo.
+
 ### Arreglado
 
 - **El título de un grupo del panel se alinea con el texto de los ítems.** `KapiPanelLabel` y las
@@ -32,7 +65,6 @@
   `.kapi-field` como hijo directo. Sin campos etiquetados sigue centrada, porque es lo correcto para
   chips, búsqueda y botones de una línea con altos distintos (un `KapiSelect size="sm"` junto a los
   chips, como en la pantalla de Personas del demo); por eso no se cambió el default para todas.
-
 
 ## 1.0.2 — 2026-12-06
 
