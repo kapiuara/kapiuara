@@ -77,6 +77,10 @@ export const DescriptionTagDemo = () => {
           <li>Física II</li>
           <li>Taller de tesis</li>
         </KapiList>
+        <KapiList marker="disc" aria-label="Motivos">
+          <li>Contraseña vencida.</li>
+          <li>Segundo factor de autenticación sin configurar.</li>
+        </KapiList>
         <span className="kapi-muted">
           Sin viñetas ni relleno; <code>divided</code> suma relleno a cada fila y una línea entre filas.
         </span>

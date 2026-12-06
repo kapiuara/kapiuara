@@ -135,6 +135,10 @@
   `kapi-frame__footer`. Reemplaza la página en columna con `min-height` calculado que una app
   escribía para empujar su pie.
 
+- **`KapiList marker`** (`none` · `disc` · `decimal`): viñeta o número con la sangría que deja el
+  marcador dentro de la caja, en el gris secundario. Reemplaza escribir la viñeta como texto. Tipo
+  nuevo `KapiListMarker`.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
