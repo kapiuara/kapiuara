@@ -1351,3 +1351,21 @@ describe("KapiTable panel Columnas: lado y alto (pins T14)", () => {
     expect(panel.style.maxHeight).toBe("359px");
   });
 });
+
+describe("KapiTable shrink", () => {
+  it("una columna `shrink` lleva is-shrink en el encabezado y en sus celdas; las demás no", () => {
+    renderKapi(
+      <KapiTable
+        columns={[
+          { key: "name" as const, label: "Nombre" },
+          { key: "city" as const, label: "Ciudad", shrink: true }
+        ]}
+        rows={rows}
+      />
+    );
+    expect(screen.getByRole("columnheader", { name: /Ciudad/ })).toHaveClass("is-shrink");
+    expect(screen.getByRole("cell", { name: "Salto" })).toHaveClass("is-shrink");
+    expect(screen.getByRole("columnheader", { name: /Nombre/ })).not.toHaveClass("is-shrink");
+    expect(screen.getByRole("cell", { name: "Bruno" })).not.toHaveClass("is-shrink");
+  });
+});

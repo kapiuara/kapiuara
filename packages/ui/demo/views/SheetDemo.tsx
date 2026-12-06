@@ -6,6 +6,7 @@ import {
   KapiSheetHead,
   KapiSheetHeaderCell,
   KapiSheetRow,
+  KapiButton,
   KapiTable,
   type KapiTableColumn
 } from "@kapiuara/ui";
@@ -44,6 +45,36 @@ export const SheetDemo = () => (
     title="Tabla semántica y pie de totales"
     subtitle="KapiSheet arma la tabla a mano con el aspecto de KapiTable; KapiTable suma footer y colSpan para los informes con columnas."
   >
+    <DemoCard title="Columna que se ajusta a su contenido (shrink)">
+      <KapiSheet caption="Normas en gestión">
+        <KapiSheetHead>
+          <KapiSheetRow>
+            <KapiSheetHeaderCell shrink>Número</KapiSheetHeaderCell>
+            <KapiSheetHeaderCell>Título</KapiSheetHeaderCell>
+            <KapiSheetHeaderCell shrink align="end">
+              Acciones
+            </KapiSheetHeaderCell>
+          </KapiSheetRow>
+        </KapiSheetHead>
+        <KapiSheetBody>
+          {["Reglamento de compras", "Uso de canales de comunicación"].map((titulo, i) => (
+            <KapiSheetRow key={titulo}>
+              <KapiSheetCell shrink>{`R-${i + 12}/2026`}</KapiSheetCell>
+              <KapiSheetCell>{titulo}</KapiSheetCell>
+              <KapiSheetCell shrink align="end">
+                <KapiButton size="sm" variant="ghost">
+                  Editar
+                </KapiButton>{" "}
+                <KapiButton size="sm" variant="ghost" tone="danger">
+                  Borrar
+                </KapiButton>
+              </KapiSheetCell>
+            </KapiSheetRow>
+          ))}
+        </KapiSheetBody>
+      </KapiSheet>
+    </DemoCard>
+
     <DemoCard title="KapiTable · footer y colSpan">
       <KapiTable
         columns={COLUMNS}

@@ -1133,6 +1133,20 @@ escribió contra la ventana existe el modo opt-in `viewport`:
 - El default no se invierte a propósito: el código nuevo se queda con el contenedor, y el codemod escribe
   `viewport` explícito en cada grilla migrada, así se ve en el diff y se quita archivo por archivo.
 
+## Columnas que se ajustan a su contenido (`shrink`)
+
+Una tabla de `KapiTable` o `KapiSheet` mide el 100% de su contenedor y reparte el ancho sobrante entre
+las columnas. `shrink` saca a una columna del reparto (`width: 1%`, sin partir líneas): las acciones de
+una fila o un código corto quedan del ancho de lo que muestran.
+
+```tsx
+<KapiTable columns={[{ key: "titulo", label: "Título" }, { key: "acciones", label: "Acciones", shrink: true, render: … }]} … />
+<KapiSheetHeaderCell shrink>Acciones</KapiSheetHeaderCell> … <KapiSheetCell shrink>…</KapiSheetCell>
+```
+
+El área con scroll de la tabla ya no reserva el carril de la barra vertical cuando no desborda
+(`scrollbar-gutter` queda en `auto`): no hace falta pisarlo desde la app.
+
 ## Totales y celdas combinadas
 
 Dos herramientas, según si lo que tenés es una tabla de columnas o un informe.
