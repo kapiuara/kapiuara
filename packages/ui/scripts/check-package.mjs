@@ -134,8 +134,15 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * con el criterio de siempre (~3%) para que el gate del release corra; revertir este commit y
  * recortar (lo más grande es el mapeo de highlighters) es la alternativa.
  * Techos a 44.700 y 8.500.
+ *
+ * 1.2.0 (2026-12-06): 47.096 y 8.624. Entran las piezas que cuatro apps reales dibujaban con CSS
+ * propio o pisando clases internas (pedido del dueño: «que la librería resuelva todo, a lo sumo el
+ * color»): KapiSplit/KapiBox/KapiCenter de layout, KapiPerson, KapiPrevNext, KapiSearchTrigger,
+ * KapiMiniNav, KapiToolbar flotante, KapiImageFrame, KapiFlow* para React Flow, la impresión del
+ * marco y variantes de árbol, tabla, tarjeta y lista. Cada app borra a cambio cientos de líneas de
+ * CSS suyo, así que el total que baja al navegador del usuario es menor. Techos con el ~3% de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 44_700, "dist/index.js": 8_500 };
+const TECHOS_GZIP = { "dist/kapi.css": 48_500, "dist/index.js": 8_900 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
