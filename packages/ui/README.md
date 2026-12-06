@@ -2066,6 +2066,19 @@ const [nodes, setNodes] = useState(UNIDADES);
 Las tres son clases modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`): no hace falta
 pisar `.kapi-tree__*` desde la app.
 
+## Anterior y siguiente al pie de un documento (`KapiPrevNext`)
+
+```tsx
+<KapiPrevNext
+  prev={{ title: "Alta de usuarios", render: <Link to="/alta" /> }}
+  next={{ title: "Bajas", href: "/bajas" }}
+/>
+```
+
+- Un `<nav>` con nombre («Páginas vecinas», clave `prevNext` del locale) y dos enlaces con rótulo y título.
+- El siguiente queda siempre en la columna de la derecha, aunque no haya anterior; sin ninguno no dibuja nada.
+- `href` dibuja un `<a>`; `render` el `<Link>` del router (gana sobre `href`). No se imprime.
+
 ## Tooltip: envolviendo o por id
 
 ```tsx

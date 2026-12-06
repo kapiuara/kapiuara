@@ -1,0 +1,51 @@
+/* KapiPrevNext · anterior / siguiente al pie de un documento. Dos columnas iguales: el siguiente va
+   siempre en la segunda, aunque no haya anterior, así no cambia de lado entre páginas. */
+.kapi {
+  .kapi-prevnext {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-prevnext__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+    min-width: 0;
+    padding: var(--kapi-space-3) var(--kapi-space-4);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-sm);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-prevnext__link:hover {
+    border-color: var(--kapi-primary);
+  }
+  .kapi-prevnext__link:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-prevnext__link--next {
+    grid-column: 2;
+    align-items: flex-end;
+    text-align: end;
+  }
+  .kapi-prevnext__caption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-1);
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-prevnext__title {
+    font-weight: 600;
+    color: var(--kapi-primary-ink);
+    overflow-wrap: anywhere;
+  }
+  /* En papel no hay a dónde ir. */
+  @media print {
+    .kapi-prevnext {
+      display: none;
+    }
+  }
+}
