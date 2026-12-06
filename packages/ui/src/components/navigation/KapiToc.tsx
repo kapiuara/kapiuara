@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { HTMLAttributes, MouseEvent, Ref } from "react";
+import type { CSSProperties, HTMLAttributes, MouseEvent, Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { docOf, winOf } from "../../hooks/ownerDocument";
 import { onViewportChange } from "../../hooks/rafThrottle";
@@ -36,6 +36,11 @@ export type KapiTocProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onCha
   onActiveIdChange?: ((id: string) => void) | undefined;
   /** Alto del header pegajoso, en px: el título se activa ese tanto antes. @default 0 */
   offset?: number | undefined;
+  /**
+   * Pegajoso: el índice acompaña el scroll (`position: sticky`, a `offset` px del borde de arriba) y,
+   * si es más largo que la pantalla, scrollea solo. Para la columna lateral de un documento.
+   */
+  sticky?: boolean | undefined;
   /** Nivel máximo de encabezado que entra (2 = sólo `<h2>`). @default 3 */
   maxLevel?: number | undefined;
   /** Título visible sobre la lista. Sin esto, el nombre va sólo al lector de pantalla. */
@@ -66,11 +71,13 @@ export function KapiToc({
   activeId,
   onActiveIdChange,
   offset = 0,
+  sticky = false,
   maxLevel = 3,
   heading,
   labels,
   classNames,
   className,
+  style,
   ref,
   ...rest
 }: KapiTocProps) {
@@ -131,7 +138,8 @@ export function KapiToc({
     <nav
       {...rest}
       ref={refRaiz}
-      {...slot(TOC_SLOTS, "root", classNames, className)}
+      {...slot(TOC_SLOTS, "root", classNames, sticky && "kapi-toc--sticky", className)}
+      style={sticky && offset > 0 ? ({ "--kapi-toc-top": `${offset}px`, ...style } as CSSProperties) : style}
       aria-label={heading ?? tx.region}
     >
       {heading !== undefined && <p {...slot(TOC_SLOTS, "heading", classNames)}>{heading}</p>}
