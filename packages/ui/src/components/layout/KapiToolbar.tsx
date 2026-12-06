@@ -1,0 +1,58 @@
+import type { HTMLAttributes, Ref } from "react";
+import { joinClasses } from "../rootProps";
+import "./KapiToolbar.css";
+
+/** Atributos nativos (`aria-label`, `id`, `data-*`…) van al `role="toolbar"`. */
+export type KapiToolbarProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref a la barra. */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /**
+   * Barra flotante: una píldora con borde y fondo de tarjeta, para ir encima de lo que controla (la
+   * página de un visor de PDF, una imagen). Sin esto, sólo una fila de controles.
+   */
+  floating?: boolean | undefined;
+};
+
+/**
+ * Una barra de controles (`role="toolbar"`): una fila de `KapiIconButton`/`KapiButton` con
+ * `KapiToolbarSeparator` entre grupos. Nombrala con `aria-label`. Para la barra de una tabla está
+ * `KapiTableToolbar`; esta es la de un visor o un editor.
+ *
+ * ```tsx
+ * <KapiToolbar floating aria-label="Controles del documento">
+ *   <KapiIconButton aria-label="Alejar" icon={<Minus />} />
+ *   <KapiIconButton aria-label="Acercar" icon={<Plus />} />
+ *   <KapiToolbarSeparator />
+ *   <KapiIconButton aria-label="Descargar" icon={<Download />} />
+ * </KapiToolbar>
+ * ```
+ */
+export function KapiToolbar({ floating = false, className, ref, ...rest }: KapiToolbarProps) {
+  return (
+    <div
+      {...rest}
+      ref={ref}
+      role="toolbar"
+      className={joinClasses("kapi-toolbar", floating && "kapi-toolbar--floating", className)}
+    />
+  );
+}
+
+/** Atributos nativos van al separador. */
+export type KapiToolbarSeparatorProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref al separador. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
+/** Línea vertical entre grupos de una `KapiToolbar` (`role="separator"`, vertical). */
+export function KapiToolbarSeparator({ className, ref, ...rest }: KapiToolbarSeparatorProps) {
+  return (
+    <div
+      {...rest}
+      ref={ref}
+      role="separator"
+      aria-orientation="vertical"
+      className={joinClasses("kapi-toolbar__separator", className)}
+    />
+  );
+}

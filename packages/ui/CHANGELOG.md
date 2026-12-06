@@ -169,6 +169,11 @@
   (`shortcut`, en `.kapi-kbd`); en el celular queda sólo la lupa. Reemplaza el disparador con CSS
   propio de una app, que antes era un `<input readOnly>` dentro de un botón.
 
+- **`KapiToolbar` y `KapiToolbarSeparator`**: una barra de controles (`role="toolbar"`) con
+  separadores verticales entre grupos; `floating` la vuelve una píldora con borde y fondo de
+  tarjeta para ir encima de lo que controla, como la barra de un visor de PDF. Reemplaza la barra
+  con CSS propio de una app.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

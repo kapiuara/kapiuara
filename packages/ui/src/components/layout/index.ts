@@ -143,3 +143,5 @@ export { KapiAppFooter, DEFAULT_APP_FOOTER_LABELS } from "./KapiAppFooter";
 export type { KapiAppFooterClassNames, KapiAppFooterLabels, KapiAppFooterProps } from "./KapiAppFooter";
 export { KapiScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./KapiScrollArea";
 export type { KapiScrollAreaClassNames, KapiScrollAreaLabels, KapiScrollAreaProps } from "./KapiScrollArea";
+export { KapiToolbar, KapiToolbarSeparator } from "./KapiToolbar";
+export type { KapiToolbarProps, KapiToolbarSeparatorProps } from "./KapiToolbar";

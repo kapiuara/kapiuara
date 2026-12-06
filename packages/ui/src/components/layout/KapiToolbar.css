@@ -1,0 +1,23 @@
+/* KapiToolbar: una fila de controles. `--floating` la vuelve una píldora con borde y fondo de
+   tarjeta, para ir encima de lo que controla. */
+.kapi .kapi-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-1);
+  max-width: 100%;
+}
+.kapi .kapi-toolbar.kapi-toolbar--floating {
+  padding: var(--kapi-space-2) var(--kapi-space-6);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-pill);
+  background: var(--kapi-card);
+  box-shadow: var(--kapi-shadow-xs);
+}
+/* El separador ocupa el alto de la fila menos un margen: no fija un alto propio. */
+.kapi .kapi-toolbar__separator {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--kapi-space-3) var(--kapi-space-2);
+  background: var(--kapi-line);
+}

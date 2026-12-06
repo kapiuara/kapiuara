@@ -175,6 +175,8 @@ const {
   KapiUnstyledButton,
   KapiFieldset,
   KapiMiniNav,
+  KapiToolbar,
+  KapiToolbarSeparator,
   KapiSearchTrigger,
   KapiVisible,
   KapiPerson,
@@ -385,6 +387,8 @@ const entries: Record<string, Entry> = {
   KapiPerson: { render: (r) => <KapiPerson {...P} name="Ana" ref={r} />, tag: "SPAN" },
   KapiVisible: { render: (r) => <KapiVisible {...P} from="md" ref={r} />, tag: "DIV" },
   KapiSearchTrigger: { render: (r) => <KapiSearchTrigger {...P} label="Buscar" ref={r} />, tag: "BUTTON" },
+  KapiToolbar: { render: (r) => <KapiToolbar {...P} aria-label="Controles" ref={r} />, tag: "DIV" },
+  KapiToolbarSeparator: { render: (r) => <KapiToolbarSeparator {...P} ref={r} />, tag: "DIV" },
   KapiMiniNav: { render: (r) => <KapiMiniNav {...P} aria-label="Secciones" ref={r} />, tag: "UL" },
   KapiFieldset: { render: (r) => <KapiFieldset {...P} ref={r} />, tag: "FIELDSET" },
   KapiUnstyledButton: {
