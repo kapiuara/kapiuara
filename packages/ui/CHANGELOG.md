@@ -45,7 +45,7 @@
 
 - **`KapiBreadcrumb` suma `muted`**: migas de contexto, con los enlaces en el gris del texto
   secundario (el color de enlace vuelve al pasar por encima) y la página actual en tinta en vez del
-  primario. Para encima del título de un documento. Reemplaza las anulaciones de `.kapi-link`
+  primario. Para encima del título de un documento; en `KapiPageHeader`, `mutedBreadcrumbs`. Reemplaza las anulaciones de `.kapi-link`
   dentro de las migas que escribía una app.
 
 - **`KapiUnstyledButton`: un `<button>` sin aspecto propio.** Sin fondo, borde ni relleno, con la
