@@ -173,6 +173,7 @@ const {
   KapiToc,
   KapiPrevNext,
   KapiUnstyledButton,
+  KapiFieldset,
   KapiVisible,
   KapiPerson,
   KapiEdgeTab,
@@ -381,6 +382,7 @@ const entries: Record<string, Entry> = {
   },
   KapiPerson: { render: (r) => <KapiPerson {...P} name="Ana" ref={r} />, tag: "SPAN" },
   KapiVisible: { render: (r) => <KapiVisible {...P} from="md" ref={r} />, tag: "DIV" },
+  KapiFieldset: { render: (r) => <KapiFieldset {...P} ref={r} />, tag: "FIELDSET" },
   KapiUnstyledButton: {
     render: (r) => (
       <KapiUnstyledButton {...P} ref={r}>

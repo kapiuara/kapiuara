@@ -1,0 +1,14 @@
+/* KapiFieldset: un `<fieldset>` sin el borde, el relleno, el margen ni el `min-width: min-content`
+   del navegador (que no deja encoger a una tabla o un campo largo de adentro). La `legend` lleva el
+   peso de un rótulo de campo y el espacio de abajo de una etiqueta. */
+.kapi .kapi-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kapi .kapi-fieldset__legend {
+  padding: 0;
+  margin-bottom: var(--kapi-space-3);
+  font-weight: 700;
+}
