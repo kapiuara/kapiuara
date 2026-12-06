@@ -29,6 +29,11 @@
   `touch-action: none`, que es lo que necesita el sensor de puntero de dnd-kit para que un dedo
   reordene en vez de scrollear. No depende de ninguna librería de orden: sus `attributes` y
   `listeners` se esparcen tal cual. Reemplaza la clase propia de una app sobre un `KapiButton`.
+- **Tamaño de texto base desde el tema: `brandTheme.textSize` y `brandTheme.lineHeight`.** La raíz
+  hereda el tamaño y el interlineado de la página; una app que quería otros los fijaba con CSS en
+  `body`. Ahora van en el objeto del tema (`{ textSize: "0.9375rem", lineHeight: "1.6" }`), que
+  emite `--kapi-text-size` y `--kapi-text-lh`; sin declararlos nada cambia. La escala de los
+  componentes (`--kapi-fs-*`) no se mueve.
 
 ### Arreglado
 

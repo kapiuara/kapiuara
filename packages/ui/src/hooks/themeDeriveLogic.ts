@@ -53,6 +53,15 @@ export type KapiThemeColors = {
    * `--kapi-font` like everything else, so leaving it out changes nothing.
    */
   fontHeading?: string | undefined;
+  /**
+   * Base text size of the root, passed through as-is (`"0.9375rem"`, `"15px"`), as
+   * `--kapi-text-size`. Unset, the root inherits the page's size, as it always did. It is the
+   * reading size of the page around the components; the components' own scale (`--kapi-fs-*`) does
+   * not move.
+   */
+  textSize?: string | undefined;
+  /** Base line height of the root, passed through as-is (`"1.6"`), as `--kapi-text-lh`. Unset, inherited. */
+  lineHeight?: string | undefined;
 };
 
 /** The radius knobs a custom theme sets; each one derives a tier of the radius scale. */
@@ -141,7 +150,7 @@ const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, strin
   return out;
 };
 
-type ColorKey = Exclude<keyof KapiThemeColors, "font" | "fontHeading">;
+type ColorKey = Exclude<keyof KapiThemeColors, "font" | "fontHeading" | "textSize" | "lineHeight">;
 type Resolved = Record<ColorKey, string>;
 
 /* The ten defaults, copied from `tokens.css`. A test compares them with `@kapiuara/tokens`. */
@@ -297,6 +306,12 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
   if (font) out["--kapi-font"] = font;
   const fontHeading = theme.colors.fontHeading?.trim();
   if (fontHeading) out["--kapi-font-heading"] = fontHeading;
+  // Not tokens of `@kapiuara/tokens` on purpose: with no value the root must INHERIT the page's size
+  // (`var(--kapi-text-size, inherit)` in kapi.css), and a token always has one.
+  const textSize = theme.colors.textSize?.trim();
+  if (textSize) out["--kapi-text-size" as KapiTokenName] = textSize;
+  const lineHeight = theme.colors.lineHeight?.trim();
+  if (lineHeight) out["--kapi-text-lh" as KapiTokenName] = lineHeight;
   if (theme.radii) Object.assign(out, deriveRadii(theme.radii));
 
   const { bg, card, line, ink } = color;
