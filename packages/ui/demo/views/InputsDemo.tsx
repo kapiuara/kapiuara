@@ -232,9 +232,6 @@ export const InputsDemo = () => {
       {tab === "texto" && (
         <>
           <DemoCard title="Texto y números">
-            <div className="kapi-gal__sub">mono · valores que se leen carácter por carácter</div>
-            <KapiInput mono defaultValue="sk_live_51H8xQ2eZvKYlo2C" aria-label="Clave de la API" />
-            <KapiTextarea mono rows={2} defaultValue={'{ "timeout": 30 }'} aria-label="Parámetro JSON" />
             <div className="kapi-gal__sub">Input · tamaños</div>
             <div className="kapi-sizes">
               <div className="kapi-sizes__row">
@@ -337,6 +334,9 @@ export const InputsDemo = () => {
               />
               <KapiInput label="Deshabilitado" disabled value="No editable" readOnly />
             </div>
+            <div className="kapi-gal__sub">mono · valores que se leen carácter por carácter</div>
+            <KapiInput mono defaultValue="sk_live_51H8xQ2eZvKYlo2C" aria-label="Clave de la API" />
+            <KapiTextarea mono rows={2} defaultValue={'{ "timeout": 30 }'} aria-label="Parámetro JSON" />
           </DemoCard>
 
           <DemoCard title="Con máscara (Argentina)">

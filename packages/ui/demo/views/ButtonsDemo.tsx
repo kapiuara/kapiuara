@@ -42,6 +42,51 @@ export const ButtonsDemo = () => (
         ))}
       </div>
     </DemoCard>
+    <DemoCard title="Tamaños">
+      <div className="kapi-cluster">
+        <KapiButton tone="primary" size="sm">
+          Chico
+        </KapiButton>
+        <KapiButton tone="primary">Mediano</KapiButton>
+        <KapiButton tone="primary" size="lg">
+          Grande
+        </KapiButton>
+      </div>
+    </DemoCard>
+    <DemoCard title="Íconos y estados">
+      <div className="kapi-cluster">
+        <KapiButton tone="primary" icon={<Plus size={16} strokeWidth={2} />}>
+          Nuevo
+        </KapiButton>
+        <KapiButton tone="danger" variant="tonal" iconOnly aria-label="Eliminar">
+          <Trash2 size={16} strokeWidth={2} />
+        </KapiButton>
+        <KapiButton disabled>Deshabilitado</KapiButton>
+        <KapiButton tone="primary" loading>
+          Guardando
+        </KapiButton>
+        <KapiButton tone="primary" loading icon={<Plus size={16} strokeWidth={2} />}>
+          Nuevo
+        </KapiButton>
+      </div>
+    </DemoCard>
+    <DemoCard title="Carga animada">
+      <LoadingSwap />
+    </DemoCard>
+    <DemoCard title="Link y ancho completo">
+      <p>
+        El trámite quedó guardado como borrador. <KapiButton variant="link">Ver el detalle</KapiButton> o{" "}
+        <KapiButton variant="link" tone="danger">
+          descartarlo
+        </KapiButton>
+        .
+      </p>
+      <div style={{ maxWidth: 320 }}>
+        <KapiButton tone="primary" fullWidth>
+          Ingresar
+        </KapiButton>
+      </div>
+    </DemoCard>
     <DemoCard title="Lista vertical de accesos (fullWidth + justify)">
       <KapiGrid min={240} gap="lg">
         <KapiStack gap="xs">
@@ -94,51 +139,6 @@ export const ButtonsDemo = () => (
           · Resolución 12/2026
         </KapiText>
       </KapiUnstyledButton>
-    </DemoCard>
-    <DemoCard title="Tamaños">
-      <div className="kapi-cluster">
-        <KapiButton tone="primary" size="sm">
-          Chico
-        </KapiButton>
-        <KapiButton tone="primary">Mediano</KapiButton>
-        <KapiButton tone="primary" size="lg">
-          Grande
-        </KapiButton>
-      </div>
-    </DemoCard>
-    <DemoCard title="Íconos y estados">
-      <div className="kapi-cluster">
-        <KapiButton tone="primary" icon={<Plus size={16} strokeWidth={2} />}>
-          Nuevo
-        </KapiButton>
-        <KapiButton tone="danger" variant="tonal" iconOnly aria-label="Eliminar">
-          <Trash2 size={16} strokeWidth={2} />
-        </KapiButton>
-        <KapiButton disabled>Deshabilitado</KapiButton>
-        <KapiButton tone="primary" loading>
-          Guardando
-        </KapiButton>
-        <KapiButton tone="primary" loading icon={<Plus size={16} strokeWidth={2} />}>
-          Nuevo
-        </KapiButton>
-      </div>
-    </DemoCard>
-    <DemoCard title="Carga animada">
-      <LoadingSwap />
-    </DemoCard>
-    <DemoCard title="Link y ancho completo">
-      <p>
-        El trámite quedó guardado como borrador. <KapiButton variant="link">Ver el detalle</KapiButton> o{" "}
-        <KapiButton variant="link" tone="danger">
-          descartarlo
-        </KapiButton>
-        .
-      </p>
-      <div style={{ maxWidth: 320 }}>
-        <KapiButton tone="primary" fullWidth>
-          Ingresar
-        </KapiButton>
-      </div>
     </DemoCard>
   </DemoPage>
 );
