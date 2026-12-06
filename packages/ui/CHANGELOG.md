@@ -156,6 +156,10 @@
   al pasar, subraya lo que lleve `kapi-unstyled-btn__title`. Reemplaza la «fila enlace» con CSS
   propio de una app.
 
+- **`KapiFieldset`**: un `<fieldset>` sin aspecto propio (sin borde, relleno, margen ni el ancho
+  mínimo del navegador), con `legend` opcional. Para nombrar un grupo o apagar de una vez todos los
+  controles de adentro con `disabled`. Reemplaza el «fieldset plano» con CSS propio de una app.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

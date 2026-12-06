@@ -6,6 +6,7 @@ import {
   KapiStack,
   KapiText,
   KapiUnstyledButton,
+  KapiFieldset,
   type KapiButtonAppearance,
   type KapiButtonTone
 } from "@kapiuara/ui";
@@ -62,6 +63,14 @@ export const ButtonsDemo = () => (
           </KapiButton>
         </KapiStack>
       </KapiGrid>
+    </DemoCard>
+    <DemoCard title="KapiFieldset disabled · un grupo apagado de una vez">
+      <KapiFieldset disabled legend="Sólo superadministración">
+        <div className="kapi-cluster">
+          <KapiButton tone="primary">Guardar</KapiButton>
+          <KapiButton variant="outline">Restablecer</KapiButton>
+        </div>
+      </KapiFieldset>
     </DemoCard>
     <DemoCard title="Botón sin aspecto (KapiUnstyledButton)">
       <KapiStack gap="xs" role="list">

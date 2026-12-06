@@ -13,6 +13,8 @@ export type {
 } from "./KapiButton";
 export { KapiIconButton } from "./KapiIconButton";
 export { KapiUnstyledButton } from "./KapiUnstyledButton";
+export { KapiFieldset } from "./KapiFieldset";
+export type { KapiFieldsetProps } from "./KapiFieldset";
 export type { KapiUnstyledButtonProps } from "./KapiUnstyledButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
 export { KapiInput, DEFAULT_INPUT_LABELS } from "./KapiInput";

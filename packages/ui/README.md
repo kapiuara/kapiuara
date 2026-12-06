@@ -2449,6 +2449,15 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Grupo de controles: `KapiFieldset`
+
+Un `<fieldset>` sin borde, relleno ni margen (y sin el ancho mínimo que le pone el navegador). Sirve
+para nombrar un grupo (`legend`) o apagar todos los controles de adentro de una vez:
+
+```tsx
+<KapiFieldset disabled={soloLectura}>{formulario}</KapiFieldset>
+```
+
 ### Botón sin aspecto: `KapiUnstyledButton`
 
 Un `<button type="button">` sin fondo, borde ni relleno, con la letra, el color y la alineación de donde está:
