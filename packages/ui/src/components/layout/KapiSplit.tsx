@@ -61,7 +61,10 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * @default "minmax(0, 1fr)"
    */
   mainWidth?: "reading" | (string & {}) | undefined;
-  /** Espacio entre las columnas (y entre ellas apiladas): un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
+  /**
+   * Espacio entre las columnas (y entre ellas apiladas), en desuso: 24px por defecto, 16px apiladas.
+   * Un nombre de la escala, número = px o largo CSS siguen andando.
+   */
   gap?: KapiGap | undefined;
   /**
    * Bajo qué ancho del contenedor se apila en una sola columna. `false`: nunca se apila.

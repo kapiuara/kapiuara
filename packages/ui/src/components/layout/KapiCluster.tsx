@@ -1,3 +1,4 @@
+import { joinClasses } from "../rootProps";
 import type { ElementType, HTMLAttributes, Ref } from "react";
 import type { KapiHeight } from "../scaleLogic";
 import {
@@ -5,6 +6,7 @@ import {
   type KapiClusterAlign,
   type KapiClusterJustify,
   type KapiGap,
+  type KapiLayoutDensity,
   type KapiLayoutElement
 } from "./layoutPrimitives";
 import "./layout-primitives.css";
@@ -18,7 +20,15 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
    * @default "div"
    */
   as?: KapiLayoutElement | undefined;
-  /** Espacio entre hijos: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
+  /**
+   * Densidad con nombre: `compact` junta, `relaxed` separa. Sin esto, el espacio lo decide el
+   * contexto (la columna de la página, un formulario, un diálogo, una pila dentro de otra).
+   */
+  density?: KapiLayoutDensity | undefined;
+  /**
+   * Espacio entre hijos, en desuso: 8px por defecto, `density` lo ajusta con nombre (4px `compact`,
+   * 16px `relaxed`). Un nombre de la escala, número = px o largo CSS siguen andando.
+   */
   gap?: KapiGap | undefined;
   /** Distribución en el eje principal (`justify-content`). */
   justify?: KapiClusterJustify | undefined;
@@ -38,6 +48,7 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
 export function KapiCluster({
   as = "div",
   gap,
+  density,
   justify,
   align,
   wrap,
@@ -51,7 +62,18 @@ export function KapiCluster({
   // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...clusterProps({ gap, justify, align, wrap, minHeight, className, style })}>
+    <Tag
+      {...rest}
+      {...clusterProps({
+        gap,
+        justify,
+        align,
+        wrap,
+        minHeight,
+        className: joinClasses(density && `kapi-clusterx--${density}`, className),
+        style
+      })}
+    >
       {children}
     </Tag>
   );

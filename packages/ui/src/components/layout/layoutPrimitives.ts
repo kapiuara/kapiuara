@@ -8,6 +8,13 @@ import { resolveHeight, resolveSpace, type KapiHeight, type KapiSpace } from "..
 export type KapiGap = KapiSpace;
 
 export type KapiAlign = "start" | "center" | "end" | "stretch";
+
+/**
+ * Densidad de una primitiva de layout: el mismo componente en otro contexto, con nombre y sin número.
+ * `compact` junta (rótulo y valor, una fila de insignias), `relaxed` separa (secciones de una página,
+ * una lista de tarjetas). Sin `density`, el gap que corresponde a su contexto.
+ */
+export type KapiLayoutDensity = "compact" | "relaxed";
 export type KapiClusterAlign = KapiAlign | "baseline";
 export type KapiClusterJustify = "start" | "center" | "end" | "between";
 

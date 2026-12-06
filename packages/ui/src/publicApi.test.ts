@@ -536,7 +536,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (763)
+  // Tipos y componentes con prefijo Kapi (764)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -1049,6 +1049,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiStackProps",
   "KapiSplitBreakpoint",
   "KapiSplitSideWidth",
+  "KapiLayoutDensity",
   "KapiSplitProps",
   "KapiSplitSide",
   "KapiStatProps",

@@ -21,7 +21,7 @@
  */
 .kapi {
   .kapi-gridx.kapi-gridx--span {
-    --kapi-grid-gap: var(--kapi-space-6);
+    --kapi-grid-gap: var(--kapi-gridx-gap, var(--kapi-space-8));
     container: kapi-span / inline-size;
     grid-template-columns: repeat(var(--kapi-grid-tracks), minmax(0, 1fr));
     gap: var(--kapi-grid-gap);

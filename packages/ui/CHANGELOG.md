@@ -17,6 +17,42 @@ defecto cambian. Ver «Migración a 2.0» al final de esta sección.
   (`min(70vh, 640px)`)** en `minHeight` de `KapiBox`, `KapiStack` y `KapiCluster` y en `height` de
   `KapiViewport`, `KapiFlowFrame` y `KapiFileViewer` (tipos nuevos `KapiHeight` y `KapiHeightName`).
   Leen los tokens nuevos `--kapi-height-*`. Los números siguen andando, en desuso.
+- **`density="compact" | "relaxed"`** en `KapiStack`, `KapiCluster` y `KapiGrid` (tipo nuevo
+  `KapiLayoutDensity`): el mismo componente en otro contexto, con nombre y sin número. `compact` junta
+  (pila 6px, fila 4px, grilla 8px), `relaxed` separa (pila 20px, fila 16px, grilla 20px). Gana sobre
+  el contexto.
+
+### Cambiado
+
+- **El espacio lo decide el contexto** (cambia valores por defecto). Sin `gap`, cada primitiva toma
+  el de dónde está: hijo directo de la columna de `KapiAppFrame` 20px (16px en un teléfono),
+  `<form>`/`KapiFieldset` 16px, una pila dentro de otra o en el cuerpo de un diálogo 8px. Los
+  defaults sin contexto cambian: `KapiCluster` 12px → **8px**, `KapiGrid` 12px → **16px**, las
+  columnas de `KapiSplit` 12px → **24px** (16px apiladas); `KapiStack` sigue en 12px. `gap`
+  numérico sigue andando y gana sobre todo, en desuso.
+
+### Migración a 2.0
+
+Medido en las cuatro apps que consumen la librería (≈1400 props de espaciado y tamaño, 9
+`useMediaQuery` de layout). Por contexto, el valor que de verdad usaban y qué escribir ahora:
+
+| Contexto                                 | Antes (lo más usado)                                          | Ahora                                       |
+| ---------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| Columna de la página (pila raíz)         | `KapiStack gap={20}` · `KapiGrid gap={20}`                    | sin `gap` (20px; 16px en un teléfono)       |
+| Formulario                               | `KapiStack gap={16}` en `<form>`                              | sin `gap` (16px)                            |
+| Pila dentro de un diálogo                | `KapiStack gap={8}` / `{10}`                                  | sin `gap` (8px)                             |
+| Subgrupo (pila dentro de pila)           | `gap={4}` … `{8}`                                             | sin `gap` (8px) o `density="compact"`       |
+| Cuerpo de tarjeta                        | `gap={6}` … `{18}`, sin moda clara                            | sin `gap` (12px)                            |
+| Fila de acciones, filtros, ícono y texto | `KapiCluster gap={8}`                                         | sin `gap` (8px)                             |
+| Fila de insignias o metadatos            | `KapiCluster gap={4}` / `{6}`                                 | `density="compact"` (4px)                   |
+| Lista de tarjetas, secciones             | `KapiStack gap={20}`, `KapiGrid gap={16}`                     | `density="relaxed"` / sin `gap`             |
+| Columnas de una pantalla con filtros     | `KapiSplit gap={40}` / `{24}`                                 | sin `gap` (24px)                            |
+| Ancho de un formulario                   | `KapiBox maxWidth={620}`                                      | `maxWidth="form"`                           |
+| Formulario corto, aviso                  | `maxWidth={420}`, `"25rem"`                                   | `maxWidth="narrow"`                         |
+| Texto de lectura                         | `maxWidth="45rem"`, `mainWidth="minmax(0, 45rem)"`            | `maxWidth="reading"`, `mainWidth="reading"` |
+| Columna de filtros / índice / panel      | `sideWidth="12.25rem"` / `"15rem"` / `"minmax(300px, 380px)"` | `sideWidth="narrow" \| "normal" \| "wide"`  |
+| Piso de una fila de estado               | `minHeight={64}`                                              | `minHeight="row"`                           |
+| Visor de PDF, diagrama, archivo          | `minHeight={600}`, `height="min(70vh, 640px)"`, `"26rem"`     | `"viewer"` / `"panel"`                      |
 
 ## 1.4.1 — 2026-12-06
 

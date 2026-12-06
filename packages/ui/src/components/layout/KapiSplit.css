@@ -14,7 +14,7 @@
   .kapi-splitx {
     display: grid;
     grid-template-columns: var(--kapi-split-side, minmax(240px, 280px)) var(--kapi-split-main, minmax(0, 1fr));
-    gap: var(--kapi-split-gap, var(--kapi-space-6));
+    gap: var(--kapi-split-gap, var(--kapi-space-12));
     align-items: start;
     min-width: 0;
   }
@@ -31,21 +31,25 @@
   @container kapi-split (max-width: 575px) {
     .kapi-splitx--below-sm > .kapi-splitx {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-split-gap, var(--kapi-space-8));
     }
   }
   @container kapi-split (max-width: 767px) {
     .kapi-splitx--below-md > .kapi-splitx {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-split-gap, var(--kapi-space-8));
     }
   }
   @container kapi-split (max-width: 991px) {
     .kapi-splitx--below-lg > .kapi-splitx {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-split-gap, var(--kapi-space-8));
     }
   }
   @container kapi-split (max-width: 1199px) {
     .kapi-splitx--below-xl > .kapi-splitx {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-split-gap, var(--kapi-space-8));
     }
   }
 }

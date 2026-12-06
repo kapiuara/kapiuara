@@ -128,6 +128,7 @@ export type {
   KapiAlign,
   KapiClusterAlign,
   KapiClusterJustify,
+  KapiLayoutDensity,
   KapiLayoutElement
 } from "./layoutPrimitives";
 export { DEFAULT_PAGE_HEADER_LABELS, KapiPageHeader } from "./KapiPageHeader";

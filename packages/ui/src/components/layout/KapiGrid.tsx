@@ -2,7 +2,7 @@ import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses } from "../rootProps";
 import { gridSpanStyle, normalizeColumns, type KapiBreakpoint } from "./gridSpanLogic";
-import { gridProps, type KapiGap } from "./layoutPrimitives";
+import { gridProps, type KapiGap, type KapiLayoutDensity } from "./layoutPrimitives";
 import { useGridBreakpoint } from "./useGridBreakpoint";
 import "./layout-primitives.css";
 import "./gridSpan.css";
@@ -10,7 +10,15 @@ import "./gridSpan.css";
 export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz de la grilla. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Espacio entre celdas: un nombre de la escala (`"xs"` … `"xl"`), número = px o largo CSS. Default 12px (`"sm"`). */
+  /**
+   * Densidad con nombre: `compact` junta, `relaxed` separa. Sin esto, el espacio lo decide el
+   * contexto (la columna de la página, un formulario, un diálogo, una pila dentro de otra).
+   */
+  density?: KapiLayoutDensity | undefined;
+  /**
+   * Espacio entre celdas, en desuso: 16px por defecto (y en un formulario), `density` lo ajusta con
+   * nombre (8px `compact`, 20px `relaxed`). Un nombre de la escala, número = px o largo CSS siguen andando.
+   */
   gap?: KapiGap | undefined;
   /** Ancho mínimo de columna (número = px, string = largo CSS): `auto-fit` + `minmax`. Default 220px. */
   min?: number | string | undefined;
@@ -52,6 +60,7 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function KapiGrid({
   gap,
+  density,
   min,
   cols,
   responsive = false,
@@ -84,6 +93,7 @@ export function KapiGrid({
           "kapi-gridx",
           "kapi-gridx--span",
           viewport && "kapi-gridx--viewport",
+          density && `kapi-gridx--${density}`,
           className
         )}
         data-kapi-bp={active}
@@ -94,7 +104,18 @@ export function KapiGrid({
     );
   }
   const grid = (
-    <div ref={refs} {...rest} {...gridProps({ gap, min, cols, responsive, className, style })}>
+    <div
+      ref={refs}
+      {...rest}
+      {...gridProps({
+        gap,
+        min,
+        cols,
+        responsive,
+        className: joinClasses(density && `kapi-gridx--${density}`, className),
+        style
+      })}
+    >
       {children}
     </div>
   );
