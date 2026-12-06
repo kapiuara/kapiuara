@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiInput } from "./KapiInput";
+import { KapiTextarea } from "./KapiTextarea";
 
 /** Input controlado que reporta cada valor recibido en onChange. */
 const Controlled = ({ onValue, onClear }: { onValue: (v: string) => void; onClear?: () => void }) => {
@@ -176,5 +177,20 @@ describe("`style` acompaña a `className`", () => {
     const input = container.querySelector("input") as HTMLElement;
     expect(input).toHaveClass("mia");
     expect(input.style.marginBottom).toBe("16px");
+  });
+});
+
+describe("mono: letra monoespaciada", () => {
+  it("llega al control en input, con adornos y en textarea; por defecto no", () => {
+    const { rerender } = renderKapi(<KapiInput aria-label="Clave" />);
+    expect(screen.getByRole("textbox")).not.toHaveClass("kapi-input--mono");
+    rerender(<KapiInput aria-label="Clave" mono />);
+    expect(screen.getByRole("textbox")).toHaveClass("kapi-input--mono");
+    rerender(<KapiInput aria-label="Clave" mono clearable defaultValue="x" />);
+    expect(screen.getByRole("textbox")).toHaveClass("kapi-input--mono");
+    rerender(<KapiInput aria-label="Clave" mono multiline />);
+    expect(screen.getByRole("textbox")).toHaveClass("kapi-input--mono");
+    rerender(<KapiTextarea aria-label="Clave" mono />);
+    expect(screen.getByRole("textbox")).toHaveClass("kapi-input--mono", "kapi-textarea");
   });
 });

@@ -509,3 +509,10 @@
 .kapi .kapi-field__req {
   margin-inline-start: 0.25em;
 }
+
+/* `mono`: valores que se leen carácter por carácter. La monoespaciada se ve más grande que la de
+   texto a la misma medida (más altura de x), por eso baja un poco, como el código en línea. */
+.kapi .kapi-input.kapi-input--mono {
+  font-family: var(--kapi-font-mono);
+  font-size: 0.95em;
+}
