@@ -2451,6 +2451,21 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Disparador de búsqueda: `KapiSearchTrigger`
+
+Un botón con aspecto de campo (lupa, texto y atajo) que abre una búsqueda aparte, como
+`KapiCommandPalette`. No es un `<input>`, así no invita a escribir donde no se puede; en el celular
+queda sólo la lupa. Va en la zona `search` de `KapiAppBar`.
+
+```tsx
+<KapiSearchTrigger
+  label="Buscar en la wiki"
+  shortcut="Ctrl K"
+  aria-keyshortcuts="Control+K"
+  onClick={abrir}
+/>
+```
+
 ### Grupo de controles: `KapiFieldset`
 
 Un `<fieldset>` sin borde, relleno ni margen (y sin el ancho mínimo que le pone el navegador). Sirve
