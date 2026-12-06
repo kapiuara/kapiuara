@@ -626,8 +626,12 @@
 }
 
 /* ---------- KapiHighlight ---------- */
+/* El tramo de `KapiHighlight` y cualquier `<mark>` suelto de la app (una coincidencia de búsqueda
+   que la app marca a mano) se ven igual: fondo de aviso suave y tinta plena, AA en los dos temas.
+   Una pieza que necesita otro aspecto (las coincidencias de `KapiAutocomplete`) lo pisa con su
+   clase, que tiene más especificidad. */
 .kapi {
-  .kapi-highlight__hit {
+  :is(mark, .kapi-highlight__hit) {
     background: var(--kapi-warning-bg);
     color: var(--kapi-ink);
     border-radius: var(--kapi-radius-xs);

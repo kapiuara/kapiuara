@@ -34,6 +34,9 @@
   `body`. Ahora van en el objeto del tema (`{ textSize: "0.9375rem", lineHeight: "1.6" }`), que
   emite `--kapi-text-size` y `--kapi-text-lh`; sin declararlos nada cambia. La escala de los
   componentes (`--kapi-fs-*`) no se mueve.
+- **Un `<mark>` suelto toma el aspecto de `KapiHighlight`.** Las coincidencias de búsqueda que una
+  app marca a mano con `<mark>` salían con el amarillo del navegador; ahora llevan el fondo de aviso
+  suave y la tinta plena del tramo de `KapiHighlight`, AA en los dos temas.
 
 ### Arreglado
 

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
@@ -52,5 +54,15 @@ describe("KapiHighlight", () => {
   it("`accentSensitive` vuelve a exigir la tilde", () => {
     const { container } = renderKapi(<KapiHighlight text="trámite" query="tramite" accentSensitive />);
     expect(container.querySelectorAll("mark")).toHaveLength(0);
+  });
+});
+
+describe("un <mark> suelto de la app", () => {
+  it("se ve como el tramo de KapiHighlight, con fondo de aviso y tinta plena", () => {
+    const css = readFileSync(join(import.meta.dirname, "display.css"), "utf8");
+    const regla = css.slice(css.indexOf(":is(mark, .kapi-highlight__hit) {"));
+    expect(regla).toMatch(
+      /^:is\(mark, \.kapi-highlight__hit\) \{\s*background: var\(--kapi-warning-bg\);\s*color: var\(--kapi-ink\);/
+    );
   });
 });
