@@ -138,12 +138,23 @@ export const clusterProps = ({
  * `min` usa `auto-fit` con `minmax(min(100%, Npx), 1fr)` para no desbordar en contenedores angostos.
  * Sin ninguno: `undefined` (el CSS aplica un `min` por defecto).
  */
-export const gridColumns = (cols?: number, min?: number | string): string | undefined => {
+/**
+ * Ancho mínimo con nombre de la tarjeta que se repite en un `KapiGrid`: `sm` 220px (una tarjeta
+ * chica, el default), `md` 280px (una tarjeta con texto), `lg` 340px (una tarjeta con contenido).
+ */
+export type KapiGridMin = "sm" | "md" | "lg";
+
+const GRID_MIN: Readonly<Record<KapiGridMin, string>> = { sm: "220px", md: "280px", lg: "340px" };
+
+export const gridColumns = (
+  cols?: number,
+  min?: KapiGridMin | number | (string & {})
+): string | undefined => {
   if (cols !== undefined && Number.isFinite(cols) && cols >= 1) {
     return `repeat(${Math.floor(cols)}, minmax(0, 1fr))`;
   }
   if (min === undefined) return undefined;
-  const m = typeof min === "number" ? `${min}px` : min;
+  const m = typeof min === "number" ? `${min}px` : (GRID_MIN[min as KapiGridMin] ?? min);
   return `repeat(auto-fit, minmax(min(100%, ${m}), 1fr))`;
 };
 
@@ -157,7 +168,7 @@ export const gridProps = ({
 }: {
   gap?: KapiGap | undefined;
   cols?: number | undefined;
-  min?: number | string | undefined;
+  min?: KapiGridMin | number | (string & {}) | undefined;
   /**
    * Con `cols`: las columnas bajan con el ancho del contenedor (container queries): 2 bajo 768px,
    * 1 bajo 480px. Pasa por `--kapi-grid-cols` / `--kapi-grid-cols-md` en vez de `gridTemplateColumns`.

@@ -1587,7 +1587,7 @@ contenedor afecta sólo a sus hijos directos.
 
 **Lo responsive también es de la librería.** En un teléfono (≤575px) los títulos `3xl`–`5xl` bajan un
 paso, los pasos `lg` y `xl` de la escala de espacio se aprietan (20 → 16, 32 → 20px) y la columna de la
-página pasa de 20 a 16px. `KapiSplit collapse="hide"` saca el lado bajo `collapseBelow` y muestra
+página pasa de 20 a 16px. `KapiGrid min` también tiene nombres: `"sm"` 220px (el default), `"md"` 280px, `"lg"` 340px. `KapiSplit collapse="hide"` saca el lado bajo `collapseBelow` y muestra
 `sideFallback` arriba del contenido; `KapiOffcanvas sheetBelow="sm"` se abre desde abajo en un teléfono. La
 app no necesita `useMediaQuery` para nada de esto.
 

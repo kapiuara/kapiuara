@@ -128,6 +128,7 @@ export type {
   KapiAlign,
   KapiClusterAlign,
   KapiClusterJustify,
+  KapiGridMin,
   KapiLayoutDensity,
   KapiLayoutElement
 } from "./layoutPrimitives";

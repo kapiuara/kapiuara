@@ -2,7 +2,7 @@ import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses } from "../rootProps";
 import { gridSpanStyle, normalizeColumns, type KapiBreakpoint } from "./gridSpanLogic";
-import { gridProps, type KapiGap, type KapiLayoutDensity } from "./layoutPrimitives";
+import { gridProps, type KapiGap, type KapiGridMin, type KapiLayoutDensity } from "./layoutPrimitives";
 import { useGridBreakpoint } from "./useGridBreakpoint";
 import "./layout-primitives.css";
 import "./gridSpan.css";
@@ -20,8 +20,11 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * nombre (8px `compact`, 20px `relaxed`). Un nombre de la escala, número = px o largo CSS siguen andando.
    */
   gap?: KapiGap | undefined;
-  /** Ancho mínimo de columna (número = px, string = largo CSS): `auto-fit` + `minmax`. Default 220px. */
-  min?: number | string | undefined;
+  /**
+   * Ancho mínimo de la tarjeta que se repite (`auto-fit` + `minmax`): `"sm"` 220px (el default), `"md"`
+   * 280px, `"lg"` 340px. Número = px o largo CSS siguen andando, en desuso.
+   */
+  min?: KapiGridMin | number | (string & {}) | undefined;
   /** Cantidad fija de columnas. Si se pasan `cols` y `min`, gana `cols`. */
   cols?: number | undefined;
   /**

@@ -141,3 +141,13 @@ describe("espacios con nombre (xs … xl)", () => {
     expect(stackProps({ gap: "var(--kapi-space-4)" }).style.gap).toBe("var(--kapi-space-4)");
   });
 });
+
+describe("gridColumns con min con nombre", () => {
+  it("sm, md y lg son 220, 280 y 340px; un número o un largo siguen andando", () => {
+    expect(gridColumns(undefined, "sm")).toBe("repeat(auto-fit, minmax(min(100%, 220px), 1fr))");
+    expect(gridColumns(undefined, "md")).toBe("repeat(auto-fit, minmax(min(100%, 280px), 1fr))");
+    expect(gridColumns(undefined, "lg")).toBe("repeat(auto-fit, minmax(min(100%, 340px), 1fr))");
+    expect(gridColumns(undefined, 240)).toBe("repeat(auto-fit, minmax(min(100%, 240px), 1fr))");
+    expect(gridColumns(undefined, "18rem")).toBe("repeat(auto-fit, minmax(min(100%, 18rem), 1fr))");
+  });
+});

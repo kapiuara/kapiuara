@@ -190,5 +190,12 @@ export const LayoutPrimitivesDemo = () => (
         <Box>Resultados</Box>
       </KapiSplit>
     </DemoCard>
+    <DemoCard title="2.0 · KapiGrid min con nombre (md · 280px)">
+      <KapiGrid min="md">
+        <Box>A</Box>
+        <Box>B</Box>
+        <Box>C</Box>
+      </KapiGrid>
+    </DemoCard>
   </DemoPage>
 );
