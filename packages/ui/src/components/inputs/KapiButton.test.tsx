@@ -293,3 +293,35 @@ describe("KapiButton: endIcon (ícono a la derecha)", () => {
     expect(contenido?.querySelector('[data-testid="despues"]')).toBeTruthy();
   });
 });
+
+describe("KapiButton justify", () => {
+  it("center por defecto no suma clase; start y between suman su modificador", () => {
+    const { rerender } = renderKapi(<KapiButton fullWidth>Altas</KapiButton>);
+    const boton = () => screen.getByRole("button", { name: "Altas" });
+    expect(boton().className).not.toMatch(/kapi-btn--justify/);
+    rerender(
+      <KapiButton fullWidth justify="start">
+        Altas
+      </KapiButton>
+    );
+    expect(boton()).toHaveClass("kapi-btn--full", "kapi-btn--justify-start");
+    rerender(
+      <KapiButton fullWidth justify="between">
+        Altas
+      </KapiButton>
+    );
+    expect(boton()).toHaveClass("kapi-btn--justify-between");
+    expect(boton()).not.toHaveClass("kapi-btn--justify-start");
+  });
+
+  it("el CSS alinea con la especificidad de fullWidth (sin depender del orden de las hojas)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { dirname, join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiButton.css"), "utf8");
+    expect(css).toMatch(/\.kapi \.kapi-btn\.kapi-btn--justify-start\s*\{[^}]*justify-content:\s*flex-start/);
+    expect(css).toMatch(
+      /\.kapi \.kapi-btn\.kapi-btn--justify-between\s*\{[^}]*justify-content:\s*space-between/
+    );
+  });
+});

@@ -6,6 +6,7 @@ export type { KapiCopyButtonLabels, KapiCopyButtonProps } from "./KapiCopyButton
 export type {
   KapiButtonAppearance,
   KapiButtonClassNames,
+  KapiButtonJustify,
   KapiButtonProps,
   KapiButtonSize,
   KapiButtonTone

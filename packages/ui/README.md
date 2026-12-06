@@ -2374,6 +2374,23 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Botones a lo ancho: `fullWidth` + `justify`
+
+Una lista vertical de accesos lleva botones del mismo ancho con el ícono y el texto al inicio, así los
+bordes se alinean: `justify="start"`. `justify="between"` manda el `endIcon` al final. Por defecto el
+contenido va centrado.
+
+```tsx
+<KapiStack gap="xs">
+  <KapiButton fullWidth justify="start" icon={<Users size={16} />}>
+    Personas
+  </KapiButton>
+  <KapiButton fullWidth justify="between" endIcon={<ChevronRight size={16} />}>
+    Ver informes
+  </KapiButton>
+</KapiStack>
+```
+
 ## Menús, pestañas y modales
 
 - **Ítem de menú destructivo:** `tone: "danger"` pinta el texto en el color de peligro. Vale para `KapiMenuItem`
