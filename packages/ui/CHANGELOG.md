@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 1.0.2 — 2026-12-06
+
+### Arreglado
+
+- **El indicador de `KapiNavPanel` también se desliza hacia una sección plegada.** Con la 1.0.1, al
+  elegir un ítem de un grupo cerrado el primer cálculo veía el activo todavía oculto (el grupo se
+  abre un instante después), apagaba el indicador y le sacaba la animación, así que al abrirse el
+  grupo aparecía de golpe. Ahora la lista compartida lo oculta conservando la posición y, cuando el
+  grupo termina de abrirse, se desliza desde el ítem anterior. `useSlidingIndicator` suma la opción
+  `keepPositionWhenHidden` (por defecto `false`, sin cambios para el resto de los indicadores).
+
 ## 1.0.1 — 2026-12-06
 
 ### Arreglado
