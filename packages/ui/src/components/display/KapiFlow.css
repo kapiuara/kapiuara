@@ -124,8 +124,9 @@
   white-space: nowrap;
   pointer-events: all;
 }
+/* Apagada: el borde punteado, no el texto (una opacidad lo bajaba de AA). */
 .kapi .kapi-flowlabel.kapi-flowlabel--dim {
-  opacity: 0.75;
+  border-style: dashed;
 }
 
 /* NODO. La franja y el ícono toman `--kapi-flownode-tone`; el borde, `--kapi-flownode-line`. */
@@ -136,18 +137,19 @@
   width: var(--kapi-flownode-w, 100%);
   height: var(--kapi-flownode-h, 100%);
   padding: var(--kapi-space-2) var(--kapi-space-4);
-  border: 1px solid var(--kapi-flownode-line);
+  border: 1px var(--kapi-flownode-border-style, solid) var(--kapi-flownode-line);
   border-radius: var(--kapi-radius-md);
   background: var(--kapi-card);
   color: var(--kapi-ink);
   font-size: var(--kapi-fs-sm);
-  transition: opacity var(--kapi-dur-fast) var(--kapi-ease);
 }
 .kapi .kapi-flownode.kapi-flownode--stripe-top {
-  border-top: 4px solid var(--kapi-flownode-tone);
+  border-top: 4px var(--kapi-flownode-border-style, solid)
+    var(--kapi-flownode-stripe, var(--kapi-flownode-tone));
 }
 .kapi .kapi-flownode.kapi-flownode--stripe-start {
-  border-inline-start: 5px solid var(--kapi-flownode-tone);
+  border-inline-start: 5px var(--kapi-flownode-border-style, solid)
+    var(--kapi-flownode-stripe, var(--kapi-flownode-tone));
 }
 .kapi .kapi-flownode--neutral {
   --kapi-flownode-tone: var(--kapi-neutral);
@@ -189,11 +191,22 @@
   --kapi-flownode-line: var(--kapi-primary);
   box-shadow: 0 0 0 3px var(--kapi-primary-border);
 }
-.kapi .kapi-flownode--dim-soft {
-  opacity: 0.65;
+/* Apagado: se apaga el CHROME (la franja, el borde, el ícono), nunca el texto, que sigue en AA.
+   Una opacidad sobre el nodo entero dejaba el título en 4.39:1 y el subtítulo en 2.94:1. `soft` lava
+   la franja hacia el fondo de la tarjeta; `strong` además vuelve punteado el borde y pasa el título a
+   la tinta apagada (`--kapi-muted`, AA sobre la tarjeta en los dos temas). Todo por variables, así
+   no compite en especificidad con las reglas de la franja. */
+.kapi .kapi-flownode--dim-soft,
+.kapi .kapi-flownode--dim-strong {
+  --kapi-flownode-stripe: color-mix(in srgb, var(--kapi-flownode-tone) 40%, var(--kapi-card));
+  --kapi-flownode-line: var(--kapi-line);
 }
 .kapi .kapi-flownode--dim-strong {
-  opacity: 0.3;
+  --kapi-flownode-border-style: dashed;
+}
+.kapi .kapi-flownode--dim-strong .kapi-flownode__title {
+  color: var(--kapi-muted);
+  font-weight: 500;
 }
 .kapi .kapi-flownode__head {
   display: flex;
@@ -204,7 +217,7 @@
 .kapi .kapi-flownode__icon {
   display: inline-flex;
   flex-shrink: 0;
-  color: var(--kapi-flownode-tone);
+  color: var(--kapi-flownode-stripe, var(--kapi-flownode-tone));
 }
 .kapi .kapi-flownode__title {
   flex: 1;

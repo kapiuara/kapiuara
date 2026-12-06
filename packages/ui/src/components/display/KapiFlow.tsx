@@ -89,7 +89,11 @@ export type KapiFlowNodeProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & 
   outline?: KapiTone | undefined;
   /** El nodo elegido o actual: borde y anillo del primario. Gana sobre `outline`. */
   selected?: boolean | undefined;
-  /** Apagado: `soft` (lo que falta), `strong` (lo descartado o lo que no es parte de la cadena). */
+  /**
+   * Apagado: `soft` (lo que falta) lava la franja y el borde; `strong` (lo descartado o lo que no es
+   * parte de la cadena) además los vuelve punteados y apaga el título a `--kapi-muted`. El texto
+   * nunca baja de AA: se apaga el dibujo, no la opacidad del nodo.
+   */
   dim?: KapiFlowNodeDim | undefined;
   /** Ancho de la caja (número = px o largo CSS). Sin esto llena el nodo de React Flow. */
   width?: number | string | undefined;
@@ -171,7 +175,7 @@ export type KapiFlowEdgeLabelProps = HTMLAttributes<HTMLDivElement> & {
   offsetY?: number | undefined;
   /** Color del borde: el de la arista. Sin `tone`, el gris de las aristas. */
   tone?: KapiTone | undefined;
-  /** Apagada, como una arista pendiente. */
+  /** Apagada, como una arista pendiente: el borde punteado; el texto sigue en AA. */
   dim?: boolean | undefined;
 };
 
