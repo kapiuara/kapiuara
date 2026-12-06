@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
+import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import { joinClasses } from "../rootProps";
 import "./KapiUnstyledButton.css";
 
@@ -6,8 +7,15 @@ import "./KapiUnstyledButton.css";
 export type KapiUnstyledButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Ocupa todo el ancho de su contenedor (un ítem de una lista para elegir). @default false */
   fullWidth?: boolean | undefined;
-  /** Ref al `<button>` nativo. */
+  /** Ref al `<button>` nativo (con `render`, al elemento que se dibuja). */
   ref?: Ref<HTMLButtonElement> | undefined;
+  /**
+   * Dibuja OTRO elemento con el mismo aspecto (ninguno), como en `KapiButton`: una fila entera que es
+   * un enlace del router (`render={<Link to="/normas/12" />}`). El enlace no toma el color ni el
+   * subrayado de los links; al pasar, subraya lo que lleve `kapi-unstyled-btn__title` (el título de
+   * la fila). Sin `type` en ese caso.
+   */
+  render?: KapiRender | undefined;
 };
 
 /**
@@ -25,16 +33,16 @@ export type KapiUnstyledButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & 
 export function KapiUnstyledButton({
   fullWidth = false,
   type = "button",
+  render,
   className,
   ref,
+  children,
   ...rest
 }: KapiUnstyledButtonProps) {
-  return (
-    <button
-      {...rest}
-      ref={ref}
-      type={type}
-      className={joinClasses("kapi-unstyled-btn", fullWidth && "kapi-unstyled-btn--full", className)}
-    />
-  );
+  const propias: SlotProps = {
+    className: joinClasses("kapi-unstyled-btn", fullWidth && "kapi-unstyled-btn--full", className),
+    ...(render === undefined ? { type } : {}),
+    ...rest
+  };
+  return renderSlot(render, propias, { ref, children }, (props) => <button {...props} />);
 }

@@ -52,4 +52,17 @@ describe("KapiUnstyledButton", () => {
     ])
       expect(regla).toMatch(decl);
   });
+
+  it("render lo dibuja como enlace, sin type, con sus clases y el ref", () => {
+    const ref = createRef<HTMLButtonElement>();
+    renderKapi(
+      <KapiUnstyledButton fullWidth render={<a href="/normas/12" />} ref={ref}>
+        <span className="kapi-unstyled-btn__title">Resolución 12</span>
+      </KapiUnstyledButton>
+    );
+    const enlace = screen.getByRole("link", { name: "Resolución 12" });
+    expect(enlace).toHaveClass("kapi-unstyled-btn", "kapi-unstyled-btn--full");
+    expect(enlace).not.toHaveAttribute("type");
+    expect(ref.current).toBe(enlace);
+  });
 });
