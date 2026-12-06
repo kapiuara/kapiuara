@@ -581,7 +581,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
-- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo. Ignora mayúsculas y **tildes** por defecto («tramite» marca «Trámite»; `accentSensitive` las vuelve a exigir) y con `words` marca cada palabra de la consulta por separado, en cualquier orden.
+- **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo. Ignora mayúsculas y **tildes** por defecto («tramite» marca «Trámite»; `accentSensitive` las vuelve a exigir) y con `words` marca cada palabra de la consulta por separado, en cualquier orden. Un `<mark>` suelto de la app (coincidencias que marca a mano, sin `KapiHighlight`) se ve igual, sin CSS propio.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiList`** — Lista simple (`<ul>`/`<ol>`) sin viñetas ni relleno; con `divided`, filas con relleno y una línea `--kapi-border` entre ellas. `marker="disc"` (o `"decimal"` con `as="ol"`) dibuja la viñeta con su sangría.
 - **`KapiStat`** — Tarjeta de KPI.

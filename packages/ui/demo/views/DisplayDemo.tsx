@@ -165,6 +165,11 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="<mark> suelto · una coincidencia que la app marca a mano">
+        <p>
+          Ley de <mark>protección</mark> de datos personales.
+        </p>
+      </DemoCard>
       <DemoCard title="brandTheme textSize · tamaño de texto base de una raíz">
         <KapiRoot brandTheme={{ textSize: "1.125rem", lineHeight: "1.8" }}>
           <p>
