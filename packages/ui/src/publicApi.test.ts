@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (192)
+  // Componentes, contextos y constantes con prefijo Kapi (193)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -97,6 +97,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiFileViewer",
   "KapiFilterChips",
   "KapiGrid",
+  "KapiHeadingAnchor",
   "KapiEventCalendar",
   "KapiHeatmap",
   "KapiHighlight",
@@ -256,7 +257,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (89)
+  // Textos y valores por defecto (90)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -295,6 +296,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILTER_CHIPS_LABELS",
   "DEFAULT_EVENT_CALENDAR_LABELS",
   "DEFAULT_HEATMAP_LABELS",
+  "DEFAULT_HEADING_ANCHOR_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
   "DEFAULT_CHAT_LIST_LABELS",
@@ -531,7 +533,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (754)
+  // Tipos y componentes con prefijo Kapi (756)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -818,6 +820,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiHotkeyInfo",
   "KapiEventCalendarProps",
   "KapiEventCalendarView",
+  "KapiHeadingAnchorLabels",
+  "KapiHeadingAnchorProps",
   "KapiHeatmapClassNames",
   "KapiHeatmapLabels",
   "KapiHeatmapProps",

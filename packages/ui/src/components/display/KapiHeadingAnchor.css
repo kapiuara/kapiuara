@@ -1,0 +1,32 @@
+/* KapiHeadingAnchor · el `#` de un título, que aparece al pasar o al enfocarlo. La misma clase sirve
+   en el HTML de un Markdown (`.kapi-prose`). El aire del salto va en el título (`--kapi-scroll-offset`),
+   así un enlace `#seccion` o el índice no lo dejan pegado al borde ni bajo una cabecera pegajosa. */
+.kapi :is(h1, h2, h3, h4, h5, h6, :target) {
+  scroll-margin-top: var(--kapi-scroll-offset);
+}
+.kapi .kapi-anchorlink {
+  margin-inline-start: 0.35em;
+  color: var(--kapi-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--kapi-dur-fast) ease;
+}
+.kapi .kapi-anchorlink:hover {
+  color: var(--kapi-primary);
+}
+.kapi :is(h1, h2, h3, h4, h5, h6):hover > .kapi-anchorlink,
+.kapi .kapi-anchorlink:focus-visible {
+  opacity: 1;
+}
+/* Sin puntero que pase por encima (táctil), no hay forma de descubrirla: se ve siempre. */
+@media (hover: none) {
+  .kapi .kapi-anchorlink {
+    opacity: 1;
+  }
+}
+@media print {
+  .kapi .kapi-anchorlink {
+    display: none;
+  }
+}

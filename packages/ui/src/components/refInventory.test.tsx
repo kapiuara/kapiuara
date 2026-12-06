@@ -175,6 +175,7 @@ const {
   KapiUnstyledButton,
   KapiFieldset,
   KapiMiniNav,
+  KapiHeadingAnchor,
   KapiFlowEdgeLabel,
   KapiFlowFrame,
   KapiFlowNode,
@@ -399,6 +400,7 @@ const entries: Record<string, Entry> = {
   KapiFlowFrame: { render: (r) => <KapiFlowFrame {...P} ref={r} />, tag: "DIV" },
   KapiFlowNode: { render: (r) => <KapiFlowNode {...P} title="Nodo" ref={r} />, tag: "DIV" },
   KapiFlowEdgeLabel: { render: (r) => <KapiFlowEdgeLabel {...P} x={0} y={0} ref={r} />, tag: "DIV" },
+  KapiHeadingAnchor: { render: (r) => <KapiHeadingAnchor {...P} target="x" ref={r} />, tag: "A" },
   KapiMiniNav: { render: (r) => <KapiMiniNav {...P} aria-label="Secciones" ref={r} />, tag: "UL" },
   KapiFieldset: { render: (r) => <KapiFieldset {...P} ref={r} />, tag: "FIELDSET" },
   KapiUnstyledButton: {

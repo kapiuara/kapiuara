@@ -113,3 +113,5 @@ export type {
   KapiFlowNodeProps,
   KapiFlowNodeStripe
 } from "./KapiFlow";
+export { KapiHeadingAnchor, DEFAULT_HEADING_ANCHOR_LABELS } from "./KapiHeadingAnchor";
+export type { KapiHeadingAnchorLabels, KapiHeadingAnchorProps } from "./KapiHeadingAnchor";
