@@ -493,7 +493,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (35)
+### Estructura (36)
 
 - **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
@@ -518,7 +518,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
-- **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll.
+- **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll. `back` dibuja la flecha de volver alineada con el título y `leading` algo antes del título (un avatar).
 - **`KapiPanelDivider`** — Separador del panel.
 - **`KapiPanelHint`** — Texto de ayuda al pie del panel.
 - **`KapiPanelItem`** — Ítem de navegación del panel contextual.
@@ -531,10 +531,11 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
 - **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
 - **`KapiShell`** — Marco de la app.
+- **`KapiSplit`** — Columna lateral de ancho acotado (`side`, `sideWidth`, al inicio o al final con `sidePosition`) y contenido fluido, alineados arriba; se apila cuando su CONTENEDOR baja de `collapseBelow` (container query). Sin `side`, el contenido ocupa todo el ancho.
 - **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila.
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (23)
+### Contenido (24)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline` (`"hover"`, el default: sólo al pasar el mouse; `"always"`; `"never"`, ni al pasar); hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
@@ -552,6 +553,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
 - **`KapiHighlight`** — Resalta las apariciones de una consulta con `<mark>`, que un lector de pantalla puede anunciar. La consulta se compara **literalmente, nunca como regex**: en una caja de búsqueda se escribe `(` todo el tiempo. Ignora mayúsculas y **tildes** por defecto («tramite» marca «Trámite»; `accentSensitive` las vuelve a exigir) y con `words` marca cada palabra de la consulta por separado, en cualquier orden.
 - **`KapiIconTile`** — Rounded square holding an icon.
+- **`KapiList`** — Lista simple (`<ul>`/`<ol>`) sin viñetas ni relleno; con `divided`, filas con relleno y una línea `--kapi-border` entre ellas.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
 - **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type Ref } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { maxTransitionMs } from "../overlays/dialogUtils";
@@ -14,8 +15,38 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { PAGEHEADER_SLOTS } from "./pageHeaderSlots";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
+import { KapiButton } from "../inputs/KapiButton";
+import type { KapiRender } from "../renderSlot";
+import { useLabels } from "../locale/KapiLocaleProvider";
 
-/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
+/** Textos de `KapiPageHeader`. */
+export type KapiPageHeaderLabels = {
+  /** Nombre accesible del botón de volver (`back`) cuando no trae `label`. */
+  back: string;
+};
+
+export const DEFAULT_PAGE_HEADER_LABELS: KapiPageHeaderLabels = { back: "Volver" };
+
+/**
+ * Acción de volver de `KapiPageHeader`: un botón sólo de ícono (flecha) al inicio, alineado con el
+ * título. Con `onClick` es un `<button>`; con `href`, un `<a>` nativo (carga completa); con
+ * `render`, el `<Link>` de tu router (gana sobre `href`).
+ */
+export type KapiPageHeaderBack = {
+  /** Se llama al activar la acción (también con `href` o `render`, antes de navegar). */
+  onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
+  /** Destino como `<a>` nativo: navega con carga COMPLETA. Para navegar sin recargar, usa `render`. */
+  href?: string | undefined;
+  /**
+   * El elemento que dibuja la acción: el `<Link>` de tu router (`render: <Link to="/personas" />`).
+   * Las clases se unen y los handlers corren los dos (primero el tuyo).
+   */
+  render?: KapiRender | undefined;
+  /** Nombre accesible propio (`"Volver a actas"`); gana sobre `labels.back`. */
+  label?: string | undefined;
+};
+
+/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `back`, `leading`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
 export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
 
 /**
@@ -36,6 +67,16 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   classNames?: KapiPageHeaderClassNames | undefined;
   /** Título de la página (`<h1>`). */
   title: ReactNode;
+  /**
+   * Acción de volver, dibujada al inicio y alineada con el título: `{ onClick }`, `{ href }` o
+   * `{ render: <Link to="…" /> }`. Su nombre accesible sale de `label`, si no de `labels.back`
+   * («Volver»).
+   */
+  back?: KapiPageHeaderBack | undefined;
+  /** Algo antes del título, después de `back` (un `KapiAvatar`, un ícono): queda centrado con el bloque del título. */
+  leading?: ReactNode;
+  /** Textos propios; ganan sobre `KapiLocaleProvider` (clave `pageHeader`). */
+  labels?: Partial<KapiPageHeaderLabels> | undefined;
   /** Texto secundario bajo el título. */
   subtitle?: ReactNode;
   /** Datos breves bajo el subtítulo (fecha, responsable, contadores…). */
@@ -171,6 +212,9 @@ const applyBox = (header: HTMLElement, box: KapiPageHeaderBox, animate: boolean)
 /** Cabecera de página que colapsa a barra sticky compacta al hacer scroll. */
 export function KapiPageHeader({
   title,
+  back,
+  leading,
+  labels,
   subtitle,
   meta,
   actions,
@@ -190,7 +234,10 @@ export function KapiPageHeader({
   ref,
   ...rest
 }: KapiPageHeaderProps) {
+  const tx = useLabels("pageHeader", DEFAULT_PAGE_HEADER_LABELS, labels);
   const hero = variant === "hero";
+  const hasLeading = leading !== undefined && leading !== null && leading !== false;
+  const hasCrumbs = breadcrumbs !== undefined && breadcrumbs.length > 0;
   const collapseOnScroll = collapseOnScrollProp ?? !hero;
   const sticky = stickyProp ?? !hero;
   const columna = hero ? resolveContentWidth(maxWidth) : undefined;
@@ -249,7 +296,7 @@ export function KapiPageHeader({
       alive = false;
       observer.disconnect();
     };
-  }, [title, subtitle, meta, actions, chip, breadcrumbs, collapseOnScroll, responsive]);
+  }, [title, subtitle, meta, actions, chip, breadcrumbs, back, leading, collapseOnScroll, responsive]);
 
   // Efecto B · estado. Anima el alto y la reserva con la misma curva y duración (ver el CSS):
   // la suma es siempre el alto expandido. Con movimiento reducido el gate CSS apaga la transición
@@ -306,6 +353,8 @@ export function KapiPageHeader({
     hero && overlap && "kapi-pageheader--overlap",
     hero && bleed && "kapi-pageheader--bleed",
     responsive && "kapi-pageheader--cq",
+    (back !== undefined || hasLeading) && "kapi-pageheader--lead",
+    back !== undefined && hasCrumbs && "kapi-pageheader--crumbs",
     isCollapsed && "kapi-pageheader--collapsed",
     className
   ]
@@ -325,8 +374,22 @@ export function KapiPageHeader({
           columna === undefined ? style : ({ "--kapi-pageheader-max": columna, ...style } as typeof style)
         }
       >
+        {back !== undefined && (
+          <div {...slot(PAGEHEADER_SLOTS, "back", classNames)}>
+            <KapiButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              icon={<ArrowLeft className="kapi-flip-rtl" size={16} strokeWidth={2.2} aria-hidden="true" />}
+              aria-label={back.label ?? tx.back}
+              onClick={back.onClick}
+              render={back.render ?? (back.href !== undefined ? <a href={back.href} /> : undefined)}
+            />
+          </div>
+        )}
+        {hasLeading && <div {...slot(PAGEHEADER_SLOTS, "leading", classNames)}>{leading}</div>}
         <div {...slot(PAGEHEADER_SLOTS, "main", classNames)}>
-          {breadcrumbs && breadcrumbs.length > 0 && (
+          {hasCrumbs && (
             <KapiBreadcrumb {...slot(PAGEHEADER_SLOTS, "breadcrumb", classNames)} items={breadcrumbs} />
           )}
           <div {...slot(PAGEHEADER_SLOTS, "titleRow", classNames)}>

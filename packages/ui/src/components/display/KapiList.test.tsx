@@ -1,0 +1,56 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiList } from "./KapiList";
+
+const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiList.css"), "utf8");
+
+describe("KapiList (DOM)", () => {
+  it("es un <ul> sin viñetas; sin divided no lleva líneas", () => {
+    renderKapi(
+      <KapiList aria-label="Materias">
+        <li>Álgebra</li>
+        <li>Física</li>
+      </KapiList>
+    );
+    const list = screen.getByRole("list", { name: "Materias" });
+    expect(list.tagName).toBe("UL");
+    expect(list.className).toBe("kapi-list");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it('divided separa las filas; as="ol" dibuja una lista ordenada', () => {
+    renderKapi(
+      <KapiList as="ol" divided className="mia" aria-label="Pasos">
+        <li>Uno</li>
+      </KapiList>
+    );
+    const list = screen.getByRole("list", { name: "Pasos" });
+    expect(list.tagName).toBe("OL");
+    expect(list.classList.contains("kapi-list--divided")).toBe(true);
+    expect(list.classList.contains("mia")).toBe(true);
+  });
+
+  it("sin violaciones de axe", async () => {
+    const { container } = renderKapi(
+      <KapiList divided aria-label="Materias">
+        <li>Álgebra</li>
+      </KapiList>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiList (CSS)", () => {
+  it("saca viñetas y relleno, y divided traza la línea con el token de borde", () => {
+    expect(CSS).toMatch(/\.kapi-list\s*\{[^}]*list-style:\s*none/);
+    expect(CSS).toMatch(
+      /\.kapi-list--divided > li \+ li\s*\{[^}]*border-top:\s*1px solid var\(--kapi-border\)/
+    );
+    expect(CSS).toMatch(/\.kapi-list--divided > li\s*\{[^}]*padding-block:\s*var\(--kapi-space-/);
+  });
+});

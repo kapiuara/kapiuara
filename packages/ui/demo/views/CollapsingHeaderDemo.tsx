@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { KapiBadge } from "../../src/components/display/KapiBadge";
+import { KapiAvatar } from "../../src/components/display/KapiAvatar";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiPageHeader } from "../../src/components/layout/KapiPageHeader";
 import { DemoPage } from "./DemoPage";
 
@@ -41,6 +43,19 @@ export function CollapsingHeaderDemo() {
           ))}
         </div>
       </div>
+      <KapiPageHeader
+        title="Pérez, Ana"
+        back={{ onClick: () => {} }}
+        leading={<KapiAvatar name="Ana Pérez" size="xl" />}
+        subtitle="CI 4.123.456-7 · ana.perez@ejemplo.edu"
+        actions={
+          <KapiButton variant="tonal" tone="primary" size="sm">
+            Editar datos
+          </KapiButton>
+        }
+        sticky={false}
+        collapseOnScroll={false}
+      />
     </DemoPage>
   );
 }

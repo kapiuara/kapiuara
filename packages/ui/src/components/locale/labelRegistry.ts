@@ -37,6 +37,7 @@ import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
 import type { KapiInputLabels } from "../inputs/KapiInput";
 import type { KapiTagInputLabels } from "../inputs/KapiTagInput";
 import type { KapiContextSlotLabels } from "../layout/KapiContextSlot";
+import type { KapiPageHeaderLabels } from "../layout/KapiPageHeader";
 import type { KapiAccountMenuLabels } from "../layout/KapiAccountMenu";
 import type { KapiAccountButtonLabels } from "../layout/KapiAccountButton";
 import type { KapiAppLauncherLabels } from "../layout/KapiAppLauncher";
@@ -146,6 +147,7 @@ export interface KapiLabelRegistry {
   pinInput: KapiPinInputLabels;
   offcanvas: KapiOffcanvasLabels;
   offlineBanner: KapiOfflineBannerLabels;
+  pageHeader: KapiPageHeaderLabels;
   pagination: KapiPaginationLabels;
   photoView: KapiPhotoViewLabels;
   productCard: KapiProductCardLabels;
