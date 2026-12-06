@@ -1,6 +1,7 @@
-import type { HTMLAttributes, Ref } from "react";
+import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import { joinClasses } from "../rootProps";
+import { resolveWidth, type KapiWidth } from "../scaleLogic";
 import { boxStyle, type KapiGap } from "./layoutPrimitives";
 import "./KapiBox.css";
 
@@ -26,6 +27,21 @@ export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
   padX?: KapiGap | undefined;
   /** Relleno arriba y abajo; pisa a `pad` en ese eje. */
   padY?: KapiGap | undefined;
+  /**
+   * Medida: ancho máximo de la caja, que ocupa todo el ancho hasta ahí. Un nombre de la escala
+   * (`"sm"` … `"xl"`), número = px o largo CSS (`"70ch"`, `"32.5rem"`). `"full"` u omitido: sin tope.
+   */
+  maxWidth?: KapiWidth | undefined;
+  /**
+   * Dentro de un `KapiCluster` (o cualquier fila flex): toma el ancho libre y puede encoger por debajo
+   * de su contenido (`flex: 1; min-width: 0`).
+   */
+  grow?: boolean | undefined;
+  /**
+   * `false`: dentro de una fila flex conserva su ancho y no encoge (`flex-shrink: 0`).
+   * @default true
+   */
+  shrink?: boolean | undefined;
   /** Dibuja OTRO elemento con las clases de la caja, como en `KapiButton`. Gana sobre `as`. */
   render?: KapiRender | undefined;
 };
@@ -39,6 +55,9 @@ export const KapiBox = ({
   pad,
   padX,
   padY,
+  maxWidth,
+  grow = false,
+  shrink = true,
   render,
   className,
   style,
@@ -46,9 +65,21 @@ export const KapiBox = ({
   children,
   ...rest
 }: KapiBoxProps) => {
+  const medida = maxWidth === "full" ? undefined : resolveWidth(maxWidth);
   const propias: SlotProps = {
-    className: joinClasses("kapi-box", className),
-    style: boxStyle({ pad, padX, padY, style }),
+    className: joinClasses(
+      "kapi-box",
+      medida !== undefined && "kapi-box--measure",
+      grow && "kapi-box--grow",
+      !shrink && "kapi-box--no-shrink",
+      className
+    ),
+    style: boxStyle({
+      pad,
+      padX,
+      padY,
+      style: medida === undefined ? style : ({ "--kapi-box-max": medida, ...style } as CSSProperties)
+    }),
     ...rest
   };
   const Tag = as;

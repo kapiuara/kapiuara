@@ -85,6 +85,11 @@
   columna. Partes de `classNames`: `root`, `avatar`, `text`, `name`, `detail`. Reemplaza la celda de
   persona que un portal se armaba con CSS propio.
 
+- **`KapiBox` suma `maxWidth`, `grow` y `shrink`.** `maxWidth` es la medida (nombre de la escala o
+  largo CSS: `"sm"`, `"70ch"`): la caja ocupa el ancho entero hasta ese tope. `grow` toma el ancho
+  libre de una fila (`KapiCluster`) y puede encoger por debajo de su contenido; `shrink={false}`
+  conserva su ancho. Reemplaza las clases de medida y de crecer/fijo que una app escribía.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no

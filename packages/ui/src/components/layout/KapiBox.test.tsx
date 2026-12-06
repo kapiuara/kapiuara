@@ -96,4 +96,25 @@ describe("KapiBox (DOM)", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("maxWidth pone la medida (nombre de la escala o largo CSS); full u omitido no ponen nada", () => {
+    const { rerender } = renderKapi(<KapiBox data-testid="b" maxWidth="sm" />);
+    const box = () => screen.getByTestId("b");
+    expect(box()).toHaveClass("kapi-box--measure");
+    expect(box().style.getPropertyValue("--kapi-box-max")).toBe("var(--kapi-width-sm)");
+    rerender(<KapiBox data-testid="b" maxWidth="32.5rem" />);
+    expect(box().style.getPropertyValue("--kapi-box-max")).toBe("32.5rem");
+    rerender(<KapiBox data-testid="b" maxWidth="full" />);
+    expect(box()).not.toHaveClass("kapi-box--measure");
+    expect(box().style.getPropertyValue("--kapi-box-max")).toBe("");
+  });
+
+  it("grow y shrink={false} reparten el ancho en una fila; por defecto ninguno", () => {
+    const { rerender } = renderKapi(<KapiBox data-testid="b" />);
+    expect(screen.getByTestId("b").className).toBe("kapi-box");
+    rerender(<KapiBox data-testid="b" grow />);
+    expect(screen.getByTestId("b")).toHaveClass("kapi-box--grow");
+    rerender(<KapiBox data-testid="b" shrink={false} />);
+    expect(screen.getByTestId("b")).toHaveClass("kapi-box--no-shrink");
+  });
 });

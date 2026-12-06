@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KapiBadge, KapiCluster, KapiGrid, KapiSplit, KapiStack, KapiVisible } from "@kapiuara/ui";
+import { KapiBadge, KapiBox, KapiCluster, KapiGrid, KapiSplit, KapiStack, KapiVisible } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import { ColumnGridSections } from "./ColumnGridDemo";
@@ -25,6 +25,21 @@ export const LayoutPrimitivesDemo = () => (
     title="Primitivas de layout"
     subtitle="Stack, Cluster y Grid: componer sin CSS a mano. Layout intrínseco, nada de grilla de 12 columnas."
   >
+    <DemoCard title="KapiBox · maxWidth, grow y shrink">
+      <KapiStack gap="sm">
+        <KapiBox maxWidth="32.5rem">
+          <KapiBadge tone="info">Medida de 32.5rem: ocupa el ancho hasta ahí</KapiBadge>
+        </KapiBox>
+        <KapiCluster gap="sm" wrap={false}>
+          <KapiBox grow>
+            <KapiBadge>grow: toma el ancho libre</KapiBadge>
+          </KapiBox>
+          <KapiBox shrink={false}>
+            <KapiBadge tone="success">shrink=false</KapiBadge>
+          </KapiBox>
+        </KapiCluster>
+      </KapiStack>
+    </DemoCard>
     <DemoCard title="KapiVisible · según el ancho de la ventana">
       <KapiCluster gap="sm">
         <KapiVisible below="md">
