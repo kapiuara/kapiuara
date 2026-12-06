@@ -3,7 +3,7 @@ import { createRef, type AnchorHTMLAttributes, type Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiProductCard } from "./KapiProductCard";
+import { KapiProductCard, KapiProductCardSkeleton } from "./KapiProductCard";
 
 const RouterLink = ({
   to,
@@ -187,5 +187,17 @@ describe("KapiProductCard", () => {
     expect(link.querySelector(".kapi-sr-only")).toBeNull();
     expect(screen.getByText("v2")).toBeInTheDocument();
     expect(screen.getByText("Trámites")).toBeInTheDocument();
+  });
+});
+
+describe("KapiProductCardSkeleton", () => {
+  it("la misma anatomía en silueta, decorativa", async () => {
+    const { container } = renderKapi(<KapiProductCardSkeleton data-testid="s" />);
+    const card = screen.getByTestId("s");
+    expect(card).toHaveClass("kapi-productcard", "kapi-panelcard");
+    expect(card).toHaveAttribute("aria-hidden", "true");
+    expect(card.querySelector(".kapi-productcard__media .kapi-sk")).not.toBeNull();
+    expect(card.querySelectorAll(".kapi-productcard__body .kapi-sk")).toHaveLength(2);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

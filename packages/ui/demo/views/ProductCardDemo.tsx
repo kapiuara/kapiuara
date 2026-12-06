@@ -9,6 +9,7 @@ import {
   KapiGrid,
   KapiIconButton,
   KapiProductCard,
+  KapiProductCardSkeleton,
   type KapiBottomNavItem
 } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
@@ -176,6 +177,12 @@ export const ProductCardDemo = () => (
     title="Tarjeta de producto y navegación inferior"
     subtitle="KapiProductCard, KapiCardAction (área de clic estirada) y KapiBottomNav para el celular."
   >
+    <DemoCard title="KapiProductCardSkeleton · mientras cargan las apps">
+      <KapiGrid min={220}>
+        <KapiProductCardSkeleton />
+        <KapiProductCardSkeleton />
+      </KapiGrid>
+    </DemoCard>
     <DemoCard title="Sólo el logo (logoOnly)">
       <KapiGrid min={220} gap="lg">
         <KapiProductCard

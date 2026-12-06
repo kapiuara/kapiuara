@@ -175,6 +175,7 @@ const {
   KapiUnstyledButton,
   KapiFieldset,
   KapiMiniNav,
+  KapiProductCardSkeleton,
   KapiImageFrame,
   KapiToolbar,
   KapiToolbarSeparator,
@@ -391,6 +392,7 @@ const entries: Record<string, Entry> = {
   KapiToolbar: { render: (r) => <KapiToolbar {...P} aria-label="Controles" ref={r} />, tag: "DIV" },
   KapiToolbarSeparator: { render: (r) => <KapiToolbarSeparator {...P} ref={r} />, tag: "DIV" },
   KapiImageFrame: { render: (r) => <KapiImageFrame {...P} alt="" ref={r} />, tag: "DIV" },
+  KapiProductCardSkeleton: { render: (r) => <KapiProductCardSkeleton {...P} ref={r} />, tag: "DIV" },
   KapiMiniNav: { render: (r) => <KapiMiniNav {...P} aria-label="Secciones" ref={r} />, tag: "UL" },
   KapiFieldset: { render: (r) => <KapiFieldset {...P} ref={r} />, tag: "FIELDSET" },
   KapiUnstyledButton: {

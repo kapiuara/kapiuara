@@ -178,6 +178,10 @@
   160×48) con borde, radio y el fondo de la tarjeta, apoyada al inicio o centrada (`position`). La
   vista previa de un logo; reemplaza el marco con CSS propio de una app.
 
+- **`KapiProductCardSkeleton`**: una `KapiProductCard` mientras carga, con la misma anatomía (banda
+  del logo y cuerpo) en silueta, así la grilla no salta cuando llegan las apps. Decorativa: la carga
+  la anuncia el contenedor. Reemplaza el esqueleto armado a mano en una app.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
