@@ -1,5 +1,35 @@
 # Changelog — @kapiuara/ui
 
+## 1.1.0 — sin publicar
+
+### Agregado
+
+- **`KapiCheckCard` acepta `icon`.** Un ícono a la izquierda del texto, después del control:
+  decorativo (`aria-hidden`, la tarjeta se sigue nombrando con título y detalle), con el color del
+  texto de la tarjeta también en oscuro y sin achicarse ante un título largo. Con `type="radio"` arma
+  las tarjetas de elección (un reporte, un indicador) que las apps dibujaban con `KapiCard` + CSS
+  propio, con el resaltado de selección que la tarjeta ya traía.
+- **`KapiStat` puede ser un enlace: `href` y `render`.** Con `href` la tarjeta entera es un `<a>`
+  nativo; con `render` dibuja el `<Link>` del router (`render={<Link to="/inscriptos" />}`), con la
+  misma convención que `KapiCard render`, y gana sobre `href`. Como enlace toma el color de texto de
+  la tarjeta (no el de los links), la sombra de hover de una card interactiva y el anillo de foco
+  del sistema, y es la celda de la grilla, así que se estira al alto de la fila sin envoltorio.
+- **`KapiField` acepta `width`, `minWidth` y `grow`.** Dimensionan el campo en una fila de filtros
+  sin `style` inline: `width`/`minWidth` en px si son número o tal cual si son string, y `grow`
+  reparte el espacio libre (`true` = `flex: 1`, un número es la proporción). El `style` del
+  consumidor se suma y gana en la misma propiedad. Para un control con `label` propio (`KapiSelect
+label`…) se envuelve en un `KapiField`, que dibuja lo mismo.
+
+### Arreglado
+
+- **Una fila de filtros con campos etiquetados alinea sus controles por abajo.** `.kapi-filters`
+  centraba todo, así que con un `KapiField` (o un control con `label`) al lado de un botón o de un
+  campo sin etiqueta, estos quedaban a media altura de la etiqueta y las apps lo parchaban con
+  `style={{ alignItems: "flex-end" }}`. Ahora la fila pasa a `align-items: flex-end` cuando tiene un
+  `.kapi-field` como hijo directo. Sin campos etiquetados sigue centrada, porque es lo correcto para
+  chips, búsqueda y botones de una línea con altos distintos (un `KapiSelect size="sm"` junto a los
+  chips, como en la pantalla de Personas del demo); por eso no se cambió el default para todas.
+
 ## 1.0.2 — 2026-12-06
 
 ### Arreglado
