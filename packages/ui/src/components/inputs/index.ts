@@ -182,3 +182,5 @@ export type {
   KapiFieldSource,
   KapiValueFieldProps
 } from "./formBridgeLogic";
+export { KapiDragHandle, DEFAULT_DRAG_HANDLE_LABELS } from "./KapiDragHandle";
+export type { KapiDragHandleLabels, KapiDragHandleProps } from "./KapiDragHandle";

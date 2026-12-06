@@ -24,6 +24,11 @@
   temas. Además caen en su rol `attr-value`, `regex`, `url` e `inserted` (texto), `atrule` e
   `important` (palabra clave), `symbol` (número), `namespace` (tipo), `entity` y `deleted`
   (propiedad), `cdata` (comentario), y `bold`/`italic` se ven en negrita y cursiva.
+- **`KapiDragHandle`: el asa para arrastrar y reordenar.** Un botón de ícono grip sin fondo, con
+  nombre accesible («Reordenar», por `labels` o `aria-label`), cursor de agarrar y
+  `touch-action: none`, que es lo que necesita el sensor de puntero de dnd-kit para que un dedo
+  reordene en vez de scrollear. No depende de ninguna librería de orden: sus `attributes` y
+  `listeners` se esparcen tal cual. Reemplaza la clase propia de una app sobre un `KapiButton`.
 
 ### Arreglado
 

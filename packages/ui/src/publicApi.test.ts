@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (193)
+  // Componentes, contextos y constantes con prefijo Kapi (194)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -82,6 +82,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiDiff",
   "KapiDivider",
   "KapiDniInput",
+  "KapiDragHandle",
   "KapiEmpty",
   "KapiEdgeTab",
   "KapiFab",
@@ -257,7 +258,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (90)
+  // Textos y valores por defecto (91)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -289,6 +290,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_DATE_RANGE_LABELS",
   "DEFAULT_DIALOG_LABELS",
   "DEFAULT_DIFF_LABELS",
+  "DEFAULT_DRAG_HANDLE_LABELS",
   "DEFAULT_FAB_LABELS",
   "DEFAULT_FACETED_SEARCH_LABELS",
   "DEFAULT_FILE_UPLOAD_LABELS",
@@ -533,7 +535,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (756)
+  // Tipos y componentes con prefijo Kapi (758)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -761,6 +763,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDividerOrientation",
   "KapiDividerProps",
   "KapiDniInputProps",
+  "KapiDragHandleLabels",
+  "KapiDragHandleProps",
   "KapiEmptyClassNames",
   "KapiEmptyLabels",
   "KapiEmptyProps",
