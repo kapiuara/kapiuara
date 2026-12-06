@@ -177,7 +177,7 @@ export interface KapiSelectBaseProps<T = unknown> {
    * En modo chip el rótulo es `chipLabel`, no esta prop.
    */
   label?: ReactNode | undefined;
-  /** Rótulo del chip ("Estado: Activo"); sólo con `variant="chip"`. También nombra al control si no hay `aria-label` ni `KapiField`. */
+  /** Rótulo del chip ("Estado: Activo"); sólo con `variant="chip"`. También nombra al control si no hay `aria-label` ni un `KapiField` con `label`. */
   chipLabel?: string | undefined;
   /** Ayuda / mensaje de error bajo el control (envuelve el select en un `KapiField`). */
   help?: ReactNode | undefined;
@@ -420,8 +420,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   // OJO: acá NO hay una variable `status`; escribir `status === "err"` compila contra el
   // `window.status` global del DOM y es siempre falso. Pasó, y no lo avisó nadie más que el test.
   const esInvalido = invalid ?? field?.invalid ?? false;
-  // Sin `aria-label` ni `KapiField`, el rótulo visible del chip nombra al control.
-  const ariaLabel = ariaLabelProp ?? (chip && !field ? chipLabel : undefined);
+  // Sin `aria-label` ni un rótulo de campo, el rótulo visible del chip nombra al control. Mira el
+  // `labelId` y no si hay `KapiField`: un campo sin `label` (sólo ayuda o error) no nombra nada, y
+  // el chip se quedaba sin nombre accesible.
+  const ariaLabel = ariaLabelProp ?? (chip && field?.labelId === undefined ? chipLabel : undefined);
   const autoId = useId();
   const controlId = selectControlId({
     id,

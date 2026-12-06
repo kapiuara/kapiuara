@@ -113,6 +113,11 @@
 
 ### Arreglado
 
+- **`KapiSelect variant="chip"` conserva su nombre accesible dentro de un `KapiField` sin `label`.**
+  El `chipLabel` dejaba de nombrar al control apenas había un campo alrededor, aunque el campo no
+  tuviera rótulo (sólo `help` o `minWidth`): el combobox quedaba sin nombre. Ahora decide el rótulo
+  del campo, no su presencia.
+
 - **`KapiAppFrame` ya no remonta la pantalla al cambiar `contentWidth`.** La columna aparecía sólo con
   un ancho, así que pasar de no tenerlo a tenerlo (o al revés) cambiaba el padre de los hijos y React
   desmontaba todo lo de abajo: una pantalla que carga al montar entraba en bucle. Ahora la columna

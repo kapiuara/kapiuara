@@ -84,6 +84,16 @@ describe('KapiSelect variant="chip"', () => {
     expect(screen.getByRole("combobox", { name: "Situación" })).toBeInTheDocument();
   });
 
+  it("dentro de un KapiField SIN rótulo, chipLabel sigue nombrando al control (regresión)", async () => {
+    const { container } = renderKapi(
+      <KapiField help="Filtra la lista">
+        <KapiSelect variant="chip" chipLabel="Estado" options={options} />
+      </KapiField>
+    );
+    expect(screen.getByRole("combobox", { name: "Estado" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("el ícono y el rótulo sólo se dibujan en el chip", () => {
     const { container } = renderKapi(
       <KapiSelect label="Estado" aria-label="Estado" icon={<span data-testid="ico" />} options={options} />
