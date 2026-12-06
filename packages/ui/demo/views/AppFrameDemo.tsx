@@ -83,6 +83,8 @@ export const AppFrameDemo = () => (
         <KapiAppFrame
           header={<Cabecera />}
           headerHeight={52}
+          contentAs="section"
+          contentLabel="Contenido con pie"
           footer={<KapiText muted>Institución · Contacto</KapiText>}
         >
           <p>Una página corta: el pie queda abajo igual.</p>
