@@ -152,6 +152,12 @@
 :where(.kapi .kapi-content > .kapi-panelcard) {
   flex-shrink: 0;
 }
+/* Lo mismo como hijo de una pila (`KapiStack`, que es una columna flex): dentro de una pila `fill`
+   con alto acotado (la ficha de una persona en el celular) la tarjeta se encogía hasta dejar su
+   contenido encima de lo que seguía. */
+:where(.kapi .kapi-stackx > .kapi-panelcard) {
+  flex-shrink: 0;
+}
 
 /* Los otros controles de una card con acción estirada quedan por encima del `::after` y siguen
    recibiendo el clic. `:where()` da especificidad cero: un control con su propio `position`

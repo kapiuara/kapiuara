@@ -109,3 +109,10 @@ describe("hijos directos de .kapi-content", () => {
     expect(blanket).toEqual([]);
   });
 });
+
+describe("KapiCard dentro de una pila (`KapiStack`, también `fill`)", () => {
+  it("conserva su alto: con `min-height: 0` una pila `fill` la encogía en el celular", () => {
+    const css = sheets.find((s) => s.file === "components/layout/KapiCard.css")?.css ?? "";
+    expect(css).toMatch(/:where\(\.kapi \.kapi-stackx > \.kapi-panelcard\)\s*\{\s*flex-shrink:\s*0;?\s*\}/);
+  });
+});
