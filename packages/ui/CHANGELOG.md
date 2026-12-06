@@ -25,6 +25,8 @@ defecto cambian. Ver «Migración a 2.0» al final de esta sección.
   apilarse) y `sideFallback` aparece arriba del contenido, el botón que abre los filtros o un índice
   plegado. **`KapiOffcanvas sheetBelow="sm" | "md"`**: en una pantalla angosta se abre desde abajo,
   como una hoja de 85 % de alto. Reemplazan los `useMediaQuery` de layout de las apps.
+- **`KapiGrid min="sm" | "md" | "lg"`** (220 · 280 · 340px; tipo nuevo `KapiGridMin`): el ancho
+  mínimo de la tarjeta que se repite, con nombre. Los números siguen andando, en desuso.
 
 ### Cambiado
 
@@ -59,6 +61,7 @@ Medido en las cuatro apps que consumen la librería (≈1400 props de espaciado 
 | Formulario corto, aviso                  | `maxWidth={420}`, `"25rem"`                                   | `maxWidth="narrow"`                         |
 | Texto de lectura                         | `maxWidth="45rem"`, `mainWidth="minmax(0, 45rem)"`            | `maxWidth="reading"`, `mainWidth="reading"` |
 | Columna de filtros / índice / panel      | `sideWidth="12.25rem"` / `"15rem"` / `"minmax(300px, 380px)"` | `sideWidth="narrow" \| "normal" \| "wide"`  |
+| Ancho mínimo de la tarjeta de una grilla | `KapiGrid min={220}` / `{280}` / `{340}`                      | `min="sm" \| "md" \| "lg"`                  |
 | Piso de una fila de estado               | `minHeight={64}`                                              | `minHeight="row"`                           |
 | Visor de PDF, diagrama, archivo          | `minHeight={600}`, `height="min(70vh, 640px)"`, `"26rem"`     | `"viewer"` / `"panel"`                      |
 
@@ -74,8 +77,7 @@ Medido en las cuatro apps que consumen la librería (≈1400 props de espaciado 
 
 Lo que sigue numérico, a propósito: el `size` de los íconos (lo pide lucide, no es layout), los
 `width`/`height` de `KapiSkeleton` (imitan el contenido que reemplazan), el `width` de un `KapiField`
-de filtro (depende del dato: una fecha, un número de documento), el `min` de `KapiGrid` (el ancho
-mínimo de la tarjeta que se repite) y el estado de un panel lateral que se cierra al navegar en un
+de filtro (depende del dato: una fecha, un número de documento) y el estado de un panel lateral que se cierra al navegar en un
 teléfono (es comportamiento, no layout).
 
 ## 1.4.1 — 2026-12-06
