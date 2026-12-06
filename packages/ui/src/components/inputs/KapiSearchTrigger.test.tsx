@@ -21,6 +21,11 @@ describe("KapiSearchTrigger", () => {
     const boton = screen.getByRole("button", { name: "Buscar en la wiki" });
     expect(boton).toHaveAttribute("type", "button");
     expect(boton).toHaveAttribute("aria-keyshortcuts", "Control+K");
+    // El gate de Chromium marcó label-content-name-mismatch: el nombre sale del texto visible, sin
+    // aria-label que lo pise, y el atajo dibujado no entra al nombre (lo anuncia aria-keyshortcuts).
+    expect(boton).not.toHaveAttribute("aria-label");
+    expect(container.querySelector(".kapi-searchtrigger__label")).not.toHaveAttribute("aria-hidden");
+    expect(container.querySelector("kbd")).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("kbd.kapi-kbd")).toHaveTextContent("Ctrl K");
     await userEvent.click(boton);
     expect(abrir).toHaveBeenCalledOnce();
@@ -32,10 +37,12 @@ describe("KapiSearchTrigger", () => {
     expect(container.querySelector("kbd")).toBeNull();
   });
 
-  it("en el celular quedan sólo la lupa (el CSS esconde texto y atajo)", () => {
+  it("en el celular queda sólo la lupa, y el texto sigue siendo el nombre (recortado, no oculto)", () => {
     const css = readFileSync(join(import.meta.dirname, "KapiSearchTrigger.css"), "utf8");
-    expect(css).toMatch(
-      /@media \(max-width: 48rem\)[\s\S]*__label, \.kapi-searchtrigger__kbd\) \{\s*display: none/
-    );
+    const movil = css.slice(css.indexOf("@media (max-width: 48rem)"));
+    const etiqueta = /\.kapi-searchtrigger__label \{[^}]*\}/.exec(movil)?.[0] ?? "";
+    expect(etiqueta).toMatch(/clip-path: inset\(50%\)/);
+    expect(etiqueta).not.toMatch(/display: none/);
+    expect(movil).toMatch(/\.kapi-searchtrigger__kbd \{\s*display: none/);
   });
 });

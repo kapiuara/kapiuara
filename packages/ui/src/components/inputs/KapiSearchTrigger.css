@@ -43,7 +43,18 @@
     justify-content: center;
     padding-inline: var(--kapi-space-2);
   }
-  .kapi .kapi-searchtrigger :is(.kapi-searchtrigger__label, .kapi-searchtrigger__kbd) {
+  /* El texto queda sólo para lectores de pantalla (es el nombre del botón): recortado, no
+     `display: none`, que lo sacaría del árbol de accesibilidad y dejaría el botón sin nombre. */
+  .kapi .kapi-searchtrigger .kapi-searchtrigger__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi .kapi-searchtrigger .kapi-searchtrigger__kbd {
     display: none;
   }
 }
