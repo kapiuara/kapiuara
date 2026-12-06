@@ -103,6 +103,11 @@
   la vista y la tabla avisa `aria-busy`, sin cambiarlas por el esqueleto de `loading`, que hace
   saltar el alto. Reemplaza la clase «recargando» que una app le ponía a la tarjeta de la tabla.
 
+- **`KapiCard selected` y tarjeta como botón.** `selected` marca la elegida de un grupo (la que
+  está abierta en una cola de revisión) con el borde y el fondo del primario; el estado lo dice la
+  app con `aria-current`. Con `render={<button type="button" />}` la tarjeta entera se toca y no
+  hereda el aspecto del botón nativo. Reemplaza la «tarjeta elegible» que una app dibujaba a mano.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no

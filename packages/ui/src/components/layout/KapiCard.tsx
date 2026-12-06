@@ -86,6 +86,12 @@ export type KapiCardProps = DivProps & {
    */
   interactive?: boolean | undefined;
   /**
+   * Marcada como la elegida de un grupo (la que está abierta en una cola de revisión): borde y fondo
+   * del primario. Sólo el aspecto: el estado lo dice la app con `aria-current` o `aria-pressed`.
+   * Con `render={<button type="button" />}` la tarjeta entera se toca.
+   */
+  selected?: boolean | undefined;
+  /**
    * Dibuja OTRO elemento con las clases y el contenido de la card, como en `KapiButton`: un enlace
    * (`<a href>`), el `<Link>` del router, un `<article>` o un `<section>`. Se le suman `className`,
    * `style`, los handlers (primero los del elemento) y el resto del passthrough; los hijos son los de
@@ -111,6 +117,7 @@ export function KapiCard({
   flush = false,
   responsive = false,
   interactive = false,
+  selected = false,
   className,
   classNames,
   children,
@@ -130,7 +137,12 @@ export function KapiCard({
   );
   const propias: SlotProps = {
     ...rest,
-    ...slot(CARD_SLOTS, "root", classNames, cardClasses({ flush, responsive, interactive, className }))
+    ...slot(
+      CARD_SLOTS,
+      "root",
+      classNames,
+      cardClasses({ flush, responsive, interactive, selected, className })
+    )
   };
   return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);
 }

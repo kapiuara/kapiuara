@@ -79,6 +79,24 @@
     outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
   }
+  /* Card dibujada como botón (`render={<button type="button" />}`): la tarjeta entera se toca. No
+     hereda el aspecto del botón nativo: ocupa el ancho, con la letra y la alineación del texto. */
+  button.kapi-panelcard {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  button.kapi-panelcard:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  /* `selected`: la elegida de un grupo, con el borde y el fondo del primario. */
+  .kapi-panelcard.kapi-card--selected {
+    border-color: var(--kapi-primary-border);
+    background: var(--kapi-primary-soft);
+  }
   /* Card dibujada como enlace (`render`; `.kapi-panelcard` porque es la clase propia de KapiCard): es interactiva por ser enlace, sin pedir `interactive`, y
      no hereda el color ni el subrayado de los links del host; el texto es el de la card. */
   .kapi-panelcard:any-link {

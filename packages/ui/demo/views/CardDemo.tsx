@@ -10,6 +10,13 @@ export const CardDemo = () => (
     title="Card"
     subtitle="KapiCard por props (title/actions/footer) o por composición de sus piezas."
   >
+    <SectionTitle>Elegible: selected con render de botón</SectionTitle>
+    <div className="kapi-row">
+      <KapiCard selected render={<button type="button" aria-current="true" />}>
+        Resolución 12/2026 · abierta
+      </KapiCard>
+      <KapiCard render={<button type="button" />}>Resolución 13/2026</KapiCard>
+    </div>
     <SectionTitle>Solo contenido</SectionTitle>
     <KapiCard>
       <p className="demo-doc">Card simple, sin cabecera ni pie.</p>

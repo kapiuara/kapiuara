@@ -10,6 +10,9 @@ describe("cardClasses", () => {
       "kapi-card kapi-panelcard kapi-panelcard--flush x"
     );
   });
+  it("selected marca la elegida", () => {
+    expect(cardClasses({ selected: true })).toBe("kapi-card kapi-panelcard kapi-card--selected");
+  });
 });
 
 describe("hasCardHeader", () => {
