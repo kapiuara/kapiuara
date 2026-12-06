@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 /*
  * The institutional frame: one `KapiAppFrame` that every system composes in its own way. Each part
  * is optional — top bar alone (a portal), top bar + side navigation (an admin system), top bar +
@@ -67,14 +68,43 @@ describe("KapiAppFrame · contentWidth", () => {
     expect(root()?.style.getPropertyValue("--kapi-frame-max")).toBe("70ch");
   });
 
-  it("`full` and no value leave the content edge to edge, without a column", () => {
+  it("`full` and no value leave the content edge to edge: the column is there but is no box", () => {
     const { container, rerender } = renderKapi(<KapiAppFrame contentWidth="full">x</KapiAppFrame>);
-    expect(container.querySelector(".kapi-frame__column")).toBeNull();
+    expect(container.querySelector(".kapi-frame__column")).toHaveClass("kapi-frame__column--full");
     rerender(<KapiAppFrame>x</KapiAppFrame>);
-    expect(container.querySelector(".kapi-frame__column")).toBeNull();
+    expect(container.querySelector(".kapi-frame__column")).toHaveClass("kapi-frame__column--full");
     expect(
       container.querySelector<HTMLElement>(".kapi-frame")?.style.getPropertyValue("--kapi-frame-max")
     ).toBe("");
+  });
+
+  it("toggling contentWidth does not remount the screen below it (regression: a screen that loads on mount looped)", () => {
+    let montajes = 0;
+    function Pantalla() {
+      useEffect(() => {
+        montajes += 1;
+      }, []);
+      return <p>pantalla</p>;
+    }
+    const { container, rerender } = renderKapi(
+      <KapiAppFrame>
+        <Pantalla />
+      </KapiAppFrame>
+    );
+    const p = container.querySelector("p");
+    rerender(
+      <KapiAppFrame contentWidth="md">
+        <Pantalla />
+      </KapiAppFrame>
+    );
+    rerender(
+      <KapiAppFrame>
+        <Pantalla />
+      </KapiAppFrame>
+    );
+    expect(montajes).toBe(1);
+    expect(container.querySelector("p")).toBe(p);
+    expect(container.querySelector(".kapi-frame__column")).toHaveClass("kapi-frame__column--full");
   });
 
   it("`classNames.column` reaches the column", () => {

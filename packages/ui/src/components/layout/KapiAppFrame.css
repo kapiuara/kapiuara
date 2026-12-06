@@ -91,6 +91,15 @@
 :where(.kapi .kapi-frame__content:has(> .kapi-stackx--fill, > .kapi-table-shell--fill) > *) {
   flex-shrink: 0;
 }
+/* Lo mismo a través de la columna sin ancho (`display: contents`): sus hijos son los ítems flex. */
+.kapi
+  .kapi-frame__content:has(> .kapi-frame__column--full > :is(.kapi-stackx--fill, .kapi-table-shell--fill)) {
+  display: flex;
+  flex-direction: column;
+}
+:where(.kapi .kapi-frame__content > .kapi-frame__column--full > *) {
+  flex-shrink: 0;
+}
 
 /* The content is focusable only as a target (`tabIndex=-1`: the skip link and route changes move
    focus there so a screen reader starts at the page). It is not a control, so it draws no ring:
@@ -110,6 +119,11 @@
   min-width: 0;
   max-width: var(--kapi-frame-max, none);
   margin-inline: auto;
+}
+/* Sin `contentWidth` la columna no es una caja: sus hijos quedan como hijos del contenido (el
+   `fill`, la banda de `KapiPageHeader`), igual que si no existiera. */
+.kapi .kapi-frame__column--full {
+  display: contents;
 }
 
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */
