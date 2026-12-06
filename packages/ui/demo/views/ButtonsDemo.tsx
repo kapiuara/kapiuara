@@ -3,6 +3,7 @@ import { ChevronRight, FileText, Plus, Save, Trash2, Users } from "lucide-react"
 import {
   KapiButton,
   KapiGrid,
+  KapiList,
   KapiStack,
   KapiText,
   KapiUnstyledButton,
@@ -73,15 +74,17 @@ export const ButtonsDemo = () => (
       </KapiFieldset>
     </DemoCard>
     <DemoCard title="Botón sin aspecto (KapiUnstyledButton)">
-      <KapiStack gap="xs" role="list">
+      <KapiList aria-label="Normas recientes">
         {["Reglamento de compras", "Uso de canales de comunicación"].map((titulo) => (
-          <KapiUnstyledButton key={titulo} role="listitem" fullWidth>
-            <KapiText as="span" weight="semibold">
-              {titulo}
-            </KapiText>
-          </KapiUnstyledButton>
+          <li key={titulo}>
+            <KapiUnstyledButton fullWidth>
+              <KapiText as="span" weight="semibold">
+                {titulo}
+              </KapiText>
+            </KapiUnstyledButton>
+          </li>
         ))}
-      </KapiStack>
+      </KapiList>
       <KapiUnstyledButton fullWidth render={<a href="#fila" />}>
         <KapiText as="span" tone="primary" size="lg" className="kapi-unstyled-btn__title">
           Una fila entera que es un enlace (render)
