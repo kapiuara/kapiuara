@@ -4,7 +4,11 @@ import { KapiPanelItem, KapiPanelLabel, KapiPanelList } from "../layout/KapiPane
 import { useControllableState } from "../../hooks/useControllableState";
 import { useHydrated } from "../../hooks/useHydrated";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import { PANEL_LIST_SLOTS } from "../layout/panelListSlots";
+import { slot } from "../slotsLogic";
+import { CtxSlidingList } from "./CtxSlidingList";
 import { KapiPanelGroup, type KapiPanelGroupItem } from "./KapiPanelGroup";
+import { useKapiPanelMini } from "./panelMini";
 import type { KapiNavNode } from "./navModel";
 import { deriveNav, panelRuns } from "./navModelLogic";
 import { defaultPanelOpen } from "./navPanelOpen";
@@ -39,6 +43,30 @@ const toGroupItem = <Id extends string>(node: KapiNavNode<Id>): KapiPanelGroupIt
   badgeLabel: node.badgeLabel,
   disabled: node.disabled
 });
+
+/**
+ * Los tramos del panel (grupos e ítems sueltos) dentro de UNA lista con UN indicador: así la píldora
+ * viaja de un grupo a otro en vez de apagarse en uno y aparecer de golpe en el otro. Toma el `gap`
+ * del panel para que el espacio entre tramos no cambie. En modo mini cada tramo queda como estaba:
+ * la tira tiene sus propias reglas de qué hijo directo se ve.
+ */
+const PanelTrack = ({ active, children }: { active: string | null; children: ReactNode }) => {
+  const { mini } = useKapiPanelMini();
+  if (mini) return <>{children}</>;
+  return (
+    <CtxSlidingList
+      host
+      active={active}
+      style={{ gap: "inherit" }}
+      slots={{
+        list: slot(PANEL_LIST_SLOTS, "root"),
+        indicator: slot(PANEL_LIST_SLOTS, "indicator")
+      }}
+    >
+      {children}
+    </CtxSlidingList>
+  );
+};
 
 /**
  * Panel de navegación dibujado desde el árbol: los hijos del ítem del rail activo, con los nodos con
@@ -88,44 +116,45 @@ export const KapiNavPanel = <Id extends string = string>({
   return (
     <KapiContextSlot {...rest} title={title ?? nav.panel.label} open={isOpen} onOpenChange={setOpen}>
       {listLabel != null && <KapiPanelLabel>{listLabel}</KapiPanelLabel>}
-      {panelRuns(nav.panel.children ?? []).map((run) =>
-        run.group ? (
-          <KapiPanelGroup<Id>
-            key={run.group.id}
-            label={run.group.label}
-            icon={run.group.icon}
-            badge={run.group.badge}
-            badgeTone={run.group.badgeTone}
-            badgeLabel={run.group.badgeLabel}
-            items={(run.group.children ?? []).map(toGroupItem)}
-            activeId={run.group.id === firstLevel ? secondLevel : undefined}
-            onSelect={select}
-          />
-        ) : (
-          // Cada tramo de ítems sueltos es su propia lista: el indicador deslizante busca el activo
-          // adentro y no tiene que encontrar el subítem de un grupo.
-          <KapiPanelList key={run.items[0]!.id}>
-            {run.items.map((node) => (
-              <KapiPanelItem
-                key={node.id}
-                active={node.id === firstLevel}
-                icon={node.icon}
-                badge={node.badge}
-                badgeTone={node.badgeTone}
-                badgeLabel={node.badgeLabel}
-                disabled={node.disabled}
-                {...(node.render !== undefined
-                  ? { render: node.render }
-                  : node.href !== undefined
-                    ? { render: <a href={node.href} /> }
-                    : { onClick: () => select(node.id) })}
-              >
-                {node.label}
-              </KapiPanelItem>
-            ))}
-          </KapiPanelList>
-        )
-      )}
+      <PanelTrack active={nav.leafId ?? null}>
+        {panelRuns(nav.panel.children ?? []).map((run) =>
+          run.group ? (
+            <KapiPanelGroup<Id>
+              key={run.group.id}
+              label={run.group.label}
+              icon={run.group.icon}
+              badge={run.group.badge}
+              badgeTone={run.group.badgeTone}
+              badgeLabel={run.group.badgeLabel}
+              items={(run.group.children ?? []).map(toGroupItem)}
+              activeId={run.group.id === firstLevel ? secondLevel : undefined}
+              onSelect={select}
+            />
+          ) : (
+            // Cada tramo de ítems sueltos es su propia lista; el indicador es el de `PanelTrack`.
+            <KapiPanelList key={run.items[0]!.id}>
+              {run.items.map((node) => (
+                <KapiPanelItem
+                  key={node.id}
+                  active={node.id === firstLevel}
+                  icon={node.icon}
+                  badge={node.badge}
+                  badgeTone={node.badgeTone}
+                  badgeLabel={node.badgeLabel}
+                  disabled={node.disabled}
+                  {...(node.render !== undefined
+                    ? { render: node.render }
+                    : node.href !== undefined
+                      ? { render: <a href={node.href} /> }
+                      : { onClick: () => select(node.id) })}
+                >
+                  {node.label}
+                </KapiPanelItem>
+              ))}
+            </KapiPanelList>
+          )
+        )}
+      </PanelTrack>
       {children}
     </KapiContextSlot>
   );

@@ -81,6 +81,26 @@ describe("KapiNavPanel", () => {
     expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("one sliding indicator for the whole panel, so it travels between groups and loose items", () => {
+    const { container, rerender } = renderKapi(<KapiNavPanel tree={TREE} currentId="vencidos" />);
+    const indicators = container.querySelectorAll(".kapi-ctxlist__indicator");
+    expect(indicators).toHaveLength(1);
+    const indicator = indicators[0]!;
+    expect(indicator).toHaveClass("is-visible");
+    // Moving from a group's sub-item to a loose item keeps the SAME element (it slides, it does not
+    // hide in one list and pop up in another).
+    rerender(<KapiNavPanel tree={TREE} currentId="cerrados" />);
+    expect(container.querySelectorAll(".kapi-ctxlist__indicator")).toHaveLength(1);
+    expect(container.querySelector(".kapi-ctxlist__indicator")).toBe(indicator);
+    expect(indicator).toHaveClass("is-visible");
+  });
+
+  it("the shared indicator hides when the active item sits inside a collapsed group", async () => {
+    const { user, container } = renderKapi(<KapiNavPanel tree={TREE} currentId="vencidos" />);
+    await user.click(screen.getByRole("button", { name: /Abiertos/ }));
+    expect(container.querySelector(".kapi-ctxlist__indicator")).not.toHaveClass("is-visible");
+  });
+
   it("draws nothing when the rail item has no children", () => {
     const { container } = renderKapi(<KapiNavPanel tree={TREE} currentId="inicio" />);
     expect(container.querySelector("aside")).toBeNull();
