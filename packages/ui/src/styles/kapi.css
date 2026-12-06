@@ -790,6 +790,10 @@
     gap: 9px;
     flex-wrap: wrap;
   }
+  /* Con campos etiquetados, por abajo (ver `filtersAlign.test.ts`). */
+  .kapi-filters:has(> .kapi-field) {
+    align-items: flex-end;
+  }
   .kapi-filterchip {
     display: flex;
     align-items: center;

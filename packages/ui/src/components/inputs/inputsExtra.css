@@ -271,6 +271,12 @@
   .kapi-checkcard:has(input[aria-invalid="true"]) {
     border-color: var(--kapi-danger);
   }
+  /* Ícono (`icon`): texto de la tarjeta, así sigue su color también en oscuro; no se achica. */
+  .kapi-checkcard__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-ink);
+  }
 
   /* ---------- KapiInput · atajo (`shortcut`) ---------- */
   .kapi-inputbox__kbd {

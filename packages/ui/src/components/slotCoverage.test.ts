@@ -1083,6 +1083,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     content: "kapi-btn__content"
   },
   checkCard: {
+    icon: "kapi-checkcard__icon",
     title: "kapi-checkcard__t",
     description: "kapi-checkcard__s"
   },

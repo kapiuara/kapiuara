@@ -1709,7 +1709,15 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   checkCard: (m) => ({
     renders: [
       {
-        ui: <KapiCheckCard label="Mensual" description="Se cobra cada mes" checked classNames={m} />
+        ui: (
+          <KapiCheckCard
+            label="Mensual"
+            description="Se cobra cada mes"
+            checked
+            icon={<span />}
+            classNames={m}
+          />
+        )
       }
     ]
   }),
