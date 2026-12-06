@@ -5,6 +5,13 @@
   .kapi-ctxlist > :not(.kapi-ctxlist__indicator) ~ .kapi-ct {
     margin-block-start: var(--kapi-space-8);
   }
+  /* Título de grupo del panel (`KapiPanelLabel`, las etiquetas de `KapiContextSections`): el mismo
+     relleno lateral que `.kapi-ctxitem`, así su texto arranca donde arranca el de los ítems. Sin él
+     el título quedaba 12px a la izquierda del texto (medido en Chrome: x=106 contra x=118). Va en una
+     clase propia y no en `.kapi-ct`, que también es la etiqueta de `KapiStat` fuera del panel. */
+  .kapi-ctxlabel {
+    padding-inline: var(--kapi-space-6);
+  }
   .kapi-ctxsection {
     display: flex;
     flex-direction: column;

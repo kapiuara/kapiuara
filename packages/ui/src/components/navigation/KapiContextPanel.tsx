@@ -344,7 +344,7 @@ export const KapiContextSections = <Id extends string = string>({
       {sections.map((section, idx) => (
         <div key={section.id} className="kapi-ctxsection">
           {idx > 0 && <div className="kapi-ctxdivider" />}
-          {section.label && <div className="kapi-ct">{section.label}</div>}
+          {section.label && <div className="kapi-ct kapi-ctxlabel">{section.label}</div>}
           <CtxSlidingList
             active={activeIdIn(section.items, activeId)}
             slots={{

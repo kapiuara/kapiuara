@@ -53,10 +53,15 @@
    tabla ancha o una línea de código larga ensanchan el contenido y empujan al panel fuera.
    `position: relative` lo hace el bloque contenedor de sus absolutos: sin eso un `.kapi-sr-only`
    cerca del final de un contenido largo se ubicaba contra la raíz y hacía scrollear el documento
-   entero. En `layout="fixed"` no cambia nada: el contenido ya tiene el alto real. */
+   entero. En `layout="fixed"` no cambia nada: el contenido ya tiene el alto real.
+   Columna flex, como `.kapi-content` de `KapiShell`: así una pantalla de listado llena el alto con
+   `KapiStack fill` (o `KapiTable fill`) y scrollea sólo la tabla. Como bloque, `fill` no tenía de
+   quién tomar el alto y una app real lo resolvía con su propia clase en `classNames.content`. */
 .kapi .kapi-frame__content {
   position: relative;
   flex: 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow-y: auto;
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
@@ -69,6 +74,18 @@
       var(--kapi-reopen-space, 0px)
   );
 }
+/*
+ * Los hijos del contenido conservan su alto cuando la página desborda, como cuando el contenido era
+ * un bloque: en una columna flex con alto definido, un hijo con scroll o recorte propio (una tarjeta,
+ * unas pestañas) se encogería hasta casi cero. `KapiShell` lo resuelve componente por componente
+ * (`styles/contentShrink.test.ts`); acá el contenido era un bloque, así que nada se encogía y la
+ * regla general conserva eso. `:where()` le da especificidad CERO: lo que pide llenar y encogerse
+ * —`KapiStack fill`, `KapiTable fill`, un `flex: 1` de la app en una clase o en `style`— gana.
+ */
+:where(.kapi .kapi-frame__content > *) {
+  flex-shrink: 0;
+}
+
 /* The content is focusable only as a target (`tabIndex=-1`: the skip link and route changes move
    focus there so a screen reader starts at the page). It is not a control, so it draws no ring:
    the global fallback ring (`[tabindex]:focus-visible` in kapi.css) put a 2px outline around the
@@ -185,6 +202,30 @@
  * sale bien del servidor, que no conoce el viewport).
  */
 @media (max-width: 768px) {
+  /*
+   * El cuerpo pasa a COLUMNA. `KapiRail` se vuelve barra inferior en el celular con
+   * `order: 99; width: 100%; flex: none` (`KapiRail.css`), que sólo funciona si el padre es una
+   * columna, como la raíz de `KapiShell`. En fila, un riel pasado en `panel` quedaba al costado del
+   * contenido con el ancho entero y el `<main>` se achicaba a 32px: texto en vertical (medido a
+   * 390×844 en una app real, que lo tapaba con su propia clase en `classNames.body`). En columna el
+   * riel cae abajo de borde a borde y el contenido llena lo que queda; los paneles
+   * (`KapiContextSlot`, `KapiNavPanel`) ya son cajones fijos acá y no ocupan lugar en el flujo.
+   * `layout="fixed"` no cambia: ahí el cuerpo es un bloque.
+   */
+  .kapi .kapi-frame__body {
+    flex-direction: column;
+  }
+
+  /*
+   * El flotante que reabre un panel plegado se apoya sobre la barra del riel sólo si encuentra
+   * `--kapi-ctxslot-fab-floor`. `navigation.css` la define para el riel hijo directo de la raíz
+   * (`KapiShell`); en el marco el riel es hijo del cuerpo y el flotante quedaba encima del primer
+   * ítem de la barra. Misma regla y mismo token, un nivel más abajo.
+   */
+  .kapi .kapi-frame__body:has(> .kapi-rail) {
+    --kapi-ctxslot-fab-floor: calc(var(--kapi-rail-bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+
   .kapi .kapi-frame--fijo > .kapi-frame__header {
     inset-inline-start: 0;
   }
