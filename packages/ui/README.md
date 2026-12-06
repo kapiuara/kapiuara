@@ -660,6 +660,20 @@ hueco, no un caso particular.
 - Es CSS: sale bien del servidor y no parpadea al hidratar. El envoltorio no arma caja (`display: contents`).
 - Oculto es `display: none`, así que tampoco se lee. Para decidir en JS, `useMediaQuery`.
 
+### En papel: `print`, `.kapi-printonly`, `.kapi-noprint` y `KapiTabPanel printTitle`
+
+```tsx
+<KapiVisible print="only">Copia impresa de {url}, {fecha}</KapiVisible>
+<KapiVisible print="hide"><KapiTabs … /></KapiVisible>
+<KapiTabPanel idBase="t" tabId="baja" active={false} printTitle="Baja">…</KapiTabPanel>
+```
+
+- `print="only"` se ve sólo al imprimir y `print="hide"` no se imprime. Son las clases `.kapi-printonly` y
+  `.kapi-noprint`, que sirven sueltas (en el HTML de un Markdown).
+- `KapiTabPanel printTitle` imprime el panel aunque no esté activo, encabezado por ese título, que sólo se ve
+  en papel: en una hoja no hay pestañas para hacer clic.
+- La raíz trae un `@page` con márgenes de 18 × 16 mm; una app que quiera otros escribe el suyo.
+
 ## Tile de producto sólo con el logo (`KapiProductCard logoOnly`)
 
 Cuando el `logo` ya trae el nombre escrito, `logoOnly` deja sólo el área de medios: el nombre no se repite a la

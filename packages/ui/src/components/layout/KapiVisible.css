@@ -60,3 +60,19 @@
     display: none;
   }
 }
+
+/* En papel. `.kapi-printonly` se ve sólo al imprimir y `.kapi-noprint` no se imprime; los usa
+   `KapiVisible print` y sirven sueltas (en el HTML de un Markdown). La segunda forma de cada
+   selector le gana al `display: contents` de `.kapi-visible` por especificidad, no por orden. */
+@media screen {
+  .kapi .kapi-printonly,
+  .kapi .kapi-visible.kapi-printonly {
+    display: none;
+  }
+}
+@media print {
+  .kapi .kapi-noprint,
+  .kapi .kapi-visible.kapi-noprint {
+    display: none;
+  }
+}

@@ -6,6 +6,9 @@ import "./KapiVisible.css";
 /** Umbral de `KapiVisible`: un breakpoint de `DEFAULT_BREAKPOINTS` salvo `xs`, que empieza en 0. */
 export type KapiVisibleBreakpoint = Exclude<KapiBreakpoint, "xs">;
 
+/** Qué hace `KapiVisible` en papel: `only` se ve sólo al imprimir, `hide` no se imprime. */
+export type KapiVisiblePrint = "only" | "hide";
+
 /** Atributos nativos (`id`, `data-*`, `aria-*`…) van al envoltorio. */
 export type KapiVisibleProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Lo que se muestra u oculta. */
@@ -17,6 +20,12 @@ export type KapiVisibleProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   from?: KapiVisibleBreakpoint | undefined;
   /** Visible sólo por debajo de este ancho de ventana: `below="lg"` se ve hasta 991px. Se combina con `from`. */
   below?: KapiVisibleBreakpoint | undefined;
+  /**
+   * En papel: `only` lo muestra sólo al imprimir (la línea de origen de una copia, el título de cada
+   * pestaña), `hide` lo saca de la impresión (botones, filtros). Son las clases `.kapi-printonly` y
+   * `.kapi-noprint`, que también sirven sueltas (en el HTML de un Markdown, por ejemplo).
+   */
+  print?: KapiVisiblePrint | undefined;
   /**
    * Elemento del envoltorio. `span` para usarlo dentro de un texto o de un botón (contenido de frase).
    * @default "div"
@@ -34,9 +43,18 @@ export type KapiVisibleProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
  * ```tsx
  * <KapiVisible from="md"><BarraDeBusqueda /></KapiVisible>
  * <KapiVisible below="lg" as="span">Buscar</KapiVisible>
+ * <KapiVisible print="only">Copia impresa de {url}, {fecha}</KapiVisible>
  * ```
  */
-export function KapiVisible({ from, below, as: Tag = "div", className, ref, ...rest }: KapiVisibleProps) {
+export function KapiVisible({
+  from,
+  below,
+  print,
+  as: Tag = "div",
+  className,
+  ref,
+  ...rest
+}: KapiVisibleProps) {
   return (
     <Tag
       {...rest}
@@ -45,6 +63,8 @@ export function KapiVisible({ from, below, as: Tag = "div", className, ref, ...r
         "kapi-visible",
         from !== undefined && `kapi-visible--from-${from}`,
         below !== undefined && `kapi-visible--below-${below}`,
+        print === "only" && "kapi-printonly",
+        print === "hide" && "kapi-noprint",
         className
       )}
     />

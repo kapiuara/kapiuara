@@ -2,6 +2,16 @@
 
 ## 1.2.1 — sin publicar
 
+### Agregado
+
+- **Ayudas para imprimir: `KapiVisible print`, `.kapi-printonly`, `KapiTabPanel printTitle` y un
+  `@page` por defecto.** `print="only"` muestra algo sólo en papel (la línea de origen de una copia)
+  y `print="hide"` lo saca de la impresión; son las clases `.kapi-printonly` y `.kapi-noprint`, que
+  ahora valen en cualquier lugar de la raíz y también sueltas en el HTML de un Markdown (antes
+  `.kapi-noprint` sólo actuaba dentro de `KapiAppFrame` o `KapiShell`). `KapiTabPanel printTitle`
+  imprime el panel aunque no esté activo, encabezado por ese título, que sólo se ve en papel. La
+  raíz trae márgenes de página de 18 × 16 mm. Reemplaza la hoja de impresión propia de una app.
+
 ### Arreglado
 
 - **La etiqueta de una arista (`KapiFlowEdgeLabel`) ya no queda debajo de los nodos.** React Flow

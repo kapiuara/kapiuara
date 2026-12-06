@@ -1170,3 +1170,16 @@
       0 1px 0 var(--kapi-line);
   }
 }
+
+/* `KapiTabPanel printTitle`: en papel se imprimen todos los paneles, cada uno con su título (el título
+   es `.kapi-printonly`, así que en pantalla no se ve). Sin `!important`: el `hidden` del panel es una
+   regla del navegador y una del autor le gana. */
+.kapi .kapi-tabpanel__printtitle {
+  margin-bottom: var(--kapi-space-4);
+  font-weight: 700;
+}
+@media print {
+  .kapi .kapi-tabpanel--print[hidden] {
+    display: block;
+  }
+}

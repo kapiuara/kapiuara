@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from "react";
 import type { CSSProperties } from "react";
 import "./navigation.css";
+import "../layout/KapiVisible.css";
 import {
   useCallback,
   useId,
@@ -22,6 +23,7 @@ import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { renderSlot, type KapiRender } from "../renderSlot";
 import { slot } from "../slotsLogic";
+import { joinClasses } from "../rootProps";
 import { TABS_SLOTS } from "./tabsSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import type { KapiSize } from "../scaleLogic";
@@ -286,6 +288,12 @@ export type KapiTabPanelProps = {
   active: boolean;
   /** Mantener montado el contenido de los paneles inactivos (conserva su estado). */
   keepMounted?: boolean | undefined;
+  /**
+   * Imprimir este panel aunque no esté activo, encabezado por este título (en papel no hay pestañas
+   * para hacer clic). El título sólo se ve al imprimir; el contenido queda montado como con
+   * `keepMounted`. Para no imprimir la fila de pestañas, `<KapiVisible print="hide">`.
+   */
+  printTitle?: ReactNode;
   /** Clase del panel (`role="tabpanel"`). */
   className?: string | undefined;
   /** Estilo del panel, al lado de `className`. */
@@ -306,11 +314,13 @@ export function KapiTabPanel({
   tabId: owner,
   active,
   keepMounted = false,
+  printTitle,
   className,
   style,
   children,
   ref
 }: KapiTabPanelProps) {
+  const imprime = printTitle !== undefined && printTitle !== null && printTitle !== false;
   return (
     <div
       ref={ref}
@@ -320,9 +330,10 @@ export function KapiTabPanel({
       aria-labelledby={tabId(idBase, owner)}
       tabIndex={0}
       hidden={!active}
-      className={className}
+      className={joinClasses(imprime && "kapi-tabpanel--print", className)}
     >
-      {active || keepMounted ? children : null}
+      {imprime && <div className="kapi-printonly kapi-tabpanel__printtitle">{printTitle}</div>}
+      {active || keepMounted || imprime ? children : null}
     </div>
   );
 }
