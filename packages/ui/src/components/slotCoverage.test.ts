@@ -654,6 +654,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   },
   pageheader: {
     root: "kapi-pageheader",
+    back: "kapi-pageheader__back",
+    leading: "kapi-pageheader__leading",
     main: "kapi-pageheader__main",
     breadcrumb: "kapi-pageheader__breadcrumb",
     titleRow: "kapi-pageheader__titlerow",

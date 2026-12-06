@@ -72,6 +72,7 @@ const {
   KapiDatePicker,
   KapiDateRangePicker,
   KapiDescriptionList,
+  KapiList,
   KapiDiff,
   KapiDivider,
   KapiDniInput,
@@ -86,6 +87,7 @@ const {
   KapiFileViewer,
   KapiFilterChips,
   KapiGrid,
+  KapiSplit,
   KapiHeatmap,
   KapiHighlight,
   KapiIconButton,
@@ -558,6 +560,7 @@ const entries: Record<string, Entry> = {
   KapiAvatar: { render: (r) => <KapiAvatar {...P} ref={r} name="Ana Gómez" />, tag: "SPAN" },
   KapiStat: { render: (r) => <KapiStat {...P} ref={r} label="Alumnos" value={3} />, tag: "DIV" },
   KapiTimeline: { render: (r) => <KapiTimeline {...P} ref={r} items={[{ text: "Alta" }]} />, tag: "OL" },
+  KapiList: { render: (r) => <KapiList {...P} ref={r} />, tag: "UL" },
   KapiDescriptionList: {
     render: (r) => <KapiDescriptionList {...P} ref={r} items={[{ label: "CUIT", value: "20-1" }]} />,
     tag: "DL"
@@ -914,6 +917,7 @@ const entries: Record<string, Entry> = {
   KapiBox: { render: (r) => <KapiBox {...P} ref={r} />, tag: "DIV" },
   KapiCenter: { render: (r) => <KapiCenter {...P} ref={r} />, tag: "DIV" },
   KapiGrid: { render: (r) => <KapiGrid {...P} ref={r} />, tag: "DIV" },
+  KapiSplit: { render: (r) => <KapiSplit {...P} ref={r} side="Lado" />, tag: "DIV" },
   KapiMasonry: {
     render: (r) => (
       <KapiMasonry {...P} ref={r}>

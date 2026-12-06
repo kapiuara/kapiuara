@@ -1,0 +1,130 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiSplit } from "./KapiSplit";
+
+const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiSplit.css"), "utf8");
+
+const columns = (root: HTMLElement) => {
+  const grid = root.firstElementChild as HTMLElement;
+  return [...grid.children].map((c) => c.className);
+};
+
+describe("KapiSplit (DOM)", () => {
+  it("dibuja el lado al inicio y el contenido después, por defecto", () => {
+    const { container } = renderKapi(
+      <KapiSplit side={<nav aria-label="Secciones">lado</nav>} data-testid="split">
+        <p>contenido</p>
+      </KapiSplit>
+    );
+    const root = screen.getByTestId("split");
+    expect(root.classList.contains("kapi-splitx-cq")).toBe(true);
+    expect(root.classList.contains("kapi-splitx--below-md")).toBe(true);
+    expect(columns(root)).toEqual(["kapi-splitx-side", "kapi-splitx-main"]);
+    expect(container.querySelector(".kapi-splitx-side")?.textContent).toBe("lado");
+    expect(container.querySelector(".kapi-splitx-main")?.textContent).toBe("contenido");
+  });
+
+  it('con sidePosition="end" el contenido va primero y el lado al final', () => {
+    renderKapi(
+      <KapiSplit side="detalle" sidePosition="end" data-testid="split">
+        lista
+      </KapiSplit>
+    );
+    const root = screen.getByTestId("split");
+    expect(root.classList.contains("kapi-splitx--end")).toBe(true);
+    expect(columns(root)).toEqual(["kapi-splitx-main", "kapi-splitx-side"]);
+  });
+
+  it("sin lado el contenido ocupa todo el ancho (no dibuja la columna)", () => {
+    renderKapi(
+      <KapiSplit side={null} data-testid="split">
+        lista
+      </KapiSplit>
+    );
+    const root = screen.getByTestId("split");
+    expect(root.classList.contains("kapi-splitx--solo")).toBe(true);
+    expect(columns(root)).toEqual(["kapi-splitx-main"]);
+  });
+
+  it("sideWidth, mainWidth y gap pasan por custom properties; número = px", () => {
+    renderKapi(
+      <KapiSplit side="a" sideWidth={240} mainWidth="minmax(0, 2fr)" gap="md" data-testid="split">
+        b
+      </KapiSplit>
+    );
+    const root = screen.getByTestId("split");
+    expect(root.style.getPropertyValue("--kapi-split-side")).toBe("240px");
+    expect(root.style.getPropertyValue("--kapi-split-main")).toBe("minmax(0, 2fr)");
+    expect(root.style.getPropertyValue("--kapi-split-gap")).toBe("var(--kapi-space-md)");
+  });
+
+  it("collapseBelow elige el umbral y false nunca apila", () => {
+    const { rerender } = renderKapi(
+      <KapiSplit side="a" collapseBelow="lg" data-testid="split">
+        b
+      </KapiSplit>
+    );
+    expect(screen.getByTestId("split").classList.contains("kapi-splitx--below-lg")).toBe(true);
+    rerender(
+      <KapiSplit side="a" collapseBelow={false} data-testid="split">
+        b
+      </KapiSplit>
+    );
+    expect([...screen.getByTestId("split").classList].some((c) => c.includes("--below-"))).toBe(false);
+  });
+
+  it("className, style y ref van a la raíz; el style del consumidor gana", () => {
+    let node: HTMLDivElement | null = null;
+    renderKapi(
+      <KapiSplit
+        side="a"
+        className="mia"
+        style={{ "--kapi-split-gap": "4px" } as React.CSSProperties}
+        gap="xl"
+        ref={(el) => {
+          node = el;
+        }}
+        data-testid="split"
+      >
+        b
+      </KapiSplit>
+    );
+    const root = screen.getByTestId("split");
+    expect(node).toBe(root);
+    expect(root.classList.contains("mia")).toBe(true);
+    expect(root.style.getPropertyValue("--kapi-split-gap")).toBe("4px");
+  });
+
+  it("sin violaciones de axe", async () => {
+    const { container } = renderKapi(
+      <KapiSplit side={<nav aria-label="Secciones">lado</nav>}>
+        <p>contenido</p>
+      </KapiSplit>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiSplit (CSS)", () => {
+  it("la raíz es contenedor y la grilla alinea arriba", () => {
+    expect(CSS).toMatch(/\.kapi-splitx-cq\s*\{[^}]*container:\s*kapi-split\s*\/\s*inline-size/);
+    expect(CSS).toMatch(/\.kapi-splitx\s*\{[^}]*align-items:\s*start/);
+  });
+
+  it.each([
+    ["sm", 575],
+    ["md", 767],
+    ["lg", 991],
+    ["xl", 1199]
+  ])("collapseBelow=%s apila bajo %ipx del contenedor", (name, px) => {
+    const rule = new RegExp(
+      `@container kapi-split \\(max-width: ${px}px\\)\\s*\\{\\s*\\.kapi-splitx--below-${name} > \\.kapi-splitx\\s*\\{\\s*grid-template-columns: minmax\\(0, 1fr\\)`
+    );
+    expect(CSS).toMatch(rule);
+  });
+});

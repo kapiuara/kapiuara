@@ -1,0 +1,17 @@
+/*
+ * KapiList · lista simple sin viñetas. Con `divided`, cada fila lleva relleno vertical y una línea
+ * ENTRE filas (no después de la última), con el borde del sistema.
+ */
+.kapi {
+  .kapi-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .kapi-list--divided > li {
+    padding-block: var(--kapi-space-4);
+  }
+  .kapi-list--divided > li + li {
+    border-top: 1px solid var(--kapi-border);
+  }
+}
