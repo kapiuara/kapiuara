@@ -69,6 +69,7 @@ const THEME_COLOR_KEYS = [
   "danger",
   "font",
   "fontHeading",
+  "fontMono",
   "textSize",
   "lineHeight"
 ] as const satisfies readonly (keyof KapiThemeColors)[];

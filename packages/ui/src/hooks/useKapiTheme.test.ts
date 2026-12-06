@@ -297,6 +297,30 @@ describe("brandTheme.fontHeading: una segunda familia para los titulares", () =>
   });
 });
 
+describe("brandTheme.fontMono: la familia monoespaciada de la identidad", () => {
+  it("emite --kapi-font-mono; sin declararla no aparece", () => {
+    const con = themeRootStyle(
+      { font: "roboto", accent: "" },
+      { fontMono: "'Geist Mono', monospace" }
+    ) as Record<string, string>;
+    expect(con["--kapi-font-mono"]).toBe("'Geist Mono', monospace");
+    const sin = themeRootStyle({ font: "roboto", accent: "" }, { primary: "#0B2545" }) as Record<
+      string,
+      string
+    >;
+    expect(sin["--kapi-font-mono"]).toBeUndefined();
+  });
+
+  it("la fuente que eligió la persona no la quita: esa elección es de lectura, no de código", () => {
+    const style = themeRootStyle(
+      { font: "system", accent: "", fontChosen: true },
+      { font: "'Public Sans', sans-serif", fontMono: "'Geist Mono', monospace" }
+    ) as Record<string, string>;
+    expect(style["--kapi-font"]).toBe(FONTS.system);
+    expect(style["--kapi-font-mono"]).toBe("'Geist Mono', monospace");
+  });
+});
+
 describe("brandTheme.tokens: la marca fija un derivado sin !important", () => {
   const base = { font: "roboto" as const, accent: "" };
 

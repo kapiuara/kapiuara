@@ -1045,7 +1045,8 @@ const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del com
   la de titulares va en `brandTheme.fontHeading`: emite `--kapi-font-heading`, que leen los `h1`–`h6` de adentro
   de la raíz, incluidos los que escribe la app. Sin declararla cae en `font` y nada cambia. Si la persona eligió
   su propia fuente, la marca pierde las dos: elegir familia suele ser una decisión de accesibilidad y dejarle los
-  titulares a la marca la dejaría a medias. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
+  titulares a la marca la dejaría a medias. La monoespaciada (código, teclas, `KapiText mono`, campos `mono`) va en
+  `brandTheme.fontMono` y emite `--kapi-font-mono`; la elección de fuente de la persona no la quita. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
   que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
 - **El tamaño de texto base.** La raíz hereda el tamaño y el interlineado de la página. Para fijarlos sin CSS en
   `body`, van en el tema: `brandTheme={{ textSize: "0.9375rem", lineHeight: "1.6" }}` (con `{ light, dark }`, en
