@@ -33,6 +33,10 @@ export const TextPrimitivesDemo = () => (
     title="Texto y cajas"
     subtitle="KapiText, KapiTitle, KapiAnchor, KapiBox y KapiCenter: props con nombre, sin atajos de CSS."
   >
+    <SectionTitle>KapiText · break</SectionTitle>
+    <KapiText break="all" size="sm">
+      https://portal.ejemplo.edu/aplicaciones/callback?state=8f14e45fceea167a5a36dedd4bea2543
+    </KapiText>
     <SectionTitle>KapiText · tamaño</SectionTitle>
     <KapiCard style={{ padding: "18px 20px" }}>
       <KapiStack gap={4}>

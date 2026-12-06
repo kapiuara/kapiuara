@@ -78,6 +78,14 @@
   font-size: var(--kapi-fs-4xl);
 }
 
+/* `break`: cómo parte una palabra que no entra. */
+.kapi .kapi-text.kapi-text--break-word {
+  overflow-wrap: anywhere;
+}
+.kapi .kapi-text.kapi-text--break-all {
+  word-break: break-all;
+}
+
 .kapi .kapi-text.kapi-text--w-regular {
   font-weight: 400;
 }

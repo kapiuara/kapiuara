@@ -84,3 +84,10 @@ describe("KapiText (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiText break", () => {
+  it("llega al elemento como clase", () => {
+    renderKapi(<KapiText break="all">https://ejemplo.com/una/ruta/muy/larga</KapiText>);
+    expect(screen.getByText(/ejemplo/)).toHaveClass("kapi-text--break-all");
+  });
+});

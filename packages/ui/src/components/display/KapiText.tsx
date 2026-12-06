@@ -6,6 +6,7 @@ import {
   textClasses,
   truncateLines,
   type KapiTextAlign,
+  type KapiTextBreak,
   type KapiTextSize,
   type KapiTextTone,
   type KapiTextWeight
@@ -31,6 +32,11 @@ export type KapiTextProps = HTMLAttributes<HTMLElement> & {
   weight?: KapiTextWeight | undefined;
   /** Alineación del texto dentro de su caja. */
   align?: KapiTextAlign | undefined;
+  /**
+   * Cómo parte una palabra que no entra: `word` sólo la que no cabe, `all` en cualquier carácter
+   * (una URL o un hash en una celda de tabla). Sin esto, el corte del contexto.
+   */
+  break?: KapiTextBreak | undefined;
   /**
    * Corta el texto con elipsis: `true` o `1` en una línea, un número mayor en esa cantidad de líneas.
    * Un texto truncado pasa a ser de bloque, porque el elipsis no actúa en un elemento en línea.
@@ -60,6 +66,7 @@ export const KapiText = ({
   weight,
   align,
   truncate,
+  break: wordBreak,
   as = "p",
   render,
   className,
@@ -73,7 +80,7 @@ export const KapiText = ({
   const family = useToneLook("KapiText", tone);
   const propias: SlotProps = {
     className: joinClasses(
-      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate }),
+      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate, wordBreak }),
       as === "code" && "kapi-code",
       as === "kbd" && "kapi-kbd",
       className

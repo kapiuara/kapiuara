@@ -46,3 +46,11 @@ describe("TITLE_DEFAULT_SIZE", () => {
     expect(Object.keys(TITLE_DEFAULT_SIZE)).toEqual(["1", "2", "3", "4", "5", "6"]);
   });
 });
+
+describe("textClasses · break", () => {
+  it("word y all ponen su clase; sin break, ninguna", () => {
+    expect(textClasses({})).toEqual(["kapi-text"]);
+    expect(textClasses({ wordBreak: "all" })).toEqual(["kapi-text", "kapi-text--break-all"]);
+    expect(textClasses({ wordBreak: "word" })).toEqual(["kapi-text", "kapi-text--break-word"]);
+  });
+});
