@@ -40,6 +40,10 @@
 - **`KapiText mono`**: el texto en la familia monoespaciada (`--kapi-font-mono`), sin el fondo ni el
   recuadro de `as="code"`, para una cita normativa, un identificador o un hash dentro de un texto. Se
   combina con `break`. Reemplaza la clase propia de una app.
+- **`KapiBox padTop`, `padBottom` y `minHeight`; `KapiStack minHeight`.** `padTop`/`padBottom` pisan
+  a `padY` (y a `pad`) en su lado, para un relleno distinto arriba y abajo. `minHeight` (número = px
+  o largo CSS) reserva el alto de algo que llega después, como la página de un PDF mientras se
+  dibuja, así el layout no salta; en `KapiStack` gana sobre el `min-height: 0` de `fill`.
 
 ### Arreglado
 

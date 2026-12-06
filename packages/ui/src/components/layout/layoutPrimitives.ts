@@ -73,17 +73,22 @@ export const stackProps = ({
   gap,
   align,
   fill,
+  minHeight,
   className,
   style
 }: {
   gap?: KapiGap | undefined;
   align?: KapiAlign | undefined;
   fill?: boolean | undefined;
+  minHeight?: number | string | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
   className: join("kapi-stackx", fill === true && "kapi-stackx--fill", className),
-  style: { ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align] }), ...style }
+  style: {
+    ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align], minHeight: lengthValue(minHeight) }),
+    ...style
+  }
 });
 
 /** Clases + estilo de KapiCluster. `wrap` default true. */
@@ -166,7 +171,8 @@ export const gridProps = ({
 };
 
 /**
- * Estilo de `KapiBox`: relleno por eje. `padX`/`padY` pisan a `pad` en su eje. Escribe los cuatro lados
+ * Estilo de `KapiBox`: relleno por eje. `padX`/`padY` pisan a `pad` en su eje y `padTop`/`padBottom`
+ * pisan a `padY` en su lado. Escribe los cuatro lados
  * y nunca el atajo `padding`: mezclar atajo y lados hace que React avise al re-renderizar. El `style`
  * del usuario pisa al resuelto.
  */
@@ -174,17 +180,28 @@ export const boxStyle = ({
   pad,
   padX,
   padY,
+  padTop,
+  padBottom,
+  minHeight,
   style
 }: {
   pad?: KapiGap | undefined;
   padX?: KapiGap | undefined;
   padY?: KapiGap | undefined;
+  padTop?: KapiGap | undefined;
+  padBottom?: KapiGap | undefined;
+  minHeight?: number | string | undefined;
   style?: CSSProperties | undefined;
 } = {}): CSSProperties => {
-  const y = gapValue(padY ?? pad);
   const x = gapValue(padX ?? pad);
   return {
-    ...compact({ paddingTop: y, paddingBottom: y, paddingLeft: x, paddingRight: x }),
+    ...compact({
+      paddingTop: gapValue(padTop ?? padY ?? pad),
+      paddingBottom: gapValue(padBottom ?? padY ?? pad),
+      paddingLeft: x,
+      paddingRight: x,
+      minHeight: lengthValue(minHeight)
+    }),
     ...style
   };
 };

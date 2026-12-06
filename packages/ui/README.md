@@ -533,7 +533,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAppFooter`** — Pie de app: `copyright`, `links` y `version`, en tinta apagada.
 - **`KapiAppLauncher`** — Lanzador de apps: botón de grilla que abre los tiles de los productos, con la app actual marcada, «no disponible» y teclado por la grilla. Si la lista se pide al abrir, `loading` muestra la carga (o marca la grilla `aria-busy` si ya hay apps) y `error` + `onRetry` el error con «Reintentar», sin cerrar el panel.
 - **`KapiAuthLayout`** — Marco de las pantallas de acceso (ingresar, 2FA, elegir cuenta): banda de marca y formulario en dos columnas; en el celular, la banda compacta arriba.
-- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout. `maxWidth` pone la medida (`"sm"`, `"70ch"`); `grow` / `shrink={false}` reparten el ancho dentro de un `KapiCluster`.
+- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout. `maxWidth` pone la medida (`"sm"`, `"70ch"`); `grow` / `shrink={false}` reparten el ancho dentro de un `KapiCluster`. `padTop`/`padBottom` pisan a `padY` en su lado y `minHeight` (px o largo CSS) reserva el alto de algo que llega después.
 - **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`. Con `render={<button type="button" />}` la tarjeta entera se toca, y `selected` la marca como la elegida de un grupo (el estado va en `aria-current`). `titleAs="h3"` pone el título en el esquema de la página (sin él es un `<span>`, sin nivel).
 - **`KapiCardAction`** — La acción principal de una `KapiCard`, con el área de clic estirada a toda la card; los otros controles de adentro siguen clickeables.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
@@ -562,7 +562,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
 - **`KapiShell`** — Marco de la app.
 - **`KapiSplit`** — Columna lateral de ancho acotado (`side`, `sideWidth`, al inicio o al final con `sidePosition`) y contenido fluido, alineados arriba; se apila cuando su CONTENEDOR baja de `collapseBelow` (container query). Sin `side`, el contenido ocupa todo el ancho.
-- **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila.
+- **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila. `minHeight` reserva un alto mínimo (gana sobre el `min-height: 0` de `fill`).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
 ### Contenido (24)

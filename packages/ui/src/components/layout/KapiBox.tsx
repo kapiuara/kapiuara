@@ -27,6 +27,15 @@ export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
   padX?: KapiGap | undefined;
   /** Relleno arriba y abajo; pisa a `pad` en ese eje. */
   padY?: KapiGap | undefined;
+  /** Relleno de arriba; pisa a `padY` y a `pad` en ese lado. */
+  padTop?: KapiGap | undefined;
+  /** Relleno de abajo; pisa a `padY` y a `pad` en ese lado. */
+  padBottom?: KapiGap | undefined;
+  /**
+   * Alto mínimo: número = px o largo CSS (`"60vh"`). Reserva el lugar de algo que llega después (la
+   * página de un PDF mientras se dibuja), así el layout no salta.
+   */
+  minHeight?: number | string | undefined;
   /**
    * Medida: ancho máximo de la caja, que ocupa todo el ancho hasta ahí. Un nombre de la escala
    * (`"sm"` … `"xl"`), número = px o largo CSS (`"70ch"`, `"32.5rem"`). `"full"` u omitido: sin tope.
@@ -55,6 +64,9 @@ export const KapiBox = ({
   pad,
   padX,
   padY,
+  padTop,
+  padBottom,
+  minHeight,
   maxWidth,
   grow = false,
   shrink = true,
@@ -78,6 +90,9 @@ export const KapiBox = ({
       pad,
       padX,
       padY,
+      padTop,
+      padBottom,
+      minHeight,
       style: medida === undefined ? style : ({ "--kapi-box-max": medida, ...style } as CSSProperties)
     }),
     ...rest
