@@ -59,3 +59,10 @@
     }
   }
 }
+
+/* `KapiCenter fullScreen`: una página suelta centrada en la ventana (el ingreso, un error). */
+.kapi .kapi-center--screen {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: var(--kapi-space-8);
+}
