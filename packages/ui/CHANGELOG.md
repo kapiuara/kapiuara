@@ -7,6 +7,8 @@
 - **`brandTheme.fontMono`**: la familia monoespaciada de la identidad (`--kapi-font-mono`), la que
   leen el código, las teclas, `KapiText mono` y los campos `mono`. Sin declararla queda la del
   sistema. La elección de fuente de la persona no la quita: esa elección es de lectura, no de código.
+- **`KapiCluster minHeight`**: un alto mínimo (número = px o largo CSS) para la fila; sus hijos
+  quedan centrados en él con el `align` por defecto. Reemplaza la caja vacía que hacía de piso.
 
 ## 1.3.0 — 2026-12-06
 

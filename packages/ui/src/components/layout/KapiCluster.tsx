@@ -25,6 +25,11 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
   align?: KapiClusterAlign | undefined;
   /** Si los hijos saltan de línea. Default `true`. */
   wrap?: boolean | undefined;
+  /**
+   * Alto mínimo: número = px o largo CSS. La fila no baja de ese alto y sus hijos quedan centrados
+   * en él (el `align` por defecto), sin una caja vacía que haga de piso.
+   */
+  minHeight?: number | string | undefined;
 };
 
 /** Fila horizontal que envuelve (flex row wrap). */
@@ -34,6 +39,7 @@ export function KapiCluster({
   justify,
   align,
   wrap,
+  minHeight,
   className,
   style,
   children,
@@ -43,7 +49,7 @@ export function KapiCluster({
   // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...clusterProps({ gap, justify, align, wrap, className, style })}>
+    <Tag {...rest} {...clusterProps({ gap, justify, align, wrap, minHeight, className, style })}>
       {children}
     </Tag>
   );

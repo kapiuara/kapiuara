@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiBox } from "./KapiBox";
+import { KapiCluster } from "./KapiCluster";
 import { KapiStack } from "./KapiStack";
 
 describe("KapiBox (DOM)", () => {
@@ -149,5 +150,19 @@ describe("KapiStack minHeight", () => {
     );
     expect(screen.getByTestId("s").style.minHeight).toBe("60vh");
     expect(screen.getByTestId("t").style.minHeight).toBe("");
+  });
+});
+
+describe("KapiCluster minHeight", () => {
+  it("le da piso a la fila y sigue centrando a sus hijos; sin la prop, sin alto mínimo", () => {
+    renderKapi(
+      <>
+        <KapiCluster data-testid="c" minHeight={64} />
+        <KapiCluster data-testid="d" />
+      </>
+    );
+    expect(screen.getByTestId("c").style.minHeight).toBe("64px");
+    expect(screen.getByTestId("c")).toHaveClass("kapi-clusterx");
+    expect(screen.getByTestId("d").style.minHeight).toBe("");
   });
 });
