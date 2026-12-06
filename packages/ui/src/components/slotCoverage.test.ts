@@ -105,6 +105,9 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-cpanel__stripbtn":
     "lo dibuja `KapiCollapsiblePanelStripButton`, un componente aparte que el consumidor usa él mismo y que ya recibe su propio `className`: `classNames` del panel nunca le llegaría",
   "kapi-navbadge__sr": "texto sólo para lectores de pantalla",
+  "kapi-searchtrigger__label":
+    "KapiSearchTrigger no tiene `classNames`: es un botón chico de un solo dibujo, y el texto lo da `label`",
+  "kapi-searchtrigger__kbd": "el atajo de KapiSearchTrigger, una `.kapi-kbd` que se oculta en el celular",
   "kapi-fieldset__legend":
     "KapiFieldset no tiene `classNames`: es un `<fieldset>` sin aspecto, y quien quiera otra `legend` la escribe como primer hijo",
   "kapi-steps__sr":

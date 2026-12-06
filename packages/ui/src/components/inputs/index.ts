@@ -14,6 +14,8 @@ export type {
 export { KapiIconButton } from "./KapiIconButton";
 export { KapiUnstyledButton } from "./KapiUnstyledButton";
 export { KapiFieldset } from "./KapiFieldset";
+export { KapiSearchTrigger } from "./KapiSearchTrigger";
+export type { KapiSearchTriggerProps } from "./KapiSearchTrigger";
 export type { KapiFieldsetProps } from "./KapiFieldset";
 export type { KapiUnstyledButtonProps } from "./KapiUnstyledButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";

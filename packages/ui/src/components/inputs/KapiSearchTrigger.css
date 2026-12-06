@@ -1,0 +1,49 @@
+/* KapiSearchTrigger: un botón con aspecto de campo de búsqueda (borde, píldora, fondo de la página)
+   que abre la búsqueda aparte. En el celular queda sólo la lupa. */
+.kapi .kapi-searchtrigger {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  width: 16rem;
+  max-width: 100%;
+  min-height: var(--kapi-ctl-h-sm);
+  padding-inline: var(--kapi-space-3);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-pill);
+  background: var(--kapi-bg);
+  color: var(--kapi-muted);
+  font: inherit;
+  font-size: var(--kapi-fs-sm);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--kapi-dur-fast) var(--kapi-ease),
+    color var(--kapi-dur-fast) var(--kapi-ease);
+}
+.kapi .kapi-searchtrigger:hover {
+  border-color: var(--kapi-border);
+  color: var(--kapi-ink);
+}
+.kapi .kapi-searchtrigger:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi .kapi-searchtrigger__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 48rem) {
+  .kapi .kapi-searchtrigger {
+    width: auto;
+    min-width: var(--kapi-tap);
+    justify-content: center;
+    padding-inline: var(--kapi-space-2);
+  }
+  .kapi .kapi-searchtrigger :is(.kapi-searchtrigger__label, .kapi-searchtrigger__kbd) {
+    display: none;
+  }
+}

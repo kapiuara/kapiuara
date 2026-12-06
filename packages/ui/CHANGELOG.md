@@ -164,6 +164,11 @@
   centrada de `KapiMiniNavItem` sin viñetas, cada uno en su `<li>`, que el modo mini deja a la vista.
   Reemplaza la lista con CSS propio que escribía cada app (y el propio demo).
 
+- **`KapiSearchTrigger`**: el disparador de una búsqueda que se abre aparte (`KapiCommandPalette`),
+  un botón con aspecto de campo con la lupa, el texto (`label`, que también lo nombra) y el atajo
+  (`shortcut`, en `.kapi-kbd`); en el celular queda sólo la lupa. Reemplaza el disparador con CSS
+  propio de una app, que antes era un `<input readOnly>` dentro de un botón.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

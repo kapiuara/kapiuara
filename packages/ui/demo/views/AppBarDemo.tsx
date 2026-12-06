@@ -18,6 +18,7 @@ import {
   KapiBreadcrumb,
   KapiButton,
   KapiInput,
+  KapiSearchTrigger,
   KapiNav,
   useKapiTheme,
   type KapiAppLauncherItem
@@ -155,7 +156,7 @@ export const AppBarDemo = () => (
         compact
         title="Digesto normativo"
         shortTitle="Digesto"
-        search={<KapiInput type="search" aria-label="Buscar normas (compacta)" placeholder="Buscar" />}
+        search={<KapiSearchTrigger label="Buscar normas" shortcut="Ctrl K" aria-keyshortcuts="Control+K" />}
       />
     </DemoCard>
     <DemoCard title="Completa, dentro de KapiAppFrame">
