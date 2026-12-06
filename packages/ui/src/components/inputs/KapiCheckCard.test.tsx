@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import { useState } from "react";
+import { Calendar } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
@@ -105,6 +106,36 @@ describe("KapiCheckCard (DOM)", () => {
     await user.click(screen.getByText("Beca"));
     expect(onToggle).not.toHaveBeenCalled();
     expect(screen.getByRole("checkbox")).toBeDisabled();
+  });
+
+  it("icon: dibuja el ícono entre el control y el texto, decorativo (no cambia el nombre)", () => {
+    const { container } = renderKapi(
+      <KapiCheckCard
+        type="radio"
+        name="r"
+        value="anual"
+        label="Anual"
+        description="Dos meses gratis"
+        icon={<Calendar data-testid="ico" />}
+        checked
+        onChange={() => {}}
+      />
+    );
+    const radio = screen.getByRole("radio");
+    expect(radio).toHaveAccessibleName("Anual Dos meses gratis");
+    const icon = container.querySelector(".kapi-checkcard__icon");
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon).toContainElement(screen.getByTestId("ico"));
+    const card = container.querySelector(".kapi-checkcard");
+    expect(Array.from(card?.children ?? []).indexOf(icon as Element)).toBe(1);
+    expect(card).toHaveClass("kapi-checkcard--on");
+  });
+
+  it("sin icon no dibuja el contenedor del ícono (como antes)", () => {
+    const { container } = renderKapi(<KapiCheckCard label="Beca" checked={false} onChange={() => {}} />);
+    expect(container.querySelector(".kapi-checkcard__icon")).toBeNull();
+    expect(container.querySelector(".kapi-checkcard")?.children).toHaveLength(2);
   });
 
   it("no tiene violaciones de axe", async () => {

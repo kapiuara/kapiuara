@@ -7,6 +7,7 @@ import { defineSlots } from "../slotsLogic";
  * estado marcado. `className` sigue llegando a la etiqueta contenedora.
  */
 export const CHECK_CARD_SLOTS = defineSlots("checkCard", {
+  icon: "kapi-checkcard__icon",
   title: "kapi-checkcard__t",
   description: "kapi-checkcard__s"
 } as const);
