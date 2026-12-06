@@ -69,6 +69,23 @@ describe("KapiDataTable", () => {
     expect(bodyNames()).toEqual(["Carla", "Ana", "Beto"]);
   });
 
+  it("la carga se anuncia: aria-busy en la tabla y el texto de carga en un status", () => {
+    const { container, rerender } = renderKapi(<KapiDataTable rows={rows} columns={columns} />);
+    const shell = () => container.querySelector(".kapi-table-shell");
+    expect(shell()).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    rerender(<KapiDataTable rows={rows} columns={columns} loading />);
+    expect(shell()).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando");
+  });
+
+  it("striped={false} deja todas las filas iguales; por defecto cebra", () => {
+    const { container, rerender } = renderKapi(<KapiDataTable rows={rows} columns={columns} />);
+    expect(container.querySelector("table")).not.toHaveClass("kapi-table2--plain");
+    rerender(<KapiDataTable rows={rows} columns={columns} striped={false} />);
+    expect(container.querySelector("table")).toHaveClass("kapi-table2--plain");
+  });
+
   it("en carga muestra filas de esqueleto, o el spinner con el mensaje si loadingRows es 0", () => {
     const { container, rerender } = renderKapi(<KapiDataTable rows={rows} columns={columns} loading />);
     expect(container.querySelectorAll(".kapi-table-skrow")).toHaveLength(5);

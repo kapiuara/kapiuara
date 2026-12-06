@@ -812,3 +812,23 @@
 .kapi .kapi-table-shell--stale .kapi-table2 > tbody {
   opacity: 0.7;
 }
+
+/* Los botones sueltos de la columna de acciones (el `⋯` de la fila, un `<button>` de la app) se
+   dibujan como ícono apagado. Un `KapiButton` o `KapiIconButton` (`.kapi-btn`) conserva su `tone` y
+   su `variant`: una papelera `danger` o un botón `tonal` también viven en esta columna. */
+.kapi .kapi-actcol__in button:not(.kapi-btn) {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kapi-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--kapi-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.kapi .kapi-actcol__in button:not(.kapi-btn):hover {
+  background: var(--kapi-surface);
+  color: var(--kapi-primary-ink);
+}

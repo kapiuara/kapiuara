@@ -112,7 +112,18 @@
   esquema de la página con el mismo aspecto. Sin él sigue siendo un `<span>`. Tipo nuevo
   `KapiCardTitleElement`.
 
+- **`KapiDataTable` suma `striped` y anuncia la carga.** `striped={false}` deja todas las filas
+  iguales, como `KapiSheet`. Con `loading` la tabla avisa `aria-busy` y un `role="status"` anuncia
+  `labels.loading`: las filas de esqueleto son `aria-hidden` y la carga pasaba en silencio. El JSDoc
+  de `maxHeight` documenta `maxHeight="none"` para una tabla que es la página.
+
 ### Cambiado
+
+- **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
+  aspecto de ícono gris se aplicaba a todo `<button>` de la columna, así que una papelera `danger` o
+  un botón `tonal` salían iguales que el `⋯`. Ahora sólo los botones sueltos lo toman; un
+  `KapiButton`/`KapiIconButton` conserva su `tone` y su `variant`. La regla pasa de la base
+  (`kapi.css`) a `KapiTable.css`.
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
   desborda: `scrollbar-gutter` pasa de `stable` a `auto`. Con la barra fina de la librería, `stable`
