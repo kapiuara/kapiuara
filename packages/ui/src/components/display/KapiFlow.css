@@ -34,6 +34,14 @@
 .kapi .kapi-flow .react-flow__controls-button svg {
   fill: currentColor;
 }
+/* Las etiquetas de las aristas van ENCIMA de los nodos. React Flow dibuja la capa de etiquetas
+   (`EdgeLabelRenderer`) antes que la de nodos, así que un nodo opaco tapaba la etiqueta de la
+   arista que pasaba por debajo. Los nodos llevan su `z-index` en línea (0, y 1000 el elegido con
+   `elevateNodesOnSelect`): con 1 la etiqueta queda sobre los nodos quietos y un nodo elegido o
+   arrastrado sigue pasando por encima. */
+.kapi .kapi-flow .react-flow__edgelabel-renderer {
+  z-index: 1;
+}
 /* Las asas: un punto chico, sin borde, del gris de las aristas. */
 .kapi .kapi-flow .react-flow__handle {
   width: 7px;
