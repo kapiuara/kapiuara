@@ -29,4 +29,10 @@ describe("badgeClasses", () => {
       "kapi-badge kapi-badge--danger kapi-badge--solid kapi-badge--sm x"
     );
   });
+
+  it("plain: sin pastilla, con el tono en el punto o el ícono", () => {
+    expect(badgeClasses({ tone: "success", variant: "plain" })).toBe(
+      "kapi-badge kapi-badge--success kapi-badge--plain kapi-badge--md"
+    );
+  });
 });

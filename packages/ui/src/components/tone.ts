@@ -30,8 +30,11 @@ export type KapiFamilyTone = Extract<keyof KapiCustomTones, string>;
 /** Un tono de la librería o una familia de la app: lo que aceptan los componentes con familias. */
 export type KapiToneName = KapiTone | KapiFamilyTone;
 
-/** Forma de un badge: `subtle` (fondo suave + borde) o `solid` (color pleno). */
-export type KapiBadgeAppearance = "subtle" | "solid";
+/**
+ * Forma de un badge: `subtle` (fondo suave + borde), `solid` (color pleno) o `plain` (sin pastilla:
+ * el texto en tinta y sólo el punto o el ícono en el color del tono, para un estado en una línea).
+ */
+export type KapiBadgeAppearance = "subtle" | "solid" | "plain";
 
 const TONES: ReadonlySet<string> = new Set<KapiTone>([
   "neutral",

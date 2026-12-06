@@ -131,7 +131,7 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Color semántico: siempre la prop `tone`, con valores de `KapiTone` (`neutral` · `primary` · `success` · `info` ·
   `warning` · `danger`) o un subconjunto. El rojo se llama `danger` en todos lados. En `KapiBadge`, `tone` es el
-  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En `KapiButton`
+  color y `variant` la forma (`subtle` · `solid` · `plain`): `<KapiBadge tone="danger" variant="solid">`. En `KapiButton`
   y `KapiMenuButton`, igual: `tone` es el color y `variant` la forma (`solid` · `outline` · `tonal` · `ghost`). Los
   ítems de menú y de acciones de tabla piden el rojo con `tone: "danger"`. En los ítems de `KapiSegmented`, `tone`
   tiñe siempre y `activeTone` colorea el ítem activo.
@@ -559,7 +559,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
-- **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
+- **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol. `variant="plain"` (sin pastilla: el tono sólo en el `dot` o en el `icon`) es un estado en línea con su etiqueta: `<KapiBadge variant="plain" tone="success" dot>Vigente</KapiBadge>`.
 - **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
 - **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio. Las clases de Prism y highlight.js toman solas la paleta `--kapi-code-*` de `@kapiuara/tokens` (AA en los dos temas); con otro highlighter, asigna esos tokens a sus clases. El `<pre>` es enfocable, para scrollear una línea larga con el teclado.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.

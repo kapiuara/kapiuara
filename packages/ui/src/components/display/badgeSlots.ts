@@ -10,5 +10,6 @@ import { defineSlots } from "../slotsLogic";
  */
 export const BADGE_SLOTS = defineSlots("badge", {
   root: null,
-  dot: "kapi-badge__dot"
+  dot: "kapi-badge__dot",
+  icon: "kapi-badge__icon"
 } as const);

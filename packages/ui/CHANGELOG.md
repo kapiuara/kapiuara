@@ -94,6 +94,11 @@
   página) para una página suelta afuera del marco, como el ingreso. Reemplaza la clase de pantalla
   centrada que una app escribía.
 
+- **`KapiBadge variant="plain"` e `icon`.** `plain` es un estado en línea con su etiqueta, sin
+  pastilla: el texto en la tinta que lo rodea y el color del tono sólo en el punto (`dot`) o en el
+  ícono (`icon`, nueva parte `kapi-badge__icon`). Para vigencia, firma o el estado de un servicio;
+  reemplaza el «punto de estado» que una app dibujaba con CSS propio y atributos por estado.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
