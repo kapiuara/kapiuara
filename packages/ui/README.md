@@ -2451,6 +2451,35 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Diagramas de React Flow: `KapiFlowFrame`, `KapiFlowNode`, `KapiFlowEdgeLabel`
+
+La librería no depende de React Flow: estas piezas dibujan HTML propio y el CSS del marco apunta a
+las clases públicas de React Flow (`react-flow__*`) y a sus variables (`--xy-*`). Claro y oscuro salen
+de los tokens; la app no escribe CSS.
+
+- `KapiFlowFrame` es el marco (borde, radio, `height`, fondo `card` o `surface`) y viste el lienzo,
+  los controles, el minimapa, las asas y las aristas.
+- `KapiFlowNode` es el nodo: título, `subtitle`, `icon`, `aside`; `tone` pinta la franja (`stripe`
+  `top` o `start`) y el ícono, `outline` el borde entero (un rol), `selected` el anillo del primario y
+  `dim` (`soft`/`strong`) lo apaga. Las `<Handle>` van de hijos.
+- Aristas: en su `className`, `kapi-flow-edge--<tono>`, `--strong`, `--dashed`, `--dim`, `--faint`.
+  Minimapa: `nodeClassName` con `kapi-flow-mini--<tono>` (o `--none`).
+- `KapiFlowEdgeLabel` es la etiqueta de una arista, dentro de `EdgeLabelRenderer`: recibe `x`/`y` de
+  `getBezierPath` y se posiciona sola, sin estilos en línea en la app.
+
+```tsx
+<KapiFlowFrame height="min(52vh, 460px)">
+  <ReactFlow nodes={nodos} edges={aristas} nodeTypes={{ estado: Estado }} />
+</KapiFlowFrame>;
+
+const Estado = ({ data }) => (
+  <KapiFlowNode title={data.nombre} subtitle={data.fecha} tone="success" width={176} height={66}>
+    <Handle type="target" position={Position.Left} />
+    <Handle type="source" position={Position.Right} />
+  </KapiFlowNode>
+);
+```
+
 ### Vista previa de una imagen: `KapiImageFrame`
 
 Una imagen entera (`contain`) en un marco de medida fija con borde, radio y el fondo de la tarjeta: la

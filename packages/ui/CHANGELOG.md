@@ -182,6 +182,14 @@
   del logo y cuerpo) en silueta, así la grilla no salta cuando llegan las apps. Decorativa: la carga
   la anuncia el contenedor. Reemplaza el esqueleto armado a mano en una app.
 
+- **`KapiFlowFrame`, `KapiFlowNode` y `KapiFlowEdgeLabel`: diagramas de React Flow con los tokens.**
+  Sin depender de React Flow: el marco apunta a sus clases públicas (`react-flow__*`) y a sus
+  variables (`--xy-*`) y viste lienzo, controles, minimapa, asas y aristas, claro y oscuro desde los
+  tokens. El nodo trae franja de estado (`tone`, `stripe`), borde de rol (`outline`), `selected` y
+  `dim`; las aristas y el minimapa toman clases `kapi-flow-edge--*` y `kapi-flow-mini--*`; la
+  etiqueta de una arista se posiciona sola con `x`/`y`, sin estilos en línea en la app. Reemplaza
+  las hojas propias de dos diagramas de una app (285 líneas).
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

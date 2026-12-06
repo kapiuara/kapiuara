@@ -13,6 +13,7 @@ import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
 import { KapiPrevNext } from "./navigation/KapiPrevNext";
+import { KapiFlowNode } from "./display/KapiFlow";
 import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
@@ -966,6 +967,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   person: (m) => ({
     renders: [{ ui: <KapiPerson name="Ana Pérez" detail="ana@example.org" classNames={m} /> }]
+  }),
+  flowNode: (m) => ({
+    renders: [
+      { ui: <KapiFlowNode title="Firmada" subtitle="12/03" icon={<svg />} aside="x2" classNames={m} /> }
+    ]
   }),
   prevNext: (m) => ({
     renders: [

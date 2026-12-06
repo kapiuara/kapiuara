@@ -20,6 +20,7 @@ const PUBLIC_PRIMITIVES = [
   "kapi-cluster",
   "kapi-code",
   "kapi-filters",
+  "kapi-flow-mini",
   "kapi-kbd",
   "kapi-noprint",
   "kapi-pagehead",
