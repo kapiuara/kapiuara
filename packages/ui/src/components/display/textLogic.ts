@@ -33,10 +33,17 @@ export const TITLE_DEFAULT_SIZE: Record<KapiTitleLevel, KapiTextSize> = {
  */
 export type KapiTextBreak = "word" | "all";
 
+/**
+ * Interlineado de la escala (`--kapi-lh-*`): `tight` para títulos y rótulos, `normal` para la
+ * interfaz, `relaxed` para la prosa y `loose` para la lectura larga de un texto normativo.
+ */
+export type KapiTextLeading = "tight" | "normal" | "relaxed" | "loose";
+
 type TextLook = {
   wordBreak?: KapiTextBreak | undefined;
   mono?: boolean | undefined;
   keepLineBreaks?: boolean | undefined;
+  leading?: KapiTextLeading | undefined;
   size?: KapiTextSize | undefined;
   tone?: KapiTextTone | undefined;
   muted?: boolean | undefined;
@@ -65,7 +72,8 @@ export const textClasses = ({
   truncate,
   wordBreak,
   mono,
-  keepLineBreaks
+  keepLineBreaks,
+  leading
 }: TextLook): string[] =>
   [
     "kapi-text",
@@ -78,6 +86,7 @@ export const textClasses = ({
     wordBreak !== undefined && `kapi-text--break-${wordBreak}`,
     mono === true && "kapi-text--mono",
     keepLineBreaks === true && "kapi-text--pre-line",
+    leading !== undefined && `kapi-text--lh-${leading}`,
     truncateLines(truncate) !== undefined
       ? "kapi-text--clamp"
       : truncate !== undefined && truncate !== false && truncate !== 0 && "kapi-text--truncate"

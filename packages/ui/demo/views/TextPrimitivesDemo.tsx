@@ -41,6 +41,10 @@ export const TextPrimitivesDemo = () => (
       </KapiText>
       , sin el recuadro de un código.
     </KapiText>
+    <SectionTitle>KapiText · leading</SectionTitle>
+    <KapiText leading="loose" size="lg">
+      Lectura larga con interlineado amplio: el texto de una norma se sigue mejor con aire entre renglones.
+    </KapiText>
     <SectionTitle>KapiText · keepLineBreaks</SectionTitle>
     <KapiText keepLineBreaks>
       {"Artículo 1. La ley rige desde su publicación.\nArtículo 2. Comuníquese."}

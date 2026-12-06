@@ -61,6 +61,7 @@ export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
 export type {
   KapiTextAlign,
   KapiTextBreak,
+  KapiTextLeading,
   KapiTextSize,
   KapiTextTone,
   KapiTextWeight,
