@@ -1,9 +1,6 @@
 /* KapiHeadingAnchor · el `#` de un título, que aparece al pasar o al enfocarlo. La misma clase sirve
-   en el HTML de un Markdown (`.kapi-prose`). El aire del salto va en el título (`--kapi-scroll-offset`),
-   así un enlace `#seccion` o el índice no lo dejan pegado al borde ni bajo una cabecera pegajosa. */
-.kapi :is(h1, h2, h3, h4, h5, h6, :target) {
-  scroll-margin-top: var(--kapi-scroll-offset);
-}
+   en el HTML de un Markdown (`.kapi-prose`). El aire del salto (`--kapi-scroll-offset`) lo pone la
+   raíz (`KapiRoot.css`), así vale también sin esta pieza. */
 .kapi .kapi-anchorlink {
   margin-inline-start: 0.35em;
   color: var(--kapi-muted);

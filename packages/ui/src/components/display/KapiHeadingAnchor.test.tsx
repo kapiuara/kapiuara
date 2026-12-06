@@ -8,6 +8,7 @@ import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 import { KapiHeadingAnchor } from "./KapiHeadingAnchor";
 
 const CSS = readFileSync(join(import.meta.dirname, "KapiHeadingAnchor.css"), "utf8");
+const ROOT_CSS = readFileSync(join(import.meta.dirname, "../layout/KapiRoot.css"), "utf8");
 
 describe("KapiHeadingAnchor", () => {
   it("es un enlace al id del título, con nombre accesible propio", async () => {
@@ -37,7 +38,8 @@ describe("KapiHeadingAnchor", () => {
   });
 
   it("aparece al pasar por el título o al enfocarla, y el salto deja el aire del token", () => {
-    expect(CSS).toMatch(
+    // En la raíz y no en esta hoja: el aire vale para cualquier ancla, con o sin esta pieza.
+    expect(ROOT_CSS).toMatch(
       /:is\(h1, h2, h3, h4, h5, h6, :target\) \{\s*scroll-margin-top: var\(--kapi-scroll-offset\);/
     );
     expect(CSS).toMatch(

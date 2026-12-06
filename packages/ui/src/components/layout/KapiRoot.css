@@ -34,6 +34,12 @@
    texto a negro, los de superficie a blanco y los de línea a gris, así cada pieza que lee su token
    imprime bien sin regla propia. Con `!important` porque el tema de la raíz (`brandTheme`,
    `institution`, `accent`) escribe sus variables en línea y le ganaría a esta hoja. */
+/* Un salto a un ancla (un enlace `#seccion`, `KapiToc`) deja aire arriba del destino: no queda pegado
+   al borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky sube el token a su alto. */
+.kapi :is(h1, h2, h3, h4, h5, h6, :target) {
+  scroll-margin-top: var(--kapi-scroll-offset);
+}
+
 /* Márgenes de página por defecto: los del navegador dejan el texto pegado al borde o muy lejos según
    la impresora. Una app que quiera otros escribe su propio `@page`. */
 @page {
