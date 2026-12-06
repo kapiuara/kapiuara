@@ -179,7 +179,7 @@ export const DocToolingDemo = () => {
       <KapiGrid min={260} gap={4}>
         <KapiCard style={{ padding: "18px 20px" }}>
           <div id="doc-indice">
-            <KapiToc items={TITULOS} heading="En esta página" activeId="doc-diff" />
+            <KapiToc items={TITULOS} heading="En esta página" activeId="doc-diff" sticky />
           </div>
         </KapiCard>
         <KapiCard style={{ padding: "18px 20px" }}>

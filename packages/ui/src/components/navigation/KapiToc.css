@@ -47,4 +47,23 @@
   .kapi-toc__item[data-level="4"] .kapi-toc__link {
     padding-inline-start: var(--kapi-space-9);
   }
+  /* `sticky`: acompaña el scroll y, si es largo, scrollea solo. El alto descuenta la cabecera y el
+     relleno del marco (`KapiAppFrame`) cuando existen; afuera de él, dos rellenos de página. */
+  .kapi-toc--sticky {
+    position: sticky;
+    top: var(--kapi-toc-top, 0px);
+    max-height: calc(
+      100dvh - var(--kapi-toc-top, 0px) - var(--kapi-frame-header, 0px) - 2 *
+        var(--kapi-frame-pad, var(--kapi-space-8))
+    );
+    overflow-y: auto;
+  }
+  /* Puntero grueso: cada enlace llega al alto de dedo (`--kapi-tap`), con el texto centrado. */
+  @media (pointer: coarse) {
+    .kapi-toc__link {
+      display: flex;
+      align-items: center;
+      min-height: var(--kapi-tap);
+    }
+  }
 }

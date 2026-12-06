@@ -43,4 +43,26 @@ describe("KapiToc", () => {
     const { container } = renderKapi(<KapiToc items={[]} />);
     expect(container.querySelector(".kapi-toc")).toBeNull();
   });
+
+  it("sticky suma kapi-toc--sticky y lleva offset a --kapi-toc-top; sin sticky, nada", () => {
+    const { rerender } = renderKapi(<KapiToc items={items} data-testid="t" offset={56} />);
+    const nav = () => screen.getByTestId("t");
+    expect(nav()).not.toHaveClass("kapi-toc--sticky");
+    expect(nav().style.getPropertyValue("--kapi-toc-top")).toBe("");
+    rerender(<KapiToc items={items} data-testid="t" offset={56} sticky style={{ color: "red" }} />);
+    expect(nav()).toHaveClass("kapi-toc--sticky");
+    expect(nav().style.getPropertyValue("--kapi-toc-top")).toBe("56px");
+    expect(nav().style.color).toBe("red");
+  });
+
+  it("el CSS: sticky con scroll propio y enlaces de alto de dedo con puntero grueso", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { dirname, join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiToc.css"), "utf8");
+    expect(css).toMatch(/\.kapi-toc--sticky\s*\{[^}]*position:\s*sticky[^}]*overflow-y:\s*auto/);
+    expect(css).toMatch(
+      /@media \(pointer: coarse\)\s*\{\s*\.kapi-toc__link\s*\{[^}]*min-height:\s*var\(--kapi-tap\)/
+    );
+  });
 });

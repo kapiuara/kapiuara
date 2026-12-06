@@ -74,6 +74,11 @@
   adentro de un contenedor anidado (un panel de pestañas) el primer y el último bloque no dejan aire.
   Reemplaza cuatro bloques de CSS propio de una wiki.
 
+- **`KapiToc` suma `sticky`** (acompaña el scroll a `offset` px del borde y, si es largo, scrollea
+  solo, con el alto acotado a la ventana menos la cabecera y el relleno del marco) **y filas de alto
+  de dedo**: con puntero grueso cada enlace llega a `--kapi-tap`. Reemplaza la columna pegajosa y el
+  relleno táctil que una wiki le ponía al índice.
+
 - **`KapiPerson`: avatar, nombre y una línea de detalle.** La celda de una persona en una tabla o
   una lista: `name`, `detail` (correo, cargo), `src`, `avatarSize` y `tone` del avatar. El avatar es
   decorativo (el nombre se lee una vez) y el texto parte en cualquier punto en vez de ensanchar la
