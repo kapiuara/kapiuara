@@ -53,15 +53,10 @@
    tabla ancha o una línea de código larga ensanchan el contenido y empujan al panel fuera.
    `position: relative` lo hace el bloque contenedor de sus absolutos: sin eso un `.kapi-sr-only`
    cerca del final de un contenido largo se ubicaba contra la raíz y hacía scrollear el documento
-   entero. En `layout="fixed"` no cambia nada: el contenido ya tiene el alto real.
-   Columna flex, como `.kapi-content` de `KapiShell`: así una pantalla de listado llena el alto con
-   `KapiStack fill` (o `KapiTable fill`) y scrollea sólo la tabla. Como bloque, `fill` no tenía de
-   quién tomar el alto y una app real lo resolvía con su propia clase en `classNames.content`. */
+   entero. En `layout="fixed"` no cambia nada: el contenido ya tiene el alto real. */
 .kapi .kapi-frame__content {
   position: relative;
   flex: 1;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
   overflow-y: auto;
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
@@ -75,14 +70,25 @@
   );
 }
 /*
- * Los hijos del contenido conservan su alto cuando la página desborda, como cuando el contenido era
- * un bloque: en una columna flex con alto definido, un hijo con scroll o recorte propio (una tarjeta,
- * unas pestañas) se encogería hasta casi cero. `KapiShell` lo resuelve componente por componente
- * (`styles/contentShrink.test.ts`); acá el contenido era un bloque, así que nada se encogía y la
- * regla general conserva eso. `:where()` le da especificidad CERO: lo que pide llenar y encogerse
- * —`KapiStack fill`, `KapiTable fill`, un `flex: 1` de la app en una clase o en `style`— gana.
+ * Con un hijo que pide llenar (`KapiStack fill`, `KapiTable fill`) el contenido pasa a columna flex,
+ * como `.kapi-content` de `KapiShell`: la pantalla de listado llena el alto y scrollea sólo la tabla.
+ * Antes era siempre un bloque y `fill` no tenía de quién tomar el alto; una app real lo resolvía con
+ * su propia clase en `classNames.content`.
+ *
+ * Sólo con ese hijo, y no siempre: como columna flex, un hijo con `margin-inline: auto` y `max-width`
+ * se encoge a su contenido en vez de llenar hasta su tope (la grilla de accesos de una portada quedó
+ * en una columna angosta) y los márgenes verticales entre hijos dejan de colapsarse (un título y su
+ * párrafo se separaban 16px más). Una página sin `fill` sigue siendo el bloque de siempre.
+ *
+ * Los hermanos del que llena conservan su alto (`flex-shrink: 0` con especificidad cero, así un
+ * `flex: 1` de la app o el propio `fill` le gana): en una columna flex con alto definido, una tarjeta
+ * o unas pestañas con scroll propio se encogerían hasta casi cero.
  */
-:where(.kapi .kapi-frame__content > *) {
+.kapi .kapi-frame__content:has(> .kapi-stackx--fill, > .kapi-table-shell--fill) {
+  display: flex;
+  flex-direction: column;
+}
+:where(.kapi .kapi-frame__content:has(> .kapi-stackx--fill, > .kapi-table-shell--fill) > *) {
   flex-shrink: 0;
 }
 
