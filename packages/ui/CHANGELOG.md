@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 1.2.1 — sin publicar
+
+### Arreglado
+
+- **La etiqueta de una arista (`KapiFlowEdgeLabel`) ya no queda debajo de los nodos.** React Flow
+  dibuja la capa de etiquetas antes que la de nodos, así que un nodo opaco tapaba la etiqueta de la
+  arista que pasaba por debajo. `KapiFlowFrame` sube esa capa sobre los nodos quietos; un nodo
+  elegido o arrastrado sigue pasando por encima.
+
 ## 1.2.0 — 2026-12-06
 
 ### Agregado

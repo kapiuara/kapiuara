@@ -66,6 +66,10 @@ describe("KapiFlowNode", () => {
 });
 
 describe("KapiFlowEdgeLabel", () => {
+  it("la capa de etiquetas de React Flow va sobre los nodos quietos", () => {
+    expect(CSS).toMatch(/\.kapi-flow \.react-flow__edgelabel-renderer \{\s*z-index: 1;/);
+  });
+
   it("se centra en la coordenada de la arista sin estilos de la app, con el borde del tono", () => {
     renderKapi(
       <KapiFlowEdgeLabel x={120} y={40} offsetY={-10} tone="primary" dim>
