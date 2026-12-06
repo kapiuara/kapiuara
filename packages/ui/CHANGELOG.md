@@ -117,6 +117,9 @@
   `labels.loading`: las filas de esqueleto son `aria-hidden` y la carga pasaba en silencio. El JSDoc
   de `maxHeight` documenta `maxHeight="none"` para una tabla que es la página.
 
+- **`kapi-prose--ruled`**: variante del contenedor de prosa con una línea fina bajo cada `h2` (se ve
+  de un vistazo dónde empieza cada parte de una página larga) y sin el `hr` pegado a un `h2`.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
