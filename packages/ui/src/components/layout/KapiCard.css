@@ -13,7 +13,10 @@
     align-items: center;
     margin-bottom: 11px;
   }
-  .kapi-panelcard__head > span:first-child {
+  /* El título: un `<span>` o, con `titleAs`, un encabezado con el mismo aspecto. */
+  .kapi-panelcard__head > :is(span, h2, h3, h4, h5, h6):first-child {
+    margin: 0;
+    line-height: inherit;
     font-weight: 800;
     font-size: var(--kapi-fs-lg);
     color: var(--kapi-ink);
