@@ -32,6 +32,7 @@ import { KapiIconTile } from "../../src/components/display/KapiIconTile";
 import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { KapiImageFrame } from "../../src/components/display/KapiImageFrame";
+import { KapiFlowFrame, KapiFlowNode } from "../../src/components/display/KapiFlow";
 
 const LOGO_DEMO =
   "data:image/svg+xml;utf8," +
@@ -161,6 +162,31 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiFlowNode y KapiFlowEdgeLabel · piezas de un diagrama">
+        <KapiFlowFrame height={140} surface="surface">
+          <div className="kapi-row">
+            <KapiFlowNode title="Borrador" subtitle="Ana Pérez" tone="success" width={176} height={66} />
+            <KapiFlowNode
+              title="En firma"
+              subtitle="actual"
+              tone="primary"
+              selected
+              width={176}
+              height={66}
+            />
+            <KapiFlowNode title="Publicada" subtitle="pendiente" dim="soft" width={176} height={66} />
+            <KapiFlowNode
+              title="Física II"
+              subtitle="Aprobada"
+              tone="success"
+              stripe="start"
+              outline="warning"
+              width={176}
+              height={66}
+            />
+          </div>
+        </KapiFlowFrame>
+      </DemoCard>
       <DemoCard title="KapiImageFrame · vista previa de un logo">
         <div className="kapi-row">
           <KapiImageFrame src={LOGO_DEMO} alt="Logo de ejemplo" />

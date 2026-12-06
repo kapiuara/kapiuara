@@ -103,3 +103,13 @@ export type {
 } from "./KapiRangeBar";
 export { KapiImageFrame } from "./KapiImageFrame";
 export type { KapiImageFramePosition, KapiImageFrameProps } from "./KapiImageFrame";
+export { KapiFlowEdgeLabel, KapiFlowFrame, KapiFlowNode } from "./KapiFlow";
+export type {
+  KapiFlowEdgeLabelProps,
+  KapiFlowFrameProps,
+  KapiFlowFrameSurface,
+  KapiFlowNodeClassNames,
+  KapiFlowNodeDim,
+  KapiFlowNodeProps,
+  KapiFlowNodeStripe
+} from "./KapiFlow";

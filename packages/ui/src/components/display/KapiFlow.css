@@ -1,0 +1,227 @@
+/* Diagramas de React Flow con los tokens. El marco apunta a las clases públicas de React Flow
+   (`react-flow__*`) y a sus variables (`--xy-*`), su contrato de estilos; la librería no depende de
+   React Flow. Claro y oscuro salen solos de los tokens. */
+.kapi .kapi-flow {
+  --kapi-flow-bg: var(--kapi-card);
+  height: var(--kapi-flow-h, min(60vh, 520px));
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
+  background: var(--kapi-flow-bg);
+  --xy-background-color: var(--kapi-flow-bg);
+  --xy-background-pattern-color: var(--kapi-border);
+  --xy-background-pattern-dots-color: var(--kapi-border);
+  --xy-node-color: var(--kapi-ink);
+  --xy-edge-label-background-color: var(--kapi-card);
+  --xy-edge-label-color: var(--kapi-ink);
+  --xy-controls-button-background-color: var(--kapi-card);
+  --xy-controls-button-background-color-hover: var(--kapi-surface);
+  --xy-controls-button-color: var(--kapi-ink);
+  --xy-controls-button-color-hover: var(--kapi-ink);
+  --xy-controls-button-border-color: var(--kapi-border);
+  --xy-controls-box-shadow: var(--kapi-shadow-xs);
+  --xy-minimap-background-color: var(--kapi-card);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--kapi-ink) 12%, transparent);
+  --xy-minimap-mask-stroke-color: var(--kapi-border);
+  --xy-minimap-node-stroke-color: transparent;
+  --xy-handle-background-color: var(--kapi-muted);
+  --xy-handle-border-color: var(--kapi-muted);
+}
+.kapi .kapi-flow.kapi-flow--surface {
+  --kapi-flow-bg: var(--kapi-surface);
+}
+.kapi .kapi-flow .react-flow__controls-button svg {
+  fill: currentColor;
+}
+/* Las asas: un punto chico, sin borde, del gris de las aristas. */
+.kapi .kapi-flow .react-flow__handle {
+  width: 7px;
+  height: 7px;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  background: var(--kapi-muted);
+}
+/* Minimapa más chico que el de React Flow (200×150), con el color de cada nodo por clase
+   (`kapi-flow-mini--<tono>` en `nodeClassName`). */
+.kapi .kapi-flow .react-flow__minimap svg {
+  width: 160px;
+  height: 100px;
+}
+.kapi .kapi-flow .react-flow__minimap-node {
+  fill: var(--kapi-flow-mini, var(--kapi-neutral));
+}
+.kapi .kapi-flow .kapi-flow-mini--success {
+  --kapi-flow-mini: var(--kapi-success);
+}
+.kapi .kapi-flow .kapi-flow-mini--info {
+  --kapi-flow-mini: var(--kapi-info);
+}
+.kapi .kapi-flow .kapi-flow-mini--warning {
+  --kapi-flow-mini: var(--kapi-warning);
+}
+.kapi .kapi-flow .kapi-flow-mini--danger {
+  --kapi-flow-mini: var(--kapi-danger);
+}
+.kapi .kapi-flow .kapi-flow-mini--primary {
+  --kapi-flow-mini: var(--kapi-primary);
+}
+.kapi .kapi-flow .kapi-flow-mini--none {
+  --kapi-flow-mini: transparent;
+}
+
+/* ARISTAS. La clase va en el `className` de la arista (el `<g>`) o del `<BaseEdge>` (el `<path>`):
+   los modificadores fijan variables y el trazo las lee, así sirve en los dos lugares. */
+.kapi .kapi-flow .react-flow__edge-path {
+  stroke: var(--kapi-flow-edge-color, var(--kapi-muted));
+  stroke-width: var(--kapi-flow-edge-width, 1.25);
+  stroke-dasharray: var(--kapi-flow-edge-dash, none);
+}
+.kapi .kapi-flow-edge--neutral {
+  --kapi-flow-edge-color: var(--kapi-neutral);
+}
+.kapi .kapi-flow-edge--primary {
+  --kapi-flow-edge-color: var(--kapi-primary);
+}
+.kapi .kapi-flow-edge--success {
+  --kapi-flow-edge-color: var(--kapi-success);
+}
+.kapi .kapi-flow-edge--info {
+  --kapi-flow-edge-color: var(--kapi-info);
+}
+.kapi .kapi-flow-edge--warning {
+  --kapi-flow-edge-color: var(--kapi-warning);
+}
+.kapi .kapi-flow-edge--danger {
+  --kapi-flow-edge-color: var(--kapi-danger);
+}
+.kapi .kapi-flow-edge--strong {
+  --kapi-flow-edge-width: 2.5;
+}
+.kapi .kapi-flow-edge--dashed {
+  --kapi-flow-edge-dash: 6 4;
+}
+.kapi .kapi-flow .kapi-flow-edge--dim {
+  opacity: 0.5;
+}
+.kapi .kapi-flow .kapi-flow-edge--faint {
+  opacity: 0.12;
+}
+
+/* La etiqueta de una arista: una píldora con el borde del color de la arista. */
+.kapi .kapi-flowlabel {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-1);
+  padding: 1px var(--kapi-space-3);
+  border: 1px solid var(--kapi-flow-edge-color, var(--kapi-border-control));
+  border-radius: var(--kapi-radius-pill);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  font-size: var(--kapi-fs-xs);
+  white-space: nowrap;
+  pointer-events: all;
+}
+.kapi .kapi-flowlabel.kapi-flowlabel--dim {
+  opacity: 0.75;
+}
+
+/* NODO. La franja y el ícono toman `--kapi-flownode-tone`; el borde, `--kapi-flownode-line`. */
+.kapi .kapi-flownode {
+  --kapi-flownode-tone: var(--kapi-border-control);
+  --kapi-flownode-line: var(--kapi-border);
+  box-sizing: border-box;
+  width: var(--kapi-flownode-w, 100%);
+  height: var(--kapi-flownode-h, 100%);
+  padding: var(--kapi-space-2) var(--kapi-space-4);
+  border: 1px solid var(--kapi-flownode-line);
+  border-radius: var(--kapi-radius-md);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  font-size: var(--kapi-fs-sm);
+  transition: opacity var(--kapi-dur-fast) var(--kapi-ease);
+}
+.kapi .kapi-flownode.kapi-flownode--stripe-top {
+  border-top: 4px solid var(--kapi-flownode-tone);
+}
+.kapi .kapi-flownode.kapi-flownode--stripe-start {
+  border-inline-start: 5px solid var(--kapi-flownode-tone);
+}
+.kapi .kapi-flownode--neutral {
+  --kapi-flownode-tone: var(--kapi-neutral);
+}
+.kapi .kapi-flownode--primary {
+  --kapi-flownode-tone: var(--kapi-primary);
+}
+.kapi .kapi-flownode--success {
+  --kapi-flownode-tone: var(--kapi-success);
+}
+.kapi .kapi-flownode--info {
+  --kapi-flownode-tone: var(--kapi-info);
+}
+.kapi .kapi-flownode--warning {
+  --kapi-flownode-tone: var(--kapi-warning);
+}
+.kapi .kapi-flownode--danger {
+  --kapi-flownode-tone: var(--kapi-danger);
+}
+.kapi .kapi-flownode--outline-neutral {
+  --kapi-flownode-line: var(--kapi-neutral);
+}
+.kapi .kapi-flownode--outline-primary {
+  --kapi-flownode-line: var(--kapi-primary);
+}
+.kapi .kapi-flownode--outline-success {
+  --kapi-flownode-line: var(--kapi-success);
+}
+.kapi .kapi-flownode--outline-info {
+  --kapi-flownode-line: var(--kapi-info);
+}
+.kapi .kapi-flownode--outline-warning {
+  --kapi-flownode-line: var(--kapi-warning);
+}
+.kapi .kapi-flownode--outline-danger {
+  --kapi-flownode-line: var(--kapi-danger);
+}
+.kapi .kapi-flownode.kapi-flownode--selected {
+  --kapi-flownode-line: var(--kapi-primary);
+  box-shadow: 0 0 0 3px var(--kapi-primary-border);
+}
+.kapi .kapi-flownode--dim-soft {
+  opacity: 0.65;
+}
+.kapi .kapi-flownode--dim-strong {
+  opacity: 0.3;
+}
+.kapi .kapi-flownode__head {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  font-weight: 600;
+}
+.kapi .kapi-flownode__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--kapi-flownode-tone);
+}
+.kapi .kapi-flownode__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kapi .kapi-flownode__aside {
+  flex-shrink: 0;
+  font-weight: 400;
+}
+.kapi .kapi-flownode__sub {
+  display: block;
+  overflow: hidden;
+  color: var(--kapi-muted);
+  font-size: var(--kapi-fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

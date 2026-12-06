@@ -300,6 +300,14 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     name: "kapi-person__name",
     detail: "kapi-person__detail"
   },
+  flowNode: {
+    root: "kapi-flownode",
+    head: "kapi-flownode__head",
+    icon: "kapi-flownode__icon",
+    title: "kapi-flownode__title",
+    aside: "kapi-flownode__aside",
+    subtitle: "kapi-flownode__sub"
+  },
   prevNext: {
     root: "kapi-prevnext",
     link: "kapi-prevnext__link",
