@@ -603,7 +603,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     leading: "kapi-appbar__leading",
     brand: "kapi-appbar__brand",
     title: "kapi-appbar__title",
+    shortTitle: "kapi-appbar__short",
     nav: "kapi-appbar__nav",
+    search: "kapi-appbar__search",
     end: "kapi-appbar__end",
     actions: "kapi-appbar__actions",
     account: "kapi-appbar__account"

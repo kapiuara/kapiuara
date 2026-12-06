@@ -1568,8 +1568,10 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             leading={<button type="button">Panel</button>}
             brand={<span aria-hidden="true">◆</span>}
             title="Producto"
+            shortTitle="Prod."
             brandHref="/"
             nav={<nav aria-label="Secciones">nav</nav>}
+            search={<input type="search" aria-label="Buscar" />}
             actions={<button type="button">Ayuda</button>}
             account={<button type="button">Cuenta</button>}
           />

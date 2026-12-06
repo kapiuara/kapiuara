@@ -20,6 +20,9 @@ export type KapiAppBarClassNames = { [P in keyof typeof APP_BAR_SLOTS.parts]?: s
 
 type OwnKeys = "title" | "children";
 
+/** Alineación vertical del contenido de `nav` en el alto de la barra. */
+export type KapiAppBarNavAlign = "stretch" | "center" | "start" | "end";
+
 /** Los atributos nativos (`id`, `style`, `aria-*`, `data-*`…) van a la raíz. */
 export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
   /** Ref a la raíz de la barra. */
@@ -48,9 +51,27 @@ export type KapiAppBarProps = Omit<HTMLAttributes<HTMLElement>, OwnKeys> & {
    * su línea propia, así la barra del activo cae sobre el borde de abajo de la cabecera. En modo
    * compacto se esconde: en el celular la navegación va abajo o en un panel. Lo que va adentro se
    * estira al alto de la barra; con otro contenido (unas migas, un texto) céntralo con
-   * `--kapi-appbar-nav-align: center` (default `stretch`).
+   * `navAlign="center"`.
    */
   nav?: ReactNode;
+  /**
+   * Alineación vertical de lo que va en `nav`: `stretch` (el alto entero, para un `KapiNav`),
+   * `center` (unas migas, un texto), `start` o `end`.
+   * @default "stretch"
+   */
+  navAlign?: KapiAppBarNavAlign | undefined;
+  /**
+   * Búsqueda en la barra (un campo, un `KapiSearchTrigger`): va antes de las herramientas, con un
+   * ancho tope (`--kapi-appbar-search-width`, default 32rem) y encoge si falta lugar. Sigue en el
+   * celular.
+   */
+  search?: ReactNode;
+  /**
+   * Título corto que se ve SÓLO con la barra compacta, cuando el `title` se esconde (sigue para el
+   * lector de pantalla, así que este es `aria-hidden`): el nombre del sitio junto a la marca en el
+   * celular. Se corta con «…» si no entra.
+   */
+  shortTitle?: ReactNode;
   /** Herramientas a la derecha (lanzador de apps, notificaciones, tema, ayuda). Siguen en el celular. */
   actions?: ReactNode;
   /** Disparador de cuenta al final, normalmente un `KapiAccountButton`. */
@@ -121,6 +142,9 @@ export function KapiAppBar({
   brandHref,
   brandRender,
   nav,
+  navAlign,
+  search,
+  shortTitle,
   actions,
   account,
   maxWidth,
@@ -133,12 +157,20 @@ export function KapiAppBar({
   ...rest
 }: KapiAppBarProps) {
   const max = resolveContentWidth(maxWidth);
-  const vars = (max === undefined ? {} : { "--kapi-appbar-max": max }) as Record<string, string>;
-  const hasBrand = brand != null || title != null;
+  const vars = {
+    ...(max === undefined ? {} : { "--kapi-appbar-max": max }),
+    ...(navAlign === undefined ? {} : { "--kapi-appbar-nav-align": navAlign })
+  } as Record<string, string>;
+  const hasBrand = brand != null || title != null || shortTitle != null;
   const brandContent = (
     <>
       {brand}
       {title != null && <span {...slot(APP_BAR_SLOTS, "title", classNames)}>{title}</span>}
+      {shortTitle != null && (
+        <span {...slot(APP_BAR_SLOTS, "shortTitle", classNames)} aria-hidden="true">
+          {shortTitle}
+        </span>
+      )}
     </>
   );
   const brandAttrs = slot(APP_BAR_SLOTS, "brand", classNames);
@@ -174,6 +206,7 @@ export function KapiAppBar({
             <NavHostContext.Provider value="bar">{nav}</NavHostContext.Provider>
           </div>
         )}
+        {search != null && <div {...slot(APP_BAR_SLOTS, "search", classNames)}>{search}</div>}
         {(actions != null || account != null) && (
           <div {...slot(APP_BAR_SLOTS, "end", classNames)}>
             {actions != null && <div {...slot(APP_BAR_SLOTS, "actions", classNames)}>{actions}</div>}
