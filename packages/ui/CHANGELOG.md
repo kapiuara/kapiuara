@@ -143,6 +143,10 @@
   carácter por carácter (una clave, un JSON, una expresión), también con adornos y con `multiline`.
   Sólo la letra: no cambia el `type` ni valida.
 
+- **`KapiText break`** (`word` · `all`): `all` parte una URL o un hash en cualquier carácter, que es
+  lo que hace falta en una celda de tabla (`overflow-wrap` no baja su ancho mínimo y la tabla se
+  ensanchaba); `word` sólo la palabra que no entra. Tipo nuevo `KapiTextBreak`.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

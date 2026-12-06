@@ -577,7 +577,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiList`** — Lista simple (`<ul>`/`<ol>`) sin viñetas ni relleno; con `divided`, filas con relleno y una línea `--kapi-border` entre ellas. `marker="disc"` (o `"decimal"` con `as="ol"`) dibuja la viñeta con su sangría.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
-- **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.
+- **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide. `break="all"` parte una URL o un hash en cualquier carácter (en una celda de tabla, donde `overflow-wrap` no baja el ancho mínimo); `break="word"` sólo la palabra que no entra.
 - **`KapiTimeline`** — Línea de tiempo vertical (historial).
 - **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla. `as` (`"p"`, `"div"`, `"span"`, `"legend"`) da el aspecto de título a algo que no es un encabezado.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
