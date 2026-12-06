@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiBox } from "./KapiBox";
+import { KapiStack } from "./KapiStack";
 
 describe("KapiBox (DOM)", () => {
   it("dibuja un <div> sin clases de más, y `as` cambia el elemento", () => {
@@ -116,5 +117,37 @@ describe("KapiBox (DOM)", () => {
     expect(screen.getByTestId("b")).toHaveClass("kapi-box--grow");
     rerender(<KapiBox data-testid="b" shrink={false} />);
     expect(screen.getByTestId("b")).toHaveClass("kapi-box--no-shrink");
+  });
+});
+
+describe("KapiBox padTop, padBottom y minHeight", () => {
+  it("cada lado pisa a padY y a pad; minHeight reserva el alto", () => {
+    renderKapi(<KapiBox data-testid="b" pad={8} padY={4} padTop={20} minHeight={600} />);
+    const caja = screen.getByTestId("b");
+    expect(caja.style.paddingTop).toBe("20px");
+    expect(caja.style.paddingBottom).toBe("4px");
+    expect(caja.style.paddingLeft).toBe("8px");
+    expect(caja.style.minHeight).toBe("600px");
+  });
+
+  it("sin ellos, pad y padY como siempre y sin alto mínimo", () => {
+    renderKapi(<KapiBox data-testid="b" pad={8} padY={4} />);
+    const caja = screen.getByTestId("b");
+    expect(caja.style.paddingTop).toBe("4px");
+    expect(caja.style.paddingBottom).toBe("4px");
+    expect(caja.style.minHeight).toBe("");
+  });
+});
+
+describe("KapiStack minHeight", () => {
+  it("reserva el alto, también con fill", () => {
+    renderKapi(
+      <>
+        <KapiStack data-testid="s" minHeight="60vh" />
+        <KapiStack data-testid="t" />
+      </>
+    );
+    expect(screen.getByTestId("s").style.minHeight).toBe("60vh");
+    expect(screen.getByTestId("t").style.minHeight).toBe("");
   });
 });

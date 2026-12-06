@@ -27,6 +27,11 @@ export type KapiStackProps = HTMLAttributes<HTMLElement> & {
    * El padre tiene que tener alto. `KapiShell` ya se lo da a su contenido.
    */
   fill?: boolean | undefined;
+  /**
+   * Alto mínimo: número = px o largo CSS (`"60vh"`). Reserva el lugar de algo que llega después, así
+   * el layout no salta. Gana sobre el `min-height: 0` de `fill`.
+   */
+  minHeight?: number | string | undefined;
 };
 
 /** Pila vertical (flex column). */
@@ -35,6 +40,7 @@ export function KapiStack({
   gap,
   align,
   fill,
+  minHeight,
   className,
   style,
   children,
@@ -44,7 +50,7 @@ export function KapiStack({
   // elements (a `ref` to `HTMLElement` stops fitting a `<div>`). The prop type already limits `as`.
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...stackProps({ gap, align, fill, className, style })}>
+    <Tag {...rest} {...stackProps({ gap, align, fill, minHeight, className, style })}>
       {children}
     </Tag>
   );

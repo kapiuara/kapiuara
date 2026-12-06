@@ -40,6 +40,11 @@ export const LayoutPrimitivesDemo = () => (
         </KapiCluster>
       </KapiStack>
     </DemoCard>
+    <DemoCard title="KapiBox padTop · padBottom · minHeight">
+      <KapiBox pad="md" padTop="xl" padBottom="xs" minHeight={120} className="kapi-card">
+        Arriba más aire que abajo, y 120px de alto reservado aunque el contenido sea corto.
+      </KapiBox>
+    </DemoCard>
     <DemoCard title="KapiVisible print · en papel (probá imprimir la página)">
       <KapiCluster gap="sm">
         <KapiVisible print="hide">
