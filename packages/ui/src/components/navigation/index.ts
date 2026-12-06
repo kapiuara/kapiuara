@@ -73,6 +73,13 @@ export type {
   KapiNavSize,
   KapiNavVariant
 } from "./KapiNav";
+export { KapiPrevNext, DEFAULT_PREV_NEXT_LABELS } from "./KapiPrevNext";
+export type {
+  KapiPrevNextClassNames,
+  KapiPrevNextLabels,
+  KapiPrevNextLink,
+  KapiPrevNextProps
+} from "./KapiPrevNext";
 export { KapiSkipLink, DEFAULT_SKIP_LINK_LABELS } from "./KapiSkipLink";
 export type { KapiSkipLinkLabels, KapiSkipLinkProps } from "./KapiSkipLink";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";

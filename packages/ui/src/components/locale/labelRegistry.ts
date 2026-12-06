@@ -31,6 +31,7 @@ import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
 import type { KapiTocLabels } from "../navigation/KapiToc";
 import type { KapiSkipLinkLabels } from "../navigation/KapiSkipLink";
+import type { KapiPrevNextLabels } from "../navigation/KapiPrevNext";
 import type { KapiAppFooterLabels } from "../layout/KapiAppFooter";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiCopyButtonLabels } from "../inputs/KapiCopyButton";
@@ -150,6 +151,7 @@ export interface KapiLabelRegistry {
   pageHeader: KapiPageHeaderLabels;
   pagination: KapiPaginationLabels;
   photoView: KapiPhotoViewLabels;
+  prevNext: KapiPrevNextLabels;
   productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;

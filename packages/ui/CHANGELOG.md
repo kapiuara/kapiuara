@@ -33,6 +33,14 @@
   con el ícono y el texto al inicio (`start`), o con el `endIcon` al final (`between`). Va con la
   misma especificidad que `fullWidth`, así que no hace falta pelear con `.kapi-btn` desde la app.
 
+- **`KapiPrevNext`: anterior y siguiente al pie de un documento.** Un `<nav>` con dos enlaces, cada
+  uno con su rótulo («Anterior», «Siguiente», con flecha) y el título de la página vecina; el
+  siguiente queda siempre a la derecha aunque no haya anterior, y sin ninguno no dibuja nada. Cada
+  enlace es `{ title, href }` o `{ title, render: <Link … /> }` (tipo `KapiPrevNextLink`). Textos en
+  la clave nueva `prevNext` (`DEFAULT_PREV_NEXT_LABELS`), partes de `classNames` `root`, `link`,
+  `caption` y `title`. No se imprime. Reemplaza la grilla de «vecinas» que una wiki se dibujaba con
+  CSS propio.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no

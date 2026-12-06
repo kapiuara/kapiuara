@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (178)
+  // Componentes, contextos y constantes con prefijo Kapi (179)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -124,6 +124,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiOverlayPortal",
   "KapiPageHeader",
   "KapiPagination",
+  "KapiPrevNext",
   "KapiPanelDivider",
   "KapiPanelGroup",
   "KapiPanelHint",
@@ -242,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (88)
+  // Textos y valores por defecto (89)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -294,6 +295,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_OFFLINE_BANNER_LABELS",
   "DEFAULT_PAGE_FRACTION",
   "DEFAULT_PHOTO_VIEW_LABELS",
+  "DEFAULT_PREV_NEXT_LABELS",
   "DEFAULT_PAGE_HEADER_LABELS",
   "DEFAULT_RAIL_LABELS",
   "DEFAULT_RATING_LABELS",
@@ -516,7 +518,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (725)
+  // Tipos y componentes con prefijo Kapi (729)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -893,6 +895,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPersistentStateOptions",
   "KapiPhotoViewLabels",
   "KapiPhotoViewProps",
+  "KapiPrevNextClassNames",
+  "KapiPrevNextLabels",
+  "KapiPrevNextLink",
+  "KapiPrevNextProps",
   "KapiPlacePopoverOptions",
   "KapiPopoverAlign",
   "KapiPopoverAnchor",

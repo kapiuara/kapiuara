@@ -284,6 +284,12 @@ describe("override por partes: cobertura", () => {
  * QUITAR o RENOMBRAR una parte (o cambiar su clase) es un breaking change (no se conserva el nombre viejo).
  */
 const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
+  prevNext: {
+    root: "kapi-prevnext",
+    link: "kapi-prevnext__link",
+    caption: "kapi-prevnext__caption",
+    title: "kapi-prevnext__title"
+  },
   callout: {
     root: "kapi-callout",
     icon: "kapi-callout__ico",

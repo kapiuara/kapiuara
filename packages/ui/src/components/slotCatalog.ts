@@ -84,6 +84,7 @@ import { CALLOUT_SLOTS } from "./display/calloutSlots";
 import { DIFF_SLOTS } from "./display/diffSlots";
 import { HIGHLIGHT_SLOTS } from "./display/highlightSlots";
 import { TOC_SLOTS } from "./navigation/tocSlots";
+import { PREV_NEXT_SLOTS } from "./navigation/prevNextSlots";
 import { MODAL_SLOTS } from "./overlays/modalSlots";
 import { TABLE_SLOTS } from "./data/tableSlots";
 import { DATA_TABLE_SLOTS } from "./data/dataTableSlots";
@@ -199,6 +200,7 @@ export const KAPI_SLOTS = {
   diff: DIFF_SLOTS.parts,
   highlight: HIGHLIGHT_SLOTS.parts,
   toc: TOC_SLOTS.parts,
+  prevNext: PREV_NEXT_SLOTS.parts,
   modal: MODAL_SLOTS.parts,
   table: TABLE_SLOTS.parts,
   dataTable: DATA_TABLE_SLOTS.parts,

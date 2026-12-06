@@ -11,6 +11,7 @@ import { KapiCallout } from "./display/KapiCallout";
 import { KapiDiff } from "./display/KapiDiff";
 import { KapiHighlight } from "./display/KapiHighlight";
 import { KapiToc } from "./navigation/KapiToc";
+import { KapiPrevNext } from "./navigation/KapiPrevNext";
 import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
@@ -958,6 +959,19 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           >
             Cuerpo
           </KapiSplitModal>
+        )
+      }
+    ]
+  }),
+  prevNext: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiPrevNext
+            prev={{ title: "Alta", href: "/alta" }}
+            next={{ title: "Baja", href: "/baja" }}
+            classNames={m}
+          />
         )
       }
     ]
