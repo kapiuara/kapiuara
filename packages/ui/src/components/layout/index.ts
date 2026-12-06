@@ -97,11 +97,12 @@ export { NOTIFICATION_BELL_PLACEMENT } from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
 export type { KapiAccessCardClassNames, KapiAccessCardProps } from "./KapiAccessCard";
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
-export { KapiProductCard, DEFAULT_PRODUCT_CARD_LABELS } from "./KapiProductCard";
+export { KapiProductCard, KapiProductCardSkeleton, DEFAULT_PRODUCT_CARD_LABELS } from "./KapiProductCard";
 export type {
   KapiProductCardClassNames,
   KapiProductCardLabels,
-  KapiProductCardProps
+  KapiProductCardProps,
+  KapiProductCardSkeletonProps
 } from "./KapiProductCard";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";

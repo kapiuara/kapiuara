@@ -1,5 +1,6 @@
 import { useId, type HTMLAttributes, type MouseEventHandler, type ReactNode, type Ref } from "react";
 import { KapiIconTile } from "../display/KapiIconTile";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import type { KapiIconTileTone } from "../display/iconTileLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLinkLabels } from "../locale/linkLabels";
@@ -219,6 +220,31 @@ export function KapiProductCard({
       </div>
       {badges != null && <div {...slot(PRODUCT_CARD_SLOTS, "badges", classNames)}>{badges}</div>}
       {actions != null && <div {...slot(PRODUCT_CARD_SLOTS, "actions", classNames)}>{actions}</div>}
+    </KapiCard>
+  );
+}
+
+/** Atributos nativos van a la tarjeta. */
+export type KapiProductCardSkeletonProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref a la tarjeta. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
+/**
+ * Una `KapiProductCard` mientras carga: la misma anatomía (la banda del logo arriba, el cuerpo
+ * abajo) con el logo, el nombre y la línea de estado en silueta, así la grilla no salta cuando
+ * llegan las apps. Es decorativa (`aria-hidden`): la carga la anuncia el contenedor (`aria-busy`).
+ */
+export function KapiProductCardSkeleton({ className, ref, ...rest }: KapiProductCardSkeletonProps) {
+  return (
+    <KapiCard {...rest} ref={ref} flush aria-hidden="true" className={productCardClasses({ className })}>
+      <div {...slot(PRODUCT_CARD_SLOTS, "media", undefined)}>
+        <KapiSkeleton height={64} width="70%" />
+      </div>
+      <div {...slot(PRODUCT_CARD_SLOTS, "body", undefined)}>
+        <KapiSkeleton height={14} width={140} />
+        <KapiSkeleton height={12} width={96} />
+      </div>
     </KapiCard>
   );
 }
