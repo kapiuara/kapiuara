@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -93,6 +93,17 @@ describe("KapiNavPanel", () => {
     expect(container.querySelectorAll(".kapi-ctxlist__indicator")).toHaveLength(1);
     expect(container.querySelector(".kapi-ctxlist__indicator")).toBe(indicator);
     expect(indicator).toHaveClass("is-visible");
+  });
+
+  it("moving into a group that is still folded slides instead of snapping (keeps is-ready)", async () => {
+    const { container, rerender } = renderKapi(<KapiNavPanel tree={TREE} currentId="cerrados" />);
+    const indicator = container.querySelector(".kapi-ctxlist__indicator")!;
+    await waitFor(() => expect(indicator).toHaveClass("is-ready"));
+    rerender(<KapiNavPanel tree={TREE} currentId="bandeja" />);
+    expect(screen.getByRole("button", { name: /Abiertos/ })).toHaveAttribute("aria-expanded", "true");
+    // The group opens right after the route change; the shared list sees it and shows the pill again.
+    await waitFor(() => expect(indicator).toHaveClass("is-visible"));
+    expect(indicator).toHaveClass("is-ready");
   });
 
   it("the shared indicator hides when the active item sits inside a collapsed group", async () => {

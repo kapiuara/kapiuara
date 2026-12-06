@@ -10,6 +10,13 @@ export type UseSlidingIndicatorOptions = {
   deps?: DependencyList | undefined;
   /** Devuelve el elemento activo dentro del contenedor (o `null` si no hay). */
   findActive: (container: HTMLElement) => HTMLElement | null;
+  /**
+   * Al quedarse sin activo, ocultar conservando la posición para que al volver se deslice desde ahí,
+   * en vez de colocarse de golpe. Para un contenedor que aloja varias listas (`KapiNavPanel`): el
+   * activo puede quedar un instante sin ver mientras se abre el grupo que lo contiene.
+   * @default false
+   */
+  keepPositionWhenHidden?: boolean | undefined;
 };
 
 export type UseSlidingIndicatorResult<C extends HTMLElement = HTMLElement> = {
@@ -29,7 +36,8 @@ export type UseSlidingIndicatorResult<C extends HTMLElement = HTMLElement> = {
 export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
   active,
   deps,
-  findActive
+  findActive,
+  keepPositionWhenHidden = false
 }: UseSlidingIndicatorOptions): UseSlidingIndicatorResult<C> {
   const containerRef = useRef<C>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -54,8 +62,10 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       // reseteamos `is-ready`, para que al reaparecer el indicador se coloque de una en el
       // nuevo ítem (sin deslizarse desde la posición vieja que había quedado guardada).
       indicator.classList.remove("is-visible");
-      indicator.classList.remove("is-ready");
-      prevActiveRef.current = null;
+      if (!keepPositionWhenHidden) {
+        indicator.classList.remove("is-ready");
+        prevActiveRef.current = null;
+      }
       return;
     }
     // Si el activo anterior se desmontó (la lista se reemplazó, p. ej. al cambiar de categoría),
@@ -81,7 +91,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       requestAnimationFrame(() => indicator.classList.add("is-ready"));
     }
     prevActiveRef.current = el;
-  }, []);
+  }, [keepPositionWhenHidden]);
 
   // Layout effect: posiciona el indicador antes del paint al cambiar el activo o las deps.
   // Las deps extra las define el llamador; `measure` es estable (useCallback con []).

@@ -60,6 +60,7 @@ export const CtxSlidingList = ({
     active,
     // `children` cambia en cada render de la lista: re-mide al cambiar la selección.
     deps: [active, children],
+    keepPositionWhenHidden: host,
     findActive: host ? findVisibleActive : (list) => list.querySelector<HTMLElement>('[aria-current="page"]')
   });
   const refs = useMergedRefs(containerRef, ref);
