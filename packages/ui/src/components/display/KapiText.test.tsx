@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -119,5 +121,27 @@ describe("KapiText keepLineBreaks", () => {
     );
     expect(screen.getByText(/Artículo 1/)).toHaveClass("kapi-text--pre-line");
     expect(screen.getByText("Otro texto")).not.toHaveClass("kapi-text--pre-line");
+  });
+});
+
+describe("KapiText leading", () => {
+  it("cada paso de la escala llega como clase; sin la prop, hereda", () => {
+    renderKapi(
+      <>
+        <KapiText leading="loose">Lectura larga</KapiText>
+        <KapiText leading="tight">Rótulo</KapiText>
+        <KapiText>Sin interlineado propio</KapiText>
+      </>
+    );
+    expect(screen.getByText("Lectura larga")).toHaveClass("kapi-text--lh-loose");
+    expect(screen.getByText("Rótulo")).toHaveClass("kapi-text--lh-tight");
+    expect(screen.getByText("Sin interlineado propio").className).not.toMatch(/kapi-text--lh-/);
+  });
+
+  it("cada clase lee su token de la escala", () => {
+    const css = readFileSync(join(import.meta.dirname, "typography.css"), "utf8");
+    for (const paso of ["tight", "normal", "relaxed", "loose"]) {
+      expect(css).toContain(`.kapi-text--lh-${paso} {\n  line-height: var(--kapi-lh-${paso});`);
+    }
   });
 });

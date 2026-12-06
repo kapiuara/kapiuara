@@ -7,6 +7,7 @@ import {
   truncateLines,
   type KapiTextAlign,
   type KapiTextBreak,
+  type KapiTextLeading,
   type KapiTextSize,
   type KapiTextTone,
   type KapiTextWeight
@@ -48,6 +49,11 @@ export type KapiTextProps = HTMLAttributes<HTMLElement> & {
    */
   keepLineBreaks?: boolean | undefined;
   /**
+   * Interlineado de la escala: `tight` (títulos), `normal` (interfaz), `relaxed` (prosa) o `loose`
+   * (lectura larga de un texto normativo). Sin `leading` hereda el de su contexto.
+   */
+  leading?: KapiTextLeading | undefined;
+  /**
    * Corta el texto con elipsis: `true` o `1` en una línea, un número mayor en esa cantidad de líneas.
    * Un texto truncado pasa a ser de bloque, porque el elipsis no actúa en un elemento en línea.
    */
@@ -79,6 +85,7 @@ export const KapiText = ({
   break: wordBreak,
   mono,
   keepLineBreaks,
+  leading,
   as = "p",
   render,
   className,
@@ -101,7 +108,8 @@ export const KapiText = ({
         truncate,
         wordBreak,
         mono,
-        keepLineBreaks
+        keepLineBreaks,
+        leading
       }),
       as === "code" && "kapi-code",
       as === "kbd" && "kapi-kbd",

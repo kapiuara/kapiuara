@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## 1.2.1 — sin publicar
+## 1.3.0 — sin publicar
 
 ### Agregado
 
@@ -51,6 +51,10 @@
   hoja propia de un visor de PDF.
 - **`KapiText keepLineBreaks`**: respeta los saltos de línea del texto (`white-space: pre-line`),
   para un texto publicado tal como vino, con sus renglones. Reemplaza la clase propia de una app.
+- **`KapiText leading`**: el interlineado de una escala nueva de tokens (`--kapi-lh-*`): `tight`
+  para títulos y rótulos, `normal` para la interfaz, `relaxed` para la prosa y `loose` (1.8) para la
+  lectura larga de un texto normativo. Sin `leading` hereda el de su contexto. Junto con `size`,
+  `keepLineBreaks` y `KapiBox maxWidth` reemplaza la clase de lectura propia de una app.
 
 ### Arreglado
 

@@ -96,6 +96,20 @@
   white-space: pre-line;
 }
 
+/* `leading`: el interlineado de la escala (`--kapi-lh-*`). */
+.kapi .kapi-text.kapi-text--lh-tight {
+  line-height: var(--kapi-lh-tight);
+}
+.kapi .kapi-text.kapi-text--lh-normal {
+  line-height: var(--kapi-lh-normal);
+}
+.kapi .kapi-text.kapi-text--lh-relaxed {
+  line-height: var(--kapi-lh-relaxed);
+}
+.kapi .kapi-text.kapi-text--lh-loose {
+  line-height: var(--kapi-lh-loose);
+}
+
 /* `mono`: la familia monoespaciada, sin el fondo ni el recuadro de `.kapi-code`. */
 .kapi .kapi-text.kapi-text--mono {
   font-family: var(--kapi-font-mono);

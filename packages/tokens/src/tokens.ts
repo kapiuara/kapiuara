@@ -101,6 +101,10 @@ export type KapiTokenName =
   | "--kapi-width-lg"
   | "--kapi-width-xl"
   | "--kapi-scroll-offset"
+  | "--kapi-lh-tight"
+  | "--kapi-lh-normal"
+  | "--kapi-lh-relaxed"
+  | "--kapi-lh-loose"
   | "--kapi-fs-3xs"
   | "--kapi-fs-2xs"
   | "--kapi-fs-caption"
@@ -331,6 +335,11 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-xl": "1440px",
   /** Aire arriba de un destino de ancla (`#seccion`, un salto del índice): el título no queda pegado al borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky lo sube a su alto. */
   "--kapi-scroll-offset": "12px",
+  /** Interlineado: tight para títulos y rótulos, normal para la interfaz, relaxed para la prosa y loose para la lectura larga de un texto normativo. */
+  "--kapi-lh-tight": "1.25",
+  "--kapi-lh-normal": "1.5",
+  "--kapi-lh-relaxed": "1.65",
+  "--kapi-lh-loose": "1.8",
   /** Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol: texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
   "--kapi-fs-3xs": "10.5px",
   "--kapi-fs-2xs": "11px",
