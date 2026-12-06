@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { Filter } from "lucide-react";
+import { Download, Filter, Minus, Plus } from "lucide-react";
+import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
+import { KapiToolbar, KapiToolbarSeparator } from "../../src/components/layout/KapiToolbar";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
 import { KapiPopover } from "../../src/components/overlays/KapiPopover";
@@ -151,6 +153,15 @@ export const PopoversDemo = () => {
           <code className="kapi-code">aria-describedby</code>, y los limpia al desmontarse. Es la forma que
           necesita <code className="kapi-code">UncontrolledTooltip target={"{id}"}</code> al migrar.
         </p>
+      </DemoCard>
+
+      <DemoCard title="KapiToolbar floating · barra de un visor">
+        <KapiToolbar floating aria-label="Controles del documento">
+          <KapiIconButton aria-label="Alejar" icon={<Minus size={16} />} />
+          <KapiIconButton aria-label="Acercar" icon={<Plus size={16} />} />
+          <KapiToolbarSeparator />
+          <KapiIconButton aria-label="Descargar" icon={<Download size={16} />} />
+        </KapiToolbar>
       </DemoCard>
 
       <DemoCard title="Visor con zoom (KapiViewport)">

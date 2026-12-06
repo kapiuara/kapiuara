@@ -2451,6 +2451,21 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Barra de controles: `KapiToolbar`
+
+Una fila de controles (`role="toolbar"`) con `KapiToolbarSeparator` entre grupos. `floating` la vuelve
+una píldora con borde y fondo de tarjeta para ir encima de lo que controla (la página de un visor de
+PDF). Para la barra de una tabla está `KapiTableToolbar`.
+
+```tsx
+<KapiToolbar floating aria-label="Controles del documento">
+  <KapiIconButton aria-label="Alejar" icon={<Minus />} />
+  <KapiIconButton aria-label="Acercar" icon={<Plus />} />
+  <KapiToolbarSeparator />
+  <KapiIconButton aria-label="Descargar" icon={<Download />} />
+</KapiToolbar>
+```
+
 ### Disparador de búsqueda: `KapiSearchTrigger`
 
 Un botón con aspecto de campo (lupa, texto y atajo) que abre una búsqueda aparte, como
