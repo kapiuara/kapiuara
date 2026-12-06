@@ -172,6 +172,11 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   guides?: boolean | undefined;
   /** Los nodos de primer nivel pesan más (seminegrita, tinta plena): son el mapa de secciones del árbol. */
   strongRoots?: boolean | undefined;
+  /**
+   * Además del fondo, el nodo seleccionado lleva una barra del color primario al inicio de su
+   * resaltado: la página actual se ve de reojo en un índice largo.
+   */
+  markSelected?: boolean | undefined;
 };
 
 /** Alto estimado de un nodo del árbol virtual (una línea, `--kapi-ctl-h-sm` + separación), en px. */
@@ -206,6 +211,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   wrap = false,
   guides = false,
   strongRoots = false,
+  markSelected = false,
   className,
   style,
   ref,
@@ -747,6 +753,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
           wrap && "kapi-tree--wrap",
           guides && !virtual && "kapi-tree--guides",
           strongRoots && "kapi-tree--strong-roots",
+          markSelected && "kapi-tree--mark-selected",
           className
         )}
         style={virtual ? { maxHeight, ...style } : style}

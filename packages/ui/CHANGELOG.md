@@ -4,13 +4,15 @@
 
 ### Agregado
 
-- **`KapiTree` suma `wrap`, `guides` y `strongRoots`** para árboles de navegación. `wrap` parte las
+- **`KapiTree` suma `wrap`, `guides`, `strongRoots` y `markSelected`** para árboles de navegación. `wrap` parte las
   etiquetas largas en renglones en vez de cortarlas con «…» (el chevron queda con el primero);
   `guides` dibuja una línea vertical por grupo bajo el chevron del padre (sin efecto con `virtual`);
-  `strongRoots` pone el primer nivel en seminegrita y tinta plena, sin tocar el seleccionado. Son
-  clases modificadoras de la raíz (`kapi-tree--wrap`, `kapi-tree--guides`, `kapi-tree--strong-roots`)
-  y reemplazan las anulaciones de `.kapi-tree__*` que una app escribía para su índice de documentos.
-  El nivel `--kapi-tree-level` pasa de la fila al `<li>` que la envuelve, así el grupo de hijos lo
+  `strongRoots` pone el primer nivel en seminegrita y tinta plena, sin tocar el seleccionado;
+  `markSelected` suma una barra primaria al inicio del resaltado del seleccionado. Son clases
+  modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`, `--mark-selected`) y
+  reemplazan las anulaciones de `.kapi-tree__*` que una app escribía para su índice de documentos.
+  Con puntero grueso las filas ya medían `--kapi-tap` (44px); con `wrap`, un renglón solo queda
+  centrado en esa altura. El nivel `--kapi-tree-level` pasa de la fila al `<li>` que la envuelve, así el grupo de hijos lo
   hereda del padre.
 
 - **`KapiAppFrame` y `KapiShell` se imprimen como documento.** Un `@media print` propio de cada
