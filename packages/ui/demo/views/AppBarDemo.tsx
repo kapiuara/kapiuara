@@ -15,7 +15,9 @@ import {
   KapiAppBar,
   KapiAppFrame,
   KapiAppLauncher,
+  KapiBreadcrumb,
   KapiButton,
+  KapiInput,
   KapiNav,
   useKapiTheme,
   type KapiAppLauncherItem
@@ -141,6 +143,21 @@ export const AppBarDemo = () => (
     title="Cabecera de app"
     subtitle="La misma cabecera en todos los productos de la familia: marca a la izquierda, navegación y, a la derecha, herramientas y cuenta. Cambia el color; el alto, los espacios y la línea salen de los tokens."
   >
+    <DemoCard title="Búsqueda, migas centradas y título corto">
+      <KapiAppBar
+        title="Digesto normativo"
+        shortTitle="Digesto"
+        nav={<KapiBreadcrumb items={[{ label: "Gestión", href: "#" }, { label: "Normas" }]} />}
+        navAlign="center"
+        search={<KapiInput type="search" aria-label="Buscar normas" placeholder="Buscar normas" />}
+      />
+      <KapiAppBar
+        compact
+        title="Digesto normativo"
+        shortTitle="Digesto"
+        search={<KapiInput type="search" aria-label="Buscar normas (compacta)" placeholder="Buscar" />}
+      />
+    </DemoCard>
     <DemoCard title="Completa, dentro de KapiAppFrame">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
         `KapiNav` adentro de la barra toma su alto y deja su línea: la barra del activo cae sobre el borde de

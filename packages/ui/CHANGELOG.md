@@ -123,6 +123,13 @@
 - **`KapiViewport height`** (número = px o largo CSS): el marco encuadra solo, sin que la app le dé
   alto a un contenedor. Sin `height` sigue llenando el alto del suyo.
 
+- **`KapiAppBar` suma `navAlign`, `search` y `shortTitle`.** `navAlign` (`stretch` · `center` ·
+  `start` · `end`) reemplaza escribir `--kapi-appbar-nav-align`. `search` es una zona de búsqueda
+  antes de las herramientas, con tope de ancho, que encoge y sigue en el celular. `shortTitle` es el
+  nombre corto que se ve sólo con la barra compacta, cuando el `title` se esconde (`aria-hidden`:
+  el nombre accesible sigue siendo el `title`). Partes nuevas `kapi-appbar__search` y
+  `kapi-appbar__short`; tipo nuevo `KapiAppBarNavAlign`.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

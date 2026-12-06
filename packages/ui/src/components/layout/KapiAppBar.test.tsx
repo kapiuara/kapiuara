@@ -150,3 +150,43 @@ describe("KapiAppBar", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiAppBar · navAlign, search y shortTitle", () => {
+  it("navAlign viaja en --kapi-appbar-nav-align; sin él no se escribe nada", () => {
+    const { container, rerender } = renderKapi(<KapiAppBar title="Sitio" nav={<span>migas</span>} />);
+    const raiz = () => container.querySelector<HTMLElement>(".kapi-appbar");
+    expect(raiz()?.style.getPropertyValue("--kapi-appbar-nav-align")).toBe("");
+    rerender(<KapiAppBar title="Sitio" nav={<span>migas</span>} navAlign="center" />);
+    expect(raiz()?.style.getPropertyValue("--kapi-appbar-nav-align")).toBe("center");
+  });
+
+  it("search va en su zona, antes de las herramientas", () => {
+    const { container } = renderKapi(
+      <KapiAppBar
+        title="Sitio"
+        search={<input type="search" aria-label="Buscar" />}
+        actions={<span>a</span>}
+      />
+    );
+    const zona = container.querySelector(".kapi-appbar__search");
+    expect(zona).toContainElement(screen.getByRole("searchbox", { name: "Buscar" }));
+    expect(zona?.nextElementSibling).toHaveClass("kapi-appbar__end");
+  });
+
+  it("shortTitle se dibuja oculto al lector: el nombre accesible sigue siendo el title", () => {
+    const { container } = renderKapi(
+      <KapiAppBar title="Digesto normativo" shortTitle="Digesto" brandHref="/" />
+    );
+    expect(container.querySelector(".kapi-appbar__short")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("link")).toHaveAccessibleName("Digesto normativo");
+  });
+
+  it("el CSS muestra el título corto sólo con la barra compacta", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const css = readFileSync(join(import.meta.dirname, "KapiAppBar.css"), "utf8");
+    expect(css).toMatch(/\.kapi-appbar__short \{\s*display: none;/);
+    expect(css).toMatch(/\[data-compact="always"\] \.kapi-appbar__short \{\s*display: block;/);
+    expect(css).toMatch(/\[data-compact="auto"\] \.kapi-appbar__short \{\s*display: block;/);
+  });
+});

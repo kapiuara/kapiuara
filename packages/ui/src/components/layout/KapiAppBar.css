@@ -73,6 +73,28 @@
     min-width: 0;
   }
 
+  /* `search`: antes de las herramientas, con un tope de ancho; encoge si falta lugar. Sin `nav`, la
+     empuja al final el `margin-inline-start: auto`, como a las herramientas. */
+  .kapi-appbar__search {
+    display: flex;
+    align-items: center;
+    flex: 0 1 var(--kapi-appbar-search-width, 32rem);
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+  .kapi-appbar__search + .kapi-appbar__end {
+    margin-inline-start: 0;
+  }
+  /* `shortTitle`: sólo con la barra compacta (abajo, en los dos modos). */
+  .kapi-appbar__short {
+    display: none;
+    overflow: hidden;
+    max-width: 55vw;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   .kapi-appbar__end {
     gap: var(--kapi-space-4);
     margin-inline-start: auto;
@@ -118,6 +140,9 @@
   .kapi-appbar[data-compact="always"] .kapi-appbar__nav {
     display: none;
   }
+  .kapi-appbar[data-compact="always"] .kapi-appbar__short {
+    display: block;
+  }
 }
 
 /* Celular: el mismo corte que el shell (`SHELL_MOBILE_QUERY`). */
@@ -138,5 +163,8 @@
   }
   .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__nav {
     display: none;
+  }
+  .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__short {
+    display: block;
   }
 }
