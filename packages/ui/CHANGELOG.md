@@ -97,6 +97,14 @@
   código resaltado dentro de la prosa toman sus colores del tema, y en tema oscuro salían claros
   sobre el papel blanco. En `@media print` todo lo de adentro del bloque va en negro y sin fondo.
 
+### Arreglado
+
+- **`KapiAppFrame` ya no remonta la pantalla al cambiar `contentWidth`.** La columna aparecía sólo con
+  un ancho, así que pasar de no tenerlo a tenerlo (o al revés) cambiaba el padre de los hijos y React
+  desmontaba todo lo de abajo: una pantalla que carga al montar entraba en bucle. Ahora la columna
+  (`kapi-frame__column`) existe siempre; sin ancho lleva `kapi-frame__column--full` y es
+  `display: contents`, así `fill` y la banda de `KapiPageHeader` siguen funcionando igual.
+
 ## 1.1.0 — 2026-12-06
 
 ### Agregado

@@ -248,7 +248,8 @@
 /* La banda va de borde a borde DENTRO del contenido de `KapiAppFrame`: se come su relleno (el
    mismo valor que usa el marco, con el mismo default) arriba y a los costados. Sin marco no
    cambia nada. `:where()` deja la especificidad en la de la clase para que la app pueda pisarla. */
-:where(.kapi .kapi-frame__content) > .kapi-pageheader--hero {
+:where(.kapi .kapi-frame__content) > .kapi-pageheader--hero,
+:where(.kapi .kapi-frame__content > .kapi-frame__column--full) > .kapi-pageheader--hero {
   margin-top: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
   margin-inline: calc(-1 * var(--kapi-frame-pad, var(--kapi-space-8)));
 }

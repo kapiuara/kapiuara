@@ -234,11 +234,14 @@ export function KapiAppFrame({
           tabIndex={-1}
           {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
         >
-          {columna === undefined ? (
-            children
-          ) : (
-            <div {...slot(FRAME_SLOTS, "column", classNames)}>{children}</div>
-          )}
+          {/* La columna existe SIEMPRE: si apareciera sólo con `contentWidth`, pasar de no tenerlo a
+              tenerlo cambiaría el padre de `children` y React desmontaría la pantalla entera (una
+              pantalla que carga al montar entraba en bucle). Sin ancho es `display: contents`. */}
+          <div
+            {...slot(FRAME_SLOTS, "column", classNames, columna === undefined && "kapi-frame__column--full")}
+          >
+            {children}
+          </div>
         </Contenido>
         {panelRight}
       </div>
