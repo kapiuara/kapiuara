@@ -11,6 +11,7 @@ import {
   type KapiContextPanelSection
 } from "../../src/components/navigation/KapiContextPanel";
 import { KapiWizard, type KapiWizardStep } from "../../src/components/navigation/KapiWizard";
+import { KapiBox } from "../../src/components/layout/KapiBox";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
@@ -75,6 +76,20 @@ export const NavigationDemo = () => {
   return (
     <DemoPage title="Navegación" subtitle="KapiWizard, KapiContextPanel y KapiCollapsiblePanel.">
       <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Familias de navegación" />
+      <DemoCard title="KapiTabs wrap · bajan de renglón en vez de scrollear">
+        <KapiBox maxWidth={280}>
+          <KapiTabs
+            wrap
+            aria-label="Secciones de la norma"
+            items={[
+              { id: "texto", label: "Texto vigente" },
+              { id: "modif", label: "Modificaciones" },
+              { id: "antecedentes", label: "Antecedentes" },
+              { id: "anexos", label: "Anexos" }
+            ]}
+          />
+        </KapiBox>
+      </DemoCard>
       {tab === "wizard" && (
         <>
           <DemoCard title={`Wizard horizontal (paso controlado: ${step + 1})`}>

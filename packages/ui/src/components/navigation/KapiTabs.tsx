@@ -89,6 +89,11 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   disabled?: boolean | undefined;
   /** Escala: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiTabsSize | undefined;
+  /**
+   * Las pestañas que no entran bajan de renglón en vez de scrollear de costado: todas a la vista,
+   * para pocas pestañas de nombre largo en una columna angosta.
+   */
+  wrap?: boolean | undefined;
 };
 
 const NO_TABS: never[] = [];
@@ -107,6 +112,7 @@ export function KapiTabs<Id extends string = string>({
   idBase,
   disabled = false,
   size = "md",
+  wrap = false,
   onKeyDown: onKeyDownProp,
   ref,
   ...rest
@@ -186,7 +192,15 @@ export function KapiTabs<Id extends string = string>({
     <div
       {...rest}
       ref={tablistRef}
-      {...slot(TABS_SLOTS, "root", classNames, "kapi-fade-x", `kapi-tabs--${size}`, className)}
+      {...slot(
+        TABS_SLOTS,
+        "root",
+        classNames,
+        "kapi-fade-x",
+        `kapi-tabs--${size}`,
+        wrap && "kapi-tabs--wrap",
+        className
+      )}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
       role="tablist"
