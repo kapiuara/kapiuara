@@ -108,3 +108,16 @@ describe("KapiText mono", () => {
     expect(screen.getByText("Texto común")).not.toHaveClass("kapi-text--mono");
   });
 });
+
+describe("KapiText keepLineBreaks", () => {
+  it("suma la clase que respeta los saltos; sin la prop, nada", () => {
+    renderKapi(
+      <>
+        <KapiText keepLineBreaks>{"Artículo 1.\nArtículo 2."}</KapiText>
+        <KapiText>Otro texto</KapiText>
+      </>
+    );
+    expect(screen.getByText(/Artículo 1/)).toHaveClass("kapi-text--pre-line");
+    expect(screen.getByText("Otro texto")).not.toHaveClass("kapi-text--pre-line");
+  });
+});

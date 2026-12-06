@@ -49,6 +49,8 @@
   y copiar: el equivalente mínimo de las reglas `.textLayer` de `pdf_viewer.css`, con los tokens.
   La librería no depende de pdf.js; la app dibuja en `canvasRef` y `textLayerRef`. Reemplaza la
   hoja propia de un visor de PDF.
+- **`KapiText keepLineBreaks`**: respeta los saltos de línea del texto (`white-space: pre-line`),
+  para un texto publicado tal como vino, con sus renglones. Reemplaza la clase propia de una app.
 
 ### Arreglado
 

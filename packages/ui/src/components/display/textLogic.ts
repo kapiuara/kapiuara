@@ -36,6 +36,7 @@ export type KapiTextBreak = "word" | "all";
 type TextLook = {
   wordBreak?: KapiTextBreak | undefined;
   mono?: boolean | undefined;
+  keepLineBreaks?: boolean | undefined;
   size?: KapiTextSize | undefined;
   tone?: KapiTextTone | undefined;
   muted?: boolean | undefined;
@@ -63,7 +64,8 @@ export const textClasses = ({
   align,
   truncate,
   wordBreak,
-  mono
+  mono,
+  keepLineBreaks
 }: TextLook): string[] =>
   [
     "kapi-text",
@@ -75,6 +77,7 @@ export const textClasses = ({
     align !== undefined && `kapi-text--align-${align}`,
     wordBreak !== undefined && `kapi-text--break-${wordBreak}`,
     mono === true && "kapi-text--mono",
+    keepLineBreaks === true && "kapi-text--pre-line",
     truncateLines(truncate) !== undefined
       ? "kapi-text--clamp"
       : truncate !== undefined && truncate !== false && truncate !== 0 && "kapi-text--truncate"
