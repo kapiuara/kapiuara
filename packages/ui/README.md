@@ -631,6 +631,18 @@ Ninguno es urgente: los tres se tapan con una clase de una línea. Se anotan por
 tapó así 12 veces**, y una librería cuyo consumidor escribe la misma clase doce veces tiene un
 hueco, no un caso particular.
 
+## Mostrar u ocultar según el ancho: `KapiVisible`
+
+```tsx
+<KapiVisible from="md"><BarraDeBusqueda /></KapiVisible>
+<KapiVisible below="lg" as="span">Buscar</KapiVisible>
+```
+
+- `from` muestra desde ese ancho de VENTANA (inclusive) y `below` sólo por debajo; se combinan. Umbrales de
+  `DEFAULT_BREAKPOINTS`: `sm` 576 · `md` 768 · `lg` 992 · `xl` 1200 · `xxl` 1400.
+- Es CSS: sale bien del servidor y no parpadea al hidratar. El envoltorio no arma caja (`display: contents`).
+- Oculto es `display: none`, así que tampoco se lee. Para decidir en JS, `useMediaQuery`.
+
 ## Lo que se usa SIN componentes
 
 La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada

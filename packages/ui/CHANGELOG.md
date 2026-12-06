@@ -52,6 +52,13 @@
   dibuja con otros componentes adentro (un ítem de una lista maestro-detalle). Reemplaza el reset de
   botón que una app escribía a mano.
 
+- **`KapiVisible`: mostrar u ocultar según el ancho de la ventana.** `from` (visible desde ese
+  ancho, inclusive) y `below` (sólo por debajo), combinables, con los umbrales de
+  `DEFAULT_BREAKPOINTS` (`sm` 576 · `md` 768 · `lg` 992 · `xl` 1200 · `xxl` 1400; tipo
+  `KapiVisibleBreakpoint`). Es CSS, sin JS: sale bien del servidor y no parpadea al hidratar. El
+  envoltorio (`div`, o `span` con `as`) no arma caja (`display: contents`). Reemplaza las clases de
+  visibilidad con `display: none !important` que una app se escribía.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
