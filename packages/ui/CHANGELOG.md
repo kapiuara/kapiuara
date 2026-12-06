@@ -218,6 +218,10 @@
 
 ### Arreglado
 
+- **`KapiPerson` en una celda de tabla de ancho fijo ya no pisa la celda de al lado.** Una tabla no
+  parte líneas, así que un correo largo en una columna fijada o redimensionada se salía de su
+  celda. El nombre y el detalle ahora se cortan con «…» cuando no pueden partir; en una lista o una
+  columna `flex` siguen partiendo como antes.
 - **`KapiCard` ya no se encoge dentro de una `KapiStack`.** Su base es una columna flex con
   `min-height: 0`; sólo estaba protegida como hijo directo del contenido de la cáscara, así que en
   una pila `fill` con alto acotado (en el celular) se aplastaba y su contenido quedaba encima de lo
