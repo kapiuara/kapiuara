@@ -24,3 +24,14 @@ describe("KapiTable.css", () => {
     expect(regla).toMatch(/white-space:\s*nowrap/);
   });
 });
+
+describe("columna de acciones: los KapiButton conservan su tono", () => {
+  it("el aspecto de ícono apagado sólo toca botones sueltos, no `.kapi-btn`", () => {
+    const tabla = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8");
+    expect(tabla).toMatch(
+      /\.kapi \.kapi-actcol__in button:not\(\.kapi-btn\) \{[^}]*color: var\(--kapi-muted\)/
+    );
+    const base = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../styles/kapi.css"), "utf8");
+    expect(base).not.toMatch(/\.kapi-actcol__in button\s*\{/);
+  });
+});

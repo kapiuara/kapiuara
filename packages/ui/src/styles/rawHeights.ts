@@ -58,7 +58,7 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "styles/kapi.css::.kapi-shape": "glyph",
   "styles/kapi.css::.kapi-shape__close": "micro-target",
   "styles/kapi.css::.kapi-acct__av": "glyph",
-  "styles/kapi.css::.kapi-actcol__in button": "micro-target",
+  "components/data/KapiTable.css::.kapi .kapi-actcol__in button:not(.kapi-btn)": "micro-target",
   "styles/kapi.css::.kapi-step__dot": "glyph",
   "styles/kapi.css::.kapi-wz__num": "glyph",
   "styles/kapi.css::.kapi-fab-main": "fixed-geometry",

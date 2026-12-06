@@ -441,7 +441,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### Datos (17)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
-- **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta…
+- **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta… `striped={false}` saca la cebra; `loading` avisa `aria-busy` y anuncia la carga aunque las filas de esqueleto no se lean; para una tabla que es la página, `maxHeight="none"` (el default `"58vh"` la hace una caja con scroll propio). En la columna de acciones un `KapiButton`/`KapiIconButton` conserva su `tone` y `variant`.
 - **`KapiEventCalendar`** — Calendario de eventos: un mes con lo que pasa cada día, y una lista del mismo mes.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.

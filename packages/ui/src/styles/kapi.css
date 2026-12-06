@@ -2329,22 +2329,6 @@
     gap: var(--kapi-space-1);
     justify-content: flex-end;
   }
-  .kapi-actcol__in button {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--kapi-radius-sm);
-    border: none;
-    background: transparent;
-    color: var(--kapi-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .kapi-actcol__in button:hover {
-    background: var(--kapi-surface);
-    color: var(--kapi-primary-ink);
-  }
   /* padding general = 18px lateral; en una col de 44px ahogaba al checkbox. */
   .kapi-cbcol {
     width: 46px;

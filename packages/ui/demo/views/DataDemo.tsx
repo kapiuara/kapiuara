@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
 import {
   KapiTable,
   type KapiTableColumn,
@@ -344,7 +345,17 @@ export const DataDemo = () => {
           carga selección, menús, filtro, columnas ni paginación: suma ~5 kB gzip contra ~25 kB de la tabla
           completa.
         </p>
-        <KapiDataTable card columns={sortable} rows={small} maxHeight={360} mobileCards />
+        <KapiDataTable
+          card
+          columns={sortable}
+          rows={small}
+          maxHeight={360}
+          mobileCards
+          striped={false}
+          actions={() => (
+            <KapiIconButton aria-label="Borrar" tone="danger" variant="ghost" icon={<Trash2 size={16} />} />
+          )}
+        />
       </>
     ),
     virtual: (

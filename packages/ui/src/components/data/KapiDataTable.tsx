@@ -83,7 +83,11 @@ export type KapiDataTableProps<
   getRowKey?: KapiTableGetRowKey<T> | undefined;
   /** Elemento raíz (la caja que envuelve la tabla). */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Alto máximo del área con scroll. Se ignora con `fill`. */
+  /**
+   * Alto máximo del área con scroll. Se ignora con `fill`. El default (`"58vh"`) hace de la tabla una
+   * caja con scroll propio; para una tabla que es la página y scrollea con ella, `maxHeight="none"`.
+   * @default "58vh"
+   */
   maxHeight?: CSSProperties["maxHeight"] | undefined;
   /** Ocupa el 100% del alto del padre (que debe tener alto definido) y scrollea por dentro. */
   fill?: boolean | undefined;
@@ -105,8 +109,16 @@ export type KapiDataTableProps<
   onSortChange?: ((sort: KapiTableSortState | null) => void) | undefined;
   /** No reordena localmente (el servidor ya ordenó); el encabezado igual emite `onSortChange`. */
   manualSort?: boolean | undefined;
-  /** Reemplaza las filas por un estado de carga. */
+  /**
+   * Reemplaza las filas por un estado de carga. La tabla avisa `aria-busy` y, con filas de esqueleto
+   * (que no se leen), anuncia `labels.loading` a los lectores de pantalla.
+   */
   loading?: boolean | undefined;
+  /**
+   * Filas cebra (una sí, una no con fondo). `false`: todas iguales, como `KapiSheet striped={false}`.
+   * @default true
+   */
+  striped?: boolean | undefined;
   /** Filas de esqueleto durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
   loadingRows?: number | undefined;
   /** Contenido durante la carga. Default `labels.loading`; `null` no muestra nada. */
@@ -146,6 +158,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   onSortChange,
   manualSort = false,
   loading = false,
+  striped = true,
   loadingRows = 5,
   loadingMessage,
   emptyMessage,
@@ -299,7 +312,13 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
           className
         )
       )}
+      aria-busy={loading || undefined}
     >
+      {/* La región vive siempre (un `role="status"` que aparece junto con su texto no siempre se
+          anuncia); el texto sólo con las filas de esqueleto, que son `aria-hidden`. */}
+      <span className="kapi-sr-only" role="status">
+        {loading && loadingRows > 0 ? text.loading : null}
+      </span>
       {/* Región con scroll: sin tabIndex un teclado no puede recorrerla si las filas no tienen foco. */}
       <div
         ref={wrapRef}
@@ -321,7 +340,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             joinClasses(
               "kapi-table2",
               density === "card" && "kapi-table2--card",
-              rowHover && "kapi-table2--hover"
+              rowHover && "kapi-table2--hover",
+              !striped && "kapi-table2--plain"
             )
           )}
         >
