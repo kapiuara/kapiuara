@@ -53,6 +53,11 @@ type KapiInputOwnProps = {
    * migración real.
    */
   num?: boolean | undefined;
+  /**
+   * Letra monoespaciada, para valores que se leen carácter por carácter (una clave, una expresión,
+   * un JSON, un código). Sólo la letra: no cambia el `type` ni valida.
+   */
+  mono?: boolean | undefined;
   /** Etiqueta. Si hay `label` o `help`, el control se envuelve en un `KapiField`. */
   label?: ReactNode | undefined;
   /** Agrega el asterisco de obligatorio a la etiqueta. */
@@ -161,17 +166,20 @@ export const inputClasses = ({
   size = "md",
   status,
   num = false,
+  mono = false,
   className = ""
 }: {
   size?: KapiInputSize | undefined;
   status?: KapiFieldVisualStatus | undefined;
   num?: boolean | undefined;
+  mono?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
     "kapi-input",
     `kapi-input--${controlSizeName(size)}`,
     num && "kapi-input--num",
+    mono && "kapi-input--mono",
     status && `kapi-input--${status}`,
     className
   ]
@@ -190,6 +198,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     invalid: invalidProp,
     status: statusProp,
     num,
+    mono,
     label,
     required,
     help,
@@ -272,8 +281,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     }),
     required,
     ...(adorned
-      ? slot(INPUT_SLOTS, "control", classNames)
-      : { className: inputClasses({ size, status, num, className }) })
+      ? slot(INPUT_SLOTS, "control", classNames, mono && "kapi-input--mono")
+      : { className: inputClasses({ size, status, num, mono, className }) })
   };
 
   const setRefs = (el: HTMLInputElement | null) => {

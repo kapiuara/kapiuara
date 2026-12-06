@@ -139,6 +139,10 @@
   marcador dentro de la caja, en el gris secundario. Reemplaza escribir la viñeta como texto. Tipo
   nuevo `KapiListMarker`.
 
+- **`KapiInput` y `KapiTextarea` suman `mono`**: letra monoespaciada para valores que se leen
+  carácter por carácter (una clave, un JSON, una expresión), también con adornos y con `multiline`.
+  Sólo la letra: no cambia el `type` ni valida.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

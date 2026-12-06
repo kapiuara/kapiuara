@@ -38,6 +38,8 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
   fieldClassName?: string | undefined;
   /** Grow with the content instead of showing a scrollbar. */
   autosize?: boolean | undefined;
+  /** Letra monoespaciada, para valores que se leen carácter por carácter (un JSON, una expresión). */
+  mono?: boolean | undefined;
   /** With `autosize`: max visible rows before it scrolls (default: unlimited). */
   maxRows?: number | undefined;
   /** Ref to the `<textarea>`. */
@@ -48,14 +50,17 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
 export const textareaClasses = ({
   status,
   autosize = false,
+  mono = false,
   className = ""
 }: {
   status?: KapiFieldVisualStatus | undefined;
   autosize?: boolean | undefined;
+  mono?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   inputClasses({
     status,
+    mono,
     className: ["kapi-textarea", autosize && "kapi-textarea--auto", className].filter(Boolean).join(" ")
   });
 
@@ -72,6 +77,7 @@ export const KapiTextarea = ({
   error,
   fieldClassName,
   autosize,
+  mono,
   maxRows,
   className,
   id,
@@ -175,7 +181,7 @@ export const KapiTextarea = ({
       })}
       rows={rows}
       required={required}
-      className={textareaClasses({ status, autosize, className })}
+      className={textareaClasses({ status, autosize, mono, className })}
       onInput={handleInput}
     />
   );

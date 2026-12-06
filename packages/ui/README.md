@@ -426,7 +426,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
 - **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
-- **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`.
+- **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`. `mono` pone letra monoespaciada (una clave, un JSON), también en `KapiTextarea`.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — Campo numérico con botones − / +. Lo que se escribe queda libre mientras tiene el foco y se confirma (acotado a los límites) al salir o con Enter; los botones y las flechas saltan al instante. Con `allowEmpty` el campo puede quedar vacío: borrarlo y salir confirma `null` (por ejemplo, «sin límite»), `value` acepta `null` y `onChange` recibe `number | null`; − / + desde vacío llevan al valor de partida (0 acotado a `min`/`max`). Sin la prop, `onChange` sigue recibiendo `number`.
 - **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
@@ -439,7 +439,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSlider`** — Range slider of the design system.
 - **`KapiSwitch`** — Interruptor (`.kapi-switch`).
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
-- **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`).
+- **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`). `mono`: letra monoespaciada.
 
 ### Datos (17)
 
