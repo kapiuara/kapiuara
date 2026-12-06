@@ -44,6 +44,11 @@
   a `padY` (y a `pad`) en su lado, para un relleno distinto arriba y abajo. `minHeight` (número = px
   o largo CSS) reserva el alto de algo que llega después, como la página de un PDF mientras se
   dibuja, así el layout no salta; en `KapiStack` gana sobre el `min-height: 0` de `fill`.
+- **`KapiPdfPage`: una página de PDF dibujada por pdf.js.** El canvas como una hoja de papel sobre
+  el fondo y, encima, la capa de texto transparente en la posición de los glifos, para seleccionar
+  y copiar: el equivalente mínimo de las reglas `.textLayer` de `pdf_viewer.css`, con los tokens.
+  La librería no depende de pdf.js; la app dibuja en `canvasRef` y `textLayerRef`. Reemplaza la
+  hoja propia de un visor de PDF.
 
 ### Arreglado
 

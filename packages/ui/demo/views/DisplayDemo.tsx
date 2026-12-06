@@ -36,6 +36,7 @@ import { KapiFlowFrame, KapiFlowNode } from "../../src/components/display/KapiFl
 import { KapiHeadingAnchor } from "../../src/components/display/KapiHeadingAnchor";
 import { KapiTitle } from "../../src/components/display/KapiTitle";
 import { KapiRoot } from "../../src/components/layout/KapiRoot";
+import { KapiPdfPage } from "../../src/components/display/KapiPdfPage";
 
 const LOGO_DEMO =
   "data:image/svg+xml;utf8," +
@@ -165,6 +166,9 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiPdfPage · la hoja donde pdf.js dibuja (acá, vacía)">
+        <KapiPdfPage canvasLabel="Página de ejemplo" />
+      </DemoCard>
       <DemoCard title="<mark> suelto · una coincidencia que la app marca a mano">
         <p>
           Ley de <mark>protección</mark> de datos personales.

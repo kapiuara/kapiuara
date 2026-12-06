@@ -2505,6 +2505,19 @@ const Estado = ({ data }) => (
 );
 ```
 
+### Una página de PDF: `KapiPdfPage`
+
+La página que dibuja pdf.js: el canvas como una hoja de papel y, encima, la capa de texto transparente para
+seleccionar y copiar (el equivalente mínimo de las reglas `.textLayer` de `pdf_viewer.css`, con los tokens). La
+librería no depende de pdf.js: la app lo trae y dibuja en las dos refs. En la capa hay que publicar
+`--total-scale-factor` con la escala del viewport en px CSS; la sombra de la hoja se cambia con
+`--kapi-pdfpage-shadow`.
+
+```tsx
+<KapiPdfPage canvasRef={canvas} textLayerRef={capa} canvasLabel={`Página ${n} de ${total}`} hidden={!doc} />
+// page.render({ canvas: canvas.current, viewport }); new TextLayer({ container: capa.current, … })
+```
+
 ### Vista previa de una imagen: `KapiImageFrame`
 
 Una imagen entera (`contain`) en un marco de medida fija con borde, radio y el fondo de la tarjeta: la
