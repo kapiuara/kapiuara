@@ -34,6 +34,11 @@
    texto a negro, los de superficie a blanco y los de línea a gris, así cada pieza que lee su token
    imprime bien sin regla propia. Con `!important` porque el tema de la raíz (`brandTheme`,
    `institution`, `accent`) escribe sus variables en línea y le ganaría a esta hoja. */
+/* Márgenes de página por defecto: los del navegador dejan el texto pegado al borde o muy lejos según
+   la impresora. Una app que quiera otros escribe su propio `@page`. */
+@page {
+  margin: 18mm 16mm;
+}
 @media print {
   .kapi[data-theme="dark"] {
     color-scheme: light;

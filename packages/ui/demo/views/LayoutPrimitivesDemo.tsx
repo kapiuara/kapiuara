@@ -40,6 +40,16 @@ export const LayoutPrimitivesDemo = () => (
         </KapiCluster>
       </KapiStack>
     </DemoCard>
+    <DemoCard title="KapiVisible print · en papel (probá imprimir la página)">
+      <KapiCluster gap="sm">
+        <KapiVisible print="hide">
+          <KapiBadge tone="info">Sólo en pantalla</KapiBadge>
+        </KapiVisible>
+        <KapiVisible print="only">
+          <KapiBadge tone="success">Sólo en papel</KapiBadge>
+        </KapiVisible>
+      </KapiCluster>
+    </DemoCard>
     <DemoCard title="KapiVisible · según el ancho de la ventana">
       <KapiCluster gap="sm">
         <KapiVisible below="md">

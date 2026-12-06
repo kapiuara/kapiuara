@@ -112,6 +112,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "lo dibuja `KapiToolbarSeparator`, un componente aparte que la app usa ella misma y que recibe su propio `className`",
   "kapi-imageframe__img":
     "KapiImageFrame no tiene `classNames`: es un marco con una sola imagen adentro, y la imagen la da `src`",
+  "kapi-tabpanel__printtitle":
+    "el título de papel de `KapiTabPanel printTitle`: KapiTabPanel no tiene `classNames` y el título lo da la prop",
   "kapi-fieldset__legend":
     "KapiFieldset no tiene `classNames`: es un `<fieldset>` sin aspecto, y quien quiera otra `legend` la escribe como primer hijo",
   "kapi-steps__sr":
