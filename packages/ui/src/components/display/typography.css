@@ -91,6 +91,11 @@
   word-break: break-all;
 }
 
+/* `keepLineBreaks`: los saltos de línea del texto se respetan (un texto publicado con sus renglones). */
+.kapi .kapi-text.kapi-text--pre-line {
+  white-space: pre-line;
+}
+
 /* `mono`: la familia monoespaciada, sin el fondo ni el recuadro de `.kapi-code`. */
 .kapi .kapi-text.kapi-text--mono {
   font-family: var(--kapi-font-mono);

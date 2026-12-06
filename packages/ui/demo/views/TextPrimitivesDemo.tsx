@@ -41,6 +41,10 @@ export const TextPrimitivesDemo = () => (
       </KapiText>
       , sin el recuadro de un código.
     </KapiText>
+    <SectionTitle>KapiText · keepLineBreaks</SectionTitle>
+    <KapiText keepLineBreaks>
+      {"Artículo 1. La ley rige desde su publicación.\nArtículo 2. Comuníquese."}
+    </KapiText>
     <SectionTitle>KapiText · break</SectionTitle>
     <KapiText break="all" size="sm">
       https://portal.ejemplo.edu/aplicaciones/callback?state=8f14e45fceea167a5a36dedd4bea2543

@@ -43,6 +43,11 @@ export type KapiTextProps = HTMLAttributes<HTMLElement> & {
    */
   mono?: boolean | undefined;
   /**
+   * Respeta los saltos de línea del texto (`white-space: pre-line`): un texto publicado tal como
+   * vino, con sus renglones, sin convertirlo a párrafos. Los espacios repetidos se juntan igual.
+   */
+  keepLineBreaks?: boolean | undefined;
+  /**
    * Corta el texto con elipsis: `true` o `1` en una línea, un número mayor en esa cantidad de líneas.
    * Un texto truncado pasa a ser de bloque, porque el elipsis no actúa en un elemento en línea.
    */
@@ -73,6 +78,7 @@ export const KapiText = ({
   truncate,
   break: wordBreak,
   mono,
+  keepLineBreaks,
   as = "p",
   render,
   className,
@@ -86,7 +92,17 @@ export const KapiText = ({
   const family = useToneLook("KapiText", tone);
   const propias: SlotProps = {
     className: joinClasses(
-      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate, wordBreak, mono }),
+      ...textClasses({
+        size,
+        tone: family.tone,
+        muted,
+        weight,
+        align,
+        truncate,
+        wordBreak,
+        mono,
+        keepLineBreaks
+      }),
       as === "code" && "kapi-code",
       as === "kbd" && "kapi-kbd",
       className
