@@ -1,0 +1,20 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const leer = (ruta: string): string => readFileSync(join(import.meta.dirname, ruta), "utf8");
+
+describe("2.0: lo responsive lo resuelve la librería", () => {
+  it("en un teléfono los títulos grandes bajan un paso", () => {
+    const css = leer("../display/typography.css");
+    expect(css).toMatch(
+      /@media \(max-width: 575px\) \{\s*\.kapi \.kapi-text\.kapi-text--5xl \{\s*font-size: var\(--kapi-fs-4xl\);\s*\}\s*\.kapi \.kapi-text\.kapi-text--4xl \{\s*font-size: var\(--kapi-fs-3xl\);\s*\}\s*\.kapi \.kapi-text\.kapi-text--3xl \{\s*font-size: var\(--kapi-fs-2xl\);/
+    );
+  });
+
+  it("en un teléfono los pasos lg y xl de la escala de espacio se aprietan", () => {
+    expect(leer("KapiRoot.css")).toMatch(
+      /@media \(max-width: 575px\) \{\s*\.kapi \{\s*--kapi-space-lg: var\(--kapi-space-8\);\s*--kapi-space-xl: var\(--kapi-space-10\);/
+    );
+  });
+});

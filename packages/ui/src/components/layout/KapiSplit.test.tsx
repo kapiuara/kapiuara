@@ -151,3 +151,37 @@ describe("KapiSplit anchos con nombre", () => {
     expect(screen.getByTestId("c").style.getPropertyValue("--kapi-split-side")).toBe("minmax(240px, 280px)");
   });
 });
+
+describe("KapiSplit collapse hide", () => {
+  it("marca la raíz y pone sideFallback arriba del contenido", () => {
+    renderKapi(
+      <KapiSplit
+        side="Filtros"
+        collapse="hide"
+        sideFallback={<button type="button">Filtros</button>}
+        data-testid="s"
+      >
+        Resultados
+      </KapiSplit>
+    );
+    const raiz = screen.getByTestId("s");
+    expect(raiz).toHaveClass("kapi-splitx--hide", "kapi-splitx--below-md");
+    const fallback = raiz.querySelector(".kapi-splitx-main > .kapi-splitx-fallback");
+    expect(fallback?.textContent).toBe("Filtros");
+  });
+
+  it("sin collapse hide, sideFallback no se dibuja", () => {
+    renderKapi(
+      <KapiSplit side="a" sideFallback="b" data-testid="s">
+        c
+      </KapiSplit>
+    );
+    expect(screen.getByTestId("s").querySelector(".kapi-splitx-fallback")).toBeNull();
+  });
+
+  it("bajo el umbral, el lado se va y el reemplazo aparece", () => {
+    expect(CSS).toMatch(
+      /@container kapi-split \(max-width: 767px\) \{\s*\.kapi-splitx--hide\.kapi-splitx--below-md > \.kapi-splitx > \.kapi-splitx-side \{\s*display: none;/
+    );
+  });
+});

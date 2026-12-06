@@ -52,4 +52,45 @@
       gap: var(--kapi-split-gap, var(--kapi-space-8));
     }
   }
+
+  /* `collapse="hide"`: bajo el umbral el lado no está y aparece su reemplazo arriba del contenido. */
+  .kapi-splitx-fallback {
+    display: none;
+  }
+  @container kapi-split (max-width: 575px) {
+    .kapi-splitx--hide.kapi-splitx--below-sm > .kapi-splitx > .kapi-splitx-side {
+      display: none;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-sm > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+      display: block;
+      margin-bottom: var(--kapi-space-8);
+    }
+  }
+  @container kapi-split (max-width: 767px) {
+    .kapi-splitx--hide.kapi-splitx--below-md > .kapi-splitx > .kapi-splitx-side {
+      display: none;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-md > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+      display: block;
+      margin-bottom: var(--kapi-space-8);
+    }
+  }
+  @container kapi-split (max-width: 991px) {
+    .kapi-splitx--hide.kapi-splitx--below-lg > .kapi-splitx > .kapi-splitx-side {
+      display: none;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-lg > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+      display: block;
+      margin-bottom: var(--kapi-space-8);
+    }
+  }
+  @container kapi-split (max-width: 1199px) {
+    .kapi-splitx--hide.kapi-splitx--below-xl > .kapi-splitx > .kapi-splitx-side {
+      display: none;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-xl > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+      display: block;
+      margin-bottom: var(--kapi-space-8);
+    }
+  }
 }

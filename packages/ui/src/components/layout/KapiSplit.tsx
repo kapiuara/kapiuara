@@ -71,6 +71,16 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * @default "md"
    */
   collapseBelow?: KapiSplitBreakpoint | false | undefined;
+  /**
+   * Qué hace bajo `collapseBelow`: `"stack"` apila las columnas (el lado arriba, o abajo con
+   * `sidePosition="end"`); `"hide"` saca el lado y muestra `sideFallback` arriba del contenido (el
+   * botón que abre los filtros en un panel, un índice plegado). Reemplaza el `useMediaQuery` de la
+   * app que quitaba el lado en un teléfono.
+   * @default "stack"
+   */
+  collapse?: "stack" | "hide" | undefined;
+  /** Con `collapse="hide"`: lo que reemplaza al lado cuando no entra, arriba del contenido. */
+  sideFallback?: ReactNode;
 };
 
 /**
@@ -85,6 +95,8 @@ export function KapiSplit({
   mainWidth,
   gap,
   collapseBelow = "md",
+  collapse = "stack",
+  sideFallback,
   className,
   style,
   ref,
@@ -99,7 +111,16 @@ export function KapiSplit({
     vars["--kapi-split-main"] = mainWidth === "reading" ? "minmax(0, var(--kapi-width-reading))" : mainWidth;
   if (gapTrack !== undefined) vars["--kapi-split-gap"] = gapTrack;
   const sideCol = solo ? null : <div className="kapi-splitx-side">{side}</div>;
-  const mainCol = <div className="kapi-splitx-main">{children}</div>;
+  const fallback =
+    collapse === "hide" && sideFallback != null ? (
+      <div className="kapi-splitx-fallback">{sideFallback}</div>
+    ) : null;
+  const mainCol = (
+    <div className="kapi-splitx-main">
+      {fallback}
+      {children}
+    </div>
+  );
   return (
     <div
       {...rest}
@@ -109,6 +130,7 @@ export function KapiSplit({
         sidePosition === "end" && "kapi-splitx--end",
         solo && "kapi-splitx--solo",
         collapseBelow !== false && `kapi-splitx--below-${collapseBelow}`,
+        collapse === "hide" && "kapi-splitx--hide",
         className
       )}
       style={{ ...(vars as CSSProperties), ...style }}

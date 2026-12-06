@@ -511,7 +511,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiMenuButton`** — Button that opens an action menu anchored to its left or right edge (whichever has room).
 - **`KapiModal`** — Modal genérico sobre `<dialog>` nativo (`showModal()`): focus trap, Escape, `inert` del fondo y restauración de foco gratis, má…
 - **`KapiOffcanvas`** — Offcanvas: tarjeta flotante que entra desde un borde (`side`, default la derecha; también izquierda, arriba o abajo), sobre `<d…
-En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow` cambia el corte (`"sm"`, ≤480px) o lo apaga (`false`: `width`manda también ahí, por ejemplo un menú`width="80%" fullWidthBelow={false}`).
+En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow` cambia el corte (`"sm"`, ≤480px) o lo apaga (`false`: `width`manda también ahí, por ejemplo un menú`width="80%" fullWidthBelow={false}`). `sheetBelow="sm"`(o`"md"`) la abre desde abajo, como una hoja de 85 % de alto, en una pantalla angosta, y desde `side` en una ancha.
 - **`KapiOffcanvasStack`** — Provider de paneles encadenados.
 - **`KapiOverlayPortal`** — Portal fino hacia el nodo `.kapi`.
 - **`KapiPhotoView`** — Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece.
@@ -1584,6 +1584,12 @@ Cuando el mismo componente sirve a otro contexto, `density="compact"` junta (pil
 `density="relaxed"` separa (pila 20px, fila 16px, grilla 20px). `gap` con número sigue andando y gana sobre
 todo, pero está **en desuso**. Las variables de contexto no se heredan (`@property … inherits: false`): el
 contenedor afecta sólo a sus hijos directos.
+
+**Lo responsive también es de la librería.** En un teléfono (≤575px) los títulos `3xl`–`5xl` bajan un
+paso, los pasos `lg` y `xl` de la escala de espacio se aprietan (20 → 16, 32 → 20px) y la columna de la
+página pasa de 20 a 16px. `KapiSplit collapse="hide"` saca el lado bajo `collapseBelow` y muestra
+`sideFallback` arriba del contenido; `KapiOffcanvas sheetBelow="sm"` se abre desde abajo en un teléfono. La
+app no necesita `useMediaQuery` para nada de esto.
 
 - **`sm`, `md` y `lg` se ven igual que antes**: `xs` y `xl` son los extremos nuevos. `md` sigue siendo el
   default.

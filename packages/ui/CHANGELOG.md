@@ -21,6 +21,10 @@ defecto cambian. Ver «Migración a 2.0» al final de esta sección.
   `KapiLayoutDensity`): el mismo componente en otro contexto, con nombre y sin número. `compact` junta
   (pila 6px, fila 4px, grilla 8px), `relaxed` separa (pila 20px, fila 16px, grilla 20px). Gana sobre
   el contexto.
+- **`KapiSplit collapse="hide"` y `sideFallback`**: bajo `collapseBelow` el lado se va (en vez de
+  apilarse) y `sideFallback` aparece arriba del contenido, el botón que abre los filtros o un índice
+  plegado. **`KapiOffcanvas sheetBelow="sm" | "md"`**: en una pantalla angosta se abre desde abajo,
+  como una hoja de 85 % de alto. Reemplazan los `useMediaQuery` de layout de las apps.
 
 ### Cambiado
 
@@ -30,6 +34,10 @@ defecto cambian. Ver «Migración a 2.0» al final de esta sección.
   defaults sin contexto cambian: `KapiCluster` 12px → **8px**, `KapiGrid` 12px → **16px**, las
   columnas de `KapiSplit` 12px → **24px** (16px apiladas); `KapiStack` sigue en 12px. `gap`
   numérico sigue andando y gana sobre todo, en desuso.
+- **En un teléfono (≤575px) la librería se aprieta sola** (cambia el aspecto en pantallas angostas):
+  los títulos `3xl`, `4xl` y `5xl` bajan un paso (22 → 19, 28 → 22, 36 → 28px) y los pasos `lg` y
+  `xl` de la escala de espacio pasan de 20 a 16px y de 32 a 20px, así todo `gap`/`pad` con nombre se
+  ajusta sin `useMediaQuery` en la app.
 
 ### Migración a 2.0
 
@@ -53,6 +61,22 @@ Medido en las cuatro apps que consumen la librería (≈1400 props de espaciado 
 | Columna de filtros / índice / panel      | `sideWidth="12.25rem"` / `"15rem"` / `"minmax(300px, 380px)"` | `sideWidth="narrow" \| "normal" \| "wide"`  |
 | Piso de una fila de estado               | `minHeight={64}`                                              | `minHeight="row"`                           |
 | Visor de PDF, diagrama, archivo          | `minHeight={600}`, `height="min(70vh, 640px)"`, `"26rem"`     | `"viewer"` / `"panel"`                      |
+
+`useMediaQuery` de layout que la app ya puede borrar:
+
+| Antes                                                                 | Ahora                                                 |
+| --------------------------------------------------------------------- | ----------------------------------------------------- |
+| `KapiTitle size={movil ? "4xl" : "5xl"}`                              | `size="5xl"` (baja un paso solo en un teléfono)       |
+| `KapiBox pad={telefono ? 16 : 24}` / `{telefono ? 8 : 24}`            | `pad="lg"` (20px, 16px en un teléfono)                |
+| `KapiSplit side={desdeMd && filtros}`                                 | `side={filtros} collapse="hide" sideFallback={…}`     |
+| índice al costado o arriba según `(max-width: 75rem)`                 | `collapseBelow="xl" collapse="hide" sideFallback={…}` |
+| `KapiOffcanvas side={telefono ? "bottom" : "right"} height={… "85%"}` | `sheetBelow="sm"`                                     |
+
+Lo que sigue numérico, a propósito: el `size` de los íconos (lo pide lucide, no es layout), los
+`width`/`height` de `KapiSkeleton` (imitan el contenido que reemplazan), el `width` de un `KapiField`
+de filtro (depende del dato: una fecha, un número de documento), el `min` de `KapiGrid` (el ancho
+mínimo de la tarjeta que se repite) y el estado de un panel lateral que se cierra al navegar en un
+teléfono (es comportamiento, no layout).
 
 ## 1.4.1 — 2026-12-06
 
