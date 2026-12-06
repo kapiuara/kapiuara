@@ -104,6 +104,8 @@ export { KapiCluster } from "./KapiCluster";
 export type { KapiClusterProps } from "./KapiCluster";
 export { KapiGrid } from "./KapiGrid";
 export type { KapiGridProps } from "./KapiGrid";
+export { KapiSplit } from "./KapiSplit";
+export type { KapiSplitBreakpoint, KapiSplitProps, KapiSplitSide } from "./KapiSplit";
 export { KapiMasonry } from "./KapiMasonry";
 export type { KapiMasonryClassNames, KapiMasonryProps } from "./KapiMasonry";
 export type {
@@ -113,8 +115,14 @@ export type {
   KapiClusterJustify,
   KapiLayoutElement
 } from "./layoutPrimitives";
-export { KapiPageHeader } from "./KapiPageHeader";
-export type { KapiPageHeaderClassNames, KapiPageHeaderProps, KapiPageHeaderVariant } from "./KapiPageHeader";
+export { DEFAULT_PAGE_HEADER_LABELS, KapiPageHeader } from "./KapiPageHeader";
+export type {
+  KapiPageHeaderBack,
+  KapiPageHeaderClassNames,
+  KapiPageHeaderLabels,
+  KapiPageHeaderProps,
+  KapiPageHeaderVariant
+} from "./KapiPageHeader";
 export { KapiAuthLayout } from "./KapiAuthLayout";
 export type { KapiAuthLayoutClassNames, KapiAuthLayoutProps } from "./KapiAuthLayout";
 export { KapiAppFooter, DEFAULT_APP_FOOTER_LABELS } from "./KapiAppFooter";
