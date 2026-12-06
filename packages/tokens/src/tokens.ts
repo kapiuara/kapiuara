@@ -114,6 +114,7 @@ export type KapiTokenName =
   | "--kapi-fs-2xl"
   | "--kapi-fs-3xl"
   | "--kapi-fs-4xl"
+  | "--kapi-fs-5xl"
   | "--kapi-ctl-h-xs"
   | "--kapi-ctl-h-sm"
   | "--kapi-ctl-h"
@@ -341,6 +342,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-fs-2xl": "19px",
   "--kapi-fs-3xl": "22px",
   "--kapi-fs-4xl": "28px",
+  /** Tamaño de exhibición: el título de una portada o una página de presentación. */
+  "--kapi-fs-5xl": "36px",
   /** Escala de tamaños de control (xs / sm / md / lg / xl): inputs, selects y botones la comparten, así decís el tamaño y todos los controles coinciden. md es el default (--kapi-ctl-h). Pasos de 8px; cambiás estas líneas y escala todo el sistema. */
   "--kapi-ctl-h-xs": "24px",
   "--kapi-ctl-h-sm": "32px",

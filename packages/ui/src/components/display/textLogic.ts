@@ -2,7 +2,7 @@ import { isFamilyTone, type KapiToneName } from "../tone";
 
 /** Escala tipográfica de la librería: cada valor es el token `--kapi-fs-<valor>`. */
 export type KapiTextSize =
-  "3xs" | "2xs" | "xs" | "sm" | "base" | "body" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
+  "3xs" | "2xs" | "xs" | "sm" | "base" | "body" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
 
 /** Color de un texto: cualquier `KapiTone` o una familia propia de la app. */
 export type KapiTextTone = KapiToneName;
