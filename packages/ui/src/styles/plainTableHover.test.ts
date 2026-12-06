@@ -25,9 +25,7 @@ const cuerpo = (selector: string): string | undefined => {
 const peso = (selector: string): [number, number, number] => {
   const sinIs = selector.replace(/:is\(([^)]*)\)/g, (_, a: string) => a.split(",")[0] ?? "");
   const clases = (sinIs.match(/\.[\w-]+|:(?!:)[\w-]+(\([^)]*\))?/g) ?? []).length;
-  const elementos = sinIs
-    .split(/[\s>+~]+/)
-    .filter((p) => /^[a-z]/.test(p)).length;
+  const elementos = sinIs.split(/[\s>+~]+/).filter((p) => /^[a-z]/.test(p)).length;
   return [0, clases, elementos];
 };
 const gana = (a: string, b: string) => {
