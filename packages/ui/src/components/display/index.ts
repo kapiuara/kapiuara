@@ -2,6 +2,8 @@
 export { KapiBadge } from "./KapiBadge";
 export type { KapiBadgeAppearance, KapiBadgeClassNames, KapiBadgeProps, KapiBadgeSize } from "./KapiBadge";
 export { KapiAvatar } from "./KapiAvatar";
+export { KapiPerson } from "./KapiPerson";
+export type { KapiPersonClassNames, KapiPersonProps } from "./KapiPerson";
 export type { KapiAvatarProps, KapiAvatarSize, KapiAvatarTone } from "./KapiAvatar";
 export { KapiStat } from "./KapiStat";
 export type { KapiStatClassNames, KapiStatProps } from "./KapiStat";

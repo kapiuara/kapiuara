@@ -174,6 +174,7 @@ const {
   KapiPrevNext,
   KapiUnstyledButton,
   KapiVisible,
+  KapiPerson,
   KapiEdgeTab,
   KapiViewport,
   KapiImageViewer,
@@ -378,6 +379,7 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiPrevNext {...P} next={{ title: "B", href: "/b" }} ref={r} />,
     tag: "NAV"
   },
+  KapiPerson: { render: (r) => <KapiPerson {...P} name="Ana" ref={r} />, tag: "SPAN" },
   KapiVisible: { render: (r) => <KapiVisible {...P} from="md" ref={r} />, tag: "DIV" },
   KapiUnstyledButton: {
     render: (r) => (

@@ -3,6 +3,7 @@ import {
   KapiAvatar,
   KapiBadge,
   KapiButton,
+  KapiPerson,
   KapiTable,
   type KapiTableColumn,
   type KapiAvatarTone,
@@ -101,15 +102,7 @@ export const PersonasCardDemo = () => {
       key: "nombre",
       label: "Persona",
       width: 240,
-      render: (r) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <KapiAvatar name={r.nombre} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <strong style={{ fontWeight: 700, color: "var(--kapi-ink)" }}>{r.nombre}</strong>
-            <span style={{ fontSize: 12, color: "var(--kapi-muted)" }}>DNI {r.dni}</span>
-          </div>
-        </div>
-      )
+      render: (r) => <KapiPerson name={r.nombre} detail={`DNI ${r.dni}`} />
     },
     {
       key: "perspectivas",
