@@ -21,6 +21,12 @@ describe("productCardClasses", () => {
       "kapi-productcard kapi-productcard--unavailable mia"
     );
   });
+
+  it("logoOnly suma su modificador antes de la clase del consumidor", () => {
+    expect(productCardClasses({ logoOnly: true, className: "mia" })).toBe(
+      "kapi-productcard kapi-productcard--logo-only mia"
+    );
+  });
 });
 
 describe("productCardDescribedBy", () => {

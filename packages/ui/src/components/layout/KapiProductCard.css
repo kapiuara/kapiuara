@@ -103,4 +103,21 @@
     filter: grayscale(1);
     opacity: 0.6;
   }
+  /* `logoOnly`: sólo el medio. El cuerpo queda sin relleno (adentro sólo hay texto para lectores
+     de pantalla y la acción, cuyo `::after` estira el clic) y las acciones flotan en la esquina de
+     abajo del medio, sobre el área de clic. */
+  .kapi-productcard--logo-only > .kapi-productcard__media {
+    border-bottom: 0;
+  }
+  .kapi-productcard--logo-only > .kapi-productcard__body {
+    flex: none;
+    padding: 0;
+  }
+  .kapi-productcard--logo-only > .kapi-productcard__actions {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    padding: var(--kapi-space-3);
+    border-top: 0;
+  }
 }

@@ -59,6 +59,11 @@
   envoltorio (`div`, o `span` con `as`) no arma caja (`display: contents`). Reemplaza las clases de
   visibilidad con `display: none !important` que una app se escribía.
 
+- **`KapiProductCard` suma `logoOnly`**: sólo el área de medios, para un logo que ya trae el nombre
+  escrito. El nombre queda para lectores de pantalla (sigue siendo el nombre de la acción estirada),
+  `meta` y `description` no se dibujan y las `actions` flotan en la esquina de abajo del medio, sin
+  franja propia. Reemplaza las anulaciones de `__media` y `__actions` que escribía un portal.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
