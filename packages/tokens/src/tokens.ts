@@ -100,6 +100,7 @@ export type KapiTokenName =
   | "--kapi-width-md"
   | "--kapi-width-lg"
   | "--kapi-width-xl"
+  | "--kapi-scroll-offset"
   | "--kapi-fs-3xs"
   | "--kapi-fs-2xs"
   | "--kapi-fs-caption"
@@ -327,6 +328,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-lg": "1180px",
   /** Columna muy ancha: tablas y tableros que necesitan aire sin ir de borde a borde. */
   "--kapi-width-xl": "1440px",
+  /** Aire arriba de un destino de ancla (`#seccion`, un salto del índice): el título no queda pegado al borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky lo sube a su alto. */
+  "--kapi-scroll-offset": "12px",
   /** Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol: texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
   "--kapi-fs-3xs": "10.5px",
   "--kapi-fs-2xs": "11px",

@@ -33,6 +33,8 @@ import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { KapiImageFrame } from "../../src/components/display/KapiImageFrame";
 import { KapiFlowFrame, KapiFlowNode } from "../../src/components/display/KapiFlow";
+import { KapiHeadingAnchor } from "../../src/components/display/KapiHeadingAnchor";
+import { KapiTitle } from "../../src/components/display/KapiTitle";
 
 const LOGO_DEMO =
   "data:image/svg+xml;utf8," +
@@ -162,6 +164,11 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiHeadingAnchor · el # de un título (pasá el mouse)">
+        <KapiTitle level={3} id="demo-ancla-alta">
+          Alta de usuarios <KapiHeadingAnchor target="demo-ancla-alta" />
+        </KapiTitle>
+      </DemoCard>
       <DemoCard title="KapiFlowNode y KapiFlowEdgeLabel · piezas de un diagrama">
         <KapiFlowFrame height={140} surface="surface">
           <div className="kapi-row">

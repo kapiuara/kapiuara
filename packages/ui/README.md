@@ -251,6 +251,12 @@ import "@kapiuara/ui/prose.css";
 <div className="kapi-prose" dangerouslySetInnerHTML={{ __html: htmlDelMarkdown }} />
 ```
 
+**El `#` de cada título:** el renderizador de Markdown escribe `<a class="kapi-anchorlink" href="#alta">#</a>`
+dentro del título (con un `aria-label`), y en React va `<KapiHeadingAnchor target="alta" />`. Aparece al pasar
+por el título o al enfocarlo, se ve siempre en pantallas táctiles y no se imprime. Al saltar a un título (un
+enlace `#alta`, `KapiToc`) queda el aire de `--kapi-scroll-offset` (12px); una app con cabecera pegajosa lo
+sube a su alto en el tema.
+
 **`KapiText` no sirve para esto, y está bien que no sirva.** Fija sólo `margin: 0` y hereda tamaño,
 color y peso como un `<span>`, que es justo lo que permite meterlo dentro de cualquier cosa. Una
 primitiva que hereda y una capa que impone ritmo son dos trabajos distintos. Medido en la primera
