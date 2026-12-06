@@ -114,6 +114,9 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "KapiImageFrame no tiene `classNames`: es un marco con una sola imagen adentro, y la imagen la da `src`",
   "kapi-tabpanel__printtitle":
     "el título de papel de `KapiTabPanel printTitle`: KapiTabPanel no tiene `classNames` y el título lo da la prop",
+  "kapi-pdfpage__canvas":
+    "KapiPdfPage no tiene `classNames`: el canvas es de pdf.js, que lo dibuja por la ref",
+  "kapi-pdfpage__text": "KapiPdfPage no tiene `classNames`: la capa de texto la llena pdf.js por la ref",
   "kapi-fieldset__legend":
     "KapiFieldset no tiene `classNames`: es un `<fieldset>` sin aspecto, y quien quiera otra `legend` la escribe como primer hijo",
   "kapi-steps__sr":
