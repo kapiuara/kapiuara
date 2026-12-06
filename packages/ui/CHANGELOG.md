@@ -113,6 +113,12 @@
 
 ### Arreglado
 
+- **`KapiCard` ya no se encoge dentro de una `KapiStack`.** Su base es una columna flex con
+  `min-height: 0`; sólo estaba protegida como hijo directo del contenido de la cáscara, así que en
+  una pila `fill` con alto acotado (en el celular) se aplastaba y su contenido quedaba encima de lo
+  que seguía. Ahora conserva su alto en cualquier pila; un `flex: 1` propio para que llene sigue
+  ganando.
+
 - **`KapiSelect variant="chip"` conserva su nombre accesible dentro de un `KapiField` sin `label`.**
   El `chipLabel` dejaba de nombrar al control apenas había un campo alrededor, aunque el campo no
   tuviera rótulo (sólo `help` o `minWidth`): el combobox quedaba sin nombre. Ahora decide el rótulo
