@@ -39,4 +39,15 @@ describe("KapiCenter (DOM)", () => {
     const { container } = renderKapi(<KapiCenter>contenido</KapiCenter>);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("fullScreen ocupa la ventana; por defecto no", () => {
+    const { rerender } = renderKapi(<KapiCenter data-testid="c">x</KapiCenter>);
+    expect(screen.getByTestId("c")).not.toHaveClass("kapi-center--screen");
+    rerender(
+      <KapiCenter data-testid="c" fullScreen className="mia">
+        x
+      </KapiCenter>
+    );
+    expect(screen.getByTestId("c")).toHaveClass("kapi-center", "kapi-center--screen", "mia");
+  });
 });

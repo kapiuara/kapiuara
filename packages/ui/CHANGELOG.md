@@ -90,6 +90,10 @@
   libre de una fila (`KapiCluster`) y puede encoger por debajo de su contenido; `shrink={false}`
   conserva su ancho. Reemplaza las clases de medida y de crecer/fijo que una app escribía.
 
+- **`KapiCenter fullScreen`**: ocupa la ventana entera (alto mínimo `100dvh`, con el relleno de
+  página) para una página suelta afuera del marco, como el ingreso. Reemplaza la clase de pantalla
+  centrada que una app escribía.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
