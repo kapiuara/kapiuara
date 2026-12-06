@@ -35,6 +35,7 @@ export type KapiTextBreak = "word" | "all";
 
 type TextLook = {
   wordBreak?: KapiTextBreak | undefined;
+  mono?: boolean | undefined;
   size?: KapiTextSize | undefined;
   tone?: KapiTextTone | undefined;
   muted?: boolean | undefined;
@@ -54,7 +55,16 @@ export const truncateLines = (truncate: boolean | number | undefined): number | 
  * Clases de la familia de texto (`KapiText`, `KapiTitle`, `KapiAnchor`). Sin props, la base sola: el
  * texto hereda tamaño, color y peso de donde esté. `tone` gana sobre `muted`.
  */
-export const textClasses = ({ size, tone, muted, weight, align, truncate, wordBreak }: TextLook): string[] =>
+export const textClasses = ({
+  size,
+  tone,
+  muted,
+  weight,
+  align,
+  truncate,
+  wordBreak,
+  mono
+}: TextLook): string[] =>
   [
     "kapi-text",
     size !== undefined && `kapi-text--${size}`,
@@ -64,6 +74,7 @@ export const textClasses = ({ size, tone, muted, weight, align, truncate, wordBr
     weight !== undefined && `kapi-text--w-${weight}`,
     align !== undefined && `kapi-text--align-${align}`,
     wordBreak !== undefined && `kapi-text--break-${wordBreak}`,
+    mono === true && "kapi-text--mono",
     truncateLines(truncate) !== undefined
       ? "kapi-text--clamp"
       : truncate !== undefined && truncate !== false && truncate !== 0 && "kapi-text--truncate"

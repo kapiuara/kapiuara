@@ -91,6 +91,11 @@
   word-break: break-all;
 }
 
+/* `mono`: la familia monoespaciada, sin el fondo ni el recuadro de `.kapi-code`. */
+.kapi .kapi-text.kapi-text--mono {
+  font-family: var(--kapi-font-mono);
+}
+
 .kapi .kapi-text.kapi-text--w-regular {
   font-weight: 400;
 }
