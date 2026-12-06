@@ -159,7 +159,7 @@ export const PopoversDemo = () => {
           contentHeight={180}
           defaultState={{ scale: 1, x: 0, y: 0 }}
           aria-label="Plano de ejemplo"
-          style={{ height: 200 }}
+          height={200}
         >
           <svg width={320} height={180} viewBox="0 0 320 180" role="img" aria-label="Plano de ejemplo">
             <rect width="320" height="180" fill="var(--kapi-card)" />
