@@ -264,6 +264,50 @@
   line-height: var(--kapi-prose-lh);
 }
 
+/* LISTAS DE TAREAS (`- [x]` de GFM): la casilla hace de viñeta. Se reconoce por la estructura y no
+   por una clase, así vale con cualquier renderizador (remark-gfm pone `task-list-item`, otros no). */
+.kapi .kapi-prose :is(ul, ol):has(> li > input[type="checkbox"]:first-child) {
+  padding-inline-start: 0.25em;
+}
+.kapi .kapi-prose li:has(> input[type="checkbox"]:first-child) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kapi-space-2);
+  list-style: none;
+}
+.kapi .kapi-prose li > input[type="checkbox"]:first-child {
+  flex: none;
+  margin: 0;
+  inline-size: 1em;
+  block-size: 1em;
+  accent-color: var(--kapi-primary);
+  translate: 0 0.15em;
+}
+
+/* ALINEACIÓN POR COLUMNA de una tabla de Markdown (`:---:`, `---:`): los renderizadores la escriben
+   como atributo `align` (o como `style`, que ya gana solo). A la derecha van cifras: ancho fijo. */
+.kapi .kapi-prose :is(th, td)[align="center"] {
+  text-align: center;
+}
+.kapi .kapi-prose :is(th, td)[align="right"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* BLOQUES QUE NO SON MARKDOWN (una grilla de tarjetas, unas pestañas, un `<details>`): llevan el
+   mismo margen de abajo que un párrafo, así el documento no se pega a ellos. */
+.kapi .kapi-prose > :is(div, section, article, aside, details, nav) {
+  margin-block: 0 1.15em;
+}
+/* Y adentro de un contenedor anidado (un panel de pestañas, una tarjeta) el primer y el último
+   bloque no dejan aire contra su borde, igual que en el borde de la prosa. */
+.kapi .kapi-prose :is(div, section, article, aside, details, [role="tabpanel"]) > :first-child {
+  margin-top: 0;
+}
+.kapi .kapi-prose :is(div, section, article, aside, details, [role="tabpanel"]) > :last-child {
+  margin-bottom: 0;
+}
+
 /* IMPRESIÓN. Un documento impreso (o guardado como PDF desde el navegador) es tinta negra sobre
    papel blanco: sin fondos ni sombras que gasten tinta, sin el chrome interactivo que en papel no
    hace nada, con la URL de cada enlace externo a la vista (en papel no se puede clickear) y sin
@@ -284,6 +328,14 @@
   .kapi .kapi-prose * {
     box-shadow: none !important;
     text-shadow: none !important;
+  }
+  /* Tinta negra en TODO lo de adentro, no sólo en el texto suelto: las piezas con color propio
+     (tarjetas, pestañas, código resaltado) toman sus tokens del tema, y en oscuro salían claras
+     sobre el papel blanco. Una regla para todo es más segura que perseguirlas una por una. */
+  .kapi .kapi-prose *,
+  .kapi .kapi-prose *::before {
+    color: #000 !important;
+    background-color: transparent !important;
   }
   .kapi .kapi-prose :is(thead th, tbody tr, :not(pre) > code) {
     background: none !important;

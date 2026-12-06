@@ -17,6 +17,35 @@ export const ProseDemo = () => (
         El release lo corta un tag. Antes de taggear, el paquete tiene que pasar el gate entero en la máquina
         que publica.
       </p>
+      <ul>
+        <li>
+          <input type="checkbox" checked disabled aria-label="Hecho" /> Gate verde en la máquina que publica.
+        </li>
+        <li>
+          <input type="checkbox" disabled aria-label="Pendiente" /> Tag con la versión del paquete.
+        </li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Paso</th>
+            <th align="center">Quién</th>
+            <th align="right">Minutos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Gate</td>
+            <td align="center">CI</td>
+            <td align="right">12</td>
+          </tr>
+          <tr>
+            <td>Publicar</td>
+            <td align="center">Release</td>
+            <td align="right">3</td>
+          </tr>
+        </tbody>
+      </table>
       <KapiCallout title="Qué entra en cada versión">
         <p>
           Lo dice el <code>CHANGELOG.md</code> del paquete, bajo su número.
