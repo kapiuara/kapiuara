@@ -180,6 +180,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   pagination,
   dataset,
   loading = false,
+  stale = false,
   loadingRows,
   card = false,
   emptyMessage,
@@ -765,9 +766,11 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           card && "kapi-table-shell--card",
           fill && "kapi-table-shell--fill",
           cards && "kapi-table-shell--cards",
+          stale && "kapi-table-shell--stale",
           className
         )
       )}
+      aria-busy={stale || undefined}
     >
       {bulkActionsPlacement === "top" && bulkBar}
       <KapiTableToolbar

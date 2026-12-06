@@ -804,3 +804,11 @@
 :where(.kapi .kapi-content > .kapi-table-shell--card:not(.kapi-table-shell--fill)) {
   flex-shrink: 0;
 }
+
+/* `stale`: las filas viejas se atenúan mientras llegan las nuevas, sin cambiar de alto. */
+.kapi .kapi-table-shell .kapi-table2 > tbody {
+  transition: opacity var(--kapi-dur-base) var(--kapi-ease);
+}
+.kapi .kapi-table-shell--stale .kapi-table2 > tbody {
+  opacity: 0.7;
+}

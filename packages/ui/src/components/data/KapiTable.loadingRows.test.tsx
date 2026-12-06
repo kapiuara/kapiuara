@@ -149,3 +149,27 @@ describe("clamp de celda", () => {
     expect(cuerpo).toContain("overflow: hidden");
   });
 });
+
+describe("KapiTable stale: recarga en segundo plano", () => {
+  const filas: Row[] = [
+    { id: "1", name: "Ana" },
+    { id: "2", name: "Beto" }
+  ];
+
+  it("conserva las filas, las marca viejas y avisa aria-busy; sin stale, nada", () => {
+    const { container, rerender } = renderKapi(<KapiTable rows={filas} columns={columns} />);
+    const shell = () => container.querySelector(".kapi-table-shell");
+    expect(shell()).not.toHaveClass("kapi-table-shell--stale");
+    expect(shell()).not.toHaveAttribute("aria-busy");
+    rerender(<KapiTable rows={filas} columns={columns} stale />);
+    expect(shell()).toHaveClass("kapi-table-shell--stale");
+    expect(shell()).toHaveAttribute("aria-busy", "true");
+    expect(filasDeCarga(container)).toBe(2);
+    expect(container.textContent).toContain("Beto");
+  });
+
+  it("el CSS atenúa el cuerpo, no la cabecera", () => {
+    const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8");
+    expect(css).toMatch(/\.kapi-table-shell--stale \.kapi-table2 > tbody\s*\{\s*opacity:\s*0\.7/);
+  });
+});

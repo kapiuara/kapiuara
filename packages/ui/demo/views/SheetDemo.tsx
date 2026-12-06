@@ -45,6 +45,9 @@ export const SheetDemo = () => (
     title="Tabla semántica y pie de totales"
     subtitle="KapiSheet arma la tabla a mano con el aspecto de KapiTable; KapiTable suma footer y colSpan para los informes con columnas."
   >
+    <DemoCard title="KapiTable stale · recarga en segundo plano">
+      <KapiTable columns={COLUMNS} rows={LINES} stale maxHeight={200} />
+    </DemoCard>
     <DemoCard title="Columna que se ajusta a su contenido (shrink)">
       <KapiSheet caption="Normas en gestión">
         <KapiSheetHead>

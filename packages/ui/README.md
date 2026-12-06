@@ -455,7 +455,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSheetHeaderCell`** — Celda de encabezado (`<th>`) de una columna o de una fila.
 - **`KapiSheetRow`** — Fila de la tabla (`<tr>`).
 - **`KapiSparkline`** — Línea de tendencia en miniatura, sin ejes ni leyenda, para meter al lado de un número.
-- **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
+- **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po… Con `stale` las filas a la vista se atenúan (y la tabla avisa `aria-busy`) mientras llega una recarga en segundo plano, sin el esqueleto de `loading`.
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
 
 ### Navegación (17)
