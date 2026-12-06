@@ -110,6 +110,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-searchtrigger__kbd": "el atajo de KapiSearchTrigger, una `.kapi-kbd` que se oculta en el celular",
   "kapi-toolbar__separator":
     "lo dibuja `KapiToolbarSeparator`, un componente aparte que la app usa ella misma y que recibe su propio `className`",
+  "kapi-imageframe__img":
+    "KapiImageFrame no tiene `classNames`: es un marco con una sola imagen adentro, y la imagen la da `src`",
   "kapi-fieldset__legend":
     "KapiFieldset no tiene `classNames`: es un `<fieldset>` sin aspecto, y quien quiera otra `legend` la escribe como primer hijo",
   "kapi-steps__sr":
