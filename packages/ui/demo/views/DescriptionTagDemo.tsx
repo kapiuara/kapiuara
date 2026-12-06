@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import { KapiDescriptionList, KapiTag, type KapiTagTone } from "@kapiuara/ui";
+import { KapiDescriptionList, KapiList, KapiTag, type KapiTagTone } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -69,6 +69,17 @@ export const DescriptionTagDemo = () => {
           ))}
           {tags.length === 0 && <span className="kapi-muted">Sin tags</span>}
         </div>
+      </DemoCard>
+
+      <DemoCard title="KapiList · lista simple con divided">
+        <KapiList divided aria-label="Obligatorias pendientes">
+          <li>Álgebra lineal</li>
+          <li>Física II</li>
+          <li>Taller de tesis</li>
+        </KapiList>
+        <span className="kapi-muted">
+          Sin viñetas ni relleno; <code>divided</code> suma relleno a cada fila y una línea entre filas.
+        </span>
       </DemoCard>
     </DemoPage>
   );

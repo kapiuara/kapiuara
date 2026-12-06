@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KapiCluster, KapiGrid, KapiStack } from "@kapiuara/ui";
+import { KapiCluster, KapiGrid, KapiSplit, KapiStack } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import { ColumnGridSections } from "./ColumnGridDemo";
@@ -72,6 +72,28 @@ export const LayoutPrimitivesDemo = () => (
         <Box>E</Box>
         <Box>F</Box>
       </KapiGrid>
+    </DemoCard>
+    <DemoCard title="KapiSplit · columna lateral + contenido">
+      <KapiSplit side={<Box>Secciones</Box>} sideWidth="minmax(160px, 200px)">
+        <KapiStack gap="sm">
+          <Box>Contenido</Box>
+          <Box>Más contenido</Box>
+        </KapiStack>
+      </KapiSplit>
+      <KapiSplit
+        side={<Box>Detalle</Box>}
+        sidePosition="end"
+        sideWidth="minmax(10rem, 1fr)"
+        mainWidth="minmax(0, 2fr)"
+        collapseBelow="sm"
+      >
+        <Box>Lista</Box>
+      </KapiSplit>
+      <span className="kapi-muted">
+        El lado tiene ancho acotado (<code>sideWidth</code>) y el contenido fluye; se apila cuando el
+        contenedor baja de <code>collapseBelow</code>. Con <code>sidePosition=&quot;end&quot;</code> el lado
+        va a la derecha y, apilado, debajo.
+      </span>
     </DemoCard>
     <ColumnGridSections />
   </DemoPage>

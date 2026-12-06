@@ -60,6 +60,34 @@
   .kapi-pageheader__main {
     min-width: 0;
   }
+  /* `back` y `leading` · antes del bloque del título, más juntos entre sí y con él que el resto
+     (el `gap` del header es el que separa el título de las acciones). Con alguno de los dos el
+     bloque del título crece: si no, `space-between` los repartiría a lo ancho. */
+  .kapi-pageheader__back,
+  .kapi-pageheader__leading {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline-end: calc(var(--kapi-space-4) - var(--kapi-space-8));
+  }
+  .kapi-pageheader--lead > .kapi-pageheader__main {
+    flex: 1 1 0;
+  }
+  /* La flecha se alinea con la línea del TÍTULO, no con el bloque: arriba, bajada lo que mide la
+     mitad de la diferencia entre la línea del título (`line-height: 1.2`) y el botón, más la fila de
+     migas si las hay. Sigue al tamaño del título en cada estado (colapsado, angosto). */
+  .kapi-pageheader__back {
+    --kapi-pageheader-back-title: var(--kapi-fs-4xl);
+    --kapi-pageheader-back-above: 0px;
+    align-self: flex-start;
+    margin-block-start: calc(
+      var(--kapi-pageheader-back-above) + (var(--kapi-pageheader-back-title) * 1.2 - var(--kapi-ctl-h-sm)) / 2
+    );
+    transition: margin-block-start var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-pageheader--crumbs .kapi-pageheader__back {
+    --kapi-pageheader-back-above: calc(var(--kapi-fs-xs) * 1.5 + var(--kapi-space-2));
+  }
   /* Migas arriba del título (prop `breadcrumbs`, con `KapiBreadcrumb`). */
   .kapi-pageheader__breadcrumb {
     margin-block-end: var(--kapi-space-2);
@@ -101,6 +129,10 @@
   .kapi-pageheader--collapsed .kapi-pageheader__title {
     font-size: var(--kapi-fs-xl);
   }
+  .kapi-pageheader--collapsed .kapi-pageheader__back {
+    --kapi-pageheader-back-title: var(--kapi-fs-xl);
+    --kapi-pageheader-back-above: 0px;
+  }
   .kapi-pageheader--collapsed .kapi-pageheader__breadcrumb,
   .kapi-pageheader--collapsed .kapi-pageheader__subtitle,
   .kapi-pageheader--collapsed .kapi-pageheader__meta {
@@ -123,6 +155,17 @@
     }
     .kapi-pageheader__title {
       font-size: var(--kapi-fs-3xl);
+    }
+    .kapi-pageheader__back {
+      --kapi-pageheader-back-title: var(--kapi-fs-3xl);
+    }
+    /* Con `back`/`leading` el título se queda en su fila, al lado de ellos, y son las acciones las
+       que bajan a una fila propia. */
+    .kapi-pageheader--lead.kapi-pageheader--cq > .kapi-pageheader__main {
+      flex-basis: 0;
+    }
+    .kapi-pageheader--lead.kapi-pageheader--cq > .kapi-pageheader__actions {
+      flex-basis: 100%;
     }
   }
   /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
@@ -186,7 +229,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .kapi-pageheader,
-    .kapi-pageheader__title {
+    .kapi-pageheader__title,
+    .kapi-pageheader__back {
       transition: none;
     }
   }

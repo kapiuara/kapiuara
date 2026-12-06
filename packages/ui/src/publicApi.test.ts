@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (176)
+  // Componentes, contextos y constantes con prefijo Kapi (178)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -77,6 +77,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiDatePicker",
   "KapiDateRangePicker",
   "KapiDescriptionList",
+  "KapiList",
   "KapiDialogHost",
   "KapiDiff",
   "KapiDivider",
@@ -165,6 +166,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiSkipLink",
   "KapiAppLauncher",
   "KapiShell",
+  "KapiSplit",
   "KapiShortcutsHelp",
   "KapiSkeleton",
   "KapiSlider",
@@ -240,7 +242,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (87)
+  // Textos y valores por defecto (88)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -292,6 +294,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_OFFLINE_BANNER_LABELS",
   "DEFAULT_PAGE_FRACTION",
   "DEFAULT_PHOTO_VIEW_LABELS",
+  "DEFAULT_PAGE_HEADER_LABELS",
   "DEFAULT_RAIL_LABELS",
   "DEFAULT_RATING_LABELS",
   "DEFAULT_RESTORED_DURATION",
@@ -513,7 +516,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (717)
+  // Tipos y componentes con prefijo Kapi (724)
   "KapiAppBarClassNames",
   "KapiAppBarProps",
   "KapiCompact",
@@ -726,6 +729,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDensity",
   "KapiDescriptionItem",
   "KapiDescriptionListProps",
+  "KapiListElement",
+  "KapiListProps",
   "KapiDialogHostProps",
   "KapiDialogLabels",
   "KapiDialogRequest",
@@ -865,6 +870,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiOnlineStoreOptions",
   "KapiOverlayPortalProps",
   "KapiPageHeaderProps",
+  "KapiPageHeaderBack",
+  "KapiPageHeaderLabels",
   "KapiPaginationClassNames",
   "KapiPaginationInfo",
   "KapiPaginationInput",
@@ -989,6 +996,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiShortcutsHelpLabels",
   "KapiShortcutsHelpProps",
   "KapiStackProps",
+  "KapiSplitBreakpoint",
+  "KapiSplitProps",
+  "KapiSplitSide",
   "KapiStatProps",
   "KapiStatTone",
   "KapiStep",

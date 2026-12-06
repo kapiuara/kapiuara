@@ -1637,6 +1637,8 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           <KapiShell panel={<KapiContextSlot title="Filtros">panel</KapiContextSlot>}>
             <KapiPageHeader
               title="Página"
+              back={{ onClick: () => {} }}
+              leading={<span>AP</span>}
               subtitle="Sub"
               meta="Meta"
               actions={<button type="button">Ir</button>}

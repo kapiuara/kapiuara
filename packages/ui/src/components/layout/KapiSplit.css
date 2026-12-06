@@ -1,0 +1,51 @@
+/*
+ * KapiSplit · una columna lateral de ancho acotado y el contenido fluido al lado, alineados arriba.
+ * La raíz es el contenedor (`container: kapi-split`) y la grilla es su hija, porque un elemento no
+ * puede consultarse a sí mismo: así la columna se apila según el espacio que de verdad tiene la
+ * vista (con el rail y el panel abiertos), no según la ventana. Los anchos y el gap pasan por
+ * custom properties que escribe el componente; los umbrales de `collapseBelow` son los de
+ * `KapiGrid columns` (576 / 768 / 992 / 1200), porque `@container` no acepta un `var()`.
+ */
+.kapi {
+  .kapi-splitx-cq {
+    container: kapi-split / inline-size;
+    min-width: 0;
+  }
+  .kapi-splitx {
+    display: grid;
+    grid-template-columns: var(--kapi-split-side, minmax(240px, 280px)) var(--kapi-split-main, minmax(0, 1fr));
+    gap: var(--kapi-split-gap, var(--kapi-space-6));
+    align-items: start;
+    min-width: 0;
+  }
+  .kapi-splitx--end > .kapi-splitx {
+    grid-template-columns: var(--kapi-split-main, minmax(0, 1fr)) var(--kapi-split-side, minmax(240px, 280px));
+  }
+  .kapi-splitx--solo > .kapi-splitx {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kapi-splitx-side,
+  .kapi-splitx-main {
+    min-width: 0;
+  }
+  @container kapi-split (max-width: 575px) {
+    .kapi-splitx--below-sm > .kapi-splitx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container kapi-split (max-width: 767px) {
+    .kapi-splitx--below-md > .kapi-splitx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container kapi-split (max-width: 991px) {
+    .kapi-splitx--below-lg > .kapi-splitx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container kapi-split (max-width: 1199px) {
+    .kapi-splitx--below-xl > .kapi-splitx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
