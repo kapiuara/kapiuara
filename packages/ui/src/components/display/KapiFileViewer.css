@@ -45,7 +45,7 @@
   }
   .kapi-file-viewer--pdf .kapi-file-viewer__body,
   .kapi-file-viewer--text .kapi-file-viewer__body {
-    height: var(--kapi-file-viewer-h, min(70vh, 640px));
+    height: var(--kapi-file-viewer-h, var(--kapi-height-viewer));
   }
   .kapi-file-viewer__frame {
     display: block;
@@ -56,7 +56,7 @@
   .kapi-file-viewer__img {
     display: block;
     max-width: 100%;
-    max-height: var(--kapi-file-viewer-h, min(70vh, 640px));
+    max-height: var(--kapi-file-viewer-h, var(--kapi-height-viewer));
     object-fit: contain;
   }
   .kapi-file-viewer__fallback {

@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import type { KapiHeight } from "../scaleLogic";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import { joinClasses } from "../rootProps";
 import { resolveWidth, type KapiWidth } from "../scaleLogic";
@@ -32,10 +33,11 @@ export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
   /** Relleno de abajo; pisa a `padY` y a `pad` en ese lado. */
   padBottom?: KapiGap | undefined;
   /**
-   * Alto mínimo: número = px o largo CSS (`"60vh"`). Reserva el lugar de algo que llega después (la
+   * Alto mínimo: un nombre de uso (`"row"` 64px, `"panel"` un visor dentro de una tarjeta, `"viewer"`
+   * el visor principal de la página). Número = px o largo CSS siguen andando, en desuso. Reserva el lugar de algo que llega después (la
    * página de un PDF mientras se dibuja), así el layout no salta.
    */
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
   /**
    * Medida: ancho máximo de la caja, que ocupa todo el ancho hasta ahí. Un nombre de la escala
    * (`"sm"` … `"xl"`) o de uso (`"narrow"` 420px, `"form"` 620px, `"reading"` 720px). `"full"` u

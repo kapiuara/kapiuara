@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { resolveSpace, type KapiSpace } from "../scaleLogic";
+import { resolveHeight, resolveSpace, type KapiHeight, type KapiSpace } from "../scaleLogic";
 
 /**
  * Gap y relleno: un nombre de la escala (`"xs"` … `"xl"`, `--kapi-space-*`), un número (px) o un
@@ -80,13 +80,17 @@ export const stackProps = ({
   gap?: KapiGap | undefined;
   align?: KapiAlign | undefined;
   fill?: boolean | undefined;
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
   className: join("kapi-stackx", fill === true && "kapi-stackx--fill", className),
   style: {
-    ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align], minHeight: lengthValue(minHeight) }),
+    ...compact({
+      gap: gapValue(gap),
+      alignItems: align && ALIGN[align],
+      minHeight: resolveHeight(minHeight)
+    }),
     ...style
   }
 });
@@ -105,7 +109,7 @@ export const clusterProps = ({
   justify?: KapiClusterJustify | undefined;
   align?: KapiClusterAlign | undefined;
   wrap?: boolean | undefined;
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
@@ -116,7 +120,7 @@ export const clusterProps = ({
       justifyContent: justify && JUSTIFY[justify],
       alignItems: align && ALIGN[align],
       flexWrap: wrap ? undefined : "nowrap",
-      minHeight: lengthValue(minHeight)
+      minHeight: resolveHeight(minHeight)
     }),
     ...style
   }
@@ -193,7 +197,7 @@ export const boxStyle = ({
   padY?: KapiGap | undefined;
   padTop?: KapiGap | undefined;
   padBottom?: KapiGap | undefined;
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
   style?: CSSProperties | undefined;
 } = {}): CSSProperties => {
   const x = gapValue(padX ?? pad);
@@ -203,7 +207,7 @@ export const boxStyle = ({
       paddingBottom: gapValue(padBottom ?? padY ?? pad),
       paddingLeft: x,
       paddingRight: x,
-      minHeight: lengthValue(minHeight)
+      minHeight: resolveHeight(minHeight)
     }),
     ...style
   };

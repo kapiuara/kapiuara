@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, Ref } from "react";
+import type { KapiHeight } from "../scaleLogic";
 import {
   clusterProps,
   type KapiClusterAlign,
@@ -26,10 +27,11 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
   /** Si los hijos saltan de línea. Default `true`. */
   wrap?: boolean | undefined;
   /**
-   * Alto mínimo: número = px o largo CSS. La fila no baja de ese alto y sus hijos quedan centrados
+   * Alto mínimo: un nombre de uso (`"row"`, el piso de una fila de estado, 64px; `"panel"`; `"viewer"`).
+   * Número = px o largo CSS siguen andando, en desuso. La fila no baja de ese alto y sus hijos quedan centrados
    * en él (el `align` por defecto), sin una caja vacía que haga de piso.
    */
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
 };
 
 /** Fila horizontal que envuelve (flex row wrap). */

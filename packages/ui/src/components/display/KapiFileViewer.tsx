@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import { resolveHeight, type KapiHeight } from "../scaleLogic";
 import { Download, ExternalLink, FileText } from "lucide-react";
 import { fileKind, fileNameFromUrl, isSafeFileUrl, type KapiFileKind } from "../../hooks/downloadLogic";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
@@ -28,10 +29,11 @@ export type KapiFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Nombre accesible del visor (alt de la imagen, título del documento). Sin él, usa el nombre del archivo. */
   title?: string | undefined;
   /**
-   * Alto del área del documento (cualquier largo CSS). Las imágenes lo usan como alto máximo.
-   * @default "min(70vh, 640px)"
+   * Alto del área del documento: un nombre de uso (`"panel"` dentro de una tarjeta, `"viewer"`, el de
+   * siempre) o un largo CSS, en desuso. Las imágenes lo usan como alto máximo.
+   * @default "viewer"
    */
-  height?: string | undefined;
+  height?: KapiHeight | undefined;
   /**
    * Ofrece descargar el archivo (en la barra y en el aviso cuando no se puede mostrar). Con una URL de
    * otro origen el navegador ignora el nombre de `download` (y puede abrirla en vez de descargarla).
@@ -112,7 +114,7 @@ export function KapiFileViewer({
   const name = resolveName(src, fileName);
   const kind = resolveKind(src, type, name);
   const label = title ?? name ?? tx.file;
-  const rootStyle = (height ? { ...style, "--kapi-file-viewer-h": height } : style) as
+  const rootStyle = (height ? { ...style, "--kapi-file-viewer-h": resolveHeight(height) } : style) as
     CSSProperties | undefined;
 
   const downloadLink = (extra?: string): ReactNode =>

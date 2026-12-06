@@ -30,7 +30,7 @@ import {
   zoomAt,
   type KapiViewportState
 } from "./viewportLogic";
-import { lengthValue } from "../layout/layoutPrimitives";
+import { resolveHeight, type KapiHeight } from "../scaleLogic";
 import "./KapiViewport.css";
 
 export type { KapiViewportState };
@@ -83,10 +83,11 @@ export type KapiViewportProps = Omit<HTMLAttributes<HTMLDivElement>, "children" 
   /** Avisa cada cambio de escala o de posición. */
   onStateChange?: ((state: KapiViewportState) => void) | undefined;
   /**
-   * Alto del marco (número = px o largo CSS: `"26rem"`). Sin esto llena el alto de su contenedor,
+   * Alto del marco: un nombre de uso (`"panel"` dentro de una tarjeta, `"viewer"` el visor principal
+   * de la página); número = px o largo CSS siguen andando, en desuso. Sin esto llena el alto de su contenedor,
    * que tiene que tenerlo; con esto el visor encuadra solo, por ejemplo dentro de una `KapiCard`.
    */
-  height?: number | string | undefined;
+  height?: KapiHeight | undefined;
   /** Oculta la barra de botones (acercar, alejar, ajustar, pantalla completa). */
   hideControls?: boolean | undefined;
   /** Saca el botón de pantalla completa sin sacar los demás. */
@@ -313,7 +314,7 @@ export const KapiViewport = ({
         else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
       }}
       className={rootSlot.className}
-      style={altoMarco === undefined ? style : { blockSize: lengthValue(altoMarco), ...style }}
+      style={altoMarco === undefined ? style : { blockSize: resolveHeight(altoMarco), ...style }}
       // Un `data-slot` que llega por `rest` gana: un `KapiViewport` embebido (el escenario de
       // `KapiImageViewer`) es una parte del componente que lo contiene y se nombra con ese nombre.
       data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? rootSlot["data-slot"]}
