@@ -60,6 +60,20 @@
   width: 100%;
 }
 
+/* `justify`: el contenido de un botón más ancho que él. Misma especificidad que `--full`, por lo mismo.
+   Con `loading` el contenido va en `__content`: en `between` esa caja ocupa el ancho para repartir. */
+.kapi .kapi-btn.kapi-btn--justify-start {
+  justify-content: flex-start;
+  text-align: start;
+}
+.kapi .kapi-btn.kapi-btn--justify-between {
+  justify-content: space-between;
+}
+.kapi .kapi-btn--justify-between > .kapi-btn__content {
+  flex: 1;
+  justify-content: space-between;
+}
+
 /* `variant="link"`: una acción que se lee como un link dentro de un texto. Sin la caja del control
    (alto, relleno, borde, fondo) y con la letra del texto que la rodea; el subrayado es lo que dice
    «se puede tocar», así que no se quita. Con puntero grueso, `touch.css` no la agranda: no está en

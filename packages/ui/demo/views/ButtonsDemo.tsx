@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Save, Trash2 } from "lucide-react";
-import { KapiButton, type KapiButtonAppearance, type KapiButtonTone } from "@kapiuara/ui";
+import { ChevronRight, FileText, Plus, Save, Trash2, Users } from "lucide-react";
+import {
+  KapiButton,
+  KapiGrid,
+  KapiStack,
+  type KapiButtonAppearance,
+  type KapiButtonTone
+} from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -31,6 +37,29 @@ export const ButtonsDemo = () => (
           </KapiButton>
         ))}
       </div>
+    </DemoCard>
+    <DemoCard title="Lista vertical de accesos (fullWidth + justify)">
+      <KapiGrid min={240} gap="lg">
+        <KapiStack gap="xs">
+          <KapiButton fullWidth justify="start" icon={<Users size={16} strokeWidth={2} />}>
+            Personas
+          </KapiButton>
+          <KapiButton fullWidth justify="start" icon={<FileText size={16} strokeWidth={2} />}>
+            Documentos pendientes de firma
+          </KapiButton>
+          <KapiButton fullWidth justify="start" icon={<Plus size={16} strokeWidth={2} />}>
+            Nueva alta
+          </KapiButton>
+        </KapiStack>
+        <KapiStack gap="xs">
+          <KapiButton fullWidth justify="between" variant="tonal" endIcon={<ChevronRight size={16} />}>
+            Ver solicitudes
+          </KapiButton>
+          <KapiButton fullWidth justify="between" variant="tonal" endIcon={<ChevronRight size={16} />}>
+            Ver informes
+          </KapiButton>
+        </KapiStack>
+      </KapiGrid>
     </DemoCard>
     <DemoCard title="Tamaños">
       <div className="kapi-cluster">

@@ -28,6 +28,9 @@ export type KapiButtonTone = KapiToneName;
 /** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
 export type KapiButtonSize = KapiControlSize;
 
+/** Alineación del contenido de un `KapiButton` más ancho que él. */
+export type KapiButtonJustify = "center" | "start" | "between";
+
 /** Partes de `KapiButton` que acepta `classNames` (las dos sólo existen con `loading`). */
 export type KapiButtonClassNames = KapiClassNames<"button">;
 
@@ -47,6 +50,13 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   variant?: KapiButtonAppearance | undefined;
   /** Ocupa todo el ancho de su contenedor (el botón de un login, las acciones en el celular). @default false */
   fullWidth?: boolean | undefined;
+  /**
+   * Dónde va el contenido dentro del botón cuando el botón es más ancho que él (`fullWidth`, una
+   * columna): `start` alinea ícono y texto al inicio (una lista vertical de accesos, todos del mismo
+   * ancho y con los bordes alineados), `between` manda el `endIcon` al final.
+   * @default "center"
+   */
+  justify?: KapiButtonJustify | undefined;
   /**
    * Escala de control compartida con inputs y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
    * el alto en px (escape: relleno y letra quedan los de `md`).
@@ -109,10 +119,11 @@ export const buttonClasses = ({
   bordered = false,
   loading = false,
   fullWidth = false,
+  justify = "center",
   className = ""
 }: Pick<
   KapiButtonProps,
-  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "fullWidth" | "className"
+  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "fullWidth" | "justify" | "className"
 > = {}): string => {
   // Una familia propia no tiene una clase por forma y color: son cuatro formas que leen los slots
   // locales (`--kapi-tone*`) que el componente pone en `style`.
@@ -127,6 +138,7 @@ export const buttonClasses = ({
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
     fullWidth && "kapi-btn--full",
+    justify !== "center" && `kapi-btn--justify-${justify}`,
     loading && "is-loading",
     className
   ]
@@ -147,6 +159,7 @@ export const KapiButton = ({
   iconOnly = false,
   bordered = false,
   fullWidth = false,
+  justify,
   icon,
   endIcon,
   loading = false,
@@ -194,6 +207,7 @@ export const KapiButton = ({
       bordered,
       loading,
       fullWidth,
+      justify,
       className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
     }),
     ...(family.style || style || typeof size === "number"

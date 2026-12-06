@@ -28,6 +28,11 @@
   código corto no se estiran. Reemplaza la clase propia con `width: 1%` que una app ponía en sus
   celdas de acciones.
 
+- **`KapiButton` suma `justify`** (`center` · `start` · `between`, tipo `KapiButtonJustify`): dónde
+  va el contenido de un botón más ancho que él. Con `fullWidth` arma una lista vertical de accesos
+  con el ícono y el texto al inicio (`start`), o con el `endIcon` al final (`between`). Va con la
+  misma especificidad que `fullWidth`, así que no hace falta pelear con `.kapi-btn` desde la app.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
