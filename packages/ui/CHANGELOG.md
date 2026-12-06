@@ -99,6 +99,10 @@
   ícono (`icon`, nueva parte `kapi-badge__icon`). Para vigencia, firma o el estado de un servicio;
   reemplaza el «punto de estado» que una app dibujaba con CSS propio y atributos por estado.
 
+- **`KapiTable stale`**: una recarga en segundo plano (otra página, otro filtro) atenúa las filas a
+  la vista y la tabla avisa `aria-busy`, sin cambiarlas por el esqueleto de `loading`, que hace
+  saltar el alto. Reemplaza la clase «recargando» que una app le ponía a la tarjeta de la tabla.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
