@@ -577,6 +577,23 @@
     border-inline-start: 1px solid var(--kapi-line);
     pointer-events: none;
   }
+  /* Con puntero grueso la fila ya mide `--kapi-tap` (touch.css sube `--kapi-ctl-h-sm`): un renglón
+     solo queda centrado en esa altura en vez de pegado arriba. */
+  @media (pointer: coarse) {
+    .kapi-tree--wrap .kapi-tree__row {
+      align-items: center;
+    }
+  }
+  /* `markSelected`: una barra primaria al inicio del resaltado del seleccionado. */
+  .kapi-tree--mark-selected .kapi-tree__item--selected > .kapi-tree__row::after {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: calc(var(--kapi-tree-indent) + 1px);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--kapi-primary);
+  }
   /* `strongRoots`: el primer nivel en seminegrita y tinta plena; el seleccionado conserva lo suyo. */
   .kapi-tree--strong-roots
     .kapi-tree__item[aria-level="1"]:not(.kapi-tree__item--selected)

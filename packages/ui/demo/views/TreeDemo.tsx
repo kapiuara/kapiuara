@@ -165,7 +165,7 @@ export const TreeDemo = () => {
       title="Árbol"
       subtitle="KapiTree: jerarquías (unidades, especialidades) con teclado completo, selección simple o múltiple y carga diferida."
     >
-      <DemoCard title="Navegación de documentos: wrap, guides y strongRoots">
+      <DemoCard title="Navegación de documentos: wrap, guides, strongRoots y markSelected">
         <KapiGrid min={240} gap="lg">
           <KapiTree aria-label="Documentos (por defecto)" nodes={DOCS} defaultExpandedIds={DOCS_OPEN} />
           <KapiTree
@@ -176,6 +176,7 @@ export const TreeDemo = () => {
             wrap
             guides
             strongRoots
+            markSelected
           />
         </KapiGrid>
       </DemoCard>

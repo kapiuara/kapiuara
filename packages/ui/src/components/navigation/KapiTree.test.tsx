@@ -373,12 +373,15 @@ describe("KapiTree (DOM)", () => {
     expect(screen.getByRole("treeitem", { name: /Rectorado/ })).toHaveFocus();
   });
 
-  it("wrap, guides and strongRoots add their modifier classes to the root; none by default", () => {
+  it("wrap, guides, strongRoots and markSelected add their modifier classes to the root; none by default", () => {
     const { rerender } = renderKapi(<KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} />);
     const tree = screen.getByTestId("t");
-    expect(tree.className).not.toMatch(/kapi-tree--(wrap|guides|strong-roots)/);
-    rerender(<KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} wrap guides strongRoots />);
+    expect(tree.className).not.toMatch(/kapi-tree--(wrap|guides|strong-roots|mark-selected)/);
+    rerender(
+      <KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} wrap guides strongRoots markSelected />
+    );
     expect(screen.getByTestId("t")).toHaveClass(
+      "kapi-tree--mark-selected",
       "kapi-tree--wrap",
       "kapi-tree--guides",
       "kapi-tree--strong-roots"
