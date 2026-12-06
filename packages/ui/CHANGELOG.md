@@ -66,6 +66,14 @@
   `meta` y `description` no se dibujan y las `actions` flotan en la esquina de abajo del medio, sin
   franja propia. Reemplaza las anulaciones de `__media` y `__actions` que escribía un portal.
 
+- **`prose.css`: listas de tareas, alineación por columna y bloques que no son Markdown.** Un `<li>`
+  que empieza con una casilla (`- [x]`) pierde la viñeta y la casilla toma el primario, se reconoce
+  por estructura con cualquier renderizador; las celdas con `align="center"`/`align="right"` (la
+  alineación por columna de una tabla de Markdown) se respetan, a la derecha con cifras tabulares;
+  un hijo directo `div`/`section`/`article`/`aside`/`details`/`nav` lleva el margen de un párrafo, y
+  adentro de un contenedor anidado (un panel de pestañas) el primer y el último bloque no dejan aire.
+  Reemplaza cuatro bloques de CSS propio de una wiki.
+
 - **`KapiPerson`: avatar, nombre y una línea de detalle.** La celda de una persona en una tabla o
   una lista: `name`, `detail` (correo, cargo), `src`, `avatarSize` y `tone` del avatar. El avatar es
   decorativo (el nombre se lee una vez) y el texto parte en cualquier punto en vez de ensanchar la
@@ -80,6 +88,9 @@
   `offsetWidth - clientWidth` = 10 sin desborde), pegada a la columna de acciones. El precio es un
   salto de 10px del ancho sólo al cruzar el umbral de desborde. Una app lo pisaba con
   `.kapi .kapi-tablewrap { scrollbar-gutter: auto }`, que ya se puede borrar.
+- **`prose.css` imprime en tinta negra también lo que tiene color propio.** Tarjetas, pestañas y
+  código resaltado dentro de la prosa toman sus colores del tema, y en tema oscuro salían claros
+  sobre el papel blanco. En `@media print` todo lo de adentro del bloque va en negro y sin fondo.
 
 ## 1.1.0 — 2026-12-06
 

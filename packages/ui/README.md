@@ -303,7 +303,19 @@ la tabla, con `kapi-prose--scroll-tables`). La hoja dibuja el anillo de foco.
 </KapiCallout>
 ```
 
-**Impresión.** Con `@media print` el documento sale en negro sobre blanco, sin fondos ni sombras;
+**Listas de tareas y tablas.** Un `<li>` que empieza con una casilla (`- [x]` de GFM) pierde la
+viñeta y la casilla toma el color primario, con cualquier renderizador (se reconoce por estructura,
+no por clase). La alineación por columna de una tabla de Markdown (`:---:`, `---:`) llega como
+atributo `align` y se respeta; a la derecha, con cifras tabulares.
+
+**Bloques que no son Markdown.** Un hijo directo `div`, `section`, `article`, `aside`, `details` o
+`nav` (una grilla de tarjetas, unas pestañas) lleva el margen de abajo de un párrafo, y dentro de un
+contenedor anidado (un panel de pestañas, una tarjeta) el primer y el último bloque no dejan aire
+contra su borde.
+
+**Impresión.** Con `@media print` el documento sale en negro sobre blanco, sin fondos ni sombras
+(también lo que tiene color propio, como tarjetas o código resaltado, aunque la página esté en tema
+oscuro);
 los enlaces externos (`http…`) muestran su URL entre paréntesis; títulos, bloques de código, filas,
 figuras y notas no se parten entre páginas; el código se parte en renglones en vez de cortarse; y
 el chrome interactivo no se imprime: el botón de copiar de `KapiCodeBlock`, `KapiToc` y todo lo que
