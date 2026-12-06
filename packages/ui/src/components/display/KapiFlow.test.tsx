@@ -83,3 +83,29 @@ describe("KapiFlowEdgeLabel", () => {
     expect(etiqueta.style.transform).toBe("translate(-50%, -50%) translate(120px, 30px)");
   });
 });
+
+describe("apagado sin perder contraste", () => {
+  // El gate a11y de Chromium midió 4.39:1 en el título y 2.94:1 en el subtítulo de un nodo
+  // `dim="soft"`: la opacidad bajaba el texto. Se apaga el dibujo (franja, borde, ícono) y no la
+  // opacidad; el contraste real se mide en Chromium, acá se fija que no vuelva una opacidad.
+  const regla = (selector: string): string =>
+    new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`).exec(CSS)?.[0] ?? "";
+
+  it("dim soft y strong no tocan la opacidad del nodo ni de la etiqueta", () => {
+    for (const bloque of CSS.match(/[^}]*(?:--dim-soft|--dim-strong|flowlabel--dim)[^{]*\{[^}]*\}/g) ?? []) {
+      expect(bloque).not.toMatch(/opacity/);
+    }
+    expect(regla(".kapi .kapi-flownode--dim-soft,\n.kapi .kapi-flownode--dim-strong")).toMatch(
+      /--kapi-flownode-stripe: color-mix/
+    );
+    expect(regla(".kapi .kapi-flownode--dim-strong .kapi-flownode__title")).toMatch(
+      /color: var\(--kapi-muted\)/
+    );
+  });
+
+  it("la franja lee la variable del apagado", () => {
+    expect(CSS).toMatch(
+      /border-top: 4px var\(--kapi-flownode-border-style, solid\)\s+var\(--kapi-flownode-stripe,/
+    );
+  });
+});
