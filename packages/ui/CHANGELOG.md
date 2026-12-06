@@ -18,6 +18,12 @@
   (`:target`) llevan `scroll-margin-top: var(--kapi-scroll-offset)`, un token nuevo de
   `@kapiuara/tokens` (12px), así un salto del índice no los deja pegados al borde ni bajo una
   cabecera pegajosa. Reemplaza las anclas con CSS propio de una app.
+- **`KapiCodeBlock` pinta las variables y los tokens de Prism y highlight.js que faltaban.**
+  `token variable` (y `parameter`, `hljs-variable`, `hljs-template-variable`, `hljs-params`) toma
+  `--kapi-code-variable`, un token nuevo de `@kapiuara/tokens` con override oscuro y AA en los dos
+  temas. Además caen en su rol `attr-value`, `regex`, `url` e `inserted` (texto), `atrule` e
+  `important` (palabra clave), `symbol` (número), `namespace` (tipo), `entity` y `deleted`
+  (propiedad), `cdata` (comentario), y `bold`/`italic` se ven en negrita y cursiva.
 
 ### Arreglado
 

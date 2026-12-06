@@ -38,9 +38,10 @@ Las excepciones las aprueba la Secretaría.
 Vigencia: desde marzo.`;
 
 const CODIGO = `import { KapiToc } from "@kapiuara/ui";
+const $titulos = leerTitulos();
 
 <KapiToc
-  items={titulos}
+  items={$titulos}
   offset={64}
   maxLevel={3}
   onActiveIdChange={(id) => router.replace(\`#\${id}\`)}
@@ -52,8 +53,9 @@ const CODIGO = `import { KapiToc } from "@kapiuara/ui";
  * bloque pinta con la paleta `--kapi-code-*`. Lo que se copia sigue siendo `code`.
  */
 const TOKEN =
-  /(\/\/.*$)|("[^"]*"|`(?:[^`\\]|\\.)*`)|\b(import|from|const|return)\b|\b(\d+)\b|\b([A-Z]\w*)\b|\b(\w+)(?==)|\b(\w+)(?=\()|([{}()[\];,.<>/=])/gm;
+  /(\$\w+)|(\/\/.*$)|("[^"]*"|`(?:[^`\\]|\\.)*`)|\b(import|from|const|return)\b|\b(\d+)\b|\b([A-Z]\w*)\b|\b(\w+)(?==)|\b(\w+)(?=\()|([{}()[\];,.<>/=])/gm;
 const CLASES = [
+  "variable",
   "comment",
   "string",
   "keyword",

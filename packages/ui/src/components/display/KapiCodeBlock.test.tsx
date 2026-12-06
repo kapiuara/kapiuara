@@ -88,6 +88,22 @@ describe("KapiCodeBlock · CSS", () => {
     expect(css).toContain(".hljs-keyword");
   });
 
+  it("las variables tienen su color, y los tokens comunes de Prism que faltaban caen en un rol", () => {
+    const regla = (token: string): string => {
+      const at = css.indexOf(token);
+      expect(at, `falta ${token}`).toBeGreaterThan(0);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    expect(regla(".token.variable")).toContain("var(--kapi-code-variable)");
+    expect(regla(".hljs-variable")).toContain("var(--kapi-code-variable)");
+    expect(regla(".token.attr-value")).toContain("var(--kapi-code-string)");
+    expect(regla(".token.regex")).toContain("var(--kapi-code-string)");
+    expect(regla(".token.atrule")).toContain("var(--kapi-code-keyword)");
+    expect(regla(".token.symbol")).toContain("var(--kapi-code-number)");
+    expect(regla(".token.namespace")).toContain("var(--kapi-code-type)");
+    expect(regla(".token.entity")).toContain("var(--kapi-code-property)");
+  });
+
   it("el anillo de foco del `<pre>` va hacia adentro: la caja recorta lo que sale", () => {
     expect(css).toMatch(/\.kapi-codeblock__pre:focus-visible \{[^}]*outline-offset: -2px/);
   });

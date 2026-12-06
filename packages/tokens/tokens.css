@@ -340,6 +340,7 @@
   --kapi-code-type: #0d6e7a; /* tipos, clases, etiquetas */
   --kapi-code-property: #a12d68; /* propiedades, atributos, claves */
   --kapi-code-punctuation: #575371; /* llaves, comas, operadores */
+  --kapi-code-variable: #b3261e; /* variables ($HOME, $x, --var) */
 }
 
 /* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .kapi).
@@ -474,6 +475,7 @@
   --kapi-code-type: #6dd3d3;
   --kapi-code-property: #f29cc6;
   --kapi-code-punctuation: #c6c2da;
+  --kapi-code-variable: #ff9c8a;
 }
 
 /* Densidad: la misma escala de tamaños de control (xs / sm / md / lg / xl) en dos versiones más, una más

@@ -36,7 +36,17 @@ describe("superficie pública de @kapiuara/tokens", () => {
  * tiene que leerse sobre el fondo del bloque de código (`--kapi-code-bg`, la superficie) y sobre la
  * tarjeta, en los dos temas: el código va en letra chica, así que el piso es AA de texto normal.
  */
-const CODE_ROLES = ["keyword", "string", "number", "comment", "function", "type", "property", "punctuation"];
+const CODE_ROLES = [
+  "keyword",
+  "string",
+  "number",
+  "comment",
+  "function",
+  "type",
+  "property",
+  "punctuation",
+  "variable"
+];
 
 const luminance = (hex: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => {
