@@ -171,6 +171,7 @@ const {
   KapiTitle,
   KapiToastContainer,
   KapiToc,
+  KapiPrevNext,
   KapiEdgeTab,
   KapiViewport,
   KapiImageViewer,
@@ -371,6 +372,8 @@ const entries: Record<string, Entry> = {
     tag: "SPAN"
   },
   KapiToc: { render: (r) => <KapiToc {...P} items={[{ id: "a", label: "A" }]} ref={r} />, tag: "NAV" },
+  KapiPrevNext: { render: (r) => <KapiPrevNext {...P} next={{ title: "B", href: "/b" }} ref={r} />, tag: "NAV" },
+
   KapiViewport: {
     render: (r) => (
       <KapiViewport {...P} ref={r} contentWidth={100} contentHeight={100}>
