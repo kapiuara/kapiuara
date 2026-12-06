@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 1.0.1 — 2026-12-06
+
+### Arreglado
+
+- **El indicador de `KapiNavPanel` viaja entre secciones.** Cada grupo desplegable y cada tramo de
+  ítems sueltos era una lista con su propio indicador, así que al pasar de un ítem de una sección a
+  uno de otra la píldora se apagaba en una y aparecía de golpe en la otra; sólo se deslizaba dentro
+  de la misma sección. Ahora el panel dibuja un solo indicador para todos sus tramos, que sigue al
+  activo de cualquiera de ellos y se oculta si el activo queda dentro de un grupo plegado. El
+  espacio entre tramos no cambia (la lista exterior toma el `gap` del panel) y el modo mini queda
+  como estaba. `KapiPanelList` y `KapiPanelGroup` sueltos no cambian.
+
 ## 1.0.0 — 2026-12-05
 
 **Primera versión mayor.** Lo que cambia es el contrato de versionado, no la política: desde acá un
