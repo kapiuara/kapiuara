@@ -42,6 +42,12 @@ export type KapiBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   labels?: KapiLabelsOverride<KapiBreadcrumbLabels> | undefined;
   /** Ref al `<nav>`. */
   ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Migas de contexto, no de acción: los enlaces van en el gris del texto secundario (toman el color
+   * de enlace recién al pasar por encima) y la página actual en tinta, sin el color primario. Para
+   * encima del título de un documento, donde el título ya dice dónde estás.
+   */
+  muted?: boolean | undefined;
 };
 
 /** Migas de pan: `Inicio · Personas · Ana Pérez`. El último ítem es la ubicación actual. */
@@ -49,6 +55,7 @@ export function KapiBreadcrumb({
   items,
   "aria-label": ariaLabelAttr,
   labels,
+  muted = false,
   className,
   ref,
   ...rest
@@ -59,7 +66,7 @@ export function KapiBreadcrumb({
     <nav
       {...rest}
       ref={ref}
-      className={joinClasses("kapi-breadcrumb", className)}
+      className={joinClasses("kapi-breadcrumb", muted && "kapi-breadcrumb--muted", className)}
       aria-label={ariaLabelAttr ?? tx.navigation}
     >
       {items.map((it, i) => (

@@ -2066,6 +2066,18 @@ const [nodes, setNodes] = useState(UNIDADES);
 Las tres son clases modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`): no hace falta
 pisar `.kapi-tree__*` desde la app.
 
+## Migas de contexto (`KapiBreadcrumb muted`)
+
+Encima del título de un documento las migas son contexto, no la acción principal: `muted` pone los enlaces
+en el gris del texto secundario (toman el color de enlace al pasar por encima) y la página actual en tinta.
+
+```tsx
+<KapiBreadcrumb
+  muted
+  items={[{ label: "Inicio", href: "/" }, { label: "Guías", href: "/guias" }, { label: "Alta" }]}
+/>
+```
+
 ## Anterior y siguiente al pie de un documento (`KapiPrevNext`)
 
 ```tsx

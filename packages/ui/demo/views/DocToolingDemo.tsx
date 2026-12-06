@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
+  KapiBreadcrumb,
   KapiCard,
   KapiCodeBlock,
   KapiDiff,
@@ -116,6 +117,27 @@ export const DocToolingDemo = () => {
       title="Documentación y contenido"
       subtitle="Las piezas que necesita una wiki: resaltar, mostrar código, comparar versiones, indexar y configurar."
     >
+      <SectionTitle>Migas de contexto (KapiBreadcrumb muted)</SectionTitle>
+      <KapiStack gap={2}>
+        <KapiBreadcrumb
+          aria-label="Ubicación (por defecto)"
+          items={[
+            { label: "Inicio", href: "#/contenido/documentacion" },
+            { label: "Guías", href: "#/contenido/documentacion" },
+            { label: "Alta de usuarios" }
+          ]}
+        />
+        <KapiBreadcrumb
+          aria-label="Ubicación (muted)"
+          muted
+          items={[
+            { label: "Inicio", href: "#/contenido/documentacion" },
+            { label: "Guías", href: "#/contenido/documentacion" },
+            { label: "Alta de usuarios" }
+          ]}
+        />
+      </KapiStack>
+
       <SectionTitle>Anterior y siguiente (KapiPrevNext)</SectionTitle>
       <KapiPrevNext
         prev={{ title: "Alta de usuarios en los sistemas", href: "#/contenido/documentacion" }}

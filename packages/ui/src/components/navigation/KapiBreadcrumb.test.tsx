@@ -49,4 +49,29 @@ describe("KapiBreadcrumb (DOM)", () => {
     const { container } = setup();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("muted suma kapi-breadcrumb--muted; por defecto no", () => {
+    const items = [{ label: "Inicio", href: "/" }, { label: "Guías" }];
+    const { rerender } = renderKapi(<KapiBreadcrumb items={items} />);
+    const nav = screen.getByRole("navigation", { name: "Ubicación" });
+    expect(nav).toHaveClass("kapi-breadcrumb");
+    expect(nav).not.toHaveClass("kapi-breadcrumb--muted");
+    rerender(<KapiBreadcrumb items={items} muted className="extra" />);
+    expect(screen.getByRole("navigation", { name: "Ubicación" })).toHaveClass(
+      "kapi-breadcrumb",
+      "kapi-breadcrumb--muted",
+      "extra"
+    );
+  });
+
+  it("el CSS de muted gana con dos clases (sin depender del orden de las hojas)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { dirname, join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "navigation.css"), "utf8");
+    expect(css).toMatch(
+      /\.kapi-breadcrumb\.kapi-breadcrumb--muted \.kapi-link\s*\{[^}]*color:\s*var\(--kapi-muted\)/
+    );
+    expect(css).toMatch(/\.kapi-breadcrumb\.kapi-breadcrumb--muted b\s*\{[^}]*color:\s*var\(--kapi-ink-2\)/);
+  });
 });

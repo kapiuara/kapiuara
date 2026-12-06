@@ -41,6 +41,11 @@
   `caption` y `title`. No se imprime. Reemplaza la grilla de «vecinas» que una wiki se dibujaba con
   CSS propio.
 
+- **`KapiBreadcrumb` suma `muted`**: migas de contexto, con los enlaces en el gris del texto
+  secundario (el color de enlace vuelve al pasar por encima) y la página actual en tinta en vez del
+  primario. Para encima del título de un documento. Reemplaza las anulaciones de `.kapi-link`
+  dentro de las migas que escribía una app.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
