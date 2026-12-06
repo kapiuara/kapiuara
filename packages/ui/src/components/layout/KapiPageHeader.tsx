@@ -90,6 +90,8 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * actual). Vacío u omitido: no se dibuja nada. Se ocultan con la cabecera colapsada.
    */
   breadcrumbs?: readonly KapiBreadcrumbItem[] | undefined;
+  /** Las migas en su forma de contexto (`KapiBreadcrumb muted`): enlaces en gris, actual en tinta. */
+  mutedBreadcrumbs?: boolean | undefined;
   /**
    * `"hero"`: banda de marca a todo el ancho. El fondo es un degradé del color primario (sigue a
    * `brandTheme` y al tema oscuro solo) y la tinta es `--kapi-primary-fg`; los dos se pisan con
@@ -220,6 +222,7 @@ export function KapiPageHeader({
   actions,
   chip,
   breadcrumbs,
+  mutedBreadcrumbs = false,
   variant = "default",
   maxWidth,
   overlap = false,
@@ -390,7 +393,11 @@ export function KapiPageHeader({
         {hasLeading && <div {...slot(PAGEHEADER_SLOTS, "leading", classNames)}>{leading}</div>}
         <div {...slot(PAGEHEADER_SLOTS, "main", classNames)}>
           {hasCrumbs && (
-            <KapiBreadcrumb {...slot(PAGEHEADER_SLOTS, "breadcrumb", classNames)} items={breadcrumbs} />
+            <KapiBreadcrumb
+              {...slot(PAGEHEADER_SLOTS, "breadcrumb", classNames)}
+              items={breadcrumbs}
+              muted={mutedBreadcrumbs}
+            />
           )}
           <div {...slot(PAGEHEADER_SLOTS, "titleRow", classNames)}>
             <h1 {...slot(PAGEHEADER_SLOTS, "title", classNames)}>{title}</h1>

@@ -2111,6 +2111,8 @@ en el gris del texto secundario (toman el color de enlace al pasar por encima) y
 />
 ```
 
+En `KapiPageHeader` es `mutedBreadcrumbs` (junto a `breadcrumbs`).
+
 ## Anterior y siguiente al pie de un documento (`KapiPrevNext`)
 
 ```tsx

@@ -35,4 +35,12 @@ describe("KapiPageHeader breadcrumbs (DOM)", () => {
     rerender(<KapiPageHeader title="Licencias" breadcrumbs={[]} />);
     expect(within(screen.getByRole("banner")).queryByRole("navigation")).toBeNull();
   });
+
+  it("mutedBreadcrumbs dibuja las migas en su forma de contexto; por defecto no", () => {
+    const items = [{ label: "Inicio", href: "/" }, { label: "Guía" }];
+    const { rerender } = renderKapi(<KapiPageHeader title="Guía" breadcrumbs={items} />);
+    expect(screen.getByRole("navigation")).not.toHaveClass("kapi-breadcrumb--muted");
+    rerender(<KapiPageHeader title="Guía" breadcrumbs={items} mutedBreadcrumbs />);
+    expect(screen.getByRole("navigation")).toHaveClass("kapi-breadcrumb--muted");
+  });
 });
