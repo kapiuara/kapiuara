@@ -27,3 +27,54 @@
 .kapi.kapi--app {
   flex-direction: column;
 }
+
+/* Impresión en tema oscuro: tinta negra sobre papel blanco en TODA la raíz, no sólo dentro de
+   `kapi-prose`. Los tokens oscuros son tinta clara para un fondo oscuro, y el navegador no imprime
+   fondos: la cabecera de un documento salía gris claro sobre blanco. Se reasignan los tokens de
+   texto a negro, los de superficie a blanco y los de línea a gris, así cada pieza que lee su token
+   imprime bien sin regla propia. Con `!important` porque el tema de la raíz (`brandTheme`,
+   `institution`, `accent`) escribe sus variables en línea y le ganaría a esta hoja. */
+@media print {
+  .kapi[data-theme="dark"] {
+    color-scheme: light;
+    color: #000;
+    --kapi-ink: #000 !important;
+    --kapi-ink-2: #000 !important;
+    --kapi-ink-3: #000 !important;
+    --kapi-muted: #000 !important;
+    --kapi-muted-2: #000 !important;
+    --kapi-primary-ink: #000 !important;
+    --kapi-primary-fg: #000 !important;
+    --kapi-band-fg: #000 !important;
+    --kapi-tip-fg: #000 !important;
+    --kapi-success-fg: #000 !important;
+    --kapi-info-fg: #000 !important;
+    --kapi-warning-fg: #000 !important;
+    --kapi-danger-fg: #000 !important;
+    --kapi-neutral-fg: #000 !important;
+    --kapi-bg: #fff !important;
+    --kapi-card: #fff !important;
+    --kapi-surface: #fff !important;
+    --kapi-soft: #fff !important;
+    --kapi-tab: #fff !important;
+    --kapi-primary-soft: #fff !important;
+    --kapi-primary-bg: #fff !important;
+    --kapi-band-bg: #fff !important;
+    --kapi-tip-bg: #fff !important;
+    --kapi-success-bg: #fff !important;
+    --kapi-info-bg: #fff !important;
+    --kapi-warning-bg: #fff !important;
+    --kapi-danger-bg: #fff !important;
+    --kapi-neutral-bg: #fff !important;
+    --kapi-line: #ccc !important;
+    --kapi-border: #ccc !important;
+    --kapi-divider: #ccc !important;
+    --kapi-border-control: #888 !important;
+    --kapi-primary-border: #888 !important;
+    --kapi-success-border: #888 !important;
+    --kapi-info-border: #888 !important;
+    --kapi-warning-border: #888 !important;
+    --kapi-danger-border: #888 !important;
+    --kapi-neutral-border: #888 !important;
+  }
+}

@@ -8,6 +8,11 @@
   dibuja la capa de etiquetas antes que la de nodos, así que un nodo opaco tapaba la etiqueta de la
   arista que pasaba por debajo. `KapiFlowFrame` sube esa capa sobre los nodos quietos; un nodo
   elegido o arrastrado sigue pasando por encima.
+- **Al imprimir en tema oscuro, toda la página sale con tinta negra, no sólo la prosa.** La tinta
+  negra estaba dentro de `kapi-prose`; la cabecera de un documento y el resto del marco salían con
+  la tinta clara del tema oscuro sobre el papel blanco. Ahora la raíz oscura, al imprimir, reasigna
+  los tokens de texto a negro, los de superficie a blanco y los de línea a gris, así cada pieza
+  imprime bien sin regla propia, también con `brandTheme`, `institution` o `accent`.
 
 ## 1.2.0 — 2026-12-06
 
