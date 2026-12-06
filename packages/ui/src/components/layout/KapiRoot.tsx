@@ -197,6 +197,8 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * - `font` y `fontHeading`, las dos familias de la identidad: la segunda emite
    *   `--kapi-font-heading` y por defecto cae en `font`, así que sin declararla nada cambia. Si la
    *   persona eligió su propia fuente, la marca pierde las dos;
+   * - `fontMono`, la familia monoespaciada (`--kapi-font-mono`) del código, las teclas, `KapiText mono`
+   *   y los campos `mono`; la elección de fuente de la persona no la quita;
    * - `textSize` y `lineHeight`, el tamaño y el interlineado base del texto de la raíz (`"0.9375rem"`,
    *   `"1.6"`): sin declararlos la raíz hereda los de la página, como siempre;
    * - `radii`, la FORMA (píldoras, esquinas de tarjeta). Va arriba del objeto y no dentro de

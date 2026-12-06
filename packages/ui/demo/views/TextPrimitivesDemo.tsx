@@ -4,6 +4,7 @@ import {
   KapiCard,
   KapiCenter,
   KapiCluster,
+  KapiRoot,
   KapiStack,
   KapiText,
   KapiTitle,
@@ -41,6 +42,10 @@ export const TextPrimitivesDemo = () => (
       </KapiText>
       , sin el recuadro de un código.
     </KapiText>
+    <SectionTitle>brandTheme.fontMono · la monoespaciada de la identidad</SectionTitle>
+    <KapiRoot brandTheme={{ fontMono: "'Courier New', monospace" }}>
+      <KapiText mono>Ley 18.331, art. 3: la cita sale en la monoespaciada de la marca.</KapiText>
+    </KapiRoot>
     <SectionTitle>KapiText · leading</SectionTitle>
     <KapiText leading="loose" size="lg">
       Lectura larga con interlineado amplio: el texto de una norma se sigue mejor con aire entre renglones.

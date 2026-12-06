@@ -27,7 +27,10 @@ export const COLOR_FIELDS = [
 
 // `fontHeading` se excluye junto con `font`: las dos son familias tipográficas, no colores, y el
 // editor arma el nombre del token como `--kapi-${key}`, que para ellas no existe.
-export type ColorKey = Exclude<keyof KapiThemeColors, "font" | "fontHeading" | "textSize" | "lineHeight">;
+export type ColorKey = Exclude<
+  keyof KapiThemeColors,
+  "font" | "fontHeading" | "fontMono" | "textSize" | "lineHeight"
+>;
 
 export const COLOR_KEYS: readonly ColorKey[] = COLOR_FIELDS.map((f) => f.key);
 

@@ -54,6 +54,12 @@ export type KapiThemeColors = {
    */
   fontHeading?: string | undefined;
   /**
+   * Monospace font stack (`--kapi-font-mono`), passed through as-is: what code, keys, `KapiText mono`
+   * and `mono` inputs read. Unset, the token's system monospace stack stays. A person's own font
+   * choice does not drop it: that choice is about reading text, not about code.
+   */
+  fontMono?: string | undefined;
+  /**
    * Base text size of the root, passed through as-is (`"0.9375rem"`, `"15px"`), as
    * `--kapi-text-size`. Unset, the root inherits the page's size, as it always did. It is the
    * reading size of the page around the components; the components' own scale (`--kapi-fs-*`) does
@@ -150,7 +156,10 @@ const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, strin
   return out;
 };
 
-type ColorKey = Exclude<keyof KapiThemeColors, "font" | "fontHeading" | "textSize" | "lineHeight">;
+type ColorKey = Exclude<
+  keyof KapiThemeColors,
+  "font" | "fontHeading" | "fontMono" | "textSize" | "lineHeight"
+>;
 type Resolved = Record<ColorKey, string>;
 
 /* The ten defaults, copied from `tokens.css`. A test compares them with `@kapiuara/tokens`. */
@@ -306,6 +315,8 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
   if (font) out["--kapi-font"] = font;
   const fontHeading = theme.colors.fontHeading?.trim();
   if (fontHeading) out["--kapi-font-heading"] = fontHeading;
+  const fontMono = theme.colors.fontMono?.trim();
+  if (fontMono) out["--kapi-font-mono"] = fontMono;
   // Not tokens of `@kapiuara/tokens` on purpose: with no value the root must INHERIT the page's size
   // (`var(--kapi-text-size, inherit)` in kapi.css), and a token always has one.
   const textSize = theme.colors.textSize?.trim();
