@@ -38,6 +38,11 @@ export type KapiTextProps = HTMLAttributes<HTMLElement> & {
    */
   break?: KapiTextBreak | undefined;
   /**
+   * En la familia monoespaciada (`--kapi-font-mono`), sin el fondo ni el recuadro de `as="code"`:
+   * una cita normativa, un identificador o un hash dentro de un texto.
+   */
+  mono?: boolean | undefined;
+  /**
    * Corta el texto con elipsis: `true` o `1` en una línea, un número mayor en esa cantidad de líneas.
    * Un texto truncado pasa a ser de bloque, porque el elipsis no actúa en un elemento en línea.
    */
@@ -67,6 +72,7 @@ export const KapiText = ({
   align,
   truncate,
   break: wordBreak,
+  mono,
   as = "p",
   render,
   className,
@@ -80,7 +86,7 @@ export const KapiText = ({
   const family = useToneLook("KapiText", tone);
   const propias: SlotProps = {
     className: joinClasses(
-      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate, wordBreak }),
+      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate, wordBreak, mono }),
       as === "code" && "kapi-code",
       as === "kbd" && "kapi-kbd",
       className

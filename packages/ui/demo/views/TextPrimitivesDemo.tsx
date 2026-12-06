@@ -33,6 +33,14 @@ export const TextPrimitivesDemo = () => (
     title="Texto y cajas"
     subtitle="KapiText, KapiTitle, KapiAnchor, KapiBox y KapiCenter: props con nombre, sin atajos de CSS."
   >
+    <SectionTitle>KapiText · mono</SectionTitle>
+    <KapiText>
+      Lo establece la{" "}
+      <KapiText as="span" mono break="word">
+        Ley 18.331, art. 3
+      </KapiText>
+      , sin el recuadro de un código.
+    </KapiText>
     <SectionTitle>KapiText · break</SectionTitle>
     <KapiText break="all" size="sm">
       https://portal.ejemplo.edu/aplicaciones/callback?state=8f14e45fceea167a5a36dedd4bea2543

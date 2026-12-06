@@ -91,3 +91,20 @@ describe("KapiText break", () => {
     expect(screen.getByText(/ejemplo/)).toHaveClass("kapi-text--break-all");
   });
 });
+
+describe("KapiText mono", () => {
+  it("suma la familia monoespaciada sin las primitivas de código", () => {
+    renderKapi(
+      <>
+        <KapiText mono break="word">
+          Ley 18.331, art. 3
+        </KapiText>
+        <KapiText>Texto común</KapiText>
+      </>
+    );
+    const cita = screen.getByText("Ley 18.331, art. 3");
+    expect(cita).toHaveClass("kapi-text--mono", "kapi-text--break-word");
+    expect(cita).not.toHaveClass("kapi-code");
+    expect(screen.getByText("Texto común")).not.toHaveClass("kapi-text--mono");
+  });
+});

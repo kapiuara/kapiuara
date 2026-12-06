@@ -37,6 +37,9 @@
 - **Un `<mark>` suelto toma el aspecto de `KapiHighlight`.** Las coincidencias de búsqueda que una
   app marca a mano con `<mark>` salían con el amarillo del navegador; ahora llevan el fondo de aviso
   suave y la tinta plena del tramo de `KapiHighlight`, AA en los dos temas.
+- **`KapiText mono`**: el texto en la familia monoespaciada (`--kapi-font-mono`), sin el fondo ni el
+  recuadro de `as="code"`, para una cita normativa, un identificador o un hash dentro de un texto. Se
+  combina con `break`. Reemplaza la clase propia de una app.
 
 ### Arreglado
 
