@@ -85,7 +85,8 @@
   border-radius: var(--kapi-radius-xs);
   background: transparent;
   font-size: inherit;
-  font-weight: 600;
+  /* Same weight as the surrounding text, like `KapiAnchor`: a link reads as part of the sentence. */
+  font-weight: inherit;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }

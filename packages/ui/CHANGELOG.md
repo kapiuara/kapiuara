@@ -200,6 +200,9 @@
 
 ### Cambiado
 
+- **`KapiButton variant="link"` toma el peso del texto que lo rodea**, como `KapiAnchor`. Antes iba
+  en 600 y un enlace hecho con botón se veía más pesado que uno hecho con `KapiAnchor` al lado; ahora
+  los dos se leen igual dentro de una oración.
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
   aspecto de ícono gris se aplicaba a todo `<button>` de la columna, así que una papelera `danger` o
   un botón `tonal` salían iguales que el `⋯`. Ahora sólo los botones sueltos lo toman; un
