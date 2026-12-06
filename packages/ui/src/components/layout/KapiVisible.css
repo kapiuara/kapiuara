@@ -1,0 +1,62 @@
+/*
+ * KapiVisible · mostrar u ocultar según el ancho de la VENTANA, con CSS y sin JS (sale bien del
+ * servidor y no parpadea al hidratar). El envoltorio no arma caja (`display: contents`): lo que va
+ * adentro se acomoda como si estuviera suelto en su padre. Oculto es `display: none`, que también lo
+ * saca del árbol de accesibilidad, que es lo que corresponde a algo que no se ve.
+ *
+ * Los umbrales son los de `DEFAULT_BREAKPOINTS` (`gridSpanLogic.ts`); `below` corta en el píxel
+ * anterior (`.98`) para que en el umbral exacto valga sólo `from`. Lo ata `KapiVisible.test.tsx`.
+ */
+.kapi .kapi-visible {
+  display: contents;
+}
+@media (max-width: 575.98px) {
+  .kapi .kapi-visible--from-sm {
+    display: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .kapi .kapi-visible--from-md {
+    display: none;
+  }
+}
+@media (max-width: 991.98px) {
+  .kapi .kapi-visible--from-lg {
+    display: none;
+  }
+}
+@media (max-width: 1199.98px) {
+  .kapi .kapi-visible--from-xl {
+    display: none;
+  }
+}
+@media (max-width: 1399.98px) {
+  .kapi .kapi-visible--from-xxl {
+    display: none;
+  }
+}
+@media (min-width: 576px) {
+  .kapi .kapi-visible--below-sm {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .kapi .kapi-visible--below-md {
+    display: none;
+  }
+}
+@media (min-width: 992px) {
+  .kapi .kapi-visible--below-lg {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .kapi .kapi-visible--below-xl {
+    display: none;
+  }
+}
+@media (min-width: 1400px) {
+  .kapi .kapi-visible--below-xxl {
+    display: none;
+  }
+}
