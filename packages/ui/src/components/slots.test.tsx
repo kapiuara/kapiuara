@@ -1945,11 +1945,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   badge: (m) => ({
-    // `dot` sólo se dibuja con la prop.
+    // `dot` e `icon` sólo se dibujan con su prop.
     renders: [
       {
         ui: (
-          <KapiBadge dot tone="danger" classNames={m}>
+          <KapiBadge dot icon={<svg />} tone="danger" classNames={m}>
             3
           </KapiBadge>
         )

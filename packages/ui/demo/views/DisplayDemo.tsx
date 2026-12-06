@@ -154,6 +154,22 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiBadge plain · estado en línea">
+        <div className="kapi-row">
+          <KapiBadge variant="plain" tone="success" dot>
+            Vigente
+          </KapiBadge>
+          <KapiBadge variant="plain" tone="warning" dot>
+            Modificada
+          </KapiBadge>
+          <KapiBadge variant="plain" tone="danger" dot>
+            Derogada
+          </KapiBadge>
+          <KapiBadge variant="plain" tone="info" icon={<Check />}>
+            Firma electrónica
+          </KapiBadge>
+        </div>
+      </DemoCard>
       <KapiTabs items={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
       {tab === "stat" && (
         <>

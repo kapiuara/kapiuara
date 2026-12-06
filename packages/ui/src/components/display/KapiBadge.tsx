@@ -29,13 +29,17 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
    */
   tone?: KapiToneName | undefined;
   /**
-   * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`.
+   * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`; `plain` = sin
+   * pastilla, texto en tinta y sólo el punto (`dot`) o el ícono (`icon`) en el color del tono: un
+   * estado en línea con su etiqueta (vigencia, firma, estado de un servicio).
    */
   variant?: KapiBadgeAppearance | undefined;
   /** Tamaño: `xs` · `sm` · `md` · `lg` · `xl`. @default "md" */
   size?: KapiBadgeSize | undefined;
   /** Punto de color a la izquierda. */
   dot?: boolean | undefined;
+  /** Ícono a la izquierda (decorativo: el texto dice el estado). Con `plain` toma el color del tono. */
+  icon?: ReactNode;
   /** Contenido del badge (texto corto o número). */
   children?: ReactNode;
   /** Clases por parte (`root`, `dot`). Se suman a las propias. */
@@ -56,6 +60,7 @@ export const badgeClasses = ({
     "kapi-badge",
     family ? "kapi-badge--family" : `kapi-badge--${color}`,
     variant === "solid" && "kapi-badge--solid",
+    variant === "plain" && "kapi-badge--plain",
     `kapi-badge--${size}`,
     className
   ]
@@ -69,6 +74,7 @@ export function KapiBadge({
   variant,
   size = "md",
   dot = false,
+  icon,
   className,
   classNames,
   style,
@@ -96,6 +102,11 @@ export function KapiBadge({
       {...rest}
     >
       {dot && <span {...slot(BADGE_SLOTS, "dot", classNames)} aria-hidden />}
+      {icon != null && (
+        <span {...slot(BADGE_SLOTS, "icon", classNames)} aria-hidden>
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );

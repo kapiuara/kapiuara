@@ -115,6 +115,56 @@
     color: var(--kapi-danger-fg);
   }
 
+  .kapi-badge__icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .kapi-badge__icon > svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  /* `plain`: sin pastilla. La etiqueta en la tinta del texto que la rodea y el color del tono sólo
+     en el punto o el ícono, que no son la única señal: el texto dice el estado. */
+  .kapi-badge.kapi-badge--plain {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+  /* El color del tono viaja en `--kapi-badge-plain`: el gris por defecto con especificidad de
+     `.kapi` sola (`:where`), así cualquier tono le gana sin depender del orden. */
+  :where(.kapi-badge--plain) {
+    --kapi-badge-plain: var(--kapi-muted-2);
+  }
+  .kapi-badge--plain > .kapi-badge__dot {
+    background: var(--kapi-badge-plain);
+  }
+  .kapi-badge--plain > .kapi-badge__icon {
+    color: var(--kapi-badge-plain);
+  }
+  .kapi-badge--plain.kapi-badge--primary {
+    --kapi-badge-plain: var(--kapi-primary);
+  }
+  .kapi-badge--plain.kapi-badge--success {
+    --kapi-badge-plain: var(--kapi-success);
+  }
+  .kapi-badge--plain.kapi-badge--info {
+    --kapi-badge-plain: var(--kapi-info);
+  }
+  .kapi-badge--plain.kapi-badge--warning {
+    --kapi-badge-plain: var(--kapi-warning);
+  }
+  .kapi-badge--plain.kapi-badge--danger {
+    --kapi-badge-plain: var(--kapi-danger);
+  }
+  .kapi-badge--plain.kapi-badge--family {
+    --kapi-badge-plain: var(--kapi-tone);
+  }
+
   /* ---------- KapiAvatar ---------- */
   .kapi-avatar {
     display: inline-flex;

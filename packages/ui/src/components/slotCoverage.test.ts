@@ -1206,7 +1206,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   },
   badge: {
     root: null,
-    dot: "kapi-badge__dot"
+    dot: "kapi-badge__dot",
+    icon: "kapi-badge__icon"
   },
   comment: {
     root: "kapi-comment",
