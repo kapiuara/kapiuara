@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
@@ -41,6 +43,15 @@ describe("KapiTitle (DOM)", () => {
     );
     expect(screen.getByRole("heading", { name: "Uno" })).toHaveClass("kapi-text--4xl");
     expect(screen.getByRole("heading", { name: "Seis" })).toHaveClass("kapi-text--md");
+  });
+
+  it("size 5xl es el tamaño de exhibición, sobre el token --kapi-fs-5xl", () => {
+    renderKapi(<KapiTitle size="5xl">Portada</KapiTitle>);
+    expect(screen.getByRole("heading", { name: "Portada" })).toHaveClass("kapi-text--5xl");
+    const css = readFileSync(join(import.meta.dirname, "typography.css"), "utf8");
+    expect(css).toMatch(/\.kapi-text--5xl \{\s*font-size: var\(--kapi-fs-5xl\)/);
+    const tokens = readFileSync(join(import.meta.dirname, "../../../../tokens/tokens.css"), "utf8");
+    expect(tokens).toMatch(/--kapi-fs-5xl: 36px;/);
   });
 
   it("tone, weight y align cambian las clases", () => {

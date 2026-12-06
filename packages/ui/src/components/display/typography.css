@@ -77,6 +77,11 @@
 .kapi .kapi-text.kapi-text--4xl {
   font-size: var(--kapi-fs-4xl);
 }
+/* Exhibición: el título de una portada. Ningún nivel lo trae por defecto; se pide con size="5xl". */
+.kapi .kapi-text.kapi-text--5xl {
+  font-size: var(--kapi-fs-5xl);
+  line-height: 1.15;
+}
 
 /* `break`: cómo parte una palabra que no entra. */
 .kapi .kapi-text.kapi-text--break-word {

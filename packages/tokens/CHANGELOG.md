@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Agregado
+
+- **`--kapi-fs-5xl` (36px)**: un tamaño de exhibición encima de `--kapi-fs-4xl`, para el título de
+  una portada o una página de presentación. No cambia con el tema ni con la densidad, como el resto
+  de la escala tipográfica.
+
 ## 1.0.2 — 2026-12-05
 
 Igual que la `1.0.1` más los arreglos del script de release y sus tests. La `1.0.0` y la `1.0.1` se

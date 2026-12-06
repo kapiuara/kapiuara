@@ -190,6 +190,10 @@
   etiqueta de una arista se posiciona sola con `x`/`y`, sin estilos en línea en la app. Reemplaza
   las hojas propias de dos diagramas de una app (285 líneas).
 
+- **`KapiTitle size="5xl"` (y `KapiText`)**: un tamaño de exhibición de 36px sobre el token nuevo
+  `--kapi-fs-5xl`, para el título de una portada. Ningún nivel lo trae por defecto. Necesita
+  `@kapiuara/tokens` con ese token.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
