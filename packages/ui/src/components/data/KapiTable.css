@@ -443,6 +443,16 @@
   .kapi-table-shell--card:not(:has(.kapi-tablefoot)) {
     padding-bottom: var(--kapi-space-4);
   }
+  /* Dentro de una `KapiCard` la tabla `card` va plana: su superficie sería una tarjeta dentro de otra.
+     Queda la tabla con su pie y su barra; la superficie la pone la tarjeta. Una app real lo tapaba con
+     su propia regla. Pesa (0,4,0) para ganarle a las dos de arriba sin depender del orden, y la
+     tarjeta va en `:is()` porque es el contexto: la regla es de la tabla, que importa esta hoja. */
+  :is(.kapi-card) .kapi-table-shell.kapi-table-shell--card {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
   /* Footer contenido dentro de la card, separado de las filas por un divisor */
   .kapi-table-shell.kapi-table-shell--card .kapi-tablefoot {
     margin-top: var(--kapi-space-4);

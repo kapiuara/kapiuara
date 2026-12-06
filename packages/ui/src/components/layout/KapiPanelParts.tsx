@@ -23,9 +23,12 @@ type DivProps = HTMLAttributes<HTMLDivElement> & {
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
-/** Etiqueta de sección dentro del panel (mayúsculas chicas). Atributos nativos al `<div>`. */
+/**
+ * Etiqueta de sección dentro del panel (mayúsculas chicas), alineada con el texto de los ítems.
+ * Atributos nativos al `<div>`.
+ */
 export const KapiPanelLabel = ({ className, ...rest }: DivProps) => (
-  <div {...rest} className={joinClasses("kapi-ct", className)} />
+  <div {...rest} className={joinClasses("kapi-ct kapi-ctxlabel", className)} />
 );
 
 /** Separador del panel. Atributos nativos al `<div>`. */

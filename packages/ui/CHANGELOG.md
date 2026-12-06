@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 1.1.0 — sin publicar
+
+### Arreglado
+
+- **El título de un grupo del panel se alinea con el texto de los ítems.** `KapiPanelLabel` y las
+  etiquetas de sección de `KapiContextSections` no tenían relleno lateral y los ítems sí, así que el
+  título arrancaba 12px a la izquierda del texto (medido en Chrome: x=106 contra x=118). Ahora llevan
+  la clase `kapi-ctxlabel`, con el mismo relleno que `.kapi-ctxitem`. `.kapi-ct` no cambia: también
+  es la etiqueta de `KapiStat`. El modo mini los sigue ocultando.
+- **`KapiAppFrame` en el celular pone el cuerpo en columna.** `.kapi-frame__body` era una fila en
+  todos los anchos, así que un `KapiRail` pasado en `panel` (que en el celular es una barra inferior)
+  quedaba al costado del contenido con el ancho entero y el `<main>` se achicaba a 32px. Bajo 769px
+  el riel cae abajo de borde a borde, como en `KapiShell`, y el flotante que reabre un panel plegado
+  se apoya encima de esa barra (`--kapi-ctxslot-fab-floor`), cosa que sólo pasaba con el riel de
+  `KapiShell`. `layout="fixed"` no cambia.
+- **El contenido de `KapiAppFrame` es una columna flex**, como el de `KapiShell`: `KapiStack fill` y
+  `KapiTable fill` toman el alto del `<main>` y scrollea sólo la tabla. Antes era un bloque y `fill`
+  no tenía de quién tomar el alto. Los hijos conservan su alto cuando la página desborda (una regla
+  `flex-shrink: 0` de especificidad cero), así que nada se encoge que antes no se encogiera; lo que
+  pide llenar (`fill`, un `flex: 1` de la app) gana. Diferencia con el bloque: los márgenes verticales
+  entre hijos ya no se colapsan.
+- **`KapiTable card` dentro de una `KapiCard` va plana**: sin relleno, radio, fondo ni sombra, para
+  no dibujar una tarjeta dentro de otra. La tabla conserva su pie y su barra.
+
 ## 1.0.2 — 2026-12-06
 
 ### Arreglado
