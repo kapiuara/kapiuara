@@ -264,6 +264,16 @@
   line-height: var(--kapi-prose-lh);
 }
 
+/* `--ruled`, opt-in por el contenedor: una línea fina bajo cada `h2` deja ver de un vistazo dónde
+   empieza cada parte de una página larga; un `hr` pegado a un `h2` sobra (duplicaría la línea). */
+.kapi .kapi-prose--ruled h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--kapi-line);
+}
+.kapi .kapi-prose--ruled hr:has(+ h2) {
+  display: none;
+}
+
 /* LISTAS DE TAREAS (`- [x]` de GFM): la casilla hace de viñeta. Se reconoce por la estructura y no
    por una clase, así vale con cualquier renderizador (remark-gfm pone `task-list-item`, otros no). */
 .kapi .kapi-prose :is(ul, ol):has(> li > input[type="checkbox"]:first-child) {

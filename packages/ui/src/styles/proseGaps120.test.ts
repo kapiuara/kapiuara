@@ -44,6 +44,11 @@ describe("prose.css: huecos de 1.2.0", () => {
     expect(css).toMatch(/\[role="tabpanel"\]\) > :last-child\s*\{\s*margin-bottom:\s*0/);
   });
 
+  it("--ruled subraya cada h2 y esconde el hr pegado a uno", () => {
+    expect(regla(".kapi .kapi-prose--ruled h2")).toMatch(/border-bottom:\s*1px solid var\(--kapi-line\)/);
+    expect(regla(".kapi .kapi-prose--ruled hr:has(+ h2)")).toMatch(/display:\s*none/);
+  });
+
   it("en papel, todo lo de adentro va en tinta negra y sin fondo (también en tema oscuro)", () => {
     const print = css.slice(css.indexOf("@media print"));
     expect(print).toMatch(

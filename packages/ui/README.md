@@ -303,6 +303,9 @@ la tabla, con `kapi-prose--scroll-tables`). La hoja dibuja el anillo de foco.
 </KapiCallout>
 ```
 
+**Secciones subrayadas.** `kapi-prose--ruled` en el contenedor pone una línea fina bajo cada `h2`
+y esconde el `hr` que quede pegado a uno.
+
 **Listas de tareas y tablas.** Un `<li>` que empieza con una casilla (`- [x]` de GFM) pierde la
 viñeta y la casilla toma el color primario, con cualquier renderizador (se reconoce por estructura,
 no por clase). La alineación por columna de una tabla de Markdown (`:---:`, `---:`) llega como

@@ -11,7 +11,7 @@ export const ProseDemo = () => (
     title="Prosa y notas"
     subtitle="Un documento con prose.css: notas de los cuatro tonos y un bloque de código con la barra compacta."
   >
-    <article className="kapi-prose">
+    <article className="kapi-prose kapi-prose--ruled">
       <h2>Publicar una versión</h2>
       <p>
         El release lo corta un tag. Antes de taggear, el paquete tiene que pasar el gate entero en la máquina
