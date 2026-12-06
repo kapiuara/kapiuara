@@ -1,0 +1,12 @@
+/* KapiDragHandle · el asa de arrastre: el cursor dice que se agarra, y `touch-action: none` deja que
+   el sensor de puntero de la librería de orden (dnd-kit) reciba el arrastre de un dedo en vez de que
+   la página scrollee. Apagada conserva el cursor de botón apagado de la base. */
+.kapi .kapi-btn.kapi-draghandle {
+  touch-action: none;
+}
+.kapi .kapi-btn.kapi-draghandle:not(:disabled, [aria-disabled="true"]) {
+  cursor: grab;
+}
+.kapi .kapi-btn.kapi-draghandle:not(:disabled, [aria-disabled="true"]):active {
+  cursor: grabbing;
+}

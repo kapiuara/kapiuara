@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, FileText, Plus, Save, Trash2, Users } from "lucide-react";
 import {
   KapiButton,
+  KapiDragHandle,
   KapiGrid,
   KapiList,
   KapiStack,
@@ -117,6 +118,16 @@ export const ButtonsDemo = () => (
           <KapiButton variant="outline">Restablecer</KapiButton>
         </div>
       </KapiFieldset>
+    </DemoCard>
+    <DemoCard title="KapiDragHandle · asa para reordenar">
+      <KapiList aria-label="Aplicaciones favoritas">
+        {["Agenda", "Correo"].map((app) => (
+          <li key={app} className="kapi-cluster">
+            <KapiDragHandle aria-label={`Reordenar ${app}`} />
+            <KapiText as="span">{app}</KapiText>
+          </li>
+        ))}
+      </KapiList>
     </DemoCard>
     <DemoCard title="Botón sin aspecto (KapiUnstyledButton)">
       <KapiList aria-label="Normas recientes">
