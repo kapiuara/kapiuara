@@ -3,3 +3,16 @@
 .kapi .kapi-box {
   min-width: 0;
 }
+/* `maxWidth`: la medida. Ocupa el ancho entero hasta el tope (también como ítem de un flex en
+   columna centrado, donde sin `width` se encogería a su contenido). */
+.kapi .kapi-box--measure {
+  width: 100%;
+  max-width: var(--kapi-box-max);
+}
+/* `grow` y `shrink={false}`: el reparto dentro de una fila flex (`KapiCluster`). */
+.kapi .kapi-box--grow {
+  flex: 1;
+}
+.kapi .kapi-box--no-shrink {
+  flex-shrink: 0;
+}

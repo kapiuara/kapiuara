@@ -521,7 +521,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAppFooter`** — Pie de app: `copyright`, `links` y `version`, en tinta apagada.
 - **`KapiAppLauncher`** — Lanzador de apps: botón de grilla que abre los tiles de los productos, con la app actual marcada, «no disponible» y teclado por la grilla. Si la lista se pide al abrir, `loading` muestra la carga (o marca la grilla `aria-busy` si ya hay apps) y `error` + `onRetry` el error con «Reintentar», sin cerrar el panel.
 - **`KapiAuthLayout`** — Marco de las pantallas de acceso (ingresar, 2FA, elegir cuenta): banda de marca y formulario en dos columnas; en el celular, la banda compacta arriba.
-- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
+- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout. `maxWidth` pone la medida (`"sm"`, `"70ch"`); `grow` / `shrink={false}` reparten el ancho dentro de un `KapiCluster`.
 - **`KapiCard`** — Card; con `render` es un enlace, el `<Link>` del router, un `<article>` o un `<section>`.
 - **`KapiCardAction`** — La acción principal de una `KapiCard`, con el área de clic estirada a toda la card; los otros controles de adentro siguen clickeables.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
