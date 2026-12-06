@@ -31,6 +31,13 @@ import { kapiToast } from "@kapiuara/ui";
 import { KapiIconTile } from "../../src/components/display/KapiIconTile";
 import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
+import { KapiImageFrame } from "../../src/components/display/KapiImageFrame";
+
+const LOGO_DEMO =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="32"><rect width="32" height="32" rx="6" fill="#6c4fdf"/><text x="40" y="22" font-family="sans-serif" font-size="16" fill="#6c4fdf">Mi app</text></svg>'
+  );
 import { DemoPage } from "./DemoPage";
 import { useHashRoute } from "../useHashRoute";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
@@ -154,6 +161,13 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiImageFrame · vista previa de un logo">
+        <div className="kapi-row">
+          <KapiImageFrame src={LOGO_DEMO} alt="Logo de ejemplo" />
+          <KapiImageFrame src={LOGO_DEMO} alt="" width={96} height={96} position="center" />
+          <KapiImageFrame alt="" />
+        </div>
+      </DemoCard>
       <DemoCard title="KapiBadge plain · estado en línea">
         <div className="kapi-row">
           <KapiBadge variant="plain" tone="success" dot>

@@ -175,6 +175,7 @@ const {
   KapiUnstyledButton,
   KapiFieldset,
   KapiMiniNav,
+  KapiImageFrame,
   KapiToolbar,
   KapiToolbarSeparator,
   KapiSearchTrigger,
@@ -389,6 +390,7 @@ const entries: Record<string, Entry> = {
   KapiSearchTrigger: { render: (r) => <KapiSearchTrigger {...P} label="Buscar" ref={r} />, tag: "BUTTON" },
   KapiToolbar: { render: (r) => <KapiToolbar {...P} aria-label="Controles" ref={r} />, tag: "DIV" },
   KapiToolbarSeparator: { render: (r) => <KapiToolbarSeparator {...P} ref={r} />, tag: "DIV" },
+  KapiImageFrame: { render: (r) => <KapiImageFrame {...P} alt="" ref={r} />, tag: "DIV" },
   KapiMiniNav: { render: (r) => <KapiMiniNav {...P} aria-label="Secciones" ref={r} />, tag: "UL" },
   KapiFieldset: { render: (r) => <KapiFieldset {...P} ref={r} />, tag: "FIELDSET" },
   KapiUnstyledButton: {

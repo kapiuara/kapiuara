@@ -101,3 +101,5 @@ export type {
   KapiRangeSegment,
   KapiRangeVariant
 } from "./KapiRangeBar";
+export { KapiImageFrame } from "./KapiImageFrame";
+export type { KapiImageFramePosition, KapiImageFrameProps } from "./KapiImageFrame";

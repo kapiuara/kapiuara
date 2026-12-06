@@ -1,0 +1,27 @@
+/* KapiImageFrame: una imagen entera en un marco de medida fija, con el borde, el radio y el fondo
+   de la tarjeta. Las medidas llegan por variables desde las props. */
+.kapi .kapi-imageframe {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: var(--kapi-imageframe-w);
+  height: var(--kapi-imageframe-h);
+  padding: var(--kapi-space-2) var(--kapi-space-4);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
+  background: var(--kapi-card);
+}
+.kapi .kapi-imageframe__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+.kapi[dir="rtl"] .kapi-imageframe__img,
+.kapi [dir="rtl"] .kapi-imageframe__img {
+  object-position: right center;
+}
+.kapi .kapi-imageframe--center .kapi-imageframe__img {
+  object-position: center;
+}

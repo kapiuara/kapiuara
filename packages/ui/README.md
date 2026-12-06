@@ -2451,6 +2451,16 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Vista previa de una imagen: `KapiImageFrame`
+
+Una imagen entera (`contain`) en un marco de medida fija con borde, radio y el fondo de la tarjeta: la
+vista previa de un logo antes de publicarlo. `width`/`height` (default 160×48), `position` `start` o
+`center`. Para verla sobre fondo oscuro, envolvela en `KapiRoot theme="dark"`.
+
+```tsx
+<KapiImageFrame src={logo} alt="" />
+```
+
 ### Barra de controles: `KapiToolbar`
 
 Una fila de controles (`role="toolbar"`) con `KapiToolbarSeparator` entre grupos. `floating` la vuelve
