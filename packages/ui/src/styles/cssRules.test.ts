@@ -137,8 +137,12 @@ const BASE_DIR = join(SRC, "styles");
  * `KapiEventCalendar`, todo lo que usa `inputLogic`; en una hoja co-locada no las recibirían), el
  * `overflow-wrap` de la raíz `.kapi`, el hover de fila de `KapiTable` dentro de
  * `@media (hover: hover)` y `.kapi-tab` en el piso táctil de `touch.css`. Medido después: 94.746.
+ *
+ * Subido a 94.900 el 2026-12-06 (1.1.0) por `.kapi-filters:has(> .kapi-field)`: la fila de filtros
+ * con campos etiquetados alinea por abajo. Va en la base porque `.kapi-filters` es una clase sin
+ * componente (la escribe la app), así que no hay hoja co-locada que la traiga. Medido después: 94.886.
  */
-const BASE_MAX_BYTES = 94_800;
+const BASE_MAX_BYTES = 94_900;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
