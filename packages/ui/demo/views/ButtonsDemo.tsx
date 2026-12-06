@@ -73,6 +73,15 @@ export const ButtonsDemo = () => (
           </KapiUnstyledButton>
         ))}
       </KapiStack>
+      <KapiUnstyledButton fullWidth render={<a href="#fila" />}>
+        <KapiText as="span" tone="primary" size="lg" className="kapi-unstyled-btn__title">
+          Una fila entera que es un enlace (render)
+        </KapiText>
+        <KapiText as="span" muted size="sm">
+          {" "}
+          · Resolución 12/2026
+        </KapiText>
+      </KapiUnstyledButton>
     </DemoCard>
     <DemoCard title="Tamaños">
       <div className="kapi-cluster">

@@ -151,6 +151,11 @@
   y el indicador sigue a la activa en los dos ejes. Para pocas pestañas de nombre largo en una
   columna angosta.
 
+- **`KapiUnstyledButton render`**: la misma pieza sin aspecto dibujada como otro elemento, para una
+  fila entera que es un enlace del router. El enlace no toma el color ni el subrayado de los links;
+  al pasar, subraya lo que lleve `kapi-unstyled-btn__title`. Reemplaza la «fila enlace» con CSS
+  propio de una app.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

@@ -2464,6 +2464,20 @@ de frase (`<span>`, `KapiText as="span"`), como en cualquier `<button>`.
 </KapiUnstyledButton>
 ```
 
+Con `render` la fila entera es un enlace (el `<Link>` del router): no toma el color ni el subrayado de
+los links y, al pasar, subraya lo que lleve la clase `kapi-unstyled-btn__title`.
+
+```tsx
+<KapiUnstyledButton fullWidth render={<Link to={`/normas/${n.id}`} />}>
+  <KapiText tone="primary" className="kapi-unstyled-btn__title">
+    {n.titulo}
+  </KapiText>
+  <KapiText muted size="sm">
+    {n.fecha}
+  </KapiText>
+</KapiUnstyledButton>
+```
+
 Código: en línea es la primitiva `.kapi-code` (`<code className="kapi-code">`); un bloque plano, sin título ni
 botón de copiar, es `<KapiCodeBlock code={json} noCopy />`.
 
