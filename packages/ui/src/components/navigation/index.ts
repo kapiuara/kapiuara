@@ -110,6 +110,8 @@ export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
  * y se guarda la herramienta.
  */
 export { MiniNavItem as KapiMiniNavItem } from "./MiniNavItem";
+export { KapiMiniNav } from "./KapiMiniNav";
+export type { KapiMiniNavProps } from "./KapiMiniNav";
 export type { KapiMiniNavItemClassNames, MiniNavItemProps as KapiMiniNavItemProps } from "./MiniNavItem";
 export { KapiBottomNav, DEFAULT_BOTTOM_NAV_LABELS } from "./KapiBottomNav";
 export type {

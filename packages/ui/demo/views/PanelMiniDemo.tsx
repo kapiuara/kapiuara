@@ -5,6 +5,7 @@ import {
   type KapiContextPanelSection
 } from "../../src/components/navigation/KapiContextPanel";
 import { MiniNavItem as KapiMiniNavItem } from "../../src/components/navigation/MiniNavItem";
+import { KapiMiniNav } from "../../src/components/navigation/KapiMiniNav";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -80,23 +81,17 @@ export const PanelMiniDemo = () => (
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiMiniNavItem suelto">
+    <DemoCard title="KapiMiniNav con KapiMiniNavItem">
       <p>
-        La pieza sola, para cuando la app dibuja su propia tira con <code>useKapiPanelMini</code>. El
-        contenedor necesita la clase <code>kapi-mini-keep</code>: sin ella el modo mini oculta todo lo que no
-        sea una pieza de navegación de kapi.
+        La tira propia, para cuando la app la dibuja con <code>useKapiPanelMini</code>:{" "}
+        <code>KapiMiniNav</code> pone cada ítem en su <code>{"<li>"}</code> y la deja a la vista en el modo
+        mini.
       </p>
-      <ul className="demo-mininav kapi-mini-keep">
-        <li>
-          <KapiMiniNavItem label="Desarrollo" />
-        </li>
-        <li>
-          <KapiMiniNavItem label="Sistemas" active />
-        </li>
-        <li>
-          <KapiMiniNavItem label="Convenios" badge={2} />
-        </li>
-      </ul>
+      <KapiMiniNav className="demo-mininav" aria-label="Unidades">
+        <KapiMiniNavItem label="Desarrollo" />
+        <KapiMiniNavItem label="Sistemas" active />
+        <KapiMiniNavItem label="Convenios" badge={2} />
+      </KapiMiniNav>
     </DemoCard>
   </DemoPage>
 );

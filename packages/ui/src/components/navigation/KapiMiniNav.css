@@ -1,0 +1,10 @@
+/* KapiMiniNav: la tira de un panel plegado, una columna centrada de íconos sin viñetas. */
+.kapi .kapi-mininav {
+  list-style: none;
+  margin: 0;
+  padding: var(--kapi-space-3) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kapi-space-1);
+}

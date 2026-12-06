@@ -472,7 +472,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
-  modo mini, junto con `useKapiPanelMini` y la clase `kapi-mini-keep`.
+  modo mini, junto con `useKapiPanelMini`. **`KapiMiniNav`** es la tira entera: una columna centrada
+  sin viñetas que pone cada ítem en su `<li>` y queda a la vista en el modo mini (lleva
+  `kapi-mini-keep`).
 - **`KapiNav`** — Barra de enlaces (superior o lateral) con aspecto elegible: `variant="underline" | "pills" | "tabs"`,
   como el `nav` de Bootstrap. Contenedor de `KapiNavItem` + `KapiNavLink` (o `items` como forma corta). El activo lleva `aria-current="page"` y la barra o la píldora se desliza.
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
