@@ -94,6 +94,7 @@ export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLa
     side === "left" && i === layout.lastLeft && "is-sticky-last",
     side === "right" && i === layout.firstRight && "is-sticky-first-right",
     c.flex && "is-flex",
+    c.shrink && "is-shrink",
     alignClasses(c.align)
   );
 };

@@ -22,6 +22,21 @@
   que una app de documentos escribía para imprimir. Los enlaces de una `KapiCallout` también salen
   en negro.
 
+- **`shrink`: una columna que se ajusta a su contenido.** En la columna de `KapiTable`
+  (`{ key, label, shrink: true }`) y en `KapiSheetCell`/`KapiSheetHeaderCell`: la columna no recibe
+  el ancho sobrante de la tabla (`width: 1%`, sin partir líneas), así las acciones de una fila o un
+  código corto no se estiran. Reemplaza la clase propia con `width: 1%` que una app ponía en sus
+  celdas de acciones.
+
+### Cambiado
+
+- **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no
+  desborda: `scrollbar-gutter` pasa de `stable` a `auto`. Con la barra fina de la librería, `stable`
+  dejaba una franja vacía de 10px al final de toda tabla corta (medido en Chrome:
+  `offsetWidth - clientWidth` = 10 sin desborde), pegada a la columna de acciones. El precio es un
+  salto de 10px del ancho sólo al cruzar el umbral de desborde. Una app lo pisaba con
+  `.kapi .kapi-tablewrap { scrollbar-gutter: auto }`, que ya se puede borrar.
+
 ## 1.1.0 — 2026-12-06
 
 ### Agregado

@@ -204,12 +204,18 @@ export type KapiSheetCellProps = Omit<TdHTMLAttributes<HTMLTableCellElement>, "a
    * es lo que se quiere para cifras y códigos y no para una descripción.
    */
   wrap?: boolean | undefined;
+  /**
+   * La columna se ajusta a su contenido y no recibe ancho sobrante (`width: 1%`, sin partir líneas): las
+   * acciones de una fila o un código corto. Va en la celda de encabezado y en las de datos de la columna.
+   */
+  shrink?: boolean | undefined;
 };
 
 /** Celda de datos (`<td>`). `colSpan` y `rowSpan` son los nativos. */
 export const KapiSheetCell = ({
   align,
   wrap = false,
+  shrink = false,
   className,
   style,
   ref,
@@ -218,7 +224,7 @@ export const KapiSheetCell = ({
   <td
     ref={ref}
     {...rest}
-    className={joinClasses(wrap && "is-flex", className)}
+    className={joinClasses(wrap && "is-flex", shrink && "is-shrink", className)}
     style={cellStyle(align, style)}
   />
 );
@@ -230,6 +236,8 @@ export type KapiSheetHeaderCellProps = Omit<ThHTMLAttributes<HTMLTableCellElemen
   align?: SheetAlign | undefined;
   /** Deja que el texto parta en varias líneas (por defecto no parte). */
   wrap?: boolean | undefined;
+  /** La columna se ajusta a su contenido y no recibe ancho sobrante (ver `KapiSheetCell`). */
+  shrink?: boolean | undefined;
   /**
    * A qué describe el encabezado. Por defecto sale de DONDE está: `col` dentro de `KapiSheetHead`,
    * `row` en el cuerpo o el pie (la etiqueta de una fila, «Total activo»). Se puede pisar con
@@ -242,6 +250,7 @@ export type KapiSheetHeaderCellProps = Omit<ThHTMLAttributes<HTMLTableCellElemen
 export const KapiSheetHeaderCell = ({
   align,
   wrap = false,
+  shrink = false,
   scope,
   className,
   style,
@@ -254,7 +263,7 @@ export const KapiSheetHeaderCell = ({
       ref={ref}
       {...rest}
       scope={scope ?? (section === "head" ? "col" : "row")}
-      className={joinClasses(wrap && "is-flex", className)}
+      className={joinClasses(wrap && "is-flex", shrink && "is-shrink", className)}
       style={cellStyle(align, style)}
     />
   );

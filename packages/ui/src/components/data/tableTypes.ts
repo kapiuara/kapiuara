@@ -36,6 +36,11 @@ type KapiTableColumnBase<T> = {
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean | undefined;
   /**
+   * Se ajusta a su contenido y no recibe ancho sobrante (`width: 1%`, sin partir líneas): una columna de
+   * acciones o de un código corto que no debe estirarse cuando la tabla es más ancha que sus columnas.
+   */
+  shrink?: boolean | undefined;
+  /**
    * Alineación del contenido de la celda y del encabezado. `start`/`end` siguen la dirección del texto
    * (en RTL, `end` es la izquierda): una columna de números alineada al fin en LTR queda a la derecha y
    * en RTL a la izquierda.

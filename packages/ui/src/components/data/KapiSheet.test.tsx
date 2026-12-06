@@ -142,6 +142,29 @@ describe("KapiSheet", () => {
     expect(screen.getByRole("cell")).toHaveClass("is-flex");
   });
 
+  it("`shrink` ajusta la columna a su contenido en el encabezado y en la celda; por defecto no", () => {
+    renderKapi(
+      <KapiSheet caption="x">
+        <KapiSheetHead>
+          <KapiSheetRow>
+            <KapiSheetHeaderCell>Nombre</KapiSheetHeaderCell>
+            <KapiSheetHeaderCell shrink>Acciones</KapiSheetHeaderCell>
+          </KapiSheetRow>
+        </KapiSheetHead>
+        <KapiSheetBody>
+          <KapiSheetRow>
+            <KapiSheetCell>Ana</KapiSheetCell>
+            <KapiSheetCell shrink>Editar</KapiSheetCell>
+          </KapiSheetRow>
+        </KapiSheetBody>
+      </KapiSheet>
+    );
+    expect(screen.getByRole("columnheader", { name: "Acciones" })).toHaveClass("is-shrink");
+    expect(screen.getByRole("cell", { name: "Editar" })).toHaveClass("is-shrink");
+    expect(screen.getByRole("columnheader", { name: "Nombre" })).not.toHaveClass("is-shrink");
+    expect(screen.getByRole("cell", { name: "Ana" })).not.toHaveClass("is-shrink");
+  });
+
   it("className, style, id y ref van a la superficie visible; el resto de atributos, a la tabla", () => {
     const ref = createRef<HTMLDivElement>();
     const { container } = renderKapi(

@@ -60,9 +60,21 @@
   flex-direction: column;
 }
 
-/* Gutter estable: el ancho del contenido no salta cuando aparece/desaparece la barra vertical */
-.kapi .kapi-tablewrap {
-  scrollbar-gutter: stable;
+/*
+ * Sin `scrollbar-gutter: stable`, a propósito. Reservaba el carril de la barra vertical en TODA
+ * tabla, aunque no scrolleara: una franja vacía de 10px al final de cada tabla corta, que se lee
+ * como una barra y queda pegada a la columna de acciones. Medido en Chrome con la barra fina de la
+ * librería (`scrollbar-width: thin`): `offsetWidth - clientWidth` daba 10 con `stable` y 0 con
+ * `auto` sin desborde. Lo que `stable` evitaba es un salto de 10px del ancho SÓLO al cruzar el
+ * umbral (filtrar de muchas filas a pocas); el carril vacío, en cambio, estaba siempre. Una app lo
+ * pisaba con `.kapi .kapi-tablewrap { scrollbar-gutter: auto }`.
+ */
+
+/* `shrink` (columna de `KapiTable`, celda de `KapiSheet`): la columna se ajusta a su contenido y no
+   recibe el ancho sobrante de una tabla al 100%; las acciones de una fila no se estiran. */
+.kapi .kapi-table2 :is(th, td).is-shrink {
+  width: 1%;
+  white-space: nowrap;
 }
 
 /* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
