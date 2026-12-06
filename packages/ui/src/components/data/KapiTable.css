@@ -252,6 +252,16 @@
 .kapi .kapi-table2.kapi-table2--plain tbody tr:nth-child(even) :is(td, th) {
   background: var(--kapi-card);
 }
+/* The plain rule above outranks the base hover and selection rules, so on even rows they lost:
+   hovering highlighted every other row. Restate both for plain tables with equal weight. */
+@media (hover: hover) {
+  .kapi .kapi-table2.kapi-table2--plain.kapi-table2--hover tbody tr:hover :is(td, th) {
+    background: var(--kapi-primary-soft);
+  }
+}
+.kapi .kapi-table2.kapi-table2--plain tbody tr.is-selected :is(td, th) {
+  background: var(--kapi-primary-soft);
+}
 /* Row hover only where a pointer hovers: on touch a tap leaves `:hover` stuck on the row. */
 @media (hover: hover) {
   .kapi .kapi-table2--hover tbody tr:hover th {

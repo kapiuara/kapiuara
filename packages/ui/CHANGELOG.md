@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 1.4.1 — 2026-12-06
+
+### Corregido
+
+- **Plain tables (`striped={false}`) highlight every row on hover.** The rule that paints even rows with the card colour outranked the hover and selection rules, so only odd rows lit up. Both now reach every row of `KapiDataTable`, `KapiTable` and `KapiSheet` without stripes.
+
 ## 1.4.0 — 2026-12-06
 
 ### Agregado
