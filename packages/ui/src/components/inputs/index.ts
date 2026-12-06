@@ -12,6 +12,8 @@ export type {
   KapiButtonTone
 } from "./KapiButton";
 export { KapiIconButton } from "./KapiIconButton";
+export { KapiUnstyledButton } from "./KapiUnstyledButton";
+export type { KapiUnstyledButtonProps } from "./KapiUnstyledButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
 export { KapiInput, DEFAULT_INPUT_LABELS } from "./KapiInput";
 export type {

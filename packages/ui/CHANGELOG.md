@@ -46,6 +46,12 @@
   primario. Para encima del título de un documento. Reemplaza las anulaciones de `.kapi-link`
   dentro de las migas que escribía una app.
 
+- **`KapiUnstyledButton`: un `<button>` sin aspecto propio.** Sin fondo, borde ni relleno, con la
+  letra, el color y la alineación de donde está, `type="button"` por defecto y el anillo de foco del
+  sistema; `fullWidth` lo vuelve un bloque a todo el ancho. Es la parte accionable de algo que se
+  dibuja con otros componentes adentro (un ítem de una lista maestro-detalle). Reemplaza el reset de
+  botón que una app escribía a mano.
+
 ### Cambiado
 
 - **El área con scroll de `KapiTable` y `KapiSheet` ya no reserva el carril de la barra** cuando no

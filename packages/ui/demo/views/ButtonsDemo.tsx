@@ -4,6 +4,8 @@ import {
   KapiButton,
   KapiGrid,
   KapiStack,
+  KapiText,
+  KapiUnstyledButton,
   type KapiButtonAppearance,
   type KapiButtonTone
 } from "@kapiuara/ui";
@@ -60,6 +62,17 @@ export const ButtonsDemo = () => (
           </KapiButton>
         </KapiStack>
       </KapiGrid>
+    </DemoCard>
+    <DemoCard title="Botón sin aspecto (KapiUnstyledButton)">
+      <KapiStack gap="xs" role="list">
+        {["Reglamento de compras", "Uso de canales de comunicación"].map((titulo) => (
+          <KapiUnstyledButton key={titulo} role="listitem" fullWidth>
+            <KapiText as="span" weight="semibold">
+              {titulo}
+            </KapiText>
+          </KapiUnstyledButton>
+        ))}
+      </KapiStack>
     </DemoCard>
     <DemoCard title="Tamaños">
       <div className="kapi-cluster">

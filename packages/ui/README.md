@@ -2399,6 +2399,24 @@ Antes `variant` llevaba las dos cosas; los valores combinados se quitaron en 0.2
 | `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
 | `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
 
+### Botón sin aspecto: `KapiUnstyledButton`
+
+Un `<button type="button">` sin fondo, borde ni relleno, con la letra, el color y la alineación de donde está:
+la parte accionable de algo que se dibuja con otros componentes adentro (un ítem de una lista maestro-detalle).
+Conserva el anillo de foco del sistema; `fullWidth` lo vuelve un bloque a todo el ancho. Adentro va contenido
+de frase (`<span>`, `KapiText as="span"`), como en cualquier `<button>`.
+
+```tsx
+<KapiUnstyledButton fullWidth aria-current={activa} onClick={() => elegir(n.id)}>
+  <KapiText as="span" weight="semibold">
+    {n.titulo}
+  </KapiText>
+</KapiUnstyledButton>
+```
+
+Código: en línea es la primitiva `.kapi-code` (`<code className="kapi-code">`); un bloque plano, sin título ni
+botón de copiar, es `<KapiCodeBlock code={json} noCopy />`.
+
 ### Botones a lo ancho: `fullWidth` + `justify`
 
 Una lista vertical de accesos lleva botones del mismo ancho con el ícono y el texto al inicio, así los
