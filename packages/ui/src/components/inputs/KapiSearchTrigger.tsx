@@ -7,7 +7,11 @@ import "./KapiSearchTrigger.css";
 export type KapiSearchTriggerProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Ref al `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined;
-  /** El texto del disparador («Buscar en la wiki»); también es su nombre accesible. */
+  /**
+   * El texto del disparador («Buscar en la wiki»). Es también su nombre accesible, y sale del texto
+   * visible (sin `aria-label`), así el nombre siempre contiene lo que se ve; en el celular el texto
+   * queda sólo para lectores de pantalla.
+   */
   label: string;
   /**
    * El atajo que abre la búsqueda, como se lee («Ctrl K»): se dibuja con `.kapi-kbd`. Para que lo
@@ -34,17 +38,9 @@ export function KapiSearchTrigger({
   ...rest
 }: KapiSearchTriggerProps) {
   return (
-    <button
-      {...rest}
-      ref={ref}
-      type={type}
-      aria-label={rest["aria-label"] ?? label}
-      className={joinClasses("kapi-searchtrigger", className)}
-    >
+    <button {...rest} ref={ref} type={type} className={joinClasses("kapi-searchtrigger", className)}>
       <Search size={16} aria-hidden="true" />
-      <span className="kapi-searchtrigger__label" aria-hidden="true">
-        {label}
-      </span>
+      <span className="kapi-searchtrigger__label">{label}</span>
       {shortcut !== undefined && (
         <kbd className="kapi-kbd kapi-searchtrigger__kbd" aria-hidden="true">
           {shortcut}
