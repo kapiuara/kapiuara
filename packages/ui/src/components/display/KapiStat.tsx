@@ -3,6 +3,7 @@ import { KapiIconTile, type KapiIconTileSize, type KapiIconTileTone } from "./Ka
 import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
+import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import "./display.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
@@ -12,7 +13,7 @@ import { STAT_SLOTS } from "./statSlots";
 export type KapiStatClassNames = KapiClassNames<"stat">;
 
 export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
-  /** Ref al `<div>` raíz. */
+  /** Ref al `<div>` raíz (con `href` o `render`, al elemento que se dibuja). */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Rótulo en versalitas (ej. "Inscriptos"). */
   label: ReactNode;
@@ -32,6 +33,19 @@ export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   iconSize?: KapiIconTileSize | undefined;
   /** Clases por parte (`root`, `label`, `body`, `value`, `note`). Se suman a las propias. */
   classNames?: KapiStatClassNames | undefined;
+  /**
+   * Destino: la tarjeta entera se dibuja como un enlace nativo (`<a href>`), con el anillo de foco
+   * del sistema, la sombra de hover y el color de texto de la tarjeta (no el de los links). Para el
+   * `<Link>` del router, `render`.
+   */
+  href?: string | undefined;
+  /**
+   * Dibuja OTRO elemento con las clases y el contenido de la tarjeta, como en `KapiCard`: el `<Link>`
+   * del router (`render={<Link to="/inscriptos" />}`), un `<a>` o un `<section>`. Se suman
+   * `className`, `style`, los handlers (primero los del elemento) y el resto del passthrough. Gana
+   * sobre `href`. Una tarjeta enlace no lleva controles adentro (un enlace no puede contener otro).
+   */
+  render?: KapiRender | undefined;
 };
 
 /** Tarjeta de KPI. Agrupalas en un `.kapi-statgrid` para una fila responsive. */
@@ -47,6 +61,9 @@ export function KapiStat({
   className,
   classNames,
   style,
+  href,
+  render,
+  ref,
   ...rest
 }: KapiStatProps) {
   // Una familia registrada llega como variables locales; una sin registrar avisa y cae al default.
@@ -67,21 +84,23 @@ export function KapiStat({
       {note != null && <div {...slot(STAT_SLOTS, "note", classNames, "kapi-muted")}>{note}</div>}
     </>
   );
-  return (
-    <div
-      {...slot(STAT_SLOTS, "root", classNames, statClasses({ tone: family.tone, hasIcon, className }))}
-      // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
-      style={family.style ? { ...family.style, ...style } : style}
-      {...rest}
-    >
-      {hasIcon ? (
-        <>
-          <KapiIconTile icon={icon} tone={tonoDelTile} soft={iconSoft} size={iconSize} />
-          <div {...slot(STAT_SLOTS, "body", classNames)}>{content}</div>
-        </>
-      ) : (
-        content
-      )}
-    </div>
+  const body = hasIcon ? (
+    <>
+      <KapiIconTile icon={icon} tone={tonoDelTile} soft={iconSoft} size={iconSize} />
+      <div {...slot(STAT_SLOTS, "body", classNames)}>{content}</div>
+    </>
+  ) : (
+    content
   );
+  const propias: SlotProps = {
+    ...slot(STAT_SLOTS, "root", classNames, statClasses({ tone: family.tone, hasIcon, className })),
+    // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
+    style: family.style ? { ...family.style, ...style } : style,
+    ...rest
+  };
+  // Con `render` el destino lo pone el elemento del consumidor: un `href` acá lo pisaría.
+  if (render === undefined && href !== undefined) {
+    return renderSlot(<a href={href} />, propias, { ref, children: body }, (props) => <a {...props} />);
+  }
+  return renderSlot(render, propias, { ref, children: body }, (props) => <div {...props} />);
 }

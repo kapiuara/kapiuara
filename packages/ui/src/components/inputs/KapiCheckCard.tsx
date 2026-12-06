@@ -19,6 +19,12 @@ export type KapiCheckCardProps = Omit<
   label: ReactNode;
   /** Subtítulo / detalle. */
   description?: ReactNode;
+  /**
+   * Ícono (lucide) a la izquierda del texto, después del control. Decorativo (`aria-hidden`): la
+   * tarjeta se nombra con su título y detalle. Toma el color del texto de la tarjeta, también en
+   * oscuro, y no se achica cuando el texto es largo.
+   */
+  icon?: ReactNode;
   /** Estado marcado. Controla también el resaltado de la tarjeta, por eso es obligatorio. */
   checked: boolean;
   /**
@@ -52,6 +58,7 @@ export const checkCardClasses = (
 export const KapiCheckCard = ({
   label,
   description,
+  icon,
   checked,
   type = "checkbox",
   invalid,
@@ -77,6 +84,11 @@ export const KapiCheckCard = ({
   return (
     <label className={checkCardClasses(checked, className, type)}>
       <input ref={ref} type={type} checked={checked} {...rest} {...a11y} required={required} />
+      {icon != null && (
+        <span {...slot(CHECK_CARD_SLOTS, "icon", classNames)} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <div>
         <div {...slot(CHECK_CARD_SLOTS, "title", classNames)}>{label}</div>
         {description != null && (
