@@ -111,3 +111,22 @@ export const resolveWidth = (width: KapiWidth | undefined): string | undefined =
   if (width === "full") return "100%";
   return isKapiWidthName(width) ? `var(--kapi-width-${width})` : width;
 };
+
+/**
+ * Named heights by use (`--kapi-height-*` in `@kapiuara/tokens`): `row` (the floor of a status row,
+ * 64px), `panel` (a viewer inside a card, `min(52vh, 460px)`) and `viewer` (the main viewer of a page,
+ * `min(70vh, 640px)`).
+ */
+export type KapiHeightName = "row" | "panel" | "viewer";
+
+/** A height: a name by use, or a number (px) or CSS length as the deprecated escape hatch. */
+export type KapiHeight = KapiHeightName | number | (string & {});
+
+const HEIGHT_NAMES: ReadonlySet<string> = new Set<KapiHeightName>(["row", "panel", "viewer"]);
+
+/** The CSS value of a height: a name becomes its token, a number px, any other string passes through. */
+export const resolveHeight = (height: KapiHeight | undefined): string | undefined => {
+  if (height === undefined) return undefined;
+  if (typeof height === "number") return `${height}px`;
+  return HEIGHT_NAMES.has(height) ? `var(--kapi-height-${height})` : height;
+};

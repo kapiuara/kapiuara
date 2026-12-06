@@ -16,7 +16,14 @@ export type { KapiLabelsOverride } from "./components/labelsLogic";
 export type { KapiCustomTones, KapiFamilyTone, KapiTone, KapiToneName } from "./components/tone";
 export type { KapiRender } from "./components/renderSlot";
 // La escala de tamaños compartida: `size`, `gap`/`pad` y `width` de todos los componentes.
-export type { KapiControlSize, KapiSize, KapiSpace, KapiWidth } from "./components/scaleLogic";
+export type {
+  KapiControlSize,
+  KapiHeight,
+  KapiHeightName,
+  KapiSize,
+  KapiSpace,
+  KapiWidth
+} from "./components/scaleLogic";
 // Override por partes: el catálogo de partes (contrato, ver `slotCatalog.ts`) y sus tipos.
 export { KAPI_SLOTS } from "./components/slotCatalog";
 export type { KapiClassNames, KapiSlotComponent, KapiSlotName } from "./components/slotCatalog";

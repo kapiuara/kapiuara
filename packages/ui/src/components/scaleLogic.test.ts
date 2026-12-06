@@ -8,6 +8,7 @@ import {
   isKapiSize,
   KAPI_WIDTH_PX,
   resolveSpace,
+  resolveHeight,
   resolveWidth,
   withControlSize
 } from "./scaleLogic";
@@ -63,5 +64,21 @@ describe("anchos con nombre", () => {
     for (const [name, px] of Object.entries(KAPI_WIDTH_PX)) {
       expect(new RegExp(`--kapi-width-${name}:\\s*(\\d+)px`).exec(css)?.[1], name).toBe(String(px));
     }
+  });
+});
+
+describe("resolveHeight", () => {
+  it("un nombre de uso lee su token; número = px; otro string pasa tal cual", () => {
+    expect(resolveHeight("row")).toBe("var(--kapi-height-row)");
+    expect(resolveHeight("panel")).toBe("var(--kapi-height-panel)");
+    expect(resolveHeight("viewer")).toBe("var(--kapi-height-viewer)");
+    expect(resolveHeight(64)).toBe("64px");
+    expect(resolveHeight("26rem")).toBe("26rem");
+    expect(resolveHeight(undefined)).toBeUndefined();
+  });
+
+  it("cada nombre existe en tokens.css", () => {
+    const css = readFileSync(join(import.meta.dirname, "../../../tokens/tokens.css"), "utf8");
+    for (const name of ["row", "panel", "viewer"]) expect(css).toContain(`--kapi-height-${name}:`);
   });
 });

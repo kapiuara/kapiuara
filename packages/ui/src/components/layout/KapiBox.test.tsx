@@ -183,3 +183,18 @@ describe("KapiBox maxWidth con nombre de uso", () => {
     expect(screen.getByTestId("n").style.getPropertyValue("--kapi-box-max")).toBe("var(--kapi-width-narrow)");
   });
 });
+
+describe("minHeight con nombre de uso", () => {
+  it("row, panel y viewer leen sus tokens en KapiBox, KapiStack y KapiCluster", () => {
+    renderKapi(
+      <>
+        <KapiCluster data-testid="c" minHeight="row" />
+        <KapiStack data-testid="s" minHeight="viewer" />
+        <KapiBox data-testid="b" minHeight="panel" />
+      </>
+    );
+    expect(screen.getByTestId("c").style.minHeight).toBe("var(--kapi-height-row)");
+    expect(screen.getByTestId("s").style.minHeight).toBe("var(--kapi-height-viewer)");
+    expect(screen.getByTestId("b").style.minHeight).toBe("var(--kapi-height-panel)");
+  });
+});

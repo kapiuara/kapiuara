@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, Ref } from "react";
+import type { KapiHeight } from "../scaleLogic";
 import { stackProps, type KapiAlign, type KapiGap, type KapiLayoutElement } from "./layoutPrimitives";
 import "./layout-primitives.css";
 
@@ -28,10 +29,11 @@ export type KapiStackProps = HTMLAttributes<HTMLElement> & {
    */
   fill?: boolean | undefined;
   /**
-   * Alto mínimo: número = px o largo CSS (`"60vh"`). Reserva el lugar de algo que llega después, así
+   * Alto mínimo: un nombre de uso (`"row"` 64px, `"panel"` un visor dentro de una tarjeta, `"viewer"`
+   * el visor principal de la página). Número = px o largo CSS siguen andando, en desuso. Reserva el lugar de algo que llega después, así
    * el layout no salta. Gana sobre el `min-height: 0` de `fill`.
    */
-  minHeight?: number | string | undefined;
+  minHeight?: KapiHeight | undefined;
 };
 
 /** Pila vertical (flex column). */

@@ -13,6 +13,10 @@ defecto cambian. Ver «Migración a 2.0» al final de esta sección.
   `KapiModal`/`KapiOffcanvas width`…). Leen los tokens nuevos `--kapi-width-narrow|form|reading`.
   `KapiSplit` suma `sideWidth="narrow" | "normal" | "wide"` (unos filtros, un índice, un panel) y
   `mainWidth="reading"` (tipo nuevo `KapiSplitSideWidth`). Los números siguen andando, en desuso.
+- **Altos con nombre de uso: `row` (64px), `panel` (`min(52vh, 460px)`) y `viewer`
+  (`min(70vh, 640px)`)** en `minHeight` de `KapiBox`, `KapiStack` y `KapiCluster` y en `height` de
+  `KapiViewport`, `KapiFlowFrame` y `KapiFileViewer` (tipos nuevos `KapiHeight` y `KapiHeightName`).
+  Leen los tokens nuevos `--kapi-height-*`. Los números siguen andando, en desuso.
 
 ## 1.4.1 — 2026-12-06
 

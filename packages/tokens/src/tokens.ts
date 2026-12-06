@@ -103,6 +103,9 @@ export type KapiTokenName =
   | "--kapi-width-narrow"
   | "--kapi-width-form"
   | "--kapi-width-reading"
+  | "--kapi-height-row"
+  | "--kapi-height-panel"
+  | "--kapi-height-viewer"
   | "--kapi-scroll-offset"
   | "--kapi-lh-tight"
   | "--kapi-lh-normal"
@@ -340,6 +343,10 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-width-narrow": "420px",
   "--kapi-width-form": "620px",
   "--kapi-width-reading": "720px",
+  /** Altos con nombre de uso: el piso de una fila de estado (row), un visor dentro de una tarjeta (panel: un diagrama, un archivo) y un visor principal de la página (viewer: un PDF, un circuito). Los de visor se acotan al alto de la ventana para no empujar el resto fuera de vista. */
+  "--kapi-height-row": "64px",
+  "--kapi-height-panel": "min(52vh, 460px)",
+  "--kapi-height-viewer": "min(70vh, 640px)",
   /** Aire arriba de un destino de ancla (`#seccion`, un salto del índice): el título no queda pegado al borde ni debajo de una cabecera pegajosa. Una app con cabecera sticky lo sube a su alto. */
   "--kapi-scroll-offset": "12px",
   /** Interlineado: tight para títulos y rótulos, normal para la interfaz, relaxed para la prosa y loose para la lectura larga de un texto normativo. */

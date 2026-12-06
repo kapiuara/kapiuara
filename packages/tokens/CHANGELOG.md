@@ -8,6 +8,9 @@
   `--kapi-width-reading` (720px)**: un formulario corto o un aviso, un formulario de una columna y la
   medida de lectura de un texto largo. Los usan los `maxWidth`/`contentWidth` con nombre de
   `@kapiuara/ui`.
+- **Altos con nombre de uso: `--kapi-height-row` (64px), `--kapi-height-panel` (`min(52vh, 460px)`)
+  y `--kapi-height-viewer` (`min(70vh, 640px)`)**: el piso de una fila de estado, un visor dentro de
+  una tarjeta y el visor principal de una página.
 
 ## 1.2.0 — 2026-12-06
 

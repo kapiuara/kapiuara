@@ -157,5 +157,11 @@ export const LayoutPrimitivesDemo = () => (
         <Box>reading · el texto largo al lado de unos filtros, en la medida de lectura</Box>
       </KapiSplit>
     </DemoCard>
+    <DemoCard title="2.0 · altos con nombre: minHeight row">
+      <KapiCluster minHeight="row" className="kapi-card">
+        <KapiBadge>row</KapiBadge>
+        La fila no baja de 64px y su contenido queda centrado.
+      </KapiCluster>
+    </DemoCard>
   </DemoPage>
 );

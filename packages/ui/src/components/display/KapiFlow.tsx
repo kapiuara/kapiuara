@@ -4,6 +4,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import type { KapiTone } from "../tone";
 import { lengthValue } from "../layout/layoutPrimitives";
+import { resolveHeight, type KapiHeight } from "../scaleLogic";
 import { FLOW_NODE_SLOTS } from "./flowNodeSlots";
 import "./KapiFlow.css";
 
@@ -22,10 +23,11 @@ export type KapiFlowFrameProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al marco. */
   ref?: Ref<HTMLDivElement> | undefined;
   /**
-   * Alto del marco (React Flow llena a su contenedor): número = px o largo CSS (`"min(52vh, 460px)"`).
+   * Alto del marco (React Flow llena a su contenedor): un nombre de uso (`"panel"` dentro de una
+   * tarjeta, `"viewer"` el diagrama principal de la página); número = px o largo CSS, en desuso.
    * @default "min(60vh, 520px)"
    */
-  height?: number | string | undefined;
+  height?: KapiHeight | undefined;
   /** Fondo del lienzo. @default "card" */
   surface?: KapiFlowFrameSurface | undefined;
 };
@@ -54,7 +56,7 @@ export function KapiFlowFrame({
       ref={ref}
       className={joinClasses("kapi-flow", surface === "surface" && "kapi-flow--surface", className)}
       style={
-        height === undefined ? style : ({ "--kapi-flow-h": lengthValue(height), ...style } as CSSProperties)
+        height === undefined ? style : ({ "--kapi-flow-h": resolveHeight(height), ...style } as CSSProperties)
       }
     />
   );
