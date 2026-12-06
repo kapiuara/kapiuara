@@ -147,6 +147,10 @@
   lo que hace falta en una celda de tabla (`overflow-wrap` no baja su ancho mínimo y la tabla se
   ensanchaba); `word` sólo la palabra que no entra. Tipo nuevo `KapiTextBreak`.
 
+- **`KapiTabs wrap`**: las pestañas que no entran bajan de renglón en vez de scrollear de costado,
+  y el indicador sigue a la activa en los dos ejes. Para pocas pestañas de nombre largo en una
+  columna angosta.
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El

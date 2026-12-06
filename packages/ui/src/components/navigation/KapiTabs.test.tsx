@@ -131,3 +131,16 @@ describe("KapiTabs (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiTabs wrap", () => {
+  it("suma kapi-tabs--wrap a la lista; por defecto no", () => {
+    const items = [
+      { id: "a", label: "Uno" },
+      { id: "b", label: "Dos" }
+    ];
+    const { rerender } = renderKapi(<KapiTabs items={items} aria-label="T" />);
+    expect(screen.getByRole("tablist")).not.toHaveClass("kapi-tabs--wrap");
+    rerender(<KapiTabs items={items} aria-label="T" wrap />);
+    expect(screen.getByRole("tablist")).toHaveClass("kapi-tabs--wrap");
+  });
+});

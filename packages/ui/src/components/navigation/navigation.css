@@ -271,6 +271,11 @@
 /* KapiTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
 .kapi {
   /* Geometría, visibilidad y transición: regla compartida del indicador en kapi.css. */
+  /* `wrap`: las que no entran bajan de renglón; el indicador sigue a la activa en los dos ejes. */
+  .kapi-tabs.kapi-tabs--wrap {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
   .kapi-tabs__indicator {
     border-radius: var(--kapi-radius-sm);
     background: var(--kapi-card);

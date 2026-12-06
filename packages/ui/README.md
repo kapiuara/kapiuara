@@ -485,7 +485,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSkipLink`** — «Saltar al contenido», visible sólo con foco; mueve el foco al destino (o al primer `<main>`).
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
-- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom…
+- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Con `wrap` las que no entran bajan de renglón en vez de scrollear de costado.
 - **`KapiEdgeTab`** — Marcador anclado al borde de la ventana, siempre visible. `side` lógico (`start`/`end`), resuelto por el CSS con `inset-inline-*`. No se desplaza en hover: lo prohíbe el invariante de `motionLifts.test.ts`; cambia la sombra.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
