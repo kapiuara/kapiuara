@@ -73,6 +73,13 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
    * bloquearla, no pases destino.
    */
   unavailable?: boolean | undefined;
+  /**
+   * Sólo el área de medios: para un `logo` que ya trae el nombre escrito. El nombre no se repite a la
+   * vista (queda para lectores de pantalla y sigue siendo el nombre de la acción), `meta` y
+   * `description` no se dibujan, y las `actions` flotan en la esquina de abajo del medio en vez de
+   * ocupar una franja propia.
+   */
+  logoOnly?: boolean | undefined;
   /** Textos fijos (`unavailable`; el aviso de pestaña nueva sale de la clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiProductCardLabels & KapiLinkLabels> | undefined;
   /**
@@ -114,6 +121,7 @@ export function KapiProductCard({
   render,
   onClick,
   unavailable = false,
+  logoOnly = false,
   labels,
   className,
   classNames,
@@ -138,9 +146,14 @@ export function KapiProductCard({
   const tx = useLabels("productCard", DEFAULT_PRODUCT_CARD_LABELS, labels);
   const baseId = useId();
   const statusId = unavailable ? `${baseId}-status` : undefined;
-  const descId = description != null ? `${baseId}-desc` : undefined;
+  const descId = description != null && !logoOnly ? `${baseId}-desc` : undefined;
   const hasAction = href !== undefined || render !== undefined || onClick !== undefined;
-  const root = slot(PRODUCT_CARD_SLOTS, "root", classNames, productCardClasses({ unavailable, className }));
+  const root = slot(
+    PRODUCT_CARD_SLOTS,
+    "root",
+    classNames,
+    productCardClasses({ unavailable, logoOnly, className })
+  );
 
   return (
     <KapiCard
@@ -185,18 +198,20 @@ export function KapiProductCard({
             aria-describedby={productCardDescribedBy([statusId, descId])}
             {...(onClick ? { onClick } : {})}
           >
-            {name}
+            {/* Con `logoOnly` el nombre sólo se oculta a la vista: el enlace sigue en el flujo y su
+                `::after` sigue estirando el clic a toda la card. */}
+            {logoOnly ? <span className="kapi-sr-only">{name}</span> : name}
           </KapiCardAction>
         ) : (
-          <span {...slot(PRODUCT_CARD_SLOTS, "name", classNames)}>{name}</span>
+          <span {...slot(PRODUCT_CARD_SLOTS, "name", classNames, logoOnly && "kapi-sr-only")}>{name}</span>
         )}
-        {meta != null && <span {...slot(PRODUCT_CARD_SLOTS, "meta", classNames)}>{meta}</span>}
+        {meta != null && !logoOnly && <span {...slot(PRODUCT_CARD_SLOTS, "meta", classNames)}>{meta}</span>}
         {unavailable && (
-          <span {...slot(PRODUCT_CARD_SLOTS, "status", classNames)} id={statusId}>
+          <span {...slot(PRODUCT_CARD_SLOTS, "status", classNames, logoOnly && "kapi-sr-only")} id={statusId}>
             {tx.unavailable}
           </span>
         )}
-        {description != null && (
+        {description != null && !logoOnly && (
           <p {...slot(PRODUCT_CARD_SLOTS, "description", classNames)} id={descId}>
             {description}
           </p>

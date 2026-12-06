@@ -10,9 +10,21 @@ export const productInitial = (name: string): string => {
 /** Classes of a product card's root (added to the `KapiCard` ones). */
 export const productCardClasses = ({
   unavailable = false,
+  logoOnly = false,
   className
-}: { unavailable?: boolean | undefined; className?: string | undefined } = {}): string =>
-  ["kapi-productcard", unavailable && "kapi-productcard--unavailable", className].filter(Boolean).join(" ");
+}: {
+  unavailable?: boolean | undefined;
+  logoOnly?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
+  [
+    "kapi-productcard",
+    unavailable && "kapi-productcard--unavailable",
+    logoOnly && "kapi-productcard--logo-only",
+    className
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 /** `aria-describedby` of the primary action: the ids present, in order; none gives `undefined`. */
 export const productCardDescribedBy = (ids: ReadonlyArray<string | undefined>): string | undefined => {

@@ -643,6 +643,16 @@ hueco, no un caso particular.
 - Es CSS: sale bien del servidor y no parpadea al hidratar. El envoltorio no arma caja (`display: contents`).
 - Oculto es `display: none`, así que tampoco se lee. Para decidir en JS, `useMediaQuery`.
 
+## Tile de producto sólo con el logo (`KapiProductCard logoOnly`)
+
+Cuando el `logo` ya trae el nombre escrito, `logoOnly` deja sólo el área de medios: el nombre no se repite a la
+vista (sigue nombrando la acción para lectores de pantalla), `meta` y `description` no se dibujan y las
+`actions` flotan en la esquina de abajo del medio.
+
+```tsx
+<KapiProductCard name="Agenda" logo={logoAgenda} href="/agenda" logoOnly actions={<KapiIconButton … />} />
+```
+
 ## Lo que se usa SIN componentes
 
 La librería no es sólo componentes: exporta **lógica pura y hooks** que un front reescribe en cada

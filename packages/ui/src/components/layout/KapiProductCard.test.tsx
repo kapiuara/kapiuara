@@ -157,4 +157,35 @@ describe("KapiProductCard", () => {
     expect(container.querySelector(".kapi-productcard__logo")).not.toBeNull();
     expect(container.querySelector(".kapi-productcard__symbol")).toBeNull();
   });
+
+  it("logoOnly: el nombre sigue nombrando la acción pero sólo para lectores; sin meta ni bajada", async () => {
+    const { container } = renderKapi(
+      <KapiProductCard
+        name="Gestión"
+        logo="/logo.svg"
+        href="/gestion"
+        meta="v2"
+        description="Trámites internos"
+        actions={<button type="button">Docs</button>}
+        logoOnly
+      />
+    );
+    const card = container.querySelector(".kapi-productcard")!;
+    expect(card).toHaveClass("kapi-productcard--logo-only");
+    const link = screen.getByRole("link", { name: "Gestión" });
+    expect(link.querySelector(".kapi-sr-only")).toHaveTextContent("Gestión");
+    expect(link).not.toHaveAttribute("aria-describedby");
+    expect(screen.queryByText("v2")).toBeNull();
+    expect(screen.queryByText("Trámites internos")).toBeNull();
+    expect(screen.getByRole("button", { name: "Docs" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin logoOnly no cambia: nombre visible, meta y bajada", () => {
+    renderKapi(<KapiProductCard name="Gestión" href="/g" meta="v2" description="Trámites" />);
+    const link = screen.getByRole("link", { name: "Gestión" });
+    expect(link.querySelector(".kapi-sr-only")).toBeNull();
+    expect(screen.getByText("v2")).toBeInTheDocument();
+    expect(screen.getByText("Trámites")).toBeInTheDocument();
+  });
 });
