@@ -254,6 +254,18 @@
     font-size: inherit;
     cursor: pointer;
   }
+  /* `muted`: migas de contexto. Dos clases para ganarle a `.kapi-breadcrumb b` (base) y a la del
+     piso táctil sin depender del orden de las hojas. */
+  .kapi-breadcrumb.kapi-breadcrumb--muted .kapi-link {
+    color: var(--kapi-muted);
+    font-weight: 500;
+  }
+  .kapi-breadcrumb.kapi-breadcrumb--muted .kapi-link:hover {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-breadcrumb.kapi-breadcrumb--muted b {
+    color: var(--kapi-ink-2);
+  }
 }
 
 /* KapiTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
