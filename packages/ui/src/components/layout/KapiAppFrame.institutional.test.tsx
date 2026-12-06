@@ -107,6 +107,16 @@ describe("KapiAppFrame · contentWidth", () => {
     expect(container.querySelector(".kapi-frame__column")).toHaveClass("kapi-frame__column--full");
   });
 
+  it("footer goes inside the content, after the page; without it there is none", () => {
+    const { container, rerender } = renderKapi(<KapiAppFrame>x</KapiAppFrame>);
+    expect(container.querySelector(".kapi-frame__footer")).toBeNull();
+    rerender(<KapiAppFrame footer={<p>Institución</p>}>x</KapiAppFrame>);
+    const pie = container.querySelector(".kapi-frame__footer");
+    expect(pie?.tagName).toBe("FOOTER");
+    expect(pie?.parentElement).toHaveClass("kapi-frame__content");
+    expect(pie?.previousElementSibling).toHaveClass("kapi-frame__column");
+  });
+
   it("`classNames.column` reaches the column", () => {
     const { container } = renderKapi(
       <KapiAppFrame contentWidth="md" classNames={{ column: "mi-columna" }}>

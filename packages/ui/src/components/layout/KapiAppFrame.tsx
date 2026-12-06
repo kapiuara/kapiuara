@@ -122,6 +122,12 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * relleno de abajo (`--kapi-bottomnav-space`).
    */
   bottomNav?: ReactNode;
+  /**
+   * Pie del contenido (el de una página pública: enlaces, la institución). Va dentro del `<main>`,
+   * después de la página, y queda abajo de todo aunque la página sea corta: el contenido pasa a
+   * columna y la página toma el alto que sobra. Con una página larga, aparece al final del scroll.
+   */
+  footer?: ReactNode;
   /** Clases por parte: `classNames={{ content: "mi-contenido" }}`. Se suman a las propias. */
   classNames?: KapiAppFrameClassNames | undefined;
 };
@@ -189,6 +195,7 @@ export function KapiAppFrame({
   contentId,
   contentWidth,
   bottomNav,
+  footer,
   className,
   classNames,
   style,
@@ -242,6 +249,7 @@ export function KapiAppFrame({
           >
             {children}
           </div>
+          {footer != null && <footer {...slot(FRAME_SLOTS, "footer", classNames)}>{footer}</footer>}
         </Contenido>
         {panelRight}
       </div>

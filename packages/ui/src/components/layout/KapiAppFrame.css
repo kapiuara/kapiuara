@@ -126,6 +126,21 @@
   display: contents;
 }
 
+/* `footer`: el contenido pasa a columna y la página (la columna, aunque no tenga ancho) toma el alto
+   que sobra, así el pie queda abajo de todo en una página corta. */
+.kapi .kapi-frame__content:has(> .kapi-frame__footer) {
+  display: flex;
+  flex-direction: column;
+}
+.kapi .kapi-frame__content:has(> .kapi-frame__footer) > .kapi-frame__column {
+  display: block;
+  flex: 1 0 auto;
+}
+.kapi .kapi-frame__footer {
+  flex-shrink: 0;
+  margin-top: var(--kapi-frame-pad, var(--kapi-space-8));
+}
+
 /* Sin cabecera el marco sigue siendo el mismo flex: no hace falta otra variante. */
 .kapi .kapi-frame--sin-cabecera .kapi-frame__body {
   flex: 1;

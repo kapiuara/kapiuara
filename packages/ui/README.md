@@ -516,7 +516,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 
 ### Estructura (36)
 
-- **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea.
+- **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea. `footer` es el pie del contenido: queda abajo de todo en una página corta y al final del scroll en una larga.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail, o anclado a un disparador propio (`triggerRef`) fuera del rail (`placement`).
 - **`KapiAccountButton`** — Disparador de cuenta (avatar + nombre + chevron) que abre `KapiAccountMenu` anclado a sí mismo, fuera del riel; en el celular queda el avatar solo.
