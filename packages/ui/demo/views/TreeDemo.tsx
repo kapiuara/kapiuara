@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Building2, Folder } from "lucide-react";
-import { KapiTree, type KapiTreeNode } from "@kapiuara/ui";
+import { KapiGrid, KapiTree, type KapiTreeNode } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -50,6 +50,31 @@ const UNITS: KapiTreeNode[] = [
   },
   { id: "biblioteca", label: "Biblioteca Central" }
 ];
+
+/* Un índice de documentos con nombres largos: el caso de `wrap`, `guides` y `strongRoots`. */
+const DOCS: KapiTreeNode[] = [
+  {
+    id: "normas",
+    label: "Normas y procedimientos",
+    children: [
+      {
+        id: "comunicacion",
+        label: "Comunicación y normas de uso de los canales institucionales",
+        children: [
+          { id: "correo", label: "Correo electrónico y listas de distribución internas" },
+          { id: "redes", label: "Redes sociales" }
+        ]
+      },
+      { id: "compras", label: "Compras y contrataciones menores al umbral de licitación" }
+    ]
+  },
+  {
+    id: "guias",
+    label: "Guías",
+    children: [{ id: "alta", label: "Alta de usuarios" }]
+  }
+];
+const DOCS_OPEN = ["normas", "comunicacion", "guias"];
 
 /** Simula pedir los institutos al servidor la primera vez que se expande el nodo. */
 /* Un pedido que tarda, y que para `centros` falla siempre: así el demo muestra las dos salidas, que
@@ -140,6 +165,21 @@ export const TreeDemo = () => {
       title="Árbol"
       subtitle="KapiTree: jerarquías (unidades, especialidades) con teclado completo, selección simple o múltiple y carga diferida."
     >
+      <DemoCard title="Navegación de documentos: wrap, guides y strongRoots">
+        <KapiGrid min={240} gap="lg">
+          <KapiTree aria-label="Documentos (por defecto)" nodes={DOCS} defaultExpandedIds={DOCS_OPEN} />
+          <KapiTree
+            aria-label="Documentos (wrap, guides, strongRoots)"
+            nodes={DOCS}
+            defaultExpandedIds={DOCS_OPEN}
+            defaultSelectedIds={["correo"]}
+            wrap
+            guides
+            strongRoots
+          />
+        </KapiGrid>
+      </DemoCard>
+
       <DemoCard title="Unidades (selección simple)">
         <div style={{ maxWidth: 420 }}>
           <KapiTree

@@ -538,6 +538,40 @@
     padding-inline: var(--kapi-space-1);
     height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
   }
+  /* `wrap`: la etiqueta entera, en renglones; el chevron se queda arriba, con el primero. */
+  .kapi-tree--wrap .kapi-tree__row {
+    align-items: flex-start;
+  }
+  .kapi-tree--wrap .kapi-tree__label {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    /* Centra el primer renglón contra el alto del chevron (`--kapi-space-11`). */
+    padding-block: calc((var(--kapi-space-11) - 1.35em) / 2);
+  }
+  /* `guides`: una línea por grupo, bajo el chevron del padre. El grupo hereda `--kapi-tree-level`
+     del `<li>` del padre, así que la cuenta es la misma que la sangría de su fila. */
+  .kapi-tree--guides .kapi-tree__group {
+    position: relative;
+  }
+  .kapi-tree--guides .kapi-tree__group::before {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: calc(
+      var(--kapi-space-2) + var(--kapi-space-11) / 2 + (var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9)
+    );
+    border-inline-start: 1px solid var(--kapi-line);
+    pointer-events: none;
+  }
+  /* `strongRoots`: el primer nivel en seminegrita y tinta plena; el seleccionado conserva lo suyo. */
+  .kapi-tree--strong-roots
+    .kapi-tree__item[aria-level="1"]:not(.kapi-tree__item--selected)
+    > .kapi-tree__row {
+    color: var(--kapi-ink);
+    font-weight: 600;
+  }
   .kapi-tree__sr {
     position: absolute;
     width: 1px;

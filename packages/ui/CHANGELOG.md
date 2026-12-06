@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 1.2.0 — sin publicar
+
+### Agregado
+
+- **`KapiTree` suma `wrap`, `guides` y `strongRoots`** para árboles de navegación. `wrap` parte las
+  etiquetas largas en renglones en vez de cortarlas con «…» (el chevron queda con el primero);
+  `guides` dibuja una línea vertical por grupo bajo el chevron del padre (sin efecto con `virtual`);
+  `strongRoots` pone el primer nivel en seminegrita y tinta plena, sin tocar el seleccionado. Son
+  clases modificadoras de la raíz (`kapi-tree--wrap`, `kapi-tree--guides`, `kapi-tree--strong-roots`)
+  y reemplazan las anulaciones de `.kapi-tree__*` que una app escribía para su índice de documentos.
+  El nivel `--kapi-tree-level` pasa de la fila al `<li>` que la envuelve, así el grupo de hijos lo
+  hereda del padre.
+
 ## 1.1.0 — 2026-12-06
 
 ### Agregado

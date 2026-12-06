@@ -372,4 +372,33 @@ describe("KapiTree (DOM)", () => {
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("treeitem", { name: /Rectorado/ })).toHaveFocus();
   });
+
+  it("wrap, guides and strongRoots add their modifier classes to the root; none by default", () => {
+    const { rerender } = renderKapi(<KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} />);
+    const tree = screen.getByTestId("t");
+    expect(tree.className).not.toMatch(/kapi-tree--(wrap|guides|strong-roots)/);
+    rerender(<KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} wrap guides strongRoots />);
+    expect(screen.getByTestId("t")).toHaveClass(
+      "kapi-tree--wrap",
+      "kapi-tree--guides",
+      "kapi-tree--strong-roots"
+    );
+  });
+
+  it("guides is ignored in virtual mode, which draws a flat list without groups", () => {
+    renderKapi(<KapiTree aria-label="Unidades" data-testid="t" nodes={NODES} virtual guides />);
+    expect(screen.getByTestId("t")).not.toHaveClass("kapi-tree--guides");
+  });
+
+  it("the level lives on the wrapping <li>, so a group inherits its parent's level for the guide", () => {
+    const { container } = renderKapi(
+      <KapiTree aria-label="Unidades" nodes={NODES} defaultExpandedIds={["fac", "ing"]} guides />
+    );
+    const group = item("Ingeniería").parentElement!.querySelector<HTMLElement>(":scope > .kapi-tree__group")!;
+    expect(group.parentElement!.style.getPropertyValue("--kapi-tree-level")).toBe("2");
+    const sistemasLi = item("Sistemas").parentElement!;
+    expect(sistemasLi.tagName).toBe("LI");
+    expect(sistemasLi.style.getPropertyValue("--kapi-tree-level")).toBe("3");
+    expect(container.querySelector(".kapi-tree__row[style]")).toBeNull();
+  });
 });
