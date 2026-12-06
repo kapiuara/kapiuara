@@ -160,6 +160,10 @@
   mínimo del navegador), con `legend` opcional. Para nombrar un grupo o apagar de una vez todos los
   controles de adentro con `disabled`. Reemplaza el «fieldset plano» con CSS propio de una app.
 
+- **`KapiMiniNav`**: la tira de un panel plegado que dibuja la app (`useKapiPanelMini`), una columna
+  centrada de `KapiMiniNavItem` sin viñetas, cada uno en su `<li>`, que el modo mini deja a la vista.
+  Reemplaza la lista con CSS propio que escribía cada app (y el propio demo).
+
 ### Cambiado
 
 - **La columna de acciones de `KapiTable`/`KapiDataTable` ya no apaga los `KapiButton`.** El
