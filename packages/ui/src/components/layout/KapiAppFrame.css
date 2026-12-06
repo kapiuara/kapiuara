@@ -282,3 +282,58 @@
     margin-inline-end: 0;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Impresión: en papel el marco no es una caja del alto de la ventana que scrollea adentro, es un
+   documento que fluye. La raíz, el marco, el cuerpo y el contenido crecen con lo que tienen; la
+   cabecera y los paneles (navegación, filtros) no se imprimen; y el contenido va a todo el ancho,
+   sin el engaste de `surface="inset"`, sin el relleno que reserva `layout="fixed"` para la cabecera
+   y el panel, y sin el tope de `contentWidth`. Vale para cualquier página, no sólo para un
+   documento: lo que nadie quiere en papel es el chrome. Lo demás que la app no quiera impreso
+   lleva `kapi-noprint`.
+
+   Las reglas tienen la especificidad de las que pisan (`.kapi .kapi-frame--… > … > …`) y van
+   después en la hoja: sin `!important`, así la app todavía puede decidir otra cosa.
+   --------------------------------------------------------------------------- */
+@media print {
+  .kapi:not(.kapi--embed):has(> .kapi-frame) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .kapi .kapi-frame {
+    display: block;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    background: none;
+  }
+
+  .kapi .kapi-frame > .kapi-frame__header,
+  .kapi .kapi-frame > .kapi-frame__body > :not(.kapi-frame__content),
+  .kapi .kapi-frame .kapi-noprint {
+    display: none;
+  }
+
+  .kapi .kapi-frame > .kapi-frame__body {
+    display: block;
+    min-height: 0;
+  }
+
+  .kapi .kapi-frame > .kapi-frame__body > .kapi-frame__content {
+    overflow: visible;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .kapi .kapi-frame .kapi-frame__column {
+    max-width: none;
+  }
+}

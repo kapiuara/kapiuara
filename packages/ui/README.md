@@ -307,9 +307,15 @@ la tabla, con `kapi-prose--scroll-tables`). La hoja dibuja el anillo de foco.
 los enlaces externos (`http…`) muestran su URL entre paréntesis; títulos, bloques de código, filas,
 figuras y notas no se parten entre páginas; el código se parte en renglones en vez de cortarse; y
 el chrome interactivo no se imprime: el botón de copiar de `KapiCodeBlock`, `KapiToc` y todo lo que
-la app marque con la clase `kapi-noprint`. Dentro de `KapiShell` la raíz y el `<main>` dejan de
-medir una pantalla y crecen con el contenido, y el rail y los paneles no se imprimen. Las reglas
-que miran fuera del bloque se activan sólo en una página que tiene un `.kapi-prose`.
+la app marque con la clase `kapi-noprint`. Las reglas que miran fuera del bloque se activan sólo
+en una página que tiene un `.kapi-prose`.
+
+**El marco impreso, con o sin prosa.** `KapiAppFrame` y `KapiShell` traen su propio `@media print`:
+la raíz, el marco y el contenido dejan de medir una pantalla y crecen con lo que tienen; la
+cabecera, el rail, los paneles y sus botones no se imprimen; y el contenido va a todo el ancho, sin
+el engaste de `surface="inset"`, sin el relleno de `layout="fixed"` y sin el tope de
+`contentWidth`. Sin `!important`: no hace falta pisar `.kapi-frame*` desde la app. Lo demás que no
+deba salir en papel lleva `kapi-noprint`.
 
 **Ojo con lo que se dice de WCAG.** El criterio 1.4.12 **no** exige un `line-height` de 1.5 de base:
 exige que el contenido no se pierda cuando el usuario **fuerza** 1.5×. Varias guías lo citan mal.
