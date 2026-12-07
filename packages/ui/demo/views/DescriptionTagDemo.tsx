@@ -85,6 +85,13 @@ export const DescriptionTagDemo = () => {
           Sin viñetas ni relleno; <code>divided</code> suma relleno a cada fila y una línea entre filas.
         </span>
       </DemoCard>
+      <DemoCard title='2.2 · KapiList divided density="relaxed": filas con avatar y dos renglones'>
+        <KapiList divided density="relaxed" aria-label="Personas">
+          <li>Fernández, Lucía · Ingeniería</li>
+          <li>Pérez, Ana · Derecho</li>
+          <li>Rodríguez, Beto · Medicina</li>
+        </KapiList>
+      </DemoCard>
     </DemoPage>
   );
 };
