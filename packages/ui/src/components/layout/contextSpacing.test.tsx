@@ -73,3 +73,18 @@ describe("2.0: el espacio lo decide el contexto", () => {
     expect(screen.getByTestId("s").style.gap).toBe("10px");
   });
 });
+
+describe("2.2: density none, dos renglones de un mismo dato", () => {
+  it("pega la pila, la fila y la grilla", () => {
+    expect(CSS).toMatch(
+      /\.kapi-stackx\.kapi-stackx--none,\s*\.kapi-clusterx\.kapi-clusterx--none \{\s*gap: 0;/
+    );
+    expect(regla("  .kapi-gridx.kapi-gridx--none")).toContain("--kapi-gridx-gap: 0px;");
+  });
+
+  it("llega como clase", () => {
+    renderKapi(<KapiStack data-testid="s" density="none" />);
+    expect(screen.getByTestId("s")).toHaveClass("kapi-stackx--none");
+    expect(screen.getByTestId("s").style.gap).toBe("");
+  });
+});

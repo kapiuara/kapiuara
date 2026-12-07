@@ -11,10 +11,11 @@ export type KapiAlign = "start" | "center" | "end" | "stretch";
 
 /**
  * Densidad de una primitiva de layout: el mismo componente en otro contexto, con nombre y sin número.
- * `compact` junta (rótulo y valor, una fila de insignias), `relaxed` separa (secciones de una página,
+ * `none` pega (dos renglones de un mismo dato: el nombre y su documento en una celda, una cifra y su
+ * rótulo), `compact` junta (rótulo y valor, una fila de insignias), `relaxed` separa (secciones de una página,
  * una lista de tarjetas). Sin `density`, el gap que corresponde a su contexto.
  */
-export type KapiLayoutDensity = "compact" | "relaxed";
+export type KapiLayoutDensity = "none" | "compact" | "relaxed";
 export type KapiClusterAlign = KapiAlign | "baseline";
 export type KapiClusterJustify = "start" | "center" | "end" | "between";
 

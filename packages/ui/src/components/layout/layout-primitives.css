@@ -116,6 +116,14 @@
 
 /* density: el mismo componente en otro contexto, con nombre y sin número. Gana sobre el contexto. */
 .kapi {
+  /* `none`: dos renglones de un mismo dato (nombre y documento, cifra y rótulo), sin aire entre ellos. */
+  .kapi-stackx.kapi-stackx--none,
+  .kapi-clusterx.kapi-clusterx--none {
+    gap: 0;
+  }
+  .kapi-gridx.kapi-gridx--none {
+    --kapi-gridx-gap: 0px;
+  }
   .kapi-stackx.kapi-stackx--compact {
     gap: var(--kapi-space-3);
   }

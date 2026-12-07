@@ -11,7 +11,7 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz de la grilla. */
   ref?: Ref<HTMLDivElement> | undefined;
   /**
-   * Densidad con nombre: `compact` junta, `relaxed` separa. Sin esto, el espacio lo decide el
+   * Densidad con nombre: `none` pega (dos renglones de un dato), `compact` junta, `relaxed` separa. Sin esto, el espacio lo decide el
    * contexto (la columna de la página, un formulario, un diálogo, una pila dentro de otra).
    */
   density?: KapiLayoutDensity | undefined;
