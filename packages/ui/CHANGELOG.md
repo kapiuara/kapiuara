@@ -22,6 +22,10 @@
 - **`KapiContextSlot resizeRange="normal" | "wide"`** (tipo nuevo `KapiContextSlotResizeRange`):
   entre qué anchos se arrastra un panel `resizable`, con nombre. `normal` 200–420px (el de siempre),
   `wide` 300–560px para un panel de lectura. `minWidth`/`maxWidth` siguen andando, en desuso, y ganan.
+- **`KapiField width` y `minWidth` con nombre** (tipo nuevo `KapiFieldWidth`): el ancho del dato en
+  una fila de filtros, `xs` 120px (un número, un código), `sm` 160px (una fecha, un rol), `md` 240px
+  (un nombre, un estado), `lg` 360px (una búsqueda, un título) y `full`. Los nombres nunca pasan el
+  ancho disponible (`min(…, 100%)`). Los números siguen andando, en desuso.
 
 ### Cambiado
 

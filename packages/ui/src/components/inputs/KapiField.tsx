@@ -71,12 +71,17 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Solo lectura: el control que va adentro se enfoca y se copia, pero no se edita ni se abre. */
   readOnly?: boolean | undefined;
   /**
-   * Ancho del campo (número = px, string tal cual: `"20rem"`). Para una fila de filtros
-   * (`.kapi-filters`) o un `KapiCluster`, sin `style` inline.
+   * Ancho del campo, según el dato que lleva: `"xs"` 120px (un número, un código corto), `"sm"` 160px
+   * (una fecha, un rol), `"md"` 240px (un nombre, un estado), `"lg"` 360px (una búsqueda, un título),
+   * `"full"` todo el ancho. Los nombres nunca pasan el ancho disponible (`min(…, 100%)`). Para una
+   * fila de filtros o un `KapiCluster`. Número = px o largo CSS siguen andando, en desuso.
    */
-  width?: number | string | undefined;
-  /** Ancho mínimo del campo (número = px, string tal cual): en una fila que baja de línea, no se achica de ahí. */
-  minWidth?: number | string | undefined;
+  width?: KapiFieldWidth | number | (string & {}) | undefined;
+  /**
+   * Ancho mínimo del campo, con los mismos nombres que `width`: en una fila que baja de línea, no se
+   * achica de ahí. Número = px o largo CSS siguen andando, en desuso.
+   */
+  minWidth?: KapiFieldWidth | number | (string & {}) | undefined;
   /**
    * Crece con el espacio libre de la fila: `true` reparte en partes iguales (`flex: 1`), un número es
    * la proporción (`grow={2}` toma el doble que un `grow`). Junto con `minWidth`, el campo se estira
@@ -88,20 +93,40 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
 };
 
 /**
+ * Anchos con nombre de un campo, según el dato: `xs` 120px (un número, un código corto), `sm` 160px
+ * (una fecha, un rol), `md` 240px (un nombre, un estado), `lg` 360px (una búsqueda, un título) y
+ * `full` (todo el ancho).
+ */
+export type KapiFieldWidth = "xs" | "sm" | "md" | "lg" | "full";
+
+const FIELD_WIDTHS: Readonly<Record<KapiFieldWidth, string>> = {
+  xs: "min(120px, 100%)",
+  sm: "min(160px, 100%)",
+  md: "min(240px, 100%)",
+  lg: "min(360px, 100%)",
+  full: "100%"
+};
+
+const fieldWidthValue = (width: KapiFieldWidth | number | string): string | undefined =>
+  typeof width === "string" && width in FIELD_WIDTHS
+    ? FIELD_WIDTHS[width as KapiFieldWidth]
+    : lengthValue(width);
+
+/**
  * Estilo de tamaño del contenedor: sólo las propiedades pedidas, y el `style` del consumidor encima
  * (gana en la misma propiedad). Sin nada pedido devuelve el `style` tal cual.
  */
 const fieldSizeStyle = (
-  width: number | string | undefined,
-  minWidth: number | string | undefined,
+  width: KapiFieldWidth | number | string | undefined,
+  minWidth: KapiFieldWidth | number | string | undefined,
   grow: boolean | number | undefined,
   style: CSSProperties | undefined
 ): CSSProperties | undefined => {
   const flex = grow === true ? 1 : typeof grow === "number" ? grow : undefined;
   if (width === undefined && minWidth === undefined && flex === undefined) return style;
   return {
-    ...(width === undefined ? {} : { width: lengthValue(width) }),
-    ...(minWidth === undefined ? {} : { minWidth: lengthValue(minWidth) }),
+    ...(width === undefined ? {} : { width: fieldWidthValue(width) }),
+    ...(minWidth === undefined ? {} : { minWidth: fieldWidthValue(minWidth) }),
     ...(flex === undefined ? {} : { flex }),
     ...style
   };
