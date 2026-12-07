@@ -7,6 +7,10 @@
 - **`density="none"`** en `KapiStack`, `KapiCluster` y `KapiGrid`: sin aire entre los hijos, para
   dos renglones de un mismo dato (el nombre y su documento en una celda, una cifra y su rótulo).
   Reemplaza `gap={0}`. Con avatar, nombre y detalle sigue siendo `KapiPerson`.
+- **`KapiList density`** en una lista `divided`: el alto de las filas con nombre, `relaxed` 12px
+  arriba y abajo (una fila con avatar y dos renglones: personas, aplicaciones), `compact` 4px y
+  `none` sin relleno; sin `density`, los 8px de siempre. Reemplaza el `padY` extra de la app en cada
+  fila.
 
 ### Cambiado
 

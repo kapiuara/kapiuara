@@ -1,4 +1,5 @@
 import type { HTMLAttributes, Ref } from "react";
+import type { KapiLayoutDensity } from "../layout/layoutPrimitives";
 import { joinClasses } from "../rootProps";
 import "./KapiList.css";
 
@@ -14,8 +15,14 @@ export type KapiListProps = HTMLAttributes<HTMLUListElement | HTMLOListElement> 
    * @default "ul"
    */
   as?: KapiListElement | undefined;
-  /** Filas con relleno vertical y una línea `--kapi-border` entre ellas. */
+  /** Filas con relleno vertical (8px) y una línea `--kapi-border` entre ellas. */
   divided?: boolean | undefined;
+  /**
+   * Alto de las filas de una lista `divided`, con nombre: `relaxed` 12px arriba y abajo (una fila con
+   * avatar y dos renglones, como un listado de personas o aplicaciones), `compact` 4px, `none` sin
+   * relleno. Sin esto, 8px.
+   */
+  density?: KapiLayoutDensity | undefined;
   /**
    * Marcador de cada ítem: `none` (sin viñeta), `disc` (viñeta) o `decimal` (números, con `as="ol"`).
    * Con marcador, la lista lleva la sangría para que la viñeta quede dentro de su caja.
@@ -31,6 +38,7 @@ export type KapiListMarker = "none" | "disc" | "decimal";
 export function KapiList({
   as = "ul",
   divided = false,
+  density,
   marker = "none",
   className,
   children,
@@ -45,6 +53,7 @@ export function KapiList({
       className={joinClasses(
         "kapi-list",
         divided && "kapi-list--divided",
+        divided && density !== undefined && `kapi-list--${density}`,
         marker !== "none" && `kapi-list--${marker}`,
         className
       )}

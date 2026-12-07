@@ -23,6 +23,16 @@
   .kapi-list--divided > li {
     padding-block: var(--kapi-space-4);
   }
+  /* `density`: el alto de las filas con nombre. */
+  .kapi-list--divided.kapi-list--none > li {
+    padding-block: 0;
+  }
+  .kapi-list--divided.kapi-list--compact > li {
+    padding-block: var(--kapi-space-2);
+  }
+  .kapi-list--divided.kapi-list--relaxed > li {
+    padding-block: var(--kapi-space-6);
+  }
   .kapi-list--divided > li + li {
     border-top: 1px solid var(--kapi-border);
   }

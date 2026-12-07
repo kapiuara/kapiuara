@@ -70,3 +70,27 @@ describe("KapiList (CSS)", () => {
     expect(CSS).toMatch(/\.kapi-list\.kapi-list--disc\s*\{[^}]*list-style:\s*disc/);
   });
 });
+
+describe("KapiList density", () => {
+  it("relaxed da filas de 12px arriba y abajo; sólo con divided", () => {
+    renderKapi(
+      <>
+        <KapiList divided density="relaxed" aria-label="Personas">
+          <li>Ana</li>
+        </KapiList>
+        <KapiList density="relaxed" aria-label="Sin líneas">
+          <li>Beto</li>
+        </KapiList>
+      </>
+    );
+    expect(screen.getByRole("list", { name: "Personas" })).toHaveClass(
+      "kapi-list--divided",
+      "kapi-list--relaxed"
+    );
+    expect(screen.getByRole("list", { name: "Sin líneas" })).not.toHaveClass("kapi-list--relaxed");
+    const css = readFileSync(join(import.meta.dirname, "KapiList.css"), "utf8");
+    expect(css).toMatch(
+      /\.kapi-list--divided\.kapi-list--relaxed > li \{\s*padding-block: var\(--kapi-space-6\);/
+    );
+  });
+});
