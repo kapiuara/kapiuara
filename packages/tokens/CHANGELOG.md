@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/tokens
 
-## Sin publicar
+## 1.5.0 — 2026-12-07
 
 ### Agregado
 
