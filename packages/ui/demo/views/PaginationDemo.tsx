@@ -23,6 +23,7 @@ export const PaginationDemo = () => {
   const [page2, setPage2] = useState(3);
   const [page3, setPage3] = useState(1);
   const [page4, setPage4] = useState(2);
+  const [page5, setPage5] = useState(10);
 
   return (
     <DemoPage title="Paginación" subtitle="KapiPagination: paginador standalone sobre computePagination.">
@@ -94,6 +95,20 @@ export const PaginationDemo = () => {
             onPageChange={setPage3}
           />
         </KapiLocaleProvider>
+      </div>
+
+      <SectionTitle>2.1 · numbered sin siblings: en un teléfono suelta los vecinos sola</SectionTitle>
+      <div className="kapi-card">
+        <KapiPagination
+          aria-label="Paginación que se adapta al ancho"
+          variant="numbered"
+          showRange={false}
+          showEdges={false}
+          page={page5}
+          pageSize={10}
+          total={200}
+          onPageChange={setPage5}
+        />
       </div>
     </DemoPage>
   );

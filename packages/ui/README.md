@@ -455,7 +455,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiEventCalendar`** — Calendario de eventos: un mes con lo que pasa cada día, y una lista del mismo mes.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
-- **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página).
+- **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página). En `variant="numbered"`, sin `siblings` la tira suelta sola los vecinos de la página actual en una pantalla angosta (≤767px).
 - **`KapiScatterChart`** — Gráfico de dispersión: dos ejes numéricos, una nube de puntos. Su eje no arranca en cero a propósito.
 - **`KapiSheet`** — Tabla semántica de marcado propio: `<KapiSheet>` envuelve a `KapiSheetHead`, `KapiSheetBody` y `KapiSheetFoot`, con `colSpan` y `rowSpan` nativos.
 - **`KapiSheetBody`** — Cuerpo de la tabla (`<tbody>`).

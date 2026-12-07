@@ -226,3 +226,49 @@ describe("KapiPagination showRange", () => {
     expect(screen.getByText("1 / 5")).toBeInTheDocument();
   });
 });
+
+describe("KapiPagination numbered en una pantalla angosta", () => {
+  const pantalla = (angosta: boolean) =>
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: angosta && query === "(max-width: 767px)",
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {}
+        }) as unknown as MediaQueryList
+    );
+
+  it("sin siblings, en angosta suelta los vecinos de la actual", () => {
+    const spy = pantalla(true);
+    renderKapi(
+      <KapiPagination variant="numbered" page={10} pageSize={10} total={200} onPageChange={() => {}} />
+    );
+    expect(screen.getByRole("button", { name: "Página 10" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Página 9" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Página 11" })).toBeNull();
+    spy.mockRestore();
+  });
+
+  it("en ancha muestra un vecino por lado; siblings explícito gana siempre", () => {
+    const spy = pantalla(false);
+    const { rerender } = renderKapi(
+      <KapiPagination variant="numbered" page={10} pageSize={10} total={200} onPageChange={() => {}} />
+    );
+    expect(screen.getByRole("button", { name: "Página 9" })).toBeInTheDocument();
+    spy.mockRestore();
+    const angosta = pantalla(true);
+    rerender(
+      <KapiPagination
+        variant="numbered"
+        siblings={1}
+        page={10}
+        pageSize={10}
+        total={200}
+        onPageChange={() => {}}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Página 11" })).toBeInTheDocument();
+    angosta.mockRestore();
+  });
+});
