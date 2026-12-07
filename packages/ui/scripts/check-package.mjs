@@ -141,8 +141,15 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * KapiMiniNav, KapiToolbar flotante, KapiImageFrame, KapiFlow* para React Flow, la impresión del
  * marco y variantes de árbol, tabla, tarjeta y lista. Cada app borra a cambio cientos de líneas de
  * CSS suyo, así que el total que baja al navegador del usuario es menor. Techos con el ~3% de siempre.
+ *
+ * 2.0.0 (2026-12-06): 48.706 y 8.735. Entran el espaciado por contexto, los anchos y altos con
+ * nombre y el responsive dentro de la librería (pedido del dueño: «que la librería de todo y que
+ * solo deba configurar el color»), que dejan a las apps sin números de layout. Ojo: la 2.0.0 se
+ * publicó con el CSS 206 bytes por encima del techo anterior, porque la cadena del release no
+ * cortó en este control (un `| tail -1` tapó el código de salida). El crecimiento es el buscado;
+ * el techo se sube después, en este commit, con el ~3% de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 48_500, "dist/index.js": 8_900 };
+const TECHOS_GZIP = { "dist/kapi.css": 50_200, "dist/index.js": 9_000 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
