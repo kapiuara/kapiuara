@@ -122,15 +122,15 @@ export const resolveWidth = (width: KapiWidth | undefined): string | undefined =
 
 /**
  * Named heights by use (`--kapi-height-*` in `@kapiuara/tokens`): `row` (the floor of a status row,
- * 64px), `panel` (a viewer inside a card, `min(52vh, 460px)`) and `viewer` (the main viewer of a page,
+ * 64px), `card` (a wait or an empty state inside a card, 160px), `panel` (a viewer inside a card, `min(52vh, 460px)`) and `viewer` (the main viewer of a page,
  * `min(70vh, 640px)`).
  */
-export type KapiHeightName = "row" | "panel" | "viewer";
+export type KapiHeightName = "row" | "card" | "panel" | "viewer";
 
 /** A height: a name by use, or a number (px) or CSS length as the deprecated escape hatch. */
 export type KapiHeight = KapiHeightName | number | (string & {});
 
-const HEIGHT_NAMES: ReadonlySet<string> = new Set<KapiHeightName>(["row", "panel", "viewer"]);
+const HEIGHT_NAMES: ReadonlySet<string> = new Set<KapiHeightName>(["row", "card", "panel", "viewer"]);
 
 /** The CSS value of a height: a name becomes its token, a number px, any other string passes through. */
 export const resolveHeight = (height: KapiHeight | undefined): string | undefined => {
