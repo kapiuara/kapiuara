@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   KapiBadge,
   KapiBox,
+  KapiCard,
   KapiCluster,
   KapiGrid,
   KapiSplit,
@@ -221,6 +222,11 @@ export const LayoutPrimitivesDemo = () => (
       <KapiBox padY="3xl" padX="lg" className="kapi-card">
         Portada: el título del sitio y su buscador, con aire de sección.
       </KapiBox>
+    </DemoCard>
+    <DemoCard title="2.2 · KapiCard en un teléfono: 12/16px de relleno (achicá la ventana)">
+      <KapiCard title="Ficha">
+        <span>Lucía Fernández Etchebarne · Ingeniería en Informática</span>
+      </KapiCard>
     </DemoCard>
   </DemoPage>
 );
