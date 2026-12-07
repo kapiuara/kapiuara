@@ -35,7 +35,7 @@ export type {
   KapiInputGroupSize
 } from "./KapiInputGroup";
 export { KapiField, useKapiField } from "./KapiField";
-export type { KapiFieldContextValue, KapiFieldProps, KapiFieldStatus } from "./KapiField";
+export type { KapiFieldContextValue, KapiFieldProps, KapiFieldStatus, KapiFieldWidth } from "./KapiField";
 export { fieldControlProps } from "./fieldLogic";
 export { KapiCheckbox } from "./KapiCheckbox";
 export type { KapiCheckboxProps } from "./KapiCheckbox";

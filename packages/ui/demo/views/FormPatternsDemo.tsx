@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiInput } from "../../src/components/inputs/KapiInput";
 import { KapiSelect, type KapiSelectOption } from "../../src/components/inputs/KapiSelect";
 import { useFieldErrors } from "../../src/hooks/useFieldErrors";
@@ -102,6 +103,19 @@ export const FormPatternsDemo = () => {
             {guardado && <span className="kapi-muted">Guardado.</span>}
           </div>
         </form>
+      </DemoCard>
+      <DemoCard title="2.1 · KapiField width con nombre: el ancho del dato en una fila de filtros">
+        <div className="kapi-filters">
+          <KapiField label="Buscar" minWidth="md" grow>
+            <KapiInput />
+          </KapiField>
+          <KapiField label="Rol" width="sm">
+            <KapiInput />
+          </KapiField>
+          <KapiField label="Legajo" width="xs">
+            <KapiInput />
+          </KapiField>
+        </div>
       </DemoCard>
     </>
   );

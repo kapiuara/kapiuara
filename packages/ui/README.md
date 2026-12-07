@@ -429,7 +429,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiDateRangePicker`** — Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`.
 - **`KapiDniInput`** — DNI argentino con máscara `12.345.678` (7 u 8 dígitos).
 - **`KapiFacetedSearch`** — Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige una faceta y su valor; cada…
-- **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
+- **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado). En una fila de filtros, `width` y `minWidth` toman el ancho del dato con nombre: `xs` 120 (un número), `sm` 160 (una fecha, un rol), `md` 240 (un nombre), `lg` 360px (una búsqueda), `full`; nunca pasan el ancho disponible.
 - **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
 - **`KapiDragHandle`** — El asa para arrastrar y reordenar (dnd-kit o cualquier librería de orden): un botón de ícono grip sin fondo, con nombre accesible («Reordenar», `labels.label` o `aria-label`), cursor de agarrar y `touch-action: none` para que un dedo reordene en vez de scrollear. Los `attributes` y `listeners` de la librería se esparcen tal cual: `<KapiDragHandle ref={setActivatorNodeRef} {...attributes} {...listeners} />`.
