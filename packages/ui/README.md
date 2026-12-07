@@ -2514,7 +2514,9 @@ de los tokens; la app no escribe CSS.
   los controles, el minimapa, las asas y las aristas.
 - `KapiFlowNode` es el nodo: título, `subtitle`, `icon`, `aside`; `tone` pinta la franja (`stripe`
   `top` o `start`) y el ícono, `outline` el borde entero (un rol), `selected` el anillo del primario y
-  `dim` (`soft`/`strong`) lo apaga. Las `<Handle>` van de hijos.
+  `dim` (`soft`/`strong`) lo apaga. Las `<Handle>` van de hijos. `size` (`sm` 144×56, `md` 176×66, `lg` 220×80)
+  le da la medida; `KAPI_FLOW_NODE_SIZE` tiene los mismos píxeles para el layout (dagre):
+  `g.setNode(id, KAPI_FLOW_NODE_SIZE.md)`.
 - Aristas: en su `className`, `kapi-flow-edge--<tono>`, `--strong`, `--dashed`, `--dim`, `--faint`.
   Minimapa: `nodeClassName` con `kapi-flow-mini--<tono>` (o `--none`).
 - `KapiFlowEdgeLabel` es la etiqueta de una arista, dentro de `EdgeLabelRenderer`: recibe `x`/`y` de
@@ -2526,7 +2528,7 @@ de los tokens; la app no escribe CSS.
 </KapiFlowFrame>;
 
 const Estado = ({ data }) => (
-  <KapiFlowNode title={data.nombre} subtitle={data.fecha} tone="success" width={176} height={66}>
+  <KapiFlowNode title={data.nombre} subtitle={data.fecha} tone="success" size="md">
     <Handle type="target" position={Position.Left} />
     <Handle type="source" position={Position.Right} />
   </KapiFlowNode>

@@ -68,6 +68,19 @@ export type KapiFlowNodeStripe = "top" | "start";
 /** Cuánto se apaga un nodo que no es parte de lo que se mira. */
 export type KapiFlowNodeDim = "soft" | "strong";
 
+/** Tamaños con nombre de un nodo: `sm` 144×56, `md` 176×66 (título y subtítulo de un estado), `lg` 220×80. */
+export type KapiFlowNodeSize = "sm" | "md" | "lg";
+
+/**
+ * Los píxeles de cada tamaño de nodo, para el que acomoda el diagrama (dagre, elk) y necesita el
+ * mismo número que dibuja el nodo: `KAPI_FLOW_NODE_SIZE.md.width`.
+ */
+export const KAPI_FLOW_NODE_SIZE: Readonly<Record<KapiFlowNodeSize, { width: number; height: number }>> = {
+  sm: { width: 144, height: 56 },
+  md: { width: 176, height: 66 },
+  lg: { width: 220, height: 80 }
+};
+
 /** Partes de `KapiFlowNode` que acepta `classNames`. */
 export type KapiFlowNodeClassNames = KapiClassNames<"flowNode">;
 
@@ -97,9 +110,14 @@ export type KapiFlowNodeProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & 
    * nunca baja de AA: se apaga el dibujo, no la opacidad del nodo.
    */
   dim?: KapiFlowNodeDim | undefined;
-  /** Ancho de la caja (número = px o largo CSS). Sin esto llena el nodo de React Flow. */
+  /**
+   * Tamaño con nombre de la caja (`KAPI_FLOW_NODE_SIZE` tiene sus píxeles, para el layout). Sin esto
+   * ni `width`/`height`, llena el nodo de React Flow.
+   */
+  size?: KapiFlowNodeSize | undefined;
+  /** Ancho de la caja (número = px o largo CSS), en desuso: mejor `size`. Gana sobre `size`. */
   width?: number | string | undefined;
-  /** Alto de la caja (número = px o largo CSS). Sin esto llena el nodo de React Flow. */
+  /** Alto de la caja (número = px o largo CSS), en desuso: mejor `size`. Gana sobre `size`. */
   height?: number | string | undefined;
   /** Clases por parte (`root`, `head`, `icon`, `title`, `aside`, `subtitle`). */
   classNames?: KapiFlowNodeClassNames | undefined;
@@ -120,8 +138,9 @@ export function KapiFlowNode({
   outline,
   selected = false,
   dim,
-  width,
-  height,
+  size,
+  width: widthAsked,
+  height: heightAsked,
   classNames,
   className,
   style,
@@ -129,6 +148,8 @@ export function KapiFlowNode({
   ref,
   ...rest
 }: KapiFlowNodeProps) {
+  const width = widthAsked ?? (size === undefined ? undefined : KAPI_FLOW_NODE_SIZE[size].width);
+  const height = heightAsked ?? (size === undefined ? undefined : KAPI_FLOW_NODE_SIZE[size].height);
   const medidas = {
     ...(width === undefined ? {} : { "--kapi-flownode-w": lengthValue(width) }),
     ...(height === undefined ? {} : { "--kapi-flownode-h": lengthValue(height) })

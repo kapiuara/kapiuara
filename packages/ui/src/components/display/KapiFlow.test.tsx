@@ -4,7 +4,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiFlowEdgeLabel, KapiFlowFrame, KapiFlowNode } from "./KapiFlow";
+import { KAPI_FLOW_NODE_SIZE, KapiFlowEdgeLabel, KapiFlowFrame, KapiFlowNode } from "./KapiFlow";
 
 const CSS = readFileSync(join(import.meta.dirname, "KapiFlow.css"), "utf8");
 
@@ -111,5 +111,22 @@ describe("apagado sin perder contraste", () => {
     expect(CSS).toMatch(
       /border-top: 4px var\(--kapi-flownode-border-style, solid\)\s+var\(--kapi-flownode-stripe,/
     );
+  });
+});
+
+describe("KapiFlowNode size", () => {
+  it("un tamaño con nombre pone los píxeles de KAPI_FLOW_NODE_SIZE; width/height ganan", () => {
+    renderKapi(
+      <>
+        <KapiFlowNode data-testid="md" size="md" title="Borrador" />
+        <KapiFlowNode data-testid="ancho" size="md" width={200} title="Otro" />
+        <KapiFlowNode data-testid="libre" title="Libre" />
+      </>
+    );
+    const md = screen.getByTestId("md");
+    expect(md.style.getPropertyValue("--kapi-flownode-w")).toBe(`${KAPI_FLOW_NODE_SIZE.md.width}px`);
+    expect(md.style.getPropertyValue("--kapi-flownode-h")).toBe("66px");
+    expect(screen.getByTestId("ancho").style.getPropertyValue("--kapi-flownode-w")).toBe("200px");
+    expect(screen.getByTestId("libre").style.getPropertyValue("--kapi-flownode-w")).toBe("");
   });
 });

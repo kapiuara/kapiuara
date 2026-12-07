@@ -353,13 +353,14 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (22)
+  // Constantes (23)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "EMPTY_ELEMENT_SIZE",
   "FONTS",
   "KAPI_ACCENTS",
+  "KAPI_FLOW_NODE_SIZE",
   "KAPI_ROOT_SELECTOR",
   "KAPI_SLOTS",
   "NAV_BADGE_MAX",
@@ -537,7 +538,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (767)
+  // Tipos y componentes con prefijo Kapi (768)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -798,6 +799,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFlowNodeClassNames",
   "KapiFlowNodeDim",
   "KapiFlowNodeProps",
+  "KapiFlowNodeSize",
   "KapiFlowNodeStripe",
   "KapiFieldProps",
   "KapiFieldsetProps",
