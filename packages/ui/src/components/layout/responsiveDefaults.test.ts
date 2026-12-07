@@ -18,3 +18,14 @@ describe("2.0: lo responsive lo resuelve la librería", () => {
     );
   });
 });
+
+describe("2.2: la tarjeta respira menos en un teléfono", () => {
+  it("relleno lateral con el paso lg y 12px arriba y abajo en un teléfono; 18/20 en escritorio", () => {
+    const css = leer("KapiCard.css");
+    expect(css).toContain("padding: var(--kapi-card-pad-y, var(--kapi-space-9)) var(--kapi-space-lg);");
+    expect(css).toMatch(
+      /@media \(max-width: 575px\) \{\s*\.kapi \.kapi-panelcard \{\s*--kapi-card-pad-y: var\(--kapi-space-6\);/
+    );
+    expect(css).not.toContain("var(--kapi-space-10);\n");
+  });
+});

@@ -2,7 +2,9 @@
 .kapi {
   /* La base de la tarjeta, en la misma hoja que sus modificadores (ver styles/cssOrder.test.ts). */
   .kapi-panelcard {
-    padding: var(--kapi-space-9) var(--kapi-space-10);
+    /* El relleno lateral es el paso `lg` de la escala (20px, 16px en un teléfono) y el de arriba y
+       abajo baja de 18 a 12px en un teléfono: en 390px la tarjeta respira menos y el contenido entra. */
+    padding: var(--kapi-card-pad-y, var(--kapi-space-9)) var(--kapi-space-lg);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -25,7 +27,7 @@
     padding: 0;
   }
   .kapi-panelcard--flush > .kapi-panelcard__head {
-    padding: var(--kapi-space-7) var(--kapi-space-10);
+    padding: var(--kapi-space-7) var(--kapi-space-lg);
     margin-bottom: 0;
     border-bottom: 1px solid var(--kapi-line);
   }
@@ -56,7 +58,7 @@
   }
   .kapi-panelcard--flush > .kapi-card__foot {
     margin-top: 0;
-    padding: var(--kapi-space-6) var(--kapi-space-10);
+    padding: var(--kapi-space-6) var(--kapi-space-lg);
   }
   /* Card interactiva (opt-in con `interactive`): el hover cambia la ELEVACIÓN, no la posición.
      La elevación va en su token (`--kapi-shadow-card-hover`, con override oscuro) en vez de un
@@ -190,4 +192,11 @@
 ) {
   position: relative;
   z-index: 1;
+}
+
+/* En un teléfono la tarjeta pierde aire arriba y abajo (18 → 12px); el lateral ya baja con `lg`. */
+@media (max-width: 575px) {
+  .kapi .kapi-panelcard {
+    --kapi-card-pad-y: var(--kapi-space-6);
+  }
 }
