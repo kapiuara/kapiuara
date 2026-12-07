@@ -1500,6 +1500,10 @@ elige la navegación que le resulte cómoda.
   hover, el tinte, el borde y la tinta encima. Capas: institución < `brandTheme` < `accent`, y lo que
   elija la persona (`setAccent`) le sigue ganando. `resolveAccent` y `composeBrandTheme` dan lo mismo
   sin React (`@kapiuara/ui/logic`).
+- **Un color por esquema:** `accent={{ light: "#0b2545", dark: "#f2b705" }}` (`KapiAccentSetting`)
+  cuando la marca usa otro color en cada uno: un dorado que en claro habría que oscurecer a ocre para
+  llegar a AA, por ejemplo, queda azul en claro y dorado en oscuro. Cada uno pasa igual por
+  `resolveAccent`; un solo color sigue valiendo para los dos.
 - **El marco** es `KapiAppFrame`: `header` (una `KapiAppBar`), `panel` (lateral), `bottomNav` (una
   `KapiBottomNav`, fuera del `<main>`) y `contentWidth`, el ancho máximo de la columna en la escala
   compartida `"sm" | "md" | "lg" | "xl"` (tokens `--kapi-width-*`), `"full"` o un valor propio.

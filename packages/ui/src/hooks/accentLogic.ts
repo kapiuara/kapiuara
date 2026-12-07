@@ -30,6 +30,17 @@ export type KapiAccentName = keyof typeof KAPI_ACCENTS;
 /** A system accent: a preset name or any colour `parseColor` reads (hex or `rgb()`). */
 export type KapiAccent = KapiAccentName | (string & {});
 
+/**
+ * The accent a root receives: one for both schemes (each one adjusts it to read on its own page), or
+ * one per scheme, `{ light: "#0b2545", dark: "#f2b705" }`, when the brand uses a different colour in
+ * each. Either way every scheme's accent goes through `resolveAccent` and keeps AA.
+ */
+export type KapiAccentSetting = KapiAccent | { light: KapiAccent; dark: KapiAccent };
+
+/** The accent of one scheme out of a setting: the per-scheme one, or the single one for both. */
+export const accentForScheme = (setting: KapiAccentSetting, scheme: "light" | "dark"): KapiAccent =>
+  typeof setting === "string" ? setting : setting[scheme];
+
 /** Minimum contrast the resolved accent keeps against the page and the card (WCAG AA, text). */
 export const ACCENT_MIN_CONTRAST = 4.5;
 

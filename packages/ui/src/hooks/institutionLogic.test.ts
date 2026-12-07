@@ -135,4 +135,16 @@ describe("composeBrandTheme", () => {
     expect(s.light?.primary).toBe("#336699");
     expect(s.dark?.primary).toBe("#336699");
   });
+
+  it("resolves a per-scheme accent with each scheme's own colour, still adjusted to AA", () => {
+    const s = schemes(composeBrandTheme({ accent: { light: "#0b2545", dark: "#f2b705" } }));
+    expect(s.light?.primary).toBe(resolveAccent("#0b2545", "light"));
+    expect(s.dark?.primary).toBe(resolveAccent("#f2b705", "dark"));
+    expect(s.light?.primary).toBe("#0b2545");
+    expect(s.dark?.primary).toBe("#f2b705");
+    // A plain string keeps today's behaviour: the same seed, adjusted in each scheme.
+    const one = schemes(composeBrandTheme({ accent: "#f2b705" }));
+    expect(one.light?.primary).toBe(resolveAccent("#f2b705", "light"));
+    expect(one.dark?.primary).toBe(resolveAccent("#f2b705", "dark"));
+  });
 });

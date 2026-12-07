@@ -1,10 +1,25 @@
-import { KAPI_ACCENTS, KapiAnchor, KapiAppBar, KapiRoot, type KapiAccentName } from "@kapiuara/ui";
+import {
+  KAPI_ACCENTS,
+  KapiAnchor,
+  KapiAppBar,
+  KapiBox,
+  KapiButton,
+  KapiCluster,
+  KapiRoot,
+  KapiText,
+  type KapiAccentName,
+  type KapiAccentSetting,
+  type KapiTheme
+} from "@kapiuara/ui";
 import { INSTITUCION_DEMO } from "../marco/institucion";
 import { SISTEMAS } from "../marco/sistemas";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
 const ACENTOS = Object.keys(KAPI_ACCENTS) as KapiAccentName[];
+
+const ACENTO_POR_ESQUEMA: KapiAccentSetting = { light: "#0b2545", dark: "#f2b705" };
+const ESQUEMAS: KapiTheme[] = ["light", "dark"];
 
 const Escudo = () => <span className="demo-marco__escudo" aria-hidden="true" />;
 
@@ -47,6 +62,40 @@ export const MarcoInstitucionalDemo = () => (
             className="demo-marco__muestra"
           >
             <KapiAppBar brand={<Escudo />} title={accent} accent="stripe" compact={false} />
+          </KapiRoot>
+        ))}
+      </div>
+    </DemoCard>
+
+    <DemoCard title="Un color por esquema">
+      <KapiText muted>
+        <code className="kapi-code">
+          accent=&#123;&#123; light: &quot;#0b2545&quot;, dark: &quot;#f2b705&quot; &#125;&#125;
+        </code>
+        : azul en claro y dorado en oscuro, cuando la marca no usa el mismo color en los dos. Cada uno se
+        ajusta igual hasta leerse con AA; un solo color sigue valiendo para los dos.
+      </KapiText>
+      <div className="demo-marco__muestras">
+        {ESQUEMAS.map((theme) => (
+          <KapiRoot
+            key={theme}
+            institution={INSTITUCION_DEMO}
+            accent={ACENTO_POR_ESQUEMA}
+            theme={theme}
+            className="demo-marco__muestra"
+          >
+            <KapiAppBar
+              brand={<Escudo />}
+              title={theme === "light" ? "Claro" : "Oscuro"}
+              accent="stripe"
+              compact={false}
+            />
+            <KapiBox pad="md">
+              <KapiCluster>
+                <KapiButton>Guardar</KapiButton>
+                <KapiAnchor href="#">Ver detalle</KapiAnchor>
+              </KapiCluster>
+            </KapiBox>
           </KapiRoot>
         ))}
       </div>

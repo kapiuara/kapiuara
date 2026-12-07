@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.3.0 — sin publicar
+
+### Agregado
+
+- **`accent` por esquema** en `KapiRoot`, `KapiShell` y `composeBrandTheme`: además de un color,
+  acepta `{ light, dark }` (tipo `KapiAccentSetting`) cuando la marca usa otro color en cada esquema
+  (azul en claro, dorado en oscuro, en vez de un dorado oscurecido a ocre para llegar a AA). Cada uno
+  pasa por `resolveAccent` y sigue ajustado a AA; un solo color se comporta igual que antes.
+
 ## 2.2.0 — 2026-12-06
 
 ### Agregado

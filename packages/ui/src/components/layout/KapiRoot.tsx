@@ -21,7 +21,7 @@ import type { KapiTheme } from "../../hooks/useKapiTheme";
 import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
-import type { KapiAccent } from "../../hooks/accentLogic";
+import type { KapiAccentSetting } from "../../hooks/accentLogic";
 import { composeBrandTheme, type KapiInstitutionPreset } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
@@ -49,7 +49,7 @@ export type KapiRootWiringOptions = {
   /** Preset de la institución (ver `KapiRootProps.institution`). */
   institution?: KapiInstitutionPreset | undefined;
   /** Color del sistema (ver `KapiRootProps.accent`). */
-  accent?: KapiAccent | undefined;
+  accent?: KapiAccentSetting | undefined;
   /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
   toneFamilies?: KapiToneFamilies | undefined;
   /** Densidad de la interfaz (ver `KapiRootProps.density`). */
@@ -227,8 +227,11 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * hasta leerse (AA, 4,5:1) sobre el fondo y la tarjeta, y de él salen el hover, el tinte, el
    * borde y la tinta encima. Así los sistemas de una institución comparten el marco y se
    * distinguen por el color. El acento que elija la persona (`setAccent`) le sigue ganando.
+   *
+   * Uno por esquema con `{ light, dark }` cuando la marca usa otro color en cada uno (azul en claro,
+   * dorado en oscuro): cada uno se ajusta igual hasta leerse.
    */
-  accent?: KapiAccent | undefined;
+  accent?: KapiAccentSetting | undefined;
   /**
    * Familias de tono propias de la app: colores semánticos nuevos (`navy`, `ember`…) que valen
    * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
