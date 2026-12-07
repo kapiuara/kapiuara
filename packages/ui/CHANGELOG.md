@@ -2,6 +2,12 @@
 
 ## 2.2.0 — sin publicar
 
+### Agregado
+
+- **`density="none"`** en `KapiStack`, `KapiCluster` y `KapiGrid`: sin aire entre los hijos, para
+  dos renglones de un mismo dato (el nombre y su documento en una celda, una cifra y su rótulo).
+  Reemplaza `gap={0}`. Con avatar, nombre y detalle sigue siendo `KapiPerson`.
+
 ### Cambiado
 
 - **`KapiCard` respira menos en un teléfono** (≤575px): el relleno pasa de 18/20px a 12/16px (el

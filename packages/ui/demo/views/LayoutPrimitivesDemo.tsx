@@ -232,5 +232,11 @@ export const LayoutPrimitivesDemo = () => (
     <DemoCard title="2.2 · KapiAvatar xl: 64px, 48px en un teléfono">
       <KapiAvatar size="xl" name="Lucía Fernández" />
     </DemoCard>
+    <DemoCard title="2.2 · density none: dos renglones de un mismo dato">
+      <KapiStack density="none">
+        <strong>Fernández, Lucía</strong>
+        <span className="kapi-muted">Doc. 4.512.338-1</span>
+      </KapiStack>
+    </DemoCard>
   </DemoPage>
 );

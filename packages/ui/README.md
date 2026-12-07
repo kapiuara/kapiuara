@@ -1580,7 +1580,7 @@ Desde la 2.0 una app no escribe números de espaciado: cada primitiva toma el ga
 | `KapiGrid`                                                 | 16px                       |
 | Entre las columnas de `KapiSplit`                          | 24px (16px apiladas)       |
 
-Cuando el mismo componente sirve a otro contexto, `density="compact"` junta (pila 6px, fila 4px, grilla 8px) y
+Cuando el mismo componente sirve a otro contexto, `density="none"` pega (dos renglones de un mismo dato: el nombre y su documento en una celda, una cifra y su rótulo), `density="compact"` junta (pila 6px, fila 4px, grilla 8px) y
 `density="relaxed"` separa (pila 20px, fila 16px, grilla 20px). `gap` con número sigue andando y gana sobre
 todo, pero está **en desuso**. Las variables de contexto no se heredan (`@property … inherits: false`): el
 contenedor afecta sólo a sus hijos directos.
