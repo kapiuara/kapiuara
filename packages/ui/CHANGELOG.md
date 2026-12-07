@@ -20,6 +20,12 @@
   `--kapi-height-card`), y **`KapiBrandLoader minHeight`** acepta los altos con nombre:
   `<KapiBrandLoader surface="plain" minHeight="card" />`. Los números siguen andando, en desuso.
 
+### Cambiado
+
+- **`KapiPagination variant="numbered"` se angosta sola**: sin `siblings`, muestra un vecino por lado
+  de la página actual y ninguno en una pantalla angosta (≤767px), así la tira no salta de línea en un
+  teléfono. Un `siblings` explícito gana siempre. Reemplaza el `useMediaQuery` de la app.
+
 ## 2.0.0 — 2026-12-06
 
 Versión mayor: la librería decide el espaciado, los anchos y el comportamiento responsive; la app

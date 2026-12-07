@@ -1,4 +1,5 @@
 import { useEffect, type HTMLAttributes, type Ref } from "react";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { computePagination } from "./tableLogic";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
@@ -72,8 +73,9 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   variant?: "range" | "numbered" | undefined;
   /**
    * Páginas a cada lado de la actual en `numbered`. Con 0, la tira se reduce a los extremos y la
-   * actual, que es lo que entra en un teléfono.
-   * @default 1
+   * actual, que es lo que entra en un teléfono. Sin la prop lo decide la librería: 1, y 0 en una
+   * pantalla angosta (≤767px), así la tira no salta de línea sin un `useMediaQuery` en la app.
+   * @default 1 (0 en una pantalla angosta)
    */
   siblings?: number | undefined;
   /**
@@ -103,7 +105,7 @@ export function KapiPagination({
   showEdges = true,
   showRange = true,
   variant = "range",
-  siblings = 1,
+  siblings: siblingsAsked,
   boundaries = 1,
   labels,
   classNames,
@@ -112,6 +114,8 @@ export function KapiPagination({
   ...rest
 }: KapiPaginationProps) {
   const text = useLabels("pagination", DEFAULT_LABELS, labels);
+  const angosta = useMediaQuery("(max-width: 767px)");
+  const siblings = siblingsAsked ?? (angosta ? 0 : 1);
   const info = computePagination({ page, pageSize, total });
   // Si el padre pasó una página fuera de rango, avisarle la página efectiva. Con `total` en 0 no hay
   // rango contra el que corregir: suele ser un pedido en curso, y avisar la página 1 la perdería.
