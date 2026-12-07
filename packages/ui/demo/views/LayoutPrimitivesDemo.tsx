@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { KapiBadge, KapiBox, KapiCluster, KapiGrid, KapiSplit, KapiStack, KapiVisible } from "@kapiuara/ui";
+import {
+  KapiBadge,
+  KapiBox,
+  KapiCluster,
+  KapiGrid,
+  KapiSplit,
+  KapiSplitFallback,
+  KapiStack,
+  KapiVisible
+} from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import { ColumnGridSections } from "./ColumnGridDemo";
@@ -196,6 +205,17 @@ export const LayoutPrimitivesDemo = () => (
         <Box>B</Box>
         <Box>C</Box>
       </KapiGrid>
+    </DemoCard>
+    <DemoCard title="2.1 · KapiSplitFallback: el reemplazo del lado donde va (achicá la ventana)">
+      <KapiSplit side={<Box>Filtros</Box>} sideWidth="narrow" collapse="hide">
+        <KapiCluster justify="between">
+          <span>128 resultados</span>
+          <KapiSplitFallback>
+            <Box>Botón «Filtros»</Box>
+          </KapiSplitFallback>
+        </KapiCluster>
+        <Box>Resultados</Box>
+      </KapiSplit>
     </DemoCard>
   </DemoPage>
 );
