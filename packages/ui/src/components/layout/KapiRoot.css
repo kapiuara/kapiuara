@@ -96,5 +96,7 @@
   .kapi {
     --kapi-space-lg: var(--kapi-space-8);
     --kapi-space-xl: var(--kapi-space-10);
+    --kapi-space-2xl: var(--kapi-space-16);
+    --kapi-space-3xl: 48px;
   }
 }

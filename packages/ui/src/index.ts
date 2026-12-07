@@ -22,6 +22,7 @@ export type {
   KapiHeightName,
   KapiSize,
   KapiSpace,
+  KapiSpaceName,
   KapiWidth
 } from "./components/scaleLogic";
 // Override por partes: el catálogo de partes (contrato, ver `slotCatalog.ts`) y sus tipos.

@@ -96,6 +96,8 @@ export type KapiTokenName =
   | "--kapi-space-md"
   | "--kapi-space-lg"
   | "--kapi-space-xl"
+  | "--kapi-space-2xl"
+  | "--kapi-space-3xl"
   | "--kapi-width-sm"
   | "--kapi-width-md"
   | "--kapi-width-lg"
@@ -331,6 +333,9 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-space-md": "var(--kapi-space-8)",
   "--kapi-space-lg": "var(--kapi-space-10)",
   "--kapi-space-xl": "var(--kapi-space-16)",
+  /** Pasos de sección, para el relleno de una portada o una franja de página (`padY="3xl"`): 48 y 88px. En un teléfono `@kapiuara/ui` los baja a 32 y 48px. */
+  "--kapi-space-2xl": "48px",
+  "--kapi-space-3xl": "88px",
   /** Columna angosta: un formulario o un texto corto. */
   "--kapi-width-sm": "640px",
   /** Columna media: lectura cómoda, un detalle con su formulario. */

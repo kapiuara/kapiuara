@@ -14,7 +14,7 @@ describe("2.0: lo responsive lo resuelve la librería", () => {
 
   it("en un teléfono los pasos lg y xl de la escala de espacio se aprietan", () => {
     expect(leer("KapiRoot.css")).toMatch(
-      /@media \(max-width: 575px\) \{\s*\.kapi \{\s*--kapi-space-lg: var\(--kapi-space-8\);\s*--kapi-space-xl: var\(--kapi-space-10\);/
+      /@media \(max-width: 575px\) \{\s*\.kapi \{\s*--kapi-space-lg: var\(--kapi-space-8\);\s*--kapi-space-xl: var\(--kapi-space-10\);\s*--kapi-space-2xl: var\(--kapi-space-16\);\s*--kapi-space-3xl: 48px;/
     );
   });
 });

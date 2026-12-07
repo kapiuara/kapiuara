@@ -8,6 +8,10 @@
   contenido donde la app lo pone (debajo del título, junto al conteo de resultados), en vez de arriba
   de todo como `sideFallback`. Aparece sólo con el lado plegado, por container query, y no agrega
   caja (`display: contents`).
+- **Pasos de sección `2xl` (48px) y `3xl` (88px) en la escala de espacio** (tipo nuevo
+  `KapiSpaceName`): el relleno de una portada o una franja de página, `<KapiBox padY="3xl">`. En un
+  teléfono bajan a 32 y 48px, como el resto de los pasos grandes. Leen los tokens nuevos
+  `--kapi-space-2xl` y `--kapi-space-3xl`.
 
 ## 2.0.0 — 2026-12-06
 
