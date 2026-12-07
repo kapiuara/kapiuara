@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  KapiAvatar,
   KapiBadge,
   KapiBox,
   KapiCard,
@@ -227,6 +228,9 @@ export const LayoutPrimitivesDemo = () => (
       <KapiCard title="Ficha">
         <span>Lucía Fernández Etchebarne · Ingeniería en Informática</span>
       </KapiCard>
+    </DemoCard>
+    <DemoCard title="2.2 · KapiAvatar xl: 64px, 48px en un teléfono">
+      <KapiAvatar size="xl" name="Lucía Fernández" />
     </DemoCard>
   </DemoPage>
 );
