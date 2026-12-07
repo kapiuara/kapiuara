@@ -5,7 +5,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiSplit } from "./KapiSplit";
+import { KapiSplit, KapiSplitFallback } from "./KapiSplit";
 
 const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiSplit.css"), "utf8");
 
@@ -182,6 +182,31 @@ describe("KapiSplit collapse hide", () => {
   it("bajo el umbral, el lado se va y el reemplazo aparece", () => {
     expect(CSS).toMatch(
       /@container kapi-split \(max-width: 767px\) \{\s*\.kapi-splitx--hide\.kapi-splitx--below-md > \.kapi-splitx > \.kapi-splitx-side \{\s*display: none;/
+    );
+  });
+});
+
+describe("KapiSplitFallback", () => {
+  it("queda donde la app lo pone dentro del contenido, no arriba de todo", () => {
+    renderKapi(
+      <KapiSplit side="Índice" collapse="hide" data-testid="s">
+        <h1>Título</h1>
+        <KapiSplitFallback>
+          <button type="button">Índice</button>
+        </KapiSplitFallback>
+        <p>Texto</p>
+      </KapiSplit>
+    );
+    const main = screen.getByTestId("s").querySelector(".kapi-splitx-main") as HTMLElement;
+    expect(Array.from(main.children).map((c) => c.tagName)).toEqual(["H1", "DIV", "P"]);
+    expect(main.children[1]).toHaveClass("kapi-splitx-fallback");
+    expect(main.children[1]).not.toHaveClass("kapi-splitx-fallback--top");
+  });
+
+  it("aparece sólo con el lado plegado y sin agregar caja", () => {
+    expect(CSS).toMatch(/\.kapi-splitx-fallback \{\s*display: none;/);
+    expect(CSS).toMatch(
+      /@container kapi-split \(max-width: 767px\) \{[^@]*\.kapi-splitx--hide\.kapi-splitx--below-md > \.kapi-splitx > \.kapi-splitx-main \.kapi-splitx-fallback \{\s*display: contents;/
     );
   });
 });

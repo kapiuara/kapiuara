@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.1.0 — sin publicar
+
+### Agregado
+
+- **`KapiSplitFallback`**: el reemplazo del lado de un `KapiSplit collapse="hide"` en el lugar del
+  contenido donde la app lo pone (debajo del título, junto al conteo de resultados), en vez de arriba
+  de todo como `sideFallback`. Aparece sólo con el lado plegado, por container query, y no agrega
+  caja (`display: contents`).
+
 ## 2.0.0 — 2026-12-06
 
 Versión mayor: la librería decide el espaciado, los anchos y el comportamiento responsive; la app

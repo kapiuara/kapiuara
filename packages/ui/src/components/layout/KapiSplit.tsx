@@ -79,7 +79,11 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * @default "stack"
    */
   collapse?: "stack" | "hide" | undefined;
-  /** Con `collapse="hide"`: lo que reemplaza al lado cuando no entra, arriba del contenido. */
+  /**
+   * Con `collapse="hide"`: lo que reemplaza al lado cuando no entra, ARRIBA de todo el contenido. Para
+   * ponerlo en otro lugar (debajo del título, al lado del conteo de resultados) usá
+   * `KapiSplitFallback` dentro del contenido.
+   */
   sideFallback?: ReactNode;
 };
 
@@ -113,7 +117,7 @@ export function KapiSplit({
   const sideCol = solo ? null : <div className="kapi-splitx-side">{side}</div>;
   const fallback =
     collapse === "hide" && sideFallback != null ? (
-      <div className="kapi-splitx-fallback">{sideFallback}</div>
+      <div className="kapi-splitx-fallback kapi-splitx-fallback--top">{sideFallback}</div>
     ) : null;
   const mainCol = (
     <div className="kapi-splitx-main">
@@ -148,6 +152,37 @@ export function KapiSplit({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Atributos nativos (`id`, `data-*`, `aria-*`…) van al envoltorio. */
+export type KapiSplitFallbackProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al envoltorio. */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** Lo que reemplaza al lado cuando no entra: el botón que abre los filtros, un índice plegado. */
+  children?: ReactNode;
+};
+
+/**
+ * El reemplazo del lado de un `KapiSplit collapse="hide"`, en el lugar del contenido donde la app lo
+ * pone (debajo del título, junto al conteo de resultados). Aparece sólo cuando el lado no entra, por
+ * container query: sin `useMediaQuery`. No agrega caja (`display: contents`), así que se acomoda en la
+ * fila o la pila donde esté. Fuera de un `KapiSplit collapse="hide"` no se ve nunca.
+ *
+ * ```tsx
+ * <KapiSplit side={filtros} collapse="hide">
+ *   <KapiCluster justify="between">
+ *     <KapiText>{total} resultados</KapiText>
+ *     <KapiSplitFallback><KapiButton onClick={abrir}>Filtros</KapiButton></KapiSplitFallback>
+ *   </KapiCluster>
+ * </KapiSplit>
+ * ```
+ */
+export function KapiSplitFallback({ children, className, ref, ...rest }: KapiSplitFallbackProps) {
+  return (
+    <div {...rest} ref={ref} className={joinClasses("kapi-splitx-fallback", className)}>
+      {children}
     </div>
   );
 }

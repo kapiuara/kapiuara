@@ -53,7 +53,8 @@
     }
   }
 
-  /* `collapse="hide"`: bajo el umbral el lado no está y aparece su reemplazo arriba del contenido. */
+  /* `collapse="hide"`: bajo el umbral el lado no está y aparece su reemplazo: arriba del contenido
+     (`sideFallback`) o donde la app puso `KapiSplitFallback`, que no agrega caja (`display: contents`). */
   .kapi-splitx-fallback {
     display: none;
   }
@@ -61,7 +62,13 @@
     .kapi-splitx--hide.kapi-splitx--below-sm > .kapi-splitx > .kapi-splitx-side {
       display: none;
     }
-    .kapi-splitx--hide.kapi-splitx--below-sm > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+    .kapi-splitx--hide.kapi-splitx--below-sm > .kapi-splitx > .kapi-splitx-main .kapi-splitx-fallback {
+      display: contents;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-sm
+      > .kapi-splitx
+      > .kapi-splitx-main
+      > .kapi-splitx-fallback.kapi-splitx-fallback--top {
       display: block;
       margin-bottom: var(--kapi-space-8);
     }
@@ -70,7 +77,13 @@
     .kapi-splitx--hide.kapi-splitx--below-md > .kapi-splitx > .kapi-splitx-side {
       display: none;
     }
-    .kapi-splitx--hide.kapi-splitx--below-md > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+    .kapi-splitx--hide.kapi-splitx--below-md > .kapi-splitx > .kapi-splitx-main .kapi-splitx-fallback {
+      display: contents;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-md
+      > .kapi-splitx
+      > .kapi-splitx-main
+      > .kapi-splitx-fallback.kapi-splitx-fallback--top {
       display: block;
       margin-bottom: var(--kapi-space-8);
     }
@@ -79,7 +92,13 @@
     .kapi-splitx--hide.kapi-splitx--below-lg > .kapi-splitx > .kapi-splitx-side {
       display: none;
     }
-    .kapi-splitx--hide.kapi-splitx--below-lg > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+    .kapi-splitx--hide.kapi-splitx--below-lg > .kapi-splitx > .kapi-splitx-main .kapi-splitx-fallback {
+      display: contents;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-lg
+      > .kapi-splitx
+      > .kapi-splitx-main
+      > .kapi-splitx-fallback.kapi-splitx-fallback--top {
       display: block;
       margin-bottom: var(--kapi-space-8);
     }
@@ -88,7 +107,13 @@
     .kapi-splitx--hide.kapi-splitx--below-xl > .kapi-splitx > .kapi-splitx-side {
       display: none;
     }
-    .kapi-splitx--hide.kapi-splitx--below-xl > .kapi-splitx > .kapi-splitx-main > .kapi-splitx-fallback {
+    .kapi-splitx--hide.kapi-splitx--below-xl > .kapi-splitx > .kapi-splitx-main .kapi-splitx-fallback {
+      display: contents;
+    }
+    .kapi-splitx--hide.kapi-splitx--below-xl
+      > .kapi-splitx
+      > .kapi-splitx-main
+      > .kapi-splitx-fallback.kapi-splitx-fallback--top {
       display: block;
       margin-bottom: var(--kapi-space-8);
     }

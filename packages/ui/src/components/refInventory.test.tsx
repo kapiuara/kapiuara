@@ -154,6 +154,7 @@ const {
   KapiSlider,
   KapiSparkline,
   KapiSplitModal,
+  KapiSplitFallback,
   KapiStack,
   KapiStat,
   KapiSteps,
@@ -454,6 +455,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiModal: { render: (r) => <KapiModal {...P} ref={r} open title="Modal" onClose={noop} />, tag: "DIV" },
+  KapiSplitFallback: { render: (r) => <KapiSplitFallback {...P} ref={r} />, tag: "DIV" },
   KapiSplitModal: {
     render: (r) => <KapiSplitModal {...P} ref={r} open title="Detalle" onClose={noop} />,
     tag: "DIV"
