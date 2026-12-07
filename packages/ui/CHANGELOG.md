@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## 2.0.0 — sin publicar
+## 2.0.0 — 2026-12-06
 
 Versión mayor: la librería decide el espaciado, los anchos y el comportamiento responsive; la app
 configura color y marca. Los props numéricos siguen andando (en desuso), pero algunos valores por
