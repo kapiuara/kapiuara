@@ -34,8 +34,20 @@ export type KapiThemeColors = {
   card?: string | undefined;
   /** Hairlines and dividers' base (`--kapi-line`). */
   line?: string | undefined;
-  /** Brand color (`--kapi-primary`). */
+  /**
+   * ACTION colour (`--kapi-primary`): buttons, links, selected text, focus rings. It has to read as
+   * text; `accent` adjusts it to AA, a brand theme is trusted as written.
+   */
   primary?: string | undefined;
+  /**
+   * MARK colour of the brand (`--kapi-mark`): the frame's stripe (`KapiAppBar accent="stripe"`) and the
+   * active indicators (`--kapi-indicator`: navigation underline, index and tree bars, current app
+   * tile). Used as given, not adjusted to text contrast. The indicators take it only where it reaches
+   * 3:1 against the page and the card (WCAG 1.4.11); otherwise they stay on `primary`. Colour is
+   * never the only cue of a selected item: the indicator is a shape, its text changes ink and it
+   * carries `aria-current`/`aria-selected`. Unset, it is `primary`.
+   */
+  mark?: string | undefined;
   /** Main text color (`--kapi-ink`). */
   ink?: string | undefined;
   /** Success state color (`--kapi-success`). */
@@ -156,9 +168,10 @@ const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, strin
   return out;
 };
 
+// `mark` has no base value of its own (it is `primary` until a brand sets it): handled apart.
 type ColorKey = Exclude<
   keyof KapiThemeColors,
-  "font" | "fontHeading" | "fontMono" | "textSize" | "lineHeight"
+  "font" | "fontHeading" | "fontMono" | "textSize" | "lineHeight" | "mark"
 >;
 type Resolved = Record<ColorKey, string>;
 
@@ -189,6 +202,9 @@ const BASE_COLORS: Record<"light" | "dark", Resolved> = {
 };
 
 const COLOR_KEYS = Object.keys(BASE_COLORS.light) as ColorKey[];
+
+/** Minimum contrast an active indicator keeps on the page and the card (WCAG 1.4.11, non-text). */
+const INDICATOR_MIN_CONTRAST = 3;
 
 /** Minimum contrast the ink ramp keeps against every surface that carries text. */
 const INK_RAMP_MIN_CONTRAST = 4.5;
@@ -356,6 +372,16 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
 
   // Foreground of the solid brand color.
   if (set.has("primary")) out["--kapi-primary-fg"] = hex(readableForeground(color.primary, FG_CANDIDATES));
+
+  // Brand mark: as given. The indicator takes it only where it reaches 3:1 (non-text) on the page and
+  // the card; otherwise it stays on the action colour, which the tokens already point to.
+  const markSeed = theme.colors.mark === undefined ? null : parseColor(theme.colors.mark);
+  if (markSeed) {
+    const mark = opaque(markSeed);
+    out["--kapi-mark"] = hex(mark);
+    const reads = Math.min(contrastRatio(mark, bg), contrastRatio(mark, card)) >= INDICATOR_MIN_CONTRAST;
+    out["--kapi-indicator"] = reads ? hex(mark) : "var(--kapi-primary)";
+  }
 
   // Semantic families: tinted background, border and the ink that sits on the SOLID color.
   const families: [string, KapiRgbColor][] = SEMANTIC.filter((name) => set.has(name)).map((name) => [

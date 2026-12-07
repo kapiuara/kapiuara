@@ -5,6 +5,7 @@ import {
   KapiBox,
   KapiButton,
   KapiCluster,
+  KapiNav,
   KapiRoot,
   KapiText,
   type KapiAccentName,
@@ -20,6 +21,12 @@ const ACENTOS = Object.keys(KAPI_ACCENTS) as KapiAccentName[];
 
 const ACENTO_POR_ESQUEMA: KapiAccentSetting = { light: "#0b2545", dark: "#f2b705" };
 const ESQUEMAS: KapiTheme[] = ["light", "dark"];
+const ROLES: KapiAccentSetting = { action: { light: "#0b2545", dark: "#f2b705" }, mark: "#f2b705" };
+const SECCIONES = [
+  { id: "inicio", label: "Inicio", href: "#" },
+  { id: "tramites", label: "Trámites", href: "#" },
+  { id: "ayuda", label: "Ayuda", href: "#" }
+];
 
 const Escudo = () => <span className="demo-marco__escudo" aria-hidden="true" />;
 
@@ -95,6 +102,40 @@ export const MarcoInstitucionalDemo = () => (
                 <KapiButton>Guardar</KapiButton>
                 <KapiAnchor href="#">Ver detalle</KapiAnchor>
               </KapiCluster>
+            </KapiBox>
+          </KapiRoot>
+        ))}
+      </div>
+    </DemoCard>
+
+    <DemoCard title="Color de acción y color de marca">
+      <KapiText muted>
+        <code className="kapi-code">
+          accent=&#123;&#123; action: &#123; light: &quot;#0b2545&quot;, dark: &quot;#f2b705&quot; &#125;,
+          mark: &quot;#f2b705&quot; &#125;&#125;
+        </code>
+        : la acción (botones, enlaces, texto del activo) se ajusta a AA; la marca (la franja y los indicadores
+        del activo) va tal cual. Un indicador necesita 3:1 contra la página: el dorado sobre blanco da 1,8:1,
+        así que en claro el subrayado queda en el color de acción y sólo la franja es dorada; en oscuro llega
+        y el subrayado también es dorado.
+      </KapiText>
+      <div className="demo-marco__muestras">
+        {ESQUEMAS.map((theme) => (
+          <KapiRoot
+            key={theme}
+            institution={INSTITUCION_DEMO}
+            accent={ROLES}
+            theme={theme}
+            className="demo-marco__muestra"
+          >
+            <KapiAppBar
+              brand={<Escudo />}
+              title={theme === "light" ? "Claro" : "Oscuro"}
+              accent="stripe"
+              compact={false}
+            />
+            <KapiBox pad="md">
+              <KapiNav aria-label={`Secciones · ${theme}`} items={SECCIONES} activeId="tramites" />
             </KapiBox>
           </KapiRoot>
         ))}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ACCENT_MIN_CONTRAST, KAPI_ACCENTS, resolveAccent, type KapiAccentSurfaces } from "./accentLogic";
+import {
+  ACCENT_MIN_CONTRAST,
+  KAPI_ACCENTS,
+  accentRoles,
+  resolveAccent,
+  type KapiAccentSurfaces
+} from "./accentLogic";
 import { contrastRatio, parseColor, readableForeground, type KapiRgbColor } from "./colorLogic";
 import { baseSurfaces } from "./themeDeriveLogic";
 import { EXAMPLE_INSTITUTIONS } from "../test/institutions";
@@ -115,5 +121,16 @@ describe("resolveAccent", () => {
   it("returns null for a colour it cannot read", () => {
     expect(resolveAccent("tomato", "light")).toBeNull();
     expect(resolveAccent("hsl(10 50% 50%)", "dark")).toBeNull();
+  });
+
+  it("reads the roles of one scheme out of an accent setting", () => {
+    expect(accentRoles("teal", "dark")).toEqual({ action: "teal" });
+    expect(accentRoles({ light: "#0b2545", dark: "#f2b705" }, "dark")).toEqual({ action: "#f2b705" });
+    const roles = { action: { light: "#0b2545", dark: "#f2b705" }, mark: "#f2b705" };
+    expect(accentRoles(roles, "light")).toEqual({ action: "#0b2545", mark: "#f2b705" });
+    expect(accentRoles({ mark: { light: "#111111", dark: "#eeeeee" } }, "dark")).toEqual({
+      action: undefined,
+      mark: "#eeeeee"
+    });
   });
 });

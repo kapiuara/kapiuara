@@ -1504,6 +1504,21 @@ elige la navegación que le resulte cómoda.
   cuando la marca usa otro color en cada uno: un dorado que en claro habría que oscurecer a ocre para
   llegar a AA, por ejemplo, queda azul en claro y dorado en oscuro. Cada uno pasa igual por
   `resolveAccent`; un solo color sigue valiendo para los dos.
+- **Acción y marca, dos roles:** `accent={{ action, mark }}` (`KapiAccentRoles`, cada uno un color o
+  `{ light, dark }`). `action` es el color de acción (`--kapi-primary`: botones, enlaces, texto del
+  activo) y se ajusta a AA. `mark` es el de marca (`--kapi-mark`): la franja de
+  `KapiAppBar accent="stripe"` y los indicadores del activo (`--kapi-indicator`: subrayado de
+  `KapiNav`, barra de `KapiToc` y de `KapiTree markSelected`, mosaico actual de `KapiAppLauncher`).
+  Va tal cual, sin oscurecer: es decoración al lado de un texto que ya se lee. Un indicador, en
+  cambio, es información de estado y pide 3:1 contra la página (WCAG 1.4.11): donde la marca no llega
+  (un dorado sobre blanco da 1,8:1) el indicador queda en el color de acción y sólo la franja lleva la
+  marca. Un color solo, o `{ light, dark }`, es la acción y la marca la sigue, como siempre. En un
+  `brandTheme` los mismos roles son `primary` y `mark`.
+
+  ```tsx
+  <KapiShell accent={{ action: { light: "#0b2545", dark: "#f2b705" }, mark: "#f2b705" }}>
+  ```
+
 - **El marco** es `KapiAppFrame`: `header` (una `KapiAppBar`), `panel` (lateral), `bottomNav` (una
   `KapiBottomNav`, fuera del `<main>`) y `contentWidth`, el ancho máximo de la columna en la escala
   compartida `"sm" | "md" | "lg" | "xl"` (tokens `--kapi-width-*`), `"full"` o un valor propio.

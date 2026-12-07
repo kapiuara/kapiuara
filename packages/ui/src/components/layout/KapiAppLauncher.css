@@ -94,7 +94,7 @@
     outline-offset: 0;
   }
   .kapi-launcher__tile.is-current {
-    box-shadow: inset 0 0 0 2px var(--kapi-primary);
+    box-shadow: inset 0 0 0 2px var(--kapi-indicator);
   }
   .kapi-launcher__tile:disabled,
   .kapi-launcher__tile[aria-disabled="true"] {

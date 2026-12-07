@@ -62,6 +62,7 @@ const THEME_COLOR_KEYS = [
   "card",
   "line",
   "primary",
+  "mark",
   "ink",
   "success",
   "info",
