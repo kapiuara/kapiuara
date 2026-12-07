@@ -99,7 +99,7 @@ export const MarcoInstitucionalDemo = () => (
             />
             <KapiBox pad="md">
               <KapiCluster>
-                <KapiButton>Guardar</KapiButton>
+                <KapiButton tone="primary">Guardar</KapiButton>
                 <KapiAnchor href="#">Ver detalle</KapiAnchor>
               </KapiCluster>
             </KapiBox>
