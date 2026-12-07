@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Agregado
+
+- **`--kapi-mark` y `--kapi-indicator`**: el color de marca (la franja del marco) y el de los
+  indicadores del activo, separados del primario. Valen `var(--kapi-primary)` y `var(--kapi-mark)`,
+  así que sin marca propia nada cambia.
+
 ## 1.4.0 — 2026-12-06
 
 ### Agregado

@@ -251,6 +251,25 @@ describe("deriveTheme emite por familia, sólo lo que el usuario fijó", () => {
     }
   });
 
+  it("mark: la marca tal cual; el indicador la toma sólo si llega a 3:1, si no queda en el primario", () => {
+    // Oro sobre blanco: 1,82:1, no llega a 3:1 (WCAG 1.4.11).
+    expect(deriveTheme({ base: "light", colors: { mark: "#f2b705" } })).toEqual({
+      "--kapi-mark": "#f2b705",
+      "--kapi-indicator": "var(--kapi-primary)"
+    });
+    // Oro sobre el fondo oscuro: pasa, el indicador es la marca.
+    expect(deriveTheme({ base: "dark", colors: { mark: "#f2b705" } })).toEqual({
+      "--kapi-mark": "#f2b705",
+      "--kapi-indicator": "#f2b705"
+    });
+    // Medido contra las superficies del tema, no las de base.
+    expect(
+      deriveTheme({ base: "light", colors: { mark: "#f2b705", bg: "#0b2545", card: "#13315c" } })[
+        "--kapi-indicator"
+      ]
+    ).toBe("#f2b705");
+  });
+
   it("sólo --kapi-ink: rampa, neutro, tooltip y scrims; sin superficies ni estados", () => {
     const names = keys({ ink: "#222222" });
     expect(names).toEqual(

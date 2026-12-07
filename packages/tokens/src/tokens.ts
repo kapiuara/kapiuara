@@ -32,6 +32,8 @@ export type KapiTokenName =
   | "--kapi-primary-fg"
   | "--kapi-band-bg"
   | "--kapi-band-fg"
+  | "--kapi-mark"
+  | "--kapi-indicator"
   | "--kapi-primary-bg"
   | "--kapi-primary-border"
   | "--kapi-ink"
@@ -256,6 +258,9 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** Banda de marca: el lado de color de un ingreso o una portada (`KapiAuthLayout`). En claro es el acento pleno; en oscuro se hunde en el fondo de la página, para que no encandile al lado de una página oscura y su borde lejano llegue al fondo sin un corte brusco. */
   "--kapi-band-bg": "linear-gradient(160deg, var(--kapi-primary), var(--kapi-primary-ink))",
   "--kapi-band-fg": "var(--kapi-primary-fg)",
+  /** Color de MARCA, separado del de acción: la franja del marco (`--kapi-mark`) y los indicadores del activo (`--kapi-indicator`: subrayado de la navegación, barra del índice y del árbol). Sin marca propia son el primario, como siempre. La marca no se oscurece hasta AA (es decoración al lado de un texto que ya se lee); el indicador sí exige 3:1 (WCAG 1.4.11): `deriveTheme` lo deja en el primario si la marca no llega. Se resuelven en .kapi, igual que los de arriba. */
+  "--kapi-mark": "var(--kapi-primary)",
+  "--kapi-indicator": "var(--kapi-mark)",
   "--kapi-primary-bg": "var(--kapi-primary-soft)",
   "--kapi-primary-border": "color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card))",
   "--kapi-ink": "#342f4a",

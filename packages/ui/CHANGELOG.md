@@ -8,6 +8,14 @@
   acepta `{ light, dark }` (tipo `KapiAccentSetting`) cuando la marca usa otro color en cada esquema
   (azul en claro, dorado en oscuro, en vez de un dorado oscurecido a ocre para llegar a AA). Cada uno
   pasa por `resolveAccent` y sigue ajustado a AA; un solo color se comporta igual que antes.
+- **Color de acción y color de marca**: `accent={{ action, mark }}` (`KapiAccentRoles`, cada uno un
+  color o `{ light, dark }`) y `mark` en `brandTheme`. La acción (`--kapi-primary`: botones,
+  enlaces, texto del activo) se ajusta a AA como siempre; la marca (`--kapi-mark`) va tal cual y la
+  dibujan la franja de `KapiAppBar accent="stripe"` y los indicadores del activo
+  (`--kapi-indicator`: subrayado de `KapiNav`, barra de `KapiToc` y de `KapiTree markSelected`,
+  mosaico actual de `KapiAppLauncher`). Un indicador pide 3:1 (WCAG 1.4.11): donde la marca no llega
+  (un dorado sobre blanco da 1,8:1) queda en el color de acción. Sin `mark` todo sigue en el primario,
+  igual que antes.
 
 ## 2.2.0 — 2026-12-06
 

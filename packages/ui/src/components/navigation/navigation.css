@@ -589,7 +589,7 @@
       align-items: center;
     }
   }
-  /* `markSelected`: una barra primaria al inicio del resaltado del seleccionado. */
+  /* `markSelected`: una barra (`--kapi-indicator`) al inicio del resaltado del seleccionado. */
   .kapi-tree--mark-selected .kapi-tree__item--selected > .kapi-tree__row::after {
     content: "";
     position: absolute;
@@ -597,7 +597,7 @@
     inset-inline-start: calc(var(--kapi-tree-indent) + 1px);
     width: 3px;
     border-radius: 2px;
-    background: var(--kapi-primary);
+    background: var(--kapi-indicator);
   }
   /* `strongRoots`: el primer nivel en seminegrita y tinta plena; el seleccionado conserva lo suyo. */
   .kapi-tree--strong-roots

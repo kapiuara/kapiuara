@@ -31,7 +31,7 @@ describe("KapiAppBar accent", () => {
   });
 
   it("paints both forms from the system colour, through overridable variables", () => {
-    expect(css).toMatch(/\[data-accent="stripe"\][^}]*var\(--kapi-appbar-accent, var\(--kapi-primary\)\)/);
+    expect(css).toMatch(/\[data-accent="stripe"\][^}]*var\(--kapi-appbar-accent, var\(--kapi-mark\)\)/);
     expect(css).toMatch(
       /\[data-accent="tonal"\][^}]*var\(--kapi-appbar-tonal-bg, var\(--kapi-primary-soft\)\)/
     );

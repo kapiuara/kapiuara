@@ -30,16 +30,49 @@ export type KapiAccentName = keyof typeof KAPI_ACCENTS;
 /** A system accent: a preset name or any colour `parseColor` reads (hex or `rgb()`). */
 export type KapiAccent = KapiAccentName | (string & {});
 
-/**
- * The accent a root receives: one for both schemes (each one adjusts it to read on its own page), or
- * one per scheme, `{ light: "#0b2545", dark: "#f2b705" }`, when the brand uses a different colour in
- * each. Either way every scheme's accent goes through `resolveAccent` and keeps AA.
- */
-export type KapiAccentSetting = KapiAccent | { light: KapiAccent; dark: KapiAccent };
+/** One colour for both schemes, or `{ light, dark }`, one per scheme. */
+export type KapiAccentByScheme = KapiAccent | { light: KapiAccent; dark: KapiAccent };
 
-/** The accent of one scheme out of a setting: the per-scheme one, or the single one for both. */
-export const accentForScheme = (setting: KapiAccentSetting, scheme: "light" | "dark"): KapiAccent =>
-  typeof setting === "string" ? setting : setting[scheme];
+/** The two colour roles of a system. Each one is a colour or `{ light, dark }`. */
+export type KapiAccentRoles = {
+  /**
+   * The ACTION colour (`--kapi-primary`): buttons, links, selected text. Adjusted in each scheme by
+   * `resolveAccent` until it reads (AA) on the page and the card. Unset, the brand's or the
+   * institution's primary stays.
+   */
+  action?: KapiAccentByScheme | undefined;
+  /**
+   * The MARK colour (`--kapi-mark`): the frame's stripe and the active indicators (navigation
+   * underline, index and tree bars, current app tile). Used as given, NOT darkened: it is decoration
+   * next to text that already reads. Indicators still need 3:1 against the page (WCAG 1.4.11), so
+   * where the mark does not reach it they stay on the action colour (`--kapi-indicator`). Unset, the
+   * mark is the action colour.
+   */
+  mark?: KapiAccentByScheme | undefined;
+};
+
+/**
+ * The colour a system passes to its root (`accent`). A colour, or `{ light, dark }`, is the action
+ * colour and the mark follows it, as it always did. `{ action, mark }` gives each role its own:
+ * `{ action: { light: "#0b2545", dark: "#f2b705" }, mark: "#f2b705" }`.
+ */
+export type KapiAccentSetting = KapiAccentByScheme | KapiAccentRoles;
+
+const forScheme = (
+  value: KapiAccentByScheme | undefined,
+  scheme: "light" | "dark"
+): KapiAccent | undefined => (value === undefined || typeof value === "string" ? value : value[scheme]);
+
+/** The roles of one scheme out of a setting. A colour or `{ light, dark }` sets only the action. */
+export const accentRoles = (
+  setting: KapiAccentSetting,
+  scheme: "light" | "dark"
+): { action?: KapiAccent | undefined; mark?: KapiAccent | undefined } => {
+  if (typeof setting === "string" || "light" in setting || "dark" in setting)
+    return { action: forScheme(setting as KapiAccentByScheme, scheme) };
+  const roles = setting as KapiAccentRoles;
+  return { action: forScheme(roles.action, scheme), mark: forScheme(roles.mark, scheme) };
+};
 
 /** Minimum contrast the resolved accent keeps against the page and the card (WCAG AA, text). */
 export const ACCENT_MIN_CONTRAST = 4.5;

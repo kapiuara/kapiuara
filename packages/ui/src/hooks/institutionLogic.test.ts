@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveAccent } from "./accentLogic";
+import { KAPI_ACCENTS, resolveAccent } from "./accentLogic";
 import { EXAMPLE_INSTITUTE, EXAMPLE_UNIVERSITY } from "../test/institutions";
 import { composeBrandTheme, type KapiInstitutionPreset } from "./institutionLogic";
 import type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
@@ -146,5 +146,23 @@ describe("composeBrandTheme", () => {
     const one = schemes(composeBrandTheme({ accent: "#f2b705" }));
     expect(one.light?.primary).toBe(resolveAccent("#f2b705", "light"));
     expect(one.dark?.primary).toBe(resolveAccent("#f2b705", "dark"));
+  });
+
+  it("gives the mark its own colour, as written, and leaves it out when only the action is set", () => {
+    const s = schemes(
+      composeBrandTheme({ accent: { action: { light: "#0b2545", dark: "#f2b705" }, mark: "#F2B705" } })
+    );
+    expect(s.light?.primary).toBe("#0b2545");
+    expect(s.dark?.primary).toBe("#f2b705");
+    // Not darkened toward AA: the mark is decoration.
+    expect(s.light?.mark).toBe("#f2b705");
+    expect(s.dark?.mark).toBe("#f2b705");
+    expect(schemes(composeBrandTheme({ accent: "#f2b705" })).light).not.toHaveProperty("mark");
+    // A mark alone keeps the institution's accent as the action colour.
+    const only = schemes(composeBrandTheme({ institution: EXAMPLE_UNIVERSITY, accent: { mark: "teal" } }));
+    expect(only.light?.primary).toBe(
+      resolveAccent(EXAMPLE_UNIVERSITY.accent, "light", EXAMPLE_UNIVERSITY.brand.light)
+    );
+    expect(only.light?.mark).toBe(KAPI_ACCENTS.teal);
   });
 });

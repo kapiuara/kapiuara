@@ -8,6 +8,8 @@
     --kapi-tone: var(--kapi-primary);
     --kapi-tone-fg: var(--kapi-primary-fg);
     --kapi-nav-ink: var(--kapi-primary-ink);
+    /* El subrayado del activo es un indicador: la marca de la raíz si llega a 3:1, si no el primario. */
+    --kapi-nav-mark: var(--kapi-indicator);
     position: relative;
     display: block;
     max-width: 100%;
@@ -39,6 +41,17 @@
   }
   .kapi-nav--family {
     --kapi-nav-ink: var(--kapi-tone);
+  }
+  /* Con un tono propio el subrayado es del tono, no de la marca. */
+  .kapi-nav:is(
+    .kapi-nav--success,
+    .kapi-nav--info,
+    .kapi-nav--warning,
+    .kapi-nav--danger,
+    .kapi-nav--neutral,
+    .kapi-nav--family
+  ) {
+    --kapi-nav-mark: var(--kapi-tone);
   }
 
   /* La lista va sobre el indicador (z-index local), así la píldora queda detrás del texto. Horizontal
@@ -156,11 +169,11 @@
   .kapi-nav--underline .kapi-nav__indicator {
     z-index: 2;
     box-sizing: border-box;
-    border-bottom: 2px solid var(--kapi-tone);
+    border-bottom: 2px solid var(--kapi-nav-mark);
   }
   .kapi-nav--underline.kapi-nav--vertical .kapi-nav__indicator {
     border-bottom: 0;
-    border-inline-start: 2px solid var(--kapi-tone);
+    border-inline-start: 2px solid var(--kapi-nav-mark);
   }
 
   /* pills: la píldora llena se desliza detrás del texto. */
@@ -179,7 +192,7 @@
   }
   .kapi-nav--underline:not(.kapi-nav--vertical, :has(> .kapi-nav__indicator.is-visible))
     .kapi-nav__link.is-active {
-    box-shadow: inset 0 -2px 0 var(--kapi-tone);
+    box-shadow: inset 0 -2px 0 var(--kapi-nav-mark);
   }
 
   /* tabs: pestañas con borde que se apoyan sobre la línea de abajo; la activa la tapa con el fondo

@@ -230,6 +230,12 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    *
    * Uno por esquema con `{ light, dark }` cuando la marca usa otro color en cada uno (azul en claro,
    * dorado en oscuro): cada uno se ajusta igual hasta leerse.
+   *
+   * Con roles, `{ action, mark }` (`KapiAccentRoles`, cada uno un color o `{ light, dark }`): `action`
+   * es lo de arriba (botones, enlaces, texto del activo) y `mark` el color de MARCA, la franja del
+   * marco y los indicadores del activo, que va tal cual, sin oscurecer. Un indicador pide 3:1
+   * (WCAG 1.4.11): donde la marca no llega queda en el color de acción. Sin `mark`, la marca es la
+   * acción, como siempre.
    */
   accent?: KapiAccentSetting | undefined;
   /**

@@ -33,7 +33,7 @@
   }
   .kapi-toc__link.is-on {
     color: var(--kapi-primary-ink);
-    border-inline-start-color: var(--kapi-primary);
+    border-inline-start-color: var(--kapi-indicator);
     font-weight: 600;
   }
   .kapi-toc__link:focus-visible {
