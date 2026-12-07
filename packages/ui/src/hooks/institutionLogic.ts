@@ -1,6 +1,6 @@
 // Institution preset + system accent → one brand theme. Pure: the root wiring calls it and hands the
 // result to `themeRootStyle`, so the person's own choices (`setAccent`, custom theme) still win.
-import { resolveAccent, type KapiAccent } from "./accentLogic";
+import { accentForScheme, resolveAccent, type KapiAccent, type KapiAccentSetting } from "./accentLogic";
 import { parseColor } from "./colorLogic";
 import { baseSurfaces } from "./themeDeriveLogic";
 import type { KapiBrandColors, KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
@@ -49,8 +49,11 @@ export type KapiBrandLayers = {
   institution?: KapiInstitutionPreset | undefined;
   /** The app's own brand theme: wins over the institution, key by key. */
   brandTheme?: KapiBrandTheme | undefined;
-  /** The system's accent: replaces the primary of both schemes, adjusted to read on each. */
-  accent?: KapiAccent | undefined;
+  /**
+   * The system's accent: replaces the primary of both schemes, adjusted to read on each. One colour
+   * for both, or `{ light, dark }`, one per scheme.
+   */
+  accent?: KapiAccentSetting | undefined;
 };
 
 type Scheme = "light" | "dark";
@@ -113,7 +116,8 @@ export const composeBrandTheme = ({
     const merged: KapiBrandColors = { ...institutionColors(preset, scheme), ...own };
     const tokens = { ...own?.tokens };
     if (Object.keys(tokens).length) merged.tokens = tokens;
-    const wanted = accent ?? (own?.primary ? undefined : preset?.accent);
+    const wanted =
+      accent !== undefined ? accentForScheme(accent, scheme) : own?.primary ? undefined : preset?.accent;
     const primary = wanted ? resolveAccent(wanted, scheme, surfacesOf(merged, scheme)) : null;
     if (primary) merged.primary = primary;
     out[scheme] = merged;
