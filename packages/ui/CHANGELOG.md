@@ -19,6 +19,9 @@
 - **Alto con nombre `card` (160px)**, la espera o el vacío dentro de una tarjeta (token nuevo
   `--kapi-height-card`), y **`KapiBrandLoader minHeight`** acepta los altos con nombre:
   `<KapiBrandLoader surface="plain" minHeight="card" />`. Los números siguen andando, en desuso.
+- **`KapiContextSlot resizeRange="normal" | "wide"`** (tipo nuevo `KapiContextSlotResizeRange`):
+  entre qué anchos se arrastra un panel `resizable`, con nombre. `normal` 200–420px (el de siempre),
+  `wide` 300–560px para un panel de lectura. `minWidth`/`maxWidth` siguen andando, en desuso, y ganan.
 
 ### Cambiado
 

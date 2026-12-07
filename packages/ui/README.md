@@ -1751,12 +1751,13 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 
 - Panel redimensionable: `resizable` en `KapiContextSlot` agrega un separador (`role="separator"`) que se
   arrastra y se mueve con las flechas, en pasos de 16px. El ancho es estado controlado: `width` /
-  `defaultWidth` / `onWidthChange(width)`, acotado entre `minWidth` (200) y `maxWidth` (420), con 258px de
+  `defaultWidth` / `onWidthChange(width)`, acotado por `resizeRange`: `"normal"` 200–420px (el default) o
+  `"wide"` 300–560px, un panel de lectura (`minWidth`/`maxWidth` siguen andando, en desuso), con 258px de
   base. El separador sólo aparece en desktop y con el panel desplegado. Con un `KapiLocaleProvider` en otro
   idioma hay que sumar la label `resize` de la clave `contextSlot`, que es la que lo nombra.
 
   ```tsx
-  <KapiContextSlot title="Trámites" resizable defaultWidth={300} maxWidth={480}>
+  <KapiContextSlot title="Ficha" resizable resizeRange="wide">
     …
   </KapiContextSlot>
   ```

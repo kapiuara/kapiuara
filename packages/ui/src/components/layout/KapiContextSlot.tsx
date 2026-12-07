@@ -49,6 +49,14 @@ import { useDismiss } from "../../hooks/useDismiss";
 export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
+/** Rango de arrastre con nombre de un `KapiContextSlot resizable`. */
+export type KapiContextSlotResizeRange = "normal" | "wide";
+
+const RESIZE_RANGES: Readonly<Record<KapiContextSlotResizeRange, { min: number; max: number }>> = {
+  normal: { min: DEFAULT_CTXPANEL_MIN_WIDTH, max: DEFAULT_CTXPANEL_MAX_WIDTH },
+  wide: { min: 300, max: 560 }
+};
+
 export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Título del panel (cabecera). */
   title: ReactNode;
@@ -96,12 +104,19 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Se llama con el ancho nuevo en px, ya acotado, en cada paso del arrastre o del teclado. */
   onWidthChange?: ((width: number) => void) | undefined;
   /**
-   * Ancho mínimo en px.
+   * Entre qué anchos se arrastra, con nombre: `"normal"` 200–420px (navegación, filtros) o `"wide"`
+   * 300–560px (un panel de lectura: la ficha de un documento, un detalle). `minWidth`/`maxWidth`
+   * ganan sobre esto.
+   * @default "normal"
+   */
+  resizeRange?: KapiContextSlotResizeRange | undefined;
+  /**
+   * Ancho mínimo en px, en desuso: mejor `resizeRange`.
    * @default 200
    */
   minWidth?: number | undefined;
   /**
-   * Ancho máximo en px.
+   * Ancho máximo en px, en desuso: mejor `resizeRange`.
    * @default 420
    */
   maxWidth?: number | undefined;
@@ -155,8 +170,9 @@ export const KapiContextSlot = ({
   width,
   defaultWidth,
   onWidthChange,
-  minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
-  maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
+  resizeRange = "normal",
+  minWidth: minWidthAsked,
+  maxWidth: maxWidthAsked,
   "aria-label": ariaLabelProp,
   labels,
   className,
@@ -165,6 +181,8 @@ export const KapiContextSlot = ({
   id,
   ref
 }: KapiContextSlotProps) => {
+  const minWidth = minWidthAsked ?? RESIZE_RANGES[resizeRange].min;
+  const maxWidth = maxWidthAsked ?? RESIZE_RANGES[resizeRange].max;
   const tx = useLabels("contextSlot", DEFAULT_CONTEXT_SLOT_LABELS, labels);
   /*
    * El `<aside>` es un landmark, así que NECESITA un nombre, y el nombre tiene que ser EL QUE SE

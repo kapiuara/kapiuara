@@ -460,3 +460,22 @@ describe("KapiContextSlot footer (DOM)", () => {
     expect(document.querySelector(".kapi-ctxpanel__footer")).toHaveTextContent("salida");
   });
 });
+
+describe("KapiContextSlot resizeRange", () => {
+  const handle = () => screen.getByRole("separator", { name: "Redimensionar panel" });
+
+  it("wide arrastra entre 300 y 560; normal (el default) entre 200 y 420", () => {
+    const { rerender } = renderKapi(<KapiContextSlot title="Ficha" resizable resizeRange="wide" />);
+    expect(handle()).toHaveAttribute("aria-valuemin", "300");
+    expect(handle()).toHaveAttribute("aria-valuemax", "560");
+    rerender(<KapiContextSlot title="Ficha" resizable />);
+    expect(handle()).toHaveAttribute("aria-valuemin", "200");
+    expect(handle()).toHaveAttribute("aria-valuemax", "420");
+  });
+
+  it("minWidth y maxWidth ganan sobre el rango con nombre", () => {
+    renderKapi(<KapiContextSlot title="Ficha" resizable resizeRange="wide" minWidth={250} />);
+    expect(handle()).toHaveAttribute("aria-valuemin", "250");
+    expect(handle()).toHaveAttribute("aria-valuemax", "560");
+  });
+});
