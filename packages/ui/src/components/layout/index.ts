@@ -27,7 +27,8 @@ export { KapiContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./KapiContextSlot"
 export type {
   KapiContextSlotClassNames,
   KapiContextSlotProps,
-  KapiContextSlotLabels
+  KapiContextSlotLabels,
+  KapiContextSlotResizeRange
 } from "./KapiContextSlot";
 export {
   KapiPanelDivider,

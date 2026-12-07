@@ -78,8 +78,7 @@ export const RightPanelDemo = () => {
           onOpenChange={setOpen}
           collapsedMode="none"
           resizable
-          minWidth={220}
-          maxWidth={460}
+          resizeRange="wide"
         >
           <div className="rpd__side">
             <KapiButton tone="primary">Siguiente paso: firmar planilla</KapiButton>
