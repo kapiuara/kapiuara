@@ -12,6 +12,10 @@
   `KapiSpaceName`): el relleno de una portada o una franja de página, `<KapiBox padY="3xl">`. En un
   teléfono bajan a 32 y 48px, como el resto de los pasos grandes. Leen los tokens nuevos
   `--kapi-space-2xl` y `--kapi-space-3xl`.
+- **`KapiFlowNode size="sm" | "md" | "lg"`** (144×56, 176×66, 220×80; tipo nuevo `KapiFlowNodeSize`)
+  y la constante **`KAPI_FLOW_NODE_SIZE`** con los mismos píxeles, para que el layout del diagrama
+  (dagre, elk) use el número que dibuja el nodo: `g.setNode(id, KAPI_FLOW_NODE_SIZE.md)`. `width` y
+  `height` siguen andando, en desuso, y ganan sobre `size`.
 
 ## 2.0.0 — 2026-12-06
 

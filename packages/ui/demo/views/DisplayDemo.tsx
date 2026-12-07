@@ -189,24 +189,16 @@ export const DisplayDemo = () => {
       <DemoCard title="KapiFlowNode y KapiFlowEdgeLabel · piezas de un diagrama">
         <KapiFlowFrame height={140} surface="surface">
           <div className="kapi-row">
-            <KapiFlowNode title="Borrador" subtitle="Ana Pérez" tone="success" width={176} height={66} />
-            <KapiFlowNode
-              title="En firma"
-              subtitle="actual"
-              tone="primary"
-              selected
-              width={176}
-              height={66}
-            />
-            <KapiFlowNode title="Publicada" subtitle="pendiente" dim="soft" width={176} height={66} />
+            <KapiFlowNode title="Borrador" subtitle="Ana Pérez" tone="success" size="md" />
+            <KapiFlowNode title="En firma" subtitle="actual" tone="primary" selected size="md" />
+            <KapiFlowNode title="Publicada" subtitle="pendiente" dim="soft" size="md" />
             <KapiFlowNode
               title="Física II"
               subtitle="Aprobada"
               tone="success"
               stripe="start"
               outline="warning"
-              width={176}
-              height={66}
+              size="md"
             />
           </div>
         </KapiFlowFrame>

@@ -104,7 +104,7 @@ export type {
 } from "./KapiRangeBar";
 export { KapiImageFrame } from "./KapiImageFrame";
 export type { KapiImageFramePosition, KapiImageFrameProps } from "./KapiImageFrame";
-export { KapiFlowEdgeLabel, KapiFlowFrame, KapiFlowNode } from "./KapiFlow";
+export { KAPI_FLOW_NODE_SIZE, KapiFlowEdgeLabel, KapiFlowFrame, KapiFlowNode } from "./KapiFlow";
 export type {
   KapiFlowEdgeLabelProps,
   KapiFlowFrameProps,
@@ -112,6 +112,7 @@ export type {
   KapiFlowNodeClassNames,
   KapiFlowNodeDim,
   KapiFlowNodeProps,
+  KapiFlowNodeSize,
   KapiFlowNodeStripe
 } from "./KapiFlow";
 export { KapiHeadingAnchor, DEFAULT_HEADING_ANCHOR_LABELS } from "./KapiHeadingAnchor";
