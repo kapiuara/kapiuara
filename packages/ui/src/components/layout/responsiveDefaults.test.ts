@@ -29,3 +29,11 @@ describe("2.2: la tarjeta respira menos en un teléfono", () => {
     expect(css).not.toContain("var(--kapi-space-10);\n");
   });
 });
+
+describe("2.2: el avatar xl baja un paso en un teléfono", () => {
+  it("64 → 48px, como lg", () => {
+    expect(leer("../display/display.css")).toMatch(
+      /@media \(max-width: 575px\) \{\s*\.kapi-avatar--xl \{\s*width: 48px;\s*height: 48px;\s*font-size: var\(--kapi-fs-xl\);/
+    );
+  });
+});

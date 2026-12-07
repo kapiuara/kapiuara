@@ -201,6 +201,15 @@
     height: 64px;
     font-size: var(--kapi-fs-3xl);
   }
+  /* En un teléfono el avatar `xl` baja un paso (64 → 48px), como los títulos: la cabecera de una
+     ficha no se come el ancho del nombre. */
+  @media (max-width: 575px) {
+    .kapi-avatar--xl {
+      width: 48px;
+      height: 48px;
+      font-size: var(--kapi-fs-xl);
+    }
+  }
   .kapi-avatar img {
     width: 100%;
     height: 100%;

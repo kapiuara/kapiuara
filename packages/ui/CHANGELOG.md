@@ -7,6 +7,8 @@
 - **`KapiCard` respira menos en un teléfono** (≤575px): el relleno pasa de 18/20px a 12/16px (el
   lateral es el paso `lg` de la escala, también en la cabecera y el pie de una tarjeta `flush`). En
   escritorio no cambia: 18/20px, medido en Chrome a 1280 y 390px.
+- **`KapiAvatar size="xl"` baja un paso en un teléfono** (≤575px): 64 → 48px, como los títulos,
+  así la cabecera de una ficha deja lugar al nombre. Un `size` numérico no cambia.
 
 ## 2.1.0 — 2026-12-06
 
