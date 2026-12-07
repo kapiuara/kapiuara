@@ -38,6 +38,8 @@ describe("escala de tamaños compartida", () => {
 
   it("un espacio con nombre es su token; un número, px; otro string pasa tal cual", () => {
     expect(resolveSpace("md")).toBe("var(--kapi-space-md)");
+    expect(resolveSpace("2xl")).toBe("var(--kapi-space-2xl)");
+    expect(resolveSpace("3xl")).toBe("var(--kapi-space-3xl)");
     expect(resolveSpace(12)).toBe("12px");
     expect(resolveSpace("1rem")).toBe("1rem");
     expect(resolveSpace(undefined)).toBeUndefined();

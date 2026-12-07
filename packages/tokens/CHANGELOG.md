@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Agregado
+
+- **Pasos de sección `--kapi-space-2xl` (48px) y `--kapi-space-3xl` (88px)**: el relleno de una
+  portada o una franja de página. `@kapiuara/ui` los baja en un teléfono.
+
 ## 1.3.0 — 2026-12-06
 
 ### Agregado

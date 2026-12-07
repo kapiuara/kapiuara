@@ -217,5 +217,10 @@ export const LayoutPrimitivesDemo = () => (
         <Box>Resultados</Box>
       </KapiSplit>
     </DemoCard>
+    <DemoCard title="2.1 · padY 3xl: el relleno de una portada (88px, 48px en un teléfono)">
+      <KapiBox padY="3xl" padX="lg" className="kapi-card">
+        Portada: el título del sitio y su buscador, con aire de sección.
+      </KapiBox>
+    </DemoCard>
   </DemoPage>
 );

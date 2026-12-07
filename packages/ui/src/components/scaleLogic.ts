@@ -15,10 +15,18 @@ export type KapiSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type KapiControlSize = KapiSize | number;
 
 /**
- * A space (`gap`, `pad`): a name of the scale (`--kapi-space-xs` … `--kapi-space-xl`), a number (px)
+ * The named steps of the space scale: the sizes `xs` … `xl` and the section steps `2xl` (48px) and
+ * `3xl` (88px), for the padding of a hero or a page band. All of them tighten on a phone.
+ */
+export type KapiSpaceName = KapiSize | "2xl" | "3xl";
+
+const SPACE_NAMES: ReadonlySet<string> = new Set<KapiSpaceName>(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"]);
+
+/**
+ * A space (`gap`, `pad`): a name of the scale (`--kapi-space-xs` … `--kapi-space-3xl`), a number (px)
  * or any CSS length with its unit (`"1rem"`, `"var(--kapi-space-4)"`).
  */
-export type KapiSpace = KapiSize | number | (string & {});
+export type KapiSpace = KapiSpaceName | number | (string & {});
 
 const NAMES: ReadonlySet<string> = new Set<KapiSize>(["xs", "sm", "md", "lg", "xl"]);
 
@@ -57,7 +65,7 @@ export const withControlSize = <S extends object>(
 export const resolveSpace = (space: KapiSpace | undefined): string | undefined => {
   if (space === undefined) return undefined;
   if (typeof space === "number") return `${space}px`;
-  return isKapiSize(space) ? `var(--kapi-space-${space})` : space;
+  return SPACE_NAMES.has(space) ? `var(--kapi-space-${space})` : space;
 };
 
 /**

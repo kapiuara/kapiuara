@@ -175,6 +175,10 @@
   --kapi-space-md: var(--kapi-space-8);
   --kapi-space-lg: var(--kapi-space-10);
   --kapi-space-xl: var(--kapi-space-16);
+  /* Pasos de sección, para el relleno de una portada o una franja de página (`padY="3xl"`): 48 y
+     88px. En un teléfono `@kapiuara/ui` los baja a 32 y 48px. */
+  --kapi-space-2xl: 48px;
+  --kapi-space-3xl: 88px;
   /* Anchos de columna con nombre: el ancho máximo de un contenido de lectura, un formulario o una
      página. Una sola escala para todos los sistemas (sm · md · lg · xl), así la columna mide lo mismo
      en cada app sin que nadie elija un número; `contentWidth` de KapiAppFrame y `maxWidth` de
