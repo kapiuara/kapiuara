@@ -247,3 +247,9 @@ body,
   border: 1px solid var(--kapi-line);
   border-radius: var(--kapi-radius);
 }
+/* Una raíz embebida es transparente (`.kapi.kapi--embed`: deja ver la página que la aloja). La muestra
+   pinta su propia tarjeta, con una clase más para ganarle sin depender del orden, así la de tema
+   oscuro no queda sobre el blanco de la tarjeta del demo. */
+.kapi.kapi--embed.demo-marco__muestra {
+  background: var(--kapi-card);
+}
