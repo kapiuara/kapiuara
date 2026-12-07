@@ -16,6 +16,9 @@
   y la constante **`KAPI_FLOW_NODE_SIZE`** con los mismos píxeles, para que el layout del diagrama
   (dagre, elk) use el número que dibuja el nodo: `g.setNode(id, KAPI_FLOW_NODE_SIZE.md)`. `width` y
   `height` siguen andando, en desuso, y ganan sobre `size`.
+- **Alto con nombre `card` (160px)**, la espera o el vacío dentro de una tarjeta (token nuevo
+  `--kapi-height-card`), y **`KapiBrandLoader minHeight`** acepta los altos con nombre:
+  `<KapiBrandLoader surface="plain" minHeight="card" />`. Los números siguen andando, en desuso.
 
 ## 2.0.0 — 2026-12-06
 

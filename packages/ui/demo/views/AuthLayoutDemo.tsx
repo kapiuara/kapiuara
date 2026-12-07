@@ -184,5 +184,10 @@ export const AuthLayoutDemo = () => (
         </KapiCard>
       </KapiGrid>
     </DemoCard>
+    <DemoCard title='2.1 · KapiBrandLoader minHeight="card": la espera dentro de una tarjeta'>
+      <KapiCard>
+        <KapiBrandLoader surface="plain" minHeight="card" logo={<Layers size={40} strokeWidth={1.75} />} />
+      </KapiCard>
+    </DemoCard>
   </DemoPage>
 );

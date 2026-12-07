@@ -72,6 +72,7 @@ describe("anchos con nombre", () => {
 describe("resolveHeight", () => {
   it("un nombre de uso lee su token; número = px; otro string pasa tal cual", () => {
     expect(resolveHeight("row")).toBe("var(--kapi-height-row)");
+    expect(resolveHeight("card")).toBe("var(--kapi-height-card)");
     expect(resolveHeight("panel")).toBe("var(--kapi-height-panel)");
     expect(resolveHeight("viewer")).toBe("var(--kapi-height-viewer)");
     expect(resolveHeight(64)).toBe("64px");
@@ -81,6 +82,6 @@ describe("resolveHeight", () => {
 
   it("cada nombre existe en tokens.css", () => {
     const css = readFileSync(join(import.meta.dirname, "../../../tokens/tokens.css"), "utf8");
-    for (const name of ["row", "panel", "viewer"]) expect(css).toContain(`--kapi-height-${name}:`);
+    for (const name of ["row", "card", "panel", "viewer"]) expect(css).toContain(`--kapi-height-${name}:`);
   });
 });

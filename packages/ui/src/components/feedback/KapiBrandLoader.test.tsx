@@ -44,6 +44,13 @@ describe("KapiBrandLoader (DOM)", () => {
     expect(screen.getByRole("status").style.getPropertyValue("--kapi-brandloader-min")).toBe("40vh");
   });
 
+  it("`minHeight` con nombre: card es la espera dentro de una tarjeta", () => {
+    renderKapi(<KapiBrandLoader logo={logo} minHeight="card" />);
+    expect(screen.getByRole("status").style.getPropertyValue("--kapi-brandloader-min")).toBe(
+      "var(--kapi-height-card)"
+    );
+  });
+
   it("texto por locale y por prop (la prop gana)", () => {
     const { rerender } = renderKapi(
       <KapiLocaleProvider labels={{ brandLoader: { label: "Loading…" } }}>
