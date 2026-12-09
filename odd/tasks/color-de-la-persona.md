@@ -14,14 +14,14 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
 - S3 — Sólo para esa persona: «tenmeos peronlzaicion del usurio tmb ademas del modo esocuro y tal
   peor que sea para ese user nada mas». Las preferencias (color, modo oscuro…) se guardan por
   usuario: la app pasa un `storageNamespace` con el id de la persona.
-- S4 — Adopción: portal, wiki y digesto muestran el selector y guardan por usuario.
+- S4 — Descartado por el usuario (L8): las apps no llevan el selector; queda en la librería, opcional.
 
 ## Tasks
 
 - T1 (S1) — La raíz compone con el acento de la persona. Route: inline. Status: done (a700250c; RED 4 tests → GREEN).
 - T2 (S2) — `KapiAccentPicker` + CSS + labels + demo + docs. Route: inline. Status: done (a615116b, baselines d8a38348; visual 498 verdes).
 - T3 (S1–S2) — Gates, regresión visual, release. Route: inline. Status: done (ui-v2.7.0, registro 200).
-- T4 (S3–S4) — Apps: selector y namespace por usuario. Route: inline. Status: pending (espera al usuario: TEST en curso).
+- T4 (S3–S4) — Apps: selector y namespace por usuario. Route: inline. Status: cancelled (L8).
 
 ## Log
 
@@ -42,3 +42,5 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
   `check:package`: barril 9.002 > 9.000, techo a 9.300. Publicado a mano; tag `ui-v2.7.0`.
 - L7: el usuario va a subir a TEST portal, wiki y digesto desde develop (2.6.0); la adopción del
   selector en las apps queda hasta que lo confirme.
+- L8 (2026-12-09, usuario): «wiki portla y digesto no dben tner eese slecot no lo queiro qeu qede en la
+  librai y opcional para quein lo enceiste». Feature cerrada en 2.7.0.
