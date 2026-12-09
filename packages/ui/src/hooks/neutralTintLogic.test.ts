@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KAPI_ACCENTS } from "./accentLogic";
-import { parseColor, type KapiRgbColor } from "./colorLogic";
+import { contrastRatio, parseColor, type KapiRgbColor } from "./colorLogic";
 import { fromOklab, oklabDeltaE, toOklab } from "./dataColorLogic";
 import { tintedNeutrals, TINTED_NEUTRAL_KEYS, type KapiTintedNeutrals } from "./neutralTintLogic";
 import { tokens, tokensDark } from "@kapiuara/tokens";
@@ -84,5 +84,15 @@ describe("tintedNeutrals", () => {
     const out = tint(KAPI_ACCENTS.teal, "dark");
     for (const key of TINTED_NEUTRAL_KEYS) expect(out[key]).toMatch(/^#[0-9a-f]{6}$/);
     expect(tintedNeutrals("not-a-colour", "light")).toBeNull();
+  });
+});
+
+describe("tintedNeutrals: legibility", () => {
+  it.each(Object.entries(KAPI_ACCENTS))("keeps the ink at AA on the page and the card for %s", (_, seed) => {
+    for (const scheme of ["light", "dark"] as const) {
+      const out = tint(seed, scheme);
+      expect(contrastRatio(rgb(out.ink), rgb(out.bg))).toBeGreaterThanOrEqual(7);
+      expect(contrastRatio(rgb(out.ink), rgb(out.card))).toBeGreaterThanOrEqual(7);
+    }
   });
 });
