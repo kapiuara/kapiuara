@@ -41,6 +41,9 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
 import { useDismiss } from "../../hooks/useDismiss";
+import { docOf, winOf } from "../../hooks/ownerDocument";
+import { onViewportChange } from "../../hooks/rafThrottle";
+import { nextReopenHidden, scrollPosition, type ScrollBox } from "./reopenFabLogic";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
@@ -140,7 +143,9 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
  * En móvil, plegado, el botón de reabrir es SIEMPRE un flotante abajo al inicio (al final con
  * `side="right"`), encima de una `KapiBottomNav` fija, de la barra del rail de `KapiShell` y del
  * área segura, en cualquier contenedor; ninguna cabecera lo aloja. Mientras se ve, la raíz publica
- * `--kapi-reopen-space` y el contenido de `KapiShell`/`KapiAppFrame` lo suma al final. Se cambia
+ * `--kapi-reopen-space` y el contenido de `KapiShell`/`KapiAppFrame` lo suma al final. Mientras se
+ * baja leyendo se corre abajo y se apaga para no tapar el texto, y vuelve al subir, arriba del todo
+ * y al final (con el foco puesto no se esconde). Se cambia
  * con variables en `.kapi` (o `brandTheme.tokens`): `--kapi-ctxslot-fab-size` (default
  * `--kapi-tap`), `--kapi-ctxslot-fab-offset` (`--kapi-space-6`), `--kapi-ctxslot-fab-bg`
  * (`--kapi-card`), `--kapi-ctxslot-fab-fg` (`--kapi-muted`), `--kapi-ctxslot-fab-shadow`
@@ -311,6 +316,42 @@ export const KapiContextSlot = ({
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
+  // En celular, con el panel plegado, el flotante de reabrir se esconde mientras se baja leyendo y
+  // vuelve al subir (`reopenFabLogic.ts`). Lo que scrollea depende de la app: el documento, o el
+  // contenido de `KapiShell`/`KapiAppFrame`; se mira el que tenga recorrido.
+  const watchScroll = mobile && !isOpen && !gone;
+  const [scrollHidden, setScrollHidden] = useState(false);
+  useEffect(() => {
+    const el = slotRef.current;
+    const doc = docOf(el);
+    const win = winOf(el);
+    if (!watchScroll || el === null || doc === null || win === null) return;
+    const boxes = (): ScrollBox[] => {
+      const content = el
+        .closest(".kapi")
+        ?.querySelectorAll<HTMLElement>(".kapi-content, .kapi-frame__content");
+      // `scrollingElement` es el documento que scrollea; donde falta, `documentElement` lo es.
+      return [doc.scrollingElement ?? doc.documentElement, ...(content ?? [])];
+    };
+    let last = scrollPosition(boxes()).top;
+    let hidden = false;
+    const stop = onViewportChange(
+      () => {
+        const pos = scrollPosition(boxes());
+        const next = nextReopenHidden(hidden, { ...pos, delta: pos.top - last });
+        last = pos.top;
+        if (next === hidden) return;
+        hidden = next;
+        setScrollHidden(next);
+      },
+      { target: win }
+    );
+    return () => {
+      stop();
+      setScrollHidden(false);
+    };
+  }, [watchScroll]);
+
   const expand = useCallback(() => setOpen(true), [setOpen]);
   // Con `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
   // sólo se engancha al nodo cuando existe.
@@ -415,7 +456,13 @@ export const KapiContextSlot = ({
         {!gone && (
           <button
             type="button"
-            {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
+            {...slot(
+              CONTEXT_SLOT_SLOTS,
+              "reopen",
+              classNames,
+              "kapi-paneltoggle",
+              watchScroll && scrollHidden && "is-scroll-hidden"
+            )}
             onClick={expand}
             // Open, the button is only faded out (it fades back in when the panel folds), so
             // `inert` takes it out of the Tab order and the accessibility tree meanwhile.

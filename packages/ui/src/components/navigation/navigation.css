@@ -803,8 +803,19 @@
     .kapi-ctxslot.is-collapsed .kapi-paneltoggle.kapi-ctxslot__reopen {
       opacity: 1;
       pointer-events: auto;
+      transition:
+        opacity var(--kapi-dur-fast) ease,
+        transform var(--kapi-dur-base) var(--kapi-ease);
       transition-delay: 0s;
       visibility: visible;
+    }
+    /* Mientras se baja leyendo, el flotante se corre abajo y se apaga para no tapar el texto que
+       pasa por debajo; vuelve al subir, arriba del todo y al final (`reopenFabLogic.ts`). Nunca
+       con el foco puesto: alguien con teclado lo tiene que ver para usarlo. */
+    .kapi-ctxslot.is-collapsed .kapi-paneltoggle.kapi-ctxslot__reopen.is-scroll-hidden:not(:focus-visible) {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(calc(100% + var(--kapi-ctxslot-fab-offset, var(--kapi-space-6))));
     }
 
     /* En `KapiShell` el rail es una barra inferior EN el flujo: el contenido ya termina encima,

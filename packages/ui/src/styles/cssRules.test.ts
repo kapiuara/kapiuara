@@ -33,7 +33,13 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   // `kapi-tablewrap` lo arma KapiTable; filtros y búsqueda facetada usan el resto de la lógica.
   "components/data/tableLogic.ts": ["components/data/KapiTable.css"],
   // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
-  "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"]
+  "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
+  // `kapi-content` y `kapi-frame__content` son los selectores con que el flotante de reabrir busca
+  // qué scrollea para esconderse al bajar; los dibujan KapiShell y KapiAppFrame.
+  "components/layout/KapiContextSlot.tsx": [
+    "components/layout/KapiShell.css",
+    "components/layout/KapiAppFrame.css"
+  ]
 };
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");

@@ -107,6 +107,19 @@ describe("flotante de reabrir en celular (navigation.css)", () => {
     expect(espacio).toContain("--kapi-ctxslot-fab-offset");
   });
 
+  it("al bajar leyendo se corre abajo y se apaga, salvo con el foco puesto", () => {
+    const oculto = cuerpo(celular, `.kapi-ctxslot.is-collapsed ${FAB}.is-scroll-hidden:not(:focus-visible)`);
+    expect(valor(oculto, "opacity")).toBe("0");
+    expect(valor(oculto, "pointer-events")).toBe("none");
+    expect(valor(oculto, "transform")).toMatch(/^translateY\(/);
+    expect(valor(cuerpo(celular, `.kapi-ctxslot.is-collapsed ${FAB}`), "transition")).toContain("transform");
+  });
+
+  it("el escondido no existe en escritorio: sólo vive en el bloque de celular", () => {
+    const fuera = leer("components/navigation/navigation.css").replace(celular, "");
+    expect(fuera).not.toContain("is-scroll-hidden");
+  });
+
   it("ninguna otra regla lo ubica en celular: sólo la del flotante y su lado derecho", () => {
     const posicionan = [...celular.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
       .filter(
