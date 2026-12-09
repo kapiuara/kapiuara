@@ -137,6 +137,8 @@ const {
   KapiScrollArea,
   KapiSearchChip,
   KapiSegmented,
+  KapiAccentPicker,
+  KapiPasswordRequirements,
   KapiSelect,
   KapiScatterChart,
   KapiSheet,
@@ -318,6 +320,18 @@ const entries: Record<string, Entry> = {
   },
   // La zona enfocable (`role="button"`) es el `<div>` que recibe `id`.
   KapiFileUpload: { render: (r) => <KapiFileUpload {...P} ref={r} />, tag: "DIV", lands: "id" },
+  KapiAccentPicker: { render: (r) => <KapiAccentPicker {...P} ref={r} />, tag: "DIV" },
+  KapiPasswordRequirements: {
+    render: (r) => (
+      <KapiPasswordRequirements
+        {...P}
+        ref={r}
+        value=""
+        rules={[{ id: "len", label: "8+", test: (v) => v.length >= 8 }]}
+      />
+    ),
+    tag: "DIV"
+  },
   KapiSegmented: {
     render: (r) => (
       <KapiSegmented

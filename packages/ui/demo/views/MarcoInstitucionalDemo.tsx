@@ -1,5 +1,6 @@
 import {
   KAPI_ACCENTS,
+  KapiAccentPicker,
   KapiAnchor,
   KapiAppBar,
   KapiBox,
@@ -140,6 +141,27 @@ export const MarcoInstitucionalDemo = () => (
           </KapiRoot>
         ))}
       </div>
+    </DemoCard>
+
+    <DemoCard title="El color de cada persona">
+      <KapiText muted>
+        <code className="kapi-code">KapiAccentPicker</code> deja que cada persona elija su color: el del
+        sistema, uno de los doce o uno propio. Ocupa el lugar del <code className="kapi-code">accent</code>{" "}
+        del sistema, así que también tiñe el fondo y se ajusta a AA. Se guarda en el{" "}
+        <code className="kapi-code">storageNamespace</code> de la raíz: con el id del usuario en el namespace,
+        cada persona tiene el suyo.
+      </KapiText>
+      <KapiRoot accent="indigo" storageNamespace="demo-color-persona" className="demo-marco__muestra">
+        <KapiBox pad="md">
+          <KapiAccentPicker />
+        </KapiBox>
+        <KapiBox pad="md">
+          <KapiCluster>
+            <KapiButton tone="primary">Guardar</KapiButton>
+            <KapiAnchor href="#">Ver detalle</KapiAnchor>
+          </KapiCluster>
+        </KapiBox>
+      </KapiRoot>
     </DemoCard>
   </DemoPage>
 );

@@ -1,5 +1,22 @@
 # Changelog — @kapiuara/ui
 
+## 2.7.0 — 2026-12-09
+
+### Agregado
+
+- **`KapiAccentPicker`**: la persona elige el color del sistema: el del sistema («Por defecto»), uno de
+  los doce de `KAPI_ACCENTS` o uno propio con el selector de color nativo (`custom={false}` lo oculta).
+  Es un grupo de radios con flechas, lee y escribe `useKapiTheme().accent` y avisa con
+  `onChange(accent)`. Textos en `DEFAULT_ACCENT_PICKER_LABELS` (clave `accentPicker`) y partes `root`,
+  `group`, `swatch`, `custom` e `input`.
+
+### Cambiado
+
+- **El color que elige la persona también tiñe el fondo.** En `KapiRoot` y `KapiShell`, el acento de
+  `setAccent` ocupa el lugar del `accent` del sistema: tiñe los neutros y se ajusta a AA sobre ellos.
+  Antes sólo pisaba `--kapi-primary`, tal cual y sin ajustar. Lo fijado a mano (institución,
+  `brandTheme`, `tokens`) le sigue ganando, y un valor que kapiuara no lee se sigue emitiendo tal cual, como antes.
+
 ## 2.6.0 — 2026-12-09
 
 ### Cambiado

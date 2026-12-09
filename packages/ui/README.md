@@ -1523,6 +1523,14 @@ elige la navegación que le resulte cómoda.
   dan los componentes, no el fondo. **Se pisa clave por clave**: un `bg`, `card`, `line` o `ink` de la
   institución o del `brandTheme`, o un `tokens: { "--kapi-bg": … }`, le gana al teñido. Para que un
   sistema conserve otro fondo, fijalo ahí.
+- **El color de cada persona:** `KapiAccentPicker` deja elegir el color del sistema («Por defecto»),
+  uno de los doce presets o uno propio (selector de color nativo; `custom={false}` lo oculta). Escribe
+  `setAccent` de `useKapiTheme`, y en una raíz ese color **ocupa el lugar del `accent` del sistema**:
+  tiñe el fondo y se ajusta a AA igual que él, y lo que el sistema fijó a mano le sigue ganando. Se
+  guarda en el `storageNamespace` de la raíz, así que para que cada usuario tenga el suyo, el namespace
+  lleva su id: `<KapiShell accent="indigo" storageNamespace={`wiki:${usuario.id}`}>`. Las otras
+  preferencias (tema, fuente, movimiento) quedan por usuario con el mismo namespace. `onChange` avisa
+  el valor elegido (`"teal"`, un hex o `""`) por si la app lo quiere guardar también en el servidor.
 - **Un color por esquema:** `accent={{ light: "#0b2545", dark: "#f2b705" }}` (`KapiAccentSetting`)
   cuando la marca usa otro color en cada uno: un dorado que en claro habría que oscurecer a ocre para
   llegar a AA, por ejemplo, queda azul en claro y dorado en oscuro. Cada uno pasa igual por

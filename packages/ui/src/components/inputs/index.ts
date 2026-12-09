@@ -126,6 +126,12 @@ export {
 } from "./maskLogic";
 export { KapiFileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./KapiFileUpload";
 export type { KapiFileUploadClassNames, KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload";
+export { KapiAccentPicker, DEFAULT_ACCENT_PICKER_LABELS } from "./KapiAccentPicker";
+export type {
+  KapiAccentPickerClassNames,
+  KapiAccentPickerLabels,
+  KapiAccentPickerProps
+} from "./KapiAccentPicker";
 export { KapiSegmented } from "./KapiSegmented";
 export type {
   KapiSegmentedClassNames,
