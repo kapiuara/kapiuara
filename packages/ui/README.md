@@ -413,7 +413,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (28)
+### Campos (32)
 
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
 - **`KapiButton`** — Botón base: color (`tone`), forma (`variant`: `solid`, `outline`, `tonal`, `ghost` o `link`, que se lee como un link dentro de un texto), tamaños, sólo ícono, borde y `fullWidth` (todo el ancho del contenedor). Con `loading` el
@@ -447,6 +447,10 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSwitch`** — Interruptor (`.kapi-switch`).
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
 - **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`). `mono`: letra monoespaciada.
+- **`KapiFieldset`** — Agrupa campos en un `<fieldset>` con `legend` del peso de un rótulo; `disabled` apaga todo el grupo (un formulario en sólo lectura).
+- **`KapiPasswordRequirements`** — Lista de requisitos de una contraseña con su estado en vivo mientras se escribe (ícono, color y texto para lectores de pantalla), con reglas listas (`passwordMinLengthRule`, `passwordUppercaseRule`…) que también sirven para validar en el envío.
+- **`KapiSearchTrigger`** — El botón que abre una búsqueda («Buscar en la wiki») con el atajo de teclado a la vista, con forma de campo.
+- **`KapiUnstyledButton`** — Un `<button>` sin aspecto propio para hacer clickeable un contenido rico (un ítem de una lista para elegir), con foco visible y `fullWidth`.
 
 ### Datos (17)
 
@@ -468,7 +472,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po… Con `stale` las filas a la vista se atenúan (y la tabla avisa `aria-busy`) mientras llega una recarga en segundo plano, sin el esqueleto de `loading`.
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
 
-### Navegación (17)
+### Navegación (18)
 
 - **`KapiAccordion`** — Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras.
 - **`KapiBreadcrumb`** — Migas de pan: `Inicio · Personas · Ana Pérez`.
@@ -499,6 +503,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
 - **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
+- **`KapiPrevNext`** — Enlaces a la página anterior y la siguiente al pie de un documento, con el título de cada una.
 
 ### Capas (20)
 
@@ -523,7 +528,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiImageViewer`** — Galería a pantalla completa sobre `KapiViewport`: navegar, contador y pie.
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (36)
+### Estructura (40)
 
 - **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea. `footer` es el pie del contenido: queda abajo de todo en una página corta y al final del scroll en una larga.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
@@ -564,8 +569,12 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiSplit`** — Columna lateral de ancho acotado (`side`, `sideWidth="narrow" | "normal" | "wide"`; `mainWidth="reading"` acota el contenido a la medida de lectura, al inicio o al final con `sidePosition`) y contenido fluido, alineados arriba; se apila cuando su CONTENEDOR baja de `collapseBelow` (container query). Sin `side`, el contenido ocupa todo el ancho.
 - **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila. `minHeight` reserva un alto mínimo (gana sobre el `min-height: 0` de `fill`).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
+- **`KapiSplitFallback`** — Lo que se muestra dentro del contenido de un `KapiSplit` cuando la columna lateral se apiló (el botón «Filtros» que la abre).
+- **`KapiToolbar`** — Fila de controles (`role="toolbar"`); con `floating`, una píldora encima de lo que controla.
+- **`KapiToolbarSeparator`** — Línea vertical entre grupos de una `KapiToolbar`.
+- **`KapiVisible`** — Muestra u oculta algo según el ancho (`below`/`above` un breakpoint) o en papel (`print="only"`/`"hide"`), sin CSS en la app.
 
-### Contenido (24)
+### Contenido (31)
 
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline` (`"hover"`, el default: sólo al pasar el mouse; `"always"`; `"never"`, ni al pasar); hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
@@ -591,6 +600,13 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla. `as` (`"p"`, `"div"`, `"span"`, `"legend"`) da el aspecto de título a algo que no es un encabezado. `size="5xl"` (36px, `--kapi-fs-5xl`) es el tamaño de exhibición de una portada; ningún nivel lo trae por defecto.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 - **`KapiVisuallyHidden`** — Texto que sólo recibe quien usa un lector de pantalla. No es esconderlo: `display: none` y `visibility: hidden` lo sacan también del árbol de accesibilidad, así que nadie lo recibe; esto lo recorta a un píxel y lo deja en el árbol. Para lo contrario —decoración que el lector NO debe anunciar— va `aria-hidden`, no esto.
+- **`KapiFlowFrame`** — Marco para un diagrama de React Flow con los tokens (fondo, asas, controles); la librería no depende de React Flow.
+- **`KapiFlowNode`** — Nodo de un diagrama: tarjeta chica con franja del color del estado, título y subtítulo.
+- **`KapiFlowEdgeLabel`** — Etiqueta de una arista de React Flow: una píldora centrada en el punto que calcula la arista.
+- **`KapiHeadingAnchor`** — El «#» que enlaza a un encabezado, con nombre accesible.
+- **`KapiImageFrame`** — Una imagen entera en un marco de medida fija con borde y fondo de tarjeta (vista previa de un logo o una miniatura).
+- **`KapiPdfPage`** — Una página de un visor de PDF: el `<canvas>` donde dibuja pdf.js y su capa de texto seleccionable.
+- **`KapiPerson`** — Una persona en una celda o una lista: avatar con iniciales (propias con `initials`), nombre y un detalle en gris.
 
 ### Avisos (13)
 
@@ -2582,7 +2598,7 @@ vista previa de un logo antes de publicarlo. `width`/`height` (default 160×48),
 
 Una fila de controles (`role="toolbar"`) con `KapiToolbarSeparator` entre grupos. `floating` la vuelve
 una píldora con borde y fondo de tarjeta para ir encima de lo que controla (la página de un visor de
-PDF). Para la barra de una tabla está `KapiTableToolbar`.
+PDF). Para la barra de una tabla están las props `toolbar` y `toolbarActions` de `KapiTable`.
 
 ```tsx
 <KapiToolbar floating aria-label="Controles del documento">

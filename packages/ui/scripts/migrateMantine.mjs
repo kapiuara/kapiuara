@@ -61,7 +61,8 @@ export const KAPI_FONT_BY_PX = new Map([
   [17, "xl"],
   [19, "2xl"],
   [22, "3xl"],
-  [28, "4xl"]
+  [28, "4xl"],
+  [36, "5xl"]
 ]);
 
 /** 16px: el tamaño por defecto de `Text` en Mantine. En Kapi eso es "heredar" (no escribir `size`). */
