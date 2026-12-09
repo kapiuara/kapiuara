@@ -8,31 +8,27 @@ volver a discutirlo desde cero.
 > `feat/contrato-de-familia` sin ver que el repo ya tenía este: dos listas de pendientes, una de
 > ellas vieja, es peor que ninguna. Se consolidó acá, que es la ubicación que el repo ya usaba.
 
-## Estado (corte 2026-12-05)
+## Estado (corte 2026-12-08)
 
-- **Publicado en npm:** `@kapiuara/ui` hasta la **1.0.0** (2026-12-05, la primera mayor; se publicó a mano porque el workflow no consiguió runner, ver `CLAUDE.md`). Todo por el workflow de release desde un
-  tag. La autoridad de cuál es la última es el registro, no este archivo.
-- **`KapiEdgeTab` ya salió**, en la 1.0.0: la rama `feat/contrato-de-familia` entró a `main` por fast-forward. Sigue sin consumidor, que es el punto 1.
-- **Consumidores:** wiki (`develop`) y digesto en `^0.50.0`; **portal y ucugestión-v2 en `^0.43.0`**,
-  siete minors atrás; la rama del demo de la wiki en `^0.28.0`.
+- **Publicado en npm:** `@kapiuara/ui` **2.3.2** (2026-12-08) y `@kapiuara/tokens` **1.5.0**. La
+  autoridad de cuál es la última es el registro, no este archivo.
+- **En camino:** la rama `feat/backlog-diciembre` sale como **ui 2.4.0 + tokens 1.6.0** (ver
+  «Cerrado»).
+- **Consumidores:** portal, digesto y wiki-ucu (GitLab, `develop`) y ucugestion-v2 (sólo local, sin
+  remoto) están los cuatro en `^2.3.2`. En los cuatro los espaciados y tamaños los decide la librería:
+  ninguna app escribe espaciado numérico, y cada una tiene su guarda.
 
 ---
 
-## 1. `KapiEdgeTab` anclado al rail
+## 1. `KapiEdgeTab` no tiene consumidor
 
-Hoy el marcador es `position: fixed` contra la ventana, como se pidió para arrancar. La captura del
-demo mostró el límite de eso: **con `side="start"` cae encima del rail.** Es el comportamiento
-correcto —está fijo a la ventana, no al contenido—, pero en una app con rail el lado de inicio pisa
-la navegación.
+Salió en la 1.0.0 y **ningún proyecto lo usa** (medido el 2026-12-08 en los cuatro: cero
+importaciones), así que está en la librería sin uso real que lo valide.
 
-Falta la variante que vive sobre una parte del rail, para plegar y desplegar. Ya no es una
-intuición: hay evidencia visual de por qué hace falta.
-
-**Y hay una vuelta de tuerca medida el 2026-12-05 que cambia el planteo:** este punto decía que
-«falta la variante anclada al rail», leyendo la colisión como un hueco. Es al revés. El lugar ya está
-ocupado: `KapiContextSlot` trae su propio botón de reabrir (`.kapi-ctxslot__reopen`), que en
-escritorio vive dentro del riel de 44px y en celular es un flotante abajo. **La colisión no era un
-hueco, era duplicación.** Y el `reopen` hace tres cosas que `KapiEdgeTab` no:
+Lo que le toca y lo que no quedó decidido el 2026-12-05: el marcador es `position: fixed` contra la
+ventana, y con `side="start"` cae encima del rail. Eso **no pide una variante anclada al rail**:
+`KapiContextSlot` ya trae su botón de reabrir (`.kapi-ctxslot__reopen`), que en escritorio vive en el
+riel de 44px y en celular es un flotante abajo, y hace tres cosas que `KapiEdgeTab` no:
 
 |                           | `reopen`                                                                                  | `KapiEdgeTab`             |
 | ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------- |
@@ -40,58 +36,35 @@ hueco, era duplicación.** Y el `reopen` hace tres cosas que `KapiEdgeTab` no:
 | Área segura y otros fijos | `max(--kapi-bottomnav-space, env(safe-area-inset-bottom))` y piso con `--kapi-rail-bar-h` | sólo los insets laterales |
 | Dos anchos                | riel en escritorio, flotante en celular                                                   | igual en los dos          |
 
-Entonces la variante anclada al rail **no se hace**: sería un tercer control para el mismo trabajo.
-Lo que le queda propio a `KapiEdgeTab` es lo que el `reopen` no hace: un marcador genérico **con
-etiqueta de texto**, para colgar una acción cualquiera, no el panel. Ese caso hoy no tiene consumidor,
-y por eso el punto 2 no es urgente.
+Un tercer control para el mismo trabajo sería duplicación. Lo propio de `KapiEdgeTab` es un marcador
+genérico **con etiqueta de texto** para colgar una acción cualquiera, no el panel, y ese caso todavía
+no apareció.
 
-## 2. El componente está publicado, pero nadie lo usa todavía
+Lección de su corrida visual que sigue valiendo: el texto salió con contraste 1.28:1 (el CSS cruzaba
+`--kapi-primary-ink` sobre `--kapi-primary`) y todo `pnpm check` pasó en verde encima, porque
+`src/test/axe.ts` desactiva `color-contrast` en jsdom. Sólo la captura lo vio.
 
-La corrida visual **ya se hizo** (2026-12-05, con la máquina en `load average` 2,26): 498 pruebas en
-verde dentro de la imagen de Playwright, una captura nueva (`light-estructura-marcador-borde.png`) y
-cuatro movidas, todas medidas y miradas antes de aceptarlas. El sello de `visual/.fingerprint` quedó
-commiteado, así que el gate de baselines viejas está en verde.
+## 2. `KapiEdgeTab` tapa contenido y no reserva su espacio
 
-**Lo que encontró esa corrida, y es el motivo por el que conviene no saltearla:** el texto del
-marcador era **ilegible**, contraste 1.28:1 donde AA pide 4.5:1, porque el CSS cruzaba el par de
-tokens (`--kapi-primary-ink` sobre `--kapi-primary`, violeta sobre violeta). `pnpm check` entero, el
-typecheck, el lint y dos revisiones completas habían pasado en verde encima, porque `src/test/axe.ts`
-desactiva `color-contrast` (jsdom no resuelve colores computados). Está arreglado y anotado en
-`docs/ux-guidelines/README.md`.
+Pautas 2 y 17 de `docs/ux-guidelines` (ver la tabla de huecos de su README). El marcador se superpone
+al contenido. El `reopen` lo resuelve publicando una variable que el Shell consume, y `KapiEdgeTab`
+**no puede copiarlo tal cual**: se usa suelto, fuera del Shell, y una custom property hereda hacia
+abajo, nunca hacia arriba (`docs/integracion.md`, punto 3).
 
-**Publicado en `@kapiuara/ui@1.0.0`** (2026-12-05): `feat/contrato-de-familia` se mergeó a `main` y
-salió a npm. Lo que sigue abierto no es la publicación sino el consumidor: **ningún proyecto lo usa**
-(ver el punto 1), así que el componente está en la librería sin uso real que lo valide.
+Cerrarlo pide decidir el mecanismo, y conviene hacerlo con el primer consumidor real (punto 1), no
+antes.
 
-Y hay una consecuencia del salto a 1.0 que conviene tener presente: los cuatro consumidores lo
-declaran con un rango `^0.x`, que **no cruza un major**, así que ninguno va a recibir la `1.0.0` por
-su cuenta. Subir cada rango es un paso a mano, proyecto por proyecto. Dos avisos del `CLAUDE.md`
-siguen valiendo para la
-próxima vez: una sola corrida pesada a la vez, y **bajo carga `captureContent` puede agrandar el
-viewport, así que un `--update` en ese estado escribe una baseline equivocada**.
-
-## 3. `KapiEdgeTab` tapa contenido y no reserva su espacio
-
-Pautas 2 y 17 de `docs/ux-guidelines` (ver la tabla de huecos de su README). El marcador es
-`position: fixed` y se superpone al contenido. El `reopen` resuelve lo mismo publicando una variable
-que el Shell consume, y `KapiEdgeTab` **no puede copiarlo tal cual**: se usa suelto, fuera del Shell,
-y una custom property hereda hacia abajo, nunca hacia arriba (`docs/integracion.md`, punto 3).
-
-Cerrarlo pide decidir el mecanismo, y por eso queda acá en vez de resolverse de paso. Lo que sí se
-cerró en el componente: la guarda `@media (hover: hover)` (pauta 11), el techo de ancho que hace vivir
-al `text-overflow` (116), el área segura lateral (17) y un test del anillo de foco (102).
-
-## 4. Casos de uso reales
+## 3. Casos de uso reales
 
 El demo tiene pantallas de verdad y se recorren clic a clic, pero eso cubre «la librería sabe armar
-esta pantalla», no «un sistema real vive encima». Lo que falta es terminar la migración de
-ucugestión y dejar escrito, por sistema, qué decidió y por qué.
+esta pantalla», no «un sistema real vive encima». Los cuatro consumidores ya están en la 2.x; lo que
+falta es dejar escrito, por sistema, qué decidió y por qué.
 
 El caso más informativo sigue siendo la wiki: **salió andando sin que nadie notara que no se parecía
 al resto** (tipografía por defecto, sin preset). Un caso de uso real no es una pantalla que funciona,
 es una que alguien mira y reconoce.
 
-## 5. Qué es tema y qué es marca
+## 4. Qué es tema y qué es marca
 
 Medido: los cuatro consumidores pisan **cero tokens del sistema**, y los `!important` que tienen son
 el reset de `prefers-reduced-motion` y sus propias utilitarias. Nadie está peleando la librería, así
@@ -100,137 +73,53 @@ que **no hay que apurarse a trabar nada**.
 Queda pendiente decidir, sin urgencia, si alguna de estas se reserva como marca en vez de quedar
 como tema por omisión:
 
-- Sombras violetas en claro y negro neutro en oscuro (la decisión más inusual del sistema).
+- Sombras teñidas con la tinta (`--kapi-ink`) en claro y negro neutro en oscuro.
 - Una sombra con nombre por receta, en vez de una escala genérica.
 - La escala de radios.
 
 Si algún día se reserva alguna, el camino es chico: `KapiBrandTokens` filtra por prefijo, así que una
 lista de tokens no pisables es un filtro y un test.
 
-## 6. Agujeros de la integración que siguen abiertos
+## 5. Agujeros de la integración que siguen abiertos
 
 De `docs/integracion.md` y `docs/identidad.md`:
 
-- **Declarar un preset no trae sus tipografías.** El preset nombra `font` y `fontHeading`, pero
-  servir esas familias es tarea de la app: desde la 0.44 la librería no trae fuentes de ninguna
-  institución. Y su propia fuente por defecto (`@kapiuara/ui/fonts.css`, Roboto) es un peer
-  **opcional**: si no se importa, el navegador cae a `system-ui` **sin un aviso**. Un
-  `document.fonts.check()` en desarrollo cerraría las dos mitades del agujero.
-- **Nada verifica que un sistema esté en la familia**: `institution` es opcional y omitirlo es legal.
+- **Nada verifica que un sistema esté en la familia**: `institution` sigue siendo opcional y omitirlo
+  es legal (`KapiRoot.tsx:51`, `KapiShell.tsx:86`).
 - **No hay registro de qué acento usa cada sistema.** El test garantiza que los doce presets se
   distinguen entre sí, no que dos sistemas no elijan el mismo.
-- **El panel no puede cederle el control a la app.** `KapiContextSlot` dibuja siempre su botón de
-  plegar (`KapiContextSlot.tsx:343`) y no hay prop para apagarlo; el rodeo es `collapsedMode="none"`,
-  que apaga el de reabrir pero deja el otro. Verificado contra la 0.50.0, que tocó el componente
-  para sumarle `footer` y no cambió esto.
 
-## 7. Las sombras no siguen al acento, y hoy eso se contradice con la regla
+## 6. Consumidores que todavía NO escriben su preset
 
-Medido en `packages/tokens/tokens.css`, reverificado en la 0.50.0: de unas treinta sombras y scrims,
-**sólo cuatro derivan del primario** (`--kapi-shadow-primary`, `-primary-hover`, `-fab`,
-`-fab-main`, con `color-mix(in srgb, var(--kapi-primary) N%, transparent)`). Todas las demás tienen
-el violeta escrito a mano: `rgba(60, 55, 110, …)` en tarjeta, menú, popup y segmented;
-`rgba(20, 16, 40, …)` y `rgba(30, 25, 70, …)` en modales, tooltips y scrims.
+Escribir el preset en el código de cada sistema es el diseño querido: la librería no es de ninguna
+institución (0.44.0). Portal ya lo hizo (está en la 2.x, con roles de color `{ action, mark }` de la
+2.3.0). Queda:
 
-**Entonces un sistema con acento verde tiene botones verdes y tarjetas con sombra violeta.** Eso
-contradice la regla de que el color es de cada sistema.
-
-Corolario que conviene dejar escrito, porque es fácil equivocarse al revés: **la sombra violeta NO
-puede ser la firma de cada sistema**, justamente porque está fija. Es un gris frío constante, y como
-`--kapi-shadow-card` está al 6% de opacidad, ni siquiera se percibe como violeta.
-
-### La división actual no es arbitraria: conviene conservarla
-
-Antes de tocar nada, vale ver que el reparto de hoy tiene sentido, y que mirarlo como "unas siguen
-al acento y otras no" lo hace parecer peor de lo que es:
-
-- Las cuatro que derivan del primario cuelgan de **elementos coloreados** (botón primario, FAB). Un
-  elemento violeta proyectando un halo violeta es correcto.
-- Las demás cuelgan de **superficies** (tarjeta blanca, menú, popover). Una tarjeta blanca no
-  proyecta el color de marca: su sombra es oclusión de luz.
-
-Teñir las de superficie con el primario (el camino 3 de abajo) rompería esto, y además se vería mal
-con un acento amarillo o verde lima, y lavaría los scrims profundos.
-
-### El defecto real es más chico, y más preciso
-
-Las de superficie **no son neutras: están teñidas hacia el violeta base.** `rgba(60, 55, 110, …)` es
-la familia de `--kapi-ink: #342f4a`, el neutro de la librería de fábrica. Pero `ink` **lo pisa
-cualquier preset**: es una de las seis claves de `KapiInstitutionColors`, así que una institución con
-neutro marino o cálido lo cambia por definición.
-
-Entonces, bajo un marco institucional, los neutros pasan a su familia y **las sombras se quedan
-violetas**. El marco cambia la tinta y no cambia la sombra que debería acompañarla. Eso sí es un
-error, y no se ve porque al 6% el tinte es imperceptible: aparecería al primer preset con un neutro
-cálido.
-
-Nota: esto se midió cuando la librería traía un preset con `ink: #0e1b2c` y se podía ver el salto de
-un lado al otro. Ese preset se fue en la 0.44 (la librería no trae instituciones), así que hoy **el
-defecto está igual pero ya no hay nada en el repo que lo exhiba**: el caso de prueba lo tiene que
-escribir el test, con un preset inventado de neutro cálido.
-
-### Recomendado: derivarlas de `--kapi-ink`, no del primario ni de un violeta fijo
-
-Es el nivel correcto. La sombra de una tarjeta pertenece al **marco** (institución), no al **acento**
-(sistema), que es exactamente la división que ya tiene la librería. Un `color-mix` sobre
-`var(--kapi-ink)` conserva la opacidad de cada receta y hace que el tinte acompañe al neutro de cada
-institución, sin tocar las cuatro que siguen al primario, que ya están bien.
-
-Las profundas (`--kapi-scrim*`, modal, tour, visor de foto) **quedan como están**: ahí lo que hace
-falta es casi-negro para que el contenido de arriba se lea, y un tinte las lavaría.
-
-El cambio es de tokens y lo cubren los gates existentes. Lo que faltaba era decidir el nivel, y es
-este.
-
-### Alternativas descartadas, con el motivo
-
-1. **Dejarlas neutras y corregir la documentación.** Es el más barato y deja de prometer algo que
-   el token no cumple, pero no arregla que el marco institucional cambie los neutros y no las
-   sombras.
-2. **Derivar sólo las sutiles del primario.** Mejor que el 3, pero sigue atando una superficie
-   blanca al acento del sistema.
-3. **Derivar todo del primario.** Rompe la división elemento/superficie, se ve mal con acentos
-   cálidos y lava los scrims.
-
-## 8. Consumidores que todavía NO escriben su preset
-
-Escribir el preset en el código de cada sistema **es el diseño querido**, no el pendiente: la librería
-no es de ninguna institución y por eso dejó de traer uno (0.44.0). El pendiente es que estos
-consumidores **todavía no lo hicieron**, porque siguen en versiones que aún lo incluían. Lo que daba
-el preset está en el CHANGELOG de la 0.43 y en git.
-
-- **Portal** (`ucu/portal`): hoy en `^0.43.0`. Al subirlo, su marco pasa a ser el objeto preset y la
-  app instala sus `@fontsource`.
 - **`DEMO-portal`**: mismo cambio. No es un repo git ni está en esta máquina.
 - **Un preset compartido:** si varios sistemas de la misma institución lo usan, va en un paquete de
   esa institución, fuera de este repo (`CLAUDE.md`, «Decisiones»).
 - **`portal-go` y `portal-rediseno`** seguían en `^0.31.0` (`odd/tasks/migracion-portal-mantine.md`).
   Subirlos mueve píxeles, así que es una tarea propia con la línea base resellada; después quedan las
-  87 reglas que pisan la librería y las 75 de la capa de compatibilidad. **Ojo:** al 2026-12-05 esos
-  dos directorios no están en esta máquina, así que el dato viene de este archivo, no de medirlo.
+  87 reglas que pisan la librería y las 75 de la capa de compatibilidad. **Ojo:** al 2026-12-08 esos
+  dos directorios siguen sin estar en esta máquina, así que el dato viene de este archivo, no de
+  medirlo.
 
-## 9. Próxima tanda de la librería
+## 7. Próxima tanda de la librería
 
-Lo que un portal real todavía escribe a mano.
+Lo que un portal real todavía escribe a mano, verificado contra el código el 2026-12-08:
 
-**Variables u opciones que faltan:**
-
-- `KapiAppFrame`: contenido como columna flex con el pie abajo, más `scrollbar-gutter`.
-- `KapiCard`: `tone` o borde del tono, y `--kapi-card-padding` / `--kapi-card-border`.
-- `KapiPinInput`: `align="center"` o `--kapi-pin-justify`.
-- Piso táctil en celular angosto: `touch.css` sólo mira `pointer: coarse`; lo necesitan
-  `--kapi-ctl-h-sm` y el botón de revelar contraseña.
-- Nivel de encabezado en el título de `KapiCard` / `KapiAlert`; título y subtítulo en la tarjeta de
-  `KapiAuthLayout`.
-
-**Componentes:** fila de lista, tabla apilada «fila como tarjeta» en el celular, tarjeta de opción
-seleccionable, `KapiStat` como link, celda de persona, checklist de requisitos de contraseña y
-variante pill de `KapiNav`.
+- `KapiAppFrame`: `scrollbar-gutter` (la columna flex y el pie abajo ya están, ver «Cerrado»).
+- `KapiPinInput`: `align="center"` o `--kapi-pin-justify`. No existe ninguno de los dos.
+- `KapiAuthLayout`: título y subtítulo en la tarjeta del formulario. Hoy tiene `eyebrow`, `headline`
+  y `lead` en la banda, nada en la tarjeta.
+- Componente: checklist de requisitos de contraseña. No hay ninguno.
+- Adopción, no librería: **ninguna app pasa `mobileCards`** a `KapiTable`, que ya apila cada fila
+  como tarjeta en el celular. Pantallas como «Personas» de ucugestion-v2 sólo tienen que pasarlo.
 
 **Gate de orden:** `cssOrder.test.ts` no compara dos modificadores del mismo bloque, y así queda
-afuera `KapiModal --grow` contra `--origin` de la base.
+afuera `KapiModal --grow` (`KapiModal.css:54`) contra `--origin` de la base (`kapi.css:869`).
 
-## 10. Decisiones abiertas del dueño sobre el Portal
+## 8. Decisiones abiertas del dueño sobre el Portal
 
 - Unir Inicio y Aplicaciones y llevar Perfil al menú del avatar.
 - El lanzador muestra nombre + ícono; la especificación #19928 pedía sólo íconos.
@@ -238,6 +127,37 @@ afuera `KapiModal --grow` contra `--origin` de la base.
 ---
 
 # Cerrado
+
+## Rama `feat/backlog-diciembre` — sale en ui 2.4.0 + tokens 1.6.0
+
+- **`KapiCard` `tone` y `bordered`**, con `--kapi-card-padding` y `--kapi-card-border`.
+- **`KapiAlert titleAs`**: el nivel del título (el de `KapiCard` ya estaba, ver abajo).
+- **`KapiPerson initials`**: iniciales propias en vez de armarlas del nombre.
+- **`KapiContextSlot hideCollapse`**: el panel le cede el control a la app; antes el botón de plegar
+  se dibujaba siempre.
+- **Aviso en desarrollo** cuando las familias de `--kapi-font` / `--kapi-font-heading` no están
+  cargadas. Cierra el agujero de «declarar un preset no trae sus tipografías» y el de la Roboto
+  opcional que caía a `system-ui` sin avisar.
+- **Piso táctil también con `max-width: 768px`**, no sólo con `pointer: coarse`.
+- **Las sombras siguen a la tinta.** Las claras de superficie y los scrims derivan de `--kapi-ink`
+  con `color-mix`, así que acompañan al neutro de cada institución; las profundas también, oscurecidas
+  un 40% hacia el negro para que el contenido de arriba se siga leyendo. Las cuatro que derivan del
+  primario (botón primario y FAB) no cambiaron. Lo cubre `src/styles/shadowInk.test.ts` con un preset
+  inventado de neutro cálido.
+
+## Ya estaba antes de la rama (encontrado al verificar, 2026-12-08)
+
+- `KapiNav variant="pills"` (0.33.0) y `KapiTable mobileCards` (fila como tarjeta en el celular,
+  mucho antes de la 1.0).
+- `KapiStat` como enlace con `href` / `render` y `KapiList` con `divided` (1.1.0); `density` en las
+  filas (2.2.0). Es la «fila de lista».
+- `KapiAppFrame` en columna flex con `fill` (1.1.0) y `footer` abajo aunque la página sea corta
+  (1.2.0).
+- `KapiCard titleAs`, `KapiCard selected` con tarjeta como botón (la «tarjeta de opción
+  seleccionable») y `KapiPerson` (la «celda de persona»), en la 1.2.0.
+- El botón de reabrir de `KapiContextSlot` en el celular se esconde al scrollear hacia abajo
+  (2.3.1 / 2.3.2).
+- Los cuatro consumidores subieron a `^2.3.2`, con los espaciados decididos por la librería.
 
 ## Sacar toda referencia a una institución de la librería — hecho en la 0.44.0
 
