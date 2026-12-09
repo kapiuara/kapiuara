@@ -42,6 +42,27 @@ export type { KapiCheckboxProps } from "./KapiCheckbox";
 export { DEFAULT_PIN_INPUT_LABELS, KapiPinInput } from "./KapiPinInput";
 export type { KapiPinInputClassNames, KapiPinInputLabels, KapiPinInputProps } from "./KapiPinInput";
 export type { KapiPinInputType } from "./pinInputLogic";
+export { KapiPasswordRequirements } from "./KapiPasswordRequirements";
+export type {
+  KapiPasswordRequirementsClassNames,
+  KapiPasswordRequirementsProps,
+  KapiPasswordRule
+} from "./KapiPasswordRequirements";
+export {
+  DEFAULT_PASSWORD_REQUIREMENTS_LABELS,
+  evaluatePasswordRules,
+  passwordDigitRule,
+  passwordLowercaseRule,
+  passwordMinLengthRule,
+  passwordSymbolRule,
+  passwordUppercaseRule
+} from "./passwordRulesLogic";
+export type {
+  KapiPasswordPresetRule,
+  KapiPasswordRequirementsLabels,
+  KapiPasswordRuleCheck,
+  KapiPasswordRuleState
+} from "./passwordRulesLogic";
 export { KapiRadio } from "./KapiRadio";
 export type { KapiRadioProps } from "./KapiRadio";
 export { KapiSwitch } from "./KapiSwitch";

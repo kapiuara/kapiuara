@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (196)
+  // Componentes, contextos y constantes con prefijo Kapi (197)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -150,6 +150,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiProductCard",
   "KapiProductCardSkeleton",
   "KapiPinInput",
+  "KapiPasswordRequirements",
   "KapiPropsForm",
   "KapiRadio",
   "KapiRangeAxis",
@@ -260,7 +261,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (91)
+  // Textos y valores por defecto (92)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -338,6 +339,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_TABLE_FILTER_LABELS",
   "DEFAULT_TABLE_LABELS",
   "DEFAULT_PIN_INPUT_LABELS",
+  "DEFAULT_PASSWORD_REQUIREMENTS_LABELS",
   "DEFAULT_TAG_INPUT_LABELS",
   "DEFAULT_TAG_LABELS",
   "DEFAULT_TOAST_LABELS",
@@ -385,7 +387,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (95)
+  // Helpers y lógica pura (101)
   "deriveNav",
   "findNavPath",
   "firstLeaf",
@@ -400,6 +402,12 @@ const PUBLIC_RUNTIME_API = [
   "clampViewport",
   "contrastRatio",
   "csvCell",
+  "evaluatePasswordRules",
+  "passwordDigitRule",
+  "passwordLowercaseRule",
+  "passwordMinLengthRule",
+  "passwordSymbolRule",
+  "passwordUppercaseRule",
   "cuitCheckDigit",
   "defineToneFamilies",
   "depsChanged",
@@ -538,7 +546,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (775)
+  // Tipos y componentes con prefijo Kapi (782)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -978,6 +986,13 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPinInputLabels",
   "KapiPinInputProps",
   "KapiPinInputType",
+  "KapiPasswordPresetRule",
+  "KapiPasswordRequirementsClassNames",
+  "KapiPasswordRequirementsLabels",
+  "KapiPasswordRequirementsProps",
+  "KapiPasswordRule",
+  "KapiPasswordRuleCheck",
+  "KapiPasswordRuleState",
   "KapiRadioProps",
   "KapiRafThrottled",
   "KapiRailAccountProps",

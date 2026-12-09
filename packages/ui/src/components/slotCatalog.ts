@@ -162,6 +162,7 @@ import { FIELD_SLOTS } from "./inputs/fieldSlots";
 import { INPUT_SLOTS } from "./inputs/inputSlots";
 import { NUMBER_STEPPER_SLOTS } from "./inputs/numberStepperSlots";
 import { PIN_INPUT_SLOTS } from "./inputs/pinInputSlots";
+import { PASSWORD_REQUIREMENTS_SLOTS } from "./inputs/passwordRulesSlots";
 import { RATING_SLOTS } from "./inputs/ratingSlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
 import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
@@ -283,6 +284,7 @@ export const KAPI_SLOTS = {
   input: INPUT_SLOTS.parts,
   numberStepper: NUMBER_STEPPER_SLOTS.parts,
   pinInput: PIN_INPUT_SLOTS.parts,
+  passwordRequirements: PASSWORD_REQUIREMENTS_SLOTS.parts,
   rating: RATING_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,
   segmented: SEGMENTED_SLOTS.parts,

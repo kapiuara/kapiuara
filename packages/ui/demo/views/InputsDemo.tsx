@@ -23,6 +23,13 @@ import { KapiFileUpload } from "../../src/components/inputs/KapiFileUpload";
 import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
 import { KapiInput } from "../../src/components/inputs/KapiInput";
 import { KapiNumberStepper } from "../../src/components/inputs/KapiNumberStepper";
+import { KapiPasswordRequirements } from "../../src/components/inputs/KapiPasswordRequirements";
+import {
+  passwordDigitRule,
+  passwordMinLengthRule,
+  passwordSymbolRule,
+  passwordUppercaseRule
+} from "../../src/components/inputs/passwordRulesLogic";
 import { KapiRadio } from "../../src/components/inputs/KapiRadio";
 import { KapiRating } from "../../src/components/inputs/KapiRating";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
@@ -35,6 +42,14 @@ import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import { FormPatternsDemo } from "./FormPatternsDemo";
+
+/* Reglas fuera del componente: un array nuevo por render vuelve a evaluar sin necesidad. */
+const REGLAS_CLAVE = [
+  passwordMinLengthRule(8),
+  passwordUppercaseRule(),
+  passwordDigitRule(),
+  passwordSymbolRule()
+];
 
 const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map((g) => ({
   value: g,
@@ -219,6 +234,7 @@ export const InputsDemo = () => {
   const [limite, setLimite] = useState<number | null>(null);
   const [stars, setStars] = useState(3);
   const [half, setHalf] = useState(3.5);
+  const [clave, setClave] = useState("Kapi2026");
 
   const toggleBox = (id: string) => setBox((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]));
   const dniOk = /^\d{2}\.\d{3}\.\d{3}$/.test(email);
@@ -231,6 +247,26 @@ export const InputsDemo = () => {
       <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
       {tab === "texto" && (
         <>
+          <DemoCard title="Contraseña con requisitos">
+            <div className="kapi-gal__sub">
+              KapiPasswordRequirements · cada regla dice si se cumple con ícono y texto, no sólo con color
+            </div>
+            <KapiInput
+              label="Contraseña nueva"
+              type="password"
+              reveal
+              autoComplete="new-password"
+              value={clave}
+              onChange={(e) => setClave(e.target.value)}
+              aria-describedby="demo-pwreq"
+            />
+            <KapiPasswordRequirements
+              id="demo-pwreq"
+              aria-label="Requisitos de la contraseña"
+              value={clave}
+              rules={REGLAS_CLAVE}
+            />
+          </DemoCard>
           <DemoCard title="Texto y números">
             <div className="kapi-gal__sub">Input · tamaños</div>
             <div className="kapi-sizes">

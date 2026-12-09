@@ -1192,6 +1192,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     root: "kapi-pin",
     box: "kapi-pin__box"
   },
+  passwordRequirements: {
+    root: "kapi-pwreq",
+    list: "kapi-pwreq__list",
+    item: "kapi-pwreq__item",
+    icon: "kapi-pwreq__icon",
+    text: "kapi-pwreq__text"
+  },
   rating: {
     star: "kapi-rating__star",
     base: "kapi-rating__base",
