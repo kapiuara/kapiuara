@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.8.0 — 2026-12-09
+
+### Agregado
+
+- **`KapiProductCard hideName`**: oculta el nombre a la vista y deja `meta` y `description`, para un
+  `logo` que ya trae el nombre escrito. El nombre sigue siendo el de la acción y la acción sigue
+  cubriendo toda la card. Ocultar la parte `name` con `classNames` (`kapi-sr-only`) la dejaba de 1px
+  y la card no respondía al clic: esa parte ES la acción.
+
+### Corregido
+
+- **Las pestañas no se achican**: `.kapi-tab` lleva `flex-shrink: 0`. En un teléfono, una lista de
+  pestañas que no entraba las comprimía hasta el piso táctil de 44px y los textos se pisaban; ahora
+  conservan su ancho y la lista se desplaza de costado, como ya estaba previsto.
+
 ## 2.7.0 — 2026-12-09
 
 ### Agregado
