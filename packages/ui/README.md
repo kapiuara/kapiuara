@@ -1507,7 +1507,8 @@ elige la navegación que le resulte cómoda.
 
 - **Lo común** va en la raíz, con una prop: `institution` recibe un `KapiInstitutionPreset` que escribe la
   app (la librería no trae instituciones: no es de ninguna) y fija los neutros de los dos esquemas, la
-  tipografía y los radios. Las fuentes que nombre las carga la app; sin ellas cae en Roboto. Un preset
+  tipografía y los radios. Si los neutros tienen que seguir el color de cada sistema, no van en el
+  preset: la tipografía y los radios van en `brandTheme` y el fondo sale de `accent` (ver abajo). Las fuentes que nombre las carga la app; sin ellas cae en Roboto. Un preset
   vive en el código de la institución (un paquete propio si lo comparten varios sistemas) y se pasa
   igual a todas sus raíces.
 - **Lo propio de cada sistema** es `accent`: un preset de `KAPI_ACCENTS` (`red`, `orange`, `amber`,
@@ -1516,6 +1517,12 @@ elige la navegación que le resulte cómoda.
   hover, el tinte, el borde y la tinta encima. Capas: institución < `brandTheme` < `accent`, y lo que
   elija la persona (`setAccent`) le sigue ganando. `resolveAccent` y `composeBrandTheme` dan lo mismo
   sin React (`@kapiuara/ui/logic`).
+- **El fondo también es del sistema:** `accent` tiñe los neutros (fondo, tarjeta, bordes y tinta de los
+  dos esquemas) con su tono, conservando la luminosidad de los de kapiuara: un sistema violeta queda
+  con el fondo lila de siempre, uno naranja con uno durazno, uno azul con uno celeste. La familia la
+  dan los componentes, no el fondo. **Se pisa clave por clave**: un `bg`, `card`, `line` o `ink` de la
+  institución o del `brandTheme`, o un `tokens: { "--kapi-bg": … }`, le gana al teñido. Para que un
+  sistema conserve otro fondo, fijalo ahí.
 - **Un color por esquema:** `accent={{ light: "#0b2545", dark: "#f2b705" }}` (`KapiAccentSetting`)
   cuando la marca usa otro color en cada uno: un dorado que en claro habría que oscurecer a ocre para
   llegar a AA, por ejemplo, queda azul en claro y dorado en oscuro. Cada uno pasa igual por

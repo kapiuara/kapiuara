@@ -6,7 +6,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { resolveAccent } from "../../hooks/accentLogic";
+import { KAPI_ACCENTS, resolveAccent } from "../../hooks/accentLogic";
+import { tintedNeutrals } from "../../hooks/neutralTintLogic";
 import { useKapiTheme } from "../../hooks/useKapiTheme";
 import { EXAMPLE_UNIVERSITY } from "../../test/institutions";
 import { KapiRoot } from "./KapiRoot";
@@ -24,13 +25,29 @@ describe("KapiRoot institution / accent", () => {
         <p>x</p>
       </KapiRoot>
     );
-    expect(token(rootOf("x"), "--kapi-primary")).toBe(resolveAccent("teal", "light"));
+    // Adjusted against the page and card the accent itself tinted.
+    const onTint = (scheme: "light" | "dark") => {
+      const t = tintedNeutrals(KAPI_ACCENTS.teal, scheme);
+      return resolveAccent("teal", scheme, { bg: t?.bg ?? "", card: t?.card ?? "" });
+    };
+    expect(token(rootOf("x"), "--kapi-primary")).toBe(onTint("light"));
+    expect(token(rootOf("x"), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.teal, "light")?.bg);
     rerender(
       <KapiRoot theme="dark" accent="teal">
         <p>x</p>
       </KapiRoot>
     );
-    expect(token(rootOf("x"), "--kapi-primary")).toBe(resolveAccent("teal", "dark"));
+    expect(token(rootOf("x"), "--kapi-primary")).toBe(onTint("dark"));
+    expect(token(rootOf("x"), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.teal, "dark")?.bg);
+  });
+
+  it("a page variable pinned by the app wins over the tint", () => {
+    render(
+      <KapiRoot theme="light" accent="teal" brandTheme={{ tokens: { "--kapi-bg": "#fafafa" } }}>
+        <p>x</p>
+      </KapiRoot>
+    );
+    expect(token(rootOf("x"), "--kapi-bg")).toBe("#fafafa");
   });
 
   it("`accent` takes any colour too, not only a preset", () => {

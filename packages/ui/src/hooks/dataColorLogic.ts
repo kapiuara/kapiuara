@@ -93,6 +93,34 @@ const oklabOfLinear = ([r, g, b]: Linear): KapiOklab => {
 export const toOklab = (color: KapiRgbColor): KapiOklab => oklabOfLinear(linearOf(color));
 
 /**
+ * OKLab back to opaque sRGB. A colour outside the sRGB gamut has its channels clamped: callers that
+ * care (`tintedNeutrals`) bring the chroma in first.
+ */
+export const fromOklab = ({ l, a, b }: KapiOklab): KapiRgbColor => {
+  const l1 = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m1 = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s1 = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return {
+    r: fromLinearSrgb(4.0767416621 * l1 - 3.3077115913 * m1 + 0.2309699292 * s1),
+    g: fromLinearSrgb(-1.2684380046 * l1 + 2.6097574011 * m1 - 0.3413193965 * s1),
+    b: fromLinearSrgb(-0.0041960863 * l1 - 0.7034186147 * m1 + 1.707614701 * s1),
+    a: 1
+  };
+};
+
+/** Whether an OKLab colour falls inside the sRGB gamut (with a small tolerance for rounding). */
+export const inSrgbGamut = ({ l, a, b }: KapiOklab): boolean => {
+  const l1 = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m1 = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s1 = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l1 - 3.3077115913 * m1 + 0.2309699292 * s1,
+    -1.2684380046 * l1 + 2.6097574011 * m1 - 0.3413193965 * s1,
+    -0.0041960863 * l1 - 0.7034186147 * m1 + 1.707614701 * s1
+  ].every((c) => c >= -1e-4 && c <= 1 + 1e-4);
+};
+
+/**
  * How a color is seen with one of the three dichromacies, back in sRGB. For a distance use
  * `cvdDeltaE`, which stays in linear space and does not pay the rounding of this round trip.
  */

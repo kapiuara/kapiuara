@@ -232,8 +232,12 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
    * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema
    * hasta leerse (AA, 4,5:1) sobre el fondo y la tarjeta, y de él salen el hover, el tinte, el
-   * borde y la tinta encima. Así los sistemas de una institución comparten el marco y se
-   * distinguen por el color. El acento que elija la persona (`setAccent`) le sigue ganando.
+   * borde y la tinta encima. El acento que elija la persona (`setAccent`) le sigue ganando.
+   *
+   * También TIÑE los neutros: el fondo, la tarjeta, los bordes y la tinta de cada esquema toman su
+   * tono, con la misma luminosidad que los de kapiuara (fondo lila para un sistema violeta, durazno
+   * para uno naranja). Sólo los que nadie fijó: `institution`, `brandTheme` (`bg`, `card`, `line`,
+   * `ink`) o un `tokens` (`--kapi-bg`…) le ganan, clave por clave.
    *
    * Uno por esquema con `{ light, dark }` cuando la marca usa otro color en cada uno (azul en claro,
    * dorado en oscuro): cada uno se ajusta igual hasta leerse.

@@ -8,6 +8,7 @@ import {
   type KapiAccentSetting
 } from "./accentLogic";
 import { formatHex, parseColor } from "./colorLogic";
+import { TINTED_NEUTRAL_KEYS, tintedNeutrals } from "./neutralTintLogic";
 import { baseSurfaces } from "./themeDeriveLogic";
 import type { KapiBrandColors, KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 import type { KapiThemeRadii } from "./themeDeriveLogic";
@@ -100,9 +101,18 @@ const institutionColors = (
   return { font, fontHeading };
 };
 
+/** The seed of an accent as a colour string (a preset name becomes its colour). */
+const accentSeedHex = (accent: KapiAccent): string => {
+  const seed = accentSeed(accent);
+  return seed ? formatHex({ ...seed, a: 1 }) : "";
+};
+
 /**
  * Folds the three layers into one per-scheme brand theme: institution < `brandTheme` < accent.
  * Colours and pinned `tokens` stack key by key; radii come from the brand, else the institution.
+ * The system's accent also tints the neutrals (`bg`, `card`, `line`, `ink`) that neither the
+ * institution nor the brand theme set (`tintedNeutrals`): each system gets a page in its own hue,
+ * and any of the four can be pinned back by those layers or by `tokens`.
  * The accent (or the institution's default one, when neither the brand nor the system set a
  * primary) is resolved per scheme against that scheme's own page and card, so it reads in both.
  *
@@ -124,6 +134,9 @@ export const composeBrandTheme = ({
     const tokens = { ...own?.tokens };
     if (Object.keys(tokens).length) merged.tokens = tokens;
     const roles = accent === undefined ? {} : accentRoles(accent, scheme);
+    // The system's own accent tints the neutrals nobody pinned (institution or brand theme).
+    const tint = roles.action ? tintedNeutrals(accentSeedHex(roles.action), scheme) : null;
+    if (tint) for (const key of TINTED_NEUTRAL_KEYS) if (!merged[key]) merged[key] = tint[key];
     const wanted = roles.action ?? (own?.primary ? undefined : preset?.accent);
     const primary = wanted ? resolveAccent(wanted, scheme, surfacesOf(merged, scheme)) : null;
     if (primary) merged.primary = primary;
