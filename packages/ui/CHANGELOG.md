@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.4.1 — 2026-12-09
+
+### Corregido
+
+- **`KapiProductCard logoOnly` ya no se ve transparente.** Sin cuerpo, el área del logo es toda la
+  tile y usaba `--kapi-surface`, un paso entre la página y la card: sobre una página cálida o
+  teñida la tile casi no se distinguía del fondo. Con `logoOnly` el medio toma `--kapi-card`;
+  `--kapi-productcard-media-bg` sigue mandando.
+
 ## 2.4.0 — 2026-12-08
 
 ### Agregado
