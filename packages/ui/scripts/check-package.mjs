@@ -148,8 +148,12 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * publicó con el CSS 206 bytes por encima del techo anterior, porque la cadena del release no
  * cortó en este control (un `| tail -1` tapó el código de salida). El crecimiento es el buscado;
  * el techo se sube después, en este commit, con el ~3% de siempre.
+ *
+ * 2.7.0 (2026-12-09): el barril mide 9.002 y pasa el techo por 2 bytes: entran `KapiAccentPicker`
+ * y sus textos (la persona elige el color del sistema). El techo del barril sube con el ~3% de
+ * siempre; el del CSS queda igual porque sigue debajo.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 50_200, "dist/index.js": 9_000 };
+const TECHOS_GZIP = { "dist/kapi.css": 50_200, "dist/index.js": 9_300 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
