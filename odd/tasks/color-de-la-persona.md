@@ -18,8 +18,8 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
 
 ## Tasks
 
-- T1 (S1) — La raíz compone con el acento de la persona. Route: inline. Status: pending.
-- T2 (S2) — `KapiAccentPicker` + CSS + labels + demo + docs. Route: inline. Status: pending.
+- T1 (S1) — La raíz compone con el acento de la persona. Route: inline. Status: done (a700250c; RED 4 tests → GREEN).
+- T2 (S2) — `KapiAccentPicker` + CSS + labels + demo + docs. Route: inline. Status: done (a615116b, baselines d8a38348; visual 498 verdes).
 - T3 (S1–S2) — Gates, regresión visual, release. Route: inline. Status: pending.
 - T4 (S3–S4) — Apps: selector y namespace por usuario. Route: inline. Status: pending.
 
@@ -33,3 +33,6 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
 - L3: `useKapiThemeState` ya relee las preferencias si cambia el namespace: el «por usuario» es un
   `storageNamespace` con el id, sin cambios de librería. Entre dispositivos haría falta guardarlo en
   el servidor (fuera de alcance).
+- L4: el selector se ve en Chrome (claro, oscuro, color propio): el fondo, el botón y el enlace siguen
+  la elección. «Otro color» sin color propio se dibuja como rueda con los presets.
+- L5: `refInventory` estaba rojo en main (`KapiPasswordRequirements` sin entrada); se agregó.
