@@ -100,6 +100,41 @@ export const AuthLayoutDemo = () => (
     title="Acceso, portada y pie"
     subtitle="El chrome que comparten todas las apps de la familia: la pantalla de acceso, la portada con banda de marca, el enlace de saltar al contenido, el pie con la versión y la espera con la marca. La banda sale del primario, así que sigue al tema de marca y al modo oscuro sin tocar nada."
   >
+    <DemoCard title="Título y bajada en la tarjeta">
+      <p className="kapi-muted" style={{ marginTop: 0 }}>
+        formTitle y formSubtitle encabezan el formulario dentro del main, sin CSS propio. El título es un h1
+        por defecto (la pantalla de acceso es la página); acá el marco vive dentro del catálogo, así que va
+        con formTitleAs=&quot;h2&quot;.
+      </p>
+      <Caja height={520}>
+        <KapiAuthLayout
+          mainAs="section"
+          style={{ minHeight: "100%" }}
+          brand={<Marca />}
+          eyebrow="Acceso único"
+          headline={
+            <>
+              Una cuenta para <em>todas tus aplicaciones</em>
+            </>
+          }
+          formSurface="card"
+          formTitle="Ingresar"
+          formTitleAs="h2"
+          formSubtitle="Usa el correo con el que te registraste."
+          footer={PIE}
+        >
+          <form aria-label="Ingresar" onSubmit={(e) => e.preventDefault()}>
+            <KapiStack gap={16}>
+              <KapiField label="Correo">
+                <KapiInput type="email" autoComplete="email" />
+              </KapiField>
+              <KapiButton type="submit">Continuar</KapiButton>
+            </KapiStack>
+          </form>
+        </KapiAuthLayout>
+      </Caja>
+    </DemoCard>
+
     <DemoCard title="Pantalla de acceso">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
         KapiAuthLayout: la banda es el banner (marca, acciones, volanta, titular con acento y bajada), el

@@ -44,6 +44,16 @@ export function FieldErrorDemo() {
       title="Errores de campo"
       subtitle="El motivo por el que un campo está mal: se suma a la pista, lo marca inválido e interrumpe. La librería no valida —el motor lo elige la app—; esto es la presentación del resultado."
     >
+      <DemoCard title="Un código centrado">
+        <KapiText size="sm" muted>
+          <code className="kapi-code">align=&quot;center&quot;</code> centra las cajas de{" "}
+          <code className="kapi-code">KapiPinInput</code> en el ancho del campo, para una pantalla de código
+          de verificación, sin CSS propio. También está <code className="kapi-code">&quot;end&quot;</code>, y
+          la variable <code className="kapi-code">--kapi-pin-justify</code> para fijarlo desde un ancestro.
+        </KapiText>
+        <KapiPinInput label="Código de verificación" align="center" defaultValue="12" />
+      </DemoCard>
+
       <DemoCard title="El error se suma a la pista">
         <KapiText size="sm" muted>
           Un campo tiene una pista (<code className="kapi-code">help</code>) y, cuando algo está mal, un

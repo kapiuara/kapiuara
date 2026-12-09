@@ -175,4 +175,49 @@ describe("KapiAuthLayout (DOM)", () => {
     expect(forma()).toHaveClass("kapi-auth__form--card");
     expect(forma()).toHaveAttribute("data-slot", "authLayout-form");
   });
+
+  it("`formTitle` y `formSubtitle` encabezan el formulario dentro del <main>, con un <h1> por defecto", async () => {
+    const { container } = renderKapi(
+      <KapiAuthLayout formSurface="card" formTitle="Ingresar" formSubtitle="Usa tu correo institucional.">
+        <form aria-label="Acceso">
+          <label>
+            Correo <input type="email" />
+          </label>
+        </form>
+      </KapiAuthLayout>
+    );
+    const titulo = screen.getByRole("heading", { level: 1, name: "Ingresar" });
+    expect(titulo).toHaveClass("kapi-auth__title");
+    expect(titulo).toHaveAttribute("data-slot", "authLayout-title");
+    const forma = container.querySelector(".kapi-auth__form")!;
+    expect(forma).toContainElement(titulo);
+    expect(screen.getByRole("main")).toContainElement(titulo);
+    const bajada = screen.getByText("Usa tu correo institucional.");
+    expect(bajada.tagName).toBe("P");
+    expect(bajada).toHaveClass("kapi-auth__subtitle");
+    // El encabezado va antes del formulario: es lo primero que lee quien salta al contenido.
+    const intro = container.querySelector(".kapi-auth__intro")!;
+    expect(intro).toContainElement(titulo);
+    expect(intro).toContainElement(bajada);
+    expect(forma.firstElementChild).toBe(intro);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("`formTitleAs` baja el nivel cuando el marco vive dentro de otra página", () => {
+    renderKapi(
+      <KapiAuthLayout mainAs="section" formTitle="Ingresar" formTitleAs="h2">
+        {null}
+      </KapiAuthLayout>
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Ingresar" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  });
+
+  it("sin `formTitle` ni `formSubtitle` no dibuja el encabezado; sólo la bajada no inventa un título", () => {
+    const { container, rerender } = renderKapi(<KapiAuthLayout>{form}</KapiAuthLayout>);
+    expect(container.querySelector(".kapi-auth__intro")).toBeNull();
+    rerender(<KapiAuthLayout formSubtitle="Sólo la bajada">{form}</KapiAuthLayout>);
+    expect(container.querySelector(".kapi-auth__title")).toBeNull();
+    expect(container.querySelector(".kapi-auth__subtitle")).toHaveTextContent("Sólo la bajada");
+  });
 });

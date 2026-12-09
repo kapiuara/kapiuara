@@ -1547,8 +1547,10 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             lead="Ingresa una vez."
             aside={<p>Acceso</p>}
             footer="Pie"
+            formTitle="Ingresar"
+            formSubtitle="Usa tu correo."
           >
-            <h1>Ingresar</h1>
+            <p>Formulario</p>
           </KapiAuthLayout>
         )
       }

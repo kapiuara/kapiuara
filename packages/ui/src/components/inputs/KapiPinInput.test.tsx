@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -89,5 +92,26 @@ describe("KapiPinInput", () => {
   it("con `mask` las cajas no muestran el carácter", () => {
     const { container } = renderKapi(<KapiPinInput label="PIN" mask defaultValue="12" />);
     expect(container.querySelectorAll("input[type='password']")).toHaveLength(6);
+  });
+
+  it("`align` centra o lleva al final las cajas; sin él quedan al inicio, como antes", async () => {
+    const { container, rerender } = renderKapi(<KapiPinInput label="Código" />);
+    const grupo = () => screen.getByRole("group", { name: /Código/ });
+    expect(grupo().className).not.toMatch(/kapi-pin--(start|center|end)/);
+    rerender(<KapiPinInput label="Código" align="center" />);
+    expect(grupo()).toHaveClass("kapi-pin", "kapi-pin--center");
+    rerender(<KapiPinInput label="Código" align="end" />);
+    expect(grupo()).toHaveClass("kapi-pin--end");
+    expect(grupo()).not.toHaveClass("kapi-pin--center");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("la alineación pasa por `--kapi-pin-justify`, que la app también puede fijar sin la prop", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiPinInput.css"), "utf8");
+    // La base lee la variable con el valor de siempre como respaldo, sin declararla: así una
+    // variable puesta en un ancestro llega sin pelear especificidad.
+    expect(css).toMatch(/\.kapi-pin\s*\{[^}]*justify-content:\s*var\(--kapi-pin-justify,\s*flex-start\)/);
+    expect(css).toMatch(/\.kapi-pin--center\s*\{[^}]*--kapi-pin-justify:\s*center/);
+    expect(css).toMatch(/\.kapi-pin--end\s*\{[^}]*--kapi-pin-justify:\s*flex-end/);
   });
 });

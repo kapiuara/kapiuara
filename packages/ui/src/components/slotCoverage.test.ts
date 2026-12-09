@@ -678,6 +678,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     aside: "kapi-auth__aside",
     main: "kapi-auth__main",
     form: "kapi-auth__form",
+    intro: "kapi-auth__intro",
+    title: "kapi-auth__title",
+    subtitle: "kapi-auth__subtitle",
     footer: "kapi-auth__footer"
   },
   appFooter: {
