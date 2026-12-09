@@ -1,4 +1,6 @@
 import { act, type ReactElement } from "react";
+import { resolveAccent } from "./accentLogic";
+import { tintedNeutrals } from "./neutralTintLogic";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -89,7 +91,12 @@ describe("hidratación sin desfasajes", () => {
     expect(errors).toEqual([]);
     expect(root(container).getAttribute("data-theme")).toBe("dark");
     expect(root(container).getAttribute("data-motion")).toBe("reduced");
-    expect(root(container).style.getPropertyValue("--kapi-primary")).toBe("#0f766e");
+    // The stored colour is the person's: it tints the page and is lightened until it reads in dark.
+    const page = tintedNeutrals("#0f766e", "dark");
+    expect(root(container).style.getPropertyValue("--kapi-bg")).toBe(page?.bg);
+    expect(root(container).style.getPropertyValue("--kapi-primary")).toBe(
+      resolveAccent("#0f766e", "dark", { bg: page?.bg ?? "", card: page?.card ?? "" })
+    );
   });
 
   it("KapiShell con preferencia `system` y el SO en oscuro", async () => {

@@ -153,3 +153,15 @@ export const composeBrandTheme = ({
   if (radii) out.radii = { ...radii };
   return out;
 };
+
+/**
+ * The accent a root composes with: the person's own colour (`setAccent`) when it is one kapiuara
+ * reads (a preset name, hex or `rgb()`), else the system's. `personal` says the person's won, so the
+ * caller does not apply it a second time on top. Composing with it, and not only overriding the
+ * primary, is what makes the page follow the person's colour too and keeps the action at AA.
+ */
+export const accentForRoot = (
+  system: KapiAccentSetting | undefined,
+  person: string | null | undefined
+): { accent: KapiAccentSetting | undefined; personal: boolean } =>
+  person && accentSeed(person) ? { accent: person, personal: true } : { accent: system, personal: false };

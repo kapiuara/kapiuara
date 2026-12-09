@@ -113,6 +113,12 @@ export type KapiThemeState = {
   setPreference: (p: KapiThemePreference) => void;
   /** Alterna sobre el tema que se ve y lo deja fijo. */
   toggle: () => void;
+  /**
+   * Color que elige la persona: un preset de `KAPI_ACCENTS` (`"teal"`) o un color (`#0f766e`,
+   * `rgb()`). En una raíz ocupa el lugar del `accent` del sistema: tiñe el fondo y se ajusta a AA,
+   * y lo que el sistema fijó a mano le sigue ganando. Se guarda en el namespace (`kapi:accent`);
+   * `null` o `""` vuelve al color del sistema. `KapiAccentPicker` es la pieza lista para elegirlo.
+   */
   setAccent: (hex?: string | null) => void;
   /**
    * Fija los colores propios (reemplaza los anteriores); `null` o `{}` los borra. Gana sobre el acento:
