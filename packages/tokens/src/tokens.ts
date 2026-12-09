@@ -405,48 +405,58 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** Titulares. Por defecto es la misma del cuerpo: una marca con DOS familias (una de titulares y otra de texto) la declara con `brandTheme.fontHeading` y sólo entonces se separan. */
   "--kapi-font-heading": "var(--kapi-font)",
   /** botón activo de un toggle (persp, topnav) */
-  "--kapi-shadow-xs": "0 1px 3px rgba(60, 55, 110, 0.08)",
+  "--kapi-shadow-xs": "0 1px 3px color-mix(in srgb, var(--kapi-ink) 8%, transparent)",
   /** indicador del segmented */
-  "--kapi-shadow-seg": "0 1px 3px rgba(60, 55, 110, 0.1)",
+  "--kapi-shadow-seg": "0 1px 3px color-mix(in srgb, var(--kapi-ink) 10%, transparent)",
   /** opción activa del menú de cuenta */
-  "--kapi-shadow-seg-acct": "0 1px 3px rgba(47, 43, 61, 0.12)",
+  "--kapi-shadow-seg-acct": "0 1px 3px color-mix(in srgb, var(--kapi-ink) 12%, transparent)",
   /** perilla de switch y slider */
   "--kapi-shadow-knob": "0 1px 3px rgba(0, 0, 0, 0.2)",
   /** page header colapsado */
   "--kapi-shadow-header": "0 2px 8px rgb(0 0 0 / 0.08)",
   /** barra de acciones al pie (modal completo) */
   "--kapi-shadow-footer": "0 -2px 8px rgb(0 0 0 / 0.08)",
-  "--kapi-shadow-card": "0 1px 2px rgba(60, 55, 110, 0.06), 0 6px 18px rgba(60, 55, 110, 0.06)",
+  "--kapi-shadow-card":
+    "0 1px 2px color-mix(in srgb, var(--kapi-ink) 6%, transparent), 0 6px 18px color-mix(in srgb, var(--kapi-ink) 6%, transparent)",
   /** card interactiva en hover: un paso más de elevación */
-  "--kapi-shadow-card-hover": "0 2px 4px rgba(60, 55, 110, 0.08), 0 12px 28px rgba(60, 55, 110, 0.12)",
+  "--kapi-shadow-card-hover":
+    "0 2px 4px color-mix(in srgb, var(--kapi-ink) 8%, transparent), 0 12px 28px color-mix(in srgb, var(--kapi-ink) 12%, transparent)",
   /** barras flotantes (bulk, unsaved, offline) */
-  "--kapi-shadow-sm": "0 8px 24px rgba(60, 55, 110, 0.18)",
+  "--kapi-shadow-sm": "0 8px 24px color-mix(in srgb, var(--kapi-ink) 18%, transparent)",
   /** popover y anotación */
   "--kapi-shadow-pop": "0 8px 24px rgb(0 0 0 / 14%)",
-  "--kapi-shadow-tip": "0 8px 20px rgba(20, 16, 40, 0.3)",
+  "--kapi-shadow-tip":
+    "0 8px 20px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 30%, transparent)",
   /** menú de select y autocomplete */
-  "--kapi-shadow-menu": "0 12px 30px rgba(60, 55, 110, 0.18)",
+  "--kapi-shadow-menu": "0 12px 30px color-mix(in srgb, var(--kapi-ink) 18%, transparent)",
   /** menú y toast */
-  "--kapi-shadow-menu-lg": "0 14px 34px rgba(60, 55, 110, 0.22)",
+  "--kapi-shadow-menu-lg": "0 14px 34px color-mix(in srgb, var(--kapi-ink) 22%, transparent)",
   /** .kapi-pop */
-  "--kapi-shadow-lg": "0 16px 40px rgba(60, 55, 110, 0.24)",
+  "--kapi-shadow-lg": "0 16px 40px color-mix(in srgb, var(--kapi-ink) 24%, transparent)",
   /** popup del date picker */
-  "--kapi-shadow-calendar": "0 16px 40px rgba(60, 55, 110, 0.22)",
-  "--kapi-shadow-ctxmenu": "0 16px 40px rgba(20, 16, 40, 0.24)",
-  "--kapi-shadow-acct": "0 18px 44px rgba(20, 16, 40, 0.28)",
-  "--kapi-shadow-tour": "0 20px 50px rgba(20, 16, 40, 0.32)",
+  "--kapi-shadow-calendar": "0 16px 40px color-mix(in srgb, var(--kapi-ink) 22%, transparent)",
+  "--kapi-shadow-ctxmenu":
+    "0 16px 40px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 24%, transparent)",
+  "--kapi-shadow-acct":
+    "0 18px 44px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 28%, transparent)",
+  "--kapi-shadow-tour":
+    "0 20px 50px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 32%, transparent)",
   /** loading */
-  "--kapi-shadow-dialog": "0 24px 60px rgba(20, 16, 40, 0.3)",
-  "--kapi-shadow-offcanvas": "0 24px 60px rgba(20, 16, 40, 0.28)",
-  "--kapi-shadow-cmdk": "0 24px 60px rgba(40, 35, 90, 0.28)",
+  "--kapi-shadow-dialog":
+    "0 24px 60px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 30%, transparent)",
+  "--kapi-shadow-offcanvas":
+    "0 24px 60px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 28%, transparent)",
+  "--kapi-shadow-cmdk": "0 24px 60px color-mix(in srgb, var(--kapi-ink) 28%, transparent)",
   "--kapi-shadow-photo": "0 24px 70px rgba(0, 0, 0, 0.45)",
   /** modal y split-modal */
-  "--kapi-shadow-modal": "0 30px 70px rgba(20, 16, 40, 0.4)",
+  "--kapi-shadow-modal":
+    "0 30px 70px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 40%, transparent)",
   /** panel contextual flotante (móvil) */
-  "--kapi-shadow-ctxslot": "0 0 40px rgba(30, 25, 70, 0.25)",
-  "--kapi-shadow-ctxslot-reopen": "0 4px 14px rgba(30, 25, 70, 0.18)",
-  "--kapi-shadow-fab-label": "0 6px 16px rgba(20, 16, 40, 0.22)",
-  "--kapi-shadow-fab-act": "0 6px 16px rgba(60, 55, 110, 0.16)",
+  "--kapi-shadow-ctxslot": "0 0 40px color-mix(in srgb, var(--kapi-ink) 25%, transparent)",
+  "--kapi-shadow-ctxslot-reopen": "0 4px 14px color-mix(in srgb, var(--kapi-ink) 18%, transparent)",
+  "--kapi-shadow-fab-label":
+    "0 6px 16px color-mix(in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 22%, transparent)",
+  "--kapi-shadow-fab-act": "0 6px 16px color-mix(in srgb, var(--kapi-ink) 16%, transparent)",
   /** Sombras teñidas de primario / peligro (botones, FAB, grow-from-button). */
   "--kapi-shadow-primary": "0 4px 12px color-mix(in srgb, var(--kapi-primary) 25%, transparent)",
   "--kapi-shadow-primary-hover": "0 6px 16px color-mix(in srgb, var(--kapi-primary) 32%, transparent)",
@@ -455,26 +465,28 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-shadow-fab-main": "0 10px 28px color-mix(in srgb, var(--kapi-primary) 42%, transparent)",
   "--kapi-shadow-shape":
     "0 4px 8px color-mix(in srgb, var(--kapi-primary) 26%, transparent), 0 10px 24px color-mix(in srgb, var(--kapi-primary) 20%, transparent)",
-  "--kapi-shadow-shape-open": "0 18px 44px rgba(60, 55, 110, 0.24)",
+  "--kapi-shadow-shape-open": "0 18px 44px color-mix(in srgb, var(--kapi-ink) 24%, transparent)",
   /** Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema. Se resuelve en .kapi: un --kapi-primary redefinido más abajo en el árbol no lo cambia (el acento de useKapiTheme va en la raíz, así que sí lo sigue). */
   "--kapi-ring": "0 0 0 3px color-mix(in srgb, var(--kapi-primary) 14%, transparent)",
   "--kapi-ring-success": "0 0 0 3px color-mix(in srgb, var(--kapi-success) 15%, transparent)",
   "--kapi-ring-danger": "0 0 0 3px color-mix(in srgb, var(--kapi-danger) 15%, transparent)",
   /** modal, loading, offcanvas */
-  "--kapi-scrim": "rgba(42, 39, 64, 0.42)",
+  "--kapi-scrim": "color-mix(in srgb, var(--kapi-ink) 42%, transparent)",
   /** offcanvas anidado */
-  "--kapi-scrim-soft": "rgba(42, 39, 64, 0.2)",
+  "--kapi-scrim-soft": "color-mix(in srgb, var(--kapi-ink) 20%, transparent)",
   /** spotlight del tour */
-  "--kapi-scrim-tour": "rgba(42, 39, 64, 0.55)",
+  "--kapi-scrim-tour": "color-mix(in srgb, var(--kapi-ink) 55%, transparent)",
   /** panel contextual (móvil) */
-  "--kapi-scrim-drawer": "rgba(20, 18, 29, 0.45)",
-  "--kapi-scrim-cmdk": "rgba(30, 27, 60, 0.36)",
+  "--kapi-scrim-drawer":
+    "color-mix( in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 45%, transparent )",
+  "--kapi-scrim-cmdk": "color-mix(in srgb, var(--kapi-ink) 36%, transparent)",
   /** visor de foto */
-  "--kapi-scrim-strong": "rgba(20, 16, 40, 0.6)",
+  "--kapi-scrim-strong":
+    "color-mix( in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 60%, transparent )",
   /** Tinta sobre un scrim: los scrims son oscuros en los dos temas, así que no lleva override. */
   "--kapi-on-scrim": "#fff",
   /** degradé de columnas sticky */
-  "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)",
+  "--kapi-edge-shade": "color-mix( in srgb, color-mix(in srgb, var(--kapi-ink) 40%, #000) 6%, transparent )",
   /** Datos: la paleta de los gráficos. NO reusa los colores de estado, y es a propósito: una serie pintada de --kapi-danger dice "esto está mal" cuando no lo está. Los estados significan algo, las series sólo se distinguen entre sí. El orden es FIJO: la serie N toma siempre --kapi-series-N, así un filtro que cambia la cantidad de series no repinta a las que quedan. No hay slot 9: una novena serie va a "Otros", a múltiplos chicos, o suma una segunda codificación (textura, forma). El slot 1 es la marca, así que un tema que cambia --kapi-primary debería cambiarlo también. Los pares adyacentes se verifican bajo daltonismo en seriesPaletteLogic.test.ts; cambiar un valor a mano sin pasar ese gate pone pnpm check en rojo. */
   "--kapi-series-1": "var(--kapi-primary)",
   "--kapi-series-2": "#eb6834",

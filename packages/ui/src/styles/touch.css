@@ -1,4 +1,5 @@
-/* Táctil: con puntero grueso (dedo) los objetivos interactivos llegan a
+/* Táctil: con puntero grueso (dedo) o en celular angosto (≤ 768px, el corte móvil:
+   el puntero puede reportarse fino) los objetivos llegan a
    --kapi-tap (44px, WCAG 2.5.5). Dos técnicas:
    1. Crecer: controles con texto suben su alto mínimo (la escala de controles
       xs/sm/md pasa a --kapi-tap, así inputs, selects, botones y stepper coinciden).
@@ -14,7 +15,7 @@
    `.kapi-filterpill` es la píldora de KapiFilterChips. Antes eran la misma
    clase —de ahí el defecto que las separó—, así que una sola entrada dejaría a
    la otra sin objetivo táctil. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 768px) {
   .kapi {
     --kapi-ctl-h-xs: var(--kapi-tap);
     --kapi-ctl-h-sm: var(--kapi-tap);
@@ -72,7 +73,8 @@
       .kapi-actcol__in button,
       .kapi-expandcol__btn,
       .kapi-cpanel__fold,
-      .kapi-switch
+      .kapi-switch,
+      .kapi-inputbox__reveal
     ) {
     position: relative;
   }
@@ -92,6 +94,7 @@
       .kapi-expandcol__btn,
       .kapi-cpanel__fold,
       .kapi-switch,
+      .kapi-inputbox__reveal,
       .kapi-colresize,
       .kapi-ctxpanel__resize
     )::before {
