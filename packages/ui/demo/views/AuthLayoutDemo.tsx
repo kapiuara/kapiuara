@@ -123,7 +123,7 @@ export const AuthLayoutDemo = () => (
           formSubtitle="Usa el correo con el que te registraste."
           footer={PIE}
         >
-          <form aria-label="Ingresar" onSubmit={(e) => e.preventDefault()}>
+          <form aria-label="Ingresar con correo" onSubmit={(e) => e.preventDefault()}>
             <KapiStack gap={16}>
               <KapiField label="Correo">
                 <KapiInput type="email" autoComplete="email" />
