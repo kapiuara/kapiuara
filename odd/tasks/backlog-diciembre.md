@@ -29,14 +29,15 @@ Every unit: first verify the item is still open in the current code (the backlog
 | T3 | S5, S6 | delegated (parallel writer) | done | fe1a4f81 |
 | T4 | S7, S8 | delegated (parallel writer) | done | e50cdf1b |
 | T5 | S1 | delegated (docs writer) | done | df4f2fff |
-| T8 | S9 | delegated parallel: PinInput align + AuthLayout card title | pending | |
-| T9 | S9 | delegated parallel: password requirements checklist | pending | |
-| T10 | S9 | delegated parallel: AppFrame scrollbar-gutter + cssOrder gate | pending | |
-| T6 | all | inline: CHANGELOG, publicApi, visual, check:package, release 2.4.0 | pending | |
-| T7 | all | apps adopt 2.4.0 (portal, digesto, wiki via MR; ucugestion-v2 local) | pending | |
+| T8 | S9 | delegated parallel: PinInput align + AuthLayout card title | done | 83989b54 |
+| T9 | S9 | delegated parallel: password requirements checklist | done | 8226d9cf |
+| T10 | S9 | delegated parallel: AppFrame scrollbar-gutter + cssOrder gate | done (KapiButton --full vs iconbtn xs/xl left in PENDING) | 8606e21f |
+| T6 | all | inline: CHANGELOG, publicApi, visual, check:package, release 2.4.0 | done: ui 2.4.0 + tokens 1.6.0 on npm, tags at 2ce48f12 | 2ce48f12 |
+| T7 | all | apps adopt 2.4.0 (portal, digesto, wiki via MR; ucugestion-v2 local) | done: MRs !106 !29 !40 merged; v2 ce451e2 | see L4 |
 
 ## Log
 
 - **L1** (2026-12-08 22:22) User: «hace todo compleot en orden la pc se apaga ahroa a las 3 am asi que segui con todo». PC shuts down at 03:00; work is committed per unit so a cut loses nothing.
 - **L2** Route: four parallel writers (writer trigger (a): independent units with disjoint edit surfaces, each heavier than starting a subagent). Parent owns git, CHANGELOG, `publicApi.test.ts`, visual baselines and the release.
 - **L3** (22:31) T1-T5 closed. T5 found five §9 items still open; added as S9/T8-T10 under the user's «todo completo», to ship in the same 2.4.0.
+- **L4** (23:25) Visual resealed (498 passed; diffs measured: demo cards moved content, props count 196, campo-error clip no longer cut at viewport edge). Pre-existing gate debt fixed on the way: README inventory missing 16 components, migrate map without 5xl. Review: assess medium, review_due=false (under_budget). Follow-ups: KapiButton iconOnly+fullWidth xs/xl width tie (cssOrder PENDING); v2 Personas `fill` table leaves a short card area under the filters on phones; dist/index.js 8962/9000 gzip near ceiling.
