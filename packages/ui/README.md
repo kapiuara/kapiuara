@@ -413,8 +413,9 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (32)
+### Campos (33)
 
+- **`KapiAccentPicker`** — La persona elige el color del sistema: el del sistema, uno de los doce presets o uno propio. En una raíz ocupa el lugar del `accent`: tiñe el fondo y se ajusta a AA; se guarda por `storageNamespace`.
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
 - **`KapiButton`** — Botón base: color (`tone`), forma (`variant`: `solid`, `outline`, `tonal`, `ghost` o `link`, que se lee como un link dentro de un texto), tamaños, sólo ícono, borde y `fullWidth` (todo el ancho del contenedor). Con `loading` el
   texto baja y se desvanece mientras el spinner entra desde arriba (y al revés al terminar), sin cambiar el ancho.
