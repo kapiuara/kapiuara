@@ -14,25 +14,29 @@ import type { KapiBrandColors, KapiBrandTheme, KapiBrandThemeSchemes } from "./t
 import type { KapiThemeRadii } from "./themeDeriveLogic";
 
 /**
- * The six colours an institution pins per scheme, all of them present.
+ * What an institution sets per scheme: its two font families, always, and optionally the four
+ * neutrals (page, card, line, ink). Without them each system's `accent` tints the neutrals in its own
+ * hue (`tintedNeutrals`); with them every system of the institution shares that page.
  *
- * NOT `Required<Pick<KapiBrandColors, …>>`: with `exactOptionalPropertyTypes` the convention is
- * `bg?: string | undefined`, and `Required` only drops the `?`, keeping the `| undefined` that was
- * written out. So that form let a preset carry `bg: undefined` and still compile, which is exactly
- * what pinning them was for. `-?` plus `NonNullable` strips both.
+ * The fonts are NOT `Required<Pick<KapiBrandColors, …>>`: with `exactOptionalPropertyTypes` the
+ * convention is `font?: string | undefined`, and `Required` only drops the `?`, keeping the
+ * `| undefined` that was written out. `-?` plus `NonNullable` strips both. The neutrals take a plain
+ * `string`, so a preset cannot carry `bg: undefined` either: a neutral is written or left out.
  */
 export type KapiInstitutionColors = {
-  [K in "bg" | "card" | "line" | "ink" | "font" | "fontHeading"]-?: NonNullable<KapiBrandColors[K]>;
+  [K in "font" | "fontHeading"]-?: NonNullable<KapiBrandColors[K]>;
+} & {
+  [K in "bg" | "card" | "line" | "ink"]?: NonNullable<KapiBrandColors[K]>;
 };
 
-/** What an institution fixes for every one of its systems: neutrals, type and shape. */
+/** What an institution fixes for every one of its systems: type, shape and, optionally, neutrals. */
 export type KapiInstitutionPreset = {
   /** Full name, for documentation and pickers. */
   label: string;
   /** Accent of a system that has not picked its own (a preset name or a colour). */
   accent: KapiAccent;
   /**
-   * Colours of each scheme (page, card, line, ink, fonts) and the shared radii. `dark` is optional:
+   * Fonts of each scheme (plus, optionally, page, card, line and ink) and the shared radii. `dark` is optional:
    * without it the dark scheme is kapiuara's own (the same for every system of the family) with the
    * institution's fonts, which is what most institutions want.
    */

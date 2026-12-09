@@ -1507,8 +1507,8 @@ elige la navegación que le resulte cómoda.
 
 - **Lo común** va en la raíz, con una prop: `institution` recibe un `KapiInstitutionPreset` que escribe la
   app (la librería no trae instituciones: no es de ninguna) y fija los neutros de los dos esquemas, la
-  tipografía y los radios. Si los neutros tienen que seguir el color de cada sistema, no van en el
-  preset: la tipografía y los radios van en `brandTheme` y el fondo sale de `accent` (ver abajo). Las fuentes que nombre las carga la app; sin ellas cae en Roboto. Un preset
+  tipografía y los radios. Los neutros son opcionales: si se omiten, cada sistema tiñe los suyos con su
+  `accent` (ver abajo) y el preset sólo fija tipografía y radios. Las fuentes que nombre las carga la app; sin ellas cae en Roboto. Un preset
   vive en el código de la institución (un paquete propio si lo comparten varios sistemas) y se pasa
   igual a todas sus raíces.
 - **Lo propio de cada sistema** es `accent`: un preset de `KAPI_ACCENTS` (`red`, `orange`, `amber`,

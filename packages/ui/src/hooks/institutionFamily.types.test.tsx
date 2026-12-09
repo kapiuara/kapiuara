@@ -67,4 +67,18 @@ describe("contrato de familia: la piel es de la institución, el esqueleto es de
   it("los radios son tres anclas de nivel más el squircle, no un radio por componente", () => {
     expectTypeOf<keyof KapiThemeRadii>().toEqualTypeOf<"control" | "box" | "surface" | "squircle">();
   });
+
+  /**
+   * Las familias tipográficas son obligatorias; los cuatro neutros, opcionales. Un preset que los
+   * omite deja que `accent` tiña el fondo de cada sistema; uno que los trae los fija para todos.
+   */
+  it("los neutros son opcionales y las tipografías no", () => {
+    expectTypeOf<{ font: string; fontHeading: string }>().toMatchTypeOf<KapiInstitutionColors>();
+    expectTypeOf<{
+      bg: string;
+      card: string;
+      line: string;
+      ink: string;
+    }>().not.toMatchTypeOf<KapiInstitutionColors>();
+  });
 });

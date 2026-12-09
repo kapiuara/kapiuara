@@ -9,7 +9,7 @@ const SANS = '"Inter Variable", "Inter", system-ui, sans-serif';
 const HEADING = '"Fraunces Variable", "Fraunces", Georgia, serif';
 
 /** Warm page, navy ink, a serif for headings and rounded controls. */
-export const EXAMPLE_UNIVERSITY: KapiInstitutionPreset = {
+export const EXAMPLE_UNIVERSITY = {
   label: "Universidad de Ejemplo",
   accent: "#123a63",
   brand: {
@@ -31,10 +31,10 @@ export const EXAMPLE_UNIVERSITY: KapiInstitutionPreset = {
     },
     radii: { control: "10px", box: "8px", surface: "18px" }
   }
-};
+} satisfies KapiInstitutionPreset;
 
 /** Cool page, green ink, one sans for everything and tighter radii. */
-export const EXAMPLE_INSTITUTE: KapiInstitutionPreset = {
+export const EXAMPLE_INSTITUTE = {
   label: "Instituto de Ejemplo",
   accent: "teal",
   brand: {
@@ -42,6 +42,6 @@ export const EXAMPLE_INSTITUTE: KapiInstitutionPreset = {
     dark: { bg: "#0a1917", card: "#112624", line: "#1f3a36", ink: "#e7f1ef", font: SANS, fontHeading: SANS },
     radii: { control: "6px", box: "4px", surface: "12px" }
   }
-};
+} satisfies KapiInstitutionPreset;
 
 export const EXAMPLE_INSTITUTIONS = { university: EXAMPLE_UNIVERSITY, institute: EXAMPLE_INSTITUTE };
