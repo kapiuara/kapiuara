@@ -2,6 +2,18 @@
   display: flex;
   gap: var(--kapi-space-2);
   flex-wrap: wrap;
+  /* Sin declarar la variable: se lee con el valor de siempre como respaldo, así una
+     `--kapi-pin-justify` puesta en un ancestro (o en `style`) llega sin pelear especificidad. */
+  justify-content: var(--kapi-pin-justify, flex-start);
+}
+
+/* `align`: sólo fija la variable; la regla de arriba es la única que la lee. */
+.kapi-pin--center {
+  --kapi-pin-justify: center;
+}
+
+.kapi-pin--end {
+  --kapi-pin-justify: flex-end;
 }
 
 .kapi-pin__box {

@@ -10,6 +10,7 @@ import {
 import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { joinClasses } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import { PIN_INPUT_SLOTS } from "./pinInputSlots";
@@ -85,6 +86,13 @@ export type KapiPinInputProps = Omit<
   disabled?: boolean | undefined;
   /** Enfoca la primera caja al montar. */
   autoFocus?: boolean | undefined;
+  /**
+   * Dónde quedan las cajas en el ancho del campo: al inicio, centradas (una pantalla de código de
+   * verificación) o al final. Escribe `--kapi-pin-justify`, que una app también puede fijar en un
+   * ancestro sin la prop.
+   * @default "start"
+   */
+  align?: "start" | "center" | "end" | undefined;
   /** Para el envío nativo del `<form>`: emite un `<input type="hidden">` con el código. */
   name?: string | undefined;
   /** Se llama cuando el foco sale del grupo entero (moverse entre cajas no cuenta). */
@@ -126,6 +134,7 @@ export function KapiPinInput({
   readOnly,
   disabled,
   autoFocus,
+  align = "start",
   name,
   onBlur,
   fieldClassName,
@@ -176,7 +185,14 @@ export function KapiPinInput({
   return own.wrap(
     <div
       {...rest}
-      {...slot(PIN_INPUT_SLOTS, "root", classNames, className)}
+      {...slot(
+        PIN_INPUT_SLOTS,
+        "root",
+        classNames,
+        // `start` no lleva modificador: es el comportamiento de siempre, y así una
+        // `--kapi-pin-justify` puesta en un ancestro sigue llegando.
+        joinClasses(align === "start" ? undefined : `kapi-pin--${align}`, className)
+      )}
       role="group"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) onBlur?.(e);

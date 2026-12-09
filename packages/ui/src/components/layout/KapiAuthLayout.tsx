@@ -3,11 +3,13 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { slot } from "../slotsLogic";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import { AUTH_LAYOUT_SLOTS } from "./authLayoutSlots";
+import type { KapiCardTitleElement } from "./KapiCard";
 import "./KapiAuthLayout.css";
 
 /**
  * Partes de `KapiAuthLayout` que acepta `classNames`: `root`, `band`, `top`, `brand`, `actions`,
- * `copy`, `eyebrow`, `headline`, `lead`, `aside`, `main`, `form` y `footer`.
+ * `copy`, `eyebrow`, `headline`, `lead`, `aside`, `main`, `form`, `intro`, `title`, `subtitle` y
+ * `footer`.
  */
 export type KapiAuthLayoutClassNames = {
   [P in keyof typeof AUTH_LAYOUT_SLOTS.parts]?: string | undefined;
@@ -49,9 +51,26 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /**
    * La pantalla: formulario de ingreso, código de 2FA, elegir cuenta, restablecer contraseña. Va
    * dentro del ÚNICO `<main>`, centrado en su columna. Empezá con el `<h1>` de la pantalla
-   * («Ingresar», «Verifica tu identidad»): es lo primero que lee quien salta al contenido.
+   * («Ingresar», «Verifica tu identidad»), o pasalo en `formTitle`: es lo primero que lee quien
+   * salta al contenido.
    */
   children?: ReactNode;
+  /**
+   * Título de la pantalla, arriba del formulario y dentro del `<main>` («Ingresar», «Verifica tu
+   * identidad»). Es el encabezado de la página: se dibuja como `<h1>` (ver `formTitleAs`). Con él
+   * no hace falta poner el `<h1>` en `children`. Como `formWidth` y `formSurface`, es del
+   * formulario; no pisa el `title` nativo de la raíz.
+   */
+  formTitle?: ReactNode;
+  /**
+   * Nivel de encabezado de `formTitle`. `"h1"` porque la pantalla de acceso ES la página y este es
+   * su título; con `mainAs` distinto de `"main"` (el marco dentro de otra página, que ya tiene su
+   * `<h1>`), bajalo a `"h2"` o al que siga en el esquema. El tamaño no cambia con el nivel.
+   * @default "h1"
+   */
+  formTitleAs?: "h1" | KapiCardTitleElement | undefined;
+  /** Bajada bajo `formTitle`: una línea que dice qué pedir («Usa tu correo institucional»). Es un `<p>`. */
+  formSubtitle?: ReactNode;
   /**
    * Pie (aviso de conexión segura, enlaces legales, versión). El componente ya lo envuelve en un
    * `<footer>` fuera del `<main>` (el landmark `contentinfo`), así que pasá el contenido suelto:
@@ -118,6 +137,8 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
  * - Titular: `--kapi-authlayout-headline-font` (`--kapi-font-heading`) y
  *   `--kapi-authlayout-headline-size` (de `--kapi-fs-2xl` a `--kapi-fs-4xl` según el ancho).
  * - Formulario: `--kapi-authlayout-form-width` (`26rem`, también con `formWidth`).
+ * - Encabezado del formulario (`formTitle`, `formSubtitle`): `--kapi-authlayout-title-size`
+ *   (`--kapi-fs-2xl`) y `--kapi-authlayout-subtitle-color` (`--kapi-muted`).
  * - Tarjeta (`formSurface="card"`): `--kapi-authlayout-card-bg` (`--kapi-card`),
  *   `--kapi-authlayout-card-border` (`--kapi-line`), `--kapi-authlayout-card-radius`
  *   (`--kapi-radius`), `--kapi-authlayout-card-shadow` (`--kapi-shadow-card`) y
@@ -132,8 +153,9 @@ export type KapiAuthLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, "children
  *   lead="Ingresa una vez y entra a todo."
  *   formSurface="card"
  *   footer={<span>Conexión segura</span>}
+ *   formTitle="Ingresar"
+ *   formSubtitle="Usa tu correo institucional."
  * >
- *   <h1>Ingresar</h1>
  *   <MiFormulario />
  * </KapiAuthLayout>
  * ```
@@ -149,6 +171,9 @@ export function KapiAuthLayout({
   headline,
   lead,
   aside,
+  formTitle,
+  formTitleAs: Titulo = "h1",
+  formSubtitle,
   children,
   footer,
   mainId,
@@ -206,6 +231,16 @@ export function KapiAuthLayout({
             formSurface === "card" ? "kapi-auth__form--card" : undefined
           )}
         >
+          {(formTitle != null || formSubtitle != null) && (
+            <div {...slot(AUTH_LAYOUT_SLOTS, "intro", classNames)}>
+              {formTitle != null && (
+                <Titulo {...slot(AUTH_LAYOUT_SLOTS, "title", classNames)}>{formTitle}</Titulo>
+              )}
+              {formSubtitle != null && (
+                <p {...slot(AUTH_LAYOUT_SLOTS, "subtitle", classNames)}>{formSubtitle}</p>
+              )}
+            </div>
+          )}
           {children}
         </div>
       </Contenido>
