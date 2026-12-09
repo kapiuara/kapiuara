@@ -20,13 +20,14 @@ import type { KapiThemeRadii } from "./themeDeriveLogic";
  *
  * The fonts are NOT `Required<Pick<KapiBrandColors, …>>`: with `exactOptionalPropertyTypes` the
  * convention is `font?: string | undefined`, and `Required` only drops the `?`, keeping the
- * `| undefined` that was written out. `-?` plus `NonNullable` strips both. The neutrals take a plain
- * `string`, so a preset cannot carry `bg: undefined` either: a neutral is written or left out.
+ * `| undefined` that was written out. `-?` plus `NonNullable` strips both. The neutrals are optional and,
+ * like every optional member of the library, admit `undefined`: left out or `undefined`, the accent
+ * tints them.
  */
 export type KapiInstitutionColors = {
   [K in "font" | "fontHeading"]-?: NonNullable<KapiBrandColors[K]>;
 } & {
-  [K in "bg" | "card" | "line" | "ink"]?: NonNullable<KapiBrandColors[K]>;
+  [K in "bg" | "card" | "line" | "ink"]?: NonNullable<KapiBrandColors[K]> | undefined;
 };
 
 /** What an institution fixes for every one of its systems: type, shape and, optionally, neutrals. */
