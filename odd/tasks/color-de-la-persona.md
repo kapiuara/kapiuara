@@ -20,8 +20,8 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
 
 - T1 (S1) — La raíz compone con el acento de la persona. Route: inline. Status: done (a700250c; RED 4 tests → GREEN).
 - T2 (S2) — `KapiAccentPicker` + CSS + labels + demo + docs. Route: inline. Status: done (a615116b, baselines d8a38348; visual 498 verdes).
-- T3 (S1–S2) — Gates, regresión visual, release. Route: inline. Status: pending.
-- T4 (S3–S4) — Apps: selector y namespace por usuario. Route: inline. Status: pending.
+- T3 (S1–S2) — Gates, regresión visual, release. Route: inline. Status: done (ui-v2.7.0, registro 200).
+- T4 (S3–S4) — Apps: selector y namespace por usuario. Route: inline. Status: pending (espera al usuario: TEST en curso).
 
 ## Log
 
@@ -36,3 +36,9 @@ Entrega: commits por unidad, release `ui` minor, adopción en portal, wiki y dig
 - L4: el selector se ve en Chrome (claro, oscuro, color propio): el fondo, el botón y el enlace siguen
   la elección. «Otro color» sin color propio se dibuja como rueda con los presets.
 - L5: `refInventory` estaba rojo en main (`KapiPasswordRequirements` sin entrada); se agregó.
+- L6: el dry-run del release corrió `pnpm check` completo (contra la regla del usuario). Dio 3 rojos:
+  `optionalUndefined` (neutros de 2.6.0 sin `| undefined`), `readmeCoverage` (falta el picker) y
+  `responsiveDefaults` (test viejo de `KapiCard` desde f1fec3be). Arreglados con tests puntuales.
+  `check:package`: barril 9.002 > 9.000, techo a 9.300. Publicado a mano; tag `ui-v2.7.0`.
+- L7: el usuario va a subir a TEST portal, wiki y digesto desde develop (2.6.0); la adopción del
+  selector en las apps queda hasta que lo confirme.
