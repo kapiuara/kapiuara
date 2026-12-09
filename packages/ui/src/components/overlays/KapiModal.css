@@ -37,6 +37,33 @@
   inset-inline-end: 14px;
 }
 
+/* `className="kapi-modal--origin"` + `transformOrigin` en `style` (ver `originFromRect`): el modal
+   crece desde el botón que lo abrió. Vive acá y no en la base porque `--grow`, que fija la misma
+   `animation` con la misma especificidad, es de esta hoja: con las dos en hojas distintas, cuál
+   ganaba al combinarlas dependía del orden en que el bundler de la app dejara la base
+   (`cssOrder.test.ts`). En la misma hoja decide el orden del archivo: `--grow` va después y gana,
+   como con `styles.css`. */
+.kapi .kapi-modal.kapi-modal--origin {
+  animation: kapi-origin-pop var(--kapi-dur-base) var(--kapi-ease);
+}
+
+/* El `from` arranca CERCA del tamaño final, no en un 35%: escalar el card escala también su
+   texto, y al 35% es un borrón ilegible estirándose durante la primera mitad del gesto. Medido
+   frame por frame en Chromium, el problema no eran los frames (cero perdidos, gaps de 16,7ms
+   clavados) sino el recorrido: el scrim termina a los ~170ms (`kapi-fade` usa --kapi-dur-fast) y el
+   card seguía otros ~130ms reptando de 0,917 a 1,0, que la curva de ease estira al final. Con 0,88
+   ese reptar queda en 0,98→1,0, imperceptible. `kapi-pop`, la animación estándar del sistema,
+   arranca en 0,96: 0,35 era el outlier del repo. */
+@keyframes kapi-origin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 /* "Crecer desde el botón" (container-transform-lite): el origen lo fija KapiModal
    con --kapi-grow-x/--kapi-grow-y (px, locales a la tarjeta). Aditivo sobre la
    animación base de kapi.css; mayor especificidad para pisarla. */

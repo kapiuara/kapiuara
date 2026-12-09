@@ -59,6 +59,13 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  /* The scrollbar lane is reserved even while the page is short, so the content does not move
+     ~10px sideways when a page grows past the viewport (or a filter shrinks it back). Only here, on
+     the scroller, never on `html`: a document-level gutter left a permanent white strip in a real
+     app because the page background lived on a descendant. This lane is painted by the content's
+     own background (`surface="inset"`) or, transparent, by the frame's `--kapi-bg` behind it, in
+     both themes. `--kapi-frame-gutter: auto` turns it off. */
+  scrollbar-gutter: var(--kapi-frame-gutter, stable);
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
   /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root, and so
      does the floating reopen button of a collapsed `KapiContextSlot` on phone
