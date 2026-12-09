@@ -29,6 +29,7 @@ import {
   useToneFamilyProblemWarning,
   useToneFamilyRegistry
 } from "../../hooks/useToneFamilies";
+import { useFontCheck } from "../../hooks/useFontCheck";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import "./KapiRoot.css";
@@ -122,6 +123,12 @@ export const useKapiRootWiring = ({
   // En estado y no en un ref: los overlays tienen que volver a renderizar cuando la raíz ya existe.
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const rootRef = useMergedRefs(setElement, ref);
+  // En desarrollo, avisa si la tipografía de esta raíz no cargó (cae a la del sistema sin aviso).
+  const fontVars = rootStyle as Record<string, unknown>;
+  useFontCheck(
+    element,
+    `${String(fontVars["--kapi-font"] ?? "")}|${String(fontVars["--kapi-font-heading"] ?? "")}`
+  );
   const override = usePortalRootOverride();
   const inherited = useContext(InheritedPortalRootContext);
   const portalRoot = override && override !== inherited ? override : element;
