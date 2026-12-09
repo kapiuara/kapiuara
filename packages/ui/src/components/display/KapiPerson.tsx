@@ -10,8 +10,14 @@ export type KapiPersonClassNames = KapiClassNames<"person">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<span>` raíz. */
 export type KapiPersonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
-  /** Nombre completo: se muestra y de él salen las iniciales y el color del avatar. */
+  /** Nombre completo: se muestra y de él salen las iniciales (salvo `initials`) y el color del avatar. */
   name: string;
+  /**
+   * Iniciales propias del avatar, en lugar de las que salen del nombre: para un nombre compuesto o
+   * con partículas («María José de la Torre» → `"MT"`) o las que la persona ya usa en el sistema.
+   * Se muestran tal cual; el color sigue saliendo del nombre.
+   */
+  initials?: string | undefined;
   /** Línea de abajo, en gris: el correo, el cargo, la unidad. */
   detail?: ReactNode;
   /** Foto del avatar; sin ella, las iniciales. */
@@ -40,6 +46,7 @@ export type KapiPersonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
  */
 export function KapiPerson({
   name,
+  initials,
   detail,
   src,
   avatarSize = "md",
@@ -58,6 +65,7 @@ export function KapiPerson({
         tone={tone}
         aria-hidden="true"
         {...(src !== undefined ? { src } : {})}
+        {...(initials !== undefined ? { initials } : {})}
       />
       <span {...slot(PERSON_SLOTS, "text", classNames)}>
         <span {...slot(PERSON_SLOTS, "name", classNames)}>{name}</span>

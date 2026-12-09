@@ -146,3 +146,25 @@ describe('KapiAlert tone="neutral"', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiAlert titleAs", () => {
+  it("sin titleAs el título no es un encabezado; con titleAs entra en el esquema de la página", async () => {
+    const { rerender, container } = renderKapi(<KapiAlert title="Inscripción cerrada">x</KapiAlert>);
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(
+      <KapiAlert title="Inscripción cerrada" titleAs="h2">
+        x
+      </KapiAlert>
+    );
+    const h = screen.getByRole("heading", { level: 2, name: "Inscripción cerrada" });
+    expect(h).toHaveClass("kapi-alert__title");
+    expect(h.parentElement).toHaveClass("kapi-alert__body");
+    expect(screen.getByRole("status")).toHaveTextContent("Inscripción cerrada");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("titleAs sin title no dibuja nada", () => {
+    renderKapi(<KapiAlert titleAs="h3">Solo mensaje</KapiAlert>);
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+});

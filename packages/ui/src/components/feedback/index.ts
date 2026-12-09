@@ -5,6 +5,7 @@ export type {
   KapiAlertClassNames,
   KapiAlertProps,
   KapiAlertRole,
+  KapiAlertTitleElement,
   KapiAlertTone
 } from "./KapiAlert";
 export { KapiToastContainer, DEFAULT_TOAST_LABELS } from "./KapiToastContainer";

@@ -39,4 +39,20 @@ describe("KapiPerson en una celda de tabla", () => {
     expect(regla).toMatch(/overflow: hidden;/);
     expect(regla).toMatch(/text-overflow: ellipsis;/);
   });
+
+  it("`initials` pisa las que salen del nombre; el nombre se sigue mostrando completo", async () => {
+    const { container } = renderKapi(
+      <KapiPerson name="María José de la Torre" initials="MT" data-testid="p" />
+    );
+    const root = screen.getByTestId("p");
+    expect(root.querySelector(".kapi-avatar")).toHaveTextContent(/^MT$/);
+    expect(root).not.toHaveAttribute("initials");
+    expect(root.querySelector(".kapi-person__name")).toHaveTextContent("María José de la Torre");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin `initials` las arma desde el nombre, como antes", () => {
+    renderKapi(<KapiPerson name="Ana Pérez" data-testid="p" />);
+    expect(screen.getByTestId("p").querySelector(".kapi-avatar")).toHaveTextContent(/^AP$/);
+  });
 });

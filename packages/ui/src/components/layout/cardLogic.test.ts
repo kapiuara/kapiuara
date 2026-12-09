@@ -13,6 +13,10 @@ describe("cardClasses", () => {
   it("selected marca la elegida", () => {
     expect(cardClasses({ selected: true })).toBe("kapi-card kapi-panelcard kapi-card--selected");
   });
+  it("bordered dibuja el borde; tone lo tiñe con el color del tono", () => {
+    expect(cardClasses({ bordered: true })).toBe("kapi-card kapi-panelcard kapi-card--bordered");
+    expect(cardClasses({ tone: "danger" })).toBe("kapi-card kapi-panelcard kapi-card--tone-danger");
+  });
 });
 
 describe("hasCardHeader", () => {

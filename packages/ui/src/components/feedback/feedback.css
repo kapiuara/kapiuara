@@ -79,6 +79,12 @@
   flex: 1;
   min-width: 0;
 }
+/* Título como encabezado (`titleAs`): el mismo aspecto que el `<div>`, sin el margen ni el alto de
+   línea del navegador ni los de un reset del host. Tamaño y peso los pone `.kapi-alert__title`. */
+.kapi-alert__title:is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  line-height: inherit;
+}
 /* Ícono propio (`icon`): caja del tamaño del de lucide, con el color del tono como `currentColor`. */
 .kapi-alert__ico--custom {
   display: inline-flex;

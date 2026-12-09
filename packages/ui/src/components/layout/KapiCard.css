@@ -4,7 +4,8 @@
   .kapi-panelcard {
     /* El relleno lateral es el paso `lg` de la escala (20px, 16px en un teléfono) y el de arriba y
        abajo baja de 18 a 12px en un teléfono: en 390px la tarjeta respira menos y el contenido entra. */
-    padding: var(--kapi-card-pad-y, var(--kapi-space-9)) var(--kapi-space-lg);
+    /* `--kapi-card-padding` lo pisa entero desde la app (un valor de `padding`, de uno a cuatro largos). */
+    padding: var(--kapi-card-padding, var(--kapi-card-pad-y, var(--kapi-space-9)) var(--kapi-space-lg));
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -96,6 +97,45 @@
   button.kapi-panelcard:focus-visible {
     outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
+  }
+  /* `bordered`: línea fina alrededor, del color de los separadores. `--kapi-card-border` (un valor de
+     `border`) la cambia desde la app. No se aplica a toda card: sin `bordered` la regla quitaría el
+     borde nativo de una card dibujada como `<button>` y una variable puesta en un ancestro llegaría
+     también a las cards anidadas. */
+  .kapi-panelcard.kapi-card--bordered {
+    border: var(--kapi-card-border, 1px solid var(--kapi-line));
+  }
+  /* `tone`: borde del color suave del tono y un filo de acento al inicio, con los tokens del tono
+     (que ya traen su override oscuro). Va antes de `selected` para que la elegida gane el borde. */
+  .kapi-panelcard:is(
+    .kapi-card--tone-primary,
+    .kapi-card--tone-success,
+    .kapi-card--tone-info,
+    .kapi-card--tone-warning,
+    .kapi-card--tone-danger
+  ) {
+    border: 1px solid var(--kapi-card-tone-border);
+    border-inline-start: 3px solid var(--kapi-card-tone);
+  }
+  .kapi-card--tone-primary {
+    --kapi-card-tone: var(--kapi-primary);
+    --kapi-card-tone-border: var(--kapi-primary-border);
+  }
+  .kapi-card--tone-success {
+    --kapi-card-tone: var(--kapi-success);
+    --kapi-card-tone-border: var(--kapi-success-border);
+  }
+  .kapi-card--tone-info {
+    --kapi-card-tone: var(--kapi-info);
+    --kapi-card-tone-border: var(--kapi-info-border);
+  }
+  .kapi-card--tone-warning {
+    --kapi-card-tone: var(--kapi-warning);
+    --kapi-card-tone-border: var(--kapi-warning-border);
+  }
+  .kapi-card--tone-danger {
+    --kapi-card-tone: var(--kapi-danger);
+    --kapi-card-tone-border: var(--kapi-danger-border);
   }
   /* `selected`: la elegida de un grupo, con el borde y el fondo del primario. */
   .kapi-panelcard.kapi-card--selected {
