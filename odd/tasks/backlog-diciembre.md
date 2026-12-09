@@ -16,17 +16,22 @@ The list (assistant's wording, approved as is):
 - **S7** «Las tipografías fallan sin aviso: si una app no carga su fuente, el navegador usa la del sistema y nadie se entera. Un chequeo en desarrollo lo resolvería.»
 - **S8** «El panel lateral no deja a la app controlar sus botones: el de plegar se dibuja siempre y no hay forma de apagarlo.»
 
+- **S9** (added 2026-12-08 22:31 under «hace todo compleot»): the items of `docs/pendientes.md` §9 still open after T5 — `KapiPinInput` alignment, `KapiAuthLayout` card title/subtitle, a password requirements checklist, `KapiAppFrame` `scrollbar-gutter`, and the `cssOrder.test.ts` gap (two modifiers of the same block).
+
 Every unit: first verify the item is still open in the current code (the backlog doc predates 2.x); if it is already done, record the evidence and do nothing.
 
 ## Tasks
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | delegated (parallel writer, data/) | pending | |
-| T2 | S3, S4 | delegated (parallel writer, display/layout/feedback/navigation) | pending | |
-| T3 | S5, S6 | delegated (parallel writer, styles/touch.css + tokens) | pending | |
-| T4 | S7, S8 | delegated (parallel writer, root/hooks + KapiContextSlot) | pending | |
-| T5 | S1 | inline, after T1-T4 | pending | |
+| T1 | S2 | delegated (parallel writer, data/) | done: already existed (`mobileCards`), adoption in T7 | report 2026-12-08 |
+| T2 | S3, S4 | delegated (parallel writer) | done (titleAs/Stat link/Nav pills already existed) | f1fec3be |
+| T3 | S5, S6 | delegated (parallel writer) | done | fe1a4f81 |
+| T4 | S7, S8 | delegated (parallel writer) | done | e50cdf1b |
+| T5 | S1 | delegated (docs writer) | done | df4f2fff |
+| T8 | S9 | delegated parallel: PinInput align + AuthLayout card title | pending | |
+| T9 | S9 | delegated parallel: password requirements checklist | pending | |
+| T10 | S9 | delegated parallel: AppFrame scrollbar-gutter + cssOrder gate | pending | |
 | T6 | all | inline: CHANGELOG, publicApi, visual, check:package, release 2.4.0 | pending | |
 | T7 | all | apps adopt 2.4.0 (portal, digesto, wiki via MR; ucugestion-v2 local) | pending | |
 
@@ -34,3 +39,4 @@ Every unit: first verify the item is still open in the current code (the backlog
 
 - **L1** (2026-12-08 22:22) User: «hace todo compleot en orden la pc se apaga ahroa a las 3 am asi que segui con todo». PC shuts down at 03:00; work is committed per unit so a cut loses nothing.
 - **L2** Route: four parallel writers (writer trigger (a): independent units with disjoint edit surfaces, each heavier than starting a subagent). Parent owns git, CHANGELOG, `publicApi.test.ts`, visual baselines and the release.
+- **L3** (22:31) T1-T5 closed. T5 found five §9 items still open; added as S9/T8-T10 under the user's «todo completo», to ship in the same 2.4.0.
