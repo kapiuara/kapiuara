@@ -43,6 +43,7 @@ import type { KapiTagInputLabels } from "../inputs/KapiTagInput";
 import type { KapiContextSlotLabels } from "../layout/KapiContextSlot";
 import type { KapiPageHeaderLabels } from "../layout/KapiPageHeader";
 import type { KapiAccountMenuLabels } from "../layout/KapiAccountMenu";
+import type { KapiAccentPickerLabels } from "../inputs/KapiAccentPicker";
 import type { KapiAccountButtonLabels } from "../layout/KapiAccountButton";
 import type { KapiAppLauncherLabels } from "../layout/KapiAppLauncher";
 import type { KapiNotificationBellLabels } from "../layout/KapiNotificationBell";
@@ -99,6 +100,7 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 export interface KapiLabelRegistry {
   accountButton: KapiAccountButtonLabels;
   accountMenu: KapiAccountMenuLabels;
+  accentPicker: KapiAccentPickerLabels;
   appFooter: KapiAppFooterLabels;
   appLauncher: KapiAppLauncherLabels;
   alert: KapiAlertLabels;

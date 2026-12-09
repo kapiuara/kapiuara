@@ -401,6 +401,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     icon: "kapi-bottomnav__icon",
     label: "kapi-bottomnav__label"
   },
+  accentPicker: {
+    root: "kapi-accentpick",
+    group: "kapi-accentpick__group",
+    swatch: "kapi-accentpick__swatch",
+    custom: "kapi-accentpick__custom",
+    input: "kapi-accentpick__input"
+  },
   accountMenu: {
     root: "kapi-acct",
     backdrop: "kapi-acct__backdrop",

@@ -1,0 +1,66 @@
+.kapi .kapi-accentpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-3);
+}
+.kapi .kapi-accentpick__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kapi-space-2);
+}
+/* Each swatch paints the colour it offers (`--kapi-swatch`, set inline per option). */
+.kapi .kapi-accentpick__swatch,
+.kapi .kapi-accentpick__input {
+  inline-size: var(--kapi-ctl-h-sm);
+  block-size: var(--kapi-ctl-h-sm);
+  padding: 0;
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-pill);
+  cursor: pointer;
+}
+.kapi .kapi-accentpick__swatch {
+  display: inline-grid;
+  place-items: center;
+  background: var(--kapi-swatch, var(--kapi-card));
+  color: var(--kapi-ink);
+}
+.kapi .kapi-accentpick__swatch[aria-checked="true"],
+.kapi .kapi-accentpick__custom.is-on .kapi-accentpick__input {
+  outline: 2px solid var(--kapi-ink);
+  outline-offset: 2px;
+}
+.kapi .kapi-accentpick__swatch:focus-visible,
+.kapi .kapi-accentpick__input:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi .kapi-accentpick__custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink);
+  cursor: pointer;
+}
+.kapi .kapi-accentpick__input {
+  background: none;
+}
+.kapi .kapi-accentpick__input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.kapi .kapi-accentpick__input::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--kapi-radius-pill);
+}
+.kapi .kapi-accentpick__input::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--kapi-radius-pill);
+}
+/* Without a colour of the person's own, the native swatch shows the wheel instead of a preset. */
+.kapi .kapi-accentpick__custom:not(.is-on) .kapi-accentpick__input::-webkit-color-swatch {
+  background: var(--kapi-accentpick-wheel);
+}
+.kapi .kapi-accentpick__custom:not(.is-on) .kapi-accentpick__input::-moz-color-swatch {
+  background: var(--kapi-accentpick-wheel);
+}

@@ -72,6 +72,7 @@ import { passwordDigitRule, passwordMinLengthRule } from "./inputs/passwordRules
 import { KapiRating } from "./inputs/KapiRating";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
 import { KapiSegmented } from "./inputs/KapiSegmented";
+import { KapiAccentPicker } from "./inputs/KapiAccentPicker";
 import { KapiSlider } from "./inputs/KapiSlider";
 import { KapiSwitch } from "./inputs/KapiSwitch";
 import { KapiTagInput } from "./inputs/KapiTagInput";
@@ -1108,6 +1109,10 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  accentPicker: (m) => ({
+    // El selector propio aparece por defecto, así que una sola pasada dibuja las cinco partes.
+    renders: [{ ui: <KapiAccentPicker classNames={m} /> }]
   }),
   accountMenu: (m) => ({
     // `badge` pide `notificationsCount > 0`; el separador y la fila de tema son ítems fijos.
