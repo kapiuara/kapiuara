@@ -371,6 +371,9 @@
     border-radius: var(--kapi-radius-sm);
     padding: 7px 15px;
     white-space: nowrap;
+    /* A list that does not fit scrolls; a tab never shrinks under its text (the touch floor would
+       let it, and the labels ran over each other). */
+    flex-shrink: 0;
   }
   /* Hover: el mismo fondo que usa el resto de los controles (lo estrena el acordeón). Excluye la
      activa, cuyo fondo lo pinta el indicador deslizante: pisarlo la haría parpadear al pasar. */
