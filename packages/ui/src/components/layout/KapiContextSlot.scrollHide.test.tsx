@@ -72,6 +72,39 @@ describe("el flotante de reabrir se esconde al bajar y vuelve al subir", () => {
     await waitFor(() => expect(escondido()).toBe(false));
   });
 
+  it("una zona que scrollea por dentro (una tabla que llena la pantalla) también cuenta", async () => {
+    renderKapi(
+      <KapiAppFrame header={<div>cabecera</div>} panel={panel}>
+        <div data-testid="tabla">filas</div>
+      </KapiAppFrame>
+    );
+    aCelular();
+    const tabla = document.querySelector('[data-testid="tabla"]') as HTMLElement;
+    darRecorrido(tabla, 4000, 600);
+
+    // Un solo movimiento, como una rueda de mouse: ya cuenta aunque la zona sea nueva.
+    scrollear(tabla, 400);
+    await waitFor(() => expect(escondido()).toBe(true));
+
+    scrollear(tabla, 200);
+    await waitFor(() => expect(escondido()).toBe(false));
+  });
+
+  it("una zona que sólo scrollea de costado no lo mueve", async () => {
+    renderKapi(
+      <KapiAppFrame header={<div>cabecera</div>} panel={panel}>
+        <div data-testid="ancha">columnas</div>
+      </KapiAppFrame>
+    );
+    aCelular();
+    const ancha = document.querySelector('[data-testid="ancha"]') as HTMLElement;
+    darRecorrido(ancha, 300, 300);
+    scrollear(ancha, 0);
+    scrollear(ancha, 0);
+    await new Promise((r) => setTimeout(r, 40));
+    expect(escondido()).toBe(false);
+  });
+
   it("con el panel abierto o en escritorio no se esconde nunca", async () => {
     renderKapi(
       <KapiAppFrame header={<div>cabecera</div>} panel={panel}>
