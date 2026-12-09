@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.3.1 — 2026-12-08
+
+### Cambiado
+
+- **El flotante que reabre el panel plegado en celular (`KapiContextSlot`) se esconde al bajar
+  leyendo** y vuelve al subir, arriba del todo y al final del contenido, como las barras de una app
+  nativa: antes quedaba fijo encima del texto que pasaba por debajo. Mira lo que scrollea en cada
+  app (el documento o el contenido de `KapiShell`/`KapiAppFrame`), ignora movimientos de menos de
+  8px y no se esconde con el foco puesto. Sin cambios de API.
+
 ## 2.3.0 — 2026-12-07
 
 ### Agregado
