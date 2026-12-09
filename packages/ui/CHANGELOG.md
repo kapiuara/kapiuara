@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.5.0 — 2026-12-09
+
+### Cambiado
+
+- **`accent` tiñe los neutros.** El fondo, la tarjeta, los bordes y la tinta de los dos esquemas toman
+  el tono del color del sistema, con la misma luminosidad y saturación que los de kapiuara (se rota el
+  tono en OKLCH): fondo durazno para un sistema naranja, celeste para uno azul, lila para uno violeta.
+  El acento se ajusta a AA contra ese fondo teñido. Sólo se tiñe lo que nadie fijó: un `bg`, `card`,
+  `line` o `ink` de `institution` o de `brandTheme`, o un `tokens` (`--kapi-bg`…), le gana clave por
+  clave. Un sistema con `accent` y sin neutros propios cambia de fondo; para conservar el anterior,
+  fijalo en `brandTheme`. Sin `accent`, nada cambia.
+
 ## 2.4.1 — 2026-12-09
 
 ### Corregido
