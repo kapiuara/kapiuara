@@ -106,7 +106,11 @@
   /* `logoOnly`: sólo el medio. El cuerpo queda sin relleno (adentro sólo hay texto para lectores
      de pantalla y la acción, cuyo `::after` estira el clic) y las acciones flotan en la esquina de
      abajo del medio, sobre el área de clic. */
+  /* Sin cuerpo, el medio ES la tile: con `--kapi-surface` (60 % color de página) se veía
+     transparente sobre una página cálida o teñida. Lleva el color de la card; la variable del
+     medio sigue mandando. */
   .kapi-productcard--logo-only > .kapi-productcard__media {
+    background: var(--kapi-productcard-media-bg, var(--kapi-card));
     border-bottom: 0;
   }
   .kapi-productcard--logo-only > .kapi-productcard__body {
