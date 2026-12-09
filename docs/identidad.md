@@ -60,13 +60,16 @@ Son distintivas y ya están tomadas. Hoy un consumidor las puede pisar, y eso **
 apurarse a cerrarlo**: la flexibilidad es la razón de que la librería sirva en varios sistemas.
 Conviene nombrarlas porque son lo que hay que repetir, no lo que hay que trabar.
 
-- **Sombras violetas en claro, negro neutro en oscuro.** Es la decisión más inusual del sistema:
-  casi todos usan sombras negras o grises en los dos esquemas. **Ojo con el paso de más que es fácil
-  dar acá** —se dio en una versión previa de este documento—: que sea inusual no la vuelve la firma
-  de cada sistema. El violeta está escrito a mano en el token y no sigue al acento, así que es un
-  gris frío constante, y a la opacidad de `--kapi-shadow-card` (6%) no se percibe como violeta. Lo
-  distintivo es el ESQUEMA (teñida en claro, neutra en oscuro), no el tono. Ver `docs/pendientes.md`
-  punto 6, que propone derivarlas de `--kapi-ink` para que el tinte acompañe al marco.
+- **Sombras teñidas por la tinta en claro, negro neutro en oscuro.** Es la decisión más inusual
+  del sistema: casi todos usan sombras negras o grises en los dos esquemas. **Ojo con el paso de más
+  que es fácil dar acá** —se dio en una versión previa de este documento—: el tinte no es la firma de
+  cada sistema. Las sombras de superficie y los scrims derivan de `--kapi-ink`, que es del **marco**
+  (lo pisa el preset de la institución), no del **acento**: un marco con neutro cálido tiene sombras
+  cálidas, y un sistema con acento verde no tiene sombras verdes. Antes de la 2.4 el violeta de fábrica
+  estaba escrito a mano en el token, así que un preset cambiaba la tinta y dejaba la sombra violeta;
+  lo fija `packages/ui/src/styles/shadowInk.test.ts` con un preset inventado de neutro cálido. Sólo
+  las de elementos coloreados (botón primario, FAB) siguen al acento. Lo distintivo es el ESQUEMA
+  (teñida en claro, neutra en oscuro), no el tono.
 - **Una sombra con nombre por receta** (`--kapi-shadow-card`, `-dialog`, `-fab`…) en vez de una
   escala genérica. Una pantalla que usa la receta correcta se parece a las demás sin esfuerzo.
 - **La escala de radios** con `--kapi-radius` = 16px, y las formas derivadas.

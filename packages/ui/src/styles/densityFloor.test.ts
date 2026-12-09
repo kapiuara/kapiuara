@@ -2,12 +2,14 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { SHELL_MOBILE_QUERY } from "../hooks/useMediaQuery";
 
 // El piso táctil bajo densidad. jsdom no aplica CSS, así que esto no mide píxeles: modela la
-// cascada de las TRES hojas que deciden `--kapi-ctl-h*` (tokens.css, y el bloque coarse de
+// cascada de las hojas que deciden `--kapi-ctl-h*` (tokens.css, y el bloque del piso de
 // touch.css) con su especificidad y orden reales, leídas del disco, y comprueba que en ninguna
-// densidad un control queda por debajo de `--kapi-tap` con puntero grueso. La medición real, en
-// Chromium con `pointer: coarse`, está en el CHANGELOG.
+// densidad un control queda por debajo de `--kapi-tap` con puntero grueso O en un celular angosto
+// (con puntero fino: escritorio angostado, algunos webviews). La medición real, en Chromium con
+// `pointer: coarse`, está en el CHANGELOG.
 const here = dirname(fileURLToPath(import.meta.url));
 const tokensCss = readFileSync(join(here, "../../../tokens/tokens.css"), "utf8");
 const touchCss = readFileSync(join(here, "touch.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -40,9 +42,24 @@ const tokenRules = (): Rule[] => {
   return rules;
 };
 
-/** Reglas del bloque `@media (pointer: coarse)` de touch.css que tocan la escala. */
+/** El bloque `@media` del piso: el que sube la escala de controles a `--kapi-tap`. */
+const floorMedia = /^@media ([^{]+) \{/m.exec(touchCss)!;
+/** Las condiciones de la lista del `@media` (separadas por coma: basta una). */
+const floorConditions = floorMedia[1]!.split(",").map((c) => c.trim());
+
+type Env = { pointer: "coarse" | "fine"; width: number };
+/** Evalúa la lista del `@media` del piso en un entorno. Sólo entiende las dos formas que usa. */
+const floorApplies = (env: Env) =>
+  floorConditions.some((c) => {
+    if (c === "(pointer: coarse)") return env.pointer === "coarse";
+    const max = /^\(max-width: (\d+)px\)$/.exec(c);
+    if (max) return env.width <= Number(max[1]);
+    throw new Error(`condición del piso que el modelo no entiende: ${c}`);
+  });
+
+/** Reglas del bloque del piso de touch.css que tocan la escala. */
 const touchRules = (): Rule[] => {
-  const media = touchCss.slice(touchCss.indexOf("@media (pointer: coarse)"));
+  const media = touchCss.slice(floorMedia.index);
   const rules: Rule[] = [];
   let order = 2;
   for (const m of media.matchAll(/^ {2}(\.kapi(?:\[data-density(?:="([a-z]+)")?\])?) \{([^}]*)\}/gm)) {
@@ -93,5 +110,40 @@ describe("el piso táctil de la densidad", () => {
     expect(resolve(tokenRules(), "compact", "--kapi-ctl-h")).toBeLessThan(
       resolve(tokenRules(), "default", "--kapi-ctl-h")
     );
+  });
+});
+
+describe("cuándo se aplica el piso táctil", () => {
+  const rulesFor = (env: Env) => [...tokenRules(), ...(floorApplies(env) ? touchRules() : [])];
+
+  it("el corte angosto es el breakpoint móvil de la librería (SHELL_MOBILE_QUERY)", () => {
+    expect(floorConditions).toContain(SHELL_MOBILE_QUERY);
+    expect(floorConditions).toContain("(pointer: coarse)");
+  });
+
+  it.each([
+    ["celular táctil", { pointer: "coarse", width: 390 }],
+    ["tablet táctil ancha", { pointer: "coarse", width: 1024 }],
+    ["celular angosto con puntero fino (webview, escritorio angostado)", { pointer: "fine", width: 390 }],
+    ["justo en el corte", { pointer: "fine", width: 768 }]
+  ] as const)("%s: ningún tamaño de control baja de --kapi-tap en ninguna densidad", (_caso, env) => {
+    for (const density of DENSITIES)
+      for (const token of SCALE)
+        expect(resolve(rulesFor(env), density, token), `${density} ${token}`).toBeGreaterThanOrEqual(TAP);
+  });
+
+  it("escritorio ancho con puntero fino: la densidad manda (compact sigue compacto, sm sigue chico)", () => {
+    const env: Env = { pointer: "fine", width: 1280 };
+    expect(floorApplies(env)).toBe(false);
+    expect(resolve(rulesFor(env), "compact", "--kapi-ctl-h")).toBe(32);
+    expect(resolve(rulesFor(env), "default", "--kapi-ctl-h-sm")).toBeLessThan(TAP);
+    expect(floorApplies({ pointer: "fine", width: 769 })).toBe(false);
+  });
+
+  it("el ojo de revelar contraseña tiene área táctil invisible (no crece: es parte del alto del input)", () => {
+    const area = /:where\(([^)]*)\)::before/.exec(touchCss.slice(floorMedia.index))![1]!;
+    expect(area.split(",").map((s) => s.trim())).toContain(".kapi-inputbox__reveal");
+    const relative = /\.kapi\s*:is\(([^)]*)\)\s*\{\s*position: relative/.exec(touchCss)![1]!;
+    expect(relative.split(",").map((s) => s.trim())).toContain(".kapi-inputbox__reveal");
   });
 });
