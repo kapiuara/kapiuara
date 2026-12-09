@@ -558,7 +558,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiPanelDivider`** — Separador del panel.
 - **`KapiPanelHint`** — Texto de ayuda al pie del panel.
 - **`KapiPanelItem`** — Ítem de navegación del panel contextual.
-- **`KapiProductCard`** — Tile de producto o app sobre `KapiCard`: logo, ícono o inicial, nombre, insignias, acciones y acción principal estirada; el nombre accesible es sólo el del producto. **`KapiProductCardSkeleton`** es la misma tarjeta en silueta mientras cargan las apps.
+- **`KapiProductCard`** — Tile de producto o app sobre `KapiCard`: logo, ícono o inicial, nombre, insignias, acciones y acción principal estirada; el nombre accesible es sólo el del producto; `logoOnly` o `hideName` lo ocultan a la vista cuando el logo ya lo trae escrito, sin tocar la acción. **`KapiProductCardSkeleton`** es la misma tarjeta en silueta mientras cargan las apps.
 - **`KapiPanelLabel`** — Etiqueta de sección dentro del panel (mayúsculas chicas).
 - **`KapiPanelList`** — Lista vertical de ítems del panel.
 - **`KapiPanelSearch`** — Buscador del panel contextual, con la misma caja que el de `KapiContextSections`. Su nombre accesible sale del `placeholder`.
