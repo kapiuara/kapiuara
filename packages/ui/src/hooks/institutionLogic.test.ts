@@ -92,11 +92,11 @@ describe("composeBrandTheme", () => {
   });
 
   it("lets a system accent win over a preset of its own", () => {
-    const propio: KapiInstitutionPreset = {
+    const propio = {
       ...EXAMPLE_UNIVERSITY,
       label: "Proyecto propio",
       accent: "violet"
-    };
+    } satisfies KapiInstitutionPreset;
     const s = schemes(composeBrandTheme({ institution: propio, accent: "amber" }));
     expect(s.light?.primary).toBe(resolveAccent("amber", "light", propio.brand.light));
   });
@@ -230,5 +230,34 @@ describe("composeBrandTheme: neutrals tinted by the accent", () => {
       composeBrandTheme({ accent: "teal", brandTheme: { tokens: { "--kapi-bg": "#000000" } } })
     );
     expect(s.light?.tokens).toEqual({ "--kapi-bg": "#000000" });
+  });
+});
+
+describe("composeBrandTheme: an institution that fixes only type and shape", () => {
+  const typeOnly: KapiInstitutionPreset = {
+    label: "Solo tipografía",
+    accent: "slate",
+    brand: {
+      light: { font: "Serif A", fontHeading: "Serif B" },
+      dark: { font: "Serif A", fontHeading: "Serif B" },
+      radii: { control: "6px", box: "4px", surface: "12px" }
+    }
+  };
+
+  it("keeps its fonts and radii and lets each system's accent tint the neutrals", () => {
+    const out = composeBrandTheme({ institution: typeOnly, accent: "orange" });
+    const s = schemes(out);
+    for (const scheme of ["light", "dark"] as const) {
+      expect(s[scheme]).toMatchObject({ font: "Serif A", fontHeading: "Serif B" });
+      expect(s[scheme]).toMatchObject(tintedNeutrals(KAPI_ACCENTS.orange, scheme) ?? {});
+    }
+    expect(out?.radii).toEqual(typeOnly.brand.radii);
+  });
+
+  it("two systems of the same institution get different pages", () => {
+    const a = schemes(composeBrandTheme({ institution: typeOnly, accent: "orange" }));
+    const b = schemes(composeBrandTheme({ institution: typeOnly, accent: "blue" }));
+    expect(a.light?.bg).not.toBe(b.light?.bg);
+    expect(a.light?.font).toBe(b.light?.font);
   });
 });

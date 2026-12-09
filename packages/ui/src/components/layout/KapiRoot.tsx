@@ -220,8 +220,9 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   brandTheme?: KapiBrandTheme | undefined;
   /**
-   * Preset de la INSTITUCIÓN: lo común a todos sus sistemas (fondos y neutros de los dos esquemas,
-   * tipografía y radios). Es la capa de abajo: `brandTheme` le gana clave por clave y el color de
+   * Preset de la INSTITUCIÓN: lo común a todos sus sistemas (tipografía y radios y, si los fija,
+   * los neutros de los dos esquemas; sin ellos cada sistema los tiñe con su `accent`). Es la capa
+   * de abajo: `brandTheme` le gana clave por clave y el color de
    * cada sistema va en `accent`.
    *
    * Lo escribe la app (`KapiInstitutionPreset`): la librería no trae instituciones, porque no es de
