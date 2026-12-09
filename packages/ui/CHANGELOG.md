@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.3.2 — 2026-12-08
+
+### Corregido
+
+- **El flotante de reabrir también se esconde cuando lo que scrollea es una zona interna** (una
+  tabla con `fill` que llena la pantalla), no sólo el documento o el contenido de
+  `KapiShell`/`KapiAppFrame`: en una pantalla así la 2.3.1 no lo movía. Mide la zona que se movió
+  último, ignora la que sólo scrollea de costado, y el primer movimiento de una rueda de mouse ya
+  cuenta.
+
 ## 2.3.1 — 2026-12-08
 
 ### Cambiado
