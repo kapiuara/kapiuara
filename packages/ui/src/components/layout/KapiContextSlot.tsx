@@ -43,7 +43,7 @@ import { directionOf, physicalSide } from "../../hooks/directionLogic";
 import { useDismiss } from "../../hooks/useDismiss";
 import { docOf, winOf } from "../../hooks/ownerDocument";
 import { onViewportChange } from "../../hooks/rafThrottle";
-import { nextReopenHidden, scrollPosition, type ScrollBox } from "./reopenFabLogic";
+import { nextReopenHidden, scrollPosition } from "./reopenFabLogic";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
@@ -317,8 +317,9 @@ export const KapiContextSlot = ({
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
   // En celular, con el panel plegado, el flotante de reabrir se esconde mientras se baja leyendo y
-  // vuelve al subir (`reopenFabLogic.ts`). Lo que scrollea depende de la app: el documento, o el
-  // contenido de `KapiShell`/`KapiAppFrame`; se mira el que tenga recorrido.
+  // vuelve al subir (`reopenFabLogic.ts`). Lo que scrollea depende de la pantalla: el documento, el
+  // contenido de `KapiShell`/`KapiAppFrame`, o una zona interna que llena la pantalla (una tabla con
+  // `fill`). Se mide la que se movió último.
   const watchScroll = mobile && !isOpen && !gone;
   const [scrollHidden, setScrollHidden] = useState(false);
   useEffect(() => {
@@ -326,20 +327,36 @@ export const KapiContextSlot = ({
     const doc = docOf(el);
     const win = winOf(el);
     if (!watchScroll || el === null || doc === null || win === null) return;
-    const boxes = (): ScrollBox[] => {
-      const content = el
-        .closest(".kapi")
-        ?.querySelectorAll<HTMLElement>(".kapi-content, .kapi-frame__content");
-      // `scrollingElement` es el documento que scrollea; donde falta, `documentElement` lo es.
-      return [doc.scrollingElement ?? doc.documentElement, ...(content ?? [])];
-    };
-    let last = scrollPosition(boxes()).top;
+    const page = doc.scrollingElement ?? doc.documentElement;
+    // Última posición conocida de cada zona. El documento y el contenido de la cáscara se anotan
+    // de entrada; una zona interna que aparece después arranca en 0, que es donde está al montarse:
+    // así su primer movimiento ya cuenta (una rueda de mouse llega como UN solo evento).
+    const lastTops = new WeakMap<Element, number>();
+    for (const box of [
+      page,
+      ...(el.closest(".kapi")?.querySelectorAll(".kapi-content, .kapi-frame__content") ?? [])
+    ]) {
+      lastTops.set(box, box.scrollTop);
+    }
+    let moved: Element = page;
     let hidden = false;
+    // `onViewportChange` coalesce a un frame pero no dice QUÉ scrolleó, y eso es lo que hace falta
+    // acá; este listener sólo anota el elemento (sin medir layout) y la decisión va en el frame.
+    const onScroll = (event: Event) => {
+      const target = event.target as Node | null;
+      moved = target !== null && target.nodeType === 1 ? (target as Element) : page;
+      if (!lastTops.has(moved)) lastTops.set(moved, 0);
+    };
+    doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
     const stop = onViewportChange(
       () => {
-        const pos = scrollPosition(boxes());
-        const next = nextReopenHidden(hidden, { ...pos, delta: pos.top - last });
-        last = pos.top;
+        const box = moved;
+        // Sólo cuenta el scroll vertical: una tabla que se corre de costado no lo mueve.
+        if (box.scrollHeight - box.clientHeight <= 0) return;
+        const pos = scrollPosition([box]);
+        const delta = pos.top - (lastTops.get(box) ?? pos.top);
+        lastTops.set(box, pos.top);
+        const next = nextReopenHidden(hidden, { ...pos, delta });
         if (next === hidden) return;
         hidden = next;
         setScrollHidden(next);
@@ -347,6 +364,7 @@ export const KapiContextSlot = ({
       { target: win }
     );
     return () => {
+      doc.removeEventListener("scroll", onScroll, { capture: true });
       stop();
       setScrollHidden(false);
     };
