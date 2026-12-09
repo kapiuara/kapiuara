@@ -92,6 +92,14 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
    */
   collapsedMode?: KapiPanelCollapsedMode | "none" | undefined;
   /**
+   * Saca el botón de plegar de la cabecera, para una app que controla `open` con su propio gesto.
+   * El de reabrir lo sigue decidiendo `collapsedMode`; en móvil el drawer se sigue cerrando con el
+   * fondo y con Escape. Con `open` sin controlar y `collapsedMode="none"` no queda forma de plegar
+   * ni de reabrir: pásalo junto con `open` + `onOpenChange`.
+   * @default false
+   */
+  hideCollapse?: boolean | undefined;
+  /**
    * Muestra un separador para cambiar el ancho del panel en desktop, con el puntero o con las flechas. En móvil
    * (drawer) no aplica. Solo actúa con el panel desplegado.
    * @default false
@@ -171,6 +179,7 @@ export const KapiContextSlot = ({
   onOpenChange,
   side = "left",
   collapsedMode = "mini",
+  hideCollapse = false,
   resizable = false,
   width,
   defaultWidth,
@@ -415,16 +424,18 @@ export const KapiContextSlot = ({
               <span id={tituloId}>{title}</span>
               <div {...slot(CONTEXT_SLOT_SLOTS, "actions", classNames)}>
                 {actions}
-                <button
-                  type="button"
-                  className="kapi-paneltoggle"
-                  onClick={() => setOpen(false)}
-                  aria-label={tx.collapse}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                >
-                  <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
-                </button>
+                {!hideCollapse && (
+                  <button
+                    type="button"
+                    className="kapi-paneltoggle"
+                    onClick={() => setOpen(false)}
+                    aria-label={tx.collapse}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                  >
+                    <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                )}
               </div>
             </div>
             <KapiPanelMiniContext.Provider value={miniState}>
