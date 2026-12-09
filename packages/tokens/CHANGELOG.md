@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/tokens
 
+## 1.6.0 — 2026-12-08
+
+### Cambiado
+
+- **Las sombras y los velos (`--kapi-shadow-*`, `--kapi-scrim*`, `--kapi-edge-shade`) derivan de
+  `--kapi-ink` en claro** (`color-mix` con transparente; las profundas oscurecen antes la tinta al
+  40% con negro), en vez de un color fijo. Con la tinta por defecto se ven casi igual; con la de un
+  marco institucional toman su matiz. En oscuro siguen en negro neutro, y las de elementos
+  coloreados siguen al primario.
+
 ## 1.5.0 — 2026-12-07
 
 ### Agregado

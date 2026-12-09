@@ -1,5 +1,49 @@
 # Changelog — @kapiuara/ui
 
+## 2.4.0 — 2026-12-08
+
+### Agregado
+
+- **`KapiCard tone` y `bordered`**: la tarjeta toma un tono (`primary`, `success`, `info`,
+  `warning`, `danger`; tipo `KapiCardTone`) y un borde sin escribir CSS, con las variables
+  `--kapi-card-padding` y `--kapi-card-border` para ajustarlos.
+- **`KapiAlert titleAs`** (`h2`…`h6`, tipo `KapiAlertTitleElement`): el título del aviso como
+  encabezado real del documento.
+- **`KapiPerson initials`**: iniciales propias cuando las que salen del nombre no sirven.
+- **`KapiContextSlot hideCollapse`**: apaga el botón de plegar del panel cuando la app controla la
+  apertura por su lado.
+- **`KapiPinInput align`** (`start` · `center` · `end`) para centrar o llevar al final las cajas sin
+  CSS propio; escribe `--kapi-pin-justify`, que la app también puede fijar en un ancestro.
+- **`KapiAuthLayout formTitle`, `formSubtitle` y `formTitleAs`** (`h1` por defecto): título y bajada
+  dentro de la tarjeta del formulario, con partes `intro`, `title` y `subtitle` y las variables
+  `--kapi-authlayout-title-size` y `--kapi-authlayout-subtitle-color`.
+- **`KapiPasswordRequirements`**: lista de requisitos de contraseña con estado en vivo mientras se
+  escribe. Cada regla muestra si se cumple con ícono, color y texto para lectores de pantalla
+  («(cumplido)» / «(pendiente)»), y una región cortés avisa una sola vez cuando se cumplen todas.
+  Reglas listas en `@kapiuara/ui` y `@kapiuara/ui/logic`: `passwordMinLengthRule(n)`,
+  `passwordUppercaseRule()`, `passwordLowercaseRule()`, `passwordDigitRule()` y
+  `passwordSymbolRule()` (con Unicode: `Ñ`, `á`), más `evaluatePasswordRules(rules, value)` para
+  validar con las mismas reglas al enviar o en el backend. Textos en la clave `passwordRequirements`
+  (`DEFAULT_PASSWORD_REQUIREMENTS_LABELS`).
+- **Aviso en desarrollo cuando falta una fuente**: si la familia de `--kapi-font` o
+  `--kapi-font-heading` no cargó, `KapiRoot` lo avisa una vez por consola (sólo en desarrollo,
+  después de `document.fonts.ready`), en vez de que el navegador use la del sistema sin que nadie se
+  entere.
+
+### Cambiado
+
+- **Las sombras y los velos siguen el color del texto** (`@kapiuara/tokens` 1.6.0): en claro derivan
+  de `--kapi-ink`, así un marco institucional con tinta propia tiñe también sus sombras; las de
+  elementos coloreados siguen al primario y en oscuro no cambian.
+- **Piso táctil también en pantallas angostas**: el alto mínimo de los controles se aplica con
+  puntero grueso **o** con menos de 768px de ancho, no sólo con pantalla táctil.
+- **`KapiAppFrame` reserva el carril de la barra de scroll** (`scrollbar-gutter: stable` en el
+  contenido), así el contenido no se corre ~10px al pasar de una página corta a una larga. Se apaga
+  con `--kapi-frame-gutter: auto`.
+- **`kapi-modal--origin` pasa de la base a `KapiModal.css`**: combinado con `grow`, cuál animación
+  ganaba dependía del orden en que el bundler cargara la base. El gate de orden del CSS ahora compara
+  también dos modificadores del mismo bloque en hojas distintas.
+
 ## 2.3.2 — 2026-12-08
 
 ### Corregido
