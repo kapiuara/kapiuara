@@ -179,6 +179,13 @@ const useContentWidth = (contentRef: { readonly current: HTMLElement | null }) =
  * El `<main>` es el ÚNICO que scrollea: el marco ocupa el alto de la ventana y el contenido se
  * mueve adentro. Por eso la cabecera y el panel quedan siempre a la vista sin que nada esté en
  * posición fija, y sin tener que compensar con relleno lo que un elemento fijo saca del flujo.
+ *
+ * Ese `<main>` reserva el carril de la barra de scroll aunque la página sea corta
+ * (`scrollbar-gutter: stable`), así el contenido no se corre al pasar de una página corta a una
+ * larga. El carril lo pinta el fondo del marco o el del propio contenido, nunca queda una franja
+ * vacía de otro color. Para apagarlo: `--kapi-frame-gutter: auto` en una clase del marco o de
+ * `classNames.content`. En
+ * `layout="fixed"` y al imprimir no aplica: ahí el `<main>` no scrollea.
  */
 export function KapiAppFrame({
   ref,

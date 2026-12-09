@@ -866,9 +866,6 @@
   .kapi-modal--full > .kapi-modal__foot {
     box-shadow: var(--kapi-shadow-footer);
   }
-  .kapi-modal.kapi-modal--origin {
-    animation: kapi-origin-pop var(--kapi-dur-base) var(--kapi-ease);
-  }
 
   /* ---------- Offcanvas (drawer lateral) ---------- */
   .kapi-modal__head {
@@ -2775,23 +2772,6 @@
   to {
     opacity: 0;
     transform: translateX(calc(24px * var(--kapi-inline-sign, 1))) scale(0.96);
-  }
-}
-/* El `from` arranca CERCA del tamaño final, no en un 35%: escalar el card escala también su
-   texto, y al 35% es un borrón ilegible estirándose durante la primera mitad del gesto. Medido
-   frame por frame en Chromium, el problema no eran los frames (cero perdidos, gaps de 16,7ms
-   clavados) sino el recorrido: el scrim termina a los ~170ms (`kapi-fade` usa --kapi-dur-fast) y el
-   card seguía otros ~130ms reptando de 0,917 a 1,0, que la curva de ease estira al final. Con 0,88
-   ese reptar queda en 0,98→1,0, imperceptible. `kapi-pop`, la animación estándar del sistema,
-   arranca en 0,96: 0,35 era el outlier del repo. */
-@keyframes kapi-origin-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 @keyframes kapi-spin {
