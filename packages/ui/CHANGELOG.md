@@ -17,6 +17,11 @@
   Antes sólo pisaba `--kapi-primary`, tal cual y sin ajustar. Lo fijado a mano (institución,
   `brandTheme`, `tokens`) le sigue ganando, y un valor que kapiuara no lee se sigue emitiendo tal cual, como antes.
 
+### Corregido
+
+- Los neutros opcionales de `KapiInstitutionColors` admiten `undefined`, como todo miembro opcional de
+  la librería (con `exactOptionalPropertyTypes`, un `bg: undefined` no compilaba).
+
 ## 2.6.0 — 2026-12-09
 
 ### Cambiado
