@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.6.0 — 2026-12-09
+
+### Cambiado
+
+- **Los neutros de un `KapiInstitutionPreset` son opcionales.** `KapiInstitutionColors` exige sólo
+  `font` y `fontHeading`; `bg`, `card`, `line` e `ink` se pueden omitir. Un preset sin neutros fija la
+  tipografía y los radios de la institución y deja que el `accent` de cada sistema tiña su fondo; uno
+  con neutros sigue fijándolos para todos, como antes.
+
 ## 2.5.0 — 2026-12-09
 
 ### Cambiado
