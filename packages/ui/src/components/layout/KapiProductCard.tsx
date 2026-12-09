@@ -81,6 +81,13 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
    * ocupar una franja propia.
    */
   logoOnly?: boolean | undefined;
+  /**
+   * Oculta el nombre a la vista y deja el resto (`meta`, `description`): para un `logo` que ya trae el
+   * nombre escrito cuando la card igual muestra otros datos. El nombre sigue siendo el de la acción y
+   * la acción sigue cubriendo toda la card. No ocultes la parte `name` con `classNames`: es la acción
+   * misma, y oculta deja de recibir el clic.
+   */
+  hideName?: boolean | undefined;
   /** Textos fijos (`unavailable`; el aviso de pestaña nueva sale de la clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiProductCardLabels & KapiLinkLabels> | undefined;
   /**
@@ -123,6 +130,7 @@ export function KapiProductCard({
   onClick,
   unavailable = false,
   logoOnly = false,
+  hideName = false,
   labels,
   className,
   classNames,
@@ -199,12 +207,14 @@ export function KapiProductCard({
             aria-describedby={productCardDescribedBy([statusId, descId])}
             {...(onClick ? { onClick } : {})}
           >
-            {/* Con `logoOnly` el nombre sólo se oculta a la vista: el enlace sigue en el flujo y su
+            {/* Con `logoOnly` o `hideName` el nombre sólo se oculta a la vista: el enlace sigue en el flujo y su
                 `::after` sigue estirando el clic a toda la card. */}
-            {logoOnly ? <span className="kapi-sr-only">{name}</span> : name}
+            {logoOnly || hideName ? <span className="kapi-sr-only">{name}</span> : name}
           </KapiCardAction>
         ) : (
-          <span {...slot(PRODUCT_CARD_SLOTS, "name", classNames, logoOnly && "kapi-sr-only")}>{name}</span>
+          <span {...slot(PRODUCT_CARD_SLOTS, "name", classNames, (logoOnly || hideName) && "kapi-sr-only")}>
+            {name}
+          </span>
         )}
         {meta != null && !logoOnly && <span {...slot(PRODUCT_CARD_SLOTS, "meta", classNames)}>{meta}</span>}
         {unavailable && (

@@ -90,6 +90,29 @@ describe("KapiProductCard", () => {
     expect(screen.getByRole("link", { name: "Biblioteca" })).toHaveAttribute("href", "/biblioteca");
   });
 
+  it("`hideName` oculta el nombre a la vista sin achicar la acción que cubre la card", async () => {
+    const open = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiProductCard
+        name="Portal"
+        logo="/logo.svg"
+        meta="dev"
+        description="Identidad"
+        hideName
+        onClick={open}
+      />
+    );
+    const action = screen.getByRole("button", { name: "Portal" });
+    // The action is what stretches the click over the card: hiding IT (not its text) left it 1px wide.
+    expect(action).not.toHaveClass("kapi-sr-only");
+    expect(action.querySelector(".kapi-sr-only")).toHaveTextContent("Portal");
+    expect(screen.getByText("dev")).toBeInTheDocument();
+    expect(screen.getByText("Identidad")).toBeInTheDocument();
+    await user.click(action);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("sin destino no hay acción: el nombre es texto y la card no es clickeable", () => {
     const { container } = renderKapi(<KapiProductCard name="Biblioteca" />);
     expect(screen.queryByRole("link")).toBeNull();
