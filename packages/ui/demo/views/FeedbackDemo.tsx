@@ -87,7 +87,6 @@ const DismissibleAlert = () => {
 
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
-    <KapiToastContainer />
     <DemoCard title="Alerta con titleAs · el título es un encabezado">
       <KapiAlert tone="warning" title="Inscripción cerrada" titleAs="h3">
         La inscripción a exámenes cerró el viernes. Escribe a la secretaría si necesitas una excepción.
