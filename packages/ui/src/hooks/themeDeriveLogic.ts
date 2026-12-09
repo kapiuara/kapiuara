@@ -237,6 +237,14 @@ const SEMANTIC = ["success", "info", "warning", "danger"] as const;
 const opaque = (color: KapiRgbColor): KapiRgbColor => ({ ...color, a: 1 });
 
 /** The page and card colors a scheme ships with, for code that needs them without a DOM. */
+/** kapiuara's own page, card, line and ink for a scheme: what `tintedNeutrals` re-hues. */
+export const baseNeutrals = (
+  scheme: "light" | "dark"
+): { bg: string; card: string; line: string; ink: string } => {
+  const { bg, card, line, ink } = BASE_COLORS[scheme];
+  return { bg, card, line, ink };
+};
+
 export const baseSurfaces = (scheme: "light" | "dark"): { bg: string; card: string } => ({
   bg: BASE_COLORS[scheme].bg,
   card: BASE_COLORS[scheme].card

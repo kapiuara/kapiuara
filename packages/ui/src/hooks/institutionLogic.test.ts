@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KAPI_ACCENTS, resolveAccent } from "./accentLogic";
 import { EXAMPLE_INSTITUTE, EXAMPLE_UNIVERSITY } from "../test/institutions";
 import { composeBrandTheme, type KapiInstitutionPreset } from "./institutionLogic";
+import { tintedNeutrals } from "./neutralTintLogic";
 import type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 
 const schemes = (brand: KapiBrandTheme | undefined): KapiBrandThemeSchemes => brand as KapiBrandThemeSchemes;
@@ -15,8 +16,12 @@ describe("composeBrandTheme", () => {
 
   it("turns an accent into a per-scheme primary that reads in each scheme", () => {
     const out = schemes(composeBrandTheme({ accent: "teal" }));
-    expect(out.light?.primary).toBe(resolveAccent("teal", "light"));
-    expect(out.dark?.primary).toBe(resolveAccent("teal", "dark"));
+    for (const scheme of ["light", "dark"] as const) {
+      const t = tintedNeutrals(KAPI_ACCENTS.teal, scheme);
+      expect(out[scheme]?.primary).toBe(
+        resolveAccent("teal", scheme, { bg: t?.bg ?? "", card: t?.card ?? "" })
+      );
+    }
   });
 
   it("applies the institution: neutrals, fonts and radii for both schemes, plus its default accent", () => {
@@ -164,5 +169,66 @@ describe("composeBrandTheme", () => {
       resolveAccent(EXAMPLE_UNIVERSITY.accent, "light", EXAMPLE_UNIVERSITY.brand.light)
     );
     expect(only.light?.mark).toBe(KAPI_ACCENTS.teal);
+  });
+});
+
+describe("composeBrandTheme: neutrals tinted by the accent", () => {
+  it("fills the four neutrals of each scheme with the accent's tint when nobody set them", () => {
+    const s = schemes(composeBrandTheme({ accent: "orange" }));
+    expect(s.light).toMatchObject(tintedNeutrals(KAPI_ACCENTS.orange, "light") ?? {});
+    expect(s.dark).toMatchObject(tintedNeutrals(KAPI_ACCENTS.orange, "dark") ?? {});
+  });
+
+  it("tints each scheme with that scheme's own action colour", () => {
+    const s = schemes(composeBrandTheme({ accent: { light: "#0b2545", dark: "#f2b705" } }));
+    expect(s.light?.bg).toBe(tintedNeutrals("#0b2545", "light")?.bg);
+    expect(s.dark?.bg).toBe(tintedNeutrals("#f2b705", "dark")?.bg);
+  });
+
+  it("resolves the accent against the tinted page and card", () => {
+    const s = schemes(composeBrandTheme({ accent: "amber" }));
+    const light = tintedNeutrals(KAPI_ACCENTS.amber, "light");
+    expect(s.light?.primary).toBe(
+      resolveAccent("amber", "light", { bg: light?.bg ?? "", card: light?.card ?? "" })
+    );
+  });
+
+  it("lets the app's brand theme win, key by key", () => {
+    const s = schemes(
+      composeBrandTheme({
+        accent: "orange",
+        brandTheme: { light: { bg: "#fafafa" }, dark: { ink: "#eeeeee" } }
+      })
+    );
+    expect(s.light?.bg).toBe("#fafafa");
+    expect(s.light?.line).toBe(tintedNeutrals(KAPI_ACCENTS.orange, "light")?.line);
+    expect(s.dark?.ink).toBe("#eeeeee");
+    expect(s.dark?.bg).toBe(tintedNeutrals(KAPI_ACCENTS.orange, "dark")?.bg);
+  });
+
+  it("lets the institution's neutrals win", () => {
+    const s = schemes(composeBrandTheme({ institution: EXAMPLE_UNIVERSITY, accent: "orange" }));
+    expect(s.light?.bg).toBe(EXAMPLE_UNIVERSITY.brand.light.bg);
+    expect(s.dark?.bg).toBe(EXAMPLE_UNIVERSITY.brand.dark?.bg);
+  });
+
+  it("does not tint with the institution's default accent, only with the system's own", () => {
+    // A preset without `dark` leaves that scheme to kapiuara: its default accent does not tint it.
+    const lightOnly: KapiInstitutionPreset = {
+      ...EXAMPLE_INSTITUTE,
+      brand: { light: EXAMPLE_INSTITUTE.brand.light, radii: EXAMPLE_INSTITUTE.brand.radii }
+    };
+    const s = schemes(composeBrandTheme({ institution: lightOnly }));
+    expect(s.dark?.bg).toBeUndefined();
+    // With the system's own accent, the dark scheme nobody pinned is tinted.
+    const own = schemes(composeBrandTheme({ institution: lightOnly, accent: "teal" }));
+    expect(own.dark?.bg).toBe(tintedNeutrals(KAPI_ACCENTS.teal, "dark")?.bg);
+  });
+
+  it("keeps the brand theme's pinned tokens, which win over every derived colour", () => {
+    const s = schemes(
+      composeBrandTheme({ accent: "teal", brandTheme: { tokens: { "--kapi-bg": "#000000" } } })
+    );
+    expect(s.light?.tokens).toEqual({ "--kapi-bg": "#000000" });
   });
 });
