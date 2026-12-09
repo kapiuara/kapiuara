@@ -8,6 +8,7 @@ import {
   KapiFileList,
   KapiIconButton,
   KapiBadge,
+  KapiPerson,
   KapiFileViewer,
   KapiStat,
   KapiTimeline,
@@ -166,6 +167,12 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
+      <DemoCard title="KapiPerson initials · iniciales propias">
+        <div className="kapi-stack">
+          <KapiPerson name="María José de la Torre" initials="MT" detail="Iniciales elegidas: MT" />
+          <KapiPerson name="María José de la Torre" detail="Iniciales del nombre" />
+        </div>
+      </DemoCard>
       <DemoCard title="KapiPdfPage · la hoja donde pdf.js dibuja (acá, vacía)">
         <KapiPdfPage canvasLabel="Página de ejemplo" />
       </DemoCard>

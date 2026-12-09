@@ -1,15 +1,24 @@
+import type { KapiTone } from "../tone";
+
+/** Tonos del borde de una card: el neutro es `bordered`, sin tono. */
+export type KapiCardTone = Extract<KapiTone, "primary" | "success" | "info" | "warning" | "danger">;
+
 /** Clases de KapiCard: base `.kapi-card` + padding del `.kapi-panelcard` salvo `flush`. */
 export const cardClasses = ({
   flush = false,
   responsive = false,
   interactive = false,
   selected = false,
+  bordered = false,
+  tone,
   className = ""
 }: {
   flush?: boolean | undefined;
   responsive?: boolean | undefined;
   interactive?: boolean | undefined;
   selected?: boolean | undefined;
+  bordered?: boolean | undefined;
+  tone?: KapiCardTone | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
@@ -19,6 +28,8 @@ export const cardClasses = ({
     responsive && "kapi-card--cq",
     interactive && "kapi-card--interactive",
     selected && "kapi-card--selected",
+    bordered && "kapi-card--bordered",
+    tone !== undefined && `kapi-card--tone-${tone}`,
     className
   ]
     .filter(Boolean)

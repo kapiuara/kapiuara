@@ -28,6 +28,9 @@ export const DEFAULT_ALERT_LABELS: KapiAlertLabels = { close: "Cerrar aviso" };
  */
 export type KapiAlertTone = Extract<KapiTone, "neutral" | "info" | "success" | "warning" | "danger">;
 
+/** Nivel de encabezado del título de un aviso. */
+export type KapiAlertTitleElement = "h2" | "h3" | "h4" | "h5" | "h6";
+
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
   /** Ref al `<div>` raíz del aviso. */
@@ -42,6 +45,11 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
   tone?: KapiAlertTone | KapiFamilyTone | undefined;
   /** Título en negrita sobre el mensaje. */
   title?: ReactNode;
+  /**
+   * Nivel de encabezado del título (`"h2"` … `"h6"`), para que entre en el esquema de la página. Sin
+   * esto es un `<div>`: el mismo aspecto, sin nivel. El tamaño no cambia con el nivel.
+   */
+  titleAs?: KapiAlertTitleElement | undefined;
   /** Mensaje del aviso. */
   children?: ReactNode;
   /** Acción a la derecha (botón, link). */
@@ -87,6 +95,7 @@ const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: stri
 export const KapiAlert = ({
   tone: toneProp,
   title,
+  titleAs,
   children,
   action,
   icon,
@@ -105,6 +114,7 @@ export const KapiAlert = ({
   const tone: KapiAlertTone = resolved in ICO ? (resolved as KapiAlertTone) : "info";
   const { Icon } = ICO[tone];
   const color = family.style ? "var(--kapi-tone)" : ICO[tone].color;
+  const Titulo = titleAs ?? "div";
   return (
     <div
       {...rest}
@@ -130,7 +140,7 @@ export const KapiAlert = ({
         </span>
       )}
       <div {...slot(ALERT_SLOTS, "body", classNames)}>
-        {title && <div {...slot(ALERT_SLOTS, "title", classNames)}>{title}</div>}
+        {title && <Titulo {...slot(ALERT_SLOTS, "title", classNames)}>{title}</Titulo>}
         {children && <div {...slot(ALERT_SLOTS, "message", classNames)}>{children}</div>}
       </div>
       {action}

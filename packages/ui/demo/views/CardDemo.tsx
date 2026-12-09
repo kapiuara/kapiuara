@@ -10,6 +10,18 @@ export const CardDemo = () => (
     title="Card"
     subtitle="KapiCard por props (title/actions/footer) o por composición de sus piezas."
   >
+    <SectionTitle>tone y bordered · borde del tono o línea fina</SectionTitle>
+    <div className="kapi-row">
+      <KapiCard title="Deuda pendiente" titleAs="h3" tone="warning">
+        Tienes dos cuotas vencidas.
+      </KapiCard>
+      <KapiCard title="Trámite rechazado" titleAs="h3" tone="danger">
+        Falta el certificado de estudios.
+      </KapiCard>
+      <KapiCard title="Sin sombra" titleAs="h3" bordered>
+        Línea fina alrededor.
+      </KapiCard>
+    </div>
     <SectionTitle>Elegible: selected con render de botón</SectionTitle>
     <div className="kapi-row">
       <KapiCard selected render={<button type="button" aria-current="true" />}>

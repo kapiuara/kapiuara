@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { createRef, type AnchorHTMLAttributes, type Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -135,5 +137,45 @@ describe("KapiCard render", () => {
     const h = screen.getByRole("heading", { level: 3, name: "Aranceles" });
     expect(h.parentElement).toHaveClass("kapi-panelcard__head");
     expect(h.parentElement?.firstElementChild).toBe(h);
+  });
+});
+
+describe("KapiCard tone y borde", () => {
+  it("sin `tone` ni `bordered` no suma clases de borde", () => {
+    const { container } = renderKapi(<KapiCard title="Materias">x</KapiCard>);
+    const card = container.querySelector(".kapi-card");
+    expect(card?.className).not.toMatch(/kapi-card--(tone|bordered)/);
+  });
+
+  it("`tone` pone la clase del tono en la raíz y no cambia la estructura ni el rol", async () => {
+    const { container } = renderKapi(
+      <KapiCard title="Deuda pendiente" titleAs="h2" tone="warning">
+        Tienes dos cuotas vencidas.
+      </KapiCard>
+    );
+    const card = container.querySelector(".kapi-card");
+    expect(card).toHaveClass("kapi-panelcard", "kapi-card--tone-warning");
+    expect(card).not.toHaveAttribute("role");
+    expect(screen.getByRole("heading", { level: 2, name: "Deuda pendiente" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("`bordered` dibuja el borde neutro y se combina con `selected`", () => {
+    const { container } = renderKapi(
+      <KapiCard bordered selected>
+        x
+      </KapiCard>
+    );
+    expect(container.querySelector(".kapi-card")).toHaveClass("kapi-card--bordered", "kapi-card--selected");
+  });
+
+  it("el CSS expone `--kapi-card-padding` y `--kapi-card-border` y tiñe cada tono con sus tokens", () => {
+    const css = readFileSync(join(__dirname, "KapiCard.css"), "utf8");
+    expect(css).toContain("var(--kapi-card-padding,");
+    expect(css).toContain("var(--kapi-card-border,");
+    for (const tone of ["primary", "success", "info", "warning", "danger"]) {
+      expect(css).toContain(`.kapi-card--tone-${tone}`);
+      expect(css).toContain(`var(--kapi-${tone}-border)`);
+    }
   });
 });

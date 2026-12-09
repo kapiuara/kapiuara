@@ -51,7 +51,8 @@ export type {
   KapiCardClassNames,
   KapiCardHeaderProps,
   KapiCardProps,
-  KapiCardTitleElement
+  KapiCardTitleElement,
+  KapiCardTone
 } from "./KapiCard";
 export { KapiDivider } from "./KapiDivider";
 export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
