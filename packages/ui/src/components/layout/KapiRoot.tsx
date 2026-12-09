@@ -22,7 +22,7 @@ import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccentSetting } from "../../hooks/accentLogic";
-import { composeBrandTheme, type KapiInstitutionPreset } from "../../hooks/institutionLogic";
+import { accentForRoot, composeBrandTheme, type KapiInstitutionPreset } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
   ToneFamilyNamesContext,
@@ -110,13 +110,16 @@ export const useKapiRootWiring = ({
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
   // Institución < marca < color del sistema: una sola marca por esquema. Sin institución ni color
   // devuelve `brandTheme` tal cual, así nada cambia para quien no los usa.
+  // El color que eligió la persona entra como el del sistema: tiñe el fondo y se ajusta a AA. Lo
+  // que el sistema fijó a mano (institución, `brandTheme`, `tokens`) le sigue ganando.
+  const chosen = accentForRoot(accent, themeState.accent);
   const brand = useMemo(
-    () => composeBrandTheme({ institution, brandTheme, accent }),
-    [institution, brandTheme, accent]
+    () => composeBrandTheme({ institution, brandTheme, accent: chosen.accent }),
+    [institution, brandTheme, chosen.accent]
   );
   const rootStyle = useMemo(
-    () => themeRootStyle(themeState, brand, toneFamilies),
-    [themeState, brand, toneFamilies]
+    () => themeRootStyle(chosen.personal ? { ...themeState, accent: "" } : themeState, brand, toneFamilies),
+    [themeState, chosen.personal, brand, toneFamilies]
   );
   const { names: toneNames, problems } = useToneFamilyRegistry(toneFamilies);
   useToneFamilyProblemWarning(problems);
@@ -233,7 +236,8 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * Color del SISTEMA: un preset con nombre de `KAPI_ACCENTS` (`"teal"`, `"orange"`…, doce tonos
    * validados en los dos esquemas) o cualquier color hex/`rgb()`. Se ajusta solo en cada esquema
    * hasta leerse (AA, 4,5:1) sobre el fondo y la tarjeta, y de él salen el hover, el tinte, el
-   * borde y la tinta encima. El acento que elija la persona (`setAccent`) le sigue ganando.
+   * borde y la tinta encima. El color que elija la persona (`setAccent`, `KapiAccentPicker`) ocupa
+   * su lugar: también tiñe el fondo.
    *
    * También TIÑE los neutros: el fondo, la tarjeta, los bordes y la tinta de cada esquema toman su
    * tono, con la misma luminosidad que los de kapiuara (fondo lila para un sistema violeta, durazno

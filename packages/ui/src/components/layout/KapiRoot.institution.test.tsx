@@ -116,4 +116,67 @@ describe("KapiRoot institution / accent", () => {
       resolveAccent("orange", "light", EXAMPLE_UNIVERSITY.brand.light)
     );
   });
+
+  describe("the person's colour also tints the page", () => {
+    const Pick = ({ color }: { color: string | null }) => {
+      const { setAccent } = useKapiTheme();
+      return (
+        <button type="button" onClick={() => setAccent(color)}>
+          elegir
+        </button>
+      );
+    };
+    const onTint = (seed: string, scheme: "light" | "dark") => {
+      const t = tintedNeutrals(seed, scheme);
+      return resolveAccent(seed, scheme, { bg: t?.bg ?? "", card: t?.card ?? "" });
+    };
+
+    it("re-tints the neutrals with the colour the person picks, adjusted to AA", async () => {
+      render(
+        <KapiRoot theme="light" accent="indigo">
+          <Pick color="orange" />
+        </KapiRoot>
+      );
+      const root = () => rootOf("elegir");
+      expect(token(root(), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.indigo, "light")?.bg);
+      await userEvent.click(screen.getByText("elegir"));
+      expect(token(root(), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.orange, "light")?.bg);
+      expect(token(root(), "--kapi-primary")).toBe(onTint(KAPI_ACCENTS.orange, "light"));
+    });
+
+    it("takes a colour of its own, not only a preset", async () => {
+      render(
+        <KapiRoot theme="dark" accent="indigo">
+          <Pick color="#2e7d32" />
+        </KapiRoot>
+      );
+      await userEvent.click(screen.getByText("elegir"));
+      expect(token(rootOf("elegir"), "--kapi-bg")).toBe(tintedNeutrals("#2e7d32", "dark")?.bg);
+    });
+
+    it("goes back to the system's colour when the person clears it", async () => {
+      localStorage.setItem("kapi:accent", "orange");
+      render(
+        <KapiRoot theme="light" accent="indigo">
+          <Pick color={null} />
+        </KapiRoot>
+      );
+      expect(token(rootOf("elegir"), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.orange, "light")?.bg);
+      await userEvent.click(screen.getByText("elegir"));
+      expect(token(rootOf("elegir"), "--kapi-bg")).toBe(tintedNeutrals(KAPI_ACCENTS.indigo, "light")?.bg);
+    });
+
+    it("leaves a page the system pinned by hand", async () => {
+      render(
+        <KapiRoot theme="light" institution={EXAMPLE_UNIVERSITY} accent="indigo">
+          <Pick color="orange" />
+        </KapiRoot>
+      );
+      await userEvent.click(screen.getByText("elegir"));
+      expect(token(rootOf("elegir"), "--kapi-bg")).toBe(EXAMPLE_UNIVERSITY.brand.light.bg);
+      expect(token(rootOf("elegir"), "--kapi-primary")).toBe(
+        resolveAccent("orange", "light", EXAMPLE_UNIVERSITY.brand.light)
+      );
+    });
+  });
 });
