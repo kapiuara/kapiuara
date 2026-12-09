@@ -67,6 +67,8 @@ import { KapiDatePicker } from "./inputs/KapiDatePicker";
 import { KapiDateRangePicker } from "./inputs/KapiDateRangePicker";
 import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
 import { KapiPinInput } from "./inputs/KapiPinInput";
+import { KapiPasswordRequirements } from "./inputs/KapiPasswordRequirements";
+import { passwordDigitRule, passwordMinLengthRule } from "./inputs/passwordRulesLogic";
 import { KapiRating } from "./inputs/KapiRating";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
 import { KapiSegmented } from "./inputs/KapiSegmented";
@@ -1870,6 +1872,20 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   numberStepper: (m) => ({
     renders: [{ ui: <KapiNumberStepper label="Cantidad" defaultValue={2} classNames={m} /> }]
+  }),
+  passwordRequirements: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiPasswordRequirements
+            aria-label="Requisitos"
+            value="Ab1"
+            rules={[passwordMinLengthRule(8), passwordDigitRule()]}
+            classNames={m}
+          />
+        )
+      }
+    ]
   }),
   pinInput: (m) => ({
     renders: [{ ui: <KapiPinInput label="Código" length={4} classNames={m} /> }]

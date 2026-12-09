@@ -26,6 +26,7 @@ import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
+import type { KapiPasswordRequirementsLabels } from "../inputs/KapiPasswordRequirements";
 import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
 import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
@@ -148,6 +149,7 @@ export interface KapiLabelRegistry {
   notificationBell: KapiNotificationBellLabels;
   numberStepper: KapiNumberStepperLabels;
   pinInput: KapiPinInputLabels;
+  passwordRequirements: KapiPasswordRequirementsLabels;
   offcanvas: KapiOffcanvasLabels;
   offlineBanner: KapiOfflineBannerLabels;
   pageHeader: KapiPageHeaderLabels;
