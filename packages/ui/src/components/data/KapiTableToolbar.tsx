@@ -40,6 +40,8 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   text: KapiTableLabels;
   filterable: boolean;
   filter: KapiTableFilterState;
+  /** The table is loading or refreshing: the search field shows its spinner. */
+  busy?: boolean | undefined;
   onFilterChange: (next: KapiTableFilterState) => void;
   visibleColumns: ReadonlyArray<KapiTableColumn<T>>;
   manualFilter: boolean;
@@ -82,6 +84,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   visibleColumns,
   manualFilter,
   filterDebounce,
+  busy,
   shownCount,
   totalCount,
   content,
@@ -173,6 +176,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
           columns={visibleColumns}
           count={manualFilter ? undefined : { shown: shownCount, total: totalCount }}
           loadDelay={manualFilter ? filterDebounce : 0}
+          loading={busy}
           labels={text}
         />
       )}

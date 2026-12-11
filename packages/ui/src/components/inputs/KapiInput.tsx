@@ -14,6 +14,8 @@ import {
 import { Eye, EyeOff, X } from "lucide-react";
 import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
+import { useDelayedBusy } from "./useDelayedBusy";
+import { KapiSpinner } from "../feedback/KapiSpinner";
 import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
@@ -25,6 +27,7 @@ import { slot } from "../slotsLogic";
 import { INPUT_SLOTS } from "./inputSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import "./inputsExtra.css";
+import "./inputAutofill.css";
 
 /** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
 export type KapiInputSize = KapiControlSize;
@@ -99,6 +102,16 @@ type KapiInputAdornmentProps = {
   startIcon?: ReactNode;
   /** Ícono al final. Decorativo (`aria-hidden`). */
   endIcon?: ReactNode;
+  /**
+   * El campo está trabajando (una búsqueda en el servidor): un spinner chico reemplaza al `startIcon`
+   * (o va al inicio si no hay), el `<input>` toma `aria-busy` y un aviso para lectores dice
+   * `loadingLabel`. Se muestra recién a los 150 ms y, una vez a la vista, dura al menos 300 ms: una
+   * respuesta rápida no parpadea. Pasarlo (aun en `false`) arma la caja de adornos desde el principio,
+   * así el input no se remonta ni pierde el foco cuando cambia.
+   */
+  loading?: boolean | undefined;
+  /** Texto del aviso mientras `loading`. @default "Buscando…" */
+  loadingLabel?: string | undefined;
   /** Texto corto antes del valor (`$`, `+54`). Lo leen los lectores (se suma a `aria-describedby`). */
   prefix?: ReactNode;
   /** Texto corto después del valor (`kg`, `ARS`). Lo leen los lectores (se suma a `aria-describedby`). */
@@ -209,6 +222,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     id,
     startIcon,
     endIcon,
+    loading,
+    loadingLabel = "Buscando…",
     prefix,
     suffix,
     clearable,
@@ -227,7 +242,10 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useKapiInputGroup()?.size);
   const adorned =
-    !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable, reveal, shortcut });
+    !multiline &&
+    (loading !== undefined ||
+      hasAdornments({ startIcon, endIcon, prefix, suffix, clearable, reveal, shortcut }));
+  const busy = useDelayedBusy(loading === true);
   /*
    * La contraseña arranca SIEMPRE tapada y no se guarda la elección: que un campo recuerde estar
    * a la vista es una fuga esperando a la persona de al lado.
@@ -322,9 +340,9 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
       style={style}
       onMouseDown={focusFromBox}
     >
-      {present(startIcon) && (
+      {(busy || present(startIcon)) && (
         <span {...slot(INPUT_SLOTS, "startIcon", classNames)} aria-hidden="true">
-          {startIcon}
+          {busy ? <KapiSpinner size="xs" decorative /> : startIcon}
         </span>
       )}
       {present(prefix) && (
@@ -337,6 +355,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         {...inputRest}
         {...a11y}
         {...(tipoForzado ? { type: tipoForzado } : {})}
+        aria-busy={busy || undefined}
         aria-keyshortcuts={inputRest["aria-keyshortcuts"] ?? (shortcut || undefined)}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setInnerFilled(hasValue(e.target.value));
@@ -378,6 +397,11 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
       {present(endIcon) && (
         <span {...slot(INPUT_SLOTS, "endIcon", classNames)} aria-hidden="true">
           {endIcon}
+        </span>
+      )}
+      {loading !== undefined && (
+        <span role="status" aria-live="polite" className="kapi-sr-only">
+          {busy ? loadingLabel : ""}
         </span>
       )}
     </div>

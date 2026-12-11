@@ -1,3 +1,4 @@
+import { useDelayedBusy } from "../inputs/useDelayedBusy";
 import {
   useCallback,
   useEffect,
@@ -225,6 +226,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const columns = useShallowStable(columnsProp);
   const text = useLabels("table", DEFAULT_TABLE_LABELS, useShallowStable(labels));
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
+  // Progress bar for a background refresh (rows kept): only after a short delay, so a fast answer never flashes it.
+  const staleBar = useDelayedBusy(stale);
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
   const locale = useKapiLocale();
   const formatLocale = useKapiFormatLocale();
@@ -767,10 +770,11 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           fill && "kapi-table-shell--fill",
           cards && "kapi-table-shell--cards",
           stale && "kapi-table-shell--stale",
+          staleBar && "kapi-table-shell--busy",
           className
         )
       )}
-      aria-busy={stale || undefined}
+      aria-busy={stale || loading || undefined}
     >
       {bulkActionsPlacement === "top" && bulkBar}
       <KapiTableToolbar
@@ -778,6 +782,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         text={text}
         filterable={filterable}
         filter={activeFilter}
+        busy={loading || stale}
         onFilterChange={commitFilter}
         visibleColumns={visibleColumns}
         manualFilter={manualFilter}

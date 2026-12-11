@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   KapiTable,
   type KapiTableColumn,
@@ -120,6 +120,9 @@ export const TableToolsDemo = () => {
   const [width, setWidth] = useState<"full" | "narrow">("full");
   const [serverFilter, setServerFilter] = useState<KapiTableFilterState>({ text: "", column: null });
   const [emitted, setEmitted] = useState(0);
+  const [searching, setSearching] = useState(false);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
   // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.
   const [extFilter, setExtFilter] = useState<KapiTableFilterState>({ text: "", column: null });
   const [estado, setEstado] = useState("todos");
@@ -326,9 +329,15 @@ export const TableToolsDemo = () => {
               labels={{ region: "Filtro del ejemplo contra servidor" }}
               manualFilter
               filter={serverFilter}
+              stale={searching}
               onFilterChange={(f) => {
                 setServerFilter(f);
                 setEmitted((n) => n + 1);
+                // A fake server: the answer takes 900 ms. While it lasts the rows stay (dimmed), a thin bar
+                // runs on the top edge and the search field swaps its magnifier for a spinner.
+                setSearching(true);
+                clearTimeout(searchTimer.current);
+                searchTimer.current = setTimeout(() => setSearching(false), 900);
               }}
               maxHeight="30vh"
             />
