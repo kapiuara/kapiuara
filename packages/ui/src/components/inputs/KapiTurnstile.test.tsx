@@ -54,9 +54,23 @@ describe("KapiTurnstile", () => {
       action: "login",
       theme: "light",
       language: "es",
-      size: "normal",
+      size: "flexible",
       appearance: "always"
     });
+  });
+
+  it("passes an explicit widgetSize to Turnstile", async () => {
+    const fake = install();
+    renderKapi(<KapiTurnstile siteKey="site" widgetSize="compact" />);
+    await waitFor(() => expect(fake.render).toHaveBeenCalledTimes(1));
+    expect(fake.options()[0]).toMatchObject({ size: "compact" });
+  });
+
+  it("fills the container width with the reserved height", async () => {
+    const fake = install();
+    const { container } = renderKapi(<KapiTurnstile siteKey="site" />);
+    await waitFor(() => expect(fake.render).toHaveBeenCalledTimes(1));
+    expect(container.querySelector<HTMLElement>(".kapi-turnstile__widget")?.style.minHeight).toBe("65px");
   });
 
   it("does not render twice under StrictMode-style remounts of the effect", async () => {

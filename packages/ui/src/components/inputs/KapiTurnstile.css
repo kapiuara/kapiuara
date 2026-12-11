@@ -2,12 +2,14 @@
 .kapi .kapi-turnstile {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--kapi-space-3);
+  width: 100%;
   max-width: 100%;
 }
 /* The height is set inline from `reservedHeight`, so the page does not jump when the iframe shows. */
 .kapi .kapi-turnstile__widget {
+  width: 100%;
   max-width: 100%;
 }
 .kapi .kapi-turnstile__status:empty {
