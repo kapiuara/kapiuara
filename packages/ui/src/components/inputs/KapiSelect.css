@@ -48,7 +48,12 @@
     font-size: var(--kapi-fs-xl);
     border-radius: var(--kapi-radius-lg);
   }
-  .kapisel:focus-within,
+  /* Foco: el borde y el aro primarios, igual que el input. Va en su PROPIA regla: una coma de más
+     aquí lo fundía con la regla de error y todo select enfocado o abierto se veía en rojo. */
+  .kapisel:focus-within {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-select-ring);
+  }
   /* Con error la caja va en rojo, igual que el input, el textarea y el stepper: un formulario con
      errores se marca entero, porque el ojo va al borde antes que al mensaje.
 
@@ -63,6 +68,12 @@
   .kapisel--open {
     border-color: var(--kapi-primary);
     box-shadow: var(--kapi-select-ring);
+  }
+  /* Error y foco/abierto a la vez: el borde sigue rojo y el aro, que es del foco, se ve en rojo. */
+  .kapisel--err:focus-within,
+  .kapisel--err.kapisel--open {
+    border-color: var(--kapi-danger);
+    box-shadow: var(--kapi-ring-danger);
   }
   .kapisel--disabled {
     opacity: 0.55;
