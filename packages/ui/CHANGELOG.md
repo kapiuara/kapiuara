@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## 2.10.1 — 2026-12-11
+
+### Corregido
+
+- **`KapiTurnstile` ocupa el ancho del contenedor**: Cloudflare lo dibujaba de 300px fijos y en un
+  formulario quedaba angosto y desalineado respecto de los campos. Ahora `widgetSize` es
+  `"flexible"` por defecto (llena el ancho, mínimo 300px, según la documentación de Cloudflare) y la
+  raíz y el contenedor del widget miden `width: 100%`; el alto sigue reservado (65px). `"normal"` y
+  `"compact"` siguen disponibles para quien quiera el tamaño fijo.
+- **Los campos autocompletados por el navegador conservan el color del tema**: Chrome los pintaba
+  con su gris y, en un campo con adornos (contraseña con el ojito, búsqueda con ícono, grupos),
+  el gris cubría sólo el `<input>` y dejaba una franja del fondo propio a la izquierda. Ahora el
+  campo autocompletado mantiene el fondo y el texto del tema, claro y oscuro (`--kapi-card`,
+  `--kapi-ink`), sin gris ni franja, en `KapiInput` y sus variantes con adornos, `KapiInputGroup`,
+  `KapiAutocomplete`, `KapiTagInput`, los selectores de fecha y `KapiPinInput`.
+- **`KapiSelect` enfocado o abierto ya no se ve en rojo**: una coma de más junto a
+  `.kapisel:focus-within` lo fundía con la regla de error, así que todo select con foco tomaba el
+  borde de `--kapi-danger`. Ahora el foco tiene su regla (borde y aro primarios, como `KapiInput`), y
+  con error más foco el borde sigue rojo con su aro. Un test lee las hojas y exige que ningún
+  selector de foco, hover o abierto entre solo en una regla de borde de error.
+
+### Agregado
+
+- **`KapiInput loading` y búsqueda con avisos de carga**: mientras una búsqueda del servidor
+  trabaja, un spinner chico reemplaza a la lupa dentro del campo, el `<input>` toma `aria-busy` y un
+  aviso para lectores dice «Buscando…» (`loadingLabel` lo cambia). Aparece recién a los 150 ms y,
+  una vez a la vista, dura al menos 300 ms, así una respuesta rápida no parpadea. Pasar `loading`
+  (aun en `false`) arma la caja de adornos desde el principio, así el input no se remonta ni pierde
+  el foco.
+- **`KapiTable` avisa que busca**: con `stale` (recarga con las filas a la vista) o `loading`, el
+  buscador del toolbar (`filterable`) muestra su spinner solo, la región toma `aria-busy` y, con
+  `stale`, además de atenuar las filas corre una barra de progreso fina en el borde de arriba (a los
+  150 ms, sin ocupar lugar). La primera carga sin filas sigue con el esqueleto de siempre.
+  `KapiTableFilter` suelto recibe `loading` para lo mismo.
+
 ## 2.10.0 — 2026-12-11
 
 ### Agregado
