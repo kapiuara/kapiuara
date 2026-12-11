@@ -86,6 +86,7 @@ const {
   KapiFileUpload,
   KapiFileViewer,
   KapiFilterBar,
+  KapiTurnstile,
   KapiFilterChips,
   KapiGrid,
   KapiSplit,
@@ -818,6 +819,7 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiTree {...P} ref={r} aria-label="Árbol" nodes={[{ id: "a", label: "A" }]} />,
     tag: "UL"
   },
+  KapiTurnstile: { render: (r) => <KapiTurnstile {...P} ref={r} siteKey="k" />, tag: "DIV" },
   KapiFilterBar: { render: (r) => <KapiFilterBar {...P} ref={r} />, tag: "DIV" },
   KapiFilterChips: {
     render: (r) => (

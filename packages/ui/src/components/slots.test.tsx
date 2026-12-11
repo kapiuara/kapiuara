@@ -19,6 +19,7 @@ import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
 import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
 import { KapiFilterBar } from "./inputs/KapiFilterBar";
+import { KapiTurnstile } from "./inputs/KapiTurnstile";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
 import { KapiTabs } from "./navigation/KapiTabs";
@@ -1115,6 +1116,22 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     // El selector propio aparece por defecto, así que una sola pasada dibuja las cinco partes.
     renders: [{ ui: <KapiAccentPicker classNames={m} /> }]
   }),
+  turnstile: (m) => {
+    // `message` y `retry` sólo existen con un error: un `render` que no devuelve id lo provoca sin red.
+    (globalThis as { turnstile?: unknown }).turnstile = { render: () => undefined, reset() {}, remove() {} };
+    return {
+      renders: [
+        {
+          ui: <KapiTurnstile siteKey="1x00000000000000000000AA" classNames={m} />,
+          after: async ({ container }) => {
+            await waitFor(() =>
+              expect(container.querySelector('[data-slot="turnstile-retry"]')).not.toBeNull()
+            );
+          }
+        }
+      ]
+    };
+  },
   filterBar: (m) => ({
     // `count` y `clear` piden filtros activos; `more` sólo se dibuja abierta.
     renders: [

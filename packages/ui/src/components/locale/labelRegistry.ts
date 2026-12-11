@@ -72,6 +72,7 @@ import type { KapiToastLabels } from "../feedback/KapiToastContainer";
 import type { KapiAutocompleteLabels } from "../inputs/KapiAutocomplete";
 import type { KapiCollapsiblePanelLabels } from "../navigation/KapiCollapsiblePanel";
 import type { KapiFilterBarLabels } from "../inputs/KapiFilterBar";
+import type { KapiTurnstileLabels } from "../inputs/KapiTurnstile";
 import type { KapiFilterChipsLabels } from "../navigation/KapiFilterChips";
 import type { KapiTreeLabels } from "../navigation/KapiTree";
 import type { KapiCanvasFormLabels } from "../overlays/KapiCanvasForm";
@@ -138,6 +139,7 @@ export interface KapiLabelRegistry {
   fileUpload: KapiFileUploadLabels;
   fileViewer: KapiFileViewerLabels;
   filterBar: KapiFilterBarLabels;
+  turnstile: KapiTurnstileLabels;
   filterChips: KapiFilterChipsLabels;
   heatmap: KapiHeatmapLabels;
   copyButton: KapiCopyButtonLabels;

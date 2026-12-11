@@ -85,6 +85,7 @@ const ExternalNavDemo = view(() => import("./views/ExternalNavDemo"), "ExternalN
 const HooksDemo = view(() => import("./views/HooksDemo"), "HooksDemo");
 const AutocompleteDemo = view(() => import("./views/AutocompleteDemo"), "AutocompleteDemo");
 const TagInputDemo = view(() => import("./views/TagInputDemo"), "TagInputDemo");
+const TurnstileDemo = view(() => import("./views/TurnstileDemo"), "TurnstileDemo");
 const FacetedSearchDemo = view(() => import("./views/FacetedSearchDemo"), "FacetedSearchDemo");
 const CanvasFormDemo = view(() => import("./views/CanvasFormDemo"), "CanvasFormDemo");
 const LayoutPrimitivesDemo = view(() => import("./views/LayoutPrimitivesDemo"), "LayoutPrimitivesDemo");
@@ -157,7 +158,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },
       { id: "busqueda-facetada", label: "Búsqueda facetada", render: () => <FacetedSearchDemo /> },
-      { id: "botones", label: "Botones", render: () => <ButtonsDemo /> }
+      { id: "botones", label: "Botones", render: () => <ButtonsDemo /> },
+      { id: "verificacion", label: "Verificación (Turnstile)", render: () => <TurnstileDemo /> }
     ]
   },
   {

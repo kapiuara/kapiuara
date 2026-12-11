@@ -413,7 +413,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (33)
+### Campos (34)
 
 - **`KapiAccentPicker`** — La persona elige el color del sistema: el del sistema, uno de los doce presets o uno propio. En una raíz ocupa el lugar del `accent`: tiñe el fondo y se ajusta a AA; se guarda por `storageNamespace`.
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
@@ -447,6 +447,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSlider`** — Range slider of the design system.
 - **`KapiSwitch`** — Interruptor (`.kapi-switch`).
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
+- **`KapiTurnstile`** — CAPTCHA de Cloudflare Turnstile (modo Managed). Carga `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` una sola vez por página, dibuja el widget y entrega el token con `onToken(token)`; `onExpire()` avisa que el token ya no vale y `onError(code?)` que falló. `theme="auto"` (default) sigue al tema de kapi; `language` es `"es"` por defecto. Reserva el alto del widget (65px) para que la página no salte, y muestra un mensaje con «Reintentar» si el script no carga y otro si la verificación venció (`labels`: `region`, `loadError`, `retry`, `expired`). Para empezar otro desafío (un token se usa una sola vez): `handleRef.current.reset()` o cambiar `resetKey`; ambos limpian el mensaje de vencida o error. **La página necesita una CSP que permita `script-src` y `frame-src` para `https://challenges.cloudflare.com`**, y el token sólo prueba algo cuando tu servidor lo valida con Cloudflare (`siteverify`). Para probar sin red usa las claves de prueba de Cloudflare (`1x00000000000000000000AA` siempre pasa, `2x00000000000000000000AB` siempre falla, `3x00000000000000000000FF` fuerza el desafío interactivo).
 - **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`). `mono`: letra monoespaciada.
 - **`KapiFieldset`** — Agrupa campos en un `<fieldset>` con `legend` del peso de un rótulo; `disabled` apaga todo el grupo (un formulario en sólo lectura).
 - **`KapiPasswordRequirements`** — Lista de requisitos de una contraseña con su estado en vivo mientras se escribe (ícono, color y texto para lectores de pantalla), con reglas listas (`passwordMinLengthRule`, `passwordUppercaseRule`…) que también sirven para validar en el envío.

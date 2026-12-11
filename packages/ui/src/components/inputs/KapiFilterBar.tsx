@@ -42,8 +42,11 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   onClear?: (() => void) | undefined;
   /** Start with the secondary filters open. @default false */
   defaultExpanded?: boolean | undefined;
+  /** Texts (key `filterBar`). */
   labels?: KapiLabelsOverride<KapiFilterBarLabels> | undefined;
+  /** Class per part. They add to the own ones. */
   classNames?: KapiFilterBarClassNames | undefined;
+  /** Ref to the root `<div>`. */
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
@@ -89,7 +92,9 @@ export function KapiFilterBar({
     >
       <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
         {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
-        {hasPrimary && <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>{children}</div>}
+        {hasPrimary && (
+          <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>{children}</div>
+        )}
         {(hasMore || hasPrimary) && (
           <button
             type="button"

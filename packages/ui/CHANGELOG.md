@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.10.0 — 2026-12-11
+
+### Agregado
+
+- **`KapiTurnstile`**: el CAPTCHA de Cloudflare Turnstile (modo Managed) como componente. Carga el
+  script de Cloudflare una sola vez por página (también con StrictMode y con varias instancias),
+  dibuja el widget y entrega el token con `onToken`; `onExpire` avisa que ya no vale y `onError`
+  que falló. `theme="auto"` sigue al tema de kapi, `language` es `"es"`, y `action`, `widgetSize` y
+  `appearance` pasan a Cloudflare. Reserva el alto del widget para que la página no salte. Si el
+  script no carga muestra un mensaje con «Reintentar», y si el token vence otro que pide
+  completarlo de nuevo (`labels`: `region`, `loadError`, `retry`, `expired`). Para empezar otro
+  desafío: `handleRef.current.reset()` o cambiar `resetKey`. `ref` queda en la raíz, como en el
+  resto. La página que lo use necesita una CSP que permita `script-src` y `frame-src` para
+  `https://challenges.cloudflare.com`.
+
 ## 2.9.0 — 2026-12-11
 
 ### Agregado
