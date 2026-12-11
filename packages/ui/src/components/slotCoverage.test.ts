@@ -408,6 +408,13 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     custom: "kapi-accentpick__custom",
     input: "kapi-accentpick__input"
   },
+  turnstile: {
+    root: "kapi-turnstile",
+    widget: "kapi-turnstile__widget",
+    status: "kapi-turnstile__status",
+    message: "kapi-turnstile__message",
+    retry: "kapi-turnstile__retry"
+  },
   filterBar: {
     root: "kapi-filterbar",
     main: "kapi-filterbar__main",

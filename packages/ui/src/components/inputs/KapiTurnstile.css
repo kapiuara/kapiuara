@@ -1,0 +1,32 @@
+/* Cloudflare Turnstile widget and its status line (see `KapiTurnstile.tsx`). */
+.kapi .kapi-turnstile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kapi-space-3);
+  max-width: 100%;
+}
+/* The height is set inline from `reservedHeight`, so the page does not jump when the iframe shows. */
+.kapi .kapi-turnstile__widget {
+  max-width: 100%;
+}
+.kapi .kapi-turnstile__status:empty {
+  display: none;
+}
+.kapi .kapi-turnstile__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-turnstile__retry {
+  flex: none;
+}
+.kapi .kapi-turnstile__message {
+  margin: 0;
+  font-size: var(--kapi-fs-body);
+  color: var(--kapi-warning);
+}
+.kapi .kapi-turnstile--error .kapi-turnstile__message {
+  color: var(--kapi-danger);
+}

@@ -127,6 +127,16 @@ export {
 export { KapiFileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./KapiFileUpload";
 export type { KapiFileUploadClassNames, KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload";
 export { KapiAccentPicker, DEFAULT_ACCENT_PICKER_LABELS } from "./KapiAccentPicker";
+export { KapiTurnstile, DEFAULT_TURNSTILE_LABELS } from "./KapiTurnstile";
+export type {
+  KapiTurnstileAppearance,
+  KapiTurnstileClassNames,
+  KapiTurnstileHandle,
+  KapiTurnstileLabels,
+  KapiTurnstileProps,
+  KapiTurnstileTheme,
+  KapiTurnstileWidgetSize
+} from "./KapiTurnstile";
 export { KapiFilterBar, DEFAULT_FILTER_BAR_LABELS } from "./KapiFilterBar";
 export type { KapiFilterBarClassNames, KapiFilterBarLabels, KapiFilterBarProps } from "./KapiFilterBar";
 export type {

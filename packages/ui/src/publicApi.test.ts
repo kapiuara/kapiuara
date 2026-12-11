@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (199)
+  // Componentes, contextos y constantes con prefijo Kapi (200)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountButton",
@@ -215,6 +215,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTooltip",
   "KapiTour",
   "KapiTree",
+  "KapiTurnstile",
   "KapiTruncate",
   "KapiVisuallyHidden",
   "KapiTypingIndicator",
@@ -263,7 +264,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (94)
+  // Textos y valores por defecto (95)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -349,6 +350,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_TOAST_LABELS",
   "DEFAULT_TOC_LABELS",
   "DEFAULT_TREE_LABELS",
+  "DEFAULT_TURNSTILE_LABELS",
   "DEFAULT_TYPING_INDICATOR_LABELS",
   "DEFAULT_UNSAVED_BAR_LABELS",
   "DEFAULT_UNSAVED_GUARD_LABELS",
@@ -550,7 +552,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (788)
+  // Tipos y componentes con prefijo Kapi (795)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -1232,6 +1234,13 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTreeReorderDetail",
   "KapiTreeNode",
   "KapiTreeProps",
+  "KapiTurnstileAppearance",
+  "KapiTurnstileClassNames",
+  "KapiTurnstileHandle",
+  "KapiTurnstileLabels",
+  "KapiTurnstileProps",
+  "KapiTurnstileTheme",
+  "KapiTurnstileWidgetSize",
   "KapiTruncateProps",
   "KapiVisuallyHiddenProps",
   "KapiTypingIndicatorLabels",
