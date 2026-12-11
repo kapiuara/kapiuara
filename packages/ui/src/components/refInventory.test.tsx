@@ -85,6 +85,7 @@ const {
   KapiFileList,
   KapiFileUpload,
   KapiFileViewer,
+  KapiFilterBar,
   KapiFilterChips,
   KapiGrid,
   KapiSplit,
@@ -817,6 +818,7 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiTree {...P} ref={r} aria-label="Árbol" nodes={[{ id: "a", label: "A" }]} />,
     tag: "UL"
   },
+  KapiFilterBar: { render: (r) => <KapiFilterBar {...P} ref={r} />, tag: "DIV" },
   KapiFilterChips: {
     render: (r) => (
       <KapiFilterChips {...P} ref={r} items={[{ id: "a", label: "A" }]} value="a" onChange={noop} />
