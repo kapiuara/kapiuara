@@ -3166,7 +3166,7 @@ columnas suma un buscador común que filtra las tres listas a la vez.
 
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
-scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora.
+scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora. En un teléfono (≤575px), una tabla `fill` con `mobileCards` deja de llenar el alto: toma el suyo y scrollea la página, para que las tarjetas no queden en una franja con scroll propio.
 
 ### Fila clickeable → detalle
 

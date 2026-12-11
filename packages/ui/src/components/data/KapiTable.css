@@ -603,6 +603,21 @@
 .kapi-table-shell--cards {
   container: kapi-table / inline-size;
 }
+/* `fill` + tarjetas en un teléfono: la tabla toma su alto natural y scrollea la PÁGINA. Con el
+   alto del padre, lo que quedaba bajo los filtros era una franja con scroll propio donde entraba
+   una tarjeta a la vez (medido a 390px: 177px de alto para 9.116px de tarjetas). Va con media
+   query y no con la container query de abajo porque un contenedor no puede estilarse a sí mismo. */
+@media (max-width: 575px) {
+  .kapi .kapi-table-shell--cards.kapi-table-shell--fill {
+    height: auto;
+    flex: none;
+    overflow: visible;
+  }
+  .kapi .kapi-table-shell--cards.kapi-table-shell--fill > .kapi-tablewrap {
+    flex: none;
+    overflow: visible;
+  }
+}
 @container kapi-table (max-width: 599px) {
   .kapi .kapi-table-shell--cards {
     .kapi-table2,
