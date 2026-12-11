@@ -1,0 +1,91 @@
+/* The filters of a listing in one surface (see `KapiFilterBar.tsx`). */
+.kapi .kapi-filterbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-5);
+  padding: var(--kapi-space-5) var(--kapi-space-6);
+  border: 1px solid var(--kapi-divider);
+  border-radius: var(--kapi-radius-lg);
+  background: var(--kapi-card);
+}
+.kapi .kapi-filterbar__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-filterbar__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 22rem;
+  display: flex;
+}
+.kapi .kapi-filterbar__search > * {
+  flex: 1;
+  min-width: 0;
+}
+/* Grows to the free width so its chips only wrap when the row is really full; when it does not fit
+   beside the search it takes the next line whole. */
+.kapi .kapi-filterbar__primary {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.kapi .kapi-filterbar__toggle,
+.kapi .kapi-filterbar__clear {
+  flex: none;
+}
+.kapi .kapi-filterbar__label-short {
+  display: none;
+}
+/* Without secondary filters the toggle has nothing to open at desktop widths. */
+.kapi .kapi-filterbar--no-more .kapi-filterbar__toggle {
+  display: none;
+}
+.kapi .kapi-filterbar__count {
+  min-width: 1.25rem;
+  padding: 0 var(--kapi-space-2);
+  border-radius: 999px;
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
+  font-size: var(--kapi-fs-xs);
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+}
+/* Actions go to the end of the row; when they do not fit they take the next line, still at the end. */
+.kapi .kapi-filterbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kapi-space-4);
+  margin-inline-start: auto;
+}
+.kapi .kapi-filterbar__more {
+  padding-top: var(--kapi-space-5);
+  border-top: 1px solid var(--kapi-divider);
+}
+/* Phone: only the search and the toggle stay in view; every filter opens below, in the bar. */
+@media (max-width: 575px) {
+  .kapi .kapi-filterbar__search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .kapi .kapi-filterbar__primary {
+    display: none;
+    order: 9;
+    flex-basis: 100%;
+  }
+  .kapi .kapi-filterbar.is-open .kapi-filterbar__primary {
+    display: flex;
+  }
+  .kapi .kapi-filterbar--no-more .kapi-filterbar__toggle {
+    display: inline-flex;
+  }
+  .kapi .kapi-filterbar__label {
+    display: none;
+  }
+  .kapi .kapi-filterbar__label-short {
+    display: inline;
+  }
+}

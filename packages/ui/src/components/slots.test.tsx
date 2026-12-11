@@ -18,6 +18,7 @@ import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
 import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
+import { KapiFilterBar } from "./inputs/KapiFilterBar";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
 import { KapiTabs } from "./navigation/KapiTabs";
@@ -1113,6 +1114,26 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   accentPicker: (m) => ({
     // El selector propio aparece por defecto, así que una sola pasada dibuja las cinco partes.
     renders: [{ ui: <KapiAccentPicker classNames={m} /> }]
+  }),
+  filterBar: (m) => ({
+    // `count` y `clear` piden filtros activos; `more` sólo se dibuja abierta.
+    renders: [
+      {
+        ui: (
+          <KapiFilterBar
+            classNames={m}
+            search={<input aria-label="Buscar" />}
+            more={<span>más</span>}
+            actions={<button type="button">Agregar</button>}
+            activeCount={2}
+            onClear={() => {}}
+            defaultExpanded
+          >
+            <span>filtro</span>
+          </KapiFilterBar>
+        )
+      }
+    ]
   }),
   accountMenu: (m) => ({
     // `badge` pide `notificationsCount > 0`; el separador y la fila de tema son ítems fijos.

@@ -167,6 +167,7 @@ import { RATING_SLOTS } from "./inputs/ratingSlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
 import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 import { ACCENT_PICKER_SLOTS } from "./inputs/accentPickerSlots";
+import { FILTER_BAR_SLOTS } from "./inputs/filterBarSlots";
 import { SLIDER_SLOTS } from "./inputs/sliderSlots";
 import { SWITCH_SLOTS } from "./inputs/switchSlots";
 import { TAG_INPUT_SLOTS } from "./inputs/tagInputSlots";
@@ -189,6 +190,7 @@ export const KAPI_SLOTS = {
   productCard: PRODUCT_CARD_SLOTS.parts,
   bottomNav: BOTTOM_NAV_SLOTS.parts,
   accentPicker: ACCENT_PICKER_SLOTS.parts,
+  filterBar: FILTER_BAR_SLOTS.parts,
   accountMenu: ACCOUNT_MENU_SLOTS.parts,
   accountButton: ACCOUNT_BUTTON_SLOTS.parts,
   appBar: APP_BAR_SLOTS.parts,

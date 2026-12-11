@@ -481,6 +481,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
+- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros».
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en

@@ -408,6 +408,19 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     custom: "kapi-accentpick__custom",
     input: "kapi-accentpick__input"
   },
+  filterBar: {
+    root: "kapi-filterbar",
+    main: "kapi-filterbar__main",
+    search: "kapi-filterbar__search",
+    primary: "kapi-filterbar__primary",
+    toggle: "kapi-filterbar__toggle",
+    label: "kapi-filterbar__label",
+    labelShort: "kapi-filterbar__label-short",
+    count: "kapi-filterbar__count",
+    clear: "kapi-filterbar__clear",
+    actions: "kapi-filterbar__actions",
+    more: "kapi-filterbar__more"
+  },
   accountMenu: {
     root: "kapi-acct",
     backdrop: "kapi-acct__backdrop",
