@@ -20,7 +20,9 @@ it("a fill table in card mode flows with the page on a phone", () => {
   expect(shell?.context).toContain("max-width: 575px");
   expect(shell?.props.get("height")?.value).toBe("auto");
   expect(shell?.props.get("overflow")?.value).toBe("visible");
-  const wrap = rules.find((r) => r.selector.endsWith(`${SHELL} > .kapi-tablewrap`) && r.context.includes("575px"));
+  const wrap = rules.find(
+    (r) => r.selector.endsWith(`${SHELL} > .kapi-tablewrap`) && r.context.includes("575px")
+  );
   expect(wrap?.props.get("overflow")?.value).toBe("visible");
   expect(wrap?.props.get("flex")?.value).toBe("none");
 });
