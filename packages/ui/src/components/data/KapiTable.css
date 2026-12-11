@@ -837,6 +837,38 @@
 .kapi .kapi-table-shell--stale .kapi-table2 > tbody {
   opacity: 0.7;
 }
+/* Y, pasado un instante, una barra de progreso fina en el borde de arriba: no ocupa lugar (absoluta),
+   así que no mueve nada. Con movimiento reducido queda quieta, a media barra. */
+.kapi .kapi-table-shell--busy {
+  position: relative;
+}
+.kapi .kapi-table-shell--busy::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--kapi-primary), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: kapi-table-busy 1.1s var(--kapi-ease) infinite;
+}
+@keyframes kapi-table-busy {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-table-shell--busy::before {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
 
 /* Los botones sueltos de la columna de acciones (el `⋯` de la fila, un `<button>` de la app) se
    dibujan como ícono apagado. Un `KapiButton` o `KapiIconButton` (`.kapi-btn`) conserva su `tone` y

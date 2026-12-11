@@ -64,6 +64,8 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   count?: { shown: number; total: number } | undefined;
   /** Espera (ms) tras la última tecla antes de emitir el texto; `0` emite en cada tecla. @default 0 */
   loadDelay?: number | undefined;
+  /** Hay una búsqueda en curso (la del servidor): el campo muestra un spinner en lugar de la lupa. */
+  loading?: boolean | undefined;
   /** Etiqueta visible del campo de texto (lo envuelve en un `KapiField`). Sin ella usa `aria-label`. */
   label?: ReactNode | undefined;
   /** Tamaño de los controles (`sm` · `md` · `lg`). */
@@ -89,6 +91,7 @@ export function KapiTableFilter({
   columns,
   count,
   loadDelay,
+  loading,
   label,
   size = "sm",
   labels,
@@ -146,6 +149,7 @@ export function KapiTableFilter({
         placeholder={text.filterPlaceholder}
         spellCheck={false}
         startIcon={<Search />}
+        loading={loading}
         clearable
         value={draft.text}
         onChange={(e) => change({ ...draft, text: e.target.value }, false)}

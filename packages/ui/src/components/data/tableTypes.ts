@@ -534,7 +534,8 @@ export type KapiTableProps<
   /**
    * Las filas a la vista quedaron viejas mientras llegan las nuevas (otra página, otro filtro): se
    * atenúan y la tabla avisa `aria-busy`, sin cambiarlas por el esqueleto de `loading`, que haría
-   * saltar el alto. Para una recarga en segundo plano.
+   * saltar el alto. Para una recarga en segundo plano. Con `filterable`, el buscador del toolbar muestra
+   * su spinner (y a los 150 ms corre una barra fina en el borde de arriba), igual que con `loading`.
    */
   stale?: boolean | undefined;
   /** Cantidad de filas skeleton durante la carga. Default: el `pageSize` del paginado, para que el esqueleto ocupe el mismo alto que los datos que vienen y no haya salto; sin paginado, 5. Con `0` se muestra el spinner con `loadingMessage`. */
