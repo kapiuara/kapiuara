@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.8.1 — 2026-12-11
+
+### Corregido
+
+- **Una tabla `fill` en tarjetas fluye con la página en un teléfono**: con `mobileCards` y `fill`,
+  bajo 575px la tabla toma su alto natural y scrollea la página. Antes las tarjetas quedaban en la
+  franja que sobraba bajo los filtros, con scroll propio: en una app real a 390px entraba una
+  tarjeta a la vez (177px de alto para 9.116px de tarjetas).
+
 ## 2.8.0 — 2026-12-09
 
 ### Agregado
