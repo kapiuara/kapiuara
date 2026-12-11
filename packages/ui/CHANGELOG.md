@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.9.0 — 2026-12-11
+
+### Agregado
+
+- **`KapiFilterBar`**: la barra de filtros de un listado en una superficie propia. `search` va
+  adelante, los filtros principales quedan a la vista (`children`), el resto se abre con «Más
+  filtros» dentro de la misma barra (`more`), `activeCount` + `onClear` muestran el contador y
+  «Limpiar filtros», y `actions` va al final. En un teléfono quedan la búsqueda y el botón
+  «Filtros». Una fila suelta de quince chips sobre el fondo no se leía como parte de la pantalla.
+
 ## 2.8.1 — 2026-12-11
 
 ### Corregido
