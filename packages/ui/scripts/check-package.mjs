@@ -152,8 +152,13 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * 2.7.0 (2026-12-09): el barril mide 9.002 y pasa el techo por 2 bytes: entran `KapiAccentPicker`
  * y sus textos (la persona elige el color del sistema). El techo del barril sube con el ~3% de
  * siempre; el del CSS queda igual porque sigue debajo.
+ *
+ * 2.10.1 (2026-12-11): `kapi.css` mide 50.327 y pasa el techo por 127 bytes. Entran el autofill de
+ * los campos (una hoja nueva, `inputAutofill.css`), el foco propio de `KapiSelect`, el spinner de
+ * búsqueda y la barra de progreso de la tabla: arreglos y un indicador, no una familia. El techo del
+ * CSS sube a 51.800 (~3% sobre 50.327), el criterio de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 50_200, "dist/index.js": 9_300 };
+const TECHOS_GZIP = { "dist/kapi.css": 51_800, "dist/index.js": 9_300 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
