@@ -45,6 +45,7 @@ import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./KapiDatePicker.css";
+import "./inputAutofill.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { activeHTMLElementOf } from "../../hooks/ownerDocument";
 

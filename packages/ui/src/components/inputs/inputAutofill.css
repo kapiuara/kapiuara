@@ -1,0 +1,35 @@
+/* Autofill del navegador en los campos de texto (ver el comentario de abajo). */
+.kapi {
+  /* Autofill del navegador: Chrome pinta el campo autocompletado con su gris y, en un input dentro de
+     una caja con adornos (.kapi-inputbox, .kapi-inputgroup), sólo cubre el <input> y deja una franja del
+     fondo propio a la izquierda. Se pisa con la técnica estándar: sombra interior del color del campo
+     (la caja y el input quedan del mismo color, sin franja), texto y cursor del tema, y una
+     transición larguísima del fondo para que el navegador nunca llegue a pintar el suyo. Los colores
+     son tokens, así que sigue al tema claro y al oscuro. `--kapi-autofill-bg` lo cambia un campo con otro fondo. */
+  :is(input, textarea, select):is(:-webkit-autofill, :autofill) {
+    -webkit-text-fill-color: var(--kapi-ink);
+    caret-color: var(--kapi-ink);
+    box-shadow: inset 0 0 0 1000px var(--kapi-autofill-bg, var(--kapi-card));
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease,
+      background-color 600000s 0s,
+      color 600000s 0s;
+  }
+  /* En un campo con aro de foco propio, el aro va junto a la sombra interior (que la pisaría). */
+  :is(.kapi-input, .kapi-pin__box):is(:-webkit-autofill, :autofill):is(:focus, :focus-visible) {
+    box-shadow:
+      inset 0 0 0 1000px var(--kapi-autofill-bg, var(--kapi-card)),
+      var(--kapi-ring);
+  }
+  .kapi-input--ok:is(:-webkit-autofill, :autofill):focus {
+    box-shadow:
+      inset 0 0 0 1000px var(--kapi-autofill-bg, var(--kapi-card)),
+      var(--kapi-ring-success);
+  }
+  .kapi-input--err:is(:-webkit-autofill, :autofill):focus {
+    box-shadow:
+      inset 0 0 0 1000px var(--kapi-autofill-bg, var(--kapi-card)),
+      var(--kapi-ring-danger);
+  }
+}

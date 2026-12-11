@@ -90,6 +90,13 @@
   .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox, .kapisel):is(:focus, :focus-within, .kapisel--open) {
     box-shadow: none;
   }
+  /* Autofill del navegador: el segmento conserva el fondo del campo (sin el gris del navegador ni
+     franja junto al addon) y sigue sin aro propio, que es del grupo. Va aparte del autofill general
+     de kapi.css porque la regla de segmentos de arriba (box-shadow: none) pesa más. */
+  .kapi-inputgroup > .kapi-input:is(:-webkit-autofill, :autofill),
+  .kapi-inputgroup > .kapi-input:is(:-webkit-autofill, :autofill):focus {
+    box-shadow: inset 0 0 0 1000px var(--kapi-card);
+  }
   /* Los campos de texto se estiran; select, botón y addon miden su contenido. */
   .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox) {
     flex: 1 1 0;
