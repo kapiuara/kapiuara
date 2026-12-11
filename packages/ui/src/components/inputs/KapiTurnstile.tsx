@@ -67,7 +67,7 @@ export type KapiTurnstileProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   theme?: KapiTurnstileTheme | undefined;
   /** Language of the widget (`es`, `en`, `auto`…). @default "es" */
   language?: string | undefined;
-  /** Widget size. `normal` is 300×65, `compact` 150×140, `flexible` fills the width (min 300). @default "normal" */
+  /** Widget size. `flexible` fills the container width (min 300×65), `normal` is 300×65, `compact` 150×140. See https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/ @default "flexible" */
   widgetSize?: KapiTurnstileWidgetSize | undefined;
   /** When the widget shows. With `execute` or `interaction-only` no height is reserved. @default "always" */
   appearance?: KapiTurnstileAppearance | undefined;
@@ -99,7 +99,7 @@ export function KapiTurnstile({
   action,
   theme = "auto",
   language = "es",
-  widgetSize = "normal",
+  widgetSize = "flexible",
   appearance = "always",
   resetKey,
   handleRef,

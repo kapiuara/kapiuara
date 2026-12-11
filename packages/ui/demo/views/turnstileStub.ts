@@ -2,6 +2,7 @@
 // network and a public site key, and the demo has to render the same offline and in the visual tests.
 
 type Options = {
+  size?: string;
   callback?: (token: string) => void;
   "expired-callback"?: () => void;
 };
@@ -18,7 +19,9 @@ export const installTurnstileStub = (): void => {
     widget.host.replaceChildren();
     const box = document.createElement("div");
     box.style.cssText =
-      "display:flex;align-items:center;gap:12px;width:300px;height:65px;box-sizing:border-box;" +
+      "display:flex;align-items:center;gap:12px;width:" +
+      (widget.options.size === "flexible" ? "100%;min-width:300px" : "300px") +
+      ";height:65px;box-sizing:border-box;" +
       "padding:0 12px;border:1px solid var(--kapi-divider);border-radius:4px;background:var(--kapi-card);" +
       "color:var(--kapi-text)";
     const button = document.createElement("button");
