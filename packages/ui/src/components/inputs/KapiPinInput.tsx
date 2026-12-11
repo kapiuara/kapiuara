@@ -26,6 +26,7 @@ import {
   type KapiPinInputType
 } from "./pinInputLogic";
 import "./KapiPinInput.css";
+import "./inputAutofill.css";
 
 export type KapiPinInputLabels = {
   /** Nombre de cada caja. `{n}` es el número de caja y `{total}`, cuántas hay. */

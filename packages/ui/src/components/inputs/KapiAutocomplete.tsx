@@ -28,6 +28,7 @@ import {
 } from "./autocompleteLogic";
 import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import "./KapiAutocomplete.css";
+import "./inputAutofill.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";

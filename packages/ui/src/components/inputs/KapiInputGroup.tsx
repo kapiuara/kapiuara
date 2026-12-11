@@ -7,6 +7,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { withControlSize } from "../scaleLogic";
 import "./KapiInputGroup.css";
+import "./inputAutofill.css";
 
 export type { KapiInputGroupSize };
 

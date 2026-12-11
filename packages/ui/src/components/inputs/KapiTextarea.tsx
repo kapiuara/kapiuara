@@ -9,6 +9,7 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import "./inputsExtra.css";
+import "./inputAutofill.css";
 import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
