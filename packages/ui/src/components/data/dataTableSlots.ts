@@ -30,5 +30,6 @@ export const DATA_TABLE_SLOTS = defineSlots("dataTable", {
   cell: "kapi-cell",
   cellValue: "kapi-cell__v",
   cellCopy: "kapi-cell__copy",
+  cellSecondary: "kapi-cell-stack__sub",
   rowActions: "kapi-actcol__in"
 } as const);

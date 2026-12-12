@@ -43,6 +43,7 @@ export const TABLE_SLOTS = defineSlots("table", {
   cell: "kapi-cell",
   cellValue: "kapi-cell__v",
   cellCopy: "kapi-cell__copy",
+  cellSecondary: "kapi-cell-stack__sub",
   rowActions: "kapi-actcol__in",
   rowMenuButton: null,
   pagination: "kapi-tablefoot"

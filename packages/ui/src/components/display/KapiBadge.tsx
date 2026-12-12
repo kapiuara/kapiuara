@@ -38,6 +38,11 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   size?: KapiBadgeSize | undefined;
   /** Punto de color a la izquierda. */
   dot?: boolean | undefined;
+  /**
+   * Hace latir el punto (`dot`): algo que está pasando AHORA (un examen en curso, un servicio en
+   * vivo). Sin `dot` no hace nada. Con movimiento reducido el punto queda quieto.
+   */
+  pulse?: boolean | undefined;
   /** Ícono a la izquierda (decorativo: el texto dice el estado). Con `plain` toma el color del tono. */
   icon?: ReactNode;
   /** Contenido del badge (texto corto o número). */
@@ -51,8 +56,9 @@ export const badgeClasses = ({
   tone,
   variant = "subtle",
   size = "md",
+  pulse = false,
   className = ""
-}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "className"> = {}): string => {
+}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "pulse" | "className"> = {}): string => {
   // Una familia propia no es un `KapiTone`: va por `kapi-badge--family` y sus variables locales.
   const family = isFamilyTone(tone);
   const color: KapiTone = family || !isKapiTone(tone) ? "neutral" : tone;
@@ -62,6 +68,7 @@ export const badgeClasses = ({
     variant === "solid" && "kapi-badge--solid",
     variant === "plain" && "kapi-badge--plain",
     `kapi-badge--${size}`,
+    pulse && "kapi-badge--pulse",
     className
   ]
     .filter(Boolean)
@@ -74,6 +81,7 @@ export function KapiBadge({
   variant,
   size = "md",
   dot = false,
+  pulse = false,
   icon,
   className,
   classNames,
@@ -89,7 +97,7 @@ export function KapiBadge({
         BADGE_SLOTS,
         "root",
         classNames,
-        badgeClasses({ tone: family.tone, variant, size, className })
+        badgeClasses({ tone: family.tone, variant, size, pulse: pulse && dot, className })
       )}
       style={family.style ? { ...family.style, ...style } : style}
       /*

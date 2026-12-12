@@ -240,7 +240,9 @@ const HEAT_VALUES = [
 ];
 
 /** Columna copiable: es lo único que dibuja el envoltorio de celda (`cell`/`cellValue`/`cellCopy`). */
-const COPY_COLUMNS = [{ key: "name" as const, label: "Nombre", copyable: true }];
+const COPY_COLUMNS = [
+  { key: "name" as const, label: "Nombre", copyable: true, secondary: () => "Segunda línea" }
+];
 
 /* Mes fijo: ni el calendario ni su captura dependen de la fecha de hoy. */
 const EVCAL_MONTH = new Date(2026, 10, 1);

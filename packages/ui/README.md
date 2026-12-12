@@ -583,7 +583,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
-- **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol. `variant="plain"` (sin pastilla: el tono sólo en el `dot` o en el `icon`) es un estado en línea con su etiqueta: `<KapiBadge variant="plain" tone="success" dot>Vigente</KapiBadge>`.
+- **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol. `variant="plain"` (sin pastilla: el tono sólo en el `dot` o en el `icon`) es un estado en línea con su etiqueta: `<KapiBadge variant="plain" tone="success" dot>Vigente</KapiBadge>`. `pulse` hace latir el punto de algo que está pasando ahora: `<KapiBadge tone="success" dot pulse>En curso</KapiBadge>`.
 - **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
 - **`KapiCodeBlock`** — Bloque de código con botón de copiar. `size="sm"` compacta la barra. **Lo que se copia es `code`, no lo que se ve**: el resaltado lo inyecta la app por `children` (un highlighter adentro sería una dependencia) y el portapapeles recibe igual el texto limpio. Las clases de Prism y highlight.js toman solas la paleta `--kapi-code-*` de `@kapiuara/tokens` (AA en los dos temas); con un resaltador propio, que emita esas mismas clases (`<span class="token keyword">`, `token string`, `token number`, `token comment`, `token function`, `token class-name`, `token property`, `token punctuation`, `token variable`; también `attr-value`, `regex`, `atrule`, `symbol`, `namespace`, `entity` y sus pares de highlight.js) y no hace falta CSS. En un documento (`prose.css`), los bloques de código del Markdown se dibujan con `KapiCodeBlock` (el renderizador de la app mapea `pre > code` a `<KapiCodeBlock code={texto}>{resaltado}</KapiCodeBlock>`) y así toman la paleta, la barra y el copiar. El `<pre>` es enfocable, para scrollear una línea larga con el teclado.
 - **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
@@ -1225,6 +1225,32 @@ escribió contra la ventana existe el modo opt-in `viewport`:
 - Sin `columns` no hace nada, y por eso avisa por consola en desarrollo.
 - El default no se invierte a propósito: el código nuevo se queda con el contenedor, y el codemod escribe
   `viewport` explícito en cada grilla migrada, así se ve en el diff y se quita archivo por archivo.
+
+## Columnas que parten líneas, angostas y de dos líneas (`wrap`, `tight`, `secondary`)
+
+Las celdas de `KapiTable` son `nowrap`: una columna de texto largo empuja la tabla más ancha que su
+caja. Tres opciones de columna hacen que una tabla ancha entre sin desplazarse de costado:
+
+- `wrap` deja que la celda y el encabezado partan líneas SIN absorber el ancho sobrante (eso es
+  `flex`, pensada para una sola columna). Varias columnas pueden llevarlo y se reparten el lugar; con
+  `width`, ese ancho pasa a ser el mínimo.
+- `tight` recorta la sangría horizontal: para una columna de un ícono o un estado corto.
+- `secondary` dibuja una segunda línea apagada debajo del valor (el documento bajo el nombre). Una
+  fila que devuelve `null` se dibuja como siempre.
+
+```tsx
+<KapiTable
+  columns={[
+    { key: "nombre", label: "Alumno", wrap: true, width: 140, secondary: (r) => `Doc. ${r.documento}` },
+    { key: "titulo", label: "Título", wrap: true },
+    { key: "listo", label: "Listo", tight: true, render: (r) => <Check size={15} /> },
+  ]}
+  …
+/>
+```
+
+Medido en Chrome con nueve columnas en 860px: 437px de desborde sin `wrap`, 0 con `wrap` en tres
+columnas; una columna `tight` de un ícono mide 27px contra 63.
 
 ## Columnas que se ajustan a su contenido (`shrink`)
 

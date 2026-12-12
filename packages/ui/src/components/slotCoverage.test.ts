@@ -566,6 +566,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     cell: "kapi-cell",
     cellValue: "kapi-cell__v",
     cellCopy: "kapi-cell__copy",
+    cellSecondary: "kapi-cell-stack__sub",
     rowActions: "kapi-actcol__in",
     rowMenuButton: null,
     pagination: "kapi-tablefoot"
@@ -577,6 +578,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     cell: "kapi-cell",
     cellValue: "kapi-cell__v",
     cellCopy: "kapi-cell__copy",
+    cellSecondary: "kapi-cell-stack__sub",
     rowActions: "kapi-actcol__in"
   },
   pagination: {

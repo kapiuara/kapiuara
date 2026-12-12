@@ -77,6 +77,27 @@
   white-space: nowrap;
 }
 
+/* `wrap` (columna): parte líneas sin llevarse el ancho sobrante, que es lo que hace `flex`. Sin
+   `anywhere`: una palabra no se corta para achicar más, así la columna no colapsa a una letra. */
+.kapi .kapi-table2 :is(th, td).is-wrap {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+/* `tight` (columna): la sangría de una columna de un ícono no debe medir más que el ícono. */
+.kapi .kapi-table2 :is(th, td).is-tight {
+  padding-inline: var(--kapi-space-4);
+}
+/* `secondary` (columna): el valor y, debajo, una línea apagada. */
+.kapi-cell-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.kapi-cell-stack__sub {
+  font-size: var(--kapi-fs-xs);
+  color: var(--kapi-muted);
+}
+
 /* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
    Sólo rellena si el PADRE tiene alto definido. */
 .kapi .kapi-table-shell--fill {

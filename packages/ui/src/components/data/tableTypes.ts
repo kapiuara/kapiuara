@@ -36,6 +36,24 @@ type KapiTableColumnBase<T> = {
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean | undefined;
   /**
+   * Deja que la celda y el encabezado partan líneas, SIN absorber el ancho sobrante (eso es `flex`).
+   * Las celdas son `nowrap`: una columna de texto largo empuja la tabla más ancha que su caja. Con
+   * `wrap` la columna cede ancho cuando la tabla no entra, hasta su `width` (que pasa a ser el
+   * mínimo) o su palabra más larga. Varias columnas pueden llevarlo; `flex` sigue siendo para una.
+   */
+  wrap?: boolean | undefined;
+  /**
+   * Recorta la sangría horizontal de la columna: para una columna de un ícono o un estado corto,
+   * donde la sangría normal ocupa más que el contenido.
+   */
+  tight?: boolean | undefined;
+  /**
+   * Segunda línea de la celda, apagada, debajo del valor: el documento bajo el nombre, la sede bajo
+   * la carrera. Devuelve `null`, `undefined`, `false` o `""` para una fila que no la tiene: esa
+   * celda se dibuja como siempre. No cambia el orden, la copia ni la exportación de la columna.
+   */
+  secondary?: ((row: T) => ReactNode) | undefined;
+  /**
    * Se ajusta a su contenido y no recibe ancho sobrante (`width: 1%`, sin partir líneas): una columna de
    * acciones o de un código corto que no debe estirarse cuando la tabla es más ancha que sus columnas.
    */
