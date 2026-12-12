@@ -41,12 +41,9 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
 import { useDismiss } from "../../hooks/useDismiss";
-import { docOf, winOf } from "../../hooks/ownerDocument";
-import { onViewportChange } from "../../hooks/rafThrottle";
-import { nextReopenHidden, scrollPosition } from "./reopenFabLogic";
 
 /**
- * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`,
+ * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`, `bar`,
  * `backdrop`, `panel`, `head`, `actions`, `body`, `footer`).
  */
 export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
@@ -136,11 +133,20 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Textos de plegar/desplegar. */
   labels?: KapiLabelsOverride<KapiContextSlotLabels> | undefined;
   /**
-   * Clases por parte (`root`, `resize`, `inner`, `reopen`, `backdrop`, `panel`, `head`, `actions`):
+   * Clases por parte (`root`, `resize`, `inner`, `reopen`, `bar`, `backdrop`, `panel`, `head`, `actions`):
    * `classNames={{ backdrop: "mi-cortina" }}`. Se suman a las propias, sin reemplazarlas. Cada parte
    * además lleva `data-slot="contextSlot-<parte>"`.
    */
   classNames?: KapiContextSlotClassNames | undefined;
+};
+
+/** Texto del ítem activo (`aria-current="page"`) de un panel: su etiqueta, sin ícono ni aviso. */
+const activeSectionLabel = (root: Element): string | null => {
+  const item = root.querySelector('[aria-current="page"]');
+  if (item === null) return null;
+  const label = item.querySelector(".kapi-ctxitem__label, .kapi-ctxitem__main, .kapi-ctxrec__name") ?? item;
+  const text = label.textContent?.trim() ?? "";
+  return text === "" ? null : text;
 };
 
 /**
@@ -148,16 +154,11 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
  * animación (258px ↔ 44px con botón de reabrir). Móvil: drawer superpuesto con backdrop.
  * Funciona con o sin rail: no depende de él.
  *
- * En móvil, plegado, el botón de reabrir es SIEMPRE un flotante abajo al inicio (al final con
- * `side="right"`), encima de una `KapiBottomNav` fija, de la barra del rail de `KapiShell` y del
- * área segura, en cualquier contenedor; ninguna cabecera lo aloja. Mientras se ve, la raíz publica
- * `--kapi-reopen-space` y el contenido de `KapiShell`/`KapiAppFrame` lo suma al final. Mientras se
- * baja leyendo se corre abajo y se apaga para no tapar el texto, y vuelve al subir, arriba del todo
- * y al final (con el foco puesto no se esconde). Se cambia
- * con variables en `.kapi` (o `brandTheme.tokens`): `--kapi-ctxslot-fab-size` (default
- * `--kapi-tap`), `--kapi-ctxslot-fab-offset` (`--kapi-space-6`), `--kapi-ctxslot-fab-bg`
- * (`--kapi-card`), `--kapi-ctxslot-fab-fg` (`--kapi-muted`), `--kapi-ctxslot-fab-shadow`
- * (`--kapi-shadow-ctxslot-reopen`) y `--kapi-ctxslot-fab-radius` (`--kapi-radius-pill`).
+ * En móvil el panel se reabre con una FILA en el flujo, arriba del contenido (parte `bar`,
+ * `.kapi-ctxslot__bar`): de borde a borde, con el título del panel y la sección actual (el ítem con
+ * `aria-current="page"`, p. ej. «Secciones · Vencidos»). Va fuera del drawer, como hermana del slot,
+ * así que en `KapiShell` y `KapiAppFrame` queda entre la cabecera y el `<main>`; nunca flota, así
+ * que no tapa nada. En escritorio el botón de reabrir sigue en el riel de 44px.
  */
 /** `region` es el nombre del panel (sin `aria-label`); `resize`, el del separador de `resizable`. */
 export type KapiContextSlotLabels = { collapse: string; expand: string; region: string; resize: string };
@@ -325,59 +326,25 @@ export const KapiContextSlot = ({
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
 
-  // En celular, con el panel plegado, el flotante de reabrir se esconde mientras se baja leyendo y
-  // vuelve al subir (`reopenFabLogic.ts`). Lo que scrollea depende de la pantalla: el documento, el
-  // contenido de `KapiShell`/`KapiAppFrame`, o una zona interna que llena la pantalla (una tabla con
-  // `fill`). Se mide la que se movió último.
-  const watchScroll = mobile && !isOpen && !gone;
-  const [scrollHidden, setScrollHidden] = useState(false);
+  // En celular, la fila de reabrir nombra la sección actual: el ítem marcado con
+  // `aria-current="page"` dentro del panel. El panel plegado sigue montado (inerte), así que se lee
+  // del DOM, y un observador la sigue cuando la app cambia el ítem activo.
+  const [section, setSection] = useState<string | null>(null);
   useEffect(() => {
     const el = slotRef.current;
-    const doc = docOf(el);
-    const win = winOf(el);
-    if (!watchScroll || el === null || doc === null || win === null) return;
-    const page = doc.scrollingElement ?? doc.documentElement;
-    // Última posición conocida de cada zona. El documento y el contenido de la cáscara se anotan
-    // de entrada; una zona interna que aparece después arranca en 0, que es donde está al montarse:
-    // así su primer movimiento ya cuenta (una rueda de mouse llega como UN solo evento).
-    const lastTops = new WeakMap<Element, number>();
-    for (const box of [
-      page,
-      ...(el.closest(".kapi")?.querySelectorAll(".kapi-content, .kapi-frame__content") ?? [])
-    ]) {
-      lastTops.set(box, box.scrollTop);
-    }
-    let moved: Element = page;
-    let hidden = false;
-    // `onViewportChange` coalesce a un frame pero no dice QUÉ scrolleó, y eso es lo que hace falta
-    // acá; este listener sólo anota el elemento (sin medir layout) y la decisión va en el frame.
-    const onScroll = (event: Event) => {
-      const target = event.target as Node | null;
-      moved = target !== null && target.nodeType === 1 ? (target as Element) : page;
-      if (!lastTops.has(moved)) lastTops.set(moved, 0);
-    };
-    doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    const stop = onViewportChange(
-      () => {
-        const box = moved;
-        // Sólo cuenta el scroll vertical: una tabla que se corre de costado no lo mueve.
-        if (box.scrollHeight - box.clientHeight <= 0) return;
-        const pos = scrollPosition([box]);
-        const delta = pos.top - (lastTops.get(box) ?? pos.top);
-        lastTops.set(box, pos.top);
-        const next = nextReopenHidden(hidden, { ...pos, delta });
-        if (next === hidden) return;
-        hidden = next;
-        setScrollHidden(next);
-      },
-      { target: win }
-    );
-    return () => {
-      doc.removeEventListener("scroll", onScroll, { capture: true });
-      stop();
-      setScrollHidden(false);
-    };
-  }, [watchScroll]);
+    if (!mobile || el === null || typeof MutationObserver === "undefined") return;
+    const read = () => setSection(activeSectionLabel(el));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(el, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["aria-current"]
+    });
+    return () => mo.disconnect();
+  }, [mobile]);
 
   const expand = useCallback(() => setOpen(true), [setOpen]);
   // Con `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
@@ -477,21 +444,12 @@ export const KapiContextSlot = ({
             onKeyDown={onHandleKey}
           />
         )}
-        {/* Reabrir el panel plegado. En escritorio vive dentro del riel de 44px; en celular el
-            CSS lo saca a un flotante abajo al inicio (al final con `side="right"`), encima de la
-            barra inferior y del área segura, en toda app: ninguna cabecera lo aloja. La raíz
-            publica `--kapi-reopen-space` mientras se ve, y el contenido lo suma a su final para
-            que no tape la última línea (ver `shell.css`). */}
-        {!gone && (
+        {/* Reabrir el panel plegado en escritorio: vive dentro del riel de 44px. En celular no se
+            dibuja: ahí reabre la fila de abajo, fuera del drawer. */}
+        {!gone && !mobile && (
           <button
             type="button"
-            {...slot(
-              CONTEXT_SLOT_SLOTS,
-              "reopen",
-              classNames,
-              "kapi-paneltoggle",
-              watchScroll && scrollHidden && "is-scroll-hidden"
-            )}
+            {...slot(CONTEXT_SLOT_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={expand}
             // Open, the button is only faded out (it fades back in when the panel folds), so
             // `inert` takes it out of the Tab order and the accessibility tree meanwhile.
@@ -510,6 +468,27 @@ export const KapiContextSlot = ({
         onClick={() => setOpen(false)}
         aria-hidden="true"
       />
+      {/* Reabrir en celular: una fila EN EL FLUJO arriba del contenido, no un flotante. Los
+          flotantes tapaban algo (el de arriba, el título; el de abajo, el comienzo de las etiquetas
+          de las tarjetas); una fila en el flujo no puede tapar nada, y nombrar la sección actual
+          además orienta. Va fuera del drawer, como hermana, así el drawer no cambia y conserva su
+          animación; el CSS la sube arriba (`order: -1`) en la columna de `KapiShell`/`KapiAppFrame`. */}
+      {mobile && (
+        <button
+          type="button"
+          {...slot(CONTEXT_SLOT_SLOTS, "bar", classNames, right && "kapi-ctxslot__bar--right")}
+          onClick={expand}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+        >
+          <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
+          <span className="kapi-ctxslot__bartext">
+            {title}
+            {section !== null && ` · ${section}`}
+          </span>
+          <span className="kapi-sr-only"> ({tx.expand})</span>
+        </button>
+      )}
     </>
   );
 };

@@ -1276,7 +1276,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   contextSlot: (m) => ({
     // `resize` existe sólo con `resizable`, abierto y en escritorio; `reopen` sale con el modo plegado
-    // por defecto (`hidden`); `body` y `footer` sólo con la prop `footer`.
+    // por defecto (`hidden`); `body` y `footer` sólo con la prop `footer`; `bar` sólo en celular.
     renders: [
       {
         ui: (
@@ -1284,6 +1284,10 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             panel
           </KapiContextSlot>
         )
+      },
+      {
+        ui: <KapiContextSlot title="Filtros" classNames={m} />,
+        after: () => aCelular()
       }
     ]
   }),

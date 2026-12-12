@@ -67,14 +67,9 @@
      both themes. `--kapi-frame-gutter: auto` turns it off. */
   scrollbar-gutter: var(--kapi-frame-gutter, stable);
   padding: var(--kapi-frame-pad, var(--kapi-space-8));
-  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root, and so
-     does the floating reopen button of a collapsed `KapiContextSlot` on phone
-     (`--kapi-reopen-space`, see `shell.css`): the end of the content stays above both. Without
-     them the variables are 0. */
-  padding-bottom: calc(
-    var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px) +
-      var(--kapi-reopen-space, 0px)
-  );
+  /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root: the
+     end of the content stays above it. Without it the variable is 0. */
+  padding-bottom: calc(var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px));
 }
 /*
  * Con un hijo que pide llenar (`KapiStack fill`, `KapiTable fill`) el contenido pasa a columna flex,
@@ -256,16 +251,6 @@
    */
   .kapi .kapi-frame__body {
     flex-direction: column;
-  }
-
-  /*
-   * El flotante que reabre un panel plegado se apoya sobre la barra del riel sólo si encuentra
-   * `--kapi-ctxslot-fab-floor`. `navigation.css` la define para el riel hijo directo de la raíz
-   * (`KapiShell`); en el marco el riel es hijo del cuerpo y el flotante quedaba encima del primer
-   * ítem de la barra. Misma regla y mismo token, un nivel más abajo.
-   */
-  .kapi .kapi-frame__body:has(> .kapi-rail) {
-    --kapi-ctxslot-fab-floor: calc(var(--kapi-rail-bar-h) + env(safe-area-inset-bottom, 0px));
   }
 
   .kapi .kapi-frame--fijo > .kapi-frame__header {

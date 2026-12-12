@@ -93,6 +93,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapisel__opt-body": "contenedor interno del texto de la opción; se retoca desde `option`",
   "kapisel__group-list": "`<ul role=group>` estructural; se retoca desde `group`",
   kapisel__sr: "texto sólo para lectores de pantalla",
+  "kapi-ctxslot__bartext":
+    "envoltorio del título y la sección dentro de la fila `bar`, sólo para cortar con puntos suspensivos; se retoca desde `bar`",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
   "kapi-accesscard__sr":
@@ -451,6 +453,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     resize: "kapi-ctxslot__resize",
     inner: "kapi-ctxslot__inner",
     reopen: "kapi-ctxslot__reopen",
+    bar: "kapi-ctxslot__bar",
     backdrop: "kapi-ctxslot__backdrop",
     panel: "kapi-ctxpanel",
     head: "kapi-ctxpanel__head",

@@ -4,6 +4,7 @@ import { axe } from "../../test/axe";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
 import { setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiPanelItem, KapiPanelList } from "./KapiPanelParts";
 import { KapiAppBar } from "./KapiAppBar";
 import { KapiAppFrame } from "./KapiAppFrame";
 import { KapiContextSlot } from "./KapiContextSlot";
@@ -11,16 +12,19 @@ import { KapiPageHeader } from "./KapiPageHeader";
 import { KapiShell } from "./KapiShell";
 
 /*
- * Reabrir el panel plegado en celular: UN botón flotante, el del propio slot, en el mismo lugar en
- * toda app (abajo al inicio, encima de la barra inferior). Ninguna cabecera lo aloja y la cáscara
- * no reserva una fila arriba para él.
+ * Reabrir el panel plegado en celular: UNA fila en el flujo, arriba del contenido, con el título del
+ * panel y la sección actual («Filtros · Vencidos»). Antes era un flotante abajo al inicio, y tapaba
+ * el comienzo de las etiquetas de las tarjetas que pasaban por debajo; antes todavía, un flotante
+ * arriba que tapaba el título. Lo que tapaba era FLOTAR: una fila en el flujo no puede tapar nada,
+ * y nombrar la sección actual además orienta. El drawer no cambia: la fila va FUERA de él (hermana
+ * de la raíz del slot), así el drawer conserva su animación.
  *
- * Lo que no se prueba acá: dónde queda y que no tape la última línea. Eso es CSS y jsdom no aplica
- * estilos; lo mira `src/styles/reopenFab.test.ts` en la fuente y las baselines de celular.
+ * Lo que no se prueba acá: que quede arriba y no flote. Eso es CSS (jsdom no aplica estilos); lo
+ * mira `src/styles/reopenFab.test.ts` en la fuente, y las baselines de celular.
  */
 
-const botones = () => document.querySelectorAll('button[aria-label="Desplegar panel"]');
-const flotante = () => document.querySelector(".kapi-ctxslot__reopen");
+const botones = () => document.querySelectorAll("button.kapi-ctxslot__bar, button.kapi-ctxslot__reopen");
+const fila = () => document.querySelector<HTMLButtonElement>(".kapi-ctxslot__bar");
 const slotEl = () => document.querySelector(".kapi-ctxslot") as HTMLElement;
 
 const aCelular = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
@@ -53,16 +57,17 @@ const contenedores = {
   "slot suelto": panel
 };
 
-describe("reabrir el panel plegado en celular: siempre el flotante del slot", () => {
+describe("reabrir el panel plegado en celular: una fila en el flujo, fuera del drawer", () => {
   for (const [nombre, arbol] of Object.entries(contenedores)) {
-    it(`${nombre}: un solo botón, el flotante del slot, con aria-expanded y aria-controls`, async () => {
+    it(`${nombre}: un solo control, la fila, con el título en su nombre, aria-expanded y aria-controls`, async () => {
       const { container } = renderKapi(arbol);
       aCelular();
 
-      expect(botones(), "tiene que haber exactamente un botón de reabrir").toHaveLength(1);
-      const boton = flotante();
-      expect(boton, "el botón es el flotante del slot").not.toBeNull();
-      expect(boton).toBe(botones()[0]);
+      expect(botones(), "tiene que haber exactamente un control de reabrir").toHaveLength(1);
+      const boton = fila();
+      expect(boton, "el control es la fila").not.toBeNull();
+      expect(boton).toHaveAccessibleName(/Filtros/);
+      expect(boton).toHaveAccessibleName(/Desplegar panel/);
       expect(boton).toHaveAttribute("aria-expanded", "false");
       expect(boton).toHaveAttribute("aria-controls", slotEl().id);
       expect(slotEl().id).not.toBe("");
@@ -70,33 +75,54 @@ describe("reabrir el panel plegado en celular: siempre el flotante del slot", ()
     });
   }
 
-  it("ninguna cabecera ni la cáscara lo alojan ni le reservan lugar", () => {
-    renderKapi(
-      <KapiShell panel={panel}>
-        <KapiPageHeader title="Una página" />
-      </KapiShell>
-    );
+  it("va fuera del drawer: no es descendiente de la raíz del slot, que no se movió", () => {
+    renderKapi(<KapiShell panel={panel}>x</KapiShell>);
     aCelular();
-
-    expect(document.querySelector(".kapi-pageheader .kapi-paneltoggle")).toBeNull();
-    expect(document.querySelector(".kapi-content > .kapi-paneltoggle")).toBeNull();
-    expect(document.querySelector(".kapi-pageheader__reopen")).toBeNull();
-    expect(document.querySelector(".kapi-content__reopen")).toBeNull();
+    expect(slotEl().contains(fila())).toBe(false);
+    expect(slotEl().querySelector(".kapi-ctxslot__reopen")).toBeNull();
+    // El drawer sigue siendo el mismo nodo de siempre, con sus clases de plegado.
+    expect(slotEl()).toHaveClass("kapi-ctxslot", "is-collapsed");
   });
 
-  it("la KapiAppBar del marco no lo aloja: sin `leading` propio no dibuja la zona", () => {
+  it("en KapiShell y KapiAppFrame queda antes del contenido en el orden del documento (y de Tab)", () => {
     renderKapi(
       <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
         <p>Una página.</p>
       </KapiAppFrame>
     );
     aCelular();
-
-    expect(document.querySelector(".kapi-appbar .kapi-paneltoggle")).toBeNull();
-    expect(document.querySelector(".kapi-appbar__leading")).toBeNull();
+    const main = document.querySelector("main") as HTMLElement;
+    expect(fila()!.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("tocarlo abre el panel", () => {
+  it("nombra la sección actual: el ítem con aria-current, después del título", () => {
+    renderKapi(
+      <KapiShell
+        panel={
+          <KapiContextSlot title="Campus">
+            <KapiPanelList>
+              <KapiPanelItem>Sedes</KapiPanelItem>
+              <KapiPanelItem active>Vínculos de mesas</KapiPanelItem>
+            </KapiPanelList>
+          </KapiContextSlot>
+        }
+      >
+        x
+      </KapiShell>
+    );
+    aCelular();
+    expect(fila()).toHaveTextContent("Campus · Vínculos de mesas");
+    expect(fila()).toHaveAccessibleName(/^Campus · Vínculos de mesas/);
+  });
+
+  it("sin ítem activo muestra sólo el título", () => {
+    renderKapi(panel);
+    aCelular();
+    expect(fila()).toHaveTextContent(/^Filtros/);
+    expect(fila()).not.toHaveTextContent("·");
+  });
+
+  it("tocarla abre el panel, y sigue en su lugar con aria-expanded=true", () => {
     renderKapi(
       <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
         <p>Una página.</p>
@@ -105,13 +131,13 @@ describe("reabrir el panel plegado en celular: siempre el flotante del slot", ()
     aCelular();
     expect(slotEl()).toHaveClass("is-collapsed");
 
-    act(() => (flotante() as HTMLButtonElement).click());
+    act(() => fila()!.click());
 
     expect(slotEl()).not.toHaveClass("is-collapsed");
-    expect(flotante()).toHaveAttribute("aria-expanded", "true");
+    expect(fila()).toHaveAttribute("aria-expanded", "true");
   });
 
-  it('con side="right" sigue siendo el flotante del propio slot', () => {
+  it('con side="right" también es la fila, fuera del slot', () => {
     renderKapi(
       <KapiShell
         panelRight={
@@ -126,12 +152,26 @@ describe("reabrir el panel plegado en celular: siempre el flotante del slot", ()
     aCelular();
 
     expect(botones()).toHaveLength(1);
-    expect(document.querySelector(".kapi-ctxslot--right > .kapi-ctxslot__reopen")).not.toBeNull();
+    expect(fila()).toHaveAccessibleName(/Detalle/);
+    expect(slotEl().contains(fila())).toBe(false);
+  });
+
+  it("ninguna cabecera lo aloja", () => {
+    renderKapi(
+      <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
+        <KapiPageHeader title="Una página" />
+      </KapiAppFrame>
+    );
+    aCelular();
+
+    expect(document.querySelector(".kapi-appbar .kapi-ctxslot__bar")).toBeNull();
+    expect(document.querySelector(".kapi-pageheader .kapi-ctxslot__bar")).toBeNull();
+    expect(document.querySelector(".kapi-appbar__leading")).toBeNull();
   });
 });
 
 describe("reabrir el panel plegado en escritorio: sin cambios", () => {
-  it("el botón sigue dentro del riel del panel y no aparece en las cabeceras", () => {
+  it("el botón sigue dentro del riel del panel, y no hay fila", () => {
     renderKapi(
       <KapiAppFrame header={<KapiAppBar title="Producto" />} panel={panel}>
         <KapiPageHeader title="Una página" />
@@ -141,6 +181,7 @@ describe("reabrir el panel plegado en escritorio: sin cambios", () => {
 
     expect(slotEl().querySelector(":scope > .kapi-ctxslot__reopen")).not.toBeNull();
     expect(botones()).toHaveLength(1);
+    expect(fila()).toBeNull();
     expect(document.querySelector(".kapi-appbar .kapi-paneltoggle")).toBeNull();
     expect(document.querySelector(".kapi-pageheader .kapi-paneltoggle")).toBeNull();
   });

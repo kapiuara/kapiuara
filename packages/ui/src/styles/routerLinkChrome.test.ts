@@ -66,11 +66,11 @@ describe("`KapiAppFrame`: el contenido es el bloque contenedor de sus absolutos"
 });
 
 describe("KapiAppFrame reserva el lugar de KapiBottomNav", () => {
-  it("el contenido suma `--kapi-bottomnav-space` y `--kapi-reopen-space` a su relleno de abajo (0 sin barra)", () => {
+  it("el contenido suma `--kapi-bottomnav-space` a su relleno de abajo (0 sin barra)", () => {
     const frame = leer("layout", "KapiAppFrame.css");
     const regla = cuerpo(frame, ".kapi .kapi-frame__content") ?? "";
     expect(regla).toMatch(
-      /padding-bottom:\s*calc\(\s*var\(--kapi-frame-pad, var\(--kapi-space-8\)\)\s*\+\s*var\(--kapi-bottomnav-space, 0px\)\s*\+\s*var\(--kapi-reopen-space, 0px\)\s*\)/
+      /padding-bottom:\s*calc\(\s*var\(--kapi-frame-pad, var\(--kapi-space-8\)\)\s*\+\s*var\(--kapi-bottomnav-space, 0px\)\s*\)/
     );
   });
 });

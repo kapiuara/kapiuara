@@ -75,8 +75,7 @@
   @media (max-width: 768px) {
     flex-direction: column;
 
-    /* Panel contextual → drawer superpuesto (no empuja el contenido). Se anima con
-       `left` y no con transform: un ancestro con transform atraparía al botón fixed. */
+    /* Panel contextual → drawer superpuesto (no empuja el contenido). Se anima con `left`. */
     .kapi-ctxslot {
       position: fixed;
       z-index: var(--kapi-z-drawer);
@@ -141,11 +140,8 @@
       display: none;
     }
 
-    /* El flotante de reabrir un panel plegado (navigation.css) publica `--kapi-reopen-space`
-       mientras se ve; el contenido lo suma al final para que no tape la última línea. */
     .kapi-content {
       padding: var(--kapi-space-8) var(--kapi-space-7);
-      padding-bottom: calc(var(--kapi-space-8) + var(--kapi-reopen-space, 0px));
       gap: var(--kapi-space-6);
     }
     .kapi-title {
@@ -154,10 +150,8 @@
   }
 
   @media (max-width: 480px) {
-    /* A 390px esta regla es la que manda: también suma el lugar del flotante de reabrir. */
     .kapi-content {
       padding: var(--kapi-space-7) var(--kapi-space-6);
-      padding-bottom: calc(var(--kapi-space-7) + var(--kapi-reopen-space, 0px));
     }
     .kapi-ctxmenu {
       max-width: calc(100vw - 16px);
