@@ -14,8 +14,10 @@
   align-items: center;
   gap: var(--kapi-space-4);
 }
+/* Small basis, grows into the spare width: a wrapping row breaks by BASIS before anything shrinks,
+   so with a wide basis the actions dropped alone onto a second row while the search stayed wide. */
 .kapi .kapi-filterbar__search {
-  flex: 1 1 14rem;
+  flex: 1 1 9rem;
   min-width: 0;
   max-width: 22rem;
   display: flex;
