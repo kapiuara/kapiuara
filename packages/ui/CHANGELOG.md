@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.15.2 — 2026-12-12
+
+### Corregido
+
+- **`prose.css`: los links de un texto se ven todos iguales.** Dentro de `.kapi-prose`, un
+  `kapi-link` (el link compacto de migas y acciones de tabla, chico y en negrita) ahora se lee como
+  un `<a>` sin clase: tinta del tema, subrayado, con el tamaño y el peso de la frase. Un artículo ya
+  no mezcla dos clases de link. Los botones dibujados como `<a>` (`kapi-btn`) no cambian.
+
 ## 2.15.1 — 2026-12-12
 
 ### Corregido
