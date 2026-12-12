@@ -263,7 +263,16 @@ export function KapiAppLauncher<Id extends string = string>({
     const content = (
       <>
         <span {...slot(APP_LAUNCHER_SLOTS, "icon", classNames)} aria-hidden="true">
-          {item.image ? <img src={item.image} alt="" /> : item.icon}
+          {/* Sin ícono ni logo, la inicial: un tile vacío con sólo el nombre no se reconoce de un vistazo. */}
+          {item.image ? (
+            <img src={item.image} alt="" />
+          ) : (
+            (item.icon ?? (
+              <span {...slot(APP_LAUNCHER_SLOTS, "initial", classNames)}>
+                {item.label.trim().charAt(0).toUpperCase()}
+              </span>
+            ))
+          )}
         </span>
         <span {...slot(APP_LAUNCHER_SLOTS, "label", classNames)}>{item.label}</span>
         {item.unavailable && <span {...slot(APP_LAUNCHER_SLOTS, "dot", classNames)} aria-hidden="true" />}

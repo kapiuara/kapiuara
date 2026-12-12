@@ -14,6 +14,7 @@ export const APP_LAUNCHER_SLOTS = defineSlots("appLauncher", {
   grid: "kapi-launcher__grid",
   tile: "kapi-launcher__tile",
   icon: "kapi-launcher__icon",
+  initial: "kapi-launcher__initial",
   label: "kapi-launcher__label",
   dot: "kapi-launcher__dot"
 } as const);

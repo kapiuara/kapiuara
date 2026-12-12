@@ -271,3 +271,21 @@ describe("KapiAppLauncher · loading and error", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Apps failed");
   });
 });
+
+describe("KapiAppLauncher: app sin ícono ni logo", () => {
+  it("muestra la inicial de su nombre en vez de un tile vacío", async () => {
+    const { user } = renderKapi(
+      <KapiAppLauncher
+        items={[
+          { id: "wiki", label: "wiki interna" },
+          { id: "agenda", label: "Agenda", icon: <svg /> }
+        ]}
+      />
+    );
+    await openLauncher(user);
+    const iconos = document.querySelectorAll(".kapi-launcher__icon");
+    expect(iconos[0]).toHaveTextContent(/^W$/);
+    expect(iconos[0]?.querySelector(".kapi-launcher__initial")).not.toBeNull();
+    expect(iconos[1]?.querySelector(".kapi-launcher__initial")).toBeNull();
+  });
+});
