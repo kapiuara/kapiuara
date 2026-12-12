@@ -160,6 +160,37 @@ describe("KapiCard tone y borde", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("`tone` se marca con un punto por defecto, sin nodos extra ni texto para lectores", () => {
+    const { container } = renderKapi(
+      <KapiCard title="Deuda pendiente" tone="warning">
+        x
+      </KapiCard>
+    );
+    const card = container.querySelector(".kapi-card");
+    expect(card).toHaveClass("kapi-card--tone-warning", "kapi-card--mark-dot");
+    expect(card?.querySelector('[data-slot="card-title"]')).toHaveTextContent(/^Deuda pendiente$/);
+    expect(card?.querySelectorAll("[aria-hidden]")).toHaveLength(0);
+  });
+
+  it("`toneMark` elige outline o stripe, y se combina con `selected` e `interactive`", () => {
+    const { container } = renderKapi(
+      <>
+        <KapiCard tone="danger" toneMark="outline" selected>
+          a
+        </KapiCard>
+        <KapiCard tone="danger" toneMark="stripe" interactive>
+          b
+        </KapiCard>
+        <KapiCard toneMark="stripe">c</KapiCard>
+      </>
+    );
+    const [outline, stripe, sinTono] = container.querySelectorAll(".kapi-card");
+    expect(outline).toHaveClass("kapi-card--mark-outline", "kapi-card--selected");
+    expect(outline).not.toHaveClass("kapi-card--mark-dot");
+    expect(stripe).toHaveClass("kapi-card--mark-stripe", "kapi-card--interactive");
+    expect(sinTono?.className).not.toMatch(/kapi-card--mark-/);
+  });
+
   it("`bordered` dibuja el borde neutro y se combina con `selected`", () => {
     const { container } = renderKapi(
       <KapiCard bordered selected>

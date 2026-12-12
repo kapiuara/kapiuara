@@ -10,14 +10,26 @@ export const CardDemo = () => (
     title="Card"
     subtitle="KapiCard por props (title/actions/footer) o por composición de sus piezas."
   >
-    <SectionTitle>tone y bordered · borde del tono o línea fina</SectionTitle>
+    <SectionTitle>tone y toneMark · punto (por defecto), outline o stripe</SectionTitle>
     <div className="kapi-row">
-      <KapiCard title="Deuda pendiente" titleAs="h3" tone="warning">
+      <KapiCard
+        title="Deuda pendiente"
+        titleAs="h3"
+        tone="warning"
+        actions={<KapiBadge tone="warning">Vencida</KapiBadge>}
+      >
         Tienes dos cuotas vencidas.
       </KapiCard>
-      <KapiCard title="Trámite rechazado" titleAs="h3" tone="danger">
+      <KapiCard title="Trámite rechazado" titleAs="h3" tone="danger" toneMark="outline">
         Falta el certificado de estudios.
       </KapiCard>
+      <KapiCard title="Pago confirmado" titleAs="h3" tone="success" toneMark="stripe">
+        Se acreditó la cuota de diciembre.
+      </KapiCard>
+      <KapiCard tone="info">Sin cabecera: el punto va en la esquina del final.</KapiCard>
+    </div>
+    <SectionTitle>bordered · línea fina</SectionTitle>
+    <div className="kapi-row">
       <KapiCard title="Sin sombra" titleAs="h3" bordered>
         Línea fina alrededor.
       </KapiCard>
