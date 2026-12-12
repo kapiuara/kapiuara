@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.16.0 — 2026-12-12
+
+### Agregado
+
+- **`KapiAppLauncher`: una app sin ícono ni logo muestra su inicial.** Antes el tile quedaba vacío
+  con sólo el nombre abajo, difícil de reconocer de un vistazo (pasa con la lista que entrega un
+  portal cuando una app no tiene logo). La inicial va en un círculo suave con la tinta del tema;
+  parte nueva `initial` (`.kapi-launcher__initial`, `classNames.initial`).
+
 ## 2.15.2 — 2026-12-12
 
 ### Corregido
