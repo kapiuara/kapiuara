@@ -14,6 +14,7 @@ import {
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
   clampColumnWidth,
+  columnText,
   DEFAULT_MIN_COLUMN_WIDTH,
   resizeColumn,
   RESIZE_KEY_STEP,
@@ -239,7 +240,8 @@ export const useColumnResize = <T,>({
 
   const resizeHandle = (c: KapiTableColumn<T>): ReactNode => {
     if (!isResizable(c)) return null;
-    const label = typeof c.label === "string" ? ` ${c.label}` : "";
+    const text = columnText(c);
+    const label = text === undefined ? "" : ` ${text}`;
     return (
       <div
         role="separator"

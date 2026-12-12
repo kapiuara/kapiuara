@@ -1,5 +1,21 @@
 # Changelog — @kapiuara/ui
 
+## 2.12.0 — 2026-12-12
+
+### Agregado
+
+- **`KapiTable` / `KapiDataTable`: columna `textLabel`.** El nombre en texto de una columna cuyo
+  `label` no es texto (una abreviatura con tooltip, un ícono). La tabla lo usa donde necesita texto:
+  la etiqueta de la fila en la tarjeta del teléfono, el encabezado del CSV, el menú de columnas y los
+  nombres accesibles de ordenar y redimensionar. Antes esa fila de la tarjeta quedaba sin etiqueta y
+  el CSV usaba la `key`. Con un `label` de texto no hace falta, y el `label` gana.
+
+### Corregido
+
+- **Columna `tight` ordenable.** En un encabezado ordenable la sangría vive en el botón de ordenar,
+  no en la celda: `tight` recortaba la celda y dejaba el botón con 18px por lado, así que la columna
+  costaba unos 60px más que su rótulo. Ahora recorta los dos.
+
 ## 2.11.1 — 2026-12-12
 
 ### Corregido
