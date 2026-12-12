@@ -115,6 +115,26 @@ describe("reabrir el panel plegado en celular: una fila en el flujo, fuera del d
     expect(fila()).toHaveAccessibleName(/^Campus · Vínculos de mesas/);
   });
 
+  it("si la sección se llama como el panel, la nombra una sola vez", () => {
+    renderKapi(
+      <KapiShell
+        panel={
+          <KapiContextSlot title="Personas">
+            <KapiPanelList>
+              <KapiPanelItem active>Personas</KapiPanelItem>
+              <KapiPanelItem>Inscripciones</KapiPanelItem>
+            </KapiPanelList>
+          </KapiContextSlot>
+        }
+      >
+        x
+      </KapiShell>
+    );
+    aCelular();
+    expect(fila()).not.toHaveTextContent("·");
+    expect(fila()).toHaveAccessibleName(/^Personas\s*\(/);
+  });
+
   it("sin ítem activo muestra sólo el título", () => {
     renderKapi(panel);
     aCelular();
