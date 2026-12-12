@@ -3,6 +3,9 @@ import type { KapiTone } from "../tone";
 /** Tonos del borde de una card: el neutro es `bordered`, sin tono. */
 export type KapiCardTone = Extract<KapiTone, "primary" | "success" | "info" | "warning" | "danger">;
 
+/** Cómo se marca el tono de una card: punto de estado, borde del tono o filo al inicio. */
+export type KapiCardToneMark = "dot" | "outline" | "stripe";
+
 /** Clases de KapiCard: base `.kapi-card` + padding del `.kapi-panelcard` salvo `flush`. */
 export const cardClasses = ({
   flush = false,
@@ -11,6 +14,7 @@ export const cardClasses = ({
   selected = false,
   bordered = false,
   tone,
+  toneMark = "dot",
   className = ""
 }: {
   flush?: boolean | undefined;
@@ -19,6 +23,7 @@ export const cardClasses = ({
   selected?: boolean | undefined;
   bordered?: boolean | undefined;
   tone?: KapiCardTone | undefined;
+  toneMark?: KapiCardToneMark | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
@@ -30,6 +35,7 @@ export const cardClasses = ({
     selected && "kapi-card--selected",
     bordered && "kapi-card--bordered",
     tone !== undefined && `kapi-card--tone-${tone}`,
+    tone !== undefined && `kapi-card--mark-${toneMark}`,
     className
   ]
     .filter(Boolean)

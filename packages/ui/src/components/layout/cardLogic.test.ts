@@ -15,7 +15,23 @@ describe("cardClasses", () => {
   });
   it("bordered dibuja el borde; tone lo tiñe con el color del tono", () => {
     expect(cardClasses({ bordered: true })).toBe("kapi-card kapi-panelcard kapi-card--bordered");
-    expect(cardClasses({ tone: "danger" })).toBe("kapi-card kapi-panelcard kapi-card--tone-danger");
+    expect(cardClasses({ tone: "danger" })).toBe(
+      "kapi-card kapi-panelcard kapi-card--tone-danger kapi-card--mark-dot"
+    );
+  });
+  it("toneMark: el punto por defecto; outline y stripe a pedido", () => {
+    expect(cardClasses({ tone: "info", toneMark: "dot" })).toBe(
+      "kapi-card kapi-panelcard kapi-card--tone-info kapi-card--mark-dot"
+    );
+    expect(cardClasses({ tone: "info", toneMark: "outline" })).toBe(
+      "kapi-card kapi-panelcard kapi-card--tone-info kapi-card--mark-outline"
+    );
+    expect(cardClasses({ tone: "info", toneMark: "stripe" })).toBe(
+      "kapi-card kapi-panelcard kapi-card--tone-info kapi-card--mark-stripe"
+    );
+  });
+  it("toneMark sin tone no marca nada", () => {
+    expect(cardClasses({ toneMark: "stripe" })).toBe("kapi-card kapi-panelcard");
   });
 });
 

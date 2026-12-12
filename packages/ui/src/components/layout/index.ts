@@ -54,6 +54,7 @@ export type {
   KapiCardTitleElement,
   KapiCardTone
 } from "./KapiCard";
+export type { KapiCardToneMark } from "./cardLogic";
 export { KapiDivider } from "./KapiDivider";
 export type { KapiDividerClassNames, KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";

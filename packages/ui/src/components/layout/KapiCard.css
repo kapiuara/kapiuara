@@ -105,17 +105,47 @@
   .kapi-panelcard.kapi-card--bordered {
     border: var(--kapi-card-border, 1px solid var(--kapi-line));
   }
-  /* `tone`: borde del color suave del tono y un filo de acento al inicio, con los tokens del tono
-     (que ya traen su override oscuro). Va antes de `selected` para que la elegida gane el borde. */
-  .kapi-panelcard:is(
-    .kapi-card--tone-primary,
-    .kapi-card--tone-success,
-    .kapi-card--tone-info,
-    .kapi-card--tone-warning,
-    .kapi-card--tone-danger
-  ) {
+  /* `tone` + `toneMark`: el tono sólo define sus dos colores (abajo); cómo se dibuja lo dice la
+     marca, que el componente pone sólo cuando hay tono. Las marcas van antes de `selected` para que
+     la elegida gane el borde. Los tokens del tono ya traen su override oscuro.
+     `stripe`: borde del color suave del tono y filo de acento al inicio (el aspecto anterior). */
+  .kapi-panelcard.kapi-card--mark-stripe {
     border: 1px solid var(--kapi-card-tone-border);
     border-inline-start: 3px solid var(--kapi-card-tone);
+  }
+  /* `outline`: la card neutra con un borde fino del color pleno del tono, sin filo ni fondo. */
+  .kapi-panelcard.kapi-card--mark-outline {
+    border: 1px solid var(--kapi-card-tone);
+  }
+  /* `dot` (el de por defecto): la card queda neutra y un punto de estado del color del tono la marca.
+     Es un pseudo-elemento: decorativo, sin nodo ni texto para lectores de pantalla. Con título va
+     delante del texto, centrado en la línea; con cabecera sin título (sólo acciones), al inicio de la
+     cabecera; sin cabecera, en la esquina del final, dentro del relleno (propiedades lógicas: en RTL
+     pasa a la izquierda). El ancho sale de `aspect-ratio` para no fijar un alto en px. */
+  .kapi-panelcard.kapi-card--mark-dot > .kapi-panelcard__head > [data-slot="card-title"]::before,
+  .kapi-panelcard.kapi-card--mark-dot > .kapi-panelcard__head:not(:has(> [data-slot="card-title"]))::before,
+  .kapi-panelcard.kapi-card--mark-dot:not(:has(> .kapi-panelcard__head))::before {
+    content: "";
+    width: 10px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--kapi-card-tone);
+  }
+  .kapi-panelcard.kapi-card--mark-dot > .kapi-panelcard__head > [data-slot="card-title"]::before {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: var(--kapi-space-4);
+  }
+  .kapi-panelcard.kapi-card--mark-dot > .kapi-panelcard__head:not(:has(> [data-slot="card-title"]))::before {
+    flex-shrink: 0;
+  }
+  .kapi-panelcard.kapi-card--mark-dot:not(:has(> .kapi-panelcard__head)) {
+    position: relative;
+  }
+  .kapi-panelcard.kapi-card--mark-dot:not(:has(> .kapi-panelcard__head))::before {
+    position: absolute;
+    inset-block-start: var(--kapi-space-4);
+    inset-inline-end: var(--kapi-space-4);
   }
   .kapi-card--tone-primary {
     --kapi-card-tone: var(--kapi-primary);

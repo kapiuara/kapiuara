@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.17.0 — 2026-12-12
+
+### Cambiado
+
+- **`KapiCard tone`: la marca por defecto pasa del filo de color a un punto de estado.** Hasta
+  2.16.0 una card con `tone` llevaba un filo de 3px al inicio y el borde teñido, un aspecto que se
+  leía como plantilla. Ahora la card queda neutra (su borde y su fondo de siempre) y un punto de
+  10px del color del tono va delante del título; sin título, al inicio de la cabecera, y sin
+  cabecera, en la esquina del final dentro del relleno (sigue a RTL). Prop nueva
+  **`toneMark`**: `"dot"` (por defecto), `"outline"` (borde de 1px del color pleno del tono) o
+  `"stripe"`. **Para conservar el aspecto anterior, `toneMark="stripe"`.** Clases nuevas
+  `kapi-card--mark-dot|outline|stripe`, que el componente pone sólo cuando hay `tone`; la clase
+  `kapi-card--tone-*` ya no dibuja borde por sí sola, sólo define los colores. La marca es
+  decorativa: el estado tiene que decirlo el contenido (un `KapiBadge`, el texto).
+
 ## 2.16.0 — 2026-12-12
 
 ### Agregado

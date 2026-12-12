@@ -1,5 +1,11 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-import { cardActionLinkAttrs, cardClasses, hasCardHeader, type KapiCardTone } from "./cardLogic";
+import {
+  cardActionLinkAttrs,
+  cardClasses,
+  hasCardHeader,
+  type KapiCardTone,
+  type KapiCardToneMark
+} from "./cardLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -112,11 +118,20 @@ export type KapiCardProps = DivProps & {
    */
   bordered?: boolean | undefined;
   /**
-   * Tiñe la card con un tono: borde del color suave del tono y un filo de acento al inicio. Para una
-   * card que dice algo de su estado (una deuda, un trámite rechazado). Es sólo el aspecto: el
-   * estado también tiene que estar en el texto. Implica el borde, sin pedir `bordered`.
+   * Marca la card con un tono, para una card que dice algo de su estado (una deuda, un trámite
+   * rechazado). Cómo se dibuja lo elige `toneMark` (por defecto, un punto de estado). Es sólo el
+   * aspecto: el estado también tiene que estar en el contenido (un `KapiBadge`, el texto).
    */
   tone?: KapiCardTone | undefined;
+  /**
+   * Cómo se marca el `tone` (sin `tone` no hace nada). `"dot"`: la card queda neutra y un punto del
+   * color del tono va delante del título (sin título, en la esquina del final). `"outline"`: borde
+   * de 1px del color del tono. `"stripe"`: borde suave del tono y filo de acento al inicio (el
+   * aspecto anterior a 2.17.0). La marca es decorativa (no la leen los lectores de pantalla): el
+   * estado lo dice el contenido, p. ej. un `KapiBadge`.
+   * @default "dot"
+   */
+  toneMark?: KapiCardToneMark | undefined;
   /**
    * Dibuja OTRO elemento con las clases y el contenido de la card, como en `KapiButton`: un enlace
    * (`<a href>`), el `<Link>` del router, un `<article>` o un `<section>`. Se le suman `className`,
@@ -147,6 +162,7 @@ export function KapiCard({
   selected = false,
   bordered = false,
   tone,
+  toneMark,
   className,
   classNames,
   children,
@@ -175,7 +191,7 @@ export function KapiCard({
       CARD_SLOTS,
       "root",
       classNames,
-      cardClasses({ flush, responsive, interactive, selected, bordered, tone, className })
+      cardClasses({ flush, responsive, interactive, selected, bordered, tone, toneMark, className })
     )
   };
   return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);
