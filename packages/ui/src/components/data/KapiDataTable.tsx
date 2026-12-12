@@ -251,7 +251,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   const cellSlots = {
     cell: slot(DATA_TABLE_SLOTS, "cell", classNames),
     value: slot(DATA_TABLE_SLOTS, "cellValue", classNames),
-    copy: slot(DATA_TABLE_SLOTS, "cellCopy", classNames)
+    copy: slot(DATA_TABLE_SLOTS, "cellCopy", classNames),
+    secondary: slot(DATA_TABLE_SLOTS, "cellSecondary", classNames)
   };
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;

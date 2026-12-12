@@ -43,6 +43,11 @@
     border-radius: 50%;
     background: currentColor;
   }
+  /* `pulse`: el punto late mientras algo está en curso. No es un loop de "cargando": con movimiento
+     reducido queda quieto, que es lo que hace el gate general de kapi.css. */
+  .kapi-badge--pulse > .kapi-badge__dot {
+    animation: kapi-pulse 1.6s ease-in-out infinite;
+  }
 
   .kapi-badge--neutral {
     background: var(--kapi-neutral-bg);

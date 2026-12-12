@@ -534,7 +534,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       cell: {
         cell: slot(TABLE_SLOTS, "cell", classNames),
         value: slot(TABLE_SLOTS, "cellValue", classNames),
-        copy: slot(TABLE_SLOTS, "cellCopy", classNames)
+        copy: slot(TABLE_SLOTS, "cellCopy", classNames),
+        secondary: slot(TABLE_SLOTS, "cellSecondary", classNames)
       },
       expandButton: slot(TABLE_SLOTS, "expandButton", classNames),
       rowActions: slot(TABLE_SLOTS, "rowActions", classNames),
@@ -549,6 +550,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       classNames?.cell,
       classNames?.cellValue,
       classNames?.cellCopy,
+      classNames?.cellSecondary,
       classNames?.expandButton,
       classNames?.rowActions,
       classNames?.rowMenuButton

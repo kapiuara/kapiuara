@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.11.0 — 2026-12-12
+
+### Agregado
+
+- **`KapiTable` / `KapiDataTable`: columna `wrap`.** La celda y el encabezado parten líneas sin
+  absorber el ancho sobrante, que es lo que hace `flex`. Varias columnas pueden llevarlo; con `width`,
+  ese ancho es el mínimo. Antes sólo la columna `flex` partía líneas y una tabla con dos textos largos
+  se desplazaba de costado.
+- **Columna `tight`.** Recorta la sangría horizontal de una columna de un ícono o un estado corto.
+- **Columna `secondary`.** Segunda línea apagada debajo del valor, sin armar la celda a mano. No
+  cambia el orden, la copia ni la exportación de la columna.
+- **`KapiBadge pulse`.** Hace latir el punto (`dot`) de algo que está pasando ahora. Con movimiento
+  reducido queda quieto.
+
 ## 2.10.1 — 2026-12-11
 
 ### Corregido

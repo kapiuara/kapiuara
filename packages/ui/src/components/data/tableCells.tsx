@@ -30,6 +30,8 @@ export type KapiCellSlots = {
   value: KapiSlotAttrs;
   /** El botón de copiar el valor. */
   copy: KapiSlotAttrs;
+  /** La segunda línea de la celda (`secondary` de la columna). */
+  secondary: KapiSlotAttrs;
 };
 
 /**
@@ -95,6 +97,8 @@ export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLa
     side === "right" && i === layout.firstRight && "is-sticky-first-right",
     c.flex && "is-flex",
     c.shrink && "is-shrink",
+    c.wrap && "is-wrap",
+    c.tight && "is-tight",
     alignClasses(c.align)
   );
 };
@@ -125,12 +129,27 @@ export const renderCell = <T,>(
    * El número va por variable CSS y no por `style.WebkitLineClamp` para que la regla viva en la
    * hoja, con su `display: -webkit-box` y su `overflow`, en vez de repartida entre JS y CSS.
    */
-  const content =
+  const main =
     c.clamp === undefined ? (
       crudo
     ) : (
       <span className="kapi-cell-clamp" style={{ "--kapi-cell-lines": String(c.clamp) } as CSSProperties}>
         {crudo}
+      </span>
+    );
+  /*
+   * La segunda línea (`secondary`) envuelve sólo a la fila que la tiene: una fila sin ella no paga
+   * el nodo, igual que con `clamp`. `kapi-cell-stack` es una clase plana, como `kapi-cell-clamp`;
+   * la segunda línea sí es una parte (`cellSecondary`), para que una app la retoque.
+   */
+  const sub = c.secondary?.(r);
+  const content =
+    sub === null || sub === undefined || sub === false || sub === "" ? (
+      main
+    ) : (
+      <span className="kapi-cell-stack">
+        <span>{main}</span>
+        <span {...slots.secondary}>{sub}</span>
       </span>
     );
   if (!c.copyable) return content;
