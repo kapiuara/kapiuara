@@ -87,6 +87,10 @@
 .kapi .kapi-table2 :is(th, td).is-tight {
   padding-inline: var(--kapi-space-4);
 }
+/* Un encabezado ordenable lleva la sangría en el botón, no en la celda: se recorta también. */
+.kapi .kapi-table2 thead th.is-tight .kapi-thsort {
+  padding-inline: var(--kapi-space-4);
+}
 /* `secondary` (columna): el valor y, debajo, una línea apagada. */
 .kapi-cell-stack {
   display: flex;

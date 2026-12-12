@@ -25,6 +25,13 @@ export type KapiTableCellValue = string | number | boolean | Date | null | undef
 type KapiTableColumnBase<T> = {
   /** Encabezado de la columna. */
   label: ReactNode;
+  /**
+   * Nombre en texto de la columna, para cuando `label` no es texto (una abreviatura con tooltip, un
+   * ícono). La tabla lo usa donde necesita texto: la etiqueta de la fila en la tarjeta del teléfono,
+   * el encabezado del CSV, el menú de columnas y los nombres accesibles de ordenar y redimensionar.
+   * Con un `label` de texto no hace falta, y el `label` gana.
+   */
+  textLabel?: string | undefined;
   /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las vecinas fijas. */
   width?: number | undefined;
   /**

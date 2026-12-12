@@ -7,7 +7,13 @@ import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy, Loader2 } from "lucide-react";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { joinClasses } from "../rootProps";
-import { readCell, stickySideOf, type KapiTableColumnWidths, type KapiTableSortState } from "./tableLogic";
+import {
+  columnText,
+  readCell,
+  stickySideOf,
+  type KapiTableColumnWidths,
+  type KapiTableSortState
+} from "./tableLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumn } from "./tableTypes";
 import { copyText } from "../inputs/copyLogic";
@@ -208,7 +214,7 @@ export const headerContent = <T,>(
       type="button"
       className={`kapi-thsort${dir !== "none" ? " is-active" : ""}`}
       onClick={() => onSort(c.key)}
-      title={typeof c.label === "string" ? `${text.sortBy} ${c.label}` : undefined}
+      title={columnText(c) === undefined ? undefined : `${text.sortBy} ${columnText(c)}`}
     >
       <span>{c.label}</span>
       {sortIcon(dir)}
@@ -260,7 +266,7 @@ export const bodyCell = <T,>(
     colSpan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
     className={cellClass(c, i, layout)}
     style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
-    data-label={typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined}
+    data-label={columnText(c)}
   >
     {renderCell(c, row, text, onCopy, slots)}
   </td>

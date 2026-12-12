@@ -632,9 +632,21 @@ export const buildCsv = (
 ): string =>
   [header, ...rows].map((line) => line.map((v) => csvCell(v, separator)).join(separator)).join("\r\n");
 
-/** Título de la columna en el CSV: el label si es texto o número, si no la key. */
-export const csvHeaderOf = (column: { key: string; label: unknown }): string =>
-  typeof column.label === "string" || typeof column.label === "number" ? String(column.label) : column.key;
+/**
+ * El nombre en texto de una columna: su `label` si es texto o número, si no su `textLabel`.
+ * `undefined` si no tiene ninguno.
+ */
+export const columnText = (column: { label: unknown; textLabel?: string | undefined }): string | undefined =>
+  typeof column.label === "string" || typeof column.label === "number"
+    ? String(column.label)
+    : column.textLabel;
+
+/** Título de la columna en el CSV: su nombre en texto (`columnText`), si no la key. */
+export const csvHeaderOf = (column: {
+  key: string;
+  label: unknown;
+  textLabel?: string | undefined;
+}): string => columnText(column) ?? column.key;
 
 /** Nombre del archivo: default "tabla.csv"; agrega ".csv" si falta. */
 export const csvFileName = (name: string | undefined): string => {
