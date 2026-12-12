@@ -21,6 +21,13 @@ export type KapiWizardStep = {
    * consultan al servidor. Una promesa rechazada se trata como `false`: no avanza.
    */
   validate?: (() => boolean | Promise<boolean>) | undefined;
+  /** Esconde «Atrás» en este paso (p. ej. después de un paso que ya guardó y no se deshace). */
+  hideBack?: boolean | undefined;
+  /**
+   * Deshabilita «Siguiente»/«Finalizar» en este paso mientras sea `true` (p. ej. hasta que el
+   * formulario del paso esté completo). A diferencia de `validate`, el botón se ve apagado.
+   */
+  nextDisabled?: boolean | undefined;
 };
 
 export type KapiWizardOrientation = "horizontal" | "vertical";
@@ -70,6 +77,15 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   backLabel?: ReactNode;
   /** Contenido del botón de avanzar; gana sobre `labels.next`. */
   nextLabel?: ReactNode;
+  /** Esconde «Cancelar» del primer paso (p. ej. un flujo que no se puede abandonar). */
+  hideCancel?: boolean | undefined;
+  /** Esconde «Atrás» en todos los pasos; para un solo paso, `hideBack` en el paso. */
+  hideBack?: boolean | undefined;
+  /**
+   * Deshabilita «Siguiente»/«Finalizar» en todos los pasos; para un solo paso, `nextDisabled` en el
+   * paso. Deshabilitado no llama a `validate`.
+   */
+  nextDisabled?: boolean | undefined;
   /** Textos fijos de los botones (clave `wizard`). */
   labels?: KapiLabelsOverride<KapiWizardLabels> | undefined;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
@@ -87,7 +103,8 @@ const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === unde
 
 /**
  * Form por pasos, inline (para modal, metelo dentro de un modal). Sólo se retrocede por click
- * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar".
+ * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar". `hideCancel`,
+ * `hideBack` y `nextDisabled` (también por paso) esconden o apagan los botones de la barra.
  */
 export const KapiWizard = ({
   steps,
@@ -98,6 +115,9 @@ export const KapiWizard = ({
   cancelLabel,
   backLabel,
   nextLabel,
+  hideCancel = false,
+  hideBack = false,
+  nextDisabled = false,
   labels,
   step,
   defaultStep = 0,
@@ -142,8 +162,12 @@ export const KapiWizard = ({
     apply(from, valid);
   };
 
+  // A la izquierda va «Cancelar» en el primer paso y «Atrás» en los demás; cada uno se puede esconder.
+  const showLeft = i === 0 ? !hideCancel : !(hideBack || current.hideBack);
+  const blocked = nextDisabled || Boolean(current.nextDisabled);
+
   const advance = () => {
-    if (pending) return; // un segundo click no dispara otra validación
+    if (pending || blocked) return; // un segundo click no dispara otra validación
     const result = current.validate ? current.validate() : true;
     if (!isThenable(result)) {
       apply(i, Boolean(result));
@@ -160,17 +184,24 @@ export const KapiWizard = ({
 
   const nav = (
     <div {...slot(WIZARD_SLOTS, "nav", classNames)}>
-      <KapiButton onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)} disabled={pending}>
-        {i === 0 ? (
-          orLabel(cancelLabel, tx.cancel)
-        ) : (
-          <>
-            <ChevronLeft className="kapi-flip-rtl" {...ICON} />
-            {orLabel(backLabel, tx.back)}
-          </>
-        )}
-      </KapiButton>
-      <KapiButton tone="primary" onClick={advance} disabled={pending} aria-busy={pending || undefined}>
+      {showLeft && (
+        <KapiButton onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)} disabled={pending}>
+          {i === 0 ? (
+            orLabel(cancelLabel, tx.cancel)
+          ) : (
+            <>
+              <ChevronLeft className="kapi-flip-rtl" {...ICON} />
+              {orLabel(backLabel, tx.back)}
+            </>
+          )}
+        </KapiButton>
+      )}
+      <KapiButton
+        tone="primary"
+        onClick={advance}
+        disabled={pending || blocked}
+        aria-busy={pending || undefined}
+      >
         {pending ? (
           tx.validating
         ) : last ? (

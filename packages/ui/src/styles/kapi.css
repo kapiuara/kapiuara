@@ -2459,7 +2459,9 @@
   }
   .kapi-wz__nav {
     display: flex;
-    justify-content: space-between;
+    > :last-child {
+      margin-inline-start: auto;
+    }
     border-top: 1px solid var(--kapi-divider);
     padding-top: var(--kapi-space-7);
   }

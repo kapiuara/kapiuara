@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.14.0 — 2026-12-12
+
+### Agregado
+
+- **`KapiWizard`: esconder y apagar los botones de la barra.** `hideCancel` esconde «Cancelar» del
+  primer paso (un flujo que no se puede abandonar), `hideBack` esconde «Atrás» en todos los pasos y
+  `nextDisabled` deshabilita «Siguiente»/«Finalizar» en todos. Cada paso acepta además `hideBack` y
+  `nextDisabled` para un solo paso (p. ej. «Siguiente» apagado hasta completar el formulario del
+  paso). Las dos formas se suman: basta con que una diga `true`. Deshabilitado no llama a
+  `validate`. Con el botón de la izquierda escondido, el de avanzar sigue al final de la barra.
+
 ## 2.13.0 — 2026-12-12
 
 ### Cambiado
