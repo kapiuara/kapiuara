@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.13.0 — 2026-12-12
+
+### Cambiado
+
+- **Enlaces sin clase.** Un `<a>` sin clase dentro de `.kapi` —el `Link` de un router dentro de una
+  frase, «Volvé a la lista»— salía en el azul del navegador, ilegible en oscuro. Ahora toma la
+  tinta del tema (`--kapi-primary-ink`) y va subrayado. La regla va en `:where()`, así que pesa lo
+  mismo que `.kapi` sola: cualquier clase de la app le gana, y un enlace con clase (botón, ítem de
+  menú, `kapi-link`) no cambia.
+
 ## 2.12.0 — 2026-12-12
 
 ### Agregado
