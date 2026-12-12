@@ -327,6 +327,20 @@
    (un menú, un índice propio, un botón «Editar»), más los que la librería conoce: el botón de
    copiar de `KapiCodeBlock` y el índice `KapiToc`. Las reglas que miran fuera del bloque de prosa
    van con `.kapi:has(.kapi-prose)`: sólo se activan en una página que muestra un documento. */
+/* En texto corrido todo link se lee igual: tinta del tema, subrayado, con el tamaño y el peso de la
+   frase. Un `<a>` sin clase ya tomaba la tinta de la base; un `kapi-link` (el link compacto de
+   control de las migas y las acciones de tabla: chico y en negrita) conservaba ese aspecto en medio
+   del párrafo, y un artículo mezclaba dos clases de link. Un botón dibujado como `<a>` (`kapi-btn`)
+   no es un link de texto y queda afuera. `a` + `:where()` = 0,2,1: le gana a `.kapi .kapi-link`
+   (0,2,0) sin depender del orden de las hojas. */
+.kapi .kapi-prose a:where(:not([class]), .kapi-link) {
+  color: var(--kapi-primary-ink);
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}
+
 @media print {
   .kapi .kapi-prose {
     color: #000;
