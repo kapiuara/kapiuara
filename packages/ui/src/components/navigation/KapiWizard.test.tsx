@@ -81,6 +81,62 @@ describe("KapiWizard (DOM)", () => {
     expect(onClose).toHaveBeenLastCalledWith("cancel");
   });
 
+  it("hideCancel quita «Cancelar» del primer paso y hideBack quita «Atrás» de los demás", async () => {
+    const { user, rerender } = renderKapi(<KapiWizard steps={makeSteps()} hideCancel />);
+    expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    // hideCancel no toca «Atrás».
+    expect(screen.getByRole("button", { name: "Atrás" })).toBeInTheDocument();
+    rerender(<KapiWizard steps={makeSteps()} hideBack />);
+    expect(screen.queryByRole("button", { name: "Atrás" })).not.toBeInTheDocument();
+    // hideBack no toca «Cancelar».
+    await user.click(stepButton("Datos"));
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
+  });
+
+  it("un paso con hideBack esconde «Atrás» sólo en ese paso", async () => {
+    const steps: KapiWizardStep[] = [
+      { title: "Datos", content: <p>Paso datos</p> },
+      { title: "Domicilio", content: <p>Paso domicilio</p>, hideBack: true },
+      { title: "Confirmar", content: <p>Paso confirmar</p> }
+    ];
+    const { user } = renderKapi(<KapiWizard steps={steps} />);
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.queryByRole("button", { name: "Atrás" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("button", { name: "Atrás" })).toBeInTheDocument();
+  });
+
+  it("nextDisabled deshabilita «Siguiente» y «Finalizar» sin llamar a validate", async () => {
+    const validate = vi.fn(() => true);
+    const onFinish = vi.fn();
+    const { user, rerender } = renderKapi(
+      <KapiWizard steps={makeSteps(validate)} nextDisabled onFinish={onFinish} />
+    );
+    const next = screen.getByRole("button", { name: "Siguiente" });
+    expect(next).toBeDisabled();
+    await user.click(next);
+    expect(validate).not.toHaveBeenCalled();
+    expect(stepButton("Datos")).toHaveAttribute("aria-current", "step");
+    // «Cancelar» sigue habilitado: sólo se apaga avanzar.
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeEnabled();
+    rerender(<KapiWizard steps={makeSteps(validate)} step={2} nextDisabled onFinish={onFinish} />);
+    expect(screen.getByRole("button", { name: "Finalizar" })).toBeDisabled();
+  });
+
+  it("un paso con nextDisabled apaga avanzar sólo en ese paso", async () => {
+    const steps: KapiWizardStep[] = [
+      { title: "Datos", content: <p>Paso datos</p> },
+      { title: "Domicilio", content: <p>Paso domicilio</p>, nextDisabled: true },
+      { title: "Confirmar", content: <p>Paso confirmar</p> }
+    ];
+    const { user } = renderKapi(<KapiWizard steps={steps} />);
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeEnabled();
+  });
+
   it("no tiene violaciones de axe (horizontal y vertical)", async () => {
     const { container, rerender } = renderKapi(<KapiWizard steps={makeSteps()} defaultStep={1} />);
     expect(await axe(container)).toHaveNoViolations();
