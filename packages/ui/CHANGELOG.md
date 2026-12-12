@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.11.1 — 2026-12-12
+
+### Corregido
+
+- **`KapiTabs`: la tira ya no se aplasta en una columna corta de alto.** Como desplaza de costado
+  (`overflow-x: auto`), como ítem flex tenía `min-height: 0`; dentro de una pila que llena el alto,
+  encima de una tabla larga dibujada como tarjetas en un teléfono, quedaba de 8px y las pestañas no
+  se podían tocar. Ahora no cede alto (`flex-shrink: 0`).
+- **`KapiFilterBar`: la búsqueda cede ancho antes de que las acciones bajen de renglón.** Una fila
+  flex que parte líneas decide por la BASE de cada ítem, antes de encoger nada: con la base de 14rem
+  de la búsqueda, una barra con tres filtros, «Más filtros» y una acción no entraba por pocos píxeles
+  y el botón de alta caía solo a un segundo renglón. La base pasa a 9rem y la búsqueda crece al ancho
+  libre, con el mismo tope de 22rem.
+
 ## 2.11.0 — 2026-12-12
 
 ### Agregado
