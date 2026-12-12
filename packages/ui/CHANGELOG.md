@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/ui
 
+## 2.15.1 — 2026-12-12
+
+### Corregido
+
+- **`KapiContextSlot`: la fila de celular no repite el nombre.** Si el ítem activo se llama igual que
+  el panel, la fila muestra sólo el título («Personas») en lugar de «Personas · Personas».
+
 ## 2.15.0 — 2026-12-12
 
 ### Cambiado

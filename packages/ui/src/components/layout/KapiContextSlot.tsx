@@ -484,7 +484,8 @@ export const KapiContextSlot = ({
           <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           <span className="kapi-ctxslot__bartext">
             {title}
-            {section !== null && ` · ${section}`}
+            {/* Una sección que se llama como el panel («Personas · Personas») no agrega nada. */}
+            {section !== null && section !== title && ` · ${section}`}
           </span>
           <span className="kapi-sr-only"> ({tx.expand})</span>
         </button>
