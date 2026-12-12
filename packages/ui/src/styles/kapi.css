@@ -516,6 +516,16 @@
     outline-offset: 2px;
   }
 
+  /* Un enlace SIN clase dentro de una frase («Volvé a la lista») no tenía estilo propio y salía en
+     el azul del navegador, ilegible en oscuro. Toma la tinta del tema y va subrayado para leerse
+     como enlace. `:where()` deja la regla con el peso de `.kapi` solo: cualquier clase de la app le
+     gana, y un enlace con clase (botón, ítem, `kapi-link`) no se entera. */
+  :where(a:not([class])) {
+    color: var(--kapi-primary-ink);
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+
   /* El link de texto se subraya al pasar por encima. No lleva fondo como el resto de los
      controles: es texto corrido, y un bloque de color ahí es más ruidoso que informativo. */
   .kapi-link:hover {
