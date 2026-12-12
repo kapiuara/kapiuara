@@ -1842,7 +1842,8 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   ```
 
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
-  (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
+  (en teléfono se reabre desde una fila arriba del contenido con el título del panel y la sección actual).
+  Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
 ### Migas en la cabecera de página
 

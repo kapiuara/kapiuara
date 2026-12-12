@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/ui
 
+## 2.15.0 — 2026-12-12
+
+### Cambiado
+
+- **`KapiContextSlot` / `KapiNavPanel` en celular: el panel plegado se reabre con una fila arriba
+  del contenido.** El botón flotante de abajo al inicio tapaba el comienzo de las etiquetas de las
+  tarjetas que pasaban por debajo. Ahora es una fila en el flujo, de borde a borde, con el título del
+  panel y la sección actual (el ítem con `aria-current="page"`, p. ej. «Secciones · Vencidos») y el
+  ícono de reabrir; tocarla abre el drawer como antes. Va fuera del drawer, como hermana del slot: en
+  `KapiShell` y `KapiAppFrame` queda entre la cabecera y el contenido, nunca tapa nada y no se
+  esconde al scrollear. Su nombre accesible es el texto visible más «(Desplegar panel)». Es la parte
+  nueva `bar` (`.kapi-ctxslot__bar`, `classNames.bar`). En escritorio y tableta no cambia nada.
+
+### Quitado (rompe)
+
+- **Las variables del flotante de reabrir en celular** (`--kapi-ctxslot-fab-size`, `-offset`, `-bg`,
+  `-fg`, `-shadow`, `-radius`, `-floor`) y **`--kapi-reopen-space`**, que el contenido de `KapiShell`
+  y `KapiAppFrame` sumaba al final: sin flotante ya no hacen nada. La fila se retoca con
+  `classNames.bar`.
+
 ## 2.14.0 — 2026-12-12
 
 ### Agregado

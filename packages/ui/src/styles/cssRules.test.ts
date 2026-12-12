@@ -34,12 +34,9 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   "components/data/tableLogic.ts": ["components/data/KapiTable.css"],
   // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
   "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
-  // `kapi-content` y `kapi-frame__content` son los selectores con que el flotante de reabrir busca
-  // qué scrollea para esconderse al bajar; los dibujan KapiShell y KapiAppFrame.
-  "components/layout/KapiContextSlot.tsx": [
-    "components/layout/KapiShell.css",
-    "components/layout/KapiAppFrame.css"
-  ]
+  // `kapi-ctxitem__label` es el selector con que la fila de reabrir lee la etiqueta del ítem activo
+  // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja.
+  "components/layout/KapiContextSlot.tsx": ["components/layout/KapiPanelParts.css"]
 };
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -147,8 +144,12 @@ const BASE_DIR = join(SRC, "styles");
  * Subido a 94.900 el 2026-12-06 (1.1.0) por `.kapi-filters:has(> .kapi-field)`: la fila de filtros
  * con campos etiquetados alinea por abajo. Va en la base porque `.kapi-filters` es una clase sin
  * componente (la escribe la app), así que no hay hoja co-locada que la traiga. Medido después: 94.886.
+ *
+ * Bajado a 94.400 el 2026-12-12 (2.15.0): en celular el panel plegado se reabre con una fila en el
+ * flujo, así que `shell.css` dejó de sumar `--kapi-reopen-space` al final de `.kapi-content`.
+ * Medido después: 94.343.
  */
-const BASE_MAX_BYTES = 94_900;
+const BASE_MAX_BYTES = 94_400;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

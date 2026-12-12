@@ -200,7 +200,8 @@ describe("KapiContextSlot resizable (DOM)", () => {
 });
 
 describe("KapiContextSlot collapsedMode (DOM)", () => {
-  const reopen = () => screen.queryByRole("button", { name: "Desplegar panel" });
+  // En celular reabre la fila (`Filtros (Desplegar panel)`); en escritorio, el botón del riel.
+  const reopen = () => screen.queryByRole("button", { name: /Desplegar panel/ });
 
   it("none plegado no deja botón de reabrir ni tira, y se reabre desde afuera", async () => {
     const Owner = () => {
@@ -291,7 +292,7 @@ describe("KapiContextSlot · Escape cierra el drawer móvil", () => {
         <button type="button">Adentro</button>
       </KapiContextSlot>
     );
-    await user.click(screen.getByRole("button", { name: "Desplegar panel" }));
+    await user.click(screen.getByRole("button", { name: /Desplegar panel/ }));
     expect(slot()).not.toHaveClass("is-collapsed");
     await user.click(screen.getByRole("button", { name: "Adentro" }));
     await user.keyboard("{Escape}");

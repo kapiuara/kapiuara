@@ -151,15 +151,6 @@ describe("2 y 3. KapiAppFrame: cuerpo en columna en el celular y contenido como 
   it("ahí los hermanos no se aplastan salvo que pidan llenar: `flex-shrink: 0` con especificidad cero", () => {
     expect(valor(cuerpo(sinMedia(css), `:where(${LLENA} > *)`), "flex-shrink")).toBe("0");
   });
-
-  it("con un riel en el cuerpo, el flotante de reabrir se apoya sobre la barra del riel", () => {
-    expect(
-      valor(
-        cuerpo(bloqueCelular(css), ".kapi .kapi-frame__body:has(> .kapi-rail)"),
-        "--kapi-ctxslot-fab-floor"
-      )
-    ).toBe("calc(var(--kapi-rail-bar-h) + env(safe-area-inset-bottom, 0px))");
-  });
 });
 
 describe("4. KapiTable card dentro de una KapiCard va plana", () => {
