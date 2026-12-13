@@ -38,6 +38,27 @@
   flex-basis: 8rem;
   min-width: 0;
 }
+/* Fila justa y ni así entra (la sede con un nombre largo, «Más filtros», «Limpiar» y el «Columnas» de
+   una tabla acoplada): el componente mide todo lo demás que va en la fila con sus separaciones
+   (`--kapi-filterbar-lead-rest`) y el filtro activo se acota a lo que queda junto a la búsqueda justa
+   (los `8rem` de arriba); el chip corta su valor con «…» (su texto y su `title` siguen llevando el
+   valor entero). Una fila que se parte lo hace por la BASE de cada caja, así que acotar el `max-width`
+   es lo que la deja en un renglón. El piso deja ver el rótulo del chip; por debajo la fila sí se parte,
+   que es lo inevitable en una barra más angosta que sus botones. */
+.kapi .kapi-filterbar--tight .kapi-filterbar__primary {
+  flex-shrink: 1;
+  max-width: max(7rem, calc(100% - var(--kapi-filterbar-lead-rest, 0px)));
+}
+.kapi .kapi-filterbar--tight:has(.kapi-filterbar__search) .kapi-filterbar__primary {
+  max-width: max(7rem, calc(100% - 8rem - var(--kapi-filterbar-lead-rest, 0px)));
+}
+.kapi .kapi-filterbar--tight .kapi-filterbar__item {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.kapi .kapi-filterbar--tight .kapi-filterbar__item > .kapi-field {
+  max-width: 100%;
+}
 /* Required filters (`pinned`): sized by their content, never hidden. */
 .kapi .kapi-filterbar__pinned {
   flex: none;

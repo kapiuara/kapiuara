@@ -350,6 +350,153 @@ describe("KapiFilterBar · a filter active on mount (a restored sede)", () => {
   });
 });
 
+describe("KapiFilterBar · a long active filter in a tight row with table tools", () => {
+  // Como la lista de Personas a 1280 con el menú lateral: la búsqueda, la sede puesta con un nombre
+  // largo, «Más filtros 1», «Limpiar» y el «Columnas» que acopla la tabla. Ni con la búsqueda cediendo
+  // su mínimo entra la sede entera: antes «Columnas» bajaba solo a un segundo renglón.
+  const widths: Record<string, number> = {
+    "kapi-filterbar__main": 830,
+    "kapi-filterbar__clear": 137,
+    "kapi-filterbar__tools": 131
+  };
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const root = this.closest<HTMLElement>(".kapi-filterbar");
+      const tight = root?.classList.contains("kapi-filterbar--tight") === true;
+      const cls = Object.keys(widths).find((c) => this.classList.contains(c));
+      let width = cls ? widths[cls]! : 0;
+      // La búsqueda mide su base: 16rem, o 8rem con la fila justa.
+      if (this.classList.contains("kapi-filterbar__search")) width = tight ? 128 : 256;
+      if (this.classList.contains("kapi-filterbar__item")) {
+        width = Number(this.querySelector<HTMLElement>("[data-w]")?.dataset.w ?? 0);
+        // El navegador acota el filtro a lo que queda (el `max-width` de la fila justa): la fila menos
+        // la búsqueda justa (8rem) menos lo que la barra midió del resto.
+        const rest = parseFloat(root?.style.getPropertyValue("--kapi-filterbar-lead-rest") ?? "");
+        if (tight && rest > 0)
+          width = Math.min(width, Math.max(112, widths["kapi-filterbar__main"]! - 128 - rest));
+      }
+      if (this.classList.contains("kapi-filterbar__toggle")) {
+        width = this.querySelector(".kapi-filterbar__count") ? 141 : 114;
+      }
+      return { width, height: 36, top: 0, left: 0, right: width, bottom: 36, x: 0, y: 0 } as DOMRect;
+    };
+  });
+  // El chip acotado corta su valor con «…»: su `scrollWidth` es el texto entero y su `clientWidth`, la
+  // caja que le dejó la fila.
+  beforeEach(() => {
+    const chipBox = (el: HTMLElement) => el.parentElement?.getBoundingClientRect().width ?? 0;
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.w ? chipBox(this) : 0;
+      }
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.w ? Number(this.dataset.w) : 0;
+      }
+    });
+  });
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = original;
+    for (const k of ["clientWidth", "scrollWidth"]) {
+      Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => 0 });
+    }
+  });
+
+  // `value` es lo que la barra mira para saber que un filtro está puesto.
+  const Chip = ({ label, w }: { label: string; w: number; value?: string }) => (
+    <button type="button" data-w={w}>
+      {label}
+    </button>
+  );
+  const bar = (sedeWidth: number) => (
+    <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+      <Chip label="Sede" w={sedeWidth} value="2" />
+      <Chip label="Carrera" w={145} />
+    </KapiFilterBar>
+  );
+
+  it("gives the lead filter the exact room left in the row, so it truncates instead of wrapping", () => {
+    // El resto de la fila: 141 (Más filtros 1) + 137 (Limpiar) + 131 (Columnas) = 409, así que el
+    // filtro se acota a 830 − 128 (búsqueda justa) − 409 = 293 < 320.
+    const { container } = render(bar(320));
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveClass("kapi-filterbar--tight");
+    expect(root.style.getPropertyValue("--kapi-filterbar-lead-rest")).toBe("409px");
+    expect(container.querySelector(".kapi-filterbar__primary")).toContainElement(
+      screen.getByRole("button", { name: "Sede" })
+    );
+  });
+
+  it("measuring again while the filter is cut keeps the same room", () => {
+    // Acotado, la caja mide 293; la medida suma lo que corta su texto (320 en total) y no se mueve.
+    const { container, rerender } = render(bar(320));
+    rerender(bar(320));
+    rerender(bar(320));
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveClass("kapi-filterbar--tight");
+    expect(root.style.getPropertyValue("--kapi-filterbar-lead-rest")).toBe("409px");
+  });
+
+  it("measures again when a web font finishes loading (the widths change, the bar does not)", () => {
+    const fonts = new EventTarget() as EventTarget & { ready: Promise<void> };
+    fonts.ready = new Promise(() => {});
+    Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+    try {
+      // Medida con la fuente de reemplazo, más ancha: «Limpiar» mide 167 y el resto suma 439.
+      widths["kapi-filterbar__clear"] = 167;
+      const { container } = render(bar(320));
+      const root = container.firstElementChild as HTMLElement;
+      expect(root.style.getPropertyValue("--kapi-filterbar-lead-rest")).toBe("439px");
+      // Llega la fuente: «Limpiar» vuelve a 137 y el filtro recupera esos 30px.
+      widths["kapi-filterbar__clear"] = 137;
+      act(() => {
+        fonts.dispatchEvent(new Event("loadingdone"));
+      });
+      expect(root.style.getPropertyValue("--kapi-filterbar-lead-rest")).toBe("409px");
+    } finally {
+      widths["kapi-filterbar__clear"] = 137;
+      Reflect.deleteProperty(document, "fonts");
+    }
+  });
+
+  it("a shorter value of the same filter gives the search its minimum back", () => {
+    const { container, rerender } = render(bar(320));
+    // «Sede Centro»: 256 + 150 + 141 + 137 + 131 = 815 entra en 830.
+    rerender(bar(150));
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toHaveClass("kapi-filterbar--tight");
+    expect(root.style.getPropertyValue("--kapi-filterbar-lead-rest")).toBe("");
+  });
+
+  it("keeps a consumer `style` on the root", () => {
+    const { container } = render(
+      <KapiFilterBar
+        search={<input aria-label="Buscar" />}
+        activeCount={1}
+        onClear={() => {}}
+        style={{ marginTop: 4 }}
+      >
+        <Chip label="Sede" w={320} value="2" />
+      </KapiFilterBar>
+    );
+    expect((container.firstElementChild as HTMLElement).style.marginTop).toBe("4px");
+  });
+
+  it("CSS: in a tight row the lead filter is capped to that room and may shrink (ellipsis in the chip)", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const rules = parseRules(readFileSync(join(here, "KapiFilterBar.css"), "utf8"));
+    const primary = rules.find((r) => r.selector.endsWith(".kapi-filterbar--tight .kapi-filterbar__primary"));
+    expect(primary?.props.get("max-width")?.value).toContain("var(--kapi-filterbar-lead-rest");
+    const item = rules.find((r) => r.selector.endsWith(".kapi-filterbar--tight .kapi-filterbar__item"));
+    expect(item?.props.get("min-width")?.value).toBe("0");
+    expect(item?.props.get("flex-shrink")?.value).toBe("1");
+  });
+});
+
 describe("KapiFilterBar · a bar inside another", () => {
   it("warns in development naming the fix, once", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);

@@ -55,6 +55,20 @@ export function filterBarVisibleCount(input: FilterBarFitInput): number {
 }
 
 /**
+ * Con la fila justa (`kapi-filterbar--tight`), lo que ocupa todo lo que va en la fila además de la
+ * búsqueda y el primer filtro con valor: las cajas de `reserved` (SIN la búsqueda), el botón si
+ * `withToggle`, y las separaciones entre todas las cajas, contando la de la búsqueda si `withSearch`.
+ * El CSS acota el filtro a `100% − búsqueda justa − esto`; la base justa de la búsqueda vive en el CSS.
+ */
+export function filterBarLeadRest(
+  input: FilterBarFitInput,
+  withToggle: boolean,
+  withSearch: boolean
+): number {
+  return filterBarRowWidth({ ...input, items: [0] }, 1, withToggle) + (withSearch ? input.gap : 0);
+}
+
+/**
  * Ancho de un grupo sin caja propia (`pinned` en escritorio, con `display: contents`): la suma de
  * sus cajas más las separaciones de la fila entre ellas.
  */
