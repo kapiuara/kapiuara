@@ -31,6 +31,13 @@
   flex: 1;
   min-width: 0;
 }
+/* Last resort, set by the component: the active filter does not fit beside the search at its
+   minimum, so the search yields its minimum instead of hiding that filter behind «Más filtros»
+   (a restored sede showed only «Más filtros 1») or pushing the actions onto a second row. */
+.kapi .kapi-filterbar--tight .kapi-filterbar__search {
+  flex-basis: 8rem;
+  min-width: 0;
+}
 /* Required filters (`pinned`): sized by their content, never hidden. */
 .kapi .kapi-filterbar__pinned {
   flex: none;

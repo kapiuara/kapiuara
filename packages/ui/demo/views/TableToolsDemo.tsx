@@ -119,6 +119,45 @@ const TABS: KapiTabItem<Tab>[] = [
   { id: "servidor", label: "Servidor y volumen" }
 ];
 
+/* Una sede restaurada (de `localStorage`, en la app) en una barra justa: el chip activo queda a la
+   vista y la búsqueda cede su mínimo; «Limpiar» vuelve a repartir la fila sin montar la pantalla. */
+const RestoredSedeBar = () => {
+  const [sede, setSede] = useState("norte");
+  const [campo, setCampo] = useState("nombre");
+  return (
+    <div style={{ maxWidth: 720 }}>
+      <KapiFilterBar
+        search={<KapiSearchChip placeholder="Buscar por nombre o apellido…" />}
+        activeCount={sede ? 1 : 0}
+        onClear={() => setSede("")}
+      >
+        <KapiSelect
+          variant="chip"
+          chipLabel="Sede"
+          value={sede}
+          options={[
+            { value: "", label: "Todas" },
+            { value: "norte", label: "Sede Norte" },
+            { value: "sur", label: "Sede Sur" }
+          ]}
+          onChange={(v) => setSede(v ?? "")}
+        />
+        <KapiSelect
+          variant="chip"
+          chipLabel="Buscar por"
+          value={campo}
+          options={[
+            { value: "nombre", label: "Nombre" },
+            { value: "nrodoc", label: "DNI" }
+          ]}
+          onChange={(v) => setCampo(v ?? "nombre")}
+        />
+        <KapiSelect variant="chip" chipLabel="Carrera" value="" options={[{ value: "", label: "Todas" }]} />
+      </KapiFilterBar>
+    </div>
+  );
+};
+
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
@@ -423,6 +462,14 @@ export const TableToolsDemo = () => {
                 options={[{ value: "todas", label: "Todas" }]}
               />
             </KapiFilterBar>
+          </DemoCard>
+          <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">
+            <p style={{ margin: "0 0 10px" }}>
+              La sede viene puesta al montar (en la app, recordada en <code>localStorage</code>) y con la
+              búsqueda a su mínimo no entra: el chip activo queda a la vista y la búsqueda cede su mínimo, en
+              vez de esconderlo detrás de «Más filtros 1». «Limpiar» vuelve a repartir la fila al momento.
+            </p>
+            <RestoredSedeBar />
           </DemoCard>
           <DemoCard title="KapiFilterBar · filtros obligatorios fijos (pinned)">
             <p style={{ margin: "0 0 10px" }}>

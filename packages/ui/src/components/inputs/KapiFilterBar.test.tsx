@@ -285,6 +285,71 @@ describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () =
   });
 });
 
+describe("KapiFilterBar · a filter active on mount (a restored sede)", () => {
+  // Como la lista de Personas: la sede restaurada, el «Buscar por» (siempre con su campo puesto) y
+  // la carrera vacía. Un chip con valor mide más que uno en «Todas».
+  const Chip = ({ label, value }: { label: string; value: string }) => (
+    <button type="button" data-w={label === "Buscar por" ? 176 : value ? 178 : 145}>
+      {label}
+    </button>
+  );
+  const widths: Record<string, number> = {
+    "kapi-filterbar__main": 700,
+    "kapi-filterbar__search": 256,
+    "kapi-filterbar__clear": 137
+  };
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const cls = Object.keys(widths).find((c) => this.classList.contains(c));
+      let width = cls ? widths[cls]! : 0;
+      if (this.classList.contains("kapi-filterbar__item")) {
+        width = Number(this.querySelector<HTMLElement>("[data-w]")?.dataset.w ?? 0);
+      }
+      if (this.classList.contains("kapi-filterbar__toggle")) {
+        width = this.querySelector(".kapi-filterbar__count") ? 141 : 114;
+      }
+      return { width, height: 36, top: 0, left: 0, right: width, bottom: 36, x: 0, y: 0 } as DOMRect;
+    };
+  });
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = original;
+  });
+
+  const bar = (sede: string) => (
+    <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={sede ? 1 : 0} onClear={() => {}}>
+      <Chip label="Sede" value={sede} />
+      <Chip label="Buscar por" value="nombre" />
+      <Chip label="Carrera" value="" />
+    </KapiFilterBar>
+  );
+
+  it("keeps the active chip in the row even when the row is tight, and the search yields", () => {
+    // 256 + 137 (limpiar) + 141 (Más filtros 1) + 178 (la sede) = 712 no entra en 700: antes la fila
+    // se quedaba sin ningún filtro y sólo se veía «Más filtros 1».
+    const { container } = render(bar("2"));
+    const primary = container.querySelector(".kapi-filterbar__primary");
+    expect(primary).not.toBeNull();
+    expect(primary).toContainElement(screen.getByRole("button", { name: "Sede" }));
+    expect(screen.queryByRole("button", { name: "Buscar por" })).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveClass("kapi-filterbar--tight");
+  });
+
+  it("clearing the filters restores the layout without remounting", () => {
+    const { container, rerender } = render(bar("2"));
+    const root = container.firstElementChild;
+    rerender(bar(""));
+    // Sin limpiar ni el «1»: 256 + 176 + 145 + 114 = 691 entra en 700. Con el ancho viejo de la sede
+    // (178, medido con valor) no entraba y la sede quedaba escondida hasta volver a entrar.
+    expect(container.firstElementChild).toBe(root);
+    const primary = container.querySelector(".kapi-filterbar__primary")!;
+    expect(primary).toContainElement(screen.getByRole("button", { name: "Sede" }));
+    expect(primary).toContainElement(screen.getByRole("button", { name: "Buscar por" }));
+    expect(screen.queryByRole("button", { name: "Carrera" })).not.toBeInTheDocument();
+    expect(root).not.toHaveClass("kapi-filterbar--tight");
+  });
+});
+
 describe("KapiFilterBar · a bar inside another", () => {
   it("warns in development naming the fix, once", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
