@@ -112,3 +112,11 @@ export const colStyle = ({
   }
   return style as KapiCustomPropsStyle;
 };
+
+/**
+ * Si una grilla de `tracks` columnas pasa a una sola cuando mide menos de 576px (ver
+ * `stackOnNarrow` de `KapiGrid`): sólo las de 2 a 4 columnas, que son las de un formulario o una
+ * fila de datos; una de 12 pistas reparte por `KapiCol` y cada columna ya decide su `span`.
+ */
+export const stacksOnNarrow = (tracks: number | undefined, enabled: boolean): boolean =>
+  enabled && tracks !== undefined && tracks >= 2 && tracks <= 4;

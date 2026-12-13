@@ -78,6 +78,27 @@
   }
 }
 
+/* `stackOnNarrow` (KapiGrid con 2 a 4 columnas): bajo 576px de ancho de la GRILLA cada hijo ocupa la
+   fila entera, así un formulario en dos columnas pasa a una en un teléfono o una caja angosta. La
+   grilla de `cols` es su propio contenedor; la de `columns` ya lo es (`kapi-span`) y ahí un `KapiCol`
+   queda afuera porque decide su `span` por breakpoint. Las columnas siguen escritas: en ancho no
+   cambia nada. */
+.kapi {
+  .kapi-gridx--stack:not(.kapi-gridx--span) {
+    container: kapi-gridstack / inline-size;
+  }
+  @container kapi-gridstack (max-width: 575px) {
+    .kapi-gridx--stack:not(.kapi-gridx--span) > * {
+      grid-column: 1 / -1;
+    }
+  }
+  @container kapi-span (max-width: 575px) {
+    .kapi-gridx--stack.kapi-gridx--span > :not(.kapi-col) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 /* `KapiCenter fullScreen`: una página suelta centrada en la ventana (el ingreso, un error). */
 .kapi .kapi-center--screen {
   box-sizing: border-box;

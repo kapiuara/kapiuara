@@ -17,6 +17,8 @@ import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
 import { KapiFilterBar } from "../../src/components/inputs/KapiFilterBar";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
+import { KapiSearchChip } from "../../src/components/inputs/KapiSearchChip";
+import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
 import { usePersistentState } from "../../src/hooks/usePersistentState";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -320,6 +322,48 @@ export const TableToolsDemo = () => {
 
       {tab === "servidor" && (
         <>
+          <DemoCard title="KapiFilterBar · barra cargada: lo que no entra va a «Más filtros»">
+            <p style={{ margin: "0 0 10px" }}>
+              La búsqueda conserva un ancho mínimo y crece; la acción queda al final de la primera fila; los
+              filtros entran en orden y los que no caben pasan a «Más filtros» en vez de bajar a un segundo
+              renglón. Achicá la ventana para verlos pasar; en un celular todos van detrás de «Filtros».
+            </p>
+            <KapiFilterBar
+              search={<KapiSearchChip placeholder="Buscar docente (apellido, nombre, documento o legajo)…" />}
+              actions={<KapiButton tone="primary">Nuevo docente</KapiButton>}
+              activeCount={1}
+              onClear={() => {}}
+            >
+              <KapiSelect
+                variant="chip"
+                chipLabel="Estado"
+                defaultValue="activo"
+                options={[
+                  { value: "activo", label: "Activo" },
+                  { value: "baja", label: "De baja" }
+                ]}
+              />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Categoría"
+                defaultValue="todas"
+                options={[{ value: "todas", label: "Todas" }]}
+              />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Unidad académica"
+                defaultValue="todas"
+                options={[{ value: "todas", label: "Todas" }]}
+              />
+              <KapiSwitch label="Sólo con designación vigente" />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Sede"
+                defaultValue="todas"
+                options={[{ value: "todas", label: "Todas" }]}
+              />
+            </KapiFilterBar>
+          </DemoCard>
           <DemoCard title="KapiFilterBar · filtros obligatorios fijos (pinned)">
             <p style={{ margin: "0 0 10px" }}>
               Carrera y Plan van en <code>pinned</code>: el listado no muestra nada sin ellos, así que se ven

@@ -101,6 +101,12 @@ export type KapiTabsProps<Id extends string = string> = Omit<
 const NO_TABS: never[] = [];
 
 /**
+ * Margen (px) con que se revela la pestaña activa: el ancho de la pista de desborde
+ * (`--kapi-scroll-fade`, 32px) más el gap de la tira, así el chevrón del borde no la tapa.
+ */
+const TAB_REVEAL_PADDING = 36;
+
+/**
  * Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `KapiTabPanel`.
  */
@@ -164,7 +170,7 @@ export function KapiTabs<Id extends string = string>({
   const revealedOnce = useRef(false);
   useLayoutEffect(() => {
     const el = containerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (el) reveal(el, { instant: !revealedOnce.current });
+    if (el) reveal(el, { instant: !revealedOnce.current, padding: TAB_REVEAL_PADDING });
     revealedOnce.current = true;
   }, [value, containerRef, reveal]);
 

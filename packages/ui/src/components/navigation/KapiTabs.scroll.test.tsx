@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, fireEvent } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiTabs } from "./KapiTabs";
+import { parseRules } from "../../../scripts/cssOrder.mjs";
 
 /*
  * Sin layout en jsdom: la geometría del tablist se simula (getters en el prototipo + rects por
@@ -77,9 +81,11 @@ describe("KapiTabs con scroll (geometría simulada)", () => {
     const spy = vi.fn();
     list.scrollTo = spy as unknown as HTMLElement["scrollTo"];
     expect(spy).not.toHaveBeenCalled();
-    // Pestaña C: left 300, right 450; zona visible 200 → delta 250 → scrollLeft 250.
+    // Pestaña C: left 300, right 450; zona visible 200 y un margen de 36px por lado para que el
+    // chevrón del borde no la tape. No entra entera con los dos márgenes (150 + 72 > 200), así que
+    // gana el del inicio: scrollLeft 300 - 36 = 264.
     await user.click(getByRole("tab", { name: "C" }));
-    expect(spy).toHaveBeenCalledWith({ left: 250, behavior: "smooth" });
+    expect(spy).toHaveBeenCalledWith({ left: 264, behavior: "smooth" });
   });
 
   it("una pestaña ya visible no dispara scroll", async () => {
@@ -104,5 +110,50 @@ describe("KapiTabs con scroll (geometría simulada)", () => {
     });
     await user.click(getByRole("button", { name: "rerender" }));
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+/*
+ * Pista visible de que hay más pestañas: sólo la máscara de fade dejaba la última pestaña cortada
+ * a la mitad («Vis…»), que se lee como un texto truncado y no como una tira que scrollea. El borde
+ * que tiene más lleva un degradé con un chevrón, pegado al borde (sticky) mientras se scrollea; y
+ * una pestaña nunca trunca su texto: la tira scrollea.
+ */
+describe("KapiTabs · overflow affordance (CSS)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const nav = parseRules(readFileSync(join(here, "navigation.css"), "utf8"));
+  const base = parseRules(readFileSync(join(here, "../../styles/kapi.css"), "utf8"));
+
+  it.each([
+    ["start", "::before", "inset-inline-start", "‹"],
+    ["end", "::after", "inset-inline-end", "›"]
+  ])("the %s edge with more tabs shows a sticky chevron over a fade", (edge, pseudo, inset, glyph) => {
+    // Las declaraciones del pseudo, juntando la regla compartida y la del borde.
+    const props = new Map<string, string>();
+    for (const r of nav.filter((r) => r.selector.includes(`.kapi-tabs[data-edge-${edge}]${pseudo}`))) {
+      r.props.forEach((v, k) => props.set(k, v.value));
+    }
+    expect(props.get("position")).toBe("sticky");
+    // Hasta el borde de la tira: sticky cuenta desde dentro de su relleno (`--kapi-space-2`).
+    expect(props.get(inset)).toBe("calc(-1 * var(--kapi-space-2))");
+    expect(props.get("content")).toContain(glyph);
+    // Decorativo: el texto alternativo vacío lo saca del nombre accesible.
+    expect(props.get("content")).toMatch(/\/\s*""$/);
+    expect(props.get("pointer-events")).toBe("none");
+  });
+
+  it("the tab strip drops the mask, which would hide the chevron with the text", () => {
+    const rule = nav.find((r) => r.selector.includes(".kapi-tabs.kapi-fade-x[data-edge-end]"));
+    expect(rule?.props.get("mask-image")?.value).toBe("none");
+  });
+
+  it("a tab never truncates its label: it keeps one line and never shrinks", () => {
+    const tab = base.find((r) => /\.kapi-tab$/.test(r.selector));
+    expect(tab?.props.get("white-space")?.value).toBe("nowrap");
+    expect(tab?.props.get("flex-shrink")?.value).toBe("0");
+    const truncating = [...base, ...nav].filter(
+      (r) => /\.kapi-tab\b(?!s|le)/.test(r.selector) && r.props.has("text-overflow")
+    );
+    expect(truncating).toEqual([]);
   });
 });

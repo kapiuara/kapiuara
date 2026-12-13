@@ -8,34 +8,53 @@
   border-radius: var(--kapi-radius-lg);
   background: var(--kapi-card);
 }
+/* One row, by priority (the measuring lives in `filterBarLogic.ts`): the search at its minimum and
+   growing, the pinned filters, the filters that fit (the rest go behind «Más filtros»), clear and
+   the actions at the end. When a wrap is unavoidable (a bar narrower than search + actions), every
+   line stacks from the top and each line centers its own controls: nothing sits beside a taller box. */
 .kapi .kapi-filterbar__main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: flex-start;
   gap: var(--kapi-space-4);
 }
-/* Small basis, grows into the spare width: a wrapping row breaks by BASIS before anything shrinks,
-   so with a wide basis the actions dropped alone onto a second row while the search stayed wide. */
+/* The basis IS the minimum: a wrapping row breaks by basis, so a small basis let the placeholder be
+   cut ("Buscar docente (ap") while the row still looked full. It grows into the spare width. */
 .kapi .kapi-filterbar__search {
-  flex: 1 1 9rem;
-  min-width: 0;
-  max-width: 22rem;
+  flex: 1 1 16rem;
+  min-width: min(100%, 16rem);
+  max-width: 40rem;
   display: flex;
 }
 .kapi .kapi-filterbar__search > * {
   flex: 1;
   min-width: 0;
 }
-/* Required filters (`pinned`): sized by their content, never hidden. */
+/* Required filters (`pinned`): sized by their content, on one line, never hidden. */
 .kapi .kapi-filterbar__pinned {
-  flex: 0 1 auto;
+  flex: none;
+  flex-wrap: nowrap;
   min-width: 0;
 }
-/* Grows to the free width so its chips only wrap when the row is really full; when it does not fit
-   beside the search it takes the next line whole. */
+/* A field select fills its parent (`width: 100%`), which in a row sized by its content has no width
+   to fill: two pinned selects stacked one over the other and the search sat centered beside them.
+   In the bar a select takes its content's width, with a readable floor. */
+.kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) > .kapisel:not(.kapisel--chip) {
+  width: auto;
+  min-width: 10rem;
+}
+/* The filters that fit, on one line: the ones that do not are moved behind «Más filtros» by the
+   component, so this group never wraps into a second line beside the search. */
 .kapi .kapi-filterbar__primary {
-  flex: 1 1 auto;
+  flex: none;
+  flex-wrap: nowrap;
   min-width: 0;
+}
+.kapi .kapi-filterbar__item {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 .kapi .kapi-filterbar__toggle,
 .kapi .kapi-filterbar__clear {
@@ -81,11 +100,13 @@
   }
   .kapi .kapi-filterbar__pinned {
     flex-basis: 100%;
+    flex-wrap: wrap;
   }
   .kapi .kapi-filterbar__primary {
     display: none;
     order: 9;
     flex-basis: 100%;
+    flex-wrap: wrap;
   }
   .kapi .kapi-filterbar.is-open .kapi-filterbar__primary {
     display: flex;
