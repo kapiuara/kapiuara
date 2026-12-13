@@ -41,6 +41,15 @@ const TABS_MANY: KapiTabItem[] = [
   { id: "notas", label: "Notas internas" }
 ];
 
+/** Five long labels of different widths in a 720px column: picks from «Más» swap tabs of other widths. */
+const TABS_LONG: KapiTabItem[] = [
+  { id: "estado", label: "Último estado en materias" },
+  { id: "mesas", label: "Historial de mesas de examen" },
+  { id: "cursadas", label: "Historial de materias cursadas" },
+  { id: "provisoria", label: "Actuación provisoria" },
+  { id: "promociones", label: "Promociones pendientes" }
+];
+
 const TABS_ICON: KapiTabItem[] = [
   { id: "panel", label: "Panel", icon: <LayoutDashboard size={14} /> },
   { id: "docs", label: "Documentos", icon: <FileText size={14} /> },
@@ -72,6 +81,8 @@ const DemoLink = ({
 export const TabsBreadcrumbDemo = () => {
   const [tab, setTab] = useState("resumen");
   const [tabMany, setTabMany] = useState("datos");
+  const [tabLong, setTabLong] = useState("estado");
+  const [tabNarrow, setTabNarrow] = useState("estado");
   const [tabIcon, setTabIcon] = useState("panel");
   const [tabCount, setTabCount] = useState("datos");
   const [last, setLast] = useState("");
@@ -104,6 +115,31 @@ export const TabsBreadcrumbDemo = () => {
         <p className="demo-doc">
           <code>overflow="menu"</code>: las pestañas que no entran pasan al botón «Más». Si eliges una desde
           el menú, ocupa el lugar de la última visible.
+        </p>
+      </DemoCard>
+
+      <DemoCard title="KapiTabs · desborde a menú con nombres largos">
+        <div className="demo-fit" data-demo="tabs-long-720">
+          <KapiTabs
+            items={TABS_LONG}
+            value={tabLong}
+            onChange={setTabLong}
+            overflow="menu"
+            aria-label="Historia académica"
+          />
+        </div>
+        <div className="demo-tabs-narrow" data-demo="tabs-long-narrow">
+          <KapiTabs
+            items={TABS_LONG}
+            value={tabNarrow}
+            onChange={setTabNarrow}
+            overflow="menu"
+            aria-label="Historia académica (angosta)"
+          />
+        </div>
+        <p className="demo-doc">
+          Elegir desde «Más» una pestaña de otro ancho la trae a la fila sin que el reparto oscile; si la
+          activa sola no entra, se corta con puntos suspensivos.
         </p>
       </DemoCard>
 

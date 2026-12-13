@@ -284,19 +284,25 @@
 }
 
 /* KapiTabs `overflow="menu"`: la tira y el botón «Más» en una fila que ocupa el ancho del contenedor
-   (ese ancho es el que se mide). El gap es el mismo de la tira, así el reparto usa uno solo. Las
-   pestañas que van al menú siguen en el DOM para medirlas, fuera del flujo y sin verse (además son
-   `inert`): ni empujan la fila ni se ven detrás de las visibles. */
+   (ese ancho es el que se mide: `width: 100%`, así no depende de cuántas pestañas quedaron en la
+   fila). El gap es el mismo de la tira, así el reparto usa uno solo. Las pestañas que van al menú
+   siguen en el DOM para medirlas, fuera del flujo y sin verse (además son `inert`), a su ancho
+   natural (`max-content`) sea cual sea el ancho de la tira: ni empujan la fila ni se ven detrás de
+   las visibles. La tira no scrollea (el reparto la hace entrar): `overflow: clip` recorta el
+   indicador a mitad de su transición en vez de abrir un desborde. */
 .kapi .kapi-tabsbar {
   display: flex;
   align-items: center;
   gap: var(--kapi-space-2);
+  width: 100%;
   min-width: 0;
   max-width: 100%;
   flex-shrink: 0;
 }
 .kapi .kapi-tabsbar > .kapi-tabs {
   min-width: 0;
+  flex-shrink: 1;
+  overflow: clip;
 }
 .kapi .kapi-tabsmore {
   flex: none;
@@ -305,8 +311,23 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
+  width: max-content;
+  max-width: none;
   visibility: hidden;
   pointer-events: none;
+}
+/* La pestaña sola en la fila y más ancha que el lugar junto a «Más» (`kapi-tab--cut`): se encoge y su
+   texto se corta con «…» (el `title` lleva el nombre entero), en vez de desbordar la tira. Las demás
+   no se encogen, así su caja es siempre su ancho natural, que es lo que se mide. */
+.kapi .kapi-tabs .kapi-tab.kapi-tab--cut {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.kapi .kapi-tabs .kapi-tablabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* KapiTabs · pista de desborde. Sólo la máscara de fade dejaba la última pestaña cortada a la mitad

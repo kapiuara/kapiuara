@@ -264,3 +264,7 @@ body,
 .kapi .demo-fit {
   max-width: 720px;
 }
+/* Columna de un celular angosto: la pestaña activa sola no entra junto a «Más» y se corta con «…». */
+.kapi .demo-tabs-narrow {
+  max-width: 280px;
+}

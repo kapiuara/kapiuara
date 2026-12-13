@@ -1,5 +1,22 @@
 # Changelog — @kapiuara/ui
 
+## 2.25.1 — 2026-12-13
+
+### Corregido
+
+- **`KapiTabs overflow="menu"` ya no tira la página con «Maximum update depth exceeded» (React #185)**
+  al elegir pestañas desde «Más». Con pestañas de anchos distintos, la elegida entraba a una fila más
+  angosta mientras el indicador seguía sobre la anterior y desbordaba la tira; el seguimiento de bordes
+  de scroll marcaba `data-edge-*`, los chevrones cambiaban la geometría, el desborde desaparecía, la
+  marca se iba y el desborde volvía: un `setState` por commit, sin fin. Con `menu` la fila se reparte
+  para entrar, así que ya no sigue bordes ni revela la activa scrolleando, y recorta (`overflow: clip`)
+  en vez de desbordar. El reparto sigue siendo una función pura del ancho de la barra, el ancho natural
+  de cada pestaña (las del menú se miden a `max-content`, sin depender de la fila), el del botón (se
+  conserva el último medido) y la activa; la barra ocupa el ancho del contenedor (`width: 100%`), no el
+  de su contenido. `overflow="scroll"` (el default) no cambia.
+- **Con `menu`, la activa sola que no entra junto a «Más» se corta con «…»** en vez de desbordar la
+  tira (se veía el chevrón ›): lleva `title` con el nombre entero.
+
 ## 2.25.0 — 2026-12-13
 
 Problemas que se vieron en consumidores reales sobre la 2.24.0.
