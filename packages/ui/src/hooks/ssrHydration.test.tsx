@@ -176,6 +176,26 @@ describe("kapiThemeScript (antes de pintar)", () => {
     expect(root(container).getAttribute("data-motion")).toBe("reduced");
   });
 
+  it("marca el <html> y la hidratación no lo vuelve al tema del servidor", async () => {
+    // Ni un instante: un `light` intermedio sería un destello del fondo de la página.
+    const seen: (string | null)[] = [];
+    const watch = new MutationObserver(() => seen.push(document.documentElement.getAttribute("data-theme")));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    try {
+      await hydrate(
+        <KapiShell>Hola</KapiShell>,
+        () => localStorage.setItem("kapi:theme", "dark"),
+        kapiThemeScript()
+      );
+      await Promise.resolve();
+      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+      expect(seen).not.toContain("light");
+    } finally {
+      watch.disconnect();
+      document.documentElement.removeAttribute("data-theme");
+    }
+  });
+
   it("antes de hidratar ya está oscuro (sin flash)", async () => {
     localStorage.setItem("kapi:theme", "dark");
     runHeadScript(kapiThemeScript());

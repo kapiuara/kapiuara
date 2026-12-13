@@ -336,3 +336,31 @@ describe("useKapiThemeState fontChosen", () => {
     again.unmount();
   });
 });
+
+describe("useKapiThemeState · el <html> que marcó el script de arranque", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("sigue al tema cuando la persona lo cambia (el fondo de la página no queda viejo)", () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    const { seen, unmount } = mountProbe();
+    act(() => seen.at(-1)!.setTheme("dark"));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    act(() => seen.at(-1)!.setTheme("light"));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    unmount();
+  });
+
+  it("no marca un <html> que nadie marcó (una isla no toca a su host)", () => {
+    const { seen, unmount } = mountProbe();
+    act(() => seen.at(-1)!.setTheme("dark"));
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+    unmount();
+  });
+
+  it("un tema impuesto por la app no lo toca (lo dibuja sólo su raíz)", () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    const { unmount } = mountProbe({ theme: "dark" });
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    unmount();
+  });
+});

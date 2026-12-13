@@ -1152,6 +1152,34 @@ Cada módulo que usa React abre con `"use client"` en `dist`, así que los compo
 
 En Node (SSR con el paquete externalizado, tests de la app, scripts) el paquete se carga tal cual: no hace falta `ssr.noExternal` ni inlinearlo en vitest.
 
+## Arranque sin destello
+
+Mientras la app carga su JS (o si falla) no hay raíz `.kapi` que pinte el fondo, y la página se ve
+blanca aunque la persona haya elegido el tema oscuro. Un script inline en el `<head>` lo resuelve antes
+del primer cuadro: lee `kapi:theme` (`light` o `dark`; si no, `prefers-color-scheme`) y escribe
+`data-theme` en el `<html>`, y `@kapiuara/tokens` pinta la página con el mismo fondo y `color-scheme`
+que la raíz. Con Vite, una línea:
+
+```ts
+// vite.config.ts
+import { kapiThemeBoot } from "@kapiuara/ui/vite";
+
+export default defineConfig({ plugins: [react(), kapiThemeBoot({ namespace: "miapp" })] });
+```
+
+- `namespace`: el mismo `storageNamespace` de `KapiShell` (default `kapi`).
+- El plugin también escribe `data-theme="system"` en el `<html>` del `index.html`: si el script no
+  llega a correr, la página sigue al SO por CSS. Un `data-theme` que ya traiga no se toca.
+- Sin Vite (u otro HTML), pega el script a mano: `KAPI_THEME_BOOT_SCRIPT` (desde `@kapiuara/ui` o
+  `@kapiuara/ui/logic`) es el código con el namespace por defecto, y `kapiThemeScript({ namespace })`
+  el mismo con otro. Va en un `<script>` inline lo más arriba posible del `<head>`, con
+  `<html data-theme="system">`. Con una CSP, el script inline necesita su hash o un nonce.
+- Sólo se pinta un `<html>` con `data-theme`: una isla montada dentro de otra página no le cambia el
+  fondo a su host. Al cambiar el tema en la app, el `<html>` marcado lo sigue.
+- Con el fondo por defecto no hay salto al montar. Un `institution` o un `accent` que tiñen el fondo
+  se ven recién cuando monta la raíz.
+- En SSR (abajo), `KapiThemeScript` hace lo mismo.
+
 ## SSR (Next.js, Remix)
 
 Los componentes se renderizan en el servidor sin `window` ni `document` (lo fija `src/ssr/ssrSmoke.ssr.test.tsx`).
@@ -1162,7 +1190,7 @@ una app sólo de cliente (`createRoot`) no cambia nada: se lee en el primer rend
 
 Para que una app oscura no se vea clara un instante antes de hidratar, pon `KapiThemeScript` en el `<head>`. Lee
 `kapi:theme` y `kapi:motion` (con el namespace que le pases) y escribe `data-theme`/`data-motion` en la raíz `.kapi`
-antes de pintar. La raíz de `KapiShell` lleva `suppressHydrationWarning` para esa diferencia:
+antes de pintar (y `data-theme` en el `<html>`, para el fondo de la página: ver «Arranque sin destello»). La raíz de `KapiShell` lleva `suppressHydrationWarning` para esa diferencia:
 
 ```tsx
 // app/layout.tsx (Next.js App Router)

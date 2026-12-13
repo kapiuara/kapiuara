@@ -130,6 +130,6 @@ export { DEFAULT_PAGE_FRACTION, DEFAULT_SCROLL_EDGE_TOLERANCE, pageSize } from "
 export { DEFAULT_STORAGE_NAMESPACE } from "./hooks/storageLogic";
 export { checkThemeContrast } from "./hooks/themeContrastLogic";
 export { deriveTheme } from "./hooks/themeDeriveLogic";
-export { kapiThemeScript } from "./hooks/themeScript";
+export { KAPI_THEME_BOOT_SCRIPT, kapiThemeScript } from "./hooks/themeScript";
 export { checkToneFamilyContrast, defineToneFamilies } from "./hooks/toneFamilyLogic";
 export { VIEWPORT_INSET_BOTTOM_VAR, placementViewport } from "./hooks/viewportInsetLogic";

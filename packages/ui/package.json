@@ -1,6 +1,6 @@
 {
   "name": "@kapiuara/ui",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "license": "MIT",
   "author": "Nicolás Arquiel",
   "publishConfig": {
@@ -18,6 +18,9 @@
     "*": {
       "logic": [
         "./dist/logic.d.ts"
+      ],
+      "vite": [
+        "./dist/vite.d.ts"
       ]
     }
   },
@@ -29,6 +32,10 @@
     "./logic": {
       "types": "./dist/logic.d.ts",
       "import": "./dist/logic.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
     },
     "./styles.css": "./dist/kapi.css",
     "./styles.layered.css": "./dist/kapi.layered.css",
