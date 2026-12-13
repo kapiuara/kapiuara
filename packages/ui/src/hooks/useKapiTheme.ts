@@ -412,6 +412,20 @@ export const useKapiThemeState = ({
     if (hydrated) writeStored(keys.motion, motion);
   }, [keys, motion, hydrated]);
 
+  // El script de arranque (`kapiThemeScript`, plugin `kapiThemeBoot`) marca el `<html>` con el tema
+  // para pintar el fondo de la página antes de montar. Si la persona cambia el tema, la marca lo
+  // sigue; si no, la página quedaría con el fondo viejo alrededor de la raíz. Sólo un `<html>` que
+  // ya estaba marcado (una isla no le escribe nada a su host) y sólo el tema elegido: uno impuesto
+  // por la app lo dibuja su raíz, no la página. Hasta hidratar el tema es el default del servidor:
+  // escribirlo pisaría el que ya puso el script.
+  useEffect(() => {
+    if (!hydrated || impuesto !== undefined) return;
+    const html = document.documentElement;
+    if (html.hasAttribute("data-theme") && html.getAttribute("data-theme") !== theme) {
+      html.setAttribute("data-theme", theme);
+    }
+  }, [theme, impuesto, hydrated]);
+
   const setPreference = useCallback((p: KapiThemePreference) => {
     setPreferenceState(p);
     setThemeChosen(true);

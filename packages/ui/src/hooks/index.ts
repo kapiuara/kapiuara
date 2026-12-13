@@ -20,7 +20,7 @@ export type {
   KapiThemeStateOptions
 } from "./useKapiTheme";
 export { DEFAULT_STORAGE_NAMESPACE } from "./storageLogic";
-export { kapiThemeScript } from "./themeScript";
+export { KAPI_THEME_BOOT_SCRIPT, kapiThemeScript } from "./themeScript";
 export type { KapiThemeScriptOptions } from "./themeScript";
 
 export { useFieldErrors } from "./useFieldErrors";

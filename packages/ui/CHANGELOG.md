@@ -1,5 +1,38 @@
 # Changelog — @kapiuara/ui
 
+## 2.19.0 — 2026-12-12
+
+### Agregado
+
+- **Arranque sin destello: la página se pinta con el tema antes de que monte la app.** Hasta que
+  React dibujaba la raíz `.kapi` (o si el JS de la app fallaba) la página se veía blanca, aunque la
+  persona hubiera elegido el tema oscuro: los tokens sólo pintan bajo `.kapi`. Ver «Arranque sin
+  destello» en el README.
+  - **`@kapiuara/ui/vite`**, entrada nueva con el plugin **`kapiThemeBoot({ namespace? })`**: una
+    línea en `vite.config.ts` (`plugins: [react(), kapiThemeBoot()]`) pega el script de arranque
+    inline al principio del `<head>` y escribe `data-theme="system"` en el `<html>` del
+    `index.html` (un `data-theme` que ya traiga no se toca). Sin dependencias: no importa `vite`, su
+    tipo es estructural.
+  - **`KAPI_THEME_BOOT_SCRIPT`** (también en `@kapiuara/ui/logic`): el mismo script como string, con
+    el namespace por defecto, para pegarlo a mano en un `<script>` del `<head>`.
+  - **Fondo de la página en `@kapiuara/tokens`**: `html[data-theme]` toma el fondo (`--kapi-bg`) y el
+    `color-scheme` claros; `html[data-theme="dark"]`, los oscuros; `html[data-theme="system"]` sigue
+    a `prefers-color-scheme`. Sólo aplica si el `<html>` lleva `data-theme`: una isla montada dentro
+    de otra página no le toca el fondo a su host. Con el fondo por defecto no hay salto al montar; con
+    un `institution` o un `accent` que cambian el fondo, la raíz pinta el suyo al montar. Como
+    `color-scheme` se hereda, en esas páginas la raíz oscura recibe `color-scheme: dark` del
+    `<html>`: barras de scroll y controles nativos oscuros.
+
+### Cambiado
+
+- **`kapiThemeScript` / `KapiThemeScript` escriben además el tema resuelto en `data-theme` del
+  `<html>`**, así una app con SSR también recibe el fondo de la página antes de hidratar. Si leer el
+  storage tira (cookies bloqueadas), el script ya no se corta: sigue al SO.
+- **El tema elegido mantiene al día el `<html>`**: si el script de arranque lo marcó, al cambiar el
+  tema (`setTheme`, `toggle`) `useKapiThemeState` actualiza su `data-theme`, para que el fondo de
+  la página no quede con el anterior. Un `<html>` sin `data-theme` no se toca, ni con un tema
+  impuesto por la app (`theme` de la raíz).
+
 ## 2.18.0 — 2026-12-12
 
 Lo que una auditoría de una app de administración real encontró a 390px de ancho, arreglado en la
