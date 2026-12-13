@@ -90,4 +90,24 @@ describe("splitTabsOverflow", () => {
       ["a", "b"]
     );
   });
+
+  it("with the measured widths of five long labels, every active tab lands in a row that fits", () => {
+    // Chromium, 1366px viewport, a 720px column (712 usable), «Más» 82px, gap 4: the 2.25.0 crash.
+    const long = [
+      { id: "estado", width: 184 },
+      { id: "mesas", width: 206 },
+      { id: "cursadas", width: 209 },
+      { id: "provisoria", width: 151 },
+      { id: "promociones", width: 175 }
+    ];
+    const room = 712 - 82 - 4;
+    for (const { id } of long) {
+      const split = splitTabsOverflow({ items: long, available: 712, more: 82, gap: 4, active: id });
+      expect(split.visible).toContain(id);
+      const row = split.visible.map((v) => long.find((t) => t.id === v)!.width);
+      expect(row.reduce((a, b) => a + b, 0) + 4 * (row.length - 1)).toBeLessThanOrEqual(room);
+      // Pure: the same inputs give the same split (no hidden state between calls).
+      expect(splitTabsOverflow({ items: long, available: 712, more: 82, gap: 4, active: id })).toEqual(split);
+    }
+  });
 });

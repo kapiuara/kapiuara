@@ -1927,6 +1927,9 @@ Con `menu`:
   `onChange`, igual que con las flechas.
 - Se mide con `ResizeObserver` sobre la fila, que ocupa el ancho de su contenedor: en un contenedor que
   se ajusta a su contenido (`width: fit-content`, un ítem flex sin ancho) todo «entra» y no aparece el menú.
+- La fila no scrollea ni muestra chevrones: se reparte para entrar. Si la activa queda sola y aun así no
+  entra junto a «Más» (un nombre largo en un celular), se corta con «…» y su `title` lleva el nombre
+  entero.
 - El texto del botón es la clave `tabs.more` («Más»): `labels={{ more: "Otras" }}` o `KapiLocaleProvider`.
 - `className`, `ref` y los atributos nativos siguen yendo al `tablist`; la fila es `.kapi-tabsbar`.
 

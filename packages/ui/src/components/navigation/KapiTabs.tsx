@@ -147,6 +147,14 @@ const sameMetrics = (a: TabsMetrics | null, b: TabsMetrics): boolean =>
 
 const NO_TABS: never[] = [];
 
+/** Ancho natural de una pestaña: su caja más lo que desborda su texto si está cortado con «…». */
+const naturalWidth = (tab: HTMLElement | null | undefined): number => {
+  if (!tab) return 0;
+  const label = tab.querySelector<HTMLElement>(".kapi-tablabel");
+  const cut = label ? Math.max(0, label.scrollWidth - label.clientWidth) : 0;
+  return tab.getBoundingClientRect().width + cut;
+};
+
 /**
  * Margen (px) con que se revela la pestaña activa: el ancho de la pista de desborde
  * (`--kapi-scroll-fade`, 32px) más el gap de la tira, así el chevrón del borde no la tapa.
@@ -198,7 +206,9 @@ export function KapiTabs<Id extends string = string>({
   });
 
   // Desborde a menú: las medidas viven en estado y el reparto se deriva en el render, así un cambio
-  // de `value` ya dibuja la activa en la fila (y el indicador la mide ahí) sin esperar a medir.
+  // de `value` ya dibuja la activa en la fila (y el indicador la mide ahí) sin esperar a medir. El
+  // reparto es una función pura de (ancho de la barra, ancho natural de cada pestaña, ancho del botón,
+  // activa): ninguna medida depende de qué pestañas quedaron en la fila.
   const bar = useElementSize<HTMLDivElement>();
   const barRef = useRef<HTMLDivElement | null>(null);
   const setBar = useMergedRefs(barRef, bar.ref);
@@ -216,6 +226,14 @@ export function KapiTabs<Id extends string = string>({
   const overflowIds = new Set<string>(split?.overflow ?? []);
   const rowIds = split ? split.visible : tabs.map((t) => t.id);
   const hasOverflow = overflowIds.size > 0;
+  // La activa sola en la fila y más ancha que el lugar junto a «Más»: se corta con puntos suspensivos
+  // (CSS) y el `title` conserva el nombre entero.
+  const truncatedId =
+    split && metrics && hasOverflow && split.visible.length === 1
+      ? (metrics.widths[split.visible[0]!] ?? 0) > metrics.available - metrics.more - metrics.gap
+        ? split.visible[0]
+        : undefined
+      : undefined;
 
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,
@@ -225,14 +243,17 @@ export function KapiTabs<Id extends string = string>({
 
   // Fade de bordes y "revelar la activa" con el mismo hook que KapiScrollArea. El tablist es a la vez
   // el contenedor del indicador y el scroller: un callback ref llena los dos refs (el indicador
-  // sigue siendo el motor compartido, sin cambios).
+  // sigue siendo el motor compartido, sin cambios). Con `overflow="menu"` la fila se reparte para
+  // entrar y no scrollea, así que no hay bordes que seguir: el indicador a mitad de su transición o
+  // una pestaña del menú medida fuera del flujo desbordaban la tira, los `data-edge-*` le cambiaban
+  // la geometría y el desborde iba y venía en cada commit (React #185, 2.25.1).
   const { ref: scrollRef, edges, reveal } = useScrollEdges<HTMLDivElement>({ axis: "x" });
   const setTablist = useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node;
-      scrollRef.current = node;
+      scrollRef.current = menuMode ? null : node;
     },
-    [containerRef, scrollRef]
+    [containerRef, scrollRef, menuMode]
   );
   const tablistRef = useMergedRefs(setTablist, ref);
 
@@ -240,15 +261,18 @@ export function KapiTabs<Id extends string = string>({
   // instantáneo (sin animar al montar); después anima, salvo movimiento reducido.
   const revealedOnce = useRef(false);
   useLayoutEffect(() => {
+    if (menuMode) return;
     const el = containerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (el) reveal(el, { instant: !revealedOnce.current, padding: TAB_REVEAL_PADDING });
     revealedOnce.current = true;
-  }, [value, containerRef, reveal]);
+  }, [value, containerRef, reveal, menuMode]);
 
   // Mide con `overflow="menu"`: el ancho de la barra lo actualiza `useElementSize` por
-  // ResizeObserver; pestañas, tamaño, texto del botón o la activa (va en negrita) cambian los
-  // anchos, y cuando el botón aparece se mide el real en vez del estimado. Sólo guarda si cambió
-  // algo, así que no hay bucle.
+  // ResizeObserver (la barra ocupa el ancho del contenedor, no el de su contenido); pestañas, tamaño,
+  // texto del botón o la activa (va en negrita) cambian los anchos. Cada pestaña se mide a su ancho
+  // NATURAL, esté en la fila o en el menú: las del menú están fuera del flujo a `max-content`, y una
+  // de la fila cortada con puntos suspensivos suma lo que su texto desborda. El botón se mide cuando
+  // está y su último ancho se conserva cuando no (no depende del reparto). Sólo guarda si cambió algo.
   useLayoutEffect(() => {
     const list = containerRef.current;
     if (!menuMode || !list) return;
@@ -259,16 +283,19 @@ export function KapiTabs<Id extends string = string>({
       (parseFloat(style.borderLeftWidth) || 0) +
       (parseFloat(style.borderRightWidth) || 0);
     const widths: Record<string, number> = {};
-    for (const t of tabs) widths[t.id] = refs.current[t.id]?.getBoundingClientRect().width ?? 0;
-    const more =
-      barRef.current?.querySelector(".kapi-tabsmore")?.getBoundingClientRect().width || MORE_ESTIMATE;
-    const next: TabsMetrics = {
-      widths,
-      available: bar.width > 0 ? Math.max(1, bar.width - inset) : 0,
-      more,
-      gap: parseFloat(style.columnGap) || 0
-    };
-    setMetrics((prev) => (sameMetrics(prev, next) ? prev : next));
+    for (const t of tabs) widths[t.id] = naturalWidth(refs.current[t.id]);
+    const measuredMore = barRef.current?.querySelector(".kapi-tabsmore")?.getBoundingClientRect().width || 0;
+    const gap = parseFloat(style.columnGap) || 0;
+    const available = bar.width > 0 ? Math.max(1, bar.width - inset) : 0;
+    setMetrics((prev) => {
+      const next: TabsMetrics = {
+        widths,
+        available,
+        more: measuredMore || prev?.more || MORE_ESTIMATE,
+        gap
+      };
+      return sameMetrics(prev, next) ? prev : next;
+    });
   }, [containerRef, menuMode, bar.width, tabs, value, size, hasOverflow, tx.more]);
 
   const isDisabled = (id: Id) => disabled || tabs.some((t) => t.id === id && t.disabled === true);
@@ -328,8 +355,8 @@ export function KapiTabs<Id extends string = string>({
         wrap && "kapi-tabs--wrap",
         className
       )}
-      data-edge-start={edges.start ? "" : undefined}
-      data-edge-end={edges.end ? "" : undefined}
+      data-edge-start={!menuMode && edges.start ? "" : undefined}
+      data-edge-end={!menuMode && edges.end ? "" : undefined}
       role="tablist"
       aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
@@ -338,11 +365,17 @@ export function KapiTabs<Id extends string = string>({
       {ordered.map((t) => {
         const on = t.id === value;
         const hidden = overflowIds.has(t.id);
-        const classes = hidden ? `${tabClasses(on)} kapi-tab--overflow` : tabClasses(on);
+        const cut = t.id === truncatedId;
+        const classes = hidden
+          ? `${tabClasses(on)} kapi-tab--overflow`
+          : cut
+            ? `${tabClasses(on)} kapi-tab--cut`
+            : tabClasses(on);
         const content = (
           <>
             {t.icon}
-            {t.label}
+            {/* La pestaña sola que no entra lleva el texto en su caja, para cortarlo con «…». */}
+            {cut ? <span className="kapi-tablabel">{t.label}</span> : t.label}
             {t.count !== undefined && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Documentos 3»). */}{" "}
@@ -360,6 +393,7 @@ export function KapiTabs<Id extends string = string>({
           "aria-controls": idBase ? tabPanelId(idBase, t.id) : undefined,
           "aria-selected": on,
           tabIndex: t.id === tabStop ? 0 : -1,
+          title: cut && typeof t.label === "string" ? t.label : undefined,
           inert: hidden || undefined
         };
         if (t.render !== undefined) {
