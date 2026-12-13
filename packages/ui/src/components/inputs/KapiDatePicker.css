@@ -249,9 +249,13 @@
    Todo va bajo `.kapi-dp--chip`, que sólo emiten los dos pickers: las `kapi-dp__*` son las clases del
    calendario COMPARTIDO y `KapiCalendar` nunca lleva el modificador, así que no se mueve. */
 .kapi {
+  /* El mismo rótulo que el chip de KapiSelect (`.kapisel__chiplabel`): nunca parte línea y no se
+     encoge; si falta lugar se corta el valor. */
   .kapi-dp__label {
+    flex: none;
     color: var(--kapi-muted);
     font-weight: 600;
+    white-space: nowrap;
   }
   /* `inline-flex` y no el `flex` del chip: el disparador de KapiDropdown es un `<button>`, que se
      achica a su contenido en cualquier contexto; un `flex` se estiraría al ancho del contenedor. */
