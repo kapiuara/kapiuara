@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 2.23.0 — 2026-12-13
+
+### Agregado
+
+- **`KapiTabs overflow="menu"`** (default `"scroll"`, que no cambia). Una ficha de detalle con once
+  pestañas, a 1366px, cortaba una y dejaba las últimas detrás del chevrón ›. Con `menu` quedan a la vista
+  las que entran y las demás pasan a un botón «Más» al final (un `KapiMenuButton`, fuera del `tablist`).
+  Si la activa es una del menú, ocupa el lugar de la última visible: la activa siempre está en la fila y el
+  indicador deslizante la sigue. Las flechas recorren sólo las visibles; elegir un ítem del menú llama a
+  `onChange`. Se mide con `ResizeObserver` (reparto en la lógica pura interna `splitTabsOverflow`).
+  Exports nuevos: `DEFAULT_TABS_LABELS` (clave de textos `tabs`, `more: "Más"`), los tipos
+  `KapiTabsLabels` y `KapiTabsOverflow`, y la prop `labels` de `KapiTabs`.
+
 ## 2.22.0 — 2026-12-13
 
 Problemas que se vieron en una revisión visual de una app real sobre la 2.21.0, a 1366px y a 390px.

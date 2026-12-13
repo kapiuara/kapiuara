@@ -52,7 +52,9 @@ for (const route of ROUTES) {
     const base = `light-${route.group}-${route.section}`;
     await captureContent(page, base);
 
-    const tabs = page.locator("main.kapi-content [role='tab']");
+    // Sin las pestañas inertes: con `overflow="menu"` las que no entran quedan en el DOM fuera de
+    // la vista (se eligen desde el menú «Más»), y un clic no las alcanza.
+    const tabs = page.locator("main.kapi-content [role='tab']:not([inert])");
     const n = await tabs.count();
     const inicial = await firma(page);
     /*

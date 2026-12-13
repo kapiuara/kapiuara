@@ -283,6 +283,32 @@
   }
 }
 
+/* KapiTabs `overflow="menu"`: la tira y el botón «Más» en una fila que ocupa el ancho del contenedor
+   (ese ancho es el que se mide). El gap es el mismo de la tira, así el reparto usa uno solo. Las
+   pestañas que van al menú siguen en el DOM para medirlas, fuera del flujo y sin verse (además son
+   `inert`): ni empujan la fila ni se ven detrás de las visibles. */
+.kapi .kapi-tabsbar {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.kapi .kapi-tabsbar > .kapi-tabs {
+  min-width: 0;
+}
+.kapi .kapi-tabsmore {
+  flex: none;
+}
+.kapi .kapi-tabs .kapi-tab.kapi-tab--overflow {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* KapiTabs · pista de desborde. Sólo la máscara de fade dejaba la última pestaña cortada a la mitad
    («Vis…»), que se lee como texto truncado y no como una tira que scrollea. El borde que tiene más
    (`data-edge-*`, de `useScrollEdges`) lleva un degradé al color de la tira con un chevrón, pegado al

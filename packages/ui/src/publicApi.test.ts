@@ -264,7 +264,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (95)
+  // Textos y valores por defecto (96)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -327,6 +327,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_RESTORED_DURATION",
   "DEFAULT_ROOT_MARGIN",
   "DEFAULT_SCROLL_AREA_LABELS",
+  "DEFAULT_TABS_LABELS",
   "DEFAULT_APP_FOOTER_LABELS",
   "DEFAULT_BRAND_LOADER_LABELS",
   "DEFAULT_SKIP_LINK_LABELS",
@@ -553,7 +554,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (797)
+  // Tipos y componentes con prefijo Kapi (799)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -1134,6 +1135,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableSortDirection",
   "KapiTableSortState",
   "KapiTableSortValue",
+  "KapiTabsLabels",
+  "KapiTabsOverflow",
   "KapiTabsProps",
   "KapiTabsSize",
   "KapiTagClassesInput",

@@ -31,6 +31,7 @@ import type { KapiCodeBlockLabels } from "../display/KapiCodeBlock";
 import type { KapiCalloutLabels } from "../display/KapiCallout";
 import type { KapiDiffLabels } from "../display/KapiDiff";
 import type { KapiTocLabels } from "../navigation/KapiToc";
+import type { KapiTabsLabels } from "../navigation/KapiTabs";
 import type { KapiSkipLinkLabels } from "../navigation/KapiSkipLink";
 import type { KapiPrevNextLabels } from "../navigation/KapiPrevNext";
 import type { KapiHeadingAnchorLabels } from "../display/KapiHeadingAnchor";
@@ -170,6 +171,7 @@ export interface KapiLabelRegistry {
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;
   select: KapiSelectLabels;
+  tabs: KapiTabsLabels;
   toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;
   skipLink: KapiSkipLinkLabels;

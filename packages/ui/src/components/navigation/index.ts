@@ -41,11 +41,13 @@ export type {
   KapiCollapsiblePanelSide,
   KapiCollapsiblePanelStripItemProps
 } from "./KapiCollapsiblePanel";
-export { KapiTabPanel, KapiTabs } from "./KapiTabs";
+export { DEFAULT_TABS_LABELS, KapiTabPanel, KapiTabs } from "./KapiTabs";
 export type {
   KapiTabsClassNames,
   KapiTabItem,
   KapiTabPanelProps,
+  KapiTabsLabels,
+  KapiTabsOverflow,
   KapiTabsProps,
   KapiTabsSize
 } from "./KapiTabs";

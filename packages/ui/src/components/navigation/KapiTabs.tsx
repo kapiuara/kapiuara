@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import "./navigation.css";
 import "../layout/KapiVisible.css";
@@ -17,6 +17,13 @@ import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
+import { splitTabsOverflow } from "./tabsOverflowLogic";
+import { useElementSize } from "../../hooks/useElementSize";
+import { computedStyleOf } from "../../hooks/ownerDocument";
+import { KapiMenuButton } from "../overlays/KapiMenuButton";
+import type { KapiMenuItem } from "../overlays/KapiContextMenu";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useDuplicateValueWarning, useMutedControlWarning } from "../inputs/misuseWarnings";
 import { logicalKeyOf } from "../../hooks/directionLogic";
@@ -54,6 +61,20 @@ export type KapiTabItem<Id extends string = string> = {
    */
   render?: KapiRender | undefined;
 };
+
+/** Textos fijos de `KapiTabs`. */
+export type KapiTabsLabels = {
+  /** Botón del menú con las pestañas que no entran (`overflow="menu"`). */
+  more: string;
+};
+
+export const DEFAULT_TABS_LABELS: KapiTabsLabels = { more: "Más" };
+
+/**
+ * Qué hacer con las pestañas que no entran en el ancho: `scroll` (la tira scrollea de costado, con
+ * chevrones en el borde) o `menu` (las que no entran pasan a un botón «Más» al final).
+ */
+export type KapiTabsOverflow = "scroll" | "menu";
 
 /** Escala de las pestañas: un paso de la escala compartida (los mismos valores que `KapiSegmentedSize`). */
 export type KapiTabsSize = KapiSize;
@@ -96,7 +117,33 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    * para pocas pestañas de nombre largo en una columna angosta.
    */
   wrap?: boolean | undefined;
+  /**
+   * Pestañas que no entran en el ancho: `scroll` las deja en una tira que scrollea de costado (con
+   * chevrones en el borde); `menu` muestra las que entran y pasa las demás a un botón «Más» al final,
+   * fuera del `tablist`. Con `menu`, si la activa queda en el menú ocupa el lugar de la última visible
+   * (la activa siempre está en la fila), las flechas recorren sólo las visibles y elegir un ítem del
+   * menú la activa (`onChange`; con pestañas-enlace controladas, navega ahí, como con las flechas).
+   * `className`, `ref` y los atributos nativos siguen yendo al `tablist`.
+   * @default "scroll"
+   */
+  overflow?: KapiTabsOverflow | undefined;
+  /** Textos fijos (`more`: el botón del menú de desborde). */
+  labels?: KapiLabelsOverride<KapiTabsLabels> | undefined;
 };
+
+/** Ancho del botón «Más» mientras no se pudo medir. */
+const MORE_ESTIMATE = 80;
+
+/** Medidas de la fila con `overflow="menu"`: el ancho de cada pestaña y el espacio que hay. */
+type TabsMetrics = { widths: Record<string, number>; available: number; more: number; gap: number };
+
+const sameMetrics = (a: TabsMetrics | null, b: TabsMetrics): boolean =>
+  a !== null &&
+  a.available === b.available &&
+  a.more === b.more &&
+  a.gap === b.gap &&
+  Object.keys(b.widths).length === Object.keys(a.widths).length &&
+  Object.keys(b.widths).every((id) => a.widths[id] === b.widths[id]);
 
 const NO_TABS: never[] = [];
 
@@ -121,11 +168,15 @@ export function KapiTabs<Id extends string = string>({
   disabled = false,
   size = "md",
   wrap = false,
+  overflow = "scroll",
+  labels,
   onKeyDown: onKeyDownProp,
   ref,
   ...rest
 }: KapiTabsProps<Id>) {
   const formatLocale = useKapiFormatLocale();
+  const tx = useLabels("tabs", DEFAULT_TABS_LABELS, labels);
+  const menuMode = overflow === "menu";
   const tabs = items ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
@@ -146,9 +197,29 @@ export function KapiTabs<Id extends string = string>({
     disabled
   });
 
+  // Desborde a menú: las medidas viven en estado y el reparto se deriva en el render, así un cambio
+  // de `value` ya dibuja la activa en la fila (y el indicador la mide ahí) sin esperar a medir.
+  const bar = useElementSize<HTMLDivElement>();
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const setBar = useMergedRefs(barRef, bar.ref);
+  const [metrics, setMetrics] = useState<TabsMetrics | null>(null);
+  const split =
+    menuMode && metrics
+      ? splitTabsOverflow({
+          items: tabs.map((t) => ({ id: t.id, width: metrics.widths[t.id] ?? 0 })),
+          available: metrics.available,
+          more: metrics.more,
+          gap: metrics.gap,
+          active: value
+        })
+      : null;
+  const overflowIds = new Set<string>(split?.overflow ?? []);
+  const rowIds = split ? split.visible : tabs.map((t) => t.id);
+  const hasOverflow = overflowIds.size > 0;
+
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,
-    deps: [tabs],
+    deps: [tabs, rowIds.join("\u0000")],
     findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   });
 
@@ -174,29 +245,77 @@ export function KapiTabs<Id extends string = string>({
     revealedOnce.current = true;
   }, [value, containerRef, reveal]);
 
+  // Mide con `overflow="menu"`: el ancho de la barra lo actualiza `useElementSize` por
+  // ResizeObserver; pestañas, tamaño, texto del botón o la activa (va en negrita) cambian los
+  // anchos, y cuando el botón aparece se mide el real en vez del estimado. Sólo guarda si cambió
+  // algo, así que no hay bucle.
+  useLayoutEffect(() => {
+    const list = containerRef.current;
+    if (!menuMode || !list) return;
+    const style = computedStyleOf(list);
+    const inset =
+      (parseFloat(style.paddingLeft) || 0) +
+      (parseFloat(style.paddingRight) || 0) +
+      (parseFloat(style.borderLeftWidth) || 0) +
+      (parseFloat(style.borderRightWidth) || 0);
+    const widths: Record<string, number> = {};
+    for (const t of tabs) widths[t.id] = refs.current[t.id]?.getBoundingClientRect().width ?? 0;
+    const more =
+      barRef.current?.querySelector(".kapi-tabsmore")?.getBoundingClientRect().width || MORE_ESTIMATE;
+    const next: TabsMetrics = {
+      widths,
+      available: bar.width > 0 ? Math.max(1, bar.width - inset) : 0,
+      more,
+      gap: parseFloat(style.columnGap) || 0
+    };
+    setMetrics((prev) => (sameMetrics(prev, next) ? prev : next));
+  }, [containerRef, menuMode, bar.width, tabs, value, size, hasOverflow, tx.more]);
+
   const isDisabled = (id: Id) => disabled || tabs.some((t) => t.id === id && t.disabled === true);
   // Roving tabindex: la activa; si no hay (o está deshabilitada), la primera elegible.
+  // Con `overflow="menu"` sólo cuentan las visibles (las del menú no se enfocan).
+  const rowTabs = split ? tabs.filter((t) => !overflowIds.has(t.id)) : tabs;
   const tabStop =
-    value !== undefined && tabs.some((t) => t.id === value) && !isDisabled(value)
+    value !== undefined && rowTabs.some((t) => t.id === value) && !isDisabled(value)
       ? value
-      : tabs.find((t) => !isDisabled(t.id))?.id;
+      : rowTabs.find((t) => !isDisabled(t.id))?.id;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
     if (e.defaultPrevented || value === undefined) return;
-    const next = nextTabId<Id>(
-      tabs.map((t) => t.id),
-      value,
-      logicalKeyOf(e),
-      isDisabled
-    );
+    const next = nextTabId<Id>(rowIds as Id[], value, logicalKeyOf(e), isDisabled);
     if (next === undefined) return;
     e.preventDefault();
     setValue(next);
     refs.current[next]?.focus();
   };
 
-  return (
+  // Las visibles en su orden (la activa traída del menú va al final) y después las del menú, que
+  // quedan en el DOM fuera de la vista (inertes) para poder medirlas.
+  const byId = new Map(tabs.map((t) => [t.id as string, t]));
+  const ordered = split ? [...split.visible, ...split.overflow].map((id) => byId.get(id)!) : tabs;
+  const menuItems: KapiMenuItem[] = tabs
+    .filter((t) => overflowIds.has(t.id))
+    .map((t) => ({
+      id: t.id,
+      label:
+        t.count === undefined ? (
+          t.label
+        ) : (
+          <>
+            {t.label}{" "}
+            <span {...slot(TABS_SLOTS, "count", classNames)}>{formatCount(t.count, formatLocale)}</span>
+          </>
+        ),
+      ...(typeof t.label === "string"
+        ? { textValue: t.count === undefined ? t.label : `${t.label} ${formatCount(t.count, formatLocale)}` }
+        : {}),
+      icon: t.icon,
+      disabled: isDisabled(t.id),
+      onClick: () => setValue(t.id)
+    }));
+
+  const tablist = (
     <div
       {...rest}
       ref={tablistRef}
@@ -216,8 +335,10 @@ export function KapiTabs<Id extends string = string>({
       onKeyDown={onKeyDown}
     >
       <span ref={indicatorRef} {...slot(TABS_SLOTS, "indicator", classNames)} aria-hidden="true" />
-      {tabs.map((t) => {
+      {ordered.map((t) => {
         const on = t.id === value;
+        const hidden = overflowIds.has(t.id);
+        const classes = hidden ? `${tabClasses(on)} kapi-tab--overflow` : tabClasses(on);
         const content = (
           <>
             {t.icon}
@@ -238,7 +359,8 @@ export function KapiTabs<Id extends string = string>({
           role: "tab",
           "aria-controls": idBase ? tabPanelId(idBase, t.id) : undefined,
           "aria-selected": on,
-          tabIndex: t.id === tabStop ? 0 : -1
+          tabIndex: t.id === tabStop ? 0 : -1,
+          inert: hidden || undefined
         };
         if (t.render !== undefined) {
           const apagada = isDisabled(t.id);
@@ -248,7 +370,7 @@ export function KapiTabs<Id extends string = string>({
               {renderSlot(
                 t.render,
                 {
-                  className: tabClasses(on),
+                  className: classes,
                   // Con `value` (controlado) el clic es del enlace: navega solo y la ruta decide la pestaña, así
                   // un `onChange` que también navegue no duplica el viaje. Sin `value` la pestaña se guarda sola.
                   ...(valueProp === undefined ? { onClick: () => setValue(t.id) } : {})
@@ -274,13 +396,30 @@ export function KapiTabs<Id extends string = string>({
             type="button"
             {...attrs}
             disabled={isDisabled(t.id) || undefined}
-            className={tabClasses(on)}
+            className={classes}
             onClick={() => setValue(t.id)}
           >
             {content}
           </button>
         );
       })}
+    </div>
+  );
+
+  if (!menuMode) return tablist;
+  return (
+    <div ref={setBar} className="kapi-tabsbar">
+      {tablist}
+      {hasOverflow && (
+        <KapiMenuButton
+          className="kapi-tabsmore"
+          label={tx.more}
+          items={menuItems}
+          variant="ghost"
+          size={size}
+          disabled={disabled}
+        />
+      )}
     </div>
   );
 }
