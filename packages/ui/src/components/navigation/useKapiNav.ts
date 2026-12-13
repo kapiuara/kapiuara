@@ -34,15 +34,24 @@ export type UseKapiNavOptions<Id extends string = string> = {
   onNavigate: (id: Id) => void;
   /** En el celular, elegir un ítem del rail con hijos abre el panel (drawer). @default true */
   openOnRailSelect?: boolean | undefined;
+  /**
+   * Un `currentId` con hijos se resuelve a su primera hoja. Con `false` marca sólo el área (o abre el
+   * grupo) sin ítem del panel activo, y las migas terminan ahí: para una ruta que la app manda al id
+   * de su área porque no tiene ítem propio. @default true
+   */
+  resolveToLeaf?: boolean | undefined;
 };
 
 export type UseKapiNavResult<Id extends string = string> = {
   /** Todo lo derivado del id actual: rail, panel, grupos abiertos, hoja y migas. */
   state: KapiNavState<KapiNavNode<Id>>;
   /** Props para `<KapiNavRail {...nav.rail} />`. */
-  rail: Pick<KapiNavRailProps<Id>, "tree" | "currentId" | "onSelect">;
+  rail: Pick<KapiNavRailProps<Id>, "tree" | "currentId" | "onSelect" | "resolveToLeaf">;
   /** Props para `<KapiNavPanel {...nav.panel} />`. */
-  panel: Pick<KapiNavPanelProps<Id>, "tree" | "currentId" | "onSelect" | "open" | "onOpenChange">;
+  panel: Pick<
+    KapiNavPanelProps<Id>,
+    "tree" | "currentId" | "onSelect" | "open" | "onOpenChange" | "resolveToLeaf"
+  >;
 };
 
 /**
@@ -56,9 +65,13 @@ export const useKapiNav = <Id extends string>({
   tree,
   currentId,
   onNavigate,
-  openOnRailSelect = true
+  openOnRailSelect = true,
+  resolveToLeaf = true
 }: UseKapiNavOptions<Id>): UseKapiNavResult<Id> => {
-  const state = useMemo(() => deriveNav(tree, currentId), [tree, currentId]);
+  const state = useMemo(
+    () => deriveNav(tree, currentId, { resolveToLeaf }),
+    [tree, currentId, resolveToLeaf]
+  );
   const leafFor = useNavMemory(tree, state.leafId);
   const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const hydrated = useHydrated();
@@ -73,7 +86,14 @@ export const useKapiNav = <Id extends string>({
 
   return {
     state,
-    rail: { tree, currentId, onSelect: onRailSelect },
-    panel: { tree, currentId, onSelect: onNavigate, open: panelOpen, onOpenChange: setPanelOpen }
+    rail: { tree, currentId, onSelect: onRailSelect, resolveToLeaf },
+    panel: {
+      tree,
+      currentId,
+      onSelect: onNavigate,
+      open: panelOpen,
+      onOpenChange: setPanelOpen,
+      resolveToLeaf
+    }
   };
 };

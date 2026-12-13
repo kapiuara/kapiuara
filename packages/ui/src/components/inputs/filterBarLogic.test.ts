@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   filterBarGroupWidth,
+  filterBarPhoneActions,
   filterBarRowWidth,
   filterBarVisibleCount,
   type FilterBarFitInput
@@ -61,5 +62,20 @@ describe("filterBarGroupWidth", () => {
   });
   it("an empty group takes no room", () => {
     expect(filterBarGroupWidth([], 8)).toBe(0);
+  });
+});
+
+describe("filterBarPhoneActions", () => {
+  it("keeps the last action (the primary one) in view and sends the rest to the ⋯ menu", () => {
+    expect(filterBarPhoneActions(["exportar", "codigos", "agregar"])).toEqual({
+      lead: "agregar",
+      overflow: ["exportar", "codigos"]
+    });
+  });
+  it("a single action stays in view with no menu", () => {
+    expect(filterBarPhoneActions(["agregar"])).toEqual({ lead: "agregar", overflow: [] });
+  });
+  it("without actions there is nothing to show", () => {
+    expect(filterBarPhoneActions([])).toEqual({ lead: null, overflow: [] });
   });
 });

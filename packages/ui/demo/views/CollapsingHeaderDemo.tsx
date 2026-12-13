@@ -7,6 +7,7 @@ import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import { KapiCard } from "../../src/components/layout/KapiCard";
 import { KapiText } from "../../src/components/display/KapiText";
+import { Copy, Download, GitBranch, Plus } from "lucide-react";
 
 const FILLER = Array.from({ length: 40 }, (_, i) => i + 1);
 
@@ -18,6 +19,37 @@ export function CollapsingHeaderDemo() {
       title="Header colapsable"
       subtitle="Desplázate dentro del marco: el título grande se reduce a una barra sticky compacta."
     >
+      <DemoCard title="KapiPageHeader · muchas acciones en una fila, con ⋯">
+        <KapiText muted>
+          Las acciones van en una sola fila: las que no entran pasan al menú ⋯ desde el principio, así que la
+          principal va al final. En un celular queda sólo la principal y el ⋯; la flecha de volver va siempre
+          antes del título, en su renglón.
+        </KapiText>
+        <KapiCard>
+          <KapiPageHeader
+            variant="plain"
+            title="PreUniversitario · Ciencias Jurídicas"
+            back={{ onClick: () => {} }}
+            subtitle="Año 2026 · Campus Virtual"
+            actions={
+              <>
+                <KapiButton size="sm" variant="outline" icon={<GitBranch size={15} />}>
+                  Cambiar estado del grupo
+                </KapiButton>
+                <KapiButton size="sm" variant="outline" icon={<Download size={15} />}>
+                  Exportar
+                </KapiButton>
+                <KapiButton size="sm" variant="outline" icon={<Copy size={15} />}>
+                  Clonar desde otro grupo
+                </KapiButton>
+                <KapiButton size="sm" tone="primary" icon={<Plus size={15} />}>
+                  Nueva designación
+                </KapiButton>
+              </>
+            }
+          />
+        </KapiCard>
+      </DemoCard>
       <DemoCard title='KapiPageHeader variant="plain" · cabecera dentro de una hoja'>
         <KapiCard>
           <KapiPageHeader

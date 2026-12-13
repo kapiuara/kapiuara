@@ -92,6 +92,24 @@ export const ToastsAlertsDemo = () => (
         La inscripción a exámenes cerró el viernes. Escribe a la secretaría si necesitas una excepción.
       </KapiAlert>
     </DemoCard>
+    <DemoCard title="Alerta con acción · en un aviso angosto la acción baja bajo el texto">
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr) minmax(0, 360px)" }}>
+        {[0, 1].map((i) => (
+          <KapiAlert
+            key={i}
+            tone="info"
+            title="Hay libros de actas sin cerrar"
+            action={
+              <KapiButton size="sm" variant="tonal">
+                Ver libros
+              </KapiButton>
+            }
+          >
+            Ciérralos antes de abrir el turno siguiente.
+          </KapiAlert>
+        ))}
+      </div>
+    </DemoCard>
     <KapiToastContainer />
     <DemoCard title="Toasts">
       <div className="kapi-cluster">

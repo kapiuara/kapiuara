@@ -91,6 +91,21 @@ describe("KapiNavPanel", () => {
     expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("an area id with resolveToLeaf={false} marks no panel item (the default still marks the first leaf)", () => {
+    const { unmount } = renderKapi(<KapiNavPanel tree={TREE} currentId="ajustes" />);
+    expect(screen.getByRole("button", { name: "Perfil" })).toHaveAttribute("aria-current", "page");
+    unmount();
+    renderKapi(<KapiNavPanel tree={TREE} currentId="ajustes" resolveToLeaf={false} />);
+    expect(screen.getByRole("button", { name: "Perfil" })).not.toHaveAttribute("aria-current");
+    expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(0);
+  });
+
+  it("a group id with resolveToLeaf={false} opens the group with no subitem active", () => {
+    renderKapi(<KapiNavPanel tree={TREE} currentId="abiertos" resolveToLeaf={false} />);
+    expect(screen.getByRole("button", { name: /Abiertos/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /Bandeja/ })).not.toHaveAttribute("aria-current");
+  });
+
   it("one sliding indicator for the whole panel, so it travels between groups and loose items", () => {
     const { container, rerender } = renderKapi(<KapiNavPanel tree={TREE} currentId="vencidos" />);
     const indicators = container.querySelectorAll(".kapi-ctxlist__indicator");
@@ -159,6 +174,26 @@ describe("useKapiNav", () => {
     expect(screen.getByTestId("leaf")).toHaveTextContent("perfil");
     await user.click(within(rail()).getByRole("button", { name: /Trámites/ }));
     expect(screen.getByTestId("leaf")).toHaveTextContent("cerrados");
+  });
+
+  it("resolveToLeaf: false keeps the area in the rail and the breadcrumb ends at the area", () => {
+    const AreaApp = () => {
+      const nav = useKapiNav({
+        tree: TREE,
+        currentId: "ajustes",
+        onNavigate: () => {},
+        resolveToLeaf: false
+      });
+      return (
+        <KapiShell rail={<KapiNavRail {...nav.rail} />} panel={<KapiNavPanel {...nav.panel} />}>
+          <p data-testid="crumbs">{nav.state.breadcrumb.map((c) => c.label).join(" / ")}</p>
+        </KapiShell>
+      );
+    };
+    renderKapi(<AreaApp />);
+    expect(current(rail())).toEqual([expect.stringContaining("Ajustes")]);
+    expect(screen.getByTestId("crumbs")).toHaveTextContent(/^Ajustes$/);
+    expect(screen.getByRole("button", { name: "Perfil" })).not.toHaveAttribute("aria-current");
   });
 
   it("deep link: everything active from the id alone", () => {

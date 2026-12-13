@@ -61,3 +61,12 @@ export function filterBarVisibleCount(input: FilterBarFitInput): number {
 export function filterBarGroupWidth(widths: readonly number[], gap: number): number {
   return widths.length === 0 ? 0 : sum(widths) + (widths.length - 1) * gap;
 }
+
+/**
+ * Las acciones de la barra en un teléfono: la ÚLTIMA queda a la vista (es la principal por
+ * convención: «Agregar» va al final) y las demás van al menú ⋯. Con una sola, no hay menú.
+ */
+export function filterBarPhoneActions<T>(actions: readonly T[]): { lead: T | null; overflow: T[] } {
+  if (actions.length === 0) return { lead: null, overflow: [] };
+  return { lead: actions[actions.length - 1]!, overflow: actions.slice(0, -1) };
+}

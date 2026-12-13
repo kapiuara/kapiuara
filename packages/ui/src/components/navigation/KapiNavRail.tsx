@@ -9,6 +9,11 @@ export type KapiNavRailProps<Id extends string = string> = Omit<KapiRailProps<Id
   tree: ReadonlyArray<KapiNavNode<Id>>;
   /** Id actual (normalmente de la URL), a cualquier profundidad: se marca su ítem del rail. */
   currentId?: NoInfer<Id> | null | undefined;
+  /**
+   * Igual que en `KapiNavPanel`. El rail marca el mismo ítem en los dos casos; existe para pasar
+   * las mismas opciones a los dos con `useKapiNav`. @default true
+   */
+  resolveToLeaf?: boolean | undefined;
 };
 
 /** Nodo del árbol → ítem de `KapiRail` (sus hijos son del panel, no del rail). */
@@ -33,9 +38,10 @@ const toRailItem = <Id extends string>(node: KapiNavNode<Id>): KapiRailItem<Id> 
 export const KapiNavRail = <Id extends string = string>({
   tree,
   currentId,
+  resolveToLeaf = true,
   ...rest
 }: KapiNavRailProps<Id>) => {
   const items = useMemo(() => tree.map(toRailItem), [tree]);
-  const railId = deriveNav(tree, currentId).railId;
+  const railId = deriveNav(tree, currentId, { resolveToLeaf }).railId;
   return <KapiRail {...rest} items={items} {...(railId !== null ? { activeId: railId } : {})} />;
 };

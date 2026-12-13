@@ -13,6 +13,7 @@ import {
 import { RefreshCw } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
@@ -76,6 +77,7 @@ import {
 } from "./tableCells";
 import { useRowKeyWarning } from "./useRowKeyWarning";
 import { useTableEdges } from "./useTableEdges";
+import { useFitColumns } from "./useFitColumns";
 import { clientPage, DEFAULT_CLIENT_PAGE_SIZE, isClientPagination } from "./tablePaginationLogic";
 import { useColumnResize } from "./useColumnResize";
 import { KapiTableToolbar } from "./KapiTableToolbar";
@@ -158,7 +160,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   classNames,
   style,
   id,
-  ref: shellRef,
+  ref: shellRefProp,
+  dockTools = true,
   labels,
   actions,
   rowMenu,
@@ -311,6 +314,23 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   );
   const widths = useShallowStable(widthsValue);
   const tableRef = useRef<HTMLTableElement>(null);
+  /* Herramientas acopladas: un `KapiFilterBar` justo antes de la tabla ofrece su lugar de herramientas
+     y, sin filtro propio, la tabla las dibuja ahí (con un portal) en vez de en un renglón solo. Se
+     resuelve antes del paint, así no hay un cuadro con el renglón propio. */
+  const shellEl = useRef<HTMLDivElement | null>(null);
+  const shellRef = useMergedRefs<HTMLDivElement>(shellEl, shellRefProp);
+  const [toolsDock, setToolsDock] = useState<HTMLElement | null>(null);
+  // Sin lista a propósito: el hermano anterior puede cambiar sin que cambie ninguna prop, y el setter
+  // no vuelve a dibujar si el lugar es el mismo.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const prev = shellEl.current?.previousElementSibling;
+    const host =
+      dockTools && !filterable && prev?.classList.contains("kapi-filterbar")
+        ? prev.querySelector<HTMLElement>(":scope > .kapi-filterbar__main > .kapi-filterbar__tools")
+        : null;
+    setToolsDock((current) => (current === host ? current : host));
+  });
 
   /* ---- columnas fijadas: controladas si llega `pinnedColumns`, internas si no (arrancan con las `sticky`) ---- */
   // Sin ninguna prop de fijado la tabla no reordena: una `sticky` queda donde la puso el consumidor, como siempre.
@@ -599,6 +619,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const pageOffset = paging ? Math.max(0, paging.page - 1) * paging.pageSize : 0;
 
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
+  // Con desborde horizontal las celdas de datos parten líneas para entrar (ver `useFitColumns`).
+  const fitColumns = useFitColumns(ref, !virtual, visibleColumns);
 
   const { onScroll: commitVirtualScroll } = virtualList;
   useLayoutEffect(() => {
@@ -773,6 +795,23 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   const toolbarContent = typeof toolbar === "function" ? toolbar(tableContext()) : toolbar;
 
+  /* «Ordenar por» del modo tarjeta. Con selección va en la celda del «seleccionar todo» de la
+     cabecera: en tarjeta esa celda era un renglón con un checkbox solo, debajo del orden. */
+  const cardSort = cards ? (
+    <TableCardSort
+      columns={visibleColumns}
+      sort={activeSort}
+      onSortChange={commitSort}
+      text={text}
+      slots={{
+        root: slot(TABLE_SLOTS, "cardSort", classNames),
+        label: slot(TABLE_SLOTS, "cardSortLabel", classNames),
+        select: slot(TABLE_SLOTS, "cardSortSelect", classNames),
+        direction: slot(TABLE_SLOTS, "cardSortDirection", classNames)
+      }}
+    />
+  ) : null;
+
   return (
     <div
       ref={shellRef}
@@ -796,6 +835,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     >
       {bulkActionsPlacement === "top" && bulkBar}
       <KapiTableToolbar
+        dock={toolsDock}
         classNames={classNames}
         text={text}
         filterable={filterable}
@@ -834,20 +874,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           locale={formatLocale}
         />
       )}
-      {cards && (
-        <TableCardSort
-          columns={visibleColumns}
-          sort={activeSort}
-          onSortChange={commitSort}
-          text={text}
-          slots={{
-            root: slot(TABLE_SLOTS, "cardSort", classNames),
-            label: slot(TABLE_SLOTS, "cardSortLabel", classNames),
-            select: slot(TABLE_SLOTS, "cardSortSelect", classNames),
-            direction: slot(TABLE_SLOTS, "cardSortDirection", classNames)
-          }}
-        />
-      )}
+      {cards && !selectable && cardSort}
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
@@ -871,7 +898,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             TABLE_SLOTS,
             "table",
             classNames,
-            `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`
+            `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}${fitColumns ? " kapi-table2--fit" : ""}`
           )}
         >
           <thead>
@@ -900,6 +927,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                       items={presetItems}
                     />
                   )}
+                  {cardSort}
                 </th>
               )}
               {expandable && (

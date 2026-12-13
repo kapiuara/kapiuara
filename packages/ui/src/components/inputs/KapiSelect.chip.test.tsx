@@ -213,3 +213,25 @@ describe("etiquetas largas", () => {
     expect(css).toContain("text-overflow: ellipsis");
   });
 });
+
+describe("KapiSelect chip · valor largo y rótulo", () => {
+  it("el valor lleva el texto entero en `title`, para cuando la elipsis lo corta", () => {
+    const largo = [{ value: "s2", label: "Segundo cuatrimestre 2026 · Plan 2019" }];
+    const { container } = renderKapi(
+      <KapiSelect variant="chip" chipLabel="Período lectivo" options={largo} value="s2" onChange={() => {}} />
+    );
+    expect(container.querySelector(".kapisel__single")).toHaveAttribute(
+      "title",
+      "Segundo cuatrimestre 2026 · Plan 2019"
+    );
+  });
+
+  it("el rótulo del chip no parte línea", () => {
+    const css = readFileSync(join(import.meta.dirname, "KapiSelect.css"), "utf8");
+    const rule = css.slice(
+      css.indexOf(".kapisel__chiplabel {"),
+      css.indexOf("}", css.indexOf(".kapisel__chiplabel {"))
+    );
+    expect(rule).toContain("white-space: nowrap");
+  });
+});

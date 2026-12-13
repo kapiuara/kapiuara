@@ -93,6 +93,30 @@
   min-width: 19px;
   min-height: 19px;
 }
+/* Acción del aviso (`action`): al lado del texto mientras hay lugar. En un aviso angosto (menos de
+   480px, un teléfono) baja a su renglón, bajo el texto: al lado lo apretaba en una columna de dos
+   palabras por línea. La X sigue arriba, en la esquina (`order`). El aviso es contenedor sólo con
+   acción: sin ella sigue midiéndose por su contenido. */
+.kapi-alert__action {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-alert:has(> .kapi-alert__action) {
+  container: kapi-alert / inline-size;
+  flex-wrap: wrap;
+}
+@container kapi-alert (max-width: 479px) {
+  .kapi .kapi-alert__action {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .kapi .kapi-alert__ico ~ .kapi-alert__action {
+    padding-inline-start: calc(19px + 11px);
+  }
+}
 /* X de un aviso descartable (`onClose`): pegada a la esquina, sin agrandar el alto del aviso. */
 .kapi-alert__close {
   flex: none;

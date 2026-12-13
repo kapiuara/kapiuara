@@ -62,7 +62,7 @@ export type { KapiNavPanelProps } from "./KapiNavPanel";
 export { useKapiNav, useNavMemory } from "./useKapiNav";
 export type { UseKapiNavOptions, UseKapiNavResult } from "./useKapiNav";
 export { deriveNav, findNavPath, firstLeaf, matchNavId } from "./navModelLogic";
-export type { KapiNavCrumb, KapiNavState, KapiNavTreeLike } from "./navModelLogic";
+export type { KapiDeriveNavOptions, KapiNavCrumb, KapiNavState, KapiNavTreeLike } from "./navModelLogic";
 export type { KapiNavNode } from "./navModel";
 export type {
   KapiNavClassNames,

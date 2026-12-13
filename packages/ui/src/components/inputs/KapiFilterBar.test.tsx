@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
 import { parseRules } from "../../../scripts/cssOrder.mjs";
-import { KapiFilterBar } from "./KapiFilterBar";
+import { setMediaMatches } from "../../test/matchMedia";
+import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./KapiFilterBar";
 
 describe("KapiFilterBar", () => {
   it("is a labelled group with the primary filters in view and the rest behind a toggle", async () => {
@@ -107,6 +109,94 @@ describe("KapiFilterBar", () => {
   });
 });
 
+describe("KapiFilterBar · phone row", () => {
+  afterEach(() => act(() => setMediaMatches({ [FILTER_BAR_PHONE_QUERY]: false })));
+  const toPhone = () => act(() => setMediaMatches({ [FILTER_BAR_PHONE_QUERY]: true }));
+  const actions = (
+    <>
+      <button type="button">Exportar</button>
+      <button type="button">Códigos</button>
+      <button type="button">Agregar</button>
+    </>
+  );
+
+  it("keeps the last action in view and the others behind a ⋯ menu that closes on use", async () => {
+    toPhone();
+    const onExport = vi.fn();
+    render(
+      <KapiFilterBar
+        search={<input aria-label="Buscar" />}
+        actions={
+          <>
+            <button type="button" onClick={onExport}>
+              Exportar
+            </button>
+            <button type="button">Agregar</button>
+          </>
+        }
+      >
+        <button type="button">Sede</button>
+      </KapiFilterBar>
+    );
+    expect(screen.getByRole("button", { name: "Agregar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument();
+    const more = screen.getByRole("button", { name: "Más acciones" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Exportar" }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument();
+  });
+
+  it("flattens fragments: three actions are one in view and two in the menu", async () => {
+    toPhone();
+    render(<KapiFilterBar actions={actions} />);
+    expect(screen.getByRole("button", { name: "Agregar" }).closest(".kapi-filterbar__lead")).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
+    expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Códigos" })).toBeInTheDocument();
+  });
+
+  it("a single action on a phone has no ⋯ menu", () => {
+    toPhone();
+    render(<KapiFilterBar actions={<button type="button">Agregar</button>} />);
+    expect(screen.getByRole("button", { name: "Agregar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Más acciones" })).not.toBeInTheDocument();
+  });
+
+  it("on a desktop every action stays in the actions group, with no ⋯ menu", () => {
+    render(<KapiFilterBar actions={actions} />);
+    const group = document.querySelector(".kapi-filterbar__actions")!;
+    for (const name of ["Exportar", "Códigos", "Agregar"])
+      expect(group).toContainElement(screen.getByRole("button", { name }));
+    expect(screen.queryByRole("button", { name: "Más acciones" })).not.toBeInTheDocument();
+  });
+
+  it("the phone CSS keeps the search and the toggle on one row (no 100% basis)", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(join(here, "KapiFilterBar.css"), "utf8");
+    const rules = parseRules(css.slice(css.indexOf("@media (max-width: 575px)")));
+    const search = rules.find((r) => /\.kapi-filterbar__search$/.test(r.selector));
+    expect(search?.props.get("flex-basis")?.value).not.toBe("100%");
+  });
+
+  it("on a phone the docked tools go after the ⋯ and the lead action (row 1 is search, toggle, ⋯, lead)", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(join(here, "KapiFilterBar.css"), "utf8");
+    const rules = parseRules(css.slice(css.indexOf("@media (max-width: 575px)")));
+    const tools = rules.find((r) => /\.kapi-filterbar__tools$/.test(r.selector));
+    expect(tools?.props.get("order")?.value).toBe("7");
+  });
+
+  it("draws an empty host where a table docks its tools", () => {
+    render(<KapiFilterBar search={<input aria-label="Buscar" />} />);
+    const host = document.querySelector(".kapi-filterbar__tools");
+    expect(host).not.toBeNull();
+    expect(host).toBeEmptyDOMElement();
+  });
+});
+
 /*
  * Sin layout en jsdom: los anchos se simulan por clase (fila de 700px, búsqueda a su mínimo de 256,
  * cada filtro 150, acciones 140, botón 120, gaps 0). Prueba la regla de prioridad, no el pintado.
@@ -195,5 +285,16 @@ describe("KapiFilterBar · a bar inside another", () => {
     render(<KapiFilterBar search={<input aria-label="Buscar" />} />);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("KapiFilterBar · selects in the bar", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const css = readFileSync(join(here, "KapiFilterBar.css"), "utf8");
+  it("a chip wrapped in a KapiField minWidth is sized by its label and value, not by the field", () => {
+    expect(css).toMatch(/> \.kapi-field:has\(> \.kapisel--chip\) \{\s*min-width: 0 !important;/);
+  });
+  it("a field select in the bar has a ceiling", () => {
+    expect(css).toMatch(/> \.kapisel:not\(\.kapisel--chip\) \{[^}]*max-width: 20rem;/);
   });
 });

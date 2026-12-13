@@ -75,6 +75,27 @@ describe("deriveNav", () => {
     expect(nav.openIds).toEqual(["abiertos"]);
   });
 
+  it("with resolveToLeaf: false an area id marks only the area: no panel item, crumb stops there", () => {
+    const nav = deriveNav(TREE, "tramites", { resolveToLeaf: false });
+    expect(nav.railId).toBe("tramites");
+    expect(nav.panel?.id).toBe("tramites");
+    expect(nav.leafId).toBeNull();
+    expect(nav.path).toEqual(["tramites"]);
+    expect(nav.openIds).toEqual([]);
+    expect(nav.breadcrumb).toEqual([{ id: "tramites", label: "Trámites", href: "/tramites" }]);
+  });
+
+  it("with resolveToLeaf: false a group id opens that group and marks no item", () => {
+    const nav = deriveNav(TREE, "abiertos", { resolveToLeaf: false });
+    expect(nav.path).toEqual(["tramites", "abiertos"]);
+    expect(nav.openIds).toEqual(["abiertos"]);
+    expect(nav.leafId).toBeNull();
+  });
+
+  it("with resolveToLeaf: false a leaf id derives the same state as before", () => {
+    expect(deriveNav(TREE, "vencidos", { resolveToLeaf: false })).toEqual(deriveNav(TREE, "vencidos"));
+  });
+
   it("a rail item without children has no panel", () => {
     const nav = deriveNav(TREE, "inicio");
     expect(nav.railId).toBe("inicio");

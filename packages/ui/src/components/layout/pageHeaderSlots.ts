@@ -11,5 +11,7 @@ export const PAGEHEADER_SLOTS = defineSlots("pageheader", {
   title: "kapi-pageheader__title",
   subtitle: "kapi-pageheader__subtitle",
   meta: "kapi-pageheader__meta",
-  actions: "kapi-pageheader__actions"
+  actions: "kapi-pageheader__actions",
+  overflow: "kapi-pageheader__overflow",
+  overflowMenu: "kapi-pageheader__overflow-menu"
 } as const);

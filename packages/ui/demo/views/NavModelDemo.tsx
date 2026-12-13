@@ -58,6 +58,30 @@ const Caja = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
+/** Una ruta sin ítem propio (p. ej. `/ajustes/importar`) que la app manda al id de su área. */
+const AreaOnly = ({ resolveToLeaf }: { resolveToLeaf: boolean }) => {
+  const nav = useKapiNav({ tree: TREE, currentId: "ajustes", onNavigate: () => {}, resolveToLeaf });
+  const name = resolveToLeaf ? "por defecto" : "sólo el área";
+  return (
+    <div
+      style={{
+        height: 220,
+        border: "1px solid var(--kapi-line)",
+        borderRadius: "var(--kapi-radius)",
+        overflow: "hidden"
+      }}
+    >
+      <KapiAppFrame
+        contentAs="section"
+        contentLabel={resolveToLeaf ? "Área resuelta a su primera hoja" : "Sólo el área"}
+        panel={<KapiNavPanel {...nav.panel} aria-label={`Secciones (${name})`} defaultWidth={180} />}
+      >
+        <KapiBreadcrumb aria-label={`Ubicación (${name})`} items={nav.state.breadcrumb} />
+      </KapiAppFrame>
+    </div>
+  );
+};
+
 export const NavModelDemo = () => {
   // En una app, `id` sale de la URL; acá es estado local para no mover el hash del catálogo.
   const [id, setId] = useState<NavId>("bandeja");
@@ -109,6 +133,22 @@ export const NavModelDemo = () => {
             </KapiCluster>
           </KapiAppFrame>
         </Caja>
+      </DemoCard>
+      <DemoCard title="Una ruta que apunta a un área (resolveToLeaf)">
+        <p className="kapi-muted" style={{ marginTop: 0 }}>
+          Una pantalla sin ítem propio que la app manda al id de su área («Ajustes»). Por defecto el id se
+          resuelve a la primera hoja y se marca «Perfil», aunque no estés ahí (izquierda). Con{" "}
+          <code className="kapi-code">resolveToLeaf: false</code> se marca sólo el área: ningún ítem del panel
+          activo y las migas terminan en «Ajustes» (derecha).
+        </p>
+        <KapiCluster gap={16}>
+          <div style={{ flex: "1 1 260px" }}>
+            <AreaOnly resolveToLeaf />
+          </div>
+          <div style={{ flex: "1 1 260px" }}>
+            <AreaOnly resolveToLeaf={false} />
+          </div>
+        </KapiCluster>
       </DemoCard>
     </DemoPage>
   );

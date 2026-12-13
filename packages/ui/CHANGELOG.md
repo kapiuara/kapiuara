@@ -1,5 +1,57 @@
 # Changelog — @kapiuara/ui
 
+## 2.22.0 — 2026-12-13
+
+Problemas que se vieron en una revisión visual de una app real sobre la 2.21.0, a 1366px y a 390px.
+
+### Agregado
+
+- **`deriveNav(tree, id, { resolveToLeaf })`, y `resolveToLeaf` en `useKapiNav`, `KapiNavPanel` y
+  `KapiNavRail`** (default `true`, como siempre). Una app que manda una ruta sin ítem propio
+  (`/administrador/*`, `/configuracion`) al id de su área marcaba el primer ítem del panel («Noticias»,
+  «Resumen») y las migas del celular lo nombraban. Con `false`, un id con hijos queda en ese nodo: se marca
+  sólo el área del rail, ningún ítem del panel queda activo (un grupo, si lo es, se abre) y las migas
+  terminan en el área. Un id que es hoja no cambia. Tipo nuevo `KapiDeriveNavOptions`.
+- **`KapiTable dockTools`** (default `true`). Sin filtro propio (`filterable`) y con un `KapiFilterBar`
+  justo antes (hermano anterior en el DOM), las herramientas de la tabla —«Columnas», CSV, recargar,
+  `toolbar`, `toolbarActions`— se dibujan al final de la fila de la barra (un portal al nuevo lugar
+  `.kapi-filterbar__tools`), en vez de quedar solas en un renglón entre los filtros y la tabla.
+  `dockTools={false}` las deja arriba de la tabla. En un teléfono quedan en su ícono.
+- **`KapiFilterBar` en el teléfono (≤575px): una fila.** La búsqueda comparte la fila con «Filtros» (sólo
+  el ícono y el contador; la palabra sigue siendo su nombre), «Limpiar filtros» queda en su ícono y de las
+  `actions` queda a la vista la ÚLTIMA (la principal, en su ícono si tiene) y las demás pasan a un menú ⋯
+  («Más acciones», etiqueta nueva `labels.moreActions`). Un fragmento en `actions` cuenta por sus hijos. Los
+  `pinned` siguen en su renglón, ahora después de la fila. Partes nuevas `tools`, `lead`, `overflow` y
+  `overflowMenu`; constante interna `FILTER_BAR_PHONE_QUERY` (no está en el barril).
+- **`KapiPageHeader`: acciones en una sola fila, con ⋯.** Las que no entran (las primeras: la principal va
+  al final) pasan a un menú «Más acciones» en vez de bajar solas a un segundo renglón; en un teléfono queda
+  sólo la última y el ⋯. La flecha de `back` sigue antes del título, en su renglón. Lógica pura
+  `pageHeaderActionsInView` (interna); etiqueta nueva `labels.moreActions`; partes nuevas `overflow` y
+  `overflowMenu`.
+- **`KapiAlert`: la acción tiene caja propia (`.kapi-alert__action`, parte `action`)** y en un aviso de
+  menos de 480px baja a su renglón bajo el texto; al lado lo apretaba en una columna angosta.
+
+### Corregido
+
+- **`KapiTable`: las columnas se ajustan al ancho antes de desbordar.** Todas las celdas de la base van sin
+  partir líneas, así que una tabla con texto largo desbordaba su área: la columna fija de acciones se
+  pintaba encima de la de al lado, cortada a cuchillo («Facultad de Human»), o la última salía de cuadro
+  («Ver detalle» → «Ver»). Cuando la tabla desborda, sus celdas de datos parten líneas
+  (`kapi-table2--fit`) y el reparto de la tabla las achica hasta que entren; las `shrink`, las fijas,
+  checkbox, expansor y acciones no. Con lugar de sobra no cambia nada.
+- **`KapiTable` `card` sin `fill` ya no se aplasta a 16px** como hijo de una columna flex con alto propio
+  (`KapiStack fill`) en un teléfono: con `overflow: hidden` su mínimo automático era 0.
+- **Modo tarjeta (`mobileCards`):** una celda con sólo botones (una columna «Acciones» propia) y las
+  columnas `shrink` van en la cabecera de la tarjeta, al final y sin rótulo, como las acciones de la tabla
+  (antes eran un renglón «VER … Ver», en un lugar distinto en cada tarjeta). Con `selectable`, el
+  «seleccionar todo» comparte renglón con «Ordenar por» en vez de quedar solo en el suyo.
+- **`KapiBadge` se ajusta a su contenido** también dentro de una columna flex (un `KapiStack` en una
+  celda): se estiraba a todo el ancho.
+- **Selects en una `KapiFilterBar`:** el rótulo de un chip nunca parte línea («Período / lectivo:»); el valor
+  lleva el texto entero en `title` para cuando la elipsis lo corta; un `KapiField minWidth` alrededor de un
+  chip ya no lo ensancha más que su rótulo y su valor (y su porcentaje cíclico ya no hace que la barra mida
+  mal y se desborde); un select de campo en la barra tiene techo (20rem).
+
 ## 2.21.0 — 2026-12-12
 
 Problemas que se vieron en una app real sobre la 2.20.0.

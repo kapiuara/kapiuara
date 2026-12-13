@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageHeaderBox, pageHeaderSpacerHeight } from "./pageHeaderLogic";
+import { pageHeaderActionsInView, pageHeaderBox, pageHeaderSpacerHeight } from "./pageHeaderLogic";
 
 describe("pageHeaderSpacerHeight", () => {
   it("devuelve lo que el header perdió al colapsar", () => {
@@ -54,5 +54,25 @@ describe("pageHeaderBox", () => {
   it("si el compacto supera al expandido no hay reserva negativa", () => {
     const box = pageHeaderBox({ expanded: 50, collapsed: 80 }, true);
     expect(box.reserve).toBe(0);
+  });
+});
+
+describe("pageHeaderActionsInView", () => {
+  const base = { widths: [100, 100, 100], gap: 10, more: 40, narrow: false };
+  it("keeps every action when they fit", () => {
+    expect(pageHeaderActionsInView({ ...base, available: 320 })).toBe(3);
+  });
+  it("keeps the last ones that fit next to the ⋯ button (no action wraps alone)", () => {
+    expect(pageHeaderActionsInView({ ...base, available: 300 })).toBe(2);
+  });
+  it("never fewer than one, and only one on a narrow header", () => {
+    expect(pageHeaderActionsInView({ ...base, available: 50 })).toBe(1);
+    expect(pageHeaderActionsInView({ ...base, available: 2000, narrow: true })).toBe(1);
+  });
+  it("without a measure (no layout) every action stays", () => {
+    expect(pageHeaderActionsInView({ ...base, available: 0 })).toBe(3);
+  });
+  it("a single action always stays, even narrow", () => {
+    expect(pageHeaderActionsInView({ ...base, widths: [100], available: 10, narrow: true })).toBe(1);
   });
 });

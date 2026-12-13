@@ -58,6 +58,19 @@
 .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) > .kapisel:not(.kapisel--chip) {
   width: auto;
   min-width: 10rem;
+  max-width: 20rem;
+}
+/* Un chip mide su rótulo y su valor, con su techo y elipsis: un `KapiField minWidth` que lo envuelve
+   lo dejaba mucho más ancho que su contenido, y su `min(240px, 100%)` (un porcentaje cíclico que al
+   medir cuenta 0) hacía que la barra calculara mal lo que entraba y se desbordara de la tarjeta.
+   El `minWidth` del campo es un estilo en línea: sólo `!important` lo pisa. */
+.kapi
+  .kapi-filterbar
+  :is(.kapi-filterbar__pinned, .kapi-filterbar__item)
+  > .kapi-field:has(> .kapisel--chip) {
+  min-width: 0 !important;
+  width: auto !important;
+  flex: none !important;
 }
 /* The filters that fit, on one line: the ones that do not are moved behind «Más filtros» by the
    component, so this group never wraps into a second line beside the search. */
@@ -102,18 +115,87 @@
   gap: var(--kapi-space-4);
   margin-inline-start: auto;
 }
+/* Herramientas de una tabla acoplada (`KapiTable` justo debajo): al final de la fila, antes de las
+   acciones. Vacío no es una caja: una caja vacía sumaba un `gap` y corría las acciones. */
+.kapi .kapi-filterbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-4);
+  margin-inline-start: auto;
+}
+.kapi .kapi-filterbar__tools:empty {
+  display: none;
+}
+.kapi .kapi-filterbar__tools:not(:empty) ~ .kapi-filterbar__actions {
+  margin-inline-start: 0;
+}
+/* Teléfono: la acción que queda a la vista y el ⋯ con las demás, al final de la fila. */
+.kapi .kapi-filterbar__lead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+.kapi .kapi-filterbar__overflow + .kapi-filterbar__lead,
+.kapi .kapi-filterbar__tools:not(:empty) ~ .kapi-filterbar__lead {
+  margin-inline-start: 0;
+}
+.kapi .kapi-filterbar__overflow {
+  margin-inline-start: auto;
+}
+.kapi .kapi-filterbar__tools:not(:empty) ~ .kapi-filterbar__overflow {
+  margin-inline-start: 0;
+}
+/* El menú ⋯ no pasa del ancho de un teléfono (la caja común es `.kapi-overflow-menu`). */
+.kapi .kapi-filterbar__overflow-menu {
+  max-width: calc(100vw - var(--kapi-space-16));
+}
 .kapi .kapi-filterbar__more {
   padding-top: var(--kapi-space-5);
   border-top: 1px solid var(--kapi-divider);
 }
 /* Phone: only the search, the pinned filters and the toggle stay in view; every other filter opens
-   below, in the bar. The pinned ones take their own line: a required choice must not hide. */
+   below, in the bar. The pinned ones take their own line AFTER the row (`order`; before, they split
+   the search from its toggle): a required choice must not hide. */
 @media (max-width: 575px) {
+  /* La búsqueda comparte la fila con «Filtros», la acción principal y el ⋯: crece en lo que queda. */
   .kapi .kapi-filterbar__search {
-    flex-basis: 100%;
+    flex: 1 1 8rem;
+    min-width: 0;
     max-width: none;
   }
+  /* Limpiar queda en su ícono, con la palabra como nombre accesible. */
+  .kapi .kapi-filterbar__clear {
+    gap: 0;
+    min-width: var(--kapi-ctl-h-sm);
+    padding-inline: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  /* La acción a la vista con ícono queda en el ícono: el texto sigue siendo su nombre accesible
+     (`font-size: 0` lo oculta sin sacarlo del árbol; el ícono tiene tamaño propio en px). */
+  .kapi .kapi-filterbar__lead > .kapi-btn:has(svg) {
+    gap: 0;
+    min-width: var(--kapi-ctl-h);
+    padding-inline: 0;
+    font-size: 0;
+  }
+  /* Las herramientas de una tabla acoplada van después del ⋯ y la acción: la fila de arriba es
+     búsqueda, «Filtros», ⋯ y la principal; las herramientas bajan a su renglón si no entran. */
+  .kapi .kapi-filterbar__tools {
+    order: 7;
+  }
+  .kapi .kapi-filterbar__tools:not(:empty) ~ .kapi-filterbar__overflow {
+    margin-inline-start: auto;
+  }
+  .kapi .kapi-filterbar__tools:not(:empty) ~ .kapi-filterbar__lead {
+    margin-inline-start: auto;
+  }
+  .kapi .kapi-filterbar__overflow + .kapi-filterbar__lead {
+    margin-inline-start: 0;
+  }
   .kapi .kapi-filterbar__pinned {
+    order: 8;
     flex-basis: 100%;
     flex-wrap: wrap;
   }
@@ -132,7 +214,14 @@
   .kapi .kapi-filterbar__label {
     display: none;
   }
+  /* «Filtros» queda en el ícono y el contador; la palabra sigue nombrando al botón. */
   .kapi .kapi-filterbar__label-short {
-    display: inline;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

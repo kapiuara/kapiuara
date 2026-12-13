@@ -43,3 +43,36 @@ export const pageHeaderBox = (heights: KapiPageHeaderHeights, isCollapsed: boole
   const reserve = pageHeaderSpacerHeight(expanded, collapsed);
   return isCollapsed ? { height: collapsed, reserve } : { height: expanded, reserve: 0 };
 };
+
+/** Lo que hace falta para decidir cuántas acciones de la cabecera quedan a la vista. */
+export type PageHeaderActionsFit = {
+  /** Ancho de cada acción, en orden (las que quedan a la vista son las ÚLTIMAS). */
+  widths: readonly number[];
+  /** Ancho que pueden ocupar las acciones; 0 = sin medida (todas a la vista). */
+  available: number;
+  /** Ancho del botón ⋯. */
+  more: number;
+  /** Separación entre acciones. */
+  gap: number;
+  /** Cabecera angosta (teléfono): a lo sumo una acción a la vista. */
+  narrow: boolean;
+};
+
+/**
+ * Cuántas acciones (contando desde el final, donde va la principal) quedan en la fila; las demás van
+ * al menú ⋯. Todas si entran; si no, las últimas que entran junto al ⋯, nunca menos de una. En una
+ * cabecera angosta, una y el ⋯.
+ */
+export function pageHeaderActionsInView(fit: PageHeaderActionsFit): number {
+  const n = fit.widths.length;
+  if (n <= 1) return n;
+  if (fit.narrow) return 1;
+  if (fit.available <= 0) return n;
+  const rowOf = (k: number) => {
+    const shown = fit.widths.slice(n - k);
+    return shown.reduce((a, b) => a + b, 0) + Math.max(0, k - 1) * fit.gap;
+  };
+  if (rowOf(n) <= fit.available) return n;
+  for (let k = n - 1; k > 1; k--) if (rowOf(k) + fit.gap + fit.more <= fit.available) return k;
+  return 1;
+}

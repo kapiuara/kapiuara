@@ -5,7 +5,7 @@ import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
 import { axe } from "../test/axe";
 import { setMediaMatches } from "../test/matchMedia";
 import { renderKapi } from "../test/renderKapi";
-import { KapiPageHeader } from "./layout/KapiPageHeader";
+import { KapiPageHeader, PAGE_HEADER_PHONE_QUERY } from "./layout/KapiPageHeader";
 import { KapiCodeBlock } from "./display/KapiCodeBlock";
 import { KapiCallout } from "./display/KapiCallout";
 import { KapiPerson } from "./display/KapiPerson";
@@ -18,7 +18,7 @@ import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
 import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
-import { KapiFilterBar } from "./inputs/KapiFilterBar";
+import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./inputs/KapiFilterBar";
 import { KapiTurnstile } from "./inputs/KapiTurnstile";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
@@ -283,7 +283,12 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     renders: [
       {
         ui: (
-          <KapiAlert title="Atención" onClose={() => {}} classNames={m}>
+          <KapiAlert
+            title="Atención"
+            onClose={() => {}}
+            action={<button type="button">Revisar</button>}
+            classNames={m}
+          >
             Revisá los datos
           </KapiAlert>
         )
@@ -1152,6 +1157,26 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             <span>filtro</span>
           </KapiFilterBar>
         )
+      },
+      {
+        // En el teléfono: la última acción a la vista (`lead`) y las demás detrás del ⋯ (`overflow`,
+        // que abre `overflowMenu`). `tools` es el lugar vacío donde una tabla acopla las suyas.
+        ui: (
+          <KapiFilterBar
+            classNames={m}
+            search={<input aria-label="Buscar" />}
+            actions={
+              <>
+                <button type="button">Exportar</button>
+                <button type="button">Agregar</button>
+              </>
+            }
+          />
+        ),
+        after: async ({ user, baseElement }) => {
+          act(() => setMediaMatches({ [FILTER_BAR_PHONE_QUERY]: true }));
+          await user.click(within(baseElement).getByRole("button", { name: "Más acciones" }));
+        }
       }
     ]
   }),
@@ -1726,13 +1751,28 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
               leading={<span>AP</span>}
               subtitle="Sub"
               meta="Meta"
-              actions={<button type="button">Ir</button>}
+              actions={
+                <>
+                  <button type="button">Exportar</button>
+                  <button type="button">Ir</button>
+                </>
+              }
               breadcrumbs={[{ label: "Inicio", href: "/" }, { label: "Página" }]}
               classNames={m}
             />
           </KapiShell>
         ),
-        after: () => aCelular()
+        // En el teléfono queda una acción y el ⋯ (`overflow`), que abre `overflowMenu`.
+        after: async ({ user, baseElement }) => {
+          act(() =>
+            setMediaMatches({
+              [SHELL_MOBILE_QUERY]: true,
+              [SHELL_NARROW_QUERY]: true,
+              [PAGE_HEADER_PHONE_QUERY]: true
+            })
+          );
+          await user.click(within(baseElement).getByRole("button", { name: "Más acciones" }));
+        }
       }
     ]
   }),

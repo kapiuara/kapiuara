@@ -77,6 +77,15 @@
   white-space: nowrap;
 }
 
+/* Columnas ajustadas al ancho (`useFitColumns`): la tabla desbordaba su área, así que las celdas de
+   datos parten líneas y el reparto de la tabla las achica hasta que entren. Quedan sin partir las
+   que no son texto corrido: `shrink`, las fijas (la columna fija nunca tapa a su vecina si ya no
+   hay nada debajo), checkbox, expansor y acciones. Sin `anywhere`: una palabra no se corta. */
+.kapi .kapi-table2--fit tbody td:not(.is-shrink, .is-sticky, .kapi-cbcol, .kapi-expandcol, .kapi-actcol) {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 /* `wrap` (columna): parte líneas sin llevarse el ancho sobrante, que es lo que hace `flex`. Sin
    `anywhere`: una palabra no se corta para achicar más, así la columna no colapsa a una letra. */
 .kapi .kapi-table2 :is(th, td).is-wrap {
@@ -490,6 +499,13 @@
   .kapi-table-shell--card:not(:has(.kapi-tablefoot)) {
     padding-bottom: var(--kapi-space-4);
   }
+  /* Sin `fill`, la tabla mide lo que muestra (el área de filas ya tiene su tope, `maxHeight`): como
+     hijo de una columna flex con alto propio (`KapiStack fill`) no se encoge. Con `overflow: hidden`
+     su mínimo automático es 0, y en un teléfono, con la página más alta que la columna, quedaba en
+     una franja de 16px. */
+  .kapi-table-shell--card:not(.kapi-table-shell--fill) {
+    flex-shrink: 0;
+  }
   /* Dentro de una `KapiCard` la tabla `card` va plana: su superficie sería una tarjeta dentro de otra.
      Queda la tabla con su pie y su barra; la superficie la pone la tarjeta. Una app real lo tapaba con
      su propia regla. Pesa (0,4,0) para ganarle a las dos de arriba sin depender del orden, y la
@@ -593,6 +609,35 @@
   flex: 1 1 20rem;
   max-width: 36rem;
   margin-inline-end: auto;
+}
+
+/* Acoplada a la fila de un `KapiFilterBar` (`dockTools`): sin sangría ni container query propia. Con
+   `inline-size` la caja medía 0 de contenido dentro de una fila que se dimensiona por contenido, y los
+   botones se apilaban; acá el ancho lo pone la fila. En un teléfono los botones con ícono quedan en
+   el ícono, como en la barra compacta. */
+.kapi .kapi-tabletools.kapi-tabletools--docked {
+  container-type: normal;
+  flex: none;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+@media (max-width: 575px) {
+  .kapi .kapi-tabletools--docked .kapi-tabletools__chip--icon {
+    justify-content: center;
+    min-width: var(--kapi-ctl-h-sm);
+  }
+  .kapi .kapi-tabletools--docked .kapi-tabletools__chip--icon .kapi-tabletools__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi .kapi-tabletools--docked .kapi-tabletools__chevron {
+    display: none;
+  }
 }
 
 /* Barra compacta: se decide por el ancho de la barra (container query), no de la ventana, así una tabla
@@ -732,6 +777,32 @@
        arriba) y su ancho fijo, así que el disparador absoluto de `.kapi-cbcol--presets` se anclaría a
        un ancestro ajeno y quedaría encima de la celda vecina. Acá vuelve al flujo, al lado del
        checkbox. */
+    /* Con selección, el «Ordenar por» vive en esta celda: el checkbox y el orden comparten el
+       renglón de arriba de las tarjetas, en vez de un checkbox solo en su renglón. La celda trae la
+       letra de la cabecera (versalitas de 10px): el orden vuelve a la de un control. */
+    .kapi-table2 thead th.kapi-cbcol:has(> .kapi-cardsort) {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: var(--kapi-space-4);
+      padding-inline: 0;
+      font-size: var(--kapi-fs-base);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .kapi-table2 thead th.kapi-cbcol > .kapi-cardsort {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0;
+    }
+    /* `.kapi-cbcol label` estira el label del checkbox a la celda; el rótulo del orden no. */
+    .kapi-table2 thead th.kapi-cbcol > .kapi-cardsort > .kapi-cardsort__label {
+      width: auto;
+    }
+    .kapi-table2 thead th.kapi-cbcol:has(> .kapi-cardsort) > .kapi-check--block {
+      width: auto;
+      padding-inline: var(--kapi-space-3);
+    }
     .kapi-table2 thead th.kapi-cbcol--presets {
       display: flex;
       align-items: center;
@@ -812,6 +883,33 @@
     }
     .kapi-table2 tbody tr td.kapi-actcol {
       margin-inline-start: auto;
+    }
+    /* Columnas de acción propias (una celda con sólo botones de la librería, `KapiButton` o `KapiMenuButton`: «Ver», «Editar»; un `<button>` suelto con estilo de enlace es un dato) y columnas `shrink`:
+       en la cabecera de la tarjeta, al final y sin rótulo, igual que las acciones de la tabla. Como
+       un dato más se leían «VER … Ver» en un renglón propio, en un lugar distinto en cada tarjeta. */
+    .kapi-table2 tbody tr td.is-shrink:not(.kapi-actcol),
+    .kapi-table2
+      tbody
+      tr
+      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn))) {
+      order: -1;
+      flex: none;
+      margin-inline-start: auto;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .kapi-table2 tbody td.is-shrink[data-label]::before,
+    .kapi-table2
+      tbody
+      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(
+        :has(> :not(.kapi-btn, .kapi-menubtn))
+      )[data-label]::before {
+      content: none;
+    }
+    /* Varias en la cabecera: sólo la primera empuja al final; las que siguen van pegadas. */
+    .kapi-table2 tbody tr td.is-shrink ~ td:is(.is-shrink, .kapi-actcol),
+    .kapi-table2 tbody tr td:has(> :is(.kapi-btn, .kapi-menubtn)) ~ td.kapi-actcol {
+      margin-inline-start: 0;
     }
     /* Con expansor, la primera celda de datos es la cabecera de la tarjeta: comparte el renglón con
        el checkbox, las acciones y el chevron, en ese orden, con el chevron siempre al final (haya o no

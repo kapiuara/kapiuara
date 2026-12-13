@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -166,5 +169,35 @@ describe("KapiAlert titleAs", () => {
   it("titleAs sin title no dibuja nada", () => {
     renderKapi(<KapiAlert titleAs="h3">Solo mensaje</KapiAlert>);
     expect(screen.queryByRole("heading")).toBeNull();
+  });
+});
+
+describe("KapiAlert · acción", () => {
+  it("la acción va en su propia caja, después del texto y antes de la X", () => {
+    renderKapi(
+      <KapiAlert
+        title="Hay actas sin cerrar"
+        action={<button type="button">Ver actas</button>}
+        onClose={() => {}}
+      >
+        Ciérralas antes del lunes.
+      </KapiAlert>
+    );
+    const box = screen.getByRole("button", { name: "Ver actas" }).parentElement!;
+    expect(box).toHaveClass("kapi-alert__action");
+    expect(box.previousElementSibling).toHaveClass("kapi-alert__body");
+    expect(box.nextElementSibling).toHaveClass("kapi-alert__close");
+  });
+
+  it("sin acción no hay caja vacía", () => {
+    const { container } = renderKapi(<KapiAlert title="Listo" />);
+    expect(container.querySelector(".kapi-alert__action")).toBeNull();
+  });
+
+  it("en un aviso angosto la acción baja bajo el texto (container query de 480px)", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "feedback.css"), "utf8");
+    expect(css).toMatch(
+      /@container kapi-alert \(max-width: 479px\)\s*\{\s*\.kapi \.kapi-alert__action\s*\{[^}]*flex: 1 1 100%/
+    );
   });
 });
