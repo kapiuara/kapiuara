@@ -122,6 +122,7 @@ export type {
   KapiTableRowHooks
 } from "./tableTypes";
 export type { KapiTableRowAttributes } from "./rowClickLogic";
+import { rowLinkKey } from "./rowClickLogic";
 export type { KapiTableLabels } from "./tableLabels";
 export type {
   KapiTableSortDirection,
@@ -219,7 +220,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   onRefresh,
   mobileCards = false,
   onRowClick,
-  getRowProps
+  getRowProps,
+  getRowHref,
+  linkColumn,
+  onRowNavigate
 }: KapiTableProps<T, K>) {
   type Id = T[K];
   /* Props que la app suele escribir inline (`columns={[…]}`, `labels={{…}}`): se comparan por
@@ -649,18 +653,29 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
      wrappers estables que leen la versión del último render, así un callback inline no las
      re-renderiza. Las render props (`actions`, `renderSubComponent`, `getRowProps`, `render` de
      columna) sí se comparan por identidad: su resultado puede depender del estado del padre. */
-  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu, onRowClick, onCopy });
-  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu, onRowClick, onCopy };
+  const latestRowHandlers = useRef({
+    activateRow,
+    toggleExpanded,
+    openRowMenu,
+    onRowClick,
+    onCopy,
+    onRowNavigate
+  });
+  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu, onRowClick, onCopy, onRowNavigate };
+  /* Que haya `onRowNavigate` decide si el enlace intercepta el clic: es lo único que cambia la identidad. */
+  const hasNavigate = onRowNavigate !== undefined;
   const rowHandlers = useMemo<RowHandlers<T, Id>>(
     () => ({
       activate: (id, shift) => latestRowHandlers.current.activateRow(id, shift),
       toggleExpanded: (id) => latestRowHandlers.current.toggleExpanded(id),
       openMenu: (e, row) => latestRowHandlers.current.openRowMenu(e, row),
       rowClick: (row, e) => latestRowHandlers.current.onRowClick?.(row, e),
-      copy: (value) => latestRowHandlers.current.onCopy?.(value)
+      copy: (value) => latestRowHandlers.current.onCopy?.(value),
+      navigate: hasNavigate ? (href, e) => latestRowHandlers.current.onRowNavigate?.(href, e) : null
     }),
-    []
+    [hasNavigate]
   );
+  const linkKey = getRowHref ? rowLinkKey(visibleColumns, linkColumn) : undefined;
 
   useRowKeyWarning("KapiTable", rows, claveDe, getRowKey ? "getRowKey" : `keyField ("${String(keyField)}")`);
 
@@ -956,7 +971,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     text={text}
                     hasActions={hasActions}
                     actions={actions}
-                    hasRowMenu={rowMenu !== undefined}
+                    hasRowMenu={rowMenu !== undefined && rowMenu(r).length > 0}
+                    href={getRowHref?.(r)}
+                    linkKey={linkKey}
                     renderSubComponent={renderSubComponent}
                     colSpan={colSpan}
                     handlers={rowHandlers}

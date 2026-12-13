@@ -42,16 +42,20 @@ const hasClosest = (target: unknown): target is { closest: (selector: string) =>
 
 /**
  * ¿El clic en `target` abre la fila? No, si cae en (o dentro de) un control de la fila, ni si la
- * persona está seleccionando texto de esa fila (arrastrar para copiar no es "abrir").
+ * persona está seleccionando texto de esa fila (arrastrar para copiar no es "abrir"), ni si el clic
+ * cierra un arrastre (`moved`, ver `pointerMoved`), ni si llega por un portal: React hace burbujear
+ * el clic de un menú portaleado (el ⋯ de la fila) hasta el `<tr>` aunque en el DOM no sea suyo.
  */
 export function shouldFireRowClick(
   target: unknown,
   row: RowClickContainer,
-  selection: RowClickSelection | null
+  selection: RowClickSelection | null,
+  moved = false
 ): boolean {
-  if (target === null || target === undefined) return false;
+  if (target === null || target === undefined || moved) return false;
   const contains = row.contains as (node: unknown) => boolean;
   if (hasClosest(target)) {
+    if (!contains.call(row, target)) return false;
     const interactive = target.closest(ROW_INTERACTIVE_SELECTOR);
     if (interactive && contains.call(row, interactive)) return false;
   }
@@ -59,6 +63,65 @@ export function shouldFireRowClick(
     if (contains.call(row, selection.anchorNode) || contains.call(row, selection.focusNode)) return false;
   }
   return true;
+}
+
+/** Px que puede moverse el puntero entre apretar y soltar para que siga siendo un clic. */
+export const ROW_DRAG_THRESHOLD = 5;
+
+/** Un punto del puntero (`clientX`/`clientY`). */
+export type RowPointerPoint = { x: number; y: number };
+
+/**
+ * ¿El puntero se movió más que el umbral entre apretar y soltar? Entonces fue un arrastre (por
+ * ejemplo, seleccionar el documento de una celda para copiarlo) y no un clic que abre la fila.
+ * Cubre también el caso en que la selección ya se perdió al soltar.
+ */
+export function pointerMoved(
+  down: RowPointerPoint | undefined,
+  up: RowPointerPoint,
+  threshold = ROW_DRAG_THRESHOLD
+): boolean {
+  if (!down) return false;
+  return Math.abs(up.x - down.x) > threshold || Math.abs(up.y - down.y) > threshold;
+}
+
+/** Lo que mira `shouldInterceptRowLink` de un clic. */
+export type RowLinkClick = {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  defaultPrevented?: boolean | undefined;
+};
+
+/**
+ * ¿El clic en el enlace de la fila va al `onRowNavigate` de la app (un router de SPA)? Sólo un clic
+ * izquierdo sin modificadores y con handler: Ctrl/Cmd/Shift/Alt y el botón del medio quedan para el
+ * navegador (pestaña o ventana nueva), y sin handler el enlace navega como cualquier `<a href>`.
+ */
+export function shouldInterceptRowLink(click: RowLinkClick, hasHandler: boolean): boolean {
+  return (
+    hasHandler &&
+    !click.defaultPrevented &&
+    click.button === 0 &&
+    !click.ctrlKey &&
+    !click.metaKey &&
+    !click.shiftKey &&
+    !click.altKey
+  );
+}
+
+/**
+ * Columna que lleva el enlace de la fila (`getRowHref`): `linkColumn` si está entre las visibles,
+ * si no la primera visible.
+ */
+export function rowLinkKey(
+  columns: ReadonlyArray<{ key: string }>,
+  linkColumn: string | undefined
+): string | undefined {
+  if (linkColumn !== undefined && columns.some((c) => c.key === linkColumn)) return linkColumn;
+  return columns[0]?.key;
 }
 
 /** Enter sobre la fila enfocada (no sobre un control de adentro, que ya maneja su Enter). */

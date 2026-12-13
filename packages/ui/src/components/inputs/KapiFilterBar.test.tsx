@@ -171,3 +171,29 @@ describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () =
     }
   });
 });
+
+describe("KapiFilterBar · a bar inside another", () => {
+  it("warns in development naming the fix, once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { rerender } = render(
+      <KapiFilterBar>
+        <KapiFilterBar search={<input aria-label="Buscar" />} />
+      </KapiFilterBar>
+    );
+    rerender(
+      <KapiFilterBar>
+        <KapiFilterBar search={<input aria-label="Buscar" />} />
+      </KapiFilterBar>
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/KapiFilterBar.*dentro de otro.*search.*more.*actions/s);
+    warn.mockRestore();
+  });
+
+  it("a bar on its own does not warn", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(<KapiFilterBar search={<input aria-label="Buscar" />} />);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});

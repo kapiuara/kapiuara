@@ -1,4 +1,14 @@
-import { Children, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Children,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react";
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import "./KapiFilterBar.css";
@@ -7,7 +17,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
-import { filterBarVisibleCount } from "./filterBarLogic";
+import { filterBarGroupWidth, filterBarVisibleCount } from "./filterBarLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 
@@ -64,6 +74,10 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
 };
 
 /** Ancho del botón «Más filtros» mientras no se pudo medir (está oculto sin nada que abrir). */
+/* ¿Hay una barra por encima? Una barra dentro de otra queda medida como un filtro más de la de
+   afuera y se aplasta en una columna (la búsqueda arriba, las acciones abajo): en desarrollo avisa. */
+const InsideFilterBar = createContext(false);
+
 const TOGGLE_ESTIMATE = 128;
 
 const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
@@ -97,6 +111,15 @@ export function KapiFilterBar({
   ...rest
 }: KapiFilterBarProps) {
   const tx = useLabels("filterBar", DEFAULT_FILTER_BAR_LABELS, labels);
+  const nested = useContext(InsideFilterBar);
+  useEffect(() => {
+    if (!nested || process.env.NODE_ENV === "production") return;
+    console.warn(
+      "KapiFilterBar: hay una barra dentro de otro KapiFilterBar. La de afuera la mide como un filtro " +
+        "más y la aplasta en una columna. Usa una sola barra y pásale la búsqueda en `search`, los " +
+        "filtros secundarios en `more` y los botones en `actions`."
+    );
+  }, [nested]);
   const [open, setOpen] = useState(defaultExpanded);
   const moreId = useId();
   const hasMore = more != null && more !== false;
@@ -139,9 +162,15 @@ export function KapiFilterBar({
     // El mínimo de la búsqueda es su `flex-basis` (un largo absoluto, que el navegador resuelve a px;
     // `min-width` lleva un `min()` con % y no se lee como número). Sin estilos, su ancho actual.
     const searchMin = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
+    // `pinned` no tiene caja en escritorio (`display: contents`, ver el CSS): se mide por sus hijos.
+    const pinnedEl = main.querySelector(".kapi-filterbar__pinned");
+    const pinnedWidth = pinnedEl
+      ? filterBarGroupWidth(Array.from(pinnedEl.children, widthOf), gapOf(main))
+      : undefined;
     const reserved = [
       ...(search ? [searchMin] : []),
-      ...[".kapi-filterbar__pinned", ".kapi-filterbar__clear", ".kapi-filterbar__actions"]
+      ...(pinnedWidth === undefined ? [] : [pinnedWidth]),
+      ...[".kapi-filterbar__clear", ".kapi-filterbar__actions"]
         .map((sel) => main.querySelector(sel))
         .filter((el): el is Element => el !== null)
         .map(widthOf)
@@ -181,64 +210,66 @@ export function KapiFilterBar({
   const hasPanel = hasMore || hasOverflow;
 
   return (
-    <div
-      ref={refs}
-      role="group"
-      aria-label={tx.region}
-      {...rest}
-      {...slot(
-        FILTER_BAR_SLOTS,
-        "root",
-        classNames,
-        [className, open && "is-open", !hasPanel && "kapi-filterbar--no-more"].filter(Boolean).join(" ")
-      )}
-    >
-      <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
-        {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
-        {pinned != null && pinned !== false && (
-          <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
+    <InsideFilterBar.Provider value={true}>
+      <div
+        ref={refs}
+        role="group"
+        aria-label={tx.region}
+        {...rest}
+        {...slot(
+          FILTER_BAR_SLOTS,
+          "root",
+          classNames,
+          [className, open && "is-open", !hasPanel && "kapi-filterbar--no-more"].filter(Boolean).join(" ")
         )}
-        {inRow.length > 0 && (
-          <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
-            {inRow.map((child, i) => (
-              <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
-                {child}
-              </div>
-            ))}
+      >
+        <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
+          {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
+          {pinned != null && pinned !== false && (
+            <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
+          )}
+          {inRow.length > 0 && (
+            <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
+              {inRow.map((child, i) => (
+                <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                  {child}
+                </div>
+              ))}
+            </div>
+          )}
+          {(hasMore || hasPrimary) && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={hasPanel ? moreId : undefined}
+              onClick={() => setOpen((v) => !v)}
+              {...slot(FILTER_BAR_SLOTS, "toggle", classNames, "kapi-btn kapi-btn--outline kapi-btn--sm")}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span {...slot(FILTER_BAR_SLOTS, "label", classNames)}>{tx.more}</span>
+              <span {...slot(FILTER_BAR_SLOTS, "labelShort", classNames)}>{tx.filters}</span>
+              {activeCount > 0 && <span {...slot(FILTER_BAR_SLOTS, "count", classNames)}>{activeCount}</span>}
+            </button>
+          )}
+          {onClear !== undefined && activeCount > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              {...slot(FILTER_BAR_SLOTS, "clear", classNames, "kapi-btn kapi-btn--ghost kapi-btn--sm")}
+            >
+              <X size={15} aria-hidden="true" />
+              {tx.clear}
+            </button>
+          )}
+          {actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>}
+        </div>
+        {hasPanel && open && (
+          <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>
+            {overflow}
+            {more}
           </div>
         )}
-        {(hasMore || hasPrimary) && (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={hasPanel ? moreId : undefined}
-            onClick={() => setOpen((v) => !v)}
-            {...slot(FILTER_BAR_SLOTS, "toggle", classNames, "kapi-btn kapi-btn--outline kapi-btn--sm")}
-          >
-            <SlidersHorizontal size={15} aria-hidden="true" />
-            <span {...slot(FILTER_BAR_SLOTS, "label", classNames)}>{tx.more}</span>
-            <span {...slot(FILTER_BAR_SLOTS, "labelShort", classNames)}>{tx.filters}</span>
-            {activeCount > 0 && <span {...slot(FILTER_BAR_SLOTS, "count", classNames)}>{activeCount}</span>}
-          </button>
-        )}
-        {onClear !== undefined && activeCount > 0 && (
-          <button
-            type="button"
-            onClick={onClear}
-            {...slot(FILTER_BAR_SLOTS, "clear", classNames, "kapi-btn kapi-btn--ghost kapi-btn--sm")}
-          >
-            <X size={15} aria-hidden="true" />
-            {tx.clear}
-          </button>
-        )}
-        {actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>}
       </div>
-      {hasPanel && open && (
-        <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>
-          {overflow}
-          {more}
-        </div>
-      )}
-    </div>
+    </InsideFilterBar.Provider>
   );
 }

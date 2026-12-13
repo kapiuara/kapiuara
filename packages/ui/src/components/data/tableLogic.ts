@@ -27,6 +27,16 @@ export const stickySideOf = (sticky: KapiTableSticky | undefined): KapiTableStic
   sticky === "right" ? "right" : sticky ? "left" : null;
 
 /**
+ * ¿La celda tiene un ancho máximo cerrado? Pasa con una columna fija con `width` (su caja queda
+ * clavada a ese ancho) o con un ancho redimensionado. Ahí el texto sin cortes (`nowrap`, el default
+ * de las celdas) desbordaba y se pintaba encima de la columna de al lado: esas celdas parten líneas.
+ */
+export const isBoundedColumn = (
+  c: { key: string; sticky?: KapiTableSticky | undefined; width?: number | undefined },
+  widths: Readonly<Record<string, number | undefined>>
+): boolean => widths[c.key] !== undefined || (Boolean(stickySideOf(c.sticky)) && c.width !== undefined);
+
+/**
  * `left` acumulado de cada columna fija a la izquierda (las demás devuelven `undefined`).
  * Arranca en `startOffset` (46 si hay columna de checkboxes, 0 si no).
  */

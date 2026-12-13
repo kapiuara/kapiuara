@@ -668,4 +668,19 @@ export type KapiTableRowHooks<T> = {
    * suyo (por ejemplo, no llama a `onRowClick`). `index` es la posición entre las filas que se ven.
    */
   getRowProps?: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
+  /**
+   * Dirección del detalle de cada fila. La celda principal (la primera columna visible, o
+   * `linkColumn`) lleva un `<a href>` de verdad: Ctrl/Cmd o el botón del medio abren otra pestaña, y
+   * un clic en el resto de la fila sigue el enlace (sin `onRowClick`, que manda si está). `undefined`
+   * deja la fila sin enlace. La celda no debe traer otro enlace adentro (`render`).
+   */
+  getRowHref?: ((row: T) => string | undefined) | undefined;
+  /** Columna (su `key`) que lleva el enlace de `getRowHref`. Si no está visible, va en la primera. */
+  linkColumn?: string | undefined;
+  /**
+   * Clic izquierdo simple en el enlace de la fila (o en la fila que lo sigue): recibe la dirección y
+   * el evento, con `preventDefault` ya hecho, para que un router de SPA navegue. Sin él, el enlace
+   * navega como cualquier `<a href>`. Con modificadores o el botón del medio no se llama.
+   */
+  onRowNavigate?: ((href: string, event: MouseEvent<HTMLElement>) => void) | undefined;
 };

@@ -3,12 +3,13 @@
  * copiar, encabezado ordenable, filas de estado y esqueleto. Sin estado ni dependencias pesadas, así
  * la tabla liviana no arrastra selección, menús, filtro ni paginación.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy, Loader2 } from "lucide-react";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { joinClasses } from "../rootProps";
 import {
   columnText,
+  isBoundedColumn,
   readCell,
   stickySideOf,
   type KapiTableColumnWidths,
@@ -18,6 +19,13 @@ import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumn } from "./tableTypes";
 import { copyText } from "../inputs/copyLogic";
 import type { KapiSlotAttrs } from "../slotsLogic";
+import { winOf } from "../../hooks/ownerDocument";
+import {
+  pointerMoved,
+  shouldFireRowClick,
+  shouldInterceptRowLink,
+  type RowPointerPoint
+} from "./rowClickLogic";
 
 /**
  * Partes de la celda que presta el componente público que dibuja la tabla, ya resueltas con
@@ -119,15 +127,32 @@ export const stickyInset = (i: number, layout: StickyLayout): CSSProperties => (
 export const actColClass = (layout: StickyLayout) =>
   `kapi-actcol${layout.firstRight >= 0 ? " is-joined" : ""}`;
 
+/** El enlace de la fila (`getRowHref`) que lleva la celda principal. */
+export type CellLink = {
+  href: string;
+  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+};
+
 export const renderCell = <T,>(
   c: KapiTableColumn<T>,
   r: T,
   text: Pick<KapiTableLabels, "copy">,
   onCopy: ((value: unknown) => void) | undefined,
   /** Partes del componente público dueño de la tabla. */
-  slots: KapiCellSlots
+  slots: KapiCellSlots,
+  /** Enlace de la fila, sólo en la celda principal. Envuelve el valor, no la segunda línea ni el copiar. */
+  link?: CellLink
 ): ReactNode => {
-  const crudo = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  const value = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  /* Un `<a href>` de verdad: Ctrl/Cmd/clic del medio abren otra pestaña sin JS, y el lector de
+     pantalla lo anuncia como enlace. El clic simple lo puede tomar un router (`onRowNavigate`). */
+  const crudo = link ? (
+    <a className="kapi-rowlink" href={link.href} onClick={link.onClick}>
+      {value}
+    </a>
+  ) : (
+    value
+  );
   /*
    * El envoltorio sólo aparece con `clamp`: una columna corta no paga un nodo extra por fila, que
    * en una tabla de 20 filas por 8 columnas no es gratis.
@@ -159,7 +184,7 @@ export const renderCell = <T,>(
       </span>
     );
   if (!c.copyable) return content;
-  const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
+  const copied = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
   return (
     <span {...slots.cell}>
       <span {...slots.value}>{content}</span>
@@ -169,7 +194,7 @@ export const renderCell = <T,>(
         aria-label={text.copy}
         onClick={(e) => {
           e.stopPropagation();
-          void copyToClipboard(value, onCopy, e.currentTarget);
+          void copyToClipboard(copied, onCopy, e.currentTarget);
         }}
       >
         <Copy size={13} strokeWidth={2} />
@@ -258,16 +283,73 @@ export const bodyCell = <T,>(
   /** Partes del componente público dueño de la tabla. */
   slots: KapiCellSlots,
   /** Columnas que ocupa la celda (`rowColSpans`); sin él, una. */
-  colSpan?: number
+  colSpan?: number,
+  /** Enlace de la fila (`getRowHref`), sólo en la celda principal. */
+  link?: CellLink,
+  /** Primera celda de datos de una fila con expansor: en tarjeta comparte renglón con el chevron. */
+  cardHead = false
 ) => (
   <td
     key={c.key}
     data-col={c.key}
     colSpan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
-    className={cellClass(c, i, layout)}
+    className={joinClasses(
+      cellClass(c, i, layout),
+      isBoundedColumn(c, widths) && "is-bounded",
+      cardHead && "kapi-cardhead"
+    )}
     style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
     data-label={columnText(c)}
   >
-    {renderCell(c, row, text, onCopy, slots)}
+    {renderCell(c, row, text, onCopy, slots, link)}
   </td>
 );
+
+/* ---- Fila con enlace (`getRowHref`) y clic que no es arrastre: compartido por KapiTable y KapiDataTable ---- */
+
+/** Dónde se apretó el botón en cada fila, para saber si el clic cierra un arrastre. */
+const rowPointerDown = new WeakMap<Element, RowPointerPoint>();
+
+/** `onMouseDown` de la fila: recuerda dónde empezó el gesto. */
+export const rememberRowPointer = (e: MouseEvent<HTMLElement>) => {
+  rowPointerDown.set(e.currentTarget, { x: e.clientX, y: e.clientY });
+};
+
+/** ¿El clic de la fila cierra un arrastre (por ejemplo, seleccionar un documento para copiarlo)? */
+export const rowClickWasDrag = (e: MouseEvent<HTMLElement>): boolean =>
+  pointerMoved(rowPointerDown.get(e.currentTarget), { x: e.clientX, y: e.clientY });
+
+/** ¿El clic en la fila la abre? `shouldFireRowClick` con la selección y el arrastre del evento. */
+export const rowClickFires = (e: MouseEvent<HTMLElement>): boolean =>
+  shouldFireRowClick(
+    e.target,
+    e.currentTarget,
+    winOf(e.currentTarget)?.getSelection() ?? null,
+    rowClickWasDrag(e)
+  );
+
+/** El enlace de la celda principal: el clic simple va a `onRowNavigate` si la app lo dio. */
+export const cellLinkOf = (
+  href: string | undefined,
+  onRowNavigate: ((href: string, event: MouseEvent<HTMLElement>) => void) | undefined
+): CellLink | undefined =>
+  href === undefined
+    ? undefined
+    : {
+        href,
+        onClick: (e) => {
+          if (!shouldInterceptRowLink(e, onRowNavigate !== undefined)) return;
+          e.preventDefault();
+          onRowNavigate?.(href, e);
+        }
+      };
+
+/**
+ * Clic en una fila con enlace y sin `onRowClick`: lo sigue el enlace de su celda principal, así
+ * navega igual que el enlace (con `onRowNavigate` si está). Sólo el clic izquierdo simple: con
+ * modificadores, la pestaña nueva se pide sobre el enlace mismo.
+ */
+export const followRowLink = (e: MouseEvent<HTMLElement>) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.currentTarget.querySelector<HTMLAnchorElement>("a.kapi-rowlink")?.click();
+};

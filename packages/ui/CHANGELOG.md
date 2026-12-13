@@ -1,5 +1,50 @@
 # Changelog — @kapiuara/ui
 
+## 2.21.0 — 2026-12-12
+
+Problemas que se vieron en una app real sobre la 2.20.0.
+
+### Agregado
+
+- **`KapiTable`/`KapiDataTable`: `getRowHref`, `linkColumn` y `onRowNavigate`.** `getRowHref(row)` da la
+  dirección del detalle; la celda principal (la primera columna visible, o `linkColumn`) lleva un `<a href>`
+  de verdad (`.kapi-rowlink`, con estilo de enlace de la librería). Ctrl/Cmd y el botón del medio abren
+  otra pestaña de forma nativa; un clic izquierdo simple pasa por `onRowNavigate(href, event)` (con
+  `preventDefault`) para un router de SPA. Un clic en el resto de la fila sigue el enlace, salvo que haya
+  `onRowClick`, que manda. Las filas con enlace llevan la clase `is-linked`. Lógica pura en
+  `rowClickLogic.ts` (`shouldInterceptRowLink`, `rowLinkKey`, internas).
+- **Filas que se abren o llevan enlace se ven interactivas:** fondo `--kapi-primary-soft` al pasar el
+  puntero (sólo con puntero que pasa; en tarjeta se tiñe la tarjeta entera), mano y anillo de foco
+  (`onRowClick`) o fondo de fila con el foco en el enlace (`getRowHref`). Le gana al cebreado.
+- **`KapiFilterBar` avisa en desarrollo si va dentro de otra `KapiFilterBar`**: la de afuera la medía como
+  un filtro más y la aplastaba en una columna. El aviso nombra el arreglo (`search`, `more`, `actions` en
+  una sola barra).
+
+### Corregido
+
+- **`KapiFilterBar`: un select de `pinned` ya no se recorta a una letra.** Con un `KapiField minWidth` al
+  lado (`min(240px, 100%)`, un porcentaje cíclico que al medir cuenta 0) el grupo `pinned` quedaba corto y
+  el otro select se encogía hasta «Plan: |». En ancho de escritorio `pinned` pasa a `display: contents`
+  (sus filtros son cajas de la fila; su parte de `classNames` ya no pinta caja ahí), el componente lo mide
+  por sus hijos, y un chip de la barra no se encoge por debajo de su rótulo y su valor.
+- **`onRowClick` no se dispara al terminar una selección de texto** aunque la selección se haya perdido:
+  si el puntero se movió más de 5px entre apretar y soltar es un arrastre (`pointerMoved`). Tampoco desde
+  un menú portaleado dentro de la fila (un `KapiMenuButton` en `actions`): React hacía burbujear su clic
+  hasta el `<tr>`. Vale también para la fila con enlace.
+- **`rowMenu` que devuelve una lista vacía no dibuja el botón ⋯** de esa fila.
+- **Una celda de caja cerrada no se pinta encima de la columna de al lado.** Una columna fija con `width`
+  (o redimensionada) clava su ancho, y con el `nowrap` de las celdas un texto largo desbordaba sobre la
+  vecina. Esas celdas llevan `is-bounded` y parten líneas (`overflow-wrap: anywhere`). Ojo: un texto que
+  antes se pasaba unos px de su `width` (y lo tapaba el relleno) ahora parte línea; un identificador que
+  debe ir en un renglón necesita el `width` que mide (pasó en el demo con «PLANILLA-2026-000008» a 170px).
+- **Tarjetas (`mobileCards`) con expansor:** el chevron ya no queda solo arriba a la izquierda. La primera
+  celda de datos es la cabecera de la tarjeta (`kapi-cardhead`) y comparte renglón con el checkbox, las
+  acciones y el chevron, que va siempre al final.
+- **`KapiNavPanel` (el panel de `useKapiNav`): ítems y grupos son una sola lista.** El tramo heredaba los
+  13px del panel (`gap: inherit`), así que entre un ítem y un `KapiPanelGroup`, o entre dos grupos,
+  quedaban ~12px más que entre dos ítems. Ahora llevan el ritmo de `.kapi-ctxlist` (2px); la etiqueta de
+  la lista y el contenido propio del panel siguen separados como antes.
+
 ## 2.20.0 — 2026-12-12
 
 Tres problemas que encontró una auditoría de UX de una app de administración real.

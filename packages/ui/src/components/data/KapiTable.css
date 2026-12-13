@@ -813,6 +813,34 @@
     .kapi-table2 tbody tr td.kapi-actcol {
       margin-inline-start: auto;
     }
+    /* Con expansor, la primera celda de datos es la cabecera de la tarjeta: comparte el renglón con
+       el checkbox, las acciones y el chevron, en ese orden, con el chevron siempre al final (haya o no
+       ⋯ en la fila). Sin esto el chevron quedaba solo arriba a la izquierda, en un renglón propio.
+       El chevron va con `order: 0`, como los datos, pero está antes que ellos en el DOM: queda
+       después de las acciones (-1) y antes de la segunda celda, que baja de renglón. */
+    .kapi-table2 tbody tr td.kapi-cbcol {
+      order: -3;
+    }
+    .kapi-table2 tbody tr td.kapi-cardhead {
+      order: -2;
+      flex: 1 1 0;
+    }
+    .kapi-table2 tbody tr td.kapi-expandcol {
+      order: 0;
+    }
+    /* Una fila que se abre o lleva enlace se marca entera: la tarjeta, no cada celda. */
+    .kapi-table2 tbody tr:is(.is-clickable, .is-linked) > td,
+    .kapi-table2 tbody tr:is(.is-clickable, .is-linked):is(:hover, :focus-within) > td {
+      background: transparent;
+    }
+    @media (hover: hover) {
+      .kapi-table2 tbody tr:is(.is-clickable, .is-linked):hover {
+        background: var(--kapi-primary-soft);
+      }
+    }
+    .kapi-table2 tbody tr.is-linked:has(.kapi-rowlink:focus-visible) {
+      background: var(--kapi-primary-soft);
+    }
     /* El expansor de `renderSubComponent`. Fuera de tarjeta es absoluto y se ancla al `td` relative; acá
        la celda pierde su `position` (la regla `static !important` de las celdas), así que el botón se
        anclaría a un ancestro ajeno y quedaría flotando suelto. Vuelve al flujo, dentro de su celda
@@ -966,4 +994,52 @@
 .kapi .kapi-actcol__in button:not(.kapi-btn):hover {
   background: var(--kapi-surface);
   color: var(--kapi-primary-ink);
+}
+
+/* ---- Filas que se abren (`onRowClick`) o llevan enlace (`getRowHref`), 2.21.0 ---- */
+
+/* Se ven interactivas: fondo al pasar el puntero (sólo donde hay puntero que pasa: en táctil
+   `:hover` queda pegado), mano y foco visible. El texto sigue seleccionable para copiar: abrir
+   la fila al terminar una selección lo evita el componente (`rowClickFires`), no un
+   `user-select: none`. Pesa lo mismo que el cebreado de `--plain` y va después: gana en las pares. */
+@media (hover: hover) {
+  .kapi .kapi-table2 tbody tr:is(.is-clickable, .is-linked):hover > :is(td, th) {
+    background: var(--kapi-primary-soft);
+  }
+}
+.kapi .kapi-table2 tbody tr.is-linked {
+  cursor: pointer;
+}
+.kapi .kapi-table2 tbody tr.is-clickable:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+}
+/* En una fila con enlace el foco lo tiene el enlace: la fila entera se marca igual. */
+.kapi .kapi-table2 tbody tr.is-linked:has(.kapi-rowlink:focus-visible) > :is(td, th) {
+  background: var(--kapi-primary-soft);
+}
+
+/* El enlace de la celda principal: tinta del acento (la pareja de `--kapi-primary-soft`, así se lee
+   también sobre el fondo de la fila al pasar), subrayado al pasar por la fila o por él. */
+.kapi .kapi-rowlink {
+  color: var(--kapi-primary-ink);
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+.kapi .kapi-rowlink:hover,
+.kapi .kapi-table2 tbody tr.is-linked:hover .kapi-rowlink {
+  text-decoration-line: underline;
+}
+.kapi .kapi-rowlink:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+  border-radius: var(--kapi-radius-xs);
+}
+
+/* Caja cerrada (columna fija con `width`, o redimensionada): la celda parte líneas. Con el `nowrap`
+   de la base el texto desbordaba su ancho fijo y se pintaba encima de la columna de al lado.
+   `anywhere` deja partir una palabra larga, que de otro modo empujaría igual. */
+.kapi .kapi-table2 td.is-bounded {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

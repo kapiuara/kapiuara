@@ -23,8 +23,12 @@ import {
   ariaSortOf,
   bodyCell,
   cellClass,
+  cellLinkOf,
   columnBoxStyle,
+  followRowLink,
   headerContent,
+  rememberRowPointer,
+  rowClickFires,
   skeletonBar,
   stateRow,
   stickyInset,
@@ -54,10 +58,9 @@ import type {
   KapiTableKeyField,
   KapiTableRowHooks
 } from "./tableTypes";
-import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
+import { isRowActivationKey, mergeRowProps, rowLinkKey } from "./rowClickLogic";
 import "./KapiTable.css";
 import { TableCardSort } from "./tableCardSort";
-import { winOf } from "../../hooks/ownerDocument";
 
 /** Clases por parte de la tabla de datos (ver `slotCatalog.ts`). */
 export type KapiDataTableClassNames = KapiClassNames<"dataTable">;
@@ -170,6 +173,9 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   actions,
   onRowClick,
   getRowProps,
+  getRowHref,
+  linkColumn,
+  onRowNavigate,
   className,
   classNames,
   style,
@@ -261,15 +267,16 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
 
-  /* Fila clickeable: mismo criterio que KapiTable (ver rowClickLogic). */
-  const rowOwnProps = (r: T) =>
+  /* Fila clickeable o con enlace: mismo criterio que KapiTable (ver rowClickLogic). */
+  const linkKey = getRowHref ? rowLinkKey(columns, linkColumn) : undefined;
+  const rowOwnProps = (r: T, href: string | undefined) =>
     onRowClick
       ? {
-          className: "is-clickable",
+          className: joinClasses("is-clickable", href !== undefined && "is-linked"),
           tabIndex: 0,
+          onMouseDown: rememberRowPointer,
           onClick: (e: MouseEvent<HTMLTableRowElement>) => {
-            if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
-              onRowClick(r, e);
+            if (rowClickFires(e)) onRowClick(r, e);
           },
           onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => {
             const key = { key: e.key, target: e.target, currentTarget: e.currentTarget };
@@ -278,7 +285,15 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             onRowClick(r, e);
           }
         }
-      : {};
+      : href !== undefined
+        ? {
+            className: "is-linked",
+            onMouseDown: rememberRowPointer,
+            onClick: (e: MouseEvent<HTMLTableRowElement>) => {
+              if (rowClickFires(e)) followRowLink(e);
+            }
+          }
+        : {};
 
   const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
     <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
@@ -392,16 +407,35 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
             {!loading && shownRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading &&
-              shownRows.map((r, index) => (
-                <tr key={claveDe(r) as Key} {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}>
-                  {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy, cellSlots))}
-                  {hasActions && (
-                    <td className={actColClass(layout)}>
-                      <div {...slot(DATA_TABLE_SLOTS, "rowActions", classNames)}>{actions?.(r)}</div>
-                    </td>
-                  )}
-                </tr>
-              ))}
+              shownRows.map((r, index) => {
+                const href = getRowHref?.(r);
+                return (
+                  <tr
+                    key={claveDe(r) as Key}
+                    {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r, href))}
+                  >
+                    {columns.map((c, i) =>
+                      bodyCell(
+                        c,
+                        i,
+                        r,
+                        layout,
+                        NO_WIDTHS,
+                        text,
+                        onCopy,
+                        cellSlots,
+                        undefined,
+                        c.key === linkKey ? cellLinkOf(href, onRowNavigate) : undefined
+                      )
+                    )}
+                    {hasActions && (
+                      <td className={actColClass(layout)}>
+                        <div {...slot(DATA_TABLE_SLOTS, "rowActions", classNames)}>{actions?.(r)}</div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
       </div>

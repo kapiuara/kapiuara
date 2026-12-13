@@ -5,7 +5,7 @@ import {
   type KapiTableContext,
   type KapiTableFilterState
 } from "../../src/components/data/KapiTable";
-import { FileDown } from "lucide-react";
+import { FileDown, GraduationCap } from "lucide-react";
 import { KapiTableFilter } from "../../src/components/data/KapiTableFilter";
 import {
   filterRows,
@@ -16,6 +16,7 @@ import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
 import { KapiFilterBar } from "../../src/components/inputs/KapiFilterBar";
+import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
 import { KapiSearchChip } from "../../src/components/inputs/KapiSearchChip";
 import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
@@ -367,44 +368,54 @@ export const TableToolsDemo = () => {
           <DemoCard title="KapiFilterBar · filtros obligatorios fijos (pinned)">
             <p style={{ margin: "0 0 10px" }}>
               Carrera y Plan van en <code>pinned</code>: el listado no muestra nada sin ellos, así que se ven
-              en todo ancho. En un celular el resto de los filtros se guarda detrás de «Filtros»; los fijos
-              no.
+              en todo ancho. Cada uno toma el ancho de su rótulo y su valor (Carrera además pide un mínimo con{" "}
+              <code>KapiField minWidth</code>), y el valor nunca se recorta a una letra. En un celular el
+              resto de los filtros se guarda detrás de «Filtros»; los fijos no.
             </p>
-            <KapiFilterBar
-              search={<input className="kapi-input" aria-label="Buscar" placeholder="Buscar…" />}
-              pinned={
-                <>
-                  <KapiSelect
-                    size="sm"
-                    aria-label="Carrera"
-                    placeholder="Carrera"
-                    options={[
-                      { value: "med", label: "Medicina" },
-                      { value: "der", label: "Derecho" }
+            <div style={{ display: "grid", gap: 12 }}>
+              {(["", "lic"] as const).map((carrera) => (
+                <KapiFilterBar
+                  key={carrera}
+                  pinned={
+                    <>
+                      <KapiField minWidth="md">
+                        <KapiSelect
+                          variant="chip"
+                          chipLabel="Carrera"
+                          icon={<GraduationCap size={15} strokeWidth={1.9} />}
+                          defaultValue={carrera}
+                          options={[
+                            { value: "", label: "Elige una" },
+                            { value: "lic", label: "Licenciatura en Gestión de la Educación" },
+                            { value: "der", label: "Derecho" }
+                          ]}
+                        />
+                      </KapiField>
+                      <KapiSelect
+                        variant="chip"
+                        chipLabel="Plan"
+                        defaultValue="2020"
+                        options={[
+                          { value: "", label: "Elige uno" },
+                          { value: "2020", label: "Plan 2020" },
+                          { value: "2024", label: "Plan 2024" }
+                        ]}
+                      />
+                    </>
+                  }
+                >
+                  <KapiSegmented
+                    aria-label="Sede"
+                    defaultValue="todas"
+                    items={[
+                      { id: "todas", label: "Todas las sedes" },
+                      { id: "centro", label: "Centro" },
+                      { id: "norte", label: "Norte" }
                     ]}
                   />
-                  <KapiSelect
-                    size="sm"
-                    aria-label="Plan"
-                    placeholder="Plan"
-                    options={[
-                      { value: "2020", label: "Plan 2020" },
-                      { value: "2024", label: "Plan 2024" }
-                    ]}
-                  />
-                </>
-              }
-            >
-              <KapiSegmented
-                aria-label="Sede"
-                defaultValue="todas"
-                items={[
-                  { id: "todas", label: "Todas las sedes" },
-                  { id: "centro", label: "Centro" },
-                  { id: "norte", label: "Norte" }
-                ]}
-              />
-            </KapiFilterBar>
+                </KapiFilterBar>
+              ))}
+            </div>
           </DemoCard>
 
           <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">

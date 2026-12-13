@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ROW_DRAG_THRESHOLD,
   ROW_INTERACTIVE_SELECTOR,
   isRowActivationKey,
   mergeRowProps,
+  pointerMoved,
+  rowLinkKey,
   shouldFireRowClick,
+  shouldInterceptRowLink,
   type RowClickSelection
 } from "./rowClickLogic";
 
@@ -144,5 +148,76 @@ describe("mergeRowProps", () => {
   it("el tabIndex propio no lo pisa el consumidor; sin propio, pasa el del consumidor", () => {
     expect(mergeRowProps({ tabIndex: -1 }, { tabIndex: 0 }).tabIndex).toBe(0);
     expect(mergeRowProps({ tabIndex: -1 }, {}).tabIndex).toBe(-1);
+  });
+});
+
+describe("shouldFireRowClick (2.21.0)", () => {
+  it("un clic que llega por un portal (menú ⋯ de la fila) no abre la fila", () => {
+    // El nodo no está en la fila del DOM: React lo hizo burbujear desde el menú portaleado.
+    const portaled: FakeNode = { name: "menuitem", closest: () => null };
+    expect(shouldFireRowClick(portaled, row, noSelection)).toBe(false);
+  });
+
+  it("un clic que cierra un arrastre (selección de texto) no abre la fila", () => {
+    expect(shouldFireRowClick(cell, row, noSelection, true)).toBe(false);
+    expect(shouldFireRowClick(cell, row, noSelection, false)).toBe(true);
+  });
+});
+
+describe("pointerMoved", () => {
+  it("sin punto de partida no hubo arrastre", () => {
+    expect(pointerMoved(undefined, { x: 40, y: 40 })).toBe(false);
+  });
+  it("un temblor de pocos px es un clic", () => {
+    expect(pointerMoved({ x: 10, y: 10 }, { x: 13, y: 12 })).toBe(false);
+    expect(pointerMoved({ x: 10, y: 10 }, { x: 10 + ROW_DRAG_THRESHOLD, y: 10 })).toBe(false);
+  });
+  it("más que el umbral en cualquier eje es arrastre", () => {
+    expect(pointerMoved({ x: 10, y: 10 }, { x: 30, y: 10 })).toBe(true);
+    expect(pointerMoved({ x: 10, y: 10 }, { x: 10, y: 4 })).toBe(true);
+  });
+});
+
+describe("shouldInterceptRowLink", () => {
+  const plain = { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false };
+  it("un clic izquierdo sin modificadores va al handler de la app", () => {
+    expect(shouldInterceptRowLink(plain, true)).toBe(true);
+  });
+  it("sin handler el enlace navega solo", () => {
+    expect(shouldInterceptRowLink(plain, false)).toBe(false);
+  });
+  it("Ctrl, Cmd, Shift, Alt o el botón del medio quedan para el navegador (pestaña nueva)", () => {
+    for (const mod of ["ctrlKey", "metaKey", "shiftKey", "altKey"] as const)
+      expect(shouldInterceptRowLink({ ...plain, [mod]: true }, true)).toBe(false);
+    expect(shouldInterceptRowLink({ ...plain, button: 1 }, true)).toBe(false);
+  });
+  it("si alguien ya hizo preventDefault no se intercepta", () => {
+    expect(shouldInterceptRowLink({ ...plain, defaultPrevented: true }, true)).toBe(false);
+  });
+});
+
+describe("rowLinkKey", () => {
+  const cols = [{ key: "name" }, { key: "city" }];
+  it("por defecto el enlace va en la primera columna", () => {
+    expect(rowLinkKey(cols, undefined)).toBe("name");
+  });
+  it("`linkColumn` elige otra columna visible", () => {
+    expect(rowLinkKey(cols, "city")).toBe("city");
+  });
+  it("una `linkColumn` oculta o inexistente vuelve a la primera", () => {
+    expect(rowLinkKey(cols, "email")).toBe("name");
+    expect(rowLinkKey([], undefined)).toBeUndefined();
+  });
+});
+
+describe("mergeRowProps onMouseDown", () => {
+  it("encadena el onMouseDown del consumidor con el propio", () => {
+    const calls: string[] = [];
+    const merged = mergeRowProps(
+      { onMouseDown: () => calls.push("consumer") },
+      { onMouseDown: () => calls.push("own") }
+    );
+    (merged.onMouseDown as (e: unknown) => void)({ defaultPrevented: false });
+    expect(calls).toEqual(["consumer", "own"]);
   });
 });
