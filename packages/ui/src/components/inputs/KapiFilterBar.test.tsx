@@ -247,6 +247,29 @@ describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () =
     expect(panel).toContainElement(screen.getByRole("button", { name: "Año" }));
   });
 
+  it("an active filter (with a value) takes a slot in view before an empty one, keeping the order", async () => {
+    // Una app restaura la sede guardada: el tercer filtro tiene valor y sólo entra uno en la fila.
+    const Filter = ({ label }: { label: string; value?: string | null }) => (
+      <button type="button">{label}</button>
+    );
+    const { container } = render(
+      <KapiFilterBar search={<input aria-label="Buscar" />} actions={<button type="button">Agregar</button>}>
+        <Filter label="Estado" value={null} />
+        <Filter label="Año" value="" />
+        <Filter label="Sede" value="Norte" />
+      </KapiFilterBar>
+    );
+    const primary = container.querySelector(".kapi-filterbar__primary")!;
+    expect(primary).toContainElement(screen.getByRole("button", { name: "Sede" }));
+    expect(screen.queryByRole("button", { name: "Estado" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    const panel = container.querySelector(".kapi-filterbar__more")!;
+    expect(panel).toContainElement(screen.getByRole("button", { name: "Estado" }));
+    expect(panel).toContainElement(screen.getByRole("button", { name: "Año" }));
+    // En el panel siguen en el orden dado.
+    expect(Array.from(panel.querySelectorAll("button"), (b) => b.textContent)).toEqual(["Estado", "Año"]);
+  });
+
   it("with room for all of them the desktop bar is unchanged", () => {
     widths["kapi-filterbar__main"] = 1200;
     try {

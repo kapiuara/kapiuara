@@ -8,8 +8,41 @@ export const clampPercent = (value: number): number => {
   return Math.min(100, Math.max(0, value));
 };
 
-/** Texto del valor, sin decimales sueltos: `42%`. */
-export const formatPercent = (value: number): string => `${Math.round(clampPercent(value))}%`;
+const percentFormatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Texto de un valor de 0 a 100 (se clampa). Sin `options`, la forma de siempre: entero y sin espacio
+ * (`42%`), igual en cualquier locale. Con `options` lo arma `Intl.NumberFormat` con `style: "percent"`,
+ * con los decimales, la coma y el espacio del locale (`locale`, `"es"` por defecto): `93,9 %` en `es`,
+ * con espacio duro antes del signo; `93.9%` en `en-US`. El espacio lo decide el CLDR de cada locale
+ * (`es-AR` no lo lleva en el ICU de Node 24).
+ */
+export const formatPercent = (
+  value: number,
+  options?: {
+    /** Locale de `Intl.NumberFormat`. @default "es" */
+    locale?: string | undefined;
+    /** Decimales como máximo. @default 0 */
+    maximumFractionDigits?: number | undefined;
+    /** Decimales como mínimo (con ceros a la derecha). @default 0 */
+    minimumFractionDigits?: number | undefined;
+  }
+): string => {
+  if (options === undefined) return `${Math.round(clampPercent(value))}%`;
+  const { locale = "es", maximumFractionDigits = 0, minimumFractionDigits = 0 } = options;
+  const max = Math.max(maximumFractionDigits, minimumFractionDigits);
+  const key = `${locale}|${minimumFractionDigits}|${max}`;
+  let f = percentFormatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, {
+      style: "percent",
+      minimumFractionDigits,
+      maximumFractionDigits: max
+    });
+    percentFormatters.set(key, f);
+  }
+  return f.format(clampPercent(value) / 100);
+};
 
 /** Geometría del anillo SVG: circunferencia y desplazamiento del trazo para `value`. */
 export const circleDash = (value: number, radius: number): { circumference: number; offset: number } => {

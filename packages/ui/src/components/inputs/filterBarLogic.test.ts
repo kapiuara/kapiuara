@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterBarChildActive,
   filterBarGroupWidth,
+  filterBarPriority,
   filterBarPhoneActions,
   filterBarRowWidth,
   filterBarVisibleCount,
@@ -77,5 +79,40 @@ describe("filterBarPhoneActions", () => {
   });
   it("without actions there is nothing to show", () => {
     expect(filterBarPhoneActions([])).toEqual({ lead: null, overflow: [] });
+  });
+});
+
+describe("filterBarChildActive", () => {
+  const el = (props: Record<string, unknown>) => ({ props });
+  it("a child with a set value is active", () => {
+    expect(filterBarChildActive(el({ value: "Norte" }))).toBe(true);
+    expect(filterBarChildActive(el({ value: 0 }))).toBe(true);
+    expect(filterBarChildActive(el({ value: ["a"] }))).toBe(true);
+    expect(filterBarChildActive(el({ value: { from: new Date(2026, 0, 1), to: null } }))).toBe(true);
+    expect(filterBarChildActive(el({ checked: true }))).toBe(true);
+  });
+  it("an empty value, no value or plain text is not active", () => {
+    expect(filterBarChildActive(el({ value: null }))).toBe(false);
+    expect(filterBarChildActive(el({ value: "" }))).toBe(false);
+    expect(filterBarChildActive(el({ value: [] }))).toBe(false);
+    expect(filterBarChildActive(el({ value: { from: null, to: null } }))).toBe(false);
+    expect(filterBarChildActive(el({ checked: false }))).toBe(false);
+    expect(filterBarChildActive(el({}))).toBe(false);
+    expect(filterBarChildActive("Sede")).toBe(false);
+    expect(filterBarChildActive(null)).toBe(false);
+  });
+  it("looks inside a wrapper (a field around the select)", () => {
+    expect(filterBarChildActive(el({ children: el({ value: "Norte" }) }))).toBe(true);
+    expect(filterBarChildActive(el({ children: [el({}), el({ value: "Norte" })] }))).toBe(true);
+    expect(filterBarChildActive(el({ children: el({ value: null }) }))).toBe(false);
+  });
+});
+
+describe("filterBarPriority", () => {
+  it("puts the active filters first, keeping the order inside each group", () => {
+    expect(filterBarPriority([false, false, true, false, true])).toEqual([2, 4, 0, 1, 3]);
+  });
+  it("with nothing active it is the given order", () => {
+    expect(filterBarPriority([false, false, false])).toEqual([0, 1, 2]);
   });
 });

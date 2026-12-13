@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 2.25.0 — 2026-12-13
+
+Problemas que se vieron en consumidores reales sobre la 2.24.0.
+
+### Agregado
+
+- **`formatPercent(valor, opciones?)` acepta decimales y locale.** Con `{ maximumFractionDigits,
+minimumFractionDigits, locale }` lo arma `Intl.NumberFormat` con `style: "percent"`:
+  `formatPercent(93.94, { maximumFractionDigits: 1 })` da `93,9 %` (locale `"es"` por defecto, espacio
+  duro antes del signo; el espacio lo decide el CLDR de cada locale). **Sin opciones la salida es
+  exactamente la de antes** (`94%`, entero y pegado), fijada por test, así que `KapiProgress` y todo
+  llamador existente no cambian. También en `@kapiuara/ui/logic`.
+
+### Arreglado
+
+- **`KapiFilterBar` ya no esconde un filtro con valor detrás de «Más filtros».** Los `children` se
+  quedaban en la fila por orden mientras entraran, así que una sede que la app restauraba al volver
+  podía terminar en el panel y el usuario sólo veía «Más filtros 1». Ahora los filtros activos piden su
+  lugar en la fila antes que los vacíos; la fila y el panel conservan el orden dado. «Activo» se lee de
+  las props, sin cambios en la app: el elemento, o uno adentro hasta tres niveles (un `KapiField`
+  alrededor), trae `value` puesto o `checked`.
+- **El panel «Columnas» de `KapiTable` queda abierto mientras se tildan columnas** y se cierra con
+  Escape, un clic afuera o su botón; ahora lo fija un test en la barra acoplada y en el renglón propio.
+
 ## 2.24.0 — 2026-12-13
 
 Problemas que se vieron en consumidores reales sobre la 2.23.0.

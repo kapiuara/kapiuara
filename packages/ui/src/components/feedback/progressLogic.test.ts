@@ -23,6 +23,30 @@ describe("formatPercent", () => {
     expect(formatPercent(250)).toBe("100%");
     expect(formatPercent(-1)).toBe("0%");
   });
+  it("sin opciones la salida de siempre no cambia: entero, sin espacio, sin depender del locale", () => {
+    expect(formatPercent(93.94)).toBe("94%");
+    expect(formatPercent(0)).toBe("0%");
+    expect(formatPercent(100)).toBe("100%");
+    expect(formatPercent(Number.NaN)).toBe("0%");
+    expect(formatPercent(12.5)).toBe("13%");
+  });
+  it("con opciones usa Intl.NumberFormat de porcentaje: decimales y separador del locale", () => {
+    expect(formatPercent(93.94, { maximumFractionDigits: 1 })).toBe("93,9\u00a0%");
+    // El espacio antes del signo es del CLDR de cada locale (es-AR no lo lleva en el ICU de Node 24):
+    // se compara contra Intl mismo, no contra una cadena fija.
+    expect(formatPercent(93.94, { locale: "es-AR", maximumFractionDigits: 1 })).toBe(
+      new Intl.NumberFormat("es-AR", { style: "percent", maximumFractionDigits: 1 }).format(0.9394)
+    );
+    expect(formatPercent(93.94, { locale: "es-AR", maximumFractionDigits: 1 })).toMatch(/^93,9\u00a0?%$/);
+    expect(formatPercent(93.94, { locale: "en-US", maximumFractionDigits: 1 })).toBe("93.9%");
+    expect(formatPercent(93, { maximumFractionDigits: 1 })).toBe("93\u00a0%");
+    expect(formatPercent(93, { minimumFractionDigits: 1, maximumFractionDigits: 1 })).toBe("93,0\u00a0%");
+    expect(formatPercent(41.6, { locale: "es-ES" })).toBe("42\u00a0%");
+  });
+  it("con opciones también clampa a 0–100", () => {
+    expect(formatPercent(250, { maximumFractionDigits: 1 })).toBe("100\u00a0%");
+    expect(formatPercent(-3, { locale: "en-US" })).toBe("0%");
+  });
 });
 
 describe("circleDash", () => {
