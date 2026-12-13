@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import "./navigation.css";
 import "../layout/KapiVisible.css";
@@ -66,13 +67,22 @@ export type KapiTabItem<Id extends string = string> = {
 export type KapiTabsLabels = {
   /** Botón del menú con las pestañas que no entran (`overflow="menu"`). */
   more: string;
+  /** Botón del borde inicial con `overflow="scroll"`: scrollea una página hacia atrás. */
+  previous: string;
+  /** Botón del borde final con `overflow="scroll"`: scrollea una página hacia adelante. */
+  next: string;
 };
 
-export const DEFAULT_TABS_LABELS: KapiTabsLabels = { more: "Más" };
+export const DEFAULT_TABS_LABELS: KapiTabsLabels = {
+  more: "Más",
+  previous: "Pestañas anteriores",
+  next: "Pestañas siguientes"
+};
 
 /**
  * Qué hacer con las pestañas que no entran en el ancho: `scroll` (la tira scrollea de costado, con
- * chevrones en el borde) o `menu` (las que no entran pasan a un botón «Más» al final).
+ * un botón de chevrón en cada borde que tiene más) o `menu` (las que no entran pasan a un botón «Más»
+ * al final).
  */
 export type KapiTabsOverflow = "scroll" | "menu";
 
@@ -118,8 +128,10 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    */
   wrap?: boolean | undefined;
   /**
-   * Pestañas que no entran en el ancho: `scroll` las deja en una tira que scrollea de costado (con
-   * chevrones en el borde); `menu` muestra las que entran y pasa las demás a un botón «Más» al final,
+   * Pestañas que no entran en el ancho: `scroll` las deja en una tira que scrollea de costado, con un
+   * botón de chevrón en cada borde que tiene más pestañas (un clic avanza una página; las flechas del
+   * teclado recorren todas y la activa siempre queda a la vista, así que los botones no suman paradas
+   * de Tab); `menu` muestra las que entran y pasa las demás a un botón «Más» al final,
    * fuera del `tablist`. Con `menu`, si la activa queda en el menú ocupa el lugar de la última visible
    * (la activa siempre está en la fila), las flechas recorren sólo las visibles y elegir un ítem del
    * menú la activa (`onChange`; con pestañas-enlace controladas, navega ahí, como con las flechas).
@@ -127,7 +139,7 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    * @default "scroll"
    */
   overflow?: KapiTabsOverflow | undefined;
-  /** Textos fijos (`more`: el botón del menú de desborde). */
+  /** Textos fijos (`more`: el botón del menú de desborde; `previous`/`next`: los botones de los bordes con `scroll`). */
   labels?: KapiLabelsOverride<KapiTabsLabels> | undefined;
 };
 
@@ -247,7 +259,7 @@ export function KapiTabs<Id extends string = string>({
   // entrar y no scrollea, así que no hay bordes que seguir: el indicador a mitad de su transición o
   // una pestaña del menú medida fuera del flujo desbordaban la tira, los `data-edge-*` le cambiaban
   // la geometría y el desborde iba y venía en cada commit (React #185, 2.25.1).
-  const { ref: scrollRef, edges, reveal } = useScrollEdges<HTMLDivElement>({ axis: "x" });
+  const { ref: scrollRef, edges, reveal, scrollByPage } = useScrollEdges<HTMLDivElement>({ axis: "x" });
   const setTablist = useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node;
@@ -440,7 +452,37 @@ export function KapiTabs<Id extends string = string>({
     </div>
   );
 
-  if (!menuMode) return tablist;
+  // `wrap` no desborda: la tira queda sola, como siempre.
+  if (wrap && !menuMode) return tablist;
+  if (!menuMode) {
+    // Los bordes con más pestañas llevan un botón que scrollea una página hacia ese lado: el chevrón
+    // era sólo un dibujo y con el mouse no había cómo llegar a las pestañas tapadas. Van fuera del
+    // `tablist` (sólo admite pestañas) y fuera del orden de Tab: con el teclado las flechas ya
+    // recorren todas las pestañas y revelan la activa. El `mousedown` no les pasa el foco.
+    const edge = (side: "start" | "end") => (
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={side === "start" ? tx.previous : tx.next}
+        className={`kapi-tabsedge kapi-tabsedge--${side}`}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => scrollByPage(side === "start" ? -1 : 1)}
+      >
+        {side === "start" ? (
+          <ChevronLeft size={16} aria-hidden="true" className="kapi-flip-rtl" />
+        ) : (
+          <ChevronRight size={16} aria-hidden="true" className="kapi-flip-rtl" />
+        )}
+      </button>
+    );
+    return (
+      <div className="kapi-tabsscroll">
+        {tablist}
+        {edges.start && edge("start")}
+        {edges.end && edge("end")}
+      </div>
+    );
+  }
   return (
     <div ref={setBar} className="kapi-tabsbar">
       {tablist}

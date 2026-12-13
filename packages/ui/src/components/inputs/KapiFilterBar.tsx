@@ -9,7 +9,7 @@ import {
   useRef,
   useState
 } from "react";
-import type { HTMLAttributes, ReactNode, Ref } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import "./KapiFilterBar.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -20,11 +20,12 @@ import { FILTER_BAR_SLOTS } from "./filterBarSlots";
 import {
   filterBarChildActive,
   filterBarGroupWidth,
+  filterBarLeadRest,
   filterBarPhoneActions,
   filterBarPriority,
   filterBarVisibleCount
 } from "./filterBarLogic";
-import { computedStyleOf } from "../../hooks/ownerDocument";
+import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
@@ -101,6 +102,16 @@ const InsideFilterBar = createContext(false);
 const TOGGLE_ESTIMATE = 128;
 
 const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
+/** Lo que desborda el texto cortado con «…» dentro de `el`: 0 si nada se corta. */
+const overflowOf = (el: Element): number => {
+  let cut = 0;
+  el.querySelectorAll("*").forEach((child) => {
+    if (child.clientWidth > 0 && computedStyleOf(child).textOverflow === "ellipsis") {
+      cut = Math.max(cut, child.scrollWidth - child.clientWidth);
+    }
+  });
+  return cut;
+};
 const gapOf = (el: Element) => parseFloat(computedStyleOf(el).columnGap) || 0;
 
 /**
@@ -171,9 +182,11 @@ export function KapiFilterBar({
   // Fila justa: el filtro activo no entra con la búsqueda a su mínimo, y la búsqueda cede su mínimo
   // (`kapi-filterbar--tight`). Su mínimo de siempre se recuerda: con la clase puesta su base es otra.
   const [tight, setTight] = useState(false);
-  const tightRef = useRef(false);
-  tightRef.current = tight;
   const searchMinRef = useRef(0);
+  // Con la fila justa, el ancho (px) de todo lo que va en la fila además de la búsqueda y el filtro
+  // activo, con sus separaciones (`--kapi-filterbar-lead-rest`): el CSS acota el filtro a lo que queda
+  // y su valor se corta con «…» en vez de bajar las acciones de renglón.
+  const [leadRest, setLeadRest] = useState<number | null>(null);
   // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
   const rowIndexes = useRef<number[]>([]);
   const measure = useCallback(() => {
@@ -181,17 +194,25 @@ export function KapiFilterBar({
     const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
     if (!root || !main) return;
     const n = lastCount.current;
+    // La fila justa se lee del DOM, no de una ref escrita al renderizar: un render que no
+    // llegó a confirmarse (Suspense, una transición) dejaba la ref en «justa» con la clase sin poner, y
+    // la búsqueda se medía a su base suelta.
+    const tightNow = root.classList.contains("kapi-filterbar--tight");
     // Celular: la etiqueta larga del botón no se ve y el toggle abre todos los filtros; no se reparte.
     const label = root.querySelector(".kapi-filterbar__label");
     if (label && computedStyleOf(label).display === "none") {
       setTight(false);
+      setLeadRest(null);
       setVisible(n);
       return;
     }
     const primary = main.querySelector(".kapi-filterbar__primary");
     primary?.querySelectorAll(":scope > .kapi-filterbar__item").forEach((el, i) => {
       const at = rowIndexes.current[i];
-      if (at !== undefined) itemWidths.current[at] = widthOf(el);
+      if (at === undefined) return;
+      // Con la fila justa el filtro puede estar acotado y su caja no es su ancho: se le suma lo que su
+      // texto desborda (el valor cortado con «…»), así un cambio de fuente o de valor se sigue viendo.
+      itemWidths.current[at] = widthOf(el) + (tightNow ? overflowOf(el) : 0);
     });
     // Un filtro que nunca se midió: se muestran todos una vez para medirlo.
     if (itemWidths.current.filter((w) => w !== undefined).length < n) {
@@ -205,8 +226,8 @@ export function KapiFilterBar({
     // El mínimo de la búsqueda es su `flex-basis` (un largo absoluto, que el navegador resuelve a px;
     // `min-width` lleva un `min()` con % y no se lee como número). Sin estilos, su ancho actual.
     const basis = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
-    if (!tightRef.current) searchMinRef.current = basis;
-    const searchMin = tightRef.current ? searchMinRef.current : basis;
+    if (!tightNow) searchMinRef.current = basis;
+    const searchMin = tightNow ? searchMinRef.current : basis;
     // `pinned` no tiene caja en escritorio (`display: contents`, ver el CSS): se mide por sus hijos.
     const pinnedEl = main.querySelector(".kapi-filterbar__pinned");
     const pinnedWidth = pinnedEl
@@ -241,8 +262,29 @@ export function KapiFilterBar({
       itemGap: primary ? gapOf(primary) : 0
     });
     const keep = leadActiveRef.current ? 1 : 0;
-    setTight(next < keep);
+    const isTight = next < keep;
+    setTight(isTight);
     setVisible(Math.max(next, keep));
+    // Fila justa: sólo el filtro activo queda en la fila, con la búsqueda a su base justa (`basis` ya
+    // es esa una vez puesta la clase; la primera pasada, sin ella, se corrige en la siguiente).
+    const rest = isTight
+      ? Math.ceil(
+          filterBarLeadRest(
+            {
+              available,
+              reserved: search ? reserved.slice(1) : reserved,
+              items: [],
+              toggle: toggleWidth.current,
+              toggleAlways: hasMore,
+              gap: gapOf(main),
+              itemGap: 0
+            },
+            hasMore || n > 1,
+            search !== null
+          )
+        )
+      : null;
+    setLeadRest(rest);
   }, [hasMore]);
   // Otro conjunto de filtros, o un filtro que se puso o se vació: se vuelven a medir todos. El ancho
   // recordado de uno escondido es el de su valor viejo (la sede «Sede Norte» que se limpió a «Todas»)
@@ -252,6 +294,9 @@ export function KapiFilterBar({
     lastActive.current = activeKey;
     itemWidths.current = [];
     setVisible(items.length);
+    // Se mide de nuevo con la fila suelta: acotado, el filtro no muestra su ancho.
+    setTight(false);
+    setLeadRest(null);
   }
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -263,7 +308,22 @@ export function KapiFilterBar({
     // cambia de ancho, pero el lugar que quedaba para los filtros sí.
     const tools = main.querySelector(".kapi-filterbar__tools");
     if (tools) ro.observe(tools);
-    return () => ro.disconnect();
+    // Una fuente que termina de cargar cambia el ancho de los filtros y los botones sin cambiar el de
+    // la fila, así que el observer no se entera: se olvidan los anchos recordados y se mide de nuevo.
+    const fonts = docOf(main)?.fonts;
+    let live = true;
+    const onFonts = () => {
+      if (!live) return;
+      itemWidths.current = [];
+      measure();
+    };
+    fonts?.ready.then(onFonts, () => {});
+    fonts?.addEventListener?.("loadingdone", onFonts);
+    return () => {
+      live = false;
+      ro.disconnect();
+      fonts?.removeEventListener?.("loadingdone", onFonts);
+    };
   }, [measure]);
   const shown = new Set(priority.slice(0, Math.min(visible, items.length)));
   // La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda a la vista.
@@ -281,6 +341,11 @@ export function KapiFilterBar({
         role="group"
         aria-label={tx.region}
         {...rest}
+        style={
+          leadRest === null
+            ? rest.style
+            : ({ ...rest.style, "--kapi-filterbar-lead-rest": `${leadRest}px` } as CSSProperties)
+        }
         {...slot(
           FILTER_BAR_SLOTS,
           "root",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterBarChildActive,
   filterBarGroupWidth,
+  filterBarLeadRest,
   filterBarPriority,
   filterBarPhoneActions,
   filterBarRowWidth,
@@ -114,5 +115,25 @@ describe("filterBarPriority", () => {
   });
   it("with nothing active it is the given order", () => {
     expect(filterBarPriority([false, false, false])).toEqual([0, 1, 2]);
+  });
+});
+
+describe("filterBarLeadRest", () => {
+  const input = {
+    available: 830,
+    reserved: [137, 131],
+    items: [],
+    toggle: 141,
+    toggleAlways: false,
+    gap: 8,
+    itemGap: 6
+  };
+  it("adds every other box and the gaps between the five boxes of the row", () => {
+    // 137 + 131 + 141 + 4 × 8 (búsqueda, filtro, botón, limpiar, herramientas)
+    expect(filterBarLeadRest(input, true, true)).toBe(441);
+  });
+  it("without the toggle or the search there is one box and one gap less each", () => {
+    expect(filterBarLeadRest(input, false, true)).toBe(137 + 131 + 3 * 8);
+    expect(filterBarLeadRest(input, true, false)).toBe(137 + 131 + 141 + 3 * 8);
   });
 });

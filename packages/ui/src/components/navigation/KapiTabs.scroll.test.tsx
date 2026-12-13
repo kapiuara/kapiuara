@@ -114,32 +114,85 @@ describe("KapiTabs con scroll (geometría simulada)", () => {
 });
 
 /*
- * Pista visible de que hay más pestañas: sólo la máscara de fade dejaba la última pestaña cortada
- * a la mitad («Vis…»), que se lee como un texto truncado y no como una tira que scrollea. El borde
- * que tiene más lleva un degradé con un chevrón, pegado al borde (sticky) mientras se scrollea; y
- * una pestaña nunca trunca su texto: la tira scrollea.
+ * Pista OPERABLE de que hay más pestañas (2.26.0). Hasta la 2.25 el borde con más pestañas sólo
+ * llevaba un «›» decorativo (`::after` con `pointer-events: none`): a 390px una ficha de cinco
+ * pestañas dejaba tres fuera de vista y con el mouse no había cómo llegar a ellas. Ahora cada borde
+ * con más pestañas tiene un botón de verdad, con nombre, que scrollea una página hacia ese lado. El
+ * teclado no necesita los botones (las flechas recorren las pestañas y la activa siempre se revela),
+ * así que no suman paradas de Tab, como las zonas de borde de `KapiScrollArea`.
  */
+describe("KapiTabs · scroll buttons on the edge with more tabs (default overflow)", () => {
+  it("shows a named «next» button (outside the tablist) and no «previous» at the start", () => {
+    const { getByRole, queryByRole } = renderKapi(<Harness />);
+    const next = getByRole("button", { name: "Pestañas siguientes" });
+    expect(getByRole("tablist")).not.toContainElement(next);
+    expect(next).toHaveAttribute("tabindex", "-1");
+    expect(queryByRole("button", { name: "Pestañas anteriores" })).toBeNull();
+  });
+
+  it("clicking «next» scrolls one page forward; at the middle both edges have a button", async () => {
+    const { getByRole, user } = renderKapi(<Harness />);
+    const list = getByRole("tablist");
+    const spy = vi.fn();
+    list.scrollTo = spy as unknown as HTMLElement["scrollTo"];
+    await user.click(getByRole("button", { name: "Pestañas siguientes" }));
+    // Una página es el 85% de la zona visible (200px): 170.
+    expect(spy).toHaveBeenCalledWith({ left: 170, behavior: "smooth" });
+    await act(async () => {
+      list.scrollLeft = 170;
+      fireEvent.scroll(list);
+      await new Promise((r) => requestAnimationFrame(r));
+    });
+    await user.click(getByRole("button", { name: "Pestañas anteriores" }));
+    expect(spy).toHaveBeenLastCalledWith({ left: 0, behavior: "smooth" });
+  });
+
+  it("the button names follow `labels`", () => {
+    const { getByRole } = renderKapi(
+      <KapiTabs items={tabs} labels={{ next: "More tabs", previous: "Earlier tabs" }} />
+    );
+    expect(getByRole("button", { name: "More tabs" })).toBeInTheDocument();
+  });
+
+  it("`wrap` keeps the bare tablist: no scroll buttons", () => {
+    const { container, queryByRole } = renderKapi(<KapiTabs items={tabs} wrap />);
+    expect(queryByRole("button", { name: "Pestañas siguientes" })).toBeNull();
+    expect(container.querySelector(".kapi-tabsscroll")).toBeNull();
+  });
+
+  it('`overflow="menu"` keeps its «Más» button and draws no scroll buttons', () => {
+    const { queryByRole } = renderKapi(<KapiTabs items={tabs} overflow="menu" />);
+    expect(queryByRole("button", { name: "Pestañas siguientes" })).toBeNull();
+    expect(queryByRole("button", { name: "Pestañas anteriores" })).toBeNull();
+  });
+});
+
 describe("KapiTabs · overflow affordance (CSS)", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const nav = parseRules(readFileSync(join(here, "navigation.css"), "utf8"));
   const base = parseRules(readFileSync(join(here, "../../styles/kapi.css"), "utf8"));
 
   it.each([
-    ["start", "::before", "inset-inline-start", "‹"],
-    ["end", "::after", "inset-inline-end", "›"]
-  ])("the %s edge with more tabs shows a sticky chevron over a fade", (edge, pseudo, inset, glyph) => {
-    // Las declaraciones del pseudo, juntando la regla compartida y la del borde.
+    ["start", "inset-inline-start"],
+    ["end", "inset-inline-end"]
+  ])("the %s button sits on its edge, over the strip, and takes pointer input", (edge, inset) => {
     const props = new Map<string, string>();
-    for (const r of nav.filter((r) => r.selector.includes(`.kapi-tabs[data-edge-${edge}]${pseudo}`))) {
+    for (const r of nav.filter(
+      (r) =>
+        /\.kapi-tabsedge(--|$)/.test(r.selector) &&
+        (!r.selector.includes("--") || r.selector.includes(`--${edge}`))
+    )) {
       r.props.forEach((v, k) => props.set(k, v.value));
     }
-    expect(props.get("position")).toBe("sticky");
-    // Hasta el borde de la tira: sticky cuenta desde dentro de su relleno (`--kapi-space-2`).
-    expect(props.get(inset)).toBe("calc(-1 * var(--kapi-space-2))");
-    expect(props.get("content")).toContain(glyph);
-    // Decorativo: el texto alternativo vacío lo saca del nombre accesible.
-    expect(props.get("content")).toMatch(/\/\s*""$/);
-    expect(props.get("pointer-events")).toBe("none");
+    expect(props.get("position")).toBe("absolute");
+    expect(props.get(inset)).toBe("0");
+    expect(props.get("pointer-events")).not.toBe("none");
+  });
+
+  it("no decorative chevron is left on the strip (the buttons draw it)", () => {
+    expect(
+      nav.filter((r) => /\.kapi-tabs\[data-edge-(start|end)\]::(before|after)/.test(r.selector))
+    ).toEqual([]);
   });
 
   it("the tab strip drops the mask, which would hide the chevron with the text", () => {

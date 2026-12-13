@@ -1,5 +1,34 @@
 # Changelog — @kapiuara/ui
 
+## 2.26.0 — 2026-12-13
+
+### Corregido
+
+- **`KapiTabs` con `overflow="scroll"` (el default): los chevrones del borde ahora son botones.** A
+  390px una ficha de cinco pestañas dejaba tres fuera de vista y el «›» del borde era sólo un dibujo
+  (`::after` con `pointer-events: none`): con el mouse no había cómo llegar a ellas. Cada borde con más
+  pestañas lleva un botón con nombre («Pestañas anteriores» / «Pestañas siguientes») que scrollea una
+  página hacia ese lado, con el mismo degradé y el chevrón espejado en RTL. No suman paradas de Tab:
+  con el teclado las flechas ya recorren todas las pestañas y la activa siempre se revela. `wrap` y
+  `overflow="menu"` no cambian, y el default sigue siendo `scroll`.
+- **`KapiFilterBar`: las acciones no bajan de renglón por un filtro activo de nombre largo.** Con la
+  sede puesta en «Sede Concepción del Uruguay», «Más filtros 1», «Limpiar filtros» y el «Columnas» de
+  una tabla acoplada, ni con la búsqueda cediendo su mínimo (2.25.2) entraba la fila, y «Columnas»
+  quedaba solo en un segundo renglón. Ahora la barra calcula el lugar que le queda al filtro activo y lo
+  acota a ese ancho: el chip corta su valor con «…» (el valor entero sigue en su texto y su `title`).
+  Sólo una barra más angosta que sus propios botones se sigue partiendo.
+
+### Agregado
+
+- **`KapiTabsLabels.previous` y `KapiTabsLabels.next`**: los nombres de los botones de los bordes.
+
+### Cambiado
+
+- Con `overflow="scroll"` y sin `wrap`, la tira (`role="tablist"`, que sigue recibiendo `className`,
+  `style`, `ref` y los atributos nativos) va dentro de un `<div class="kapi-tabsscroll">` junto con los
+  botones de los bordes, como ya pasaba con `overflow="menu"` y su `.kapi-tabsbar`. Una regla de la app
+  que apunte a `.kapi-tabs` como hijo directo de su contenedor deja de aplicar.
+
 ## 2.25.2 — 2026-12-13
 
 ### Corregido

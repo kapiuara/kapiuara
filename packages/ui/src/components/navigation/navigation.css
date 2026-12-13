@@ -331,47 +331,54 @@
 }
 
 /* KapiTabs · pista de desborde. Sólo la máscara de fade dejaba la última pestaña cortada a la mitad
-   («Vis…»), que se lee como texto truncado y no como una tira que scrollea. El borde que tiene más
-   (`data-edge-*`, de `useScrollEdges`) lleva un degradé al color de la tira con un chevrón, pegado al
-   borde visible (sticky) mientras se scrollea. Sticky cuenta desde dentro del relleno de la tira:
-   el inset negativo del mismo relleno lo lleva al borde, si no asomaba texto detrás del chevrón. Ocupa cero lugar (el margen negativo descuenta su
-   ancho y el gap), así que aparecer no cambia el desborde que lo hizo aparecer. Es decorativo: el
-   texto alternativo vacío lo deja fuera del nombre accesible. La máscara se apaga en la tira porque
-   borraría el chevrón junto con el texto. */
+   («Vis…»), que se lee como texto truncado y no como una tira que scrollea; y un chevrón dibujado
+   (2.25) avisaba pero no se podía usar: con el mouse no había cómo llegar a las pestañas tapadas. El
+   borde que tiene más (`data-edge-*`, de `useScrollEdges`) lleva un botón de verdad, con nombre, que
+   scrollea una página: un degradé al color de la tira con el chevrón, encima del borde de la tira.
+   La tira y los botones van en `.kapi-tabsscroll`, que mide lo mismo que la tira (los botones son
+   absolutos: aparecer no cambia el desborde que los hizo aparecer). La máscara se apaga en la tira
+   porque borraría el degradé junto con el texto. */
+.kapi .kapi-tabsscroll {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  /* Como la tira (ver `.kapi-tabs`): en una columna corta de alto no se aplasta. */
+  flex-shrink: 0;
+}
 .kapi .kapi-tabs.kapi-fade-x[data-edge-start],
 .kapi .kapi-tabs.kapi-fade-x[data-edge-end] {
   mask-image: none;
 }
-.kapi .kapi-tabs[data-edge-start]::before,
-.kapi .kapi-tabs[data-edge-end]::after {
-  position: sticky;
+.kapi .kapi-tabsedge {
+  position: absolute;
+  inset-block: 0;
   z-index: 2;
   display: flex;
-  flex: none;
-  align-self: stretch;
   align-items: center;
   width: var(--kapi-scroll-fade);
-  margin-block: calc(-1 * var(--kapi-space-2));
+  margin: 0;
+  padding: 0 var(--kapi-space-2);
+  border: 0;
   color: var(--kapi-ink-3);
-  font-size: var(--kapi-fs-lg);
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
+  cursor: pointer;
 }
-.kapi .kapi-tabs[data-edge-start]::before {
-  content: "‹" / "";
-  inset-inline-start: calc(-1 * var(--kapi-space-2));
+.kapi .kapi-tabsedge:hover {
+  color: var(--kapi-ink);
+}
+.kapi .kapi-tabsedge--start {
+  inset-inline-start: 0;
   justify-content: flex-start;
-  margin-inline-end: calc(-1 * (var(--kapi-scroll-fade) + var(--kapi-space-2)));
-  padding-inline-start: var(--kapi-space-2);
+  border-start-start-radius: var(--kapi-radius-group);
+  border-end-start-radius: var(--kapi-radius-group);
   background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), var(--kapi-tab) 55%, transparent);
 }
-.kapi .kapi-tabs[data-edge-end]::after {
-  content: "›" / "";
-  inset-inline-end: calc(-1 * var(--kapi-space-2));
+.kapi .kapi-tabsedge--end {
+  inset-inline-end: 0;
   justify-content: flex-end;
-  margin-inline-start: calc(-1 * (var(--kapi-scroll-fade) + var(--kapi-space-2)));
-  padding-inline-end: var(--kapi-space-2);
+  border-start-end-radius: var(--kapi-radius-group);
+  border-end-end-radius: var(--kapi-radius-group);
   background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), transparent, var(--kapi-tab) 45%);
 }
 
