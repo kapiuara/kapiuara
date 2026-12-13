@@ -64,7 +64,9 @@ describe("KapiTable column wrap, tight and secondary", () => {
     render(
       <KapiTable
         keyField="id"
-        columns={[{ key: "name" as const, label: "Nombre", secondary: (r) => (r.doc ? `Doc. ${r.doc}` : null) }]}
+        columns={[
+          { key: "name" as const, label: "Nombre", secondary: (r) => (r.doc ? `Doc. ${r.doc}` : null) }
+        ]}
         rows={rows}
       />
     );
