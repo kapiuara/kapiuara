@@ -17,7 +17,13 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
-import { filterBarGroupWidth, filterBarPhoneActions, filterBarVisibleCount } from "./filterBarLogic";
+import {
+  filterBarChildActive,
+  filterBarGroupWidth,
+  filterBarPhoneActions,
+  filterBarPriority,
+  filterBarVisibleCount
+} from "./filterBarLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -52,7 +58,9 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   /**
    * The filters in view, in priority order. The ones that do not fit beside the search (at its
    * minimum width), the pinned filters and the actions move behind «Más filtros» instead of wrapping
-   * into a second row; on a phone they all go behind the toggle.
+   * into a second row; on a phone they all go behind the toggle. A filter with a value (its element,
+   * or one inside it up to three levels, has a set `value` or `checked`) takes a slot in view before
+   * an empty one, so a restored filter is never hidden behind the toggle; the row keeps the given order.
    */
   children?: ReactNode;
   /** The search field: it leads the bar and stays in view at every width. */
@@ -139,6 +147,11 @@ export function KapiFilterBar({
   const hasMore = more != null && more !== false;
   const items = Children.toArray(children);
   const hasPrimary = items.length > 0;
+  // Un filtro con valor (p. ej. la sede que la app restauró) gana su lugar en la fila antes que uno
+  // vacío: escondido en «Más filtros» el usuario sólo vería «Más filtros 1» sin saber cuál.
+  const priority = filterBarPriority(items.map((item) => filterBarChildActive(item)));
+  const priorityRef = useRef(priority);
+  priorityRef.current = priority;
 
   /* ---- Cuántos filtros entran en la fila: se mide antes del paint y con cada cambio de tamaño ---- */
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -149,6 +162,8 @@ export function KapiFilterBar({
   const itemWidths = useRef<number[]>([]);
   const toggleWidth = useRef(TOGGLE_ESTIMATE);
   const lastCount = useRef(items.length);
+  // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
+  const rowIndexes = useRef<number[]>([]);
   const measure = useCallback(() => {
     const root = rootRef.current;
     const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
@@ -162,10 +177,11 @@ export function KapiFilterBar({
     }
     const primary = main.querySelector(".kapi-filterbar__primary");
     primary?.querySelectorAll(":scope > .kapi-filterbar__item").forEach((el, i) => {
-      itemWidths.current[i] = widthOf(el);
+      const at = rowIndexes.current[i];
+      if (at !== undefined) itemWidths.current[at] = widthOf(el);
     });
     // Un filtro que nunca se midió: se muestran todos una vez para medirlo.
-    if (itemWidths.current.length < n) {
+    if (itemWidths.current.filter((w) => w !== undefined).length < n) {
       setVisible(n);
       return;
     }
@@ -202,7 +218,8 @@ export function KapiFilterBar({
     const next = filterBarVisibleCount({
       available,
       reserved,
-      items: itemWidths.current.slice(0, n),
+      // En orden de prioridad: los activos piden su lugar primero.
+      items: priorityRef.current.slice(0, n).map((at) => itemWidths.current[at] ?? 0),
       toggle: toggleWidth.current,
       toggleAlways: hasMore,
       gap: gapOf(main),
@@ -228,8 +245,12 @@ export function KapiFilterBar({
     if (tools) ro.observe(tools);
     return () => ro.disconnect();
   }, [measure]);
-  const inRow = items.slice(0, Math.min(visible, items.length));
-  const overflow = items.slice(inRow.length);
+  const shown = new Set(priority.slice(0, Math.min(visible, items.length)));
+  // La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda a la vista.
+  const rowIdx = items.map((_, i) => i).filter((i) => shown.has(i));
+  rowIndexes.current = rowIdx;
+  const inRow = rowIdx.map((i) => items[i]);
+  const overflow = items.filter((_, i) => !shown.has(i));
   const hasOverflow = overflow.length > 0;
   const hasPanel = hasMore || hasOverflow;
 
@@ -255,7 +276,7 @@ export function KapiFilterBar({
           {inRow.length > 0 && (
             <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
               {inRow.map((child, i) => (
-                <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                <div key={rowIdx[i]} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
                   {child}
                 </div>
               ))}

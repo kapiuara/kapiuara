@@ -70,3 +70,44 @@ export function filterBarPhoneActions<T>(actions: readonly T[]): { lead: T | nul
   if (actions.length === 0) return { lead: null, overflow: [] };
   return { lead: actions[actions.length - 1]!, overflow: actions.slice(0, -1) };
 }
+
+/* ---- Filtros activos primero: un filtro con valor no se esconde detrás de «Más filtros» ---- */
+
+/** Profundidad máxima que se baja por `children` buscando el control (un `KapiField` alrededor). */
+const ACTIVE_DEPTH = 3;
+
+const hasValue = (value: unknown): boolean => {
+  if (value === undefined || value === null || value === "" || value === false) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (value instanceof Date) return true;
+  // Un rango (`{ from, to }`) está puesto si alguno de sus extremos lo está.
+  if (typeof value === "object") return Object.values(value).some(hasValue);
+  return true;
+};
+
+/**
+ * ¿El filtro tiene un valor puesto? Mira las props del elemento (`value` o `checked`, el contrato de
+ * campo de la librería) y, si no las trae, sus `children` hasta tres niveles, para encontrar el
+ * control dentro de un envoltorio. Recibe un nodo de React sin importar React (duck typing): un
+ * texto, `null` o un elemento sin esas props no está activo.
+ */
+export function filterBarChildActive(node: unknown, depth = 0): boolean {
+  if (Array.isArray(node)) return node.some((n) => filterBarChildActive(n, depth));
+  if (node === null || typeof node !== "object" || !("props" in node)) return false;
+  const props = (node as { props: unknown }).props;
+  if (props === null || typeof props !== "object") return false;
+  const p = props as { value?: unknown; checked?: unknown; children?: unknown };
+  if ("value" in p) return hasValue(p.value);
+  if ("checked" in p) return p.checked === true;
+  return depth < ACTIVE_DEPTH && filterBarChildActive(p.children, depth + 1);
+}
+
+/**
+ * Orden de prioridad de los filtros para los lugares de la fila: primero los activos, después los
+ * vacíos, cada grupo en el orden dado. Devuelve índices; la fila y el panel se dibujan igual en el
+ * orden original, esto sólo decide cuáles quedan a la vista.
+ */
+export function filterBarPriority(active: readonly boolean[]): number[] {
+  const idx = active.map((_, i) => i);
+  return [...idx.filter((i) => active[i]), ...idx.filter((i) => !active[i])];
+}
