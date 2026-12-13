@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.25.2 — 2026-12-13
+
+### Corregido
+
+- **`KapiFilterBar`: un filtro con valor al montar ya no vacía la fila.** Con una sede restaurada
+  (de `localStorage`) en una barra justa, la búsqueda a su mínimo, «Limpiar» y «Más filtros 1» no
+  dejaban lugar ni para la sede, y el grupo de filtros entero desaparecía: se veía sólo «Más filtros 1».
+  Ahora el primero en prioridad, si tiene valor, queda siempre a la vista, y si no entra la búsqueda
+  cede su mínimo (`kapi-filterbar--tight`, base de `8rem`) en vez de esconderlo o bajar las acciones a
+  otro renglón. Los demás filtros siguen entrando sólo si caben.
+- **Poner o vaciar un filtro vuelve a medir la fila.** El ancho recordado de un filtro escondido era el
+  de su valor viejo («Sede Norte» después de limpiar a «Todas»), y la fila quedaba con menos filtros de
+  los que entraban hasta volver a montar la pantalla.
+
 ## 2.25.1 — 2026-12-13
 
 ### Corregido

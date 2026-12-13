@@ -149,9 +149,14 @@ export function KapiFilterBar({
   const hasPrimary = items.length > 0;
   // Un filtro con valor (p. ej. la sede que la app restauró) gana su lugar en la fila antes que uno
   // vacío: escondido en «Más filtros» el usuario sólo vería «Más filtros 1» sin saber cuál.
-  const priority = filterBarPriority(items.map((item) => filterBarChildActive(item)));
+  const active = items.map((item) => filterBarChildActive(item));
+  const priority = filterBarPriority(active);
   const priorityRef = useRef(priority);
   priorityRef.current = priority;
+  // El primero en prioridad, si tiene valor, no se esconde nunca: sin lugar, la búsqueda cede.
+  const leadActiveRef = useRef(false);
+  leadActiveRef.current = priority[0] !== undefined && active[priority[0]] === true;
+  const activeKey = active.join();
 
   /* ---- Cuántos filtros entran en la fila: se mide antes del paint y con cada cambio de tamaño ---- */
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -162,6 +167,13 @@ export function KapiFilterBar({
   const itemWidths = useRef<number[]>([]);
   const toggleWidth = useRef(TOGGLE_ESTIMATE);
   const lastCount = useRef(items.length);
+  const lastActive = useRef(activeKey);
+  // Fila justa: el filtro activo no entra con la búsqueda a su mínimo, y la búsqueda cede su mínimo
+  // (`kapi-filterbar--tight`). Su mínimo de siempre se recuerda: con la clase puesta su base es otra.
+  const [tight, setTight] = useState(false);
+  const tightRef = useRef(false);
+  tightRef.current = tight;
+  const searchMinRef = useRef(0);
   // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
   const rowIndexes = useRef<number[]>([]);
   const measure = useCallback(() => {
@@ -172,6 +184,7 @@ export function KapiFilterBar({
     // Celular: la etiqueta larga del botón no se ve y el toggle abre todos los filtros; no se reparte.
     const label = root.querySelector(".kapi-filterbar__label");
     if (label && computedStyleOf(label).display === "none") {
+      setTight(false);
       setVisible(n);
       return;
     }
@@ -191,7 +204,9 @@ export function KapiFilterBar({
     const search = main.querySelector(".kapi-filterbar__search");
     // El mínimo de la búsqueda es su `flex-basis` (un largo absoluto, que el navegador resuelve a px;
     // `min-width` lleva un `min()` con % y no se lee como número). Sin estilos, su ancho actual.
-    const searchMin = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
+    const basis = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
+    if (!tightRef.current) searchMinRef.current = basis;
+    const searchMin = tightRef.current ? searchMinRef.current : basis;
     // `pinned` no tiene caja en escritorio (`display: contents`, ver el CSS): se mide por sus hijos.
     const pinnedEl = main.querySelector(".kapi-filterbar__pinned");
     const pinnedWidth = pinnedEl
@@ -225,11 +240,16 @@ export function KapiFilterBar({
       gap: gapOf(main),
       itemGap: primary ? gapOf(primary) : 0
     });
-    setVisible(next);
+    const keep = leadActiveRef.current ? 1 : 0;
+    setTight(next < keep);
+    setVisible(Math.max(next, keep));
   }, [hasMore]);
-  // Otro conjunto de filtros: se vuelven a medir todos.
-  if (lastCount.current !== items.length) {
+  // Otro conjunto de filtros, o un filtro que se puso o se vació: se vuelven a medir todos. El ancho
+  // recordado de uno escondido es el de su valor viejo (la sede «Sede Norte» que se limpió a «Todas»)
+  // y dejaba la fila con menos filtros de los que entran hasta volver a montar la pantalla.
+  if (lastCount.current !== items.length || lastActive.current !== activeKey) {
     lastCount.current = items.length;
+    lastActive.current = activeKey;
     itemWidths.current = [];
     setVisible(items.length);
   }
@@ -265,7 +285,14 @@ export function KapiFilterBar({
           FILTER_BAR_SLOTS,
           "root",
           classNames,
-          [className, open && "is-open", !hasPanel && "kapi-filterbar--no-more"].filter(Boolean).join(" ")
+          [
+            className,
+            open && "is-open",
+            !hasPanel && "kapi-filterbar--no-more",
+            tight && "kapi-filterbar--tight"
+          ]
+            .filter(Boolean)
+            .join(" ")
         )}
       >
         <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
