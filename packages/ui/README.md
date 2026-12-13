@@ -501,7 +501,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSkipLink`** — «Saltar al contenido», visible sólo con foco; mueve el foco al destino (o al primer `<main>`).
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
-- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Con `wrap` las que no entran bajan de renglón en vez de scrollear de costado. Cuando la tira no entra, scrollea de costado: la pestaña activa se revela sola, ninguna pestaña recorta su texto con «…», y cada borde con más pestañas muestra un degradé con un chevrón (‹ ›) pegado al borde, así se lee como una tira que sigue y no como un texto cortado.
+- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Con `wrap` las que no entran bajan de renglón en vez de scrollear de costado; con `overflow="menu"` pasan a un botón «Más» al final (ver «Pestañas que no entran: `overflow`»). Cuando la tira no entra, scrollea de costado: la pestaña activa se revela sola, ninguna pestaña recorta su texto con «…», y cada borde con más pestañas muestra un degradé con un chevrón (‹ ›) pegado al borde, así se lee como una tira que sigue y no como un texto cortado.
 - **`KapiEdgeTab`** — Marcador anclado al borde de la ventana, siempre visible. `side` lógico (`start`/`end`), resuelto por el CSS con `inset-inline-*`. No se desplaza en hover: lo prohíbe el invariante de `motionLifts.test.ts`; cambia la sombra.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
@@ -1903,6 +1903,32 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
   `KapiSegmented` suman `size: "sm" | "md"` (`KapiTabsSize`, `KapiSegmentedSize`) para barras compactas.
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
   `KapiContextPanel`, `KapiNav`): la app es dueña del activo, normalmente desde el router.
+
+### Pestañas que no entran: `overflow`
+
+Una ficha con muchas secciones no entra en una fila. `KapiTabs` tiene tres formas de resolverlo:
+
+- `overflow="scroll"` (el default): la tira scrollea de costado, con un chevrón (‹ ›) en el borde que
+  tiene más.
+- `wrap`: las pestañas bajan de renglón. Para pocas pestañas de nombre largo en una columna angosta.
+- `overflow="menu"`: quedan a la vista las que entran y las demás pasan a un botón «Más» al final
+  (`KapiMenuButton`), fuera del `tablist`.
+
+```tsx
+<KapiTabs items={secciones} value={tab} onChange={setTab} overflow="menu" aria-label="Secciones" />
+```
+
+Con `menu`:
+
+- **La activa siempre está en la fila.** Si la activa es una del menú (la eligieron ahí, o llegó por
+  `value`), ocupa el lugar de la última visible y esa pasa al menú; el menú conserva el orden original.
+- Las flechas, Home y End recorren sólo las visibles; las del menú se eligen desde el menú, que llama a
+  `onChange`. Con pestañas-enlace (`render`) controladas, el menú no tiene clic que navegue: navega tú en
+  `onChange`, igual que con las flechas.
+- Se mide con `ResizeObserver` sobre la fila, que ocupa el ancho de su contenedor: en un contenedor que
+  se ajusta a su contenido (`width: fit-content`, un ítem flex sin ancho) todo «entra» y no aparece el menú.
+- El texto del botón es la clave `tabs.more` («Más»): `labels={{ more: "Otras" }}` o `KapiLocaleProvider`.
+- `className`, `ref` y los atributos nativos siguen yendo al `tablist`; la fila es `.kapi-tabsbar`.
 
 ### Barra de navegación: `KapiNav`
 

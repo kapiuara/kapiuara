@@ -26,6 +26,21 @@ const TABS_COUNT: KapiTabItem[] = [
   { id: "pendientes", label: "Pendientes", count: 0 }
 ];
 
+/** Una ficha de detalle con muchas secciones: no entran en una fila de escritorio. */
+const TABS_MANY: KapiTabItem[] = [
+  { id: "datos", label: "Datos generales" },
+  { id: "contacto", label: "Contacto" },
+  { id: "domicilios", label: "Domicilios" },
+  { id: "documentos", label: "Documentos", count: 4 },
+  { id: "inscripciones", label: "Inscripciones" },
+  { id: "calificaciones", label: "Calificaciones" },
+  { id: "pagos", label: "Pagos" },
+  { id: "becas", label: "Becas" },
+  { id: "tramites", label: "Trámites", count: 2 },
+  { id: "historial", label: "Historial" },
+  { id: "notas", label: "Notas internas" }
+];
+
 const TABS_ICON: KapiTabItem[] = [
   { id: "panel", label: "Panel", icon: <LayoutDashboard size={14} /> },
   { id: "docs", label: "Documentos", icon: <FileText size={14} /> },
@@ -56,6 +71,7 @@ const DemoLink = ({
 
 export const TabsBreadcrumbDemo = () => {
   const [tab, setTab] = useState("resumen");
+  const [tabMany, setTabMany] = useState("datos");
   const [tabIcon, setTabIcon] = useState("panel");
   const [tabCount, setTabCount] = useState("datos");
   const [last, setLast] = useState("");
@@ -77,6 +93,20 @@ export const TabsBreadcrumbDemo = () => {
       title="Tabs y breadcrumb"
       subtitle="KapiTabs (controlado, con flechas/Home/End) y KapiBreadcrumb sobre .kapi-tabs y .kapi-breadcrumb."
     >
+      <DemoCard title="KapiTabs · desborde a menú">
+        <KapiTabs
+          items={TABS_MANY}
+          value={tabMany}
+          onChange={setTabMany}
+          overflow="menu"
+          aria-label="Secciones de la ficha"
+        />
+        <p className="demo-doc">
+          <code>overflow="menu"</code>: las pestañas que no entran pasan al botón «Más». Si eliges una desde
+          el menú, ocupa el lugar de la última visible.
+        </p>
+      </DemoCard>
+
       <DemoCard title="KapiTabs">
         <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
         <p className="demo-doc">Activa: {tab}</p>
