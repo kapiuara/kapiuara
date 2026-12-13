@@ -549,16 +549,18 @@
    sirve como valor estático en el HTML, por si el script no llega a correr. Los colores son los de
    `--kapi-bg` de los dos bloques de arriba (no se puede leer una variable de `.kapi` desde `html`):
    lo fija `pageBackground.test.ts` en `@kapiuara/ui`. */
-html[data-theme] {
+/* `:where()` deja la especificidad en cero: una app que pinta su propio fondo de página (con su
+   marca, antes de montar) le gana siempre, cargue su hoja antes o después. */
+:where(html[data-theme]) {
   background-color: #f4f2fb;
   color-scheme: light;
 }
-html[data-theme="dark"] {
+:where(html[data-theme="dark"]) {
   background-color: #1e1c29;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-theme="system"] {
+  :where(html[data-theme="system"]) {
     background-color: #1e1c29;
     color-scheme: dark;
   }

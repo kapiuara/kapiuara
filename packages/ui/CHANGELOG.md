@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.19.1 — 2026-12-12
+
+### Corregido
+
+- **El fondo de página de la librería ya no le gana al de la app.** Las reglas `html[data-theme]` de
+  la 2.19.0 tenían más especificidad que el `html { background }` con el que una app pinta su marca
+  antes de montar, así que la reemplazaban (medido en dos portales reales: el claro y el oscuro
+  pasaban a los neutros de la librería, y en un build de producción desde el primer pintado). Ahora
+  van envueltas en `:where()`, con especificidad cero: la regla de la app gana siempre, cargue su
+  hoja antes o después. Una app sin fondo propio sigue recibiendo el de la librería.
+
 ## 2.19.0 — 2026-12-12
 
 ### Agregado
