@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Children, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import "./KapiFilterBar.css";
@@ -7,6 +7,9 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
+import { filterBarVisibleCount } from "./filterBarLogic";
+import { computedStyleOf } from "../../hooks/ownerDocument";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiFilterBarLabels = {
   /** Accessible name of the group. */
@@ -28,7 +31,11 @@ export const DEFAULT_FILTER_BAR_LABELS: KapiFilterBarLabels = {
 export type KapiFilterBarClassNames = KapiClassNames<"filterBar">;
 
 export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
-  /** The filters that stay in view (on a phone they go behind the toggle too). */
+  /**
+   * The filters in view, in priority order. The ones that do not fit beside the search (at its
+   * minimum width), the pinned filters and the actions move behind «Más filtros» instead of wrapping
+   * into a second row; on a phone they all go behind the toggle.
+   */
   children?: ReactNode;
   /** The search field: it leads the bar and stays in view at every width. */
   search?: ReactNode;
@@ -56,10 +63,20 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
+/** Ancho del botón «Más filtros» mientras no se pudo medir (está oculto sin nada que abrir). */
+const TOGGLE_ESTIMATE = 128;
+
+const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
+const gapOf = (el: Element) => parseFloat(computedStyleOf(el).columnGap) || 0;
+
 /**
  * The filters of a listing, in one surface: search first, the main filters in view, the rest behind
  * "Más filtros", then clear and the screen's actions. A loose row of fifteen chips reads as noise;
  * here the bar is a real container and the listing below starts at a fixed place.
+ *
+ * Priority on one row: the search keeps a minimum width and grows, the `pinned` filters follow,
+ * clear and the actions stay at the end; the filters in view take what is left, in order, and the
+ * ones that do not fit move behind «Más filtros» (measured, not wrapped).
  *
  * On a phone only the search, the `pinned` filters and the toggle stay in view: every other filter
  * opens below, in the bar.
@@ -83,11 +100,89 @@ export function KapiFilterBar({
   const [open, setOpen] = useState(defaultExpanded);
   const moreId = useId();
   const hasMore = more != null && more !== false;
-  const hasPrimary = children != null && children !== false;
+  const items = Children.toArray(children);
+  const hasPrimary = items.length > 0;
+
+  /* ---- Cuántos filtros entran en la fila: se mide antes del paint y con cada cambio de tamaño ---- */
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const refs = useMergedRefs<HTMLDivElement>(rootRef, ref);
+  const [visible, setVisible] = useState(items.length);
+  // Anchos medidos de cada filtro (por posición) y del botón: los que pasaron a «Más filtros» ya no
+  // están en la fila para medirlos, así que se recuerdan para saber cuándo vuelven a entrar.
+  const itemWidths = useRef<number[]>([]);
+  const toggleWidth = useRef(TOGGLE_ESTIMATE);
+  const lastCount = useRef(items.length);
+  const measure = useCallback(() => {
+    const root = rootRef.current;
+    const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
+    if (!root || !main) return;
+    const n = lastCount.current;
+    // Celular: la etiqueta larga del botón no se ve y el toggle abre todos los filtros; no se reparte.
+    const label = root.querySelector(".kapi-filterbar__label");
+    if (label && computedStyleOf(label).display === "none") {
+      setVisible(n);
+      return;
+    }
+    const primary = main.querySelector(".kapi-filterbar__primary");
+    primary?.querySelectorAll(":scope > .kapi-filterbar__item").forEach((el, i) => {
+      itemWidths.current[i] = widthOf(el);
+    });
+    // Un filtro que nunca se midió: se muestran todos una vez para medirlo.
+    if (itemWidths.current.length < n) {
+      setVisible(n);
+      return;
+    }
+    const toggle = main.querySelector(".kapi-filterbar__toggle");
+    const tw = widthOf(toggle);
+    if (tw > 0) toggleWidth.current = tw;
+    const search = main.querySelector(".kapi-filterbar__search");
+    // El mínimo de la búsqueda es su `flex-basis` (un largo absoluto, que el navegador resuelve a px;
+    // `min-width` lleva un `min()` con % y no se lee como número). Sin estilos, su ancho actual.
+    const searchMin = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
+    const reserved = [
+      ...(search ? [searchMin] : []),
+      ...[".kapi-filterbar__pinned", ".kapi-filterbar__clear", ".kapi-filterbar__actions"]
+        .map((sel) => main.querySelector(sel))
+        .filter((el): el is Element => el !== null)
+        .map(widthOf)
+    ];
+    const pad = computedStyleOf(main);
+    const available =
+      widthOf(main) - (parseFloat(pad.paddingLeft) || 0) - (parseFloat(pad.paddingRight) || 0);
+    if (reserved.length > 0 && search) reserved[0] = Math.min(reserved[0]!, available);
+    const next = filterBarVisibleCount({
+      available,
+      reserved,
+      items: itemWidths.current.slice(0, n),
+      toggle: toggleWidth.current,
+      toggleAlways: hasMore,
+      gap: gapOf(main),
+      itemGap: primary ? gapOf(primary) : 0
+    });
+    setVisible(next);
+  }, [hasMore]);
+  // Otro conjunto de filtros: se vuelven a medir todos.
+  if (lastCount.current !== items.length) {
+    lastCount.current = items.length;
+    itemWidths.current = [];
+    setVisible(items.length);
+  }
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    const main = rootRef.current?.querySelector(".kapi-filterbar__main");
+    if (!main || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(main);
+    return () => ro.disconnect();
+  }, [measure]);
+  const inRow = items.slice(0, Math.min(visible, items.length));
+  const overflow = items.slice(inRow.length);
+  const hasOverflow = overflow.length > 0;
+  const hasPanel = hasMore || hasOverflow;
 
   return (
     <div
-      ref={ref}
+      ref={refs}
       role="group"
       aria-label={tx.region}
       {...rest}
@@ -95,7 +190,7 @@ export function KapiFilterBar({
         FILTER_BAR_SLOTS,
         "root",
         classNames,
-        [className, open && "is-open", !hasMore && "kapi-filterbar--no-more"].filter(Boolean).join(" ")
+        [className, open && "is-open", !hasPanel && "kapi-filterbar--no-more"].filter(Boolean).join(" ")
       )}
     >
       <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
@@ -103,14 +198,20 @@ export function KapiFilterBar({
         {pinned != null && pinned !== false && (
           <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
         )}
-        {hasPrimary && (
-          <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>{children}</div>
+        {inRow.length > 0 && (
+          <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
+            {inRow.map((child, i) => (
+              <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                {child}
+              </div>
+            ))}
+          </div>
         )}
         {(hasMore || hasPrimary) && (
           <button
             type="button"
             aria-expanded={open}
-            aria-controls={hasMore ? moreId : undefined}
+            aria-controls={hasPanel ? moreId : undefined}
             onClick={() => setOpen((v) => !v)}
             {...slot(FILTER_BAR_SLOTS, "toggle", classNames, "kapi-btn kapi-btn--outline kapi-btn--sm")}
           >
@@ -132,8 +233,9 @@ export function KapiFilterBar({
         )}
         {actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>}
       </div>
-      {hasMore && open && (
+      {hasPanel && open && (
         <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>
+          {overflow}
           {more}
         </div>
       )}

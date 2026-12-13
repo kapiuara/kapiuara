@@ -283,6 +283,51 @@
   }
 }
 
+/* KapiTabs · pista de desborde. Sólo la máscara de fade dejaba la última pestaña cortada a la mitad
+   («Vis…»), que se lee como texto truncado y no como una tira que scrollea. El borde que tiene más
+   (`data-edge-*`, de `useScrollEdges`) lleva un degradé al color de la tira con un chevrón, pegado al
+   borde visible (sticky) mientras se scrollea. Sticky cuenta desde dentro del relleno de la tira:
+   el inset negativo del mismo relleno lo lleva al borde, si no asomaba texto detrás del chevrón. Ocupa cero lugar (el margen negativo descuenta su
+   ancho y el gap), así que aparecer no cambia el desborde que lo hizo aparecer. Es decorativo: el
+   texto alternativo vacío lo deja fuera del nombre accesible. La máscara se apaga en la tira porque
+   borraría el chevrón junto con el texto. */
+.kapi .kapi-tabs.kapi-fade-x[data-edge-start],
+.kapi .kapi-tabs.kapi-fade-x[data-edge-end] {
+  mask-image: none;
+}
+.kapi .kapi-tabs[data-edge-start]::before,
+.kapi .kapi-tabs[data-edge-end]::after {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  width: var(--kapi-scroll-fade);
+  margin-block: calc(-1 * var(--kapi-space-2));
+  color: var(--kapi-ink-3);
+  font-size: var(--kapi-fs-lg);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.kapi .kapi-tabs[data-edge-start]::before {
+  content: "‹" / "";
+  inset-inline-start: calc(-1 * var(--kapi-space-2));
+  justify-content: flex-start;
+  margin-inline-end: calc(-1 * (var(--kapi-scroll-fade) + var(--kapi-space-2)));
+  padding-inline-start: var(--kapi-space-2);
+  background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), var(--kapi-tab) 55%, transparent);
+}
+.kapi .kapi-tabs[data-edge-end]::after {
+  content: "›" / "";
+  inset-inline-end: calc(-1 * var(--kapi-space-2));
+  justify-content: flex-end;
+  margin-inline-start: calc(-1 * (var(--kapi-scroll-fade) + var(--kapi-space-2)));
+  padding-inline-end: var(--kapi-space-2);
+  background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), transparent, var(--kapi-tab) 45%);
+}
+
 /* ---------- KapiAccordion ---------- */
 .kapi {
   .kapi-accordion {

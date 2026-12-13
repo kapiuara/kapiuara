@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseRules } from "../../../scripts/cssOrder.mjs";
 import { KapiFilterBar } from "./KapiFilterBar";
 
@@ -104,5 +104,70 @@ describe("KapiFilterBar", () => {
     expect(hidden.some((sel) => sel.includes("kapi-filterbar__pinned"))).toBe(false);
     const pinned = rules.find((r) => /\.kapi-filterbar__pinned$/.test(r.selector));
     expect(pinned?.props.get("flex-basis")?.value).toBe("100%");
+  });
+});
+
+/*
+ * Sin layout en jsdom: los anchos se simulan por clase (fila de 700px, búsqueda a su mínimo de 256,
+ * cada filtro 150, acciones 140, botón 120, gaps 0). Prueba la regla de prioridad, no el pintado.
+ */
+describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () => {
+  const widths: Record<string, number> = {
+    "kapi-filterbar__main": 700,
+    "kapi-filterbar__search": 256,
+    "kapi-filterbar__item": 150,
+    "kapi-filterbar__actions": 140,
+    "kapi-filterbar__toggle": 120
+  };
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const cls = Object.keys(widths).find((c) => this.classList.contains(c));
+      const width = cls ? widths[cls]! : 0;
+      return { width, height: 36, top: 0, left: 0, right: width, bottom: 36, x: 0, y: 0 } as DOMRect;
+    };
+  });
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = original;
+  });
+
+  const bar = () => (
+    <KapiFilterBar search={<input aria-label="Buscar" />} actions={<button type="button">Agregar</button>}>
+      <button type="button">Sede</button>
+      <button type="button">Estado</button>
+      <button type="button">Año</button>
+    </KapiFilterBar>
+  );
+
+  it("keeps the first filters and the actions on the row and the rest behind the toggle", async () => {
+    const { container } = render(bar());
+    const primary = container.querySelector(".kapi-filterbar__primary")!;
+    // 256 + 140 + 150 + 120 = 666 entra en 700; con dos filtros (816) ya no.
+    expect(primary).toContainElement(screen.getByRole("button", { name: "Sede" }));
+    expect(screen.queryByRole("button", { name: "Estado" })).not.toBeInTheDocument();
+    expect(container.querySelector(".kapi-filterbar__actions")?.parentElement).toHaveClass(
+      "kapi-filterbar__main"
+    );
+    // Sin `more`, el botón aparece igual porque hay filtros guardados, con cuántos son.
+    expect(container.firstElementChild).not.toHaveClass("kapi-filterbar--no-more");
+    const toggle = screen.getByRole("button", { name: /Más filtros/ });
+    await userEvent.click(toggle);
+    const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(panel).toContainElement(screen.getByRole("button", { name: "Estado" }));
+    expect(panel).toContainElement(screen.getByRole("button", { name: "Año" }));
+  });
+
+  it("with room for all of them the desktop bar is unchanged", () => {
+    widths["kapi-filterbar__main"] = 1200;
+    try {
+      const { container } = render(bar());
+      const primary = container.querySelector(".kapi-filterbar__primary")!;
+      for (const name of ["Sede", "Estado", "Año"]) {
+        expect(primary).toContainElement(screen.getByRole("button", { name }));
+      }
+      expect(container.firstElementChild).toHaveClass("kapi-filterbar--no-more");
+    } finally {
+      widths["kapi-filterbar__main"] = 700;
+    }
   });
 });

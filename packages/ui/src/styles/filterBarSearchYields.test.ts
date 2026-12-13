@@ -5,20 +5,27 @@ import { expect, it } from "vitest";
 import { parseRules } from "../../scripts/cssOrder.mjs";
 
 /*
- * A wrapping flex row breaks lines by each item's BASIS, before anything shrinks. With a 14rem
- * search basis, a bar with three chips, «More filters» and one action did not fit a 940px content
- * area by a few pixels, and the action dropped alone onto a second row while the search stayed
- * wide. The search asks for a small basis and grows into the spare width instead, so it is the one
- * that yields. jsdom does not apply CSS: the source is checked.
+ * A wrapping flex row breaks lines by each item's BASIS, before anything shrinks. The 2.20.0 rule:
+ * the search basis IS its minimum (enough for a long placeholder; a 9rem basis cut «Buscar docente
+ * (ap»), and the component measures the row with that minimum reserved, moving the filters that
+ * do not fit behind «Más filtros» (`filterBarLogic.ts`), so the actions never drop alone onto a
+ * second row. `KapiFilterBar.tsx` reads this same basis to reserve the room: they must agree.
+ * jsdom does not apply CSS: the source is checked.
  */
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rules = parseRules(readFileSync(join(SRC, "components/inputs/KapiFilterBar.css"), "utf8"));
 const search = rules.find((r) => r.selector.endsWith(".kapi-filterbar__search") && r.context === "");
 
-it("the search yields width before the actions wrap", () => {
-  expect(search?.props.get("flex")?.value).toBe("1 1 9rem");
+it("the search basis is its readable minimum, and it never gets narrower", () => {
+  expect(search?.props.get("flex")?.value).toBe("1 1 16rem");
+  expect(search?.props.get("min-width")?.value).toBe("min(100%, 16rem)");
 });
 
 it("the search still stops growing at a readable width", () => {
-  expect(search?.props.get("max-width")?.value).toBe("22rem");
+  expect(search?.props.get("max-width")?.value).toBe("40rem");
+});
+
+it("the component reserves the search by its basis", () => {
+  const tsx = readFileSync(join(SRC, "components/inputs/KapiFilterBar.tsx"), "utf8");
+  expect(tsx).toContain("computedStyleOf(search).flexBasis");
 });

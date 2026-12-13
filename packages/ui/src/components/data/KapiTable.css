@@ -579,15 +579,19 @@
   border-radius: 4px;
 }
 
-/* Barra de herramientas: filtro a la izquierda, botones a la derecha */
+/* Barra de herramientas: filtro a la izquierda, botones a la derecha. Si baja de renglón, cada
+   renglón centra lo suyo y los renglones se apilan desde arriba (misma regla que KapiFilterBar). */
 .kapi-tabletools {
   align-items: center;
+  align-content: flex-start;
   flex-wrap: wrap;
   gap: var(--kapi-space-4);
 }
+/* La base es el mínimo del filtro (un renglón se parte por base): con el selector de columna al lado,
+   280px dejaba el texto del campo cortando el placeholder. Crece hasta su tope. */
 .kapi-tabletools > .kapi-tablefilter {
-  flex: 1 1 280px;
-  max-width: 520px;
+  flex: 1 1 20rem;
+  max-width: 36rem;
   margin-inline-end: auto;
 }
 

@@ -1,5 +1,43 @@
 # Changelog — @kapiuara/ui
 
+## 2.20.0 — 2026-12-12
+
+Tres problemas que encontró una auditoría de UX de una app de administración real.
+
+### Cambiado
+
+- **`KapiFilterBar`: la fila tiene una regla de prioridad y lo que no entra va a «Más filtros».**
+  Antes la barra envolvía: el placeholder de la búsqueda se cortaba («Buscar docente (ap»), los
+  filtros bajaban a un segundo renglón con la búsqueda centrada al lado, la acción principal caía
+  sola abajo, y un switch podía quedar solo arriba empujando la búsqueda. Ahora:
+  - la búsqueda tiene un ancho mínimo de 16rem (su `flex-basis`) y crece hasta 40rem;
+  - los `pinned` siguen, y «Limpiar filtros» y las `actions` quedan al final de la primera fila;
+  - los `children` entran en orden mientras quepan; la barra se mide (con `ResizeObserver`, sin mirar
+    la ventana) y los que no caben se mueven al panel de «Más filtros», antes del contenido de
+    `more`. El botón aparece cuando algo pasó al panel, aunque no haya `more`. Cada filtro a la vista
+    va envuelto en un `.kapi-filterbar__item` (parte nueva `item` de `classNames`), que es lo que se
+    mide. Un filtro que pasa al panel se vuelve a montar ahí;
+  - si bajar de renglón es inevitable, los renglones se apilan desde arriba (`align-content:
+flex-start`) y cada uno centra lo suyo.
+  - En el teléfono no cambia nada: la búsqueda, los `pinned` y «Filtros» a la vista, el resto detrás.
+  - La lógica pura vive en `filterBarLogic.ts` (`filterBarVisibleCount`, interna).
+- **Barra de herramientas de `KapiTable`/`KapiDataTable`:** el filtro arranca en 20rem (antes 280px,
+  que con el selector de columna al lado cortaba el placeholder) y crece hasta 36rem; si la barra
+  baja de renglón, los renglones se apilan desde arriba.
+- **`KapiGrid`: con 2 a 4 columnas pasa a una sola cuando la grilla mide menos de 576px.** Un
+  formulario en dos columnas quedaba en dos en un teléfono y recortaba sus selects. Prop nueva
+  **`stackOnNarrow`** (default `true`), para `cols` sin `responsive` y para `columns` de 2 a 4
+  pistas: bajo 576px de ancho de la GRILLA (container query, no la ventana) cada hijo ocupa la fila
+  entera; un `KapiCol` conserva sus propios `span`. En ancho no cambia nada (las columnas siguen
+  escritas). `stackOnNarrow={false}` vuelve al comportamiento anterior. Ojo: la grilla de `cols`
+  pasa a ser contenedor (`container-type: inline-size`), así que su ancho sale de su lugar y no de
+  su contenido: dentro de una fila flex sin ancho propio, dale uno (o apagá la prop).
+- **`KapiTabs`: pista visible cuando las pestañas no entran.** La máscara de fade dejaba la última
+  pestaña cortada a la mitad («Vis…»), que se leía como texto truncado. Ahora cada borde con más
+  pestañas lleva un degradé al color de la tira con un chevrón (‹ ›) pegado al borde visible
+  mientras se scrollea; la máscara se apaga en la tira. Siguen igual la revelación de la pestaña
+  activa y que ninguna pestaña recorte su texto (lo fija un test de CSS).
+
 ## 2.19.1 — 2026-12-12
 
 ### Corregido

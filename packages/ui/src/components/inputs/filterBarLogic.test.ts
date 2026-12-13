@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { filterBarRowWidth, filterBarVisibleCount, type FilterBarFitInput } from "./filterBarLogic";
+
+// Búsqueda a su mínimo (256) y una acción (140); tres filtros de 150, botón de 120, gaps de 8.
+const base: FilterBarFitInput = {
+  available: 1000,
+  reserved: [256, 140],
+  items: [150, 150, 150],
+  toggle: 120,
+  toggleAlways: false,
+  gap: 8,
+  itemGap: 8
+};
+
+describe("filterBarRowWidth", () => {
+  it("adds the boxes, the filters and the gaps between them", () => {
+    // 256 + 140 + 150*3 + 2*8 (dentro del grupo) + 2*8 (entre las tres cajas)
+    expect(filterBarRowWidth(base, 3, false)).toBe(256 + 140 + 450 + 16 + 16);
+    // Con el botón: una caja más y su gap.
+    expect(filterBarRowWidth(base, 1, true)).toBe(256 + 140 + 150 + 120 + 3 * 8);
+  });
+});
+
+describe("filterBarVisibleCount", () => {
+  it("keeps every filter in the row when they fit (wide desktop bar)", () => {
+    expect(filterBarVisibleCount(base)).toBe(3);
+  });
+
+  it("moves the filters that do not fit to «Más filtros», leaving room for its button", () => {
+    // Con 2 + botón: 256+140+300+8+120+3*8 = 848 entra en 850; con los 3 sin botón (878) no.
+    expect(filterBarVisibleCount({ ...base, available: 850 })).toBe(2);
+    expect(filterBarVisibleCount({ ...base, available: 700 })).toBe(1);
+  });
+
+  it("never pushes the search under its minimum or the actions off the row: zero filters stay", () => {
+    expect(filterBarVisibleCount({ ...base, available: 500 })).toBe(0);
+  });
+
+  it("counts the button when it shows anyway because of `more`", () => {
+    // 878 sin botón entraría en 900; con el botón obligado (1006) ya no.
+    expect(filterBarVisibleCount({ ...base, available: 900 })).toBe(3);
+    expect(filterBarVisibleCount({ ...base, available: 900, toggleAlways: true })).toBe(2);
+  });
+
+  it("without a measure (no layout) keeps every filter", () => {
+    expect(filterBarVisibleCount({ ...base, available: 0 })).toBe(3);
+  });
+});

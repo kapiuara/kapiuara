@@ -16,8 +16,18 @@ const TABS = [
   "Ajustes"
 ].map((label) => ({ id: label.toLowerCase(), label }));
 
+/** Nombres largos, como los de una pantalla de configuración real: en un teléfono no entran. */
+const LONG_TABS = [
+  "Vista general",
+  "Configuración por nivel",
+  "Vista efectiva de un plan",
+  "Vencen pronto",
+  "Catálogo"
+].map((label, i) => ({ id: `t${i}`, label }));
+
 export const ScrollAreaDemo = () => {
   const [tab, setTab] = useState("resumen");
+  const [longTab, setLongTab] = useState("t2");
   return (
     <DemoPage
       title="Scroll area"
@@ -48,6 +58,15 @@ export const ScrollAreaDemo = () => {
       <DemoCard title="KapiTabs: la pestaña activa se revela">
         <div style={{ maxWidth: 360 }}>
           <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
+        </div>
+      </DemoCard>
+      <DemoCard title="KapiTabs · desborde en un teléfono: chevrón y degradé en el borde con más">
+        <p style={{ margin: "0 0 10px" }}>
+          Una caja de 300px, como un teléfono: la activa (la tercera) se revela al montar, cada borde con más
+          pestañas muestra su chevrón, y ninguna pestaña recorta su texto: la tira scrollea.
+        </p>
+        <div style={{ maxWidth: 300 }}>
+          <KapiTabs items={LONG_TABS} value={longTab} onChange={setLongTab} aria-label="Vistas" />
         </div>
       </DemoCard>
     </DemoPage>

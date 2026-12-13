@@ -5,7 +5,10 @@ import {
   KapiBox,
   KapiCard,
   KapiCluster,
+  KapiField,
   KapiGrid,
+  KapiInput,
+  KapiSelect,
   KapiSplit,
   KapiSplitFallback,
   KapiStack,
@@ -133,6 +136,41 @@ export const LayoutPrimitivesDemo = () => (
         <Box>E</Box>
         <Box>F</Box>
       </KapiGrid>
+    </DemoCard>
+    <DemoCard title="KapiGrid cols={2} · un formulario en una caja angosta pasa a una columna">
+      <KapiCluster align="start">
+        {[520, 760].map((w) => (
+          <div key={w} style={{ width: w, maxWidth: "100%" }}>
+            <p className="kapi-muted" style={{ margin: "0 0 8px" }}>
+              Caja de {w}px
+            </p>
+            <KapiGrid cols={2}>
+              <KapiField label="Apellido">
+                <KapiInput defaultValue="Rodríguez Fernández" />
+              </KapiField>
+              <KapiField label="Nombre">
+                <KapiInput defaultValue="María Inés" />
+              </KapiField>
+              <KapiField label="Unidad académica">
+                <KapiSelect
+                  defaultValue="cs"
+                  options={[{ value: "cs", label: "Facultad de Ciencias Sociales y Humanidades" }]}
+                />
+              </KapiField>
+              <KapiField label="Carrera">
+                <KapiSelect
+                  defaultValue="lic"
+                  options={[{ value: "lic", label: "Licenciatura en Comunicación Social" }]}
+                />
+              </KapiField>
+            </KapiGrid>
+          </div>
+        ))}
+      </KapiCluster>
+      <span className="kapi-muted">
+        Con 2 a 4 columnas, bajo 576px de ancho de la grilla cada campo ocupa la fila entera (
+        <code>stackOnNarrow</code>, encendido por defecto): mide la grilla, no la ventana.
+      </span>
     </DemoCard>
     <DemoCard title="KapiSplit · columna lateral + contenido">
       <KapiSplit side={<Box>Secciones</Box>} sideWidth="minmax(160px, 200px)">

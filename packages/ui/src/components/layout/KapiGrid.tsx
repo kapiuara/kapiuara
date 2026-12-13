@@ -1,7 +1,7 @@
 import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses } from "../rootProps";
-import { gridSpanStyle, normalizeColumns, type KapiBreakpoint } from "./gridSpanLogic";
+import { gridSpanStyle, normalizeColumns, stacksOnNarrow, type KapiBreakpoint } from "./gridSpanLogic";
 import { gridProps, type KapiGap, type KapiGridMin, type KapiLayoutDensity } from "./layoutPrimitives";
 import { useGridBreakpoint } from "./useGridBreakpoint";
 import "./layout-primitives.css";
@@ -55,6 +55,15 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * @default false
    */
   viewport?: boolean | undefined;
+  /**
+   * Con `cols` (sin `responsive`) o `columns` de 2 a 4: cuando la GRILLA mide menos de 576px (un
+   * teléfono, una caja angosta), cada hijo ocupa la fila entera y queda una sola columna, así un
+   * formulario en dos columnas no recorta sus campos. Un `KapiCol` conserva sus propios `span`.
+   * `false` mantiene las columnas a cualquier ancho. La grilla pasa a ser contenedor
+   * (`container-type: inline-size`): su ancho sale de su lugar, no de su contenido.
+   * @default true
+   */
+  stackOnNarrow?: boolean | undefined;
 };
 
 /**
@@ -70,6 +79,7 @@ export function KapiGrid({
   columns,
   breakpoints,
   viewport = false,
+  stackOnNarrow = true,
   className,
   style,
   ref,
@@ -96,6 +106,7 @@ export function KapiGrid({
           "kapi-gridx",
           "kapi-gridx--span",
           viewport && "kapi-gridx--viewport",
+          stacksOnNarrow(tracks, stackOnNarrow) && "kapi-gridx--stack",
           density && `kapi-gridx--${density}`,
           className
         )}
@@ -106,6 +117,8 @@ export function KapiGrid({
       </div>
     );
   }
+  const fixedCols = cols !== undefined && Number.isFinite(cols) ? Math.floor(cols) : undefined;
+  const stack = !responsive && stacksOnNarrow(fixedCols, stackOnNarrow);
   const grid = (
     <div
       ref={refs}
@@ -115,7 +128,7 @@ export function KapiGrid({
         min,
         cols,
         responsive,
-        className: joinClasses(density && `kapi-gridx--${density}`, className),
+        className: joinClasses(stack && "kapi-gridx--stack", density && `kapi-gridx--${density}`, className),
         style
       })}
     >
