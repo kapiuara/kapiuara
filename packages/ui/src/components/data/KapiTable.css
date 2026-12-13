@@ -628,6 +628,56 @@
 .kapi-table-shell--cards {
   container: kapi-table / inline-size;
 }
+/* «Ordenar por» del modo tarjeta (`tableCardSort.tsx`): sólo existe con `mobileCards` y sólo se ve
+   en tarjeta (la container query de abajo); en ancho ordena la cabecera. */
+.kapi .kapi-cardsort {
+  display: none;
+  align-items: center;
+  gap: var(--kapi-space-3);
+  padding: 0 0 var(--kapi-space-4);
+}
+.kapi .kapi-cardsort__label {
+  flex: none;
+  font-size: var(--kapi-fs-xs);
+  font-weight: 700;
+  color: var(--kapi-muted);
+}
+.kapi .kapi-cardsort__select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--kapi-ctl-h-sm);
+  padding: 0 var(--kapi-space-4);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-ctl-sm);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  font: inherit;
+  font-size: var(--kapi-fs-sm);
+  font-weight: 600;
+}
+.kapi .kapi-cardsort__dir {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kapi-ctl-h-sm);
+  height: var(--kapi-ctl-h-sm);
+  padding: 0;
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-ctl-sm);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  cursor: pointer;
+}
+.kapi .kapi-cardsort__dir:disabled {
+  color: var(--kapi-muted-2);
+  cursor: default;
+}
+.kapi .kapi-cardsort__select:focus-visible,
+.kapi .kapi-cardsort__dir:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
 /* `fill` + tarjetas en un teléfono: la tabla toma su alto natural y scrollea la PÁGINA. Con el
    alto del padre, lo que quedaba bajo los filtros era una franja con scroll propio donde entraba
    una tarjeta a la vez (medido a 390px: 177px de alto para 9.116px de tarjetas). Va con media
@@ -644,6 +694,9 @@
   }
 }
 @container kapi-table (max-width: 599px) {
+  .kapi .kapi-table-shell--cards .kapi-cardsort {
+    display: flex;
+  }
   .kapi .kapi-table-shell--cards {
     .kapi-table2,
     .kapi-table2 tbody,
@@ -663,8 +716,9 @@
       border-bottom: none;
       background: transparent;
     }
-    .kapi-table2 thead th.kapi-cbcol,
-    .kapi-table2 thead th.is-sortable {
+    /* Las columnas ordenables NO vuelven como píldoras: ordena el «Ordenar por» de arriba. Con ocho
+       columnas eran tres renglones de botones antes de la primera tarjeta. */
+    .kapi-table2 thead th.kapi-cbcol {
       display: block;
       width: auto !important;
       min-width: 0 !important;
@@ -685,11 +739,6 @@
     .kapi-table2 thead th.kapi-cbcol--presets .kapi-menubtn {
       position: static;
       transform: none;
-    }
-    .kapi-table2 thead th.is-sortable .kapi-thsort {
-      padding: var(--kapi-space-4) var(--kapi-space-5);
-      border-radius: var(--kapi-radius-sm);
-      background: var(--kapi-surface);
     }
     .kapi-table2 thead .kapi-colresize {
       display: none;

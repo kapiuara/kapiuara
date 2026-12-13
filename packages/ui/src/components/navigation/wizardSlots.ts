@@ -9,6 +9,10 @@ import { defineSlots } from "../slotsLogic";
  *
  * `dot` lleva clase de otro bloque (`kapi-step__dot`) porque el CSS la nombra así desde antes. Lo que
  * importa es qué componente la dibuja, y es éste.
+ *
+ * `header` envuelve la lista horizontal y la cabecera compacta (`compact`: el texto `count` y la barra
+ * `progress`); es el contenedor de la container query que elige cuál de las dos se ve. En vertical la
+ * cabecera compacta va arriba de `main` y no hay `header`.
  */
 export const WIZARD_SLOTS = defineSlots("wizard", {
   root: "kapi-wz",
@@ -23,5 +27,9 @@ export const WIZARD_SLOTS = defineSlots("wizard", {
   rail: "kapi-wz__rail",
   verticalStep: "kapi-wz__vstep",
   verticalLabel: "kapi-wz__vlabel",
-  dot: "kapi-step__dot"
+  dot: "kapi-step__dot",
+  header: "kapi-wz__head",
+  compact: "kapi-wz__compact",
+  count: "kapi-wz__count",
+  progress: "kapi-wz__progress"
 } as const);

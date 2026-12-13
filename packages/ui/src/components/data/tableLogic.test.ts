@@ -41,6 +41,8 @@ import {
   headerMenuActions,
   EXPANDER_COL_WIDTH,
   nextSortState,
+  flipSortDirection,
+  sortFromSelect,
   selectionState,
   sortRows,
   sortRowsByColumn,
@@ -315,6 +317,28 @@ describe("paginateRows", () => {
   });
   it("un pageSize menor a 1 cuenta como 1", () => {
     expect(paginateRows(items, 2, 0)).toEqual([2]);
+  });
+});
+
+describe("sortFromSelect / flipSortDirection (el «Ordenar por» del modo tarjeta)", () => {
+  it("elegir una columna nueva ordena ascendente; la vacía quita el orden", () => {
+    expect(sortFromSelect(null, "name")).toEqual({ key: "name", direction: "asc" });
+    expect(sortFromSelect({ key: "age", direction: "desc" }, "name")).toEqual({
+      key: "name",
+      direction: "asc"
+    });
+    expect(sortFromSelect({ key: "age", direction: "desc" }, "")).toBeNull();
+  });
+  it("volver a elegir la misma columna conserva la dirección", () => {
+    expect(sortFromSelect({ key: "age", direction: "desc" }, "age")).toEqual({
+      key: "age",
+      direction: "desc"
+    });
+  });
+  it("el botón de dirección la invierte, y sin orden no hace nada", () => {
+    expect(flipSortDirection({ key: "age", direction: "asc" })).toEqual({ key: "age", direction: "desc" });
+    expect(flipSortDirection({ key: "age", direction: "desc" })).toEqual({ key: "age", direction: "asc" });
+    expect(flipSortDirection(null)).toBeNull();
   });
 });
 

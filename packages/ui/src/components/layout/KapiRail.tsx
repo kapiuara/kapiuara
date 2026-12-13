@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  Fragment,
+  useCallback,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useBottomBarInset } from "../../hooks/useBottomBarInset";
@@ -12,6 +20,7 @@ import { navBadgeA11yText } from "../navigation/navBadgeLogic";
 import { renderNavLink } from "../navigation/navLink";
 import {
   isRailSeparator,
+  RAIL_BOTTOM_BAR_MAX,
   railClasses,
   railItemClasses,
   railOverflowState,
@@ -93,6 +102,16 @@ export type KapiRailProps<Id extends string = string> = Omit<
    * `compact`: sólo ícono, más angosto; el nombre aparece en un tooltip al hover/foco.
    */
   variant?: KapiRailVariant | undefined;
+  /**
+   * Cuántos ítems de la zona del medio muestra, como máximo, la barra inferior del celular; el resto va
+   * al «Más». La guía de las barras inferiores es de 3 a 5 destinos: con más, cada pestaña queda tan
+   * angosta que la etiqueta se corta. Con `bottomBarMax + 1` ítems o menos van todos (un «Más» que guarde
+   * uno solo no ayuda). El ítem activo siempre se ve: si quedaba en el menú, toma el último lugar. Una
+   * etiqueta nunca se parte: si las de los ítems a la vista no entran enteras en una línea, se muestran
+   * menos. En escritorio no cambia nada.
+   * @default 4
+   */
+  bottomBarMax?: number | undefined;
   /** Textos fijos; `newTab` sale de la clave compartida `link`. `aria-label` gana sobre `navigation`. */
   labels?: KapiLabelsOverride<KapiRailLabels & KapiLinkLabels> | undefined;
   /** Ref al `<nav>`. */
@@ -102,8 +121,9 @@ export type KapiRailProps<Id extends string = string> = Omit<
 /**
  * Rail de navegación (Nav A): ícono + nombre debajo. OPCIONAL en el shell.
  * Es presentacional: no conoce el router; la app pasa `activeId` y `onSelect`.
- * En móvil se convierte en barra inferior (shell.css): muestra los ítems del medio que entran y manda el
- * resto a un ítem «Más» que abre un menú hacia arriba. Los ítems fijos y el footer no se tocan.
+ * En móvil se convierte en barra inferior (shell.css): muestra hasta `bottomBarMax` ítems del medio (los
+ * que entran, con el activo siempre a la vista) y manda el resto a un ítem «Más» que abre un menú hacia
+ * arriba. Los ítems fijos y el footer no se tocan.
  */
 export const KapiRail = <Id extends string = string>({
   items,
@@ -112,6 +132,7 @@ export const KapiRail = <Id extends string = string>({
   brand,
   footer,
   variant = "labeled",
+  bottomBarMax = RAIL_BOTTOM_BAR_MAX,
   "aria-label": ariaLabel,
   labels,
   className,
@@ -141,13 +162,22 @@ export const KapiRail = <Id extends string = string>({
   // scrollea: lo que no entra va al «Más».
   const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const scrollEntries = zones.scroll;
-  const itemCount = scrollEntries.filter((entry) => !isRailSeparator(entry)).length;
+  const scrollItems = scrollEntries.filter((entry): entry is KapiRailItem<Id> => !isRailSeparator(entry));
+  const itemCount = scrollItems.length;
+  // Ids de lo que está dibujado ahora, en el orden del DOM: el hook mide cada ítem por su id.
+  const shownIds = useRef<readonly string[]>([]);
   const fit = useRailOverflow(scrollRef, {
     enabled: mobile,
-    count: itemCount,
-    separators: scrollEntries.length - itemCount
+    ids: scrollItems.map((item) => item.id),
+    shownIds,
+    activeId: scrollItems.some((item) => item.id === activeId) ? activeId : undefined,
+    separators: scrollEntries.length - itemCount,
+    max: bottomBarMax
   });
-  const { shown, hidden } = splitRailOverflow(scrollEntries, fit ?? itemCount);
+  const { shown, hidden } = splitRailOverflow(scrollEntries, fit ?? itemCount, activeId);
+  shownIds.current = shown
+    .filter((entry) => !isRailSeparator(entry))
+    .map((entry) => (entry as KapiRailItem<Id>).id);
   const more = railOverflowState(hidden, activeId);
 
   // La píldora deslizante vive en la zona del medio (mide con su scroll); los ítems fijos activos

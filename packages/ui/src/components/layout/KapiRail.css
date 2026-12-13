@@ -146,9 +146,11 @@
     .kapi-rail__brand {
       display: none;
     }
-    /* Ancho mínimo = piso táctil; reparten el sobrante. Es la medida que lee useRailOverflow (su min-width). */
+    /* Cada ítem parte de su ancho natural (la etiqueta entera, en una línea) con el piso táctil como mínimo, y
+       reparten el sobrante. Con base fija (`var(--kapi-tap)`) todos medían lo mismo y una etiqueta larga se
+       recortaba aunque al lado sobrara lugar. useRailOverflow mide ese ancho natural para decidir cuántos entran. */
     .kapi-rail__item {
-      flex: 1 0 var(--kapi-tap);
+      flex: 1 0 auto;
       width: auto;
       min-width: var(--kapi-tap);
     }
@@ -221,7 +223,9 @@
       min-width: var(--kapi-tap);
     }
 
-    /* Ítems de 44px: la etiqueta que no entra se corta con puntos suspensivos (un corte duro parece un bug). */
+    /* La etiqueta nunca se parte: va en una línea y KapiRail muestra menos ítems si no entran enteras (lo mide
+       useRailOverflow con este ancho natural). Los puntos suspensivos quedan para el único caso en que ni un
+       ítem solo entra entero. */
     .kapi-rail__label {
       min-width: 0;
       max-width: 100%;
@@ -239,7 +243,7 @@
       position: relative;
       z-index: 1;
       display: flex;
-      flex: 1 0 var(--kapi-tap);
+      flex: 1 0 auto;
       min-width: var(--kapi-tap);
     }
     .kapi-rail__more > .kapi-btn {

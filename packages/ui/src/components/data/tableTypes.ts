@@ -642,7 +642,9 @@ export type KapiTableProps<
   exportCsv?: boolean | KapiTableCsvOptions<T> | undefined;
   /**
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
-   * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
+   * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`. Las
+   * columnas ordenables se ordenan con un único «Ordenar por» (select + botón de dirección) arriba de
+   * las tarjetas, no con una píldora por columna.
    */
   mobileCards?: boolean | undefined;
 } & KapiTableRowHooks<T>;

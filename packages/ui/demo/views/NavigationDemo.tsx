@@ -39,6 +39,16 @@ const useSteps = (): KapiWizardStep[] => {
   ];
 };
 
+/* Seis pasos en un contenedor angosto: la lista no entra y el asistente muestra la cabecera compacta. */
+const SIX_STEPS: KapiWizardStep[] = [
+  "Identidad",
+  "Datos personales",
+  "Académica",
+  "Documentación",
+  "Antecedentes",
+  "Confirmar"
+].map((title) => ({ title, content: <p>Contenido del paso «{title}».</p> }));
+
 const SECTIONS: KapiContextPanelSection[] = [
   {
     id: "main",
@@ -101,6 +111,12 @@ export const NavigationDemo = () => {
               onClose={() => setMsg("Wizard cancelado")}
             />
             {msg && <p>{msg}</p>}
+          </DemoCard>
+
+          <DemoCard title="Wizard angosto (6 pasos en 380px): «Paso 2 de 6 · título» y barra de avance">
+            <KapiBox maxWidth={380}>
+              <KapiWizard steps={SIX_STEPS} defaultStep={1} />
+            </KapiBox>
           </DemoCard>
 
           <DemoCard title="Wizard vertical (estado interno)">

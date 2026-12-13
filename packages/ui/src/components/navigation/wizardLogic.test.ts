@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
+import {
+  canJumpTo,
+  clampStep,
+  isThenable,
+  resolveAdvance,
+  wizardProgress,
+  wizardStepCount
+} from "./wizardLogic";
 
 describe("clampStep", () => {
   it("acota al rango válido", () => {
@@ -52,5 +59,24 @@ describe("isThenable", () => {
     expect(isThenable(undefined)).toBe(false);
     expect(isThenable({})).toBe(false);
     expect(isThenable(() => true)).toBe(false);
+  });
+});
+
+describe("wizardStepCount / wizardProgress (cabecera compacta)", () => {
+  it("arma «Paso N de M» desde la plantilla, con el paso contado desde 1", () => {
+    expect(wizardStepCount("Paso {current} de {total}", 1, 6)).toBe("Paso 2 de 6");
+    expect(wizardStepCount("Step {current} of {total}", 0, 3)).toBe("Step 1 of 3");
+  });
+  it("una plantilla sin marcadores queda tal cual", () => {
+    expect(wizardStepCount("Paso", 2, 6)).toBe("Paso");
+  });
+  it("el avance es la fracción de pasos alcanzados, en por ciento", () => {
+    expect(wizardProgress(0, 4)).toBe(25);
+    expect(wizardProgress(1, 6)).toBe(33.33);
+    expect(wizardProgress(5, 6)).toBe(100);
+  });
+  it("sin pasos el avance es 0 y nunca pasa de 100", () => {
+    expect(wizardProgress(0, 0)).toBe(0);
+    expect(wizardProgress(9, 3)).toBe(100);
   });
 });

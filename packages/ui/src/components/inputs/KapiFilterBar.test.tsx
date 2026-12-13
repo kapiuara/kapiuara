@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { parseRules } from "../../../scripts/cssOrder.mjs";
 import { KapiFilterBar } from "./KapiFilterBar";
 
 describe("KapiFilterBar", () => {
@@ -61,5 +65,44 @@ describe("KapiFilterBar", () => {
       </KapiFilterBar>
     );
     expect(screen.getByRole("button", { name: "Folio" })).toBeInTheDocument();
+  });
+
+  it("`pinned` keeps the required filters in the always-visible row, outside the toggle", async () => {
+    const { container } = render(
+      <KapiFilterBar
+        search={<input aria-label="Buscar" />}
+        pinned={
+          <>
+            <button type="button">Carrera</button>
+            <button type="button">Plan</button>
+          </>
+        }
+        more={<button type="button">Folio</button>}
+      >
+        <button type="button">Sede</button>
+      </KapiFilterBar>
+    );
+    const pinned = container.querySelector<HTMLElement>(".kapi-filterbar__pinned")!;
+    expect(pinned).toContainElement(screen.getByRole("button", { name: "Carrera" }));
+    expect(pinned).toContainElement(screen.getByRole("button", { name: "Plan" }));
+    // In the main row, right after the search, and not inside what the phone hides behind «Filtros».
+    expect(pinned.parentElement).toHaveClass("kapi-filterbar__main");
+    expect(pinned.previousElementSibling).toHaveClass("kapi-filterbar__search");
+    expect(container.querySelector(".kapi-filterbar__primary")).not.toContainElement(pinned);
+    // The toggle still only governs the other filters.
+    await userEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    expect(screen.getByRole("button", { name: "Carrera" })).toBeInTheDocument();
+  });
+
+  it("on a phone the CSS hides the primary filters but never the pinned ones", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(join(here, "KapiFilterBar.css"), "utf8");
+    const phone = css.slice(css.indexOf("@media (max-width: 575px)"));
+    const rules = parseRules(phone);
+    const hidden = rules.filter((r) => r.props.get("display")?.value === "none").map((r) => r.selector);
+    expect(hidden.some((sel) => sel.includes("kapi-filterbar__primary"))).toBe(true);
+    expect(hidden.some((sel) => sel.includes("kapi-filterbar__pinned"))).toBe(false);
+    const pinned = rules.find((r) => /\.kapi-filterbar__pinned$/.test(r.selector));
+    expect(pinned?.props.get("flex-basis")?.value).toBe("100%");
   });
 });

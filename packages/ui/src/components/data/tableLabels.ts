@@ -20,6 +20,8 @@ export type KapiTableLabels = {
   actions: string;
   moreActions: string;
   sortBy: string;
+  /** Opción del «Ordenar por» del modo tarjeta (`mobileCards`) que quita el orden. */
+  sortNone: string;
   rowsPerPage: string;
   firstPage: string;
   prevPage: string;
@@ -91,6 +93,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   actions: "Acciones",
   moreActions: "Más acciones",
   sortBy: "Ordenar por",
+  sortNone: "Sin orden",
   rowsPerPage: "Filas por página",
   firstPage: "Primera página",
   prevPage: "Página anterior",

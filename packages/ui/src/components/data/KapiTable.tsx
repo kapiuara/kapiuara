@@ -97,6 +97,7 @@ import { TableFooter } from "./KapiTableFooter";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
+import { TableCardSort } from "./tableCardSort";
 
 export { DEFAULT_TABLE_LABELS } from "./tableLabels";
 export type {
@@ -816,6 +817,20 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           clearLabel={text.datasetClear}
           labels={text}
           locale={formatLocale}
+        />
+      )}
+      {cards && (
+        <TableCardSort
+          columns={visibleColumns}
+          sort={activeSort}
+          onSortChange={commitSort}
+          text={text}
+          slots={{
+            root: slot(TABLE_SLOTS, "cardSort", classNames),
+            label: slot(TABLE_SLOTS, "cardSortLabel", classNames),
+            select: slot(TABLE_SLOTS, "cardSortSelect", classNames),
+            direction: slot(TABLE_SLOTS, "cardSortDirection", classNames)
+          }}
         />
       )}
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin

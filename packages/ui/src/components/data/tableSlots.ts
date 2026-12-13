@@ -24,6 +24,9 @@ import { defineSlots } from "../slotsLogic";
  * `pagination` es sólo la RAÍZ del pie: sus botones y su rango son partes de `pagination`, la tabla
  * del componente público que dibuja ese marcado (`KapiPagination`). Ver `paginationSlots.ts`.
  *
+ * `cardSort*` es el «Ordenar por» del modo tarjeta (`mobileCards`): lo dibuja `TableCardSort`
+ * (`tableCardSort.tsx`), compartido con `KapiDataTable`, y recibe las partes resueltas como las celdas.
+ *
  * Las clases planas que el escáner del gate no ve y que acá NO son partes: `kapi-expandcol` (la
  * celda de la columna de expandir) y `kapi-actcol` (la de acciones) las dibujan tres lugares cada
  * una —encabezado, esqueleto y fila—, y `kapi-cell-clamp` sólo existe con `clamp`. Se alcanzan por
@@ -46,5 +49,9 @@ export const TABLE_SLOTS = defineSlots("table", {
   cellSecondary: "kapi-cell-stack__sub",
   rowActions: "kapi-actcol__in",
   rowMenuButton: null,
-  pagination: "kapi-tablefoot"
+  pagination: "kapi-tablefoot",
+  cardSort: "kapi-cardsort",
+  cardSortLabel: "kapi-cardsort__label",
+  cardSortSelect: "kapi-cardsort__select",
+  cardSortDirection: "kapi-cardsort__dir"
 } as const);

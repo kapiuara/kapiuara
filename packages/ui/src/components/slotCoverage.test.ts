@@ -421,6 +421,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     root: "kapi-filterbar",
     main: "kapi-filterbar__main",
     search: "kapi-filterbar__search",
+    pinned: "kapi-filterbar__pinned",
     primary: "kapi-filterbar__primary",
     toggle: "kapi-filterbar__toggle",
     label: "kapi-filterbar__label",
@@ -572,7 +573,11 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     cellSecondary: "kapi-cell-stack__sub",
     rowActions: "kapi-actcol__in",
     rowMenuButton: null,
-    pagination: "kapi-tablefoot"
+    pagination: "kapi-tablefoot",
+    cardSort: "kapi-cardsort",
+    cardSortLabel: "kapi-cardsort__label",
+    cardSortSelect: "kapi-cardsort__select",
+    cardSortDirection: "kapi-cardsort__dir"
   },
   dataTable: {
     root: "kapi-table-shell",
@@ -582,7 +587,11 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     cellValue: "kapi-cell__v",
     cellCopy: "kapi-cell__copy",
     cellSecondary: "kapi-cell-stack__sub",
-    rowActions: "kapi-actcol__in"
+    rowActions: "kapi-actcol__in",
+    cardSort: "kapi-cardsort",
+    cardSortLabel: "kapi-cardsort__label",
+    cardSortSelect: "kapi-cardsort__select",
+    cardSortDirection: "kapi-cardsort__dir"
   },
   pagination: {
     root: "kapi-tablefoot",
@@ -1139,7 +1148,11 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     rail: "kapi-wz__rail",
     verticalStep: "kapi-wz__vstep",
     verticalLabel: "kapi-wz__vlabel",
-    dot: "kapi-step__dot"
+    dot: "kapi-step__dot",
+    header: "kapi-wz__head",
+    compact: "kapi-wz__compact",
+    count: "kapi-wz__count",
+    progress: "kapi-wz__progress"
   },
   tableFilter: {
     field: "kapi-tablefilter__field",

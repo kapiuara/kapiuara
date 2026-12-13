@@ -32,6 +32,12 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   children?: ReactNode;
   /** The search field: it leads the bar and stays in view at every width. */
   search?: ReactNode;
+  /**
+   * Required context filters (e.g. the career and the plan a listing needs before it can show
+   * anything): they follow the search and stay in view at every width. On a phone they stay outside
+   * the toggle, where `children` go, so the screen never asks for a choice whose control is hidden.
+   */
+  pinned?: ReactNode;
   /** Secondary filters: hidden until the toggle opens them, inside the same bar. */
   more?: ReactNode;
   /** Actions of the screen (add, export…), at the end of the bar. */
@@ -55,11 +61,13 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
  * "Más filtros", then clear and the screen's actions. A loose row of fifteen chips reads as noise;
  * here the bar is a real container and the listing below starts at a fixed place.
  *
- * On a phone only the search and the toggle stay in view: every filter opens below, in the bar.
+ * On a phone only the search, the `pinned` filters and the toggle stay in view: every other filter
+ * opens below, in the bar.
  */
 export function KapiFilterBar({
   children,
   search,
+  pinned,
   more,
   actions,
   activeCount = 0,
@@ -92,6 +100,9 @@ export function KapiFilterBar({
     >
       <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
         {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
+        {pinned != null && pinned !== false && (
+          <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
+        )}
         {hasPrimary && (
           <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>{children}</div>
         )}

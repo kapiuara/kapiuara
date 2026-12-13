@@ -105,40 +105,122 @@ export type RailFit = {
   count: number;
   /** Ancho que ya ocupan los divisores de la zona, con su separación. Default 0. */
   reserved?: number | undefined;
+  /**
+   * Tope de ítems a la vista antes del «Más» (sin tope si falta). Con `max + 1` ítems o menos van todos
+   * (no tiene sentido un «Más» que guarde uno solo); con más, se ven `max` y el «Más».
+   */
+  max?: number | undefined;
+};
+
+/** Ítems de la zona del medio que muestra, como máximo, la barra inferior del celular (más el «Más»). */
+export const RAIL_BOTTOM_BAR_MAX = 4;
+
+/** Medidas (px) para decidir cuántos ítems del medio se ven con su etiqueta entera, en una línea. */
+export type RailFitWidths = {
+  /** Ancho útil de la zona del medio (sin su padding). */
+  available: number;
+  /** Separación entre ítems. */
+  gap: number;
+  /** Ancho natural de cada ítem, en orden: su etiqueta sin cortar más el relleno (nunca menos que el piso táctil). */
+  widths: readonly number[];
+  /** Ancho natural del «Más». */
+  moreWidth: number;
+  /** Ancho que ya ocupan los divisores de la zona, con su separación. Default 0. */
+  reserved?: number | undefined;
+  /** Tope de ítems a la vista antes del «Más» (ver `RailFit.max`). */
+  max?: number | undefined;
+  /** Índice del ítem activo: si queda después del corte, sube al último lugar y se cuenta SU ancho. */
+  activeIndex?: number | undefined;
+};
+
+const railCap = (total: number, max: number | undefined): number =>
+  max === undefined || !Number.isFinite(max) || total <= Math.max(1, max) + 1 ? total : Math.max(1, max);
+
+/**
+ * Cuántos ítems de la zona del medio se ven en la barra inferior. Una etiqueta nunca se parte: si las de los
+ * ítems a la vista no entran enteras en una línea, se ven MENOS ítems y el resto va al «Más». Prueba de más a
+ * menos ítems (hasta el tope `max`), con el activo en el último lugar si le tocaba quedar afuera. Si ni un
+ * ítem entra entero queda uno, que el CSS corta con puntos suspensivos. Una medida inválida (sin layout) no
+ * esconde por ancho: mejor mostrar todo que esconder a ciegas; el tope igual se aplica, porque no depende de
+ * medir.
+ */
+export const railVisibleByWidths = ({
+  available,
+  gap,
+  widths,
+  moreWidth,
+  reserved = 0,
+  max,
+  activeIndex
+}: RailFitWidths): number => {
+  const total = widths.length;
+  const cap = railCap(total, max);
+  const measured =
+    [available, gap, moreWidth, reserved].every(Number.isFinite) &&
+    available > 0 &&
+    widths.every((w) => Number.isFinite(w) && w > 0);
+  if (!measured || total === 0) return cap;
+  const need = (k: number, withMore: boolean): number => {
+    const promoted = activeIndex !== undefined && activeIndex >= k && activeIndex < total && k > 0;
+    const picked = promoted ? [...widths.slice(0, k - 1), widths[activeIndex]!] : widths.slice(0, k);
+    const sum = picked.reduce((acc, w) => acc + w, 0);
+    const slots = picked.length + (withMore ? 1 : 0);
+    return sum + (withMore ? moreWidth : 0) + Math.max(0, slots - 1) * gap + reserved;
+  };
+  if (cap === total && need(total, false) <= available) return total;
+  for (let k = Math.min(cap, total - 1); k >= 1; k -= 1) if (need(k, true) <= available) return k;
+  return 1;
 };
 
 /**
- * Cuántos ítems se ven y cuántos se esconden en el «Más» de la barra inferior. Si entran todos no hay «Más»;
- * si no, el «Más» ocupa un slot y el resto se esconde (siempre queda al menos un ítem a la vista). Una medida
- * que no es un número válido (sin layout, p. ej.) no esconde nada: mejor mostrar todo que esconder a ciegas.
+ * La misma cuenta con todos los ítems del mismo ancho (el piso táctil): cuántos se ven y cuántos van al «Más».
  */
 export const railOverflowCounts = ({
   available,
   itemWidth,
   gap,
   count,
-  reserved = 0
+  reserved = 0,
+  max
 }: RailFit): { visible: number; hidden: number } => {
   const total = Math.max(0, count);
-  const measured =
-    [available, itemWidth, gap, reserved].every(Number.isFinite) && itemWidth > 0 && available > 0;
-  if (!measured) return { visible: total, hidden: 0 };
-  const slots = Math.floor((available - reserved + gap) / (itemWidth + gap));
-  const visible = slots >= total ? total : Math.max(1, slots - 1);
+  const visible = railVisibleByWidths({
+    available,
+    gap,
+    widths: Array.from({ length: total }, () => itemWidth),
+    moreWidth: itemWidth,
+    reserved,
+    max
+  });
   return { visible, hidden: total - visible };
 };
 
 /**
  * Parte las entradas de la zona del medio en las que se ven (las primeras `visible` y los divisores que las
  * separan) y los ítems escondidos. Los divisores que quedarían colgando antes del «Más» se descartan.
+ *
+ * Con `activeId`, el activo nunca queda escondido: si cayó después del corte, toma el último lugar a la
+ * vista y el ítem que lo ocupaba pasa al menú. Dónde estás tiene que verse en la barra, no adivinarse
+ * abriendo el «Más».
  */
 export const splitRailOverflow = <Id extends string>(
   entries: readonly KapiRailEntry<Id>[],
-  visible: number
+  visible: number,
+  activeId?: Id | undefined
 ): { shown: readonly KapiRailEntry<Id>[]; hidden: KapiRailItem<Id>[] } => {
+  const limit = Math.max(0, visible);
+  const items = entries.filter((entry): entry is KapiRailItem<Id> => !isRailSeparator(entry));
+  const activeAt = activeId === undefined ? -1 : items.findIndex((item) => item.id === activeId);
+  if (limit > 0 && activeAt >= limit) {
+    const active = items[activeAt]!;
+    const rest = splitRailOverflow(
+      entries.filter((entry) => entry !== active),
+      limit - 1
+    );
+    return { shown: [...rest.shown, active], hidden: rest.hidden };
+  }
   const shown: KapiRailEntry<Id>[] = [];
   const hidden: KapiRailItem<Id>[] = [];
-  const limit = Math.max(0, visible);
   let seen = 0;
   for (const entry of entries) {
     if (isRailSeparator(entry)) {

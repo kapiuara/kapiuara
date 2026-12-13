@@ -1,0 +1,114 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiDataTable } from "./KapiDataTable";
+import { KapiTable, type KapiTableColumn } from "./KapiTable";
+
+/*
+ * El «Ordenar por» del modo tarjeta. jsdom no aplica CSS: acá se prueba el cableado (qué se dibuja y
+ * qué orden produce); que en tarjeta se vea el select y no las píldoras lo dice la hoja, que se lee
+ * al final.
+ */
+type Row = { id: string; name: string; age: number; city: string };
+const rows: Row[] = [
+  { id: "1", name: "Carla", age: 41, city: "Salto" },
+  { id: "2", name: "Ana", age: 29, city: "Rocha" },
+  { id: "3", name: "Beto", age: 35, city: "Minas" }
+];
+const columns: KapiTableColumn<Row>[] = [
+  { key: "name", label: "Nombre", sortable: true },
+  { key: "age", label: "Edad", sortable: true },
+  { key: "city", label: "Ciudad" }
+];
+
+const bodyNames = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((tr) => within(tr).getAllByRole("cell")[0]?.textContent);
+
+describe.each([
+  ["KapiTable", KapiTable],
+  ["KapiDataTable", KapiDataTable]
+] as const)("%s · «Ordenar por» del modo tarjeta", (_name, Table) => {
+  it("con `mobileCards` dibuja UN select con las columnas ordenables, no una píldora por columna", async () => {
+    const { container } = renderKapi(<Table columns={columns} rows={rows} keyField="id" mobileCards />);
+    const select = screen.getByRole("combobox", { name: "Ordenar por" });
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((o) => o.textContent)
+    ).toEqual(["Sin orden", "Nombre", "Edad"]);
+    expect(select).toHaveValue("");
+    // Sin orden no hay dirección que invertir.
+    expect(screen.getByRole("button", { name: "Orden ascendente" })).toBeDisabled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("elegir una columna ordena ascendente y el botón invierte la dirección", async () => {
+    const onSortChange = vi.fn();
+    const { user } = renderKapi(
+      <Table columns={columns} rows={rows} keyField="id" mobileCards onSortChange={onSortChange} />
+    );
+    await user.selectOptions(screen.getByRole("combobox", { name: "Ordenar por" }), "age");
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: "age", direction: "asc" });
+    expect(bodyNames()).toEqual(["Ana", "Beto", "Carla"]);
+    await user.click(screen.getByRole("button", { name: "Orden ascendente" }));
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: "age", direction: "desc" });
+    expect(bodyNames()).toEqual(["Carla", "Beto", "Ana"]);
+    expect(screen.getByRole("button", { name: "Orden descendente" })).toBeEnabled();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Ordenar por" }), "");
+    expect(onSortChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("refleja el orden que llega por la cabecera o controlado", () => {
+    renderKapi(
+      <Table
+        columns={columns}
+        rows={rows}
+        keyField="id"
+        mobileCards
+        sort={{ key: "name", direction: "desc" }}
+      />
+    );
+    expect(screen.getByRole("combobox", { name: "Ordenar por" })).toHaveValue("name");
+    expect(screen.getByRole("button", { name: "Orden descendente" })).toBeInTheDocument();
+  });
+
+  it("sin `mobileCards`, o sin columnas ordenables, no hay select (ordena la cabecera)", () => {
+    const { unmount } = renderKapi(<Table columns={columns} rows={rows} keyField="id" />);
+    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Nombre" })).toBeInTheDocument();
+    unmount();
+    renderKapi(
+      <Table
+        columns={columns.map((c) => ({ ...c, sortable: false }))}
+        rows={rows}
+        keyField="id"
+        mobileCards
+      />
+    );
+    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).toBeNull();
+  });
+});
+
+describe("KapiTable.css · el modo tarjeta ordena con el select", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const css = readFileSync(join(here, "KapiTable.css"), "utf8");
+  const cards = css.slice(css.indexOf("@container kapi-table (max-width: 599px)"));
+
+  it("en tarjeta ya no se muestran las píldoras de las columnas ordenables", () => {
+    const shown = /thead th\.kapi-cbcol,\s*\.kapi-table2 thead th\.is-sortable\s*\{\s*display: block/;
+    expect(cards).not.toMatch(shown);
+  });
+
+  it("el select está oculto fuera de tarjeta y se muestra dentro de la container query", () => {
+    const before = css.slice(0, css.indexOf("@container kapi-table (max-width: 599px)"));
+    expect(before).toMatch(/\.kapi-cardsort\s*\{[^}]*display: none/);
+    expect(cards).toMatch(/\.kapi-cardsort\s*\{[^}]*display: flex/);
+  });
+});
