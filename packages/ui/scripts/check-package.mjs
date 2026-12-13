@@ -157,8 +157,15 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * los campos (una hoja nueva, `inputAutofill.css`), el foco propio de `KapiSelect`, el spinner de
  * búsqueda y la barra de progreso de la tabla: arreglos y un indicador, no una familia. El techo del
  * CSS sube a 51.800 (~3% sobre 50.327), el criterio de siempre.
+ *
+ * 2.22.0 (2026-12-13): `kapi.css` mide 52.012 y pasa el techo por 212 bytes. Entran el desborde de
+ * acciones del header y de la barra de filtros en celular, las herramientas de tabla acopladas a la
+ * barra, el ajuste de celdas cuando la tabla desborda y la caja de acción del aviso: arreglos de
+ * layout, no una familia. El techo del CSS sube a 53.600 (~3% sobre 52.012), el criterio de siempre.
+ * Ojo: esta vez el gate falló y el publish siguió igual, porque la salida del gate iba por un `tail`
+ * que se comió su código de salida; la 2.22.0 salió con el resto del gate sin correr y se corrió después.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 51_800, "dist/index.js": 9_300 };
+const TECHOS_GZIP = { "dist/kapi.css": 53_600, "dist/index.js": 9_300 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
