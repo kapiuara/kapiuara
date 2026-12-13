@@ -54,10 +54,11 @@ const PanelTrack = ({ active, children }: { active: string | null; children: Rea
   const { mini } = useKapiPanelMini();
   if (mini) return <>{children}</>;
   return (
+    // Sin `gap` propio: ítems y grupos del panel son UNA lista, con el ritmo de `.kapi-ctxlist` (2px).
+    // Con `gap: inherit` heredaba los 13px del panel y un grupo quedaba ~12px más lejos que un ítem.
     <CtxSlidingList
       host
       active={active}
-      style={{ gap: "inherit" }}
       slots={{
         list: slot(PANEL_LIST_SLOTS, "root"),
         indicator: slot(PANEL_LIST_SLOTS, "indicator")

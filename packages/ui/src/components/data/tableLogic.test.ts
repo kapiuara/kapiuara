@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { placePopover } from "../overlays/popoverLogic";
 import {
+  isBoundedColumn,
   applyRangeSelection,
   selectOnlyWithin,
   rowSelectLabel,
@@ -901,5 +902,18 @@ describe("compareSortValues: un comparador por locale", () => {
     // Mismo resultado que antes: numérico ("Persona 2" antes que "Persona 10") y sin distinguir acentos.
     expect(sorted.slice(0, 3).map((r) => r.name)).toEqual(["Persona 0", "Persona 1", "Persona 2"]);
     expect(compareSortValues("árbol", "Arbol", "asc", "es")).toBe(0);
+  });
+});
+
+describe("isBoundedColumn", () => {
+  it("una columna fija con ancho tiene caja cerrada (el texto debe partirse, no pisar a la vecina)", () => {
+    expect(isBoundedColumn({ key: "persona", sticky: true, width: 250 }, {})).toBe(true);
+  });
+  it("un ancho redimensionado también cierra la caja", () => {
+    expect(isBoundedColumn({ key: "persona" }, { persona: 180 })).toBe(true);
+  });
+  it("una columna común, o fija sin ancho, crece con su contenido", () => {
+    expect(isBoundedColumn({ key: "persona", width: 250 }, {})).toBe(false);
+    expect(isBoundedColumn({ key: "persona", sticky: true }, {})).toBe(false);
   });
 });

@@ -31,11 +31,26 @@
   flex: 1;
   min-width: 0;
 }
-/* Required filters (`pinned`): sized by their content, on one line, never hidden. */
+/* Required filters (`pinned`): sized by their content, never hidden. */
 .kapi .kapi-filterbar__pinned {
   flex: none;
   flex-wrap: nowrap;
   min-width: 0;
+}
+/* En escritorio `pinned` no tiene caja: sus filtros son cajas de la fila. Medido por su contenido,
+   un hijo con `min-width` en porcentaje (`KapiField minWidth="md"` = `min(240px, 100%)`) contaba 0
+   al medir y 240px al dibujar, y el select de al lado se encogía hasta «Plan: |». Contra la fila,
+   que tiene ancho propio, el porcentaje se resuelve bien. El componente lo mide por sus hijos. */
+@media (min-width: 576px) {
+  .kapi .kapi-filterbar__pinned {
+    display: contents;
+  }
+}
+/* Un chip de la barra no se encoge por debajo de su rótulo y su valor: su techo (`max-width` del
+   chip) ya pone elipsis a un valor largo. */
+.kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) > .kapisel--chip,
+.kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) > .kapi-field > .kapisel--chip {
+  flex-shrink: 0;
 }
 /* A field select fills its parent (`width: 100%`), which in a row sized by its content has no width
    to fill: two pinned selects stacked one over the other and the search sat centered beside them.

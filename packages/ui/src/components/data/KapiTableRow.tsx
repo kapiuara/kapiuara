@@ -1,18 +1,21 @@
 /* Fila del body de KapiTable (selección, expansión, acciones y menú ⋯). */
 import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
-import { actColClass, bodyCell, type KapiCellSlots, type StickyLayout } from "./tableCells";
+import {
+  actColClass,
+  bodyCell,
+  cellLinkOf,
+  followRowLink,
+  rememberRowPointer,
+  rowClickFires,
+  type KapiCellSlots,
+  type StickyLayout
+} from "./tableCells";
 import type { KapiSlotAttrs } from "../slotsLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
 import type { KapiTableColumn } from "./tableTypes";
-import {
-  isRowActivationKey,
-  mergeRowProps,
-  shouldFireRowClick,
-  type KapiTableRowAttributes
-} from "./rowClickLogic";
-import { winOf } from "../../hooks/ownerDocument";
+import { isRowActivationKey, mergeRowProps, type KapiTableRowAttributes } from "./rowClickLogic";
 import { rowColSpans } from "./tableSpanLogic";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
@@ -43,6 +46,8 @@ export type RowHandlers<T, Id> = {
   rowClick: (row: T, e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void;
   /** `onCopy` del último render (el botón de copiar de una celda `copyable`). */
   copy: (value: unknown) => void;
+  /** `onRowNavigate` del último render (el enlace de `getRowHref`); `null` si no hay. */
+  navigate: ((href: string, event: MouseEvent<HTMLElement>) => void) | null;
 };
 
 type TableRowProps<T, Id> = {
@@ -71,8 +76,12 @@ type TableRowProps<T, Id> = {
   text: KapiTableLabels;
   hasActions: boolean;
   actions: ((row: T) => ReactNode) | undefined;
-  /** Hay `rowMenu`: botón ⋯ (los ítems se arman al abrirlo, con la versión del último render). */
+  /** La fila tiene ítems de `rowMenu`: botón ⋯ (los ítems se arman al abrirlo, con la versión del último render). */
   hasRowMenu: boolean;
+  /** `getRowHref` de la fila: la celda principal lleva el enlace y la fila lo sigue. */
+  href: string | undefined;
+  /** Columna que lleva el enlace (`rowLinkKey`). */
+  linkKey: string | undefined;
   renderSubComponent: ((row: T) => ReactNode) | undefined;
   colSpan: number;
   handlers: RowHandlers<T, Id>;
@@ -108,6 +117,8 @@ function TableRowImpl<T, Id>({
   hasActions,
   actions,
   hasRowMenu,
+  href,
+  linkKey,
   renderSubComponent,
   colSpan,
   handlers,
@@ -118,16 +129,23 @@ function TableRowImpl<T, Id>({
   const clickSelect = clickSelectProp && !clickable;
   /* Sólo se calcula si alguna columna pide `colSpan`: una tabla común no paga un arreglo por fila. */
   const spans = columns.some((c) => c.colSpan) ? rowColSpans(columns, r) : undefined;
+  const linked = href !== undefined;
+  /* `onRowClick` manda; si no está, una fila con enlace lo sigue. En los dos casos, nunca al cerrar
+     una selección de texto ni desde un menú portaleado (`rowClickFires`). */
   const onRowClick = clickable
     ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
-          handlers.rowClick(r, e);
+        if (rowClickFires(e)) handlers.rowClick(r, e);
       }
-    : clickSelect
+    : linked && !clickSelect
       ? (e: MouseEvent<HTMLTableRowElement>) => {
-          if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
+          if (rowClickFires(e)) followRowLink(e);
         }
-      : undefined;
+      : clickSelect
+        ? (e: MouseEvent<HTMLTableRowElement>) => {
+            if (!e.currentTarget.contains(e.target as Node)) return;
+            if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
+          }
+        : undefined;
   const onRowKeyDown = clickable
     ? (e: KeyboardEvent<HTMLTableRowElement>) => {
         const key = { key: e.key, target: e.target, currentTarget: e.currentTarget };
@@ -141,10 +159,12 @@ function TableRowImpl<T, Id>({
     ? (e: MouseEvent<HTMLTableRowElement>) => {
         if (rangeSelect && e.shiftKey) e.preventDefault();
       }
-    : undefined;
+    : clickable || linked
+      ? rememberRowPointer
+      : undefined;
   const rowProps = mergeRowProps(getRowProps?.(r, index), {
     className:
-      `${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}${clickable ? " is-clickable" : ""}`.trim(),
+      `${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}${clickable ? " is-clickable" : ""}${linked ? " is-linked" : ""}`.trim(),
     style: rowHeight !== undefined ? { height: rowHeight } : undefined,
     tabIndex: clickable ? 0 : undefined,
     onClick: onRowClick,
@@ -191,7 +211,19 @@ function TableRowImpl<T, Id>({
         {columns.map((c, i) =>
           spans?.[i] === 0
             ? null
-            : bodyCell(c, i, r, layout, widths, text, handlers.copy, slots.cell, spans?.[i])
+            : bodyCell(
+                c,
+                i,
+                r,
+                layout,
+                widths,
+                text,
+                handlers.copy,
+                slots.cell,
+                spans?.[i],
+                c.key === linkKey ? cellLinkOf(href, handlers.navigate ?? undefined) : undefined,
+                expandable && i === 0
+              )
         )}
         {hasActions && (
           <td className={actColClass(layout)}>

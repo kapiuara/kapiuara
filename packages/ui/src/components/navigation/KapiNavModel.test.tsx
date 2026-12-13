@@ -60,6 +60,16 @@ describe("KapiNavRail", () => {
 });
 
 describe("KapiNavPanel", () => {
+  it("items and groups of the panel are one continuous list: the track keeps the list's own gap", () => {
+    // 2.21.0: el tramo llevaba `gap: inherit` y heredaba los 13px del panel, así que entre un ítem y
+    // un grupo (o dos grupos) quedaba ~12px más que entre dos ítems (medido en Chrome: 36px de ítem,
+    // 38px entre ítems, 49px entre grupos). Sin estilo propio usa el de `.kapi-ctxlist` (2px).
+    const { container } = renderKapi(<KapiNavPanel tree={TREE} currentId="vencidos" />);
+    const track = container.querySelector<HTMLElement>(".kapi-ctxpanel .kapi-ctxlist")!;
+    expect(track.querySelector(".kapi-panelgroup")).not.toBeNull();
+    expect(track.style.gap).toBe("");
+  });
+
   it("draws the children of the active rail item: groups open on the active leaf, items flat", async () => {
     const onSelect = vi.fn();
     const { user, container } = renderKapi(

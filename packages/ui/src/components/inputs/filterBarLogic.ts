@@ -53,3 +53,11 @@ export function filterBarVisibleCount(input: FilterBarFitInput): number {
   }
   return 0;
 }
+
+/**
+ * Ancho de un grupo sin caja propia (`pinned` en escritorio, con `display: contents`): la suma de
+ * sus cajas más las separaciones de la fila entre ellas.
+ */
+export function filterBarGroupWidth(widths: readonly number[], gap: number): number {
+  return widths.length === 0 ? 0 : sum(widths) + (widths.length - 1) * gap;
+}

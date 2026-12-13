@@ -482,7 +482,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
-- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros». **Regla de prioridad de la fila (2.20.0):** la búsqueda conserva un ancho mínimo (16rem, lo que pide un placeholder largo) y crece; siguen los `pinned`; «Limpiar filtros» y las `actions` quedan al final de la primera fila, alineadas a la derecha; los `children` entran en orden mientras quepan y los que no caben pasan al panel de «Más filtros» (el botón aparece aunque no haya `more`), en vez de bajar a un segundo renglón desordenado. La barra se mide a sí misma (no la ventana), así que vale igual en un panel angosto. Si bajar de renglón es inevitable (una barra más angosta que búsqueda + acciones), los renglones se apilan desde arriba y cada uno centra lo suyo. Un filtro que pasa al panel se vuelve a montar ahí: con filtros controlados no se pierde nada.
+- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros». **Regla de prioridad de la fila (2.20.0):** la búsqueda conserva un ancho mínimo (16rem, lo que pide un placeholder largo) y crece; siguen los `pinned`; «Limpiar filtros» y las `actions` quedan al final de la primera fila, alineadas a la derecha; los `children` entran en orden mientras quepan y los que no caben pasan al panel de «Más filtros» (el botón aparece aunque no haya `more`), en vez de bajar a un segundo renglón desordenado. La barra se mide a sí misma (no la ventana), así que vale igual en un panel angosto. Si bajar de renglón es inevitable (una barra más angosta que búsqueda + acciones), los renglones se apilan desde arriba y cada uno centra lo suyo. Un filtro que pasa al panel se vuelve a montar ahí: con filtros controlados no se pierde nada. **2.21.0:** cada `pinned` toma el ancho de su rótulo y su valor y nunca se encoge hasta perderlo (antes un `KapiField minWidth` al lado dejaba otro select en «Plan: |»); en ancho de escritorio el contenedor `pinned` no tiene caja propia (`display: contents`), así que su parte de `classNames` no pinta fondo ni borde ahí. Una barra dentro de otra avisa en desarrollo: usa una sola y pásale `search`, `more` y `actions`.
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
@@ -3238,10 +3238,32 @@ y un botón que invierte la dirección), no con una píldora por columna. La opc
 ### Fila clickeable → detalle
 
 `onRowClick(row, event)` abre la fila con un clic o con Enter: la fila pasa a ser enfocable con Tab y lleva
-cursor de mano. No se dispara cuando el clic cae en un control de la fila (checkbox, expansor, ⋯, botones de
-`actions`, enlaces, campos) ni cuando la persona está seleccionando texto para copiarlo. Con `rowSelect`, el clic
+cursor de mano, fondo al pasar el puntero y anillo de foco. No se dispara cuando el clic cae en un control de la
+fila (checkbox, expansor, ⋯, botones de `actions`, enlaces, campos), ni en un menú portaleado de la fila (React
+hace burbujear su clic hasta el `<tr>`), ni cuando el clic cierra una selección de texto: hay texto elegido
+dentro de la fila o el puntero se movió más de 5px entre apretar y soltar. El texto de las celdas sigue
+seleccionable, así se puede copiar un documento. Con `rowSelect`, el clic
 abre y la selección queda en el checkbox: un mismo clic no abre y tilda a la vez. Funciona igual en `virtual`, en
 tarjetas (`mobileCards`), con expansión y con columnas fijas, y `KapiDataTable` acepta las mismas dos props.
+
+**Enlace a la ficha (`getRowHref`, 2.21.0).** `getRowHref(row)` devuelve la dirección del detalle (o
+`undefined`, sin enlace). La celda principal —la primera columna visible, u otra con `linkColumn`— lleva un
+`<a href>` de verdad (`.kapi-rowlink`): Ctrl/Cmd o el botón del medio abren otra pestaña sin JS, y el lector de
+pantalla lo anuncia como enlace. Un clic izquierdo simple pasa por `onRowNavigate(href, event)`, con
+`preventDefault` ya hecho, para que un router de SPA navegue; sin él, el enlace navega solo. Un clic en el
+resto de la fila sigue el enlace, salvo que haya `onRowClick`, que manda. La celda no debe traer otro enlace
+en su `render` (un `<a>` dentro de otro no es válido). Igual en `KapiDataTable`.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={personas}
+  getRowHref={(p) => `/personas/${p.id}`}
+  onRowNavigate={(href) => navigate({ to: href })}
+/>
+```
+
+`rowMenu` que devuelve una lista vacía para una fila no dibuja su botón ⋯.
 
 `getRowProps(row, index)` pone atributos propios en cada fila (`className`, `style`, `data-*`, `title`,
 handlers): la clase se une a las de la tabla, el estilo se mezcla (el alto de la fila virtual manda) y los

@@ -558,6 +558,34 @@ export const DataDemo = () => {
             r.promedio === null ? { "data-sin-promedio": true, title: "Sin promedio cargado" } : {}
           }
         />
+        <p className="demo-doc">
+          <code>getRowHref</code>: la primera columna lleva un enlace de verdad a la ficha. Ctrl/Cmd o el
+          botón del medio abren otra pestaña; un clic simple pasa por <code>onRowNavigate</code> (acá abre el
+          mismo detalle, como haría un router). Un clic en el resto de la fila sigue el enlace, y arrastrar
+          para copiar un documento no navega. Una fila sin acciones no dibuja el botón ⋯.
+        </p>
+        <KapiTable
+          card
+          keyField="id"
+          columns={[
+            {
+              key: "nombre",
+              label: "Nombre",
+              width: 200,
+              sticky: true,
+              secondary: (r: Participante) => `Exp. ${r.expediente}`
+            },
+            { key: "especialidad", label: "Especialidad" },
+            { key: "ingreso", label: "Ingreso" }
+          ]}
+          rows={small.slice(0, 5)}
+          maxHeight={360}
+          mobileCards
+          getRowHref={(r) => `#ficha-${r.id}`}
+          onRowNavigate={(href) => setDetailRow(small.find((r) => `#ficha-${r.id}` === href) ?? null)}
+          rowMenu={(r) => (r.promedio === null ? [] : rowMenu(r))}
+          renderSubComponent={(r) => <p style={{ margin: 0 }}>Ingresó el {r.ingreso}.</p>}
+        />
         <KapiOffcanvas
           open={detailRow !== null}
           onClose={() => setDetailRow(null)}

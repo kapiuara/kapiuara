@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { filterBarRowWidth, filterBarVisibleCount, type FilterBarFitInput } from "./filterBarLogic";
+import {
+  filterBarGroupWidth,
+  filterBarRowWidth,
+  filterBarVisibleCount,
+  type FilterBarFitInput
+} from "./filterBarLogic";
 
 // Búsqueda a su mínimo (256) y una acción (140); tres filtros de 150, botón de 120, gaps de 8.
 const base: FilterBarFitInput = {
@@ -44,5 +49,17 @@ describe("filterBarVisibleCount", () => {
 
   it("without a measure (no layout) keeps every filter", () => {
     expect(filterBarVisibleCount({ ...base, available: 0 })).toBe(3);
+  });
+});
+
+describe("filterBarGroupWidth", () => {
+  it("adds the boxes of a group and the gaps between them (pinned without a box of its own)", () => {
+    expect(filterBarGroupWidth([240, 139], 8)).toBe(387);
+  });
+  it("one box has no gap", () => {
+    expect(filterBarGroupWidth([120], 8)).toBe(120);
+  });
+  it("an empty group takes no room", () => {
+    expect(filterBarGroupWidth([], 8)).toBe(0);
   });
 });
