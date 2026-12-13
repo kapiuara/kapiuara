@@ -15,6 +15,7 @@ import type { KapiMenuItem } from "../../src/components/overlays/KapiContextMenu
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
 import { KapiCluster } from "../../src/components/layout/KapiCluster";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
+import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { DemoPage } from "./DemoPage";
 
 type Participante = {
@@ -163,6 +164,103 @@ const SubcuentasAsync = ({ cuenta }: { cuenta: Cuenta }) => {
   }
   return <KapiTable columns={SUB_COLS} rows={data} maxHeight={240} />;
 };
+
+/* --- Tarjetas a ancho de celular (390px): la caja angosta activa el modo tarjeta por container query --- */
+type Solicitud = { id: number; nombre: string; estado: string };
+
+const SOLICITUDES: Solicitud[] = [
+  { id: 1041, nombre: "Constancia de estudios con legalización para el exterior", estado: "Pendiente" },
+  { id: 1042, nombre: "Reválida de materias", estado: "Aprobada" }
+];
+
+/* Tres columnas `shrink` de datos («ID», «Estado», «Ver»): sólo «Ver», que es un botón, sube a la
+   cabecera de la tarjeta. «ID» y «Estado» quedan como campos con su rótulo. */
+const SOLICITUD_COLS: KapiTableColumn<Solicitud>[] = [
+  { key: "nombre", label: "Solicitud" },
+  { key: "id", label: "ID", shrink: true },
+  { key: "estado", label: "Estado", shrink: true, render: (r) => <KapiBadge>{r.estado}</KapiBadge> },
+  {
+    key: "ver",
+    label: "Ver",
+    shrink: true,
+    render: (r) => (
+      <KapiButton size="sm" variant="ghost" aria-label={`Ver ${r.nombre}`}>
+        Ver
+      </KapiButton>
+    )
+  }
+];
+
+/* Una columna de sólo un botón (borrar) sin expansor: comparte el renglón con el título. */
+const BORRABLE_COLS: KapiTableColumn<Solicitud>[] = [
+  { key: "nombre", label: "Solicitud" },
+  { key: "id", label: "ID", shrink: true },
+  {
+    key: "borrar",
+    label: "",
+    shrink: true,
+    render: (r) => (
+      <KapiIconButton
+        aria-label={`Borrar ${r.nombre}`}
+        tone="danger"
+        variant="ghost"
+        icon={<Trash2 size={16} />}
+      />
+    )
+  }
+];
+
+/* `KapiDataTable` que no entra en su área (720px): las celdas de datos parten líneas y la columna
+   del botón queda a la vista, sin scroll horizontal (`kapi-table2--fit`, el mismo de KapiTable). */
+type Unidad = { id: number; unidad: string; responsable: string; correo: string };
+
+const UNIDADES: Unidad[] = [
+  {
+    id: 1,
+    unidad: "Facultad de Humanidades y Ciencias de la Educación",
+    responsable: "María Fernanda Rodríguez Etcheverry",
+    correo: "secretaria.humanidades@ejemplo.edu"
+  },
+  {
+    id: 2,
+    unidad: "Departamento de Administración y Finanzas",
+    responsable: "Juan Pablo Martínez",
+    correo: "administracion@ejemplo.edu"
+  }
+];
+
+const UNIDAD_COLS: KapiTableColumn<Unidad>[] = [
+  { key: "unidad", label: "Unidad" },
+  { key: "responsable", label: "Responsable" },
+  { key: "correo", label: "Correo" }
+];
+
+const FitDataTable = () => (
+  <div className="demo-fit">
+    <KapiDataTable
+      columns={UNIDAD_COLS}
+      rows={UNIDADES}
+      actions={(r) => (
+        <KapiButton size="sm" variant="ghost" aria-label={`Ver detalle de ${r.unidad}`}>
+          Ver detalle
+        </KapiButton>
+      )}
+    />
+  </div>
+);
+
+const PhoneCards = () => (
+  <div className="demo-phone">
+    <KapiTable
+      keyField="id"
+      columns={SOLICITUD_COLS}
+      rows={SOLICITUDES.slice(0, 1)}
+      mobileCards
+      renderSubComponent={(r) => <p className="demo-doc">Solicitud {r.id}.</p>}
+    />
+    <KapiTable keyField="id" columns={BORRABLE_COLS} rows={SOLICITUDES.slice(0, 1)} mobileCards />
+  </div>
+);
 
 const TABS: KapiTabItem[] = [
   { id: "full", label: "Completa" },
@@ -615,6 +713,8 @@ export const DataDemo = () => {
       title="Tabla"
       subtitle="KapiTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
     >
+      <PhoneCards />
+      <FitDataTable />
       <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
       {panels[tab]}
     </DemoPage>

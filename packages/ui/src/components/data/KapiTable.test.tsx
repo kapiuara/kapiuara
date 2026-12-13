@@ -1344,6 +1344,17 @@ describe("KapiTable panel Columnas: lado y alto (pins T14)", () => {
     expect(down.style.maxHeight).toBe("360px");
   });
 
+  it("se portalea a la raíz con position fixed: ningún overflow de la tarjeta o el split lo recorta", async () => {
+    const top = window.innerHeight - 60;
+    const panel = await openAt(top, top + 36);
+    expect(panel.closest(".kapi-tabletools, .kapi-table-shell")).toBeNull();
+    expect(panel.closest(".kapi")).not.toBeNull();
+    expect(panel.style.position).toBe("fixed");
+    expect(panel.style.top).toBe("auto");
+    // jsdom no tiene layout: la caja fixed cae a `innerHeight`, así que termina justo sobre el botón.
+    expect(panel.style.bottom).toBe("60px");
+  });
+
   it("un píxel menos que 360 cómodos pero menos lugar arriba: sigue abajo", async () => {
     const bottom = window.innerHeight - 375;
     const panel = await openAt(bottom - 36, bottom);

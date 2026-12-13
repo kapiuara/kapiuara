@@ -49,6 +49,7 @@ import {
   type KapiTableSortState
 } from "./tableLogic";
 import { useRowKeyWarning } from "./useRowKeyWarning";
+import { useFitColumns } from "./useFitColumns";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
 import type {
@@ -253,6 +254,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(wrapRef, columns);
+  // Con desborde horizontal las celdas de datos parten líneas para entrar: el mismo hook que KapiTable.
+  const fitColumns = useFitColumns(wrapRef, true, columns);
 
   const colSpan = columns.length + (hasActions ? 1 : 0);
 
@@ -375,7 +378,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
               "kapi-table2",
               density === "card" && "kapi-table2--card",
               rowHover && "kapi-table2--hover",
-              !striped && "kapi-table2--plain"
+              !striped && "kapi-table2--plain",
+              fitColumns && "kapi-table2--fit"
             )
           )}
         >

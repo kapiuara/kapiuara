@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## 2.24.0 — 2026-12-13
+
+Problemas que se vieron en consumidores reales sobre la 2.23.0.
+
+### Cambiado
+
+- **La cabecera de la tarjeta (`mobileCards`, `KapiTable` y `KapiDataTable`) ya no se lleva las columnas
+  `shrink` de datos.** Desde la 2.22 toda celda `shrink` subía a la cabecera, al lado de la primera
+  columna; con tres («ID», «Estado», «Ver») el título quedaba en una letra por renglón a 390px. Ahora
+  sólo sube una celda con sólo botones de la librería (`KapiButton`, `KapiIconButton`, `KapiMenuButton`);
+  una `shrink` de datos queda en el cuerpo como campo con su rótulo.
+- **La cabecera es el título de la tarjeta:** sin el rótulo «COLUMNA» (le comía ~76px) y alineada al
+  inicio. Un nombre largo entra en dos renglones a 390px.
+- **Un botón ya no queda solo en un renglón vacío arriba de la tarjeta.** Sin expansor, una fila con un
+  botón en una celda (un tacho, «Ver») toma su primera celda de datos como título, que comparte el renglón
+  con el botón, igual que con expansor. La fila se reconoce por «una celda con un botón directo»: `:has()`
+  no se anida en CSS.
+
+### Arreglado
+
+- **El panel «Columnas» de `KapiTable` ya no lo recorta un ancestro.** Se dibujaba `absolute` dentro de la
+  barra de herramientas: en una tabla dentro de una tarjeta, en un split con lista lateral, debajo de
+  pestañas, a 1366px abría hacia arriba (correcto, no había lugar abajo) y el `overflow` del ancestro
+  dejaba ver sólo una franja blanca, así que no había forma de volver a mostrar una columna oculta.
+  Ahora se portalea a la raíz `.kapi` con `position: fixed`, como los otros overlays: el lado lo sigue
+  eligiendo el motor (`usePlacement`) y el panel se ata al borde del botón (lógica pura interna
+  `columnsPanelPosition`), así abierto hacia arriba termina justo sobre el botón aunque mida menos que el
+  estimado.
+
+### Agregado
+
+- **`KapiDataTable` ajusta sus columnas al ancho**, como `KapiTable` desde la 2.22 (el mismo hook,
+  `useFitColumns`): una tabla de 1077px en un área de 1062px cortaba el botón de la última columna sin
+  aviso. Si desborda, sus celdas de datos parten líneas (`kapi-table2--fit`) hasta entrar.
+
 ## 2.23.0 — 2026-12-13
 
 ### Agregado

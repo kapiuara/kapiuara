@@ -457,7 +457,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 ### Datos (17)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
-- **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta… `striped={false}` saca la cebra; `loading` avisa `aria-busy` y anuncia la carga aunque las filas de esqueleto no se lean; para una tabla que es la página, `maxHeight="none"` (el default `"58vh"` la hace una caja con scroll propio). En la columna de acciones un `KapiButton`/`KapiIconButton` conserva su `tone` y `variant`.
+- **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta… `striped={false}` saca la cebra; `loading` avisa `aria-busy` y anuncia la carga aunque las filas de esqueleto no se lean; para una tabla que es la página, `maxHeight="none"` (el default `"58vh"` la hace una caja con scroll propio). En la columna de acciones un `KapiButton`/`KapiIconButton` conserva su `tone` y `variant`. Igual que `KapiTable` (2.24.0), si la tabla desborda su área sus celdas de datos parten líneas para entrar (`kapi-table2--fit`), así la columna de acciones no sale de cuadro; en tarjeta, la misma cabecera que `KapiTable`.
 - **`KapiEventCalendar`** — Calendario de eventos: un mes con lo que pasa cada día, y una lista del mismo mes.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
@@ -471,7 +471,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSheetHeaderCell`** — Celda de encabezado (`<th>`) de una columna o de una fila.
 - **`KapiSheetRow`** — Fila de la tabla (`<tr>`).
 - **`KapiSparkline`** — Línea de tendencia en miniatura, sin ejes ni leyenda, para meter al lado de un número.
-- **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po… Con `stale` las filas a la vista se atenúan (y la tabla avisa `aria-busy`) mientras llega una recarga en segundo plano, sin el esqueleto de `loading`. **`dockTools` (2.22.0, default `true`):** sin `filterable` y con un `KapiFilterBar` justo antes (hermano anterior), las herramientas de la tabla van al final de la fila de la barra en vez de quedar solas en un renglón; `dockTools={false}` las deja arriba. Si la tabla desborda su área, sus celdas de datos parten líneas para entrar (la columna fija ya no tapa a la de al lado). En tarjeta (`mobileCards`), una celda con sólo botones y las columnas `shrink` van en la cabecera de la tarjeta sin rótulo, y el «seleccionar todo» comparte renglón con «Ordenar por».
+- **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po… Con `stale` las filas a la vista se atenúan (y la tabla avisa `aria-busy`) mientras llega una recarga en segundo plano, sin el esqueleto de `loading`. **`dockTools` (2.22.0, default `true`):** sin `filterable` y con un `KapiFilterBar` justo antes (hermano anterior), las herramientas de la tabla van al final de la fila de la barra en vez de quedar solas en un renglón; `dockTools={false}` las deja arriba. Si la tabla desborda su área, sus celdas de datos parten líneas para entrar (la columna fija ya no tapa a la de al lado). En tarjeta (`mobileCards`), una celda con sólo botones (`KapiButton`, `KapiIconButton`, `KapiMenuButton`) va a la cabecera de la tarjeta sin rótulo; una columna `shrink` de datos («ID», «Estado») queda en el cuerpo como campo con su rótulo (2.24.0). La cabecera es el título de la tarjeta: la primera celda de datos, sin rótulo y alineada al inicio. La toma con expansor (`renderSubComponent`) y, sin expansor, cuando la fila tiene un botón en una celda, así el botón nunca queda solo en un renglón vacío. El «seleccionar todo» comparte renglón con «Ordenar por».
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
 
 ### Navegación (18)
@@ -3250,7 +3250,8 @@ ascendente/descendente y quitar orden (si es `sortable`), fijar a la izquierda o
 
 El panel «Columnas» arma cada grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) con
 `KapiChecklist`: Shift + click marca o desmarca un tramo, y se maneja entero con el teclado. Con más de 6
-columnas suma un buscador común que filtra las tres listas a la vez.
+columnas suma un buscador común que filtra las tres listas a la vez. Se dibuja en la raíz `.kapi` con
+`position: fixed` (2.24.0), atado al borde del botón: ningún `overflow` de una tarjeta o un split lo recorta.
 
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas

@@ -538,14 +538,14 @@
   .kapi-table-shell--card .kapi-tabletools {
     padding: var(--kapi-space-2) var(--kapi-space-3) var(--kapi-space-4);
   }
-  .kapi-tabletools .kapi-tabletools__menu {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
+  /* Se portalea a la raíz con `position: fixed` (KapiTableToolbar): sin ancestro `.kapi-tabletools`,
+     y los bordes los pone el componente, atados al botón. */
+  .kapi-tabletools__menu {
     min-width: 190px;
   }
   /* Panel "Columnas": buscador común + una lista tildable por grupo. Más alto que un menú porque
      apila hasta tres listas; cada una scrollea sola para que el buscador quede siempre a la vista. */
-  .kapi-tabletools .kapi-tabletools__columns {
+  .kapi-tabletools__columns {
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-3);
@@ -884,10 +884,11 @@
     .kapi-table2 tbody tr td.kapi-actcol {
       margin-inline-start: auto;
     }
-    /* Columnas de acción propias (una celda con sólo botones de la librería, `KapiButton` o `KapiMenuButton`: «Ver», «Editar»; un `<button>` suelto con estilo de enlace es un dato) y columnas `shrink`:
-       en la cabecera de la tarjeta, al final y sin rótulo, igual que las acciones de la tabla. Como
-       un dato más se leían «VER … Ver» en un renglón propio, en un lugar distinto en cada tarjeta. */
-    .kapi-table2 tbody tr td.is-shrink:not(.kapi-actcol),
+    /* Columnas de acción propias (una celda con sólo botones de la librería, `KapiButton` o
+       `KapiMenuButton`: «Ver», «Editar», un tacho; un `<button>` suelto con estilo de enlace es un
+       dato): en la cabecera de la tarjeta, al final y sin rótulo, igual que las acciones de la
+       tabla. Una columna `shrink` de datos («ID», «Estado») NO sube: queda como campo con su
+       rótulo. Subían las dos, y tres `shrink` le dejaban al título una letra por renglón a 390px. */
     .kapi-table2
       tbody
       tr
@@ -898,7 +899,6 @@
       padding-top: 0;
       padding-bottom: 0;
     }
-    .kapi-table2 tbody td.is-shrink[data-label]::before,
     .kapi-table2
       tbody
       td:has(> :is(.kapi-btn, .kapi-menubtn)):not(
@@ -907,7 +907,11 @@
       content: none;
     }
     /* Varias en la cabecera: sólo la primera empuja al final; las que siguen van pegadas. */
-    .kapi-table2 tbody tr td.is-shrink ~ td:is(.is-shrink, .kapi-actcol),
+    .kapi-table2
+      tbody
+      tr
+      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
+      ~ td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn))),
     .kapi-table2 tbody tr td:has(> :is(.kapi-btn, .kapi-menubtn)) ~ td.kapi-actcol {
       margin-inline-start: 0;
     }
@@ -922,6 +926,36 @@
     .kapi-table2 tbody tr td.kapi-cardhead {
       order: -2;
       flex: 1 1 0;
+      justify-content: flex-start;
+      text-align: start !important;
+    }
+    /* Sin expansor, una fila con un botón de la librería en una celda (la acción que sube a la
+       cabecera) toma su primera celda de datos como título: si no, el botón quedaba solo en un
+       renglón vacío arriba de la tarjeta. Regla aparte y no en la lista de arriba: `:has()` no se
+       anida, y una lista con un selector inválido se descarta entera. Por lo mismo la fila se
+       reconoce por «una celda con un botón directo», sin exigir que la celda tenga sólo botones. */
+    .kapi-table2
+      tbody
+      tr:has(> td > :is(.kapi-btn, .kapi-menubtn)):not(:has(> td.kapi-cardhead))
+      > td:nth-child(1 of [data-col]):not(
+        :has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
+      ) {
+      order: -2;
+      flex: 1 1 0;
+      justify-content: flex-start;
+      text-align: start !important;
+    }
+    /* La cabecera es el título de la tarjeta: sin el «COLUMNA» de los campos (le comía ~76px). */
+    .kapi-table2 tbody tr td.kapi-cardhead[data-label]::before {
+      content: none;
+    }
+    .kapi-table2
+      tbody
+      tr:has(> td > :is(.kapi-btn, .kapi-menubtn)):not(:has(> td.kapi-cardhead))
+      > td:nth-child(1 of [data-col]):not(
+        :has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
+      )[data-label]::before {
+      content: none;
     }
     .kapi-table2 tbody tr td.kapi-expandcol {
       order: 0;

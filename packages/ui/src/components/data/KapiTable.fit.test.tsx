@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiDataTable } from "./KapiDataTable";
 import { KapiTable } from "./KapiTable";
 import type { KapiTableColumn } from "./tableTypes";
 import { overflowsInline } from "./useFitColumns";
@@ -49,5 +50,19 @@ describe("KapiTable · columns fit the width", () => {
     expect(css).toMatch(
       /\.kapi-table2--fit tbody td:not\(\.is-shrink, \.is-sticky, \.kapi-cbcol, \.kapi-expandcol, \.kapi-actcol\) \{\s*white-space: normal;/
     );
+  });
+});
+
+describe("KapiDataTable · columns fit the width (same hook as KapiTable)", () => {
+  it("a table wider than its area lets its data cells wrap (kapi-table2--fit)", () => {
+    sizes(1077, 1062);
+    const { container } = renderKapi(<KapiDataTable columns={COLUMNS} rows={ROWS} />);
+    expect(container.querySelector("table")).toHaveClass("kapi-table2--fit");
+  });
+
+  it("a table that fits keeps the base layout", () => {
+    sizes(700, 800);
+    const { container } = renderKapi(<KapiDataTable columns={COLUMNS} rows={ROWS} />);
+    expect(container.querySelector("table")).not.toHaveClass("kapi-table2--fit");
   });
 });

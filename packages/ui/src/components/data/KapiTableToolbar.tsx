@@ -7,6 +7,8 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { useDismiss } from "../../hooks/useDismiss";
 import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
+import { resolveKapiRoot } from "../../hooks/kapiRoot";
+import { computedStyleOf, docOf, winOf } from "../../hooks/ownerDocument";
 import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
 import { KapiInput } from "../inputs/KapiInput";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
@@ -16,7 +18,9 @@ import {
   COLUMNS_PANEL_ESTIMATE,
   COLUMNS_PANEL_PLACEMENT,
   columnsPanelMaxHeight,
+  columnsPanelPosition,
   csvHeaderOf,
+  type ColumnsPanelPosition,
   setSidePins,
   visibleColumnsOf,
   type KapiTableColumnPinning,
@@ -133,7 +137,9 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   });
   /* Apila hasta tres listas: abre hacia el lado con más lugar (en el celular el botón suele quedar abajo)
      y recorta el alto a ese lugar para no salirse de la ventana. El lado sale del motor (alto estimado,
-     sin medir: el real ya viene recortado); el CSS lo posiciona con `kapi-dropdown__menu--up`. */
+     sin medir: el real ya viene recortado). El panel se portalea a la raíz `.kapi` con `position:
+     fixed` atado al borde del botón (`columnsPanelPosition`): absoluto dentro de la barra lo recortaba
+     el `overflow` de una tarjeta o de un split, y abierto hacia arriba quedaba una franja blanca. */
   const { placement: columnsPlacement } = usePlacement({
     open: toggleOpen,
     anchor: columnsButtonRef,
@@ -146,13 +152,25 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   const columnsSide = columnsPlacement?.side === "top" ? "top" : "bottom";
   // El alto se mide después de ubicar (antes del paint), nunca durante el render.
   const [columnsMaxHeight, setColumnsMaxHeight] = useState(560);
+  const [columnsPosition, setColumnsPosition] = useState<ColumnsPanelPosition | null>(null);
   useLayoutEffect(() => {
     const side = columnsPlacement?.side;
-    const r = side ? columnsButtonRef.current?.getBoundingClientRect() : undefined;
-    if (side && r)
-      setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport(columnsButtonRef.current).height));
+    const button = columnsButtonRef.current;
+    const r = side ? button?.getBoundingClientRect() : undefined;
+    if (!side || !button || !r) return;
+    setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport(button).height));
+    // La caja de `position: fixed` es la ventana sin sus barras de scroll (jsdom no tiene layout: 0).
+    const root = docOf(button)?.documentElement;
+    const view = winOf(button) ?? window;
+    const box = {
+      width: root?.clientWidth || view.innerWidth,
+      height: root?.clientHeight || view.innerHeight
+    };
+    setColumnsPosition(columnsPanelPosition(side, r, box, computedStyleOf(button).direction === "rtl"));
   }, [columnsPlacement]);
   const openColumnsPanel = () => setToggleOpen(true);
+  // Raíz `.kapi` del botón (tema, densidad, dirección): ahí va el panel, fuera de todo overflow.
+  const columnsRoot = toggleOpen ? resolveKapiRoot(columnsWrapRef.current) : null;
   useEffect(() => {
     if (toggleOpen) columnsPanelRef.current?.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
   }, [toggleOpen]);
@@ -237,69 +255,76 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
               {...slot(TABLE_SLOTS, "toolbarChevron", classNames)}
             />
           </button>
-          {toggleOpen && (
-            <>
-              <div
-                {...slot(TABLE_SLOTS, "columnsBackdrop", classNames)}
-                onClick={() => closeColumnsPanel(false)}
-              />
-              <div
-                ref={columnsPanelRef}
-                {...slot(
-                  TABLE_SLOTS,
-                  "columnsMenu",
-                  classNames,
-                  `kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsSide === "top" ? "up" : "down"} kapi-tabletools__columns`
-                )}
-                style={{ maxHeight: columnsMaxHeight }}
-                role="dialog"
-                aria-label={text.columns}
-              >
-                {columnsSearchable && (
-                  <KapiInput
-                    type="search"
-                    className="kapi-tabletools__colsearch"
-                    aria-label={text.searchColumns}
-                    placeholder={text.searchColumns}
-                    spellCheck={false}
-                    startIcon={<Search />}
-                    clearable
-                    value={columnsQuery}
-                    onChange={(e) => setColumnsQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowDown" || e.key === "Enter") {
-                        e.preventDefault();
-                        columnsPanelRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
-                      }
-                    }}
-                  />
-                )}
-                {columnToggle && (
-                  <KapiChecklist
-                    items={hideableColumns.map(columnChecklistItem)}
-                    value={hideableColumns.filter((c) => visibility[c.key] !== false).map((c) => c.key)}
-                    onChange={onShownColumnsChange}
-                    query={columnsQuery}
-                    searchable={false}
-                    // Sin fijado, la lista va sin título, como el menú de siempre.
-                    {...(columnPinning ? { label: text.showColumns } : { "aria-label": text.columns })}
-                  />
-                )}
-                {columnPinning &&
-                  (["left", "right"] as const).map((side) => (
+          {toggleOpen &&
+            columnsRoot &&
+            createPortal(
+              <>
+                <div
+                  {...slot(TABLE_SLOTS, "columnsBackdrop", classNames)}
+                  onClick={() => closeColumnsPanel(false)}
+                />
+                <div
+                  ref={columnsPanelRef}
+                  {...slot(
+                    TABLE_SLOTS,
+                    "columnsMenu",
+                    classNames,
+                    `kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsSide === "top" ? "up" : "down"} kapi-tabletools__columns`
+                  )}
+                  style={{
+                    maxHeight: columnsMaxHeight,
+                    position: "fixed",
+                    ...columnsPosition
+                  }}
+                  role="dialog"
+                  aria-label={text.columns}
+                >
+                  {columnsSearchable && (
+                    <KapiInput
+                      type="search"
+                      className="kapi-tabletools__colsearch"
+                      aria-label={text.searchColumns}
+                      placeholder={text.searchColumns}
+                      spellCheck={false}
+                      startIcon={<Search />}
+                      clearable
+                      value={columnsQuery}
+                      onChange={(e) => setColumnsQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowDown" || e.key === "Enter") {
+                          e.preventDefault();
+                          columnsPanelRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+                        }
+                      }}
+                    />
+                  )}
+                  {columnToggle && (
                     <KapiChecklist
-                      key={side}
-                      label={side === "left" ? text.pinColumns : text.pinColumnsRight}
-                      items={visibleColumnsOf(columns, visibility).map(columnChecklistItem)}
-                      value={pinned[side]}
-                      onChange={(keys) => onPinnedChange(setSidePins(pinned, side, keys))}
+                      items={hideableColumns.map(columnChecklistItem)}
+                      value={hideableColumns.filter((c) => visibility[c.key] !== false).map((c) => c.key)}
+                      onChange={onShownColumnsChange}
                       query={columnsQuery}
                       searchable={false}
+                      // Sin fijado, la lista va sin título, como el menú de siempre.
+                      {...(columnPinning ? { label: text.showColumns } : { "aria-label": text.columns })}
                     />
-                  ))}
-              </div>
-            </>
-          )}
+                  )}
+                  {columnPinning &&
+                    (["left", "right"] as const).map((side) => (
+                      <KapiChecklist
+                        key={side}
+                        label={side === "left" ? text.pinColumns : text.pinColumnsRight}
+                        items={visibleColumnsOf(columns, visibility).map(columnChecklistItem)}
+                        value={pinned[side]}
+                        onChange={(keys) => onPinnedChange(setSidePins(pinned, side, keys))}
+                        query={columnsQuery}
+                        searchable={false}
+                      />
+                    ))}
+                </div>
+              </>,
+              columnsRoot
+            )}
         </div>
       )}
     </div>
