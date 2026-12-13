@@ -143,9 +143,9 @@ describe("KapiTable · acciones propias en la tarjeta", () => {
   const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8");
   const cards = css.slice(css.indexOf("@container kapi-table (max-width: 599px)"));
 
-  it("una celda de sólo botones y una columna `shrink` van a la cabecera de la tarjeta", () => {
-    expect(cards).toMatch(/td\.is-shrink:not\(\.kapi-actcol\),[\s\S]*?\{\s*order: -1;/);
+  it("una celda de sólo botones va a la cabecera de la tarjeta; una columna `shrink` de datos no", () => {
     expect(cards).toMatch(/td:has\(> :is\(\.kapi-btn, \.kapi-menubtn\)\)/);
+    expect(cards).not.toMatch(/td\.is-shrink/);
   });
 
   it("un <button> suelto (un número con estilo de enlace) sigue siendo un dato con su rótulo", () => {
@@ -153,7 +153,7 @@ describe("KapiTable · acciones propias en la tarjeta", () => {
   });
 
   it("y sin rótulo: el «columna:» de la tarjeta no se dibuja para ellas", () => {
-    expect(cards).toMatch(/td\.is-shrink\[data-label\]::before,[\s\S]*?\{\s*content: none;/);
+    expect(cards).toMatch(/\)\[data-label\]::before \{\s*content: none;/);
   });
 
   it("el rótulo de «Ordenar por» dentro de la celda de selección no se estira (`.kapi-cbcol label`)", () => {

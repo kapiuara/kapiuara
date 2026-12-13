@@ -22,6 +22,7 @@ import {
   COLUMNS_PANEL_ESTIMATE,
   COLUMNS_PANEL_PLACEMENT,
   columnsPanelMaxHeight,
+  columnsPanelPosition,
   compareSortValues,
   computePagination,
   computeStickyOffsets,
@@ -915,5 +916,38 @@ describe("isBoundedColumn", () => {
   it("una columna común, o fija sin ancho, crece con su contenido", () => {
     expect(isBoundedColumn({ key: "persona", width: 250 }, {})).toBe(false);
     expect(isBoundedColumn({ key: "persona", sticky: true }, {})).toBe(false);
+  });
+});
+
+/*
+ * 2.24.0: el panel "Columnas" se portalea a la raíz `.kapi` con `position: fixed`. Absoluto dentro de
+ * la barra lo recortaba cualquier ancestro con `overflow` (una tarjeta, un split con lista lateral):
+ * abierto hacia arriba quedaba una franja blanca. El motor elige el lado; el panel se ata al borde del
+ * botón (no a un tamaño estimado), así un panel más bajo o más ancho que el estimado no se despega.
+ */
+describe("columnsPanelPosition", () => {
+  const button = { top: 400, bottom: 436, left: 900, right: 1000 };
+  const viewport = { width: 1366, height: 650 };
+  it("abajo: arranca en el pie del botón, alineado a su borde final", () => {
+    expect(columnsPanelPosition("bottom", button, viewport, false)).toEqual({
+      top: 436,
+      bottom: "auto",
+      left: "auto",
+      right: 366
+    });
+  });
+  it("arriba: termina en el borde de arriba del botón (no en un alto estimado)", () => {
+    expect(columnsPanelPosition("top", button, viewport, false)).toEqual({
+      top: "auto",
+      bottom: 250,
+      left: "auto",
+      right: 366
+    });
+  });
+  it("en RTL el borde final es el izquierdo", () => {
+    expect(columnsPanelPosition("bottom", button, viewport, true)).toMatchObject({
+      left: 900,
+      right: "auto"
+    });
   });
 });

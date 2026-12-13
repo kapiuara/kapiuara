@@ -471,6 +471,33 @@ export const COLUMNS_PANEL_PLACEMENT = {
  */
 export const COLUMNS_PANEL_ESTIMATE = { width: 240, height: 370 } as const;
 
+/** Bordes `position: fixed` del panel "Columnas"; `"auto"` en los que no lo atan. */
+export type ColumnsPanelPosition = {
+  top: number | "auto";
+  bottom: number | "auto";
+  left: number | "auto";
+  right: number | "auto";
+};
+
+/**
+ * Dónde va el panel "Columnas", portaleado a la raíz con `position: fixed`, una vez que el motor
+ * (`usePlacement`) eligió el lado. Se ata al borde del botón y no a un tamaño estimado: abierto hacia
+ * arriba termina justo sobre el botón aunque mida menos que el estimado, y alineado al borde final
+ * aunque sea más ancho. El hueco con el botón lo pone el margen de `kapi-dropdown__menu--up/--down`.
+ * `viewport` es la caja de `position: fixed` (sin barras de scroll: `clientWidth`/`clientHeight`).
+ */
+export const columnsPanelPosition = (
+  side: KapiPopoverSide,
+  button: { top: number; bottom: number; left: number; right: number },
+  viewport: { width: number; height: number },
+  rtl: boolean
+): ColumnsPanelPosition => ({
+  top: side === "top" ? "auto" : button.bottom,
+  bottom: side === "top" ? viewport.height - button.top : "auto",
+  left: rtl ? button.left : "auto",
+  right: rtl ? "auto" : viewport.width - button.right
+});
+
 /** Alto máximo del panel "Columnas" en el lado elegido: el lugar hasta el borde, entre 220 y 560px. */
 export const columnsPanelMaxHeight = (
   side: KapiPopoverSide,
