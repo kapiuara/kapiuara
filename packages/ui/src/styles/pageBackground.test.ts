@@ -33,19 +33,19 @@ describe("fondo de la página antes de montar", () => {
   });
 
   it("claro por defecto: `html[data-theme]` lleva el fondo claro de la raíz", () => {
-    expect(decl("html[data-theme]", "background-color")).toBe(LIGHT_BG);
-    expect(decl("html[data-theme]", "color-scheme")).toBe("light");
+    expect(decl(":where(html[data-theme])", "background-color")).toBe(LIGHT_BG);
+    expect(decl(":where(html[data-theme])", "color-scheme")).toBe("light");
   });
 
   it('oscuro con `html[data-theme="dark"]`', () => {
-    expect(decl('html[data-theme="dark"]', "background-color")).toBe(DARK_BG);
-    expect(decl('html[data-theme="dark"]', "color-scheme")).toBe("dark");
+    expect(decl(':where(html[data-theme="dark"])', "background-color")).toBe(DARK_BG);
+    expect(decl(':where(html[data-theme="dark"])', "color-scheme")).toBe("dark");
   });
 
   it("`system` sigue a `prefers-color-scheme: dark`", () => {
     const media = "@media (prefers-color-scheme: dark)";
-    expect(decl('html[data-theme="system"]', "background-color", media)).toBe(DARK_BG);
-    expect(decl('html[data-theme="system"]', "color-scheme", media)).toBe("dark");
+    expect(decl(':where(html[data-theme="system"])', "background-color", media)).toBe(DARK_BG);
+    expect(decl(':where(html[data-theme="system"])', "color-scheme", media)).toBe("dark");
   });
 
   it("no toca un `<html>` sin `data-theme` (una isla no le pinta el fondo a su host)", () => {
@@ -55,6 +55,14 @@ describe("fondo de la página antes de montar", () => {
 
   it("el oscuro va después del claro (misma especificidad: decide el orden)", () => {
     const order = rules.map((r) => r.selector);
-    expect(order.indexOf('html[data-theme="dark"]')).toBeGreaterThan(order.indexOf("html[data-theme]"));
+    expect(order.indexOf(':where(html[data-theme="dark"])')).toBeGreaterThan(
+      order.indexOf(":where(html[data-theme])")
+    );
+  });
+
+  it("especificidad cero: el fondo de página que pinta la app le gana siempre", () => {
+    const pagina = rules.filter((r) => r.selector.includes("html[data-theme"));
+    expect(pagina.length).toBeGreaterThan(0);
+    for (const r of pagina) expect(r.selector).toMatch(/^:where\(html\[data-theme[^\]]*\]\)$/);
   });
 });
