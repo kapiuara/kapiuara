@@ -2,8 +2,13 @@
    --kapi-{rol}, -fg, -bg y -border (styles/kapi.css), que ya cubren claro y oscuro. */
 .kapi {
   /* ---------- KapiBadge ---------- */
+  /* `width: fit-content`: como hijo de una columna flex (un `KapiStack` en una celda) un badge con
+     ancho `auto` se estiraba a todo el ancho de la celda. Con un ancho propio no hay estiramiento, y
+     en una fila es el mismo ancho de siempre. */
   .kapi-badge {
     display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
     align-items: center;
     gap: var(--kapi-space-3);
     padding: var(--kapi-space-2) var(--kapi-space-5);

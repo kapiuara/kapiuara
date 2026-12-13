@@ -146,9 +146,12 @@
     color: var(--kapi-muted);
     cursor: not-allowed;
   }
+  /* El rótulo del chip nunca parte línea («Período / lectivo:»): se encoge el valor, con elipsis. */
   .kapisel__chiplabel {
+    flex: none;
     color: var(--kapi-muted);
     font-weight: 600;
+    white-space: nowrap;
   }
   .kapisel--chip .kapisel__values,
   .kapisel--chip .kapisel__combo,

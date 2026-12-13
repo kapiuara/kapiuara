@@ -143,7 +143,7 @@ export const KapiAlert = ({
         {title && <Titulo {...slot(ALERT_SLOTS, "title", classNames)}>{title}</Titulo>}
         {children && <div {...slot(ALERT_SLOTS, "message", classNames)}>{children}</div>}
       </div>
-      {action}
+      {action != null && action !== false && <div {...slot(ALERT_SLOTS, "action", classNames)}>{action}</div>}
       {onClose && (
         <KapiButton
           {...slot(ALERT_SLOTS, "close", classNames)}

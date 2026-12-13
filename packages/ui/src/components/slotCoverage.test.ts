@@ -430,6 +430,10 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     count: "kapi-filterbar__count",
     clear: "kapi-filterbar__clear",
     actions: "kapi-filterbar__actions",
+    tools: "kapi-filterbar__tools",
+    lead: "kapi-filterbar__lead",
+    overflow: "kapi-filterbar__overflow",
+    overflowMenu: "kapi-filterbar__overflow-menu",
     more: "kapi-filterbar__more"
   },
   accountMenu: {
@@ -746,7 +750,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     title: "kapi-pageheader__title",
     subtitle: "kapi-pageheader__subtitle",
     meta: "kapi-pageheader__meta",
-    actions: "kapi-pageheader__actions"
+    actions: "kapi-pageheader__actions",
+    overflow: "kapi-pageheader__overflow",
+    overflowMenu: "kapi-pageheader__overflow-menu"
   },
   alert: {
     root: "kapi-alert",
@@ -754,6 +760,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     body: "kapi-alert__body",
     title: "kapi-alert__title",
     message: "kapi-alert__msg",
+    action: "kapi-alert__action",
     close: "kapi-alert__close"
   },
   countdown: {

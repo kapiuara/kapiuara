@@ -36,7 +36,11 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
   // `kapi-ctxitem__label` es el selector con que la fila de reabrir lee la etiqueta del ítem activo
   // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja.
-  "components/layout/KapiContextSlot.tsx": ["components/layout/KapiPanelParts.css"]
+  "components/layout/KapiContextSlot.tsx": ["components/layout/KapiPanelParts.css"],
+  // `kapi-filterbar` y `kapi-filterbar__tools` son el selector con que KapiTable busca la barra de
+  // filtros que tiene justo antes para acoplar sus herramientas; la barra la dibuja `KapiFilterBar`,
+  // que trae su hoja.
+  "components/data/KapiTable.tsx": ["components/inputs/KapiFilterBar.css"]
 };
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");

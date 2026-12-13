@@ -25,6 +25,11 @@ export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlot
   title?: ReactNode;
   /** Etiqueta sobre la lista (`KapiPanelLabel`), p. ej. "Secciones". */
   listLabel?: ReactNode;
+  /**
+   * Un `currentId` con hijos (un área o un grupo) se resuelve a su primera hoja. Con `false` marca
+   * sólo el área: ningún ítem del panel queda activo (el grupo, si lo es, se abre). @default true
+   */
+  resolveToLeaf?: boolean | undefined;
   /** En el celular (drawer), cerrar el panel al cambiar de ítem dentro del mismo panel. @default true */
   closeOnSelect?: boolean | undefined;
   /** Contenido extra debajo de la lista (filtros, ayudas). */
@@ -81,13 +86,14 @@ export const KapiNavPanel = <Id extends string = string>({
   title,
   listLabel,
   closeOnSelect = true,
+  resolveToLeaf = true,
   children,
   open,
   defaultOpen,
   onOpenChange,
   ...rest
 }: KapiNavPanelProps<Id>) => {
-  const nav = deriveNav(tree, currentId);
+  const nav = deriveNav(tree, currentId, { resolveToLeaf });
   const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const hydrated = useHydrated();
   // Controlado hacia el slot para poder cerrar el drawer; arranca como el propio slot.
@@ -129,6 +135,7 @@ export const KapiNavPanel = <Id extends string = string>({
               badgeLabel={run.group.badgeLabel}
               items={(run.group.children ?? []).map(toGroupItem)}
               activeId={run.group.id === firstLevel ? secondLevel : undefined}
+              {...(run.group.id === firstLevel && secondLevel === undefined ? { defaultOpen: true } : {})}
               onSelect={select}
             />
           ) : (

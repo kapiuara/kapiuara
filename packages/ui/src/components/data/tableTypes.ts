@@ -471,6 +471,13 @@ export type KapiTableProps<
    */
   toolbar?: ReactNode | ((context: KapiTableContext<T, K>) => ReactNode) | undefined;
   /**
+   * Sin filtro propio (`filterable`), y con un `KapiFilterBar` justo antes de la tabla (hermano
+   * anterior en el DOM), las herramientas de la tabla (columnas, CSV, recargar, `toolbar`,
+   * `toolbarActions`) van al final de la fila de esa barra en vez de quedar solas en un renglón
+   * propio. `false` las deja siempre arriba de la tabla. @default true
+   */
+  dockTools?: boolean | undefined;
+  /**
    * Botones propios de la barra, antes de Recargar, CSV y columnas: async (spinner mientras corre) o
    * desplegables con `items` (separadores y títulos incluidos). Reciben el contexto visible.
    */

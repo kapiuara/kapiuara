@@ -112,3 +112,51 @@ describe("KapiTable.css · el modo tarjeta ordena con el select", () => {
     expect(cards).toMatch(/\.kapi-cardsort\s*\{[^}]*display: flex/);
   });
 });
+
+describe("KapiTable · «Ordenar por» con selección", () => {
+  it("con selección va en la celda de «seleccionar todo», no en un renglón aparte", async () => {
+    const { container } = renderKapi(
+      <KapiTable columns={columns} rows={rows} keyField="id" mobileCards selectable />
+    );
+    const select = screen.getByRole("combobox", { name: "Ordenar por" });
+    const head = select.closest("th.kapi-cbcol");
+    expect(head).not.toBeNull();
+    expect(within(head as HTMLElement).getByRole("checkbox")).toBeInTheDocument();
+    expect(container.querySelectorAll(".kapi-cardsort")).toHaveLength(1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin selección sigue arriba de la tabla, fuera de la cabecera", () => {
+    renderKapi(<KapiTable columns={columns} rows={rows} keyField="id" mobileCards />);
+    expect(screen.getByRole("combobox", { name: "Ordenar por" }).closest("thead")).toBeNull();
+  });
+});
+
+describe("KapiTable · tarjeta en una columna flex", () => {
+  it("una tabla `card` sin `fill` no se encoge (su mínimo automático es 0 por el overflow)", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8");
+    expect(css).toMatch(/\.kapi-table-shell--card:not\(\.kapi-table-shell--fill\)\s*\{\s*flex-shrink: 0;/);
+  });
+});
+
+describe("KapiTable · acciones propias en la tarjeta", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8");
+  const cards = css.slice(css.indexOf("@container kapi-table (max-width: 599px)"));
+
+  it("una celda de sólo botones y una columna `shrink` van a la cabecera de la tarjeta", () => {
+    expect(cards).toMatch(/td\.is-shrink:not\(\.kapi-actcol\),[\s\S]*?\{\s*order: -1;/);
+    expect(cards).toMatch(/td:has\(> :is\(\.kapi-btn, \.kapi-menubtn\)\)/);
+  });
+
+  it("un <button> suelto (un número con estilo de enlace) sigue siendo un dato con su rótulo", () => {
+    expect(cards).not.toMatch(/:is\(button,/);
+  });
+
+  it("y sin rótulo: el «columna:» de la tarjeta no se dibuja para ellas", () => {
+    expect(cards).toMatch(/td\.is-shrink\[data-label\]::before,[\s\S]*?\{\s*content: none;/);
+  });
+
+  it("el rótulo de «Ordenar por» dentro de la celda de selección no se estira (`.kapi-cbcol label`)", () => {
+    expect(cards).toMatch(/th\.kapi-cbcol > \.kapi-cardsort > \.kapi-cardsort__label \{\s*width: auto;/);
+  });
+});

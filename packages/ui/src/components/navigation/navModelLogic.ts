@@ -41,28 +41,44 @@ export const firstLeaf = <N extends KapiNavTreeLike<N>>(node: N): N => {
   return first ? firstLeaf(first) : node;
 };
 
+/** Opciones de `deriveNav`. */
+export type KapiDeriveNavOptions = {
+  /**
+   * Un id con hijos (un área del rail o un grupo del panel) se resuelve a su primera hoja. Con
+   * `false` queda en ese nodo: se marca sólo el área (y se abre el grupo), sin ningún ítem del panel
+   * activo, y las migas terminan ahí. Es lo que hace falta cuando la app manda una ruta huérfana
+   * (`/administrador/*`) al id de su área. @default true
+   */
+  resolveToLeaf?: boolean | undefined;
+};
+
 /**
  * Deriva rail activo, panel, grupos abiertos, hoja y migas desde el id actual (el de la URL). Un id con
- * hijos se resuelve a su primera hoja; un id desconocido da un estado vacío.
+ * hijos se resuelve a su primera hoja (salvo `resolveToLeaf: false`); un id desconocido da un estado
+ * vacío.
  */
 export const deriveNav = <N extends KapiNavTreeLike<N>>(
   tree: ReadonlyArray<N>,
-  currentId: string | null | undefined
+  currentId: string | null | undefined,
+  { resolveToLeaf = true }: KapiDeriveNavOptions = {}
 ): KapiNavState<N> => {
   const found = currentId == null ? null : findNavPath(tree, currentId);
   if (!found) return { path: [], railId: null, panel: null, openIds: [], leafId: null, breadcrumb: [] };
   // Un id con hijos baja por el primer hijo hasta su primera hoja (lo mismo que `firstLeaf`).
   const nodes: N[] = [...found];
-  for (let next = found[found.length - 1]!.children?.[0]; next; next = next.children?.[0]) nodes.push(next);
+  if (resolveToLeaf)
+    for (let next = found[found.length - 1]!.children?.[0]; next; next = next.children?.[0]) nodes.push(next);
   const rail = nodes[0]!;
-  const leaf = nodes[nodes.length - 1]!;
+  const last = nodes[nodes.length - 1]!;
+  // Sin resolver, un nodo con hijos no es una hoja: no hay ítem activo y su grupo (si lo es) se abre.
+  const isArea = !resolveToLeaf && (last.children?.length ?? 0) > 0;
   return {
     path: nodes.map((n) => n.id as N["id"]),
     railId: rail.id as N["id"],
     panel: rail.children?.length ? rail : null,
     // Entre el rail y la hoja: los nodos intermedios son los grupos del panel que la contienen.
-    openIds: nodes.slice(1, -1).map((n) => n.id as N["id"]),
-    leafId: leaf.id as N["id"],
+    openIds: (isArea ? nodes.slice(1) : nodes.slice(1, -1)).map((n) => n.id as N["id"]),
+    leafId: isArea ? null : (last.id as N["id"]),
     breadcrumb: nodes.map((n) => {
       const id = n.id as N["id"];
       return n.href === undefined ? { id, label: n.label } : { id, label: n.label, href: n.href };

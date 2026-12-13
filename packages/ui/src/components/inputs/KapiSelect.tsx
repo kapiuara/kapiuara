@@ -61,6 +61,10 @@ import { slot } from "../slotsLogic";
 import { SELECT_SLOTS } from "./selectSlots";
 import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 
+/** El valor entero como `title`, para cuando la elipsis lo corta (sólo si es texto o número). */
+const textTitle = (node: ReactNode): string | undefined =>
+  typeof node === "string" ? node : typeof node === "number" ? String(node) : undefined;
+
 export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
 
 /** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
@@ -866,7 +870,11 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         {searchable ? (
           <div className="kapisel__inputwrap">
             {!multiple && hasValue && !showQuery && (
-              <span {...slot(SELECT_SLOTS, "single", classNames)} aria-hidden="true">
+              <span
+                {...slot(SELECT_SLOTS, "single", classNames)}
+                aria-hidden="true"
+                title={textTitle(customValue ?? selected[0]?.label)}
+              >
                 {customValue ?? selected[0]?.label}
               </span>
             )}
@@ -896,7 +904,11 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
             onBlur={handleBlur}
           >
             {!multiple && hasValue && (
-              <span {...slot(SELECT_SLOTS, "single", classNames)} aria-hidden="true">
+              <span
+                {...slot(SELECT_SLOTS, "single", classNames)}
+                aria-hidden="true"
+                title={textTitle(customValue ?? selected[0]?.label)}
+              >
                 {customValue ?? selected[0]?.label}
               </span>
             )}

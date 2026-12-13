@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { badgeClasses } from "./KapiBadge";
 import type { KapiTone } from "../tone";
@@ -34,5 +37,13 @@ describe("badgeClasses", () => {
     expect(badgeClasses({ tone: "success", variant: "plain" })).toBe(
       "kapi-badge kapi-badge--success kapi-badge--plain kapi-badge--md"
     );
+  });
+});
+
+describe("KapiBadge · ancho", () => {
+  it("se ajusta a su contenido también dentro de una columna flex (no se estira)", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "display.css"), "utf8");
+    const rule = css.slice(css.indexOf(".kapi-badge {"), css.indexOf("}", css.indexOf(".kapi-badge {")));
+    expect(rule).toMatch(/width: fit-content/);
   });
 });

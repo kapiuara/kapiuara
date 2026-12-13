@@ -17,9 +17,11 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
-import { filterBarGroupWidth, filterBarVisibleCount } from "./filterBarLogic";
+import { filterBarGroupWidth, filterBarPhoneActions, filterBarVisibleCount } from "./filterBarLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
 
 export type KapiFilterBarLabels = {
   /** Accessible name of the group. */
@@ -29,14 +31,20 @@ export type KapiFilterBarLabels = {
   /** Toggle text on a phone, where it opens every filter. */
   filters: string;
   clear: string;
+  /** Name of the ⋯ button that holds the secondary actions on a phone. */
+  moreActions: string;
 };
 
 export const DEFAULT_FILTER_BAR_LABELS: KapiFilterBarLabels = {
   region: "Filtros",
   more: "Más filtros",
   filters: "Filtros",
-  clear: "Limpiar filtros"
+  clear: "Limpiar filtros",
+  moreActions: "Más acciones"
 };
+
+/** Ancho de teléfono de la barra: el mismo corte que su CSS. */
+export const FILTER_BAR_PHONE_QUERY = "(max-width: 575px)";
 
 export type KapiFilterBarClassNames = KapiClassNames<"filterBar">;
 
@@ -57,7 +65,11 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   pinned?: ReactNode;
   /** Secondary filters: hidden until the toggle opens them, inside the same bar. */
   more?: ReactNode;
-  /** Actions of the screen (add, export…), at the end of the bar. */
+  /**
+   * Actions of the screen (add, export…), at the end of the bar. On a phone the LAST one (put the
+   * primary action last) stays in the row, as an icon when it has one, and the rest go behind a ⋯
+   * menu, so the bar keeps one row.
+   */
   actions?: ReactNode;
   /** How many filters are set: shown on the toggle, and shows the clear button when above zero. */
   activeCount?: number | undefined;
@@ -122,6 +134,8 @@ export function KapiFilterBar({
   }, [nested]);
   const [open, setOpen] = useState(defaultExpanded);
   const moreId = useId();
+  const phone = useMediaQuery(FILTER_BAR_PHONE_QUERY);
+  const phoneActions = phone ? filterBarPhoneActions(flattenActions(actions)) : null;
   const hasMore = more != null && more !== false;
   const items = Children.toArray(children);
   const hasPrimary = items.length > 0;
@@ -170,7 +184,13 @@ export function KapiFilterBar({
     const reserved = [
       ...(search ? [searchMin] : []),
       ...(pinnedWidth === undefined ? [] : [pinnedWidth]),
-      ...[".kapi-filterbar__clear", ".kapi-filterbar__actions"]
+      ...[
+        ".kapi-filterbar__clear",
+        ".kapi-filterbar__tools",
+        ".kapi-filterbar__actions",
+        ".kapi-filterbar__lead",
+        ".kapi-filterbar__overflow"
+      ]
         .map((sel) => main.querySelector(sel))
         .filter((el): el is Element => el !== null)
         .map(widthOf)
@@ -202,6 +222,10 @@ export function KapiFilterBar({
     if (!main || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => measure());
     ro.observe(main);
+    // Una tabla que acopla sus herramientas (`.kapi-filterbar__tools`) las monta después: la fila no
+    // cambia de ancho, pero el lugar que quedaba para los filtros sí.
+    const tools = main.querySelector(".kapi-filterbar__tools");
+    if (tools) ro.observe(tools);
     return () => ro.disconnect();
   }, [measure]);
   const inRow = items.slice(0, Math.min(visible, items.length));
@@ -261,7 +285,24 @@ export function KapiFilterBar({
               {tx.clear}
             </button>
           )}
-          {actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>}
+          {/* Donde una `KapiTable` justo debajo acopla sus herramientas (columnas, exportar): vacío
+              no ocupa lugar (`:empty`), así la fila es la misma sin tabla. */}
+          <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
+          {phoneActions === null
+            ? actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>
+            : phoneActions.lead !== null && (
+                <>
+                  <OverflowActions
+                    items={phoneActions.overflow}
+                    label={tx.moreActions}
+                    slots={{
+                      button: slot(FILTER_BAR_SLOTS, "overflow", classNames),
+                      menu: slot(FILTER_BAR_SLOTS, "overflowMenu", classNames)
+                    }}
+                  />
+                  <div {...slot(FILTER_BAR_SLOTS, "lead", classNames)}>{phoneActions.lead}</div>
+                </>
+              )}
         </div>
         {hasPanel && open && (
           <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>

@@ -115,11 +115,21 @@
     color: var(--kapi-ink-2);
     font-size: var(--kapi-fs-base);
   }
+  /* Una sola fila: las acciones que no entran pasan al menú ⋯ (las mide el componente), así ninguna
+     baja sola a un segundo renglón. */
   .kapi-pageheader__actions {
     display: flex;
     flex-shrink: 0;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--kapi-space-4);
+  }
+  /* El ⋯ con las acciones que no entran va primero: la principal queda al final de la fila. */
+  .kapi-pageheader__overflow {
+    order: -1;
+  }
+  .kapi-pageheader__overflow-menu {
+    max-width: calc(100vw - var(--kapi-space-16));
   }
   .kapi-pageheader--collapsed {
     padding: var(--kapi-space-4) var(--kapi-space-12);
@@ -149,9 +159,6 @@
   @container kapi-pageheader (max-width: 559px) {
     .kapi-pageheader--cq > .kapi-pageheader__main {
       flex-basis: 100%;
-    }
-    .kapi-pageheader__actions {
-      flex-wrap: wrap;
     }
     .kapi-pageheader__title {
       font-size: var(--kapi-fs-3xl);

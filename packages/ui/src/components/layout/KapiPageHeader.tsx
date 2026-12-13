@@ -1,14 +1,16 @@
-import { useLayoutEffect, useRef, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { maxTransitionMs } from "../overlays/dialogUtils";
-import { pageHeaderBox } from "./pageHeaderLogic";
+import { pageHeaderActionsInView, pageHeaderBox } from "./pageHeaderLogic";
+import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 import { KapiBreadcrumb, type KapiBreadcrumbItem } from "../navigation/KapiBreadcrumb";
 import type { KapiClassNames } from "../slotCatalog";
@@ -23,9 +25,23 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 export type KapiPageHeaderLabels = {
   /** Nombre accesible del botón de volver (`back`) cuando no trae `label`. */
   back: string;
+  /** Nombre del botón ⋯ con las acciones que no entran en la fila. */
+  moreActions: string;
 };
 
-export const DEFAULT_PAGE_HEADER_LABELS: KapiPageHeaderLabels = { back: "Volver" };
+export const DEFAULT_PAGE_HEADER_LABELS: KapiPageHeaderLabels = {
+  back: "Volver",
+  moreActions: "Más acciones"
+};
+
+/** Parte del ancho de la cabecera que se guarda para el título antes de dar lugar a las acciones. */
+const TITLE_SHARE = 0.4;
+/** Bajo este ancho la cabecera es angosta (el mismo corte que su container query). */
+const NARROW_WIDTH = 560;
+/** Ancho de teléfono: ahí la cabecera deja una sola acción a la vista, sin esperar a medir. */
+export const PAGE_HEADER_PHONE_QUERY = "(max-width: 575px)";
+/** Ancho del ⋯ mientras no se pudo medir. */
+const MORE_ESTIMATE = 40;
 
 /**
  * Acción de volver de `KapiPageHeader`: un botón sólo de ícono (flecha) al inicio, alineado con el
@@ -46,7 +62,7 @@ export type KapiPageHeaderBack = {
   label?: string | undefined;
 };
 
-/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `back`, `leading`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
+/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `back`, `leading`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta`, `actions`, `overflow` (el ⋯) y `overflowMenu`. */
 export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
 
 /**
@@ -83,7 +99,11 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   subtitle?: ReactNode;
   /** Datos breves bajo el subtítulo (fecha, responsable, contadores…). */
   meta?: ReactNode;
-  /** Acciones a la derecha (botones principales de la página). */
+  /**
+   * Acciones a la derecha (botones principales de la página). Van en una sola fila: las que no
+   * entran pasan a un menú ⋯ desde el principio, así que la principal va AL FINAL. En una cabecera
+   * angosta (teléfono) queda sólo la última y el ⋯.
+   */
   actions?: ReactNode;
   /** Etiqueta/estado inline junto al título. */
   chip?: ReactNode;
@@ -242,6 +262,19 @@ export function KapiPageHeader({
   ...rest
 }: KapiPageHeaderProps) {
   const tx = useLabels("pageHeader", DEFAULT_PAGE_HEADER_LABELS, labels);
+  /* ---- Acciones en una fila: cuántas (desde el final) entran; las demás van al menú ⋯ ---- */
+  const actionItems = flattenActions(actions);
+  const actionCount = actionItems.length;
+  const [inView, setInView] = useState(actionCount);
+  const phone = useMediaQuery(PAGE_HEADER_PHONE_QUERY);
+  // Ancho medido de cada acción (por posición): las que están en el menú no se pueden medir.
+  const actionWidths = useRef<number[]>([]);
+  const lastActionCount = useRef(actionCount);
+  if (lastActionCount.current !== actionCount) {
+    lastActionCount.current = actionCount;
+    actionWidths.current = [];
+    setInView(actionCount);
+  }
   const hero = variant === "hero";
   const plain = variant === "plain";
   const hasLeading = leading !== undefined && leading !== null && leading !== false;
@@ -354,6 +387,55 @@ export function KapiPageHeader({
     };
   }, [isCollapsed]);
 
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || actionCount < 2) return undefined;
+    const fit = () => {
+      const box = header.querySelector(":scope > .kapi-pageheader__actions");
+      if (!box) return;
+      const shown = Array.from(box.children).filter((el) => !el.classList.contains("kapi-overflow"));
+      const n = lastActionCount.current;
+      shown.forEach((el, i) => {
+        actionWidths.current[n - shown.length + i] = el.getBoundingClientRect().width;
+      });
+      // Una acción que nunca se midió: se muestran todas una vez para medirla.
+      if (actionWidths.current.filter((w) => w !== undefined).length < n) {
+        setInView(n);
+        return;
+      }
+      const style = computedStyleOf(header);
+      const width =
+        header.getBoundingClientRect().width -
+        (parseFloat(style.paddingLeft) || 0) -
+        (parseFloat(style.paddingRight) || 0);
+      const lead = [":scope > .kapi-pageheader__back", ":scope > .kapi-pageheader__leading"]
+        .map((sel) => header.querySelector(sel)?.getBoundingClientRect().width ?? 0)
+        .reduce((a, b) => a + b, 0);
+      const gap = parseFloat(style.columnGap) || 0;
+      const more = box.querySelector(".kapi-overflow")?.getBoundingClientRect().width || MORE_ESTIMATE;
+      const narrow = responsive && width > 0 && width < NARROW_WIDTH;
+      const next = pageHeaderActionsInView({
+        widths: actionWidths.current.slice(0, n),
+        available: width <= 0 ? 0 : Math.max(1, (width - lead) * (1 - TITLE_SHARE) - gap),
+        more,
+        gap: parseFloat(computedStyleOf(box).columnGap) || 0,
+        narrow
+      });
+      setInView((v) => (v === next ? v : next));
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(fit);
+    ro.observe(header);
+    return () => ro.disconnect();
+  });
+  const kept =
+    phone && responsive
+      ? Math.min(1, actionCount)
+      : Math.min(Math.max(inView, actionCount > 0 ? 1 : 0), actionCount);
+  const overflowActions = actionItems.slice(0, actionCount - kept);
+  const visibleActions = actionItems.slice(actionCount - kept);
+
   const classes = [
     "kapi-pageheader",
     sticky && "kapi-pageheader--sticky",
@@ -412,7 +494,19 @@ export function KapiPageHeader({
           {subtitle && <div {...slot(PAGEHEADER_SLOTS, "subtitle", classNames)}>{subtitle}</div>}
           {meta && <div {...slot(PAGEHEADER_SLOTS, "meta", classNames)}>{meta}</div>}
         </div>
-        {actions && <div {...slot(PAGEHEADER_SLOTS, "actions", classNames)}>{actions}</div>}
+        {actionCount > 0 && (
+          <div {...slot(PAGEHEADER_SLOTS, "actions", classNames)}>
+            <OverflowActions
+              items={overflowActions}
+              label={tx.moreActions}
+              slots={{
+                button: slot(PAGEHEADER_SLOTS, "overflow", classNames),
+                menu: slot(PAGEHEADER_SLOTS, "overflowMenu", classNames)
+              }}
+            />
+            {visibleActions}
+          </div>
+        )}
       </header>
     </>
   );

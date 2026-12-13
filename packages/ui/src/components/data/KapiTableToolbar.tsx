@@ -1,6 +1,7 @@
 /* Barra de herramientas de KapiTable: filtro, contenido propio, acciones async, recargar, CSV y el panel
    "Columnas" (mostrar y fijar). La tabla le pasa el estado; el panel abierto y su búsqueda viven acá. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useDismiss } from "../../hooks/useDismiss";
@@ -68,6 +69,8 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   onShownColumnsChange: (shown: string[]) => void;
   pinned: TableColumnPinningInput;
   onPinnedChange: (next: KapiTableColumnPinning) => void;
+  /** Lugar de herramientas de un `KapiFilterBar` vecino: con él, la barra se dibuja ahí (portal). */
+  dock?: HTMLElement | null | undefined;
 };
 
 /* `null`, `undefined` y los booleanos no dibujan nada en React, así que tampoco abren la zona de
@@ -102,7 +105,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   onShownColumnsChange,
   pinned,
   onPinnedChange,
-  classNames
+  classNames,
+  dock
 }: KapiTableToolbarProps<T, K>) {
   /* ---- panel "Columnas": buscador común a las listas, foco al abrir y al cerrar ---- */
   const [toggleOpen, setToggleOpen] = useState(false);
@@ -167,8 +171,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   if (!filterable && !hasContent(content) && !hasActions && !refresh && !onExportCsv && !columnMenu)
     return null;
 
-  return (
-    <div {...slot(TABLE_SLOTS, "toolbar", classNames)}>
+  const bar = (
+    <div {...slot(TABLE_SLOTS, "toolbar", classNames, dock ? "kapi-tabletools--docked" : undefined)}>
       {filterable && (
         <KapiTableFilter
           value={filter}
@@ -300,6 +304,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
       )}
     </div>
   );
+  return dock ? createPortal(bar, dock) : bar;
 }
 
 /** Un botón de `toolbarActions`: directo con `onAction`, desplegable con `items`. */

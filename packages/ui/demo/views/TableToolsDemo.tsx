@@ -5,7 +5,7 @@ import {
   type KapiTableContext,
   type KapiTableFilterState
 } from "../../src/components/data/KapiTable";
-import { FileDown, GraduationCap } from "lucide-react";
+import { Eye, FileDown, GraduationCap, Plus } from "lucide-react";
 import { KapiTableFilter } from "../../src/components/data/KapiTableFilter";
 import {
   filterRows,
@@ -323,6 +323,65 @@ export const TableToolsDemo = () => {
 
       {tab === "servidor" && (
         <>
+          <DemoCard title="KapiFilterBar + KapiTable · herramientas en la fila de la barra">
+            <p style={{ margin: "0 0 10px" }}>
+              La tabla va justo después de la barra y no tiene filtro propio: «Columnas» se acopla al final de
+              la fila de la barra (<code>dockTools</code>) en vez de quedar solo en un renglón. En un celular
+              la búsqueda comparte la fila con «Filtros» (sólo el ícono y el contador), la acción principal
+              queda en su ícono y «Exportar» pasa al menú ⋯. En tarjeta, «Ver» va en la cabecera de cada
+              tarjeta y el «seleccionar todo» comparte renglón con «Ordenar por».
+            </p>
+            <KapiFilterBar
+              search={<KapiSearchChip placeholder="Nombre o documento…" />}
+              activeCount={1}
+              actions={
+                <>
+                  <KapiButton variant="outline" icon={<FileDown size={15} />}>
+                    Exportar
+                  </KapiButton>
+                  <KapiButton tone="primary" icon={<Plus size={15} />}>
+                    Nuevo docente
+                  </KapiButton>
+                </>
+              }
+            >
+              <KapiSelect
+                variant="chip"
+                chipLabel="Sede"
+                defaultValue="todas"
+                options={[{ value: "todas", label: "Todas" }]}
+              />
+            </KapiFilterBar>
+            <KapiTable
+              card
+              mobileCards
+              selectable
+              columnToggle
+              rows={rows.slice(0, 4)}
+              maxHeight={260}
+              columns={[
+                { key: "nombre", label: "Nombre", sortable: true },
+                { key: "sede", label: "Sede" },
+                {
+                  key: "estado",
+                  label: "Estado",
+                  render: (r) => (
+                    <KapiBadge tone={r.estado === "Activo" ? "success" : "neutral"}>{r.estado}</KapiBadge>
+                  )
+                },
+                {
+                  key: "id",
+                  label: "Acciones",
+                  shrink: true,
+                  render: () => (
+                    <KapiButton size="sm" variant="tonal" icon={<Eye size={14} />}>
+                      Ver
+                    </KapiButton>
+                  )
+                }
+              ]}
+            />
+          </DemoCard>
           <DemoCard title="KapiFilterBar · barra cargada: lo que no entra va a «Más filtros»">
             <p style={{ margin: "0 0 10px" }}>
               La búsqueda conserva un ancho mínimo y crece; la acción queda al final de la primera fila; los
@@ -368,9 +427,10 @@ export const TableToolsDemo = () => {
           <DemoCard title="KapiFilterBar · filtros obligatorios fijos (pinned)">
             <p style={{ margin: "0 0 10px" }}>
               Carrera y Plan van en <code>pinned</code>: el listado no muestra nada sin ellos, así que se ven
-              en todo ancho. Cada uno toma el ancho de su rótulo y su valor (Carrera además pide un mínimo con{" "}
-              <code>KapiField minWidth</code>), y el valor nunca se recorta a una letra. En un celular el
-              resto de los filtros se guarda detrás de «Filtros»; los fijos no.
+              en todo ancho. Cada uno toma el ancho de su rótulo y su valor, con un techo y puntos suspensivos
+              (el texto entero queda en el <code>title</code>); un <code>KapiField minWidth</code> alrededor
+              de un chip ya no lo ensancha. En un celular el resto de los filtros se guarda detrás de
+              «Filtros»; los fijos no.
             </p>
             <div style={{ display: "grid", gap: 12 }}>
               {(["", "lic"] as const).map((carrera) => (
