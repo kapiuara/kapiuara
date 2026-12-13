@@ -1142,6 +1142,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           <KapiFilterBar
             classNames={m}
             search={<input aria-label="Buscar" />}
+            pinned={<span>obligatorio</span>}
             more={<span>más</span>}
             actions={<button type="button">Agregar</button>}
             activeCount={2}
@@ -1353,11 +1354,12 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   table: (m) => ({
+    // `mobileCards` con una columna ordenable dibuja el «Ordenar por» del modo tarjeta (`cardSort*`).
     renders: [
       {
         ui: (
           <KapiTable
-            columns={columns}
+            columns={[{ key: "name" as const, label: "Nombre", sortable: true }]}
             rows={rows}
             keyField="id"
             selectable
@@ -1366,6 +1368,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             dataset={{ total: 50, onSelect: () => {} }}
             toolbar={<span>Herramientas</span>}
             pagination={{ page: 1, pageSize: 2, total: 50, onPageChange: () => {} }}
+            mobileCards
             classNames={m}
           />
         )
@@ -1416,15 +1419,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   dataTable: (m) => ({
-    // Una columna copiable dibuja el envoltorio de celda; `actions` dibuja la caja de acciones.
+    // Una columna copiable dibuja el envoltorio de celda; `actions` dibuja la caja de acciones;
+    // `mobileCards` con una columna ordenable, el «Ordenar por» del modo tarjeta.
     renders: [
       {
         ui: (
           <KapiDataTable
-            columns={COPY_COLUMNS}
+            columns={COPY_COLUMNS.map((c) => ({ ...c, sortable: true }))}
             rows={rows}
             keyField="id"
             actions={() => <button type="button">Ver</button>}
+            mobileCards
             classNames={m}
           />
         )

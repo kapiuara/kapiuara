@@ -270,6 +270,24 @@ export const paginateRows = <R>(rows: ReadonlyArray<R>, page: number, pageSize: 
 };
 
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */
+/**
+ * Orden elegido en el «Ordenar por» del modo tarjeta: `""` lo quita, una columna nueva empieza
+ * ascendente y la misma conserva su dirección (la cambia el botón de al lado, `flipSortDirection`).
+ */
+export const sortFromSelect = (
+  current: KapiTableSortState | null | undefined,
+  key: string
+): KapiTableSortState | null => {
+  if (key === "") return null;
+  return current?.key === key ? current : { key, direction: "asc" };
+};
+
+/** Invierte la dirección del orden actual; sin orden no hay nada que invertir. */
+export const flipSortDirection = (
+  current: KapiTableSortState | null | undefined
+): KapiTableSortState | null =>
+  current ? { key: current.key, direction: current.direction === "asc" ? "desc" : "asc" } : null;
+
 export const nextSortState = (
   current: KapiTableSortState | null | undefined,
   key: string

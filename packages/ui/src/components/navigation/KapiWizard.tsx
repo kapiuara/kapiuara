@@ -1,9 +1,17 @@
-import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import "./KapiWizard.css";
 import type { KapiCloseReason } from "../closeReason";
 import { useControllableState } from "../../hooks/useControllableState";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
-import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
+import {
+  canJumpTo,
+  clampStep,
+  isThenable,
+  resolveAdvance,
+  wizardProgress,
+  wizardStepCount
+} from "./wizardLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
@@ -39,6 +47,11 @@ export type KapiWizardLabels = {
   next: string;
   /** Reemplaza al texto de avanzar mientras un `validate` asíncrono está resolviendo. */
   validating: string;
+  /**
+   * Cabecera compacta de un contenedor angosto, antes del título del paso: `{current}` = paso actual
+   * (desde 1), `{total}` = cantidad de pasos.
+   */
+  stepOf: string;
 };
 
 export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
@@ -46,7 +59,8 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
   cancel: "Cancelar",
   back: "Atrás",
   next: "Siguiente",
-  validating: "Validando…"
+  validating: "Validando…",
+  stepOf: "Paso {current} de {total}"
 };
 
 /** Partes de `KapiWizard` que acepta `classNames`. */
@@ -105,6 +119,11 @@ const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === unde
  * Form por pasos, inline (para modal, metelo dentro de un modal). Sólo se retrocede por click
  * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar". `hideCancel`,
  * `hideBack` y `nextDisabled` (también por paso) esconden o apagan los botones de la barra.
+ *
+ * En un contenedor angosto (menos de 560px en horizontal; el celular en vertical) la lista de pasos
+ * no entra —seis títulos en 390px se pegan entre sí y el último se corta—, así que se reemplaza por
+ * una cabecera compacta: «Paso 2 de 6 · Datos personales» y una barra de avance. En ancho se ve la
+ * lista completa, igual que siempre.
  */
 export const KapiWizard = ({
   steps,
@@ -216,6 +235,17 @@ export const KapiWizard = ({
     </div>
   );
 
+  // Cabecera compacta: la muestra el CSS sólo en angosto. La barra es decorativa (el texto ya lo dice).
+  const progressStyle = { "--kapi-wz-progress": `${wizardProgress(i, steps.length)}%` } as CSSProperties;
+  const compactHeader = (
+    <div {...slot(WIZARD_SLOTS, "compact", classNames)}>
+      <p {...slot(WIZARD_SLOTS, "count", classNames)}>
+        {wizardStepCount(tx.stepOf, i, steps.length)} · <b>{current.title}</b>
+      </p>
+      <span {...slot(WIZARD_SLOTS, "progress", classNames)} style={progressStyle} aria-hidden="true" />
+    </div>
+  );
+
   const pane = (
     <div {...slot(WIZARD_SLOTS, "pane", classNames)} key={i}>
       {current.content}
@@ -253,6 +283,7 @@ export const KapiWizard = ({
           ))}
         </div>
         <div {...slot(WIZARD_SLOTS, "main", classNames)}>
+          {compactHeader}
           {pane}
           {nav}
         </div>
@@ -262,22 +293,26 @@ export const KapiWizard = ({
 
   return (
     <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, className)}>
-      <div {...slot(WIZARD_SLOTS, "steps", classNames)}>
-        {steps.map((s, idx) => (
-          <button
-            key={`${idx}-${s.title}`}
-            type="button"
-            {...slot(WIZARD_SLOTS, "step", classNames, idx === i && "is-on", idx < i && "is-done")}
-            aria-current={idx === i ? "step" : undefined}
-            onClick={() => jump(idx)}
-          >
-            <span {...slot(WIZARD_SLOTS, "number", classNames)}>
-              {idx < i ? <Check size={16} strokeWidth={3} /> : idx + 1}
-            </span>
-            <span {...slot(WIZARD_SLOTS, "stepTitle", classNames)}>{s.title}</span>
-            {s.desc && <span {...slot(WIZARD_SLOTS, "stepSubtitle", classNames)}>{s.desc}</span>}
-          </button>
-        ))}
+      {/* El contenedor de la container query: la lista y la cabecera compacta miden el ancho del asistente. */}
+      <div {...slot(WIZARD_SLOTS, "header", classNames)}>
+        <div {...slot(WIZARD_SLOTS, "steps", classNames)}>
+          {steps.map((s, idx) => (
+            <button
+              key={`${idx}-${s.title}`}
+              type="button"
+              {...slot(WIZARD_SLOTS, "step", classNames, idx === i && "is-on", idx < i && "is-done")}
+              aria-current={idx === i ? "step" : undefined}
+              onClick={() => jump(idx)}
+            >
+              <span {...slot(WIZARD_SLOTS, "number", classNames)}>
+                {idx < i ? <Check size={16} strokeWidth={3} /> : idx + 1}
+              </span>
+              <span {...slot(WIZARD_SLOTS, "stepTitle", classNames)}>{s.title}</span>
+              {s.desc && <span {...slot(WIZARD_SLOTS, "stepSubtitle", classNames)}>{s.desc}</span>}
+            </button>
+          ))}
+        </div>
+        {compactHeader}
       </div>
       {pane}
       {nav}

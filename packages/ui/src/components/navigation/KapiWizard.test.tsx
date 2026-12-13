@@ -13,6 +13,39 @@ const makeSteps = (validate?: () => boolean): KapiWizardStep[] => [
 const stepButton = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
 
 describe("KapiWizard (DOM)", () => {
+  it("dibuja una cabecera compacta «Paso N de M · título» con su barra de avance (la ve un contenedor angosto)", async () => {
+    const six: KapiWizardStep[] = [
+      "Identidad",
+      "Datos personales",
+      "Académica",
+      "Documentación",
+      "Antecedentes",
+      "Confirmar"
+    ].map((title) => ({ title, content: <p>Contenido de {title}</p> }));
+    const { container, user } = renderKapi(<KapiWizard steps={six} defaultStep={1} />);
+    const compact = container.querySelector(".kapi-wz__compact")!;
+    expect(compact).toHaveTextContent("Paso 2 de 6 · Datos personales");
+    const bar = compact.querySelector<HTMLElement>(".kapi-wz__progress")!;
+    expect(bar.style.getPropertyValue("--kapi-wz-progress")).toBe("33.33%");
+    // La lista completa sigue ahí (la que se ve en ancho): el CSS elige cuál mostrar por el ancho.
+    expect(container.querySelector(".kapi-wz__head > .kapi-wz__steps")).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(compact).toHaveTextContent("Paso 3 de 6 · Académica");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("la plantilla de la cabecera compacta sale de los textos (`labels.stepOf`)", () => {
+    const { container } = renderKapi(
+      <KapiWizard steps={makeSteps()} labels={{ stepOf: "Step {current} of {total}" }} />
+    );
+    expect(container.querySelector(".kapi-wz__compact")).toHaveTextContent("Step 1 of 3 · Datos");
+  });
+
+  it("en vertical la cabecera compacta va arriba del contenido", () => {
+    const { container } = renderKapi(<KapiWizard steps={makeSteps()} orientation="vertical" />);
+    expect(container.querySelector(".kapi-wz__main > .kapi-wz__compact")).toHaveTextContent("Paso 1 de 3");
+  });
+
   it("marca el paso actual con aria-current=step y el primer paso ofrece Cancelar", async () => {
     const onClose = vi.fn();
     const { user } = renderKapi(<KapiWizard steps={makeSteps()} onClose={onClose} />);

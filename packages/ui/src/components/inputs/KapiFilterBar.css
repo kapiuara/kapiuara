@@ -26,6 +26,11 @@
   flex: 1;
   min-width: 0;
 }
+/* Required filters (`pinned`): sized by their content, never hidden. */
+.kapi .kapi-filterbar__pinned {
+  flex: 0 1 auto;
+  min-width: 0;
+}
 /* Grows to the free width so its chips only wrap when the row is really full; when it does not fit
    beside the search it takes the next line whole. */
 .kapi .kapi-filterbar__primary {
@@ -67,11 +72,15 @@
   padding-top: var(--kapi-space-5);
   border-top: 1px solid var(--kapi-divider);
 }
-/* Phone: only the search and the toggle stay in view; every filter opens below, in the bar. */
+/* Phone: only the search, the pinned filters and the toggle stay in view; every other filter opens
+   below, in the bar. The pinned ones take their own line: a required choice must not hide. */
 @media (max-width: 575px) {
   .kapi .kapi-filterbar__search {
     flex-basis: 100%;
     max-width: none;
+  }
+  .kapi .kapi-filterbar__pinned {
+    flex-basis: 100%;
   }
   .kapi .kapi-filterbar__primary {
     display: none;

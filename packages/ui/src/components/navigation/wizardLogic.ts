@@ -34,3 +34,17 @@ export const resolveAdvance = (
   if (!step || !valid) return "blocked";
   return current >= steps.length - 1 ? "finish" : "next";
 };
+
+/**
+ * Texto de la cabecera compacta («Paso 2 de 6»): reemplaza `{current}` (contado desde 1) y `{total}` en
+ * la plantilla de `labels.stepOf`, así cada idioma ordena las palabras a su manera.
+ */
+export const wizardStepCount = (template: string, index: number, total: number): string =>
+  template.replaceAll("{current}", String(index + 1)).replaceAll("{total}", String(total));
+
+/** Avance de la barra de la cabecera compacta: pasos alcanzados sobre el total, en por ciento (2 decimales). */
+export const wizardProgress = (index: number, total: number): number => {
+  if (total <= 0) return 0;
+  const ratio = Math.min(1, Math.max(0, (index + 1) / total));
+  return Math.round(ratio * 10000) / 100;
+};

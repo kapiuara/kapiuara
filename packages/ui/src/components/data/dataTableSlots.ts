@@ -20,6 +20,9 @@ import { defineSlots } from "../slotsLogic";
  * `kapi-table-skrow`, `kapi-thsort`) las arman recetas compartidas con `KapiTable`
  * (`cellClass`, `headerContent`) y no son del bloque de ninguno de los dos.
  *
+ * `cardSort*` es el «Ordenar por» del modo tarjeta, dibujado por `TableCardSort` (compartido con
+ * `KapiTable`), con las partes de esta tabla.
+ *
  * `scrollArea: null`: la clase de la zona que scrollea la arma `tableWrapClass` según qué borde
  * corta. El caso que ya resolvió `table.scrollArea`.
  */
@@ -31,5 +34,9 @@ export const DATA_TABLE_SLOTS = defineSlots("dataTable", {
   cellValue: "kapi-cell__v",
   cellCopy: "kapi-cell__copy",
   cellSecondary: "kapi-cell-stack__sub",
-  rowActions: "kapi-actcol__in"
+  rowActions: "kapi-actcol__in",
+  cardSort: "kapi-cardsort",
+  cardSortLabel: "kapi-cardsort__label",
+  cardSortSelect: "kapi-cardsort__select",
+  cardSortDirection: "kapi-cardsort__dir"
 } as const);

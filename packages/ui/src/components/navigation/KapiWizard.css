@@ -1,0 +1,67 @@
+/*
+ * Cabecera compacta de `KapiWizard` (la base del asistente vive en `styles/kapi.css`).
+ *
+ * Seis títulos en 390px se pegaban entre sí («AcadémicaDocumentación…») y el último quedaba cortado.
+ * En angosto la lista se cambia por «Paso 2 de 6 · Título» y una barra de avance. En horizontal decide
+ * una container query sobre `__head` (el ancho del asistente, no el de la ventana: un asistente dentro
+ * de un modal o de una columna también es angosto). En vertical decide el ancho de celular, el mismo
+ * corte con el que la base ya apila el riel.
+ */
+.kapi {
+  .kapi-wz__head {
+    container: kapi-wz / inline-size;
+  }
+  .kapi-wz__compact {
+    display: none;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-wz__count {
+    margin: 0;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+  .kapi-wz__count b {
+    font-weight: 800;
+    color: var(--kapi-ink);
+  }
+  /* El riel de la barra; el tramo lleno es el `::before`, con el ancho que pone el componente. */
+  .kapi-wz__progress {
+    position: relative;
+    display: block;
+    height: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-divider);
+    overflow: hidden;
+  }
+  .kapi-wz__progress::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--kapi-wz-progress, 0%);
+    border-radius: inherit;
+    background: var(--kapi-primary);
+    transition: width var(--kapi-dur-base) var(--kapi-ease);
+  }
+
+  /* Con el selector hijo: la base de `.kapi-wz__steps` está en otra hoja y no se depende del orden. */
+  @container kapi-wz (max-width: 559px) {
+    .kapi-wz__head > .kapi-wz__steps {
+      display: none;
+    }
+    .kapi-wz__head > .kapi-wz__compact {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .kapi-wz--v .kapi-wz__rail {
+      display: none;
+    }
+    .kapi-wz--v .kapi-wz__compact {
+      display: flex;
+    }
+  }
+}

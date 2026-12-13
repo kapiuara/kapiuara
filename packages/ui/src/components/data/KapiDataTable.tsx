@@ -56,6 +56,7 @@ import type {
 } from "./tableTypes";
 import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
+import { TableCardSort } from "./tableCardSort";
 import { winOf } from "../../hooks/ownerDocument";
 
 /** Clases por parte de la tabla de datos (ver `slotCatalog.ts`). */
@@ -97,7 +98,10 @@ export type KapiDataTableProps<
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse. */
   rowHover?: boolean | undefined;
-  /** Debajo de 600px de ancho, cada fila se muestra como una tarjeta con "columna: valor". */
+  /**
+   * Debajo de 600px de ancho, cada fila se muestra como una tarjeta con "columna: valor". Las columnas
+   * ordenables se ordenan con un único «Ordenar por» (select + botón de dirección) arriba de las tarjetas.
+   */
   mobileCards?: boolean | undefined;
   /** Textos fijos (comparte la clave `table` del locale con `KapiTable`). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
@@ -320,6 +324,20 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
       <span className="kapi-sr-only" role="status">
         {loading && loadingRows > 0 ? text.loading : null}
       </span>
+      {mobileCards && (
+        <TableCardSort
+          columns={columns}
+          sort={activeSort}
+          onSortChange={commitSort}
+          text={text}
+          slots={{
+            root: slot(DATA_TABLE_SLOTS, "cardSort", classNames),
+            label: slot(DATA_TABLE_SLOTS, "cardSortLabel", classNames),
+            select: slot(DATA_TABLE_SLOTS, "cardSortSelect", classNames),
+            direction: slot(DATA_TABLE_SLOTS, "cardSortDirection", classNames)
+          }}
+        />
+      )}
       {/* Región con scroll: sin tabIndex un teclado no puede recorrerla si las filas no tienen foco. */}
       <div
         ref={wrapRef}

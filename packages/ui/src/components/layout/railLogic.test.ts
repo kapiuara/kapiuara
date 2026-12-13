@@ -5,6 +5,7 @@ import {
   railItemClasses,
   railOverflowCounts,
   railOverflowState,
+  railVisibleByWidths,
   railShowsTooltip,
   splitRailEntries,
   splitRailOverflow,
@@ -85,12 +86,68 @@ describe("railOverflowCounts", () => {
       hidden: 0
     });
   });
+  it("con `max` muestra a lo sumo `max` ítems y un «Más», aunque entren más (390px con 8 ítems → 4 + «Más»)", () => {
+    // 358px de zona: entran los 8 por ancho, pero 9 pestañas de 40px cortan cada etiqueta.
+    expect(railOverflowCounts({ available: 358, itemWidth: 44, gap: 2, count: 8, max: 4 })).toEqual({
+      visible: 4,
+      hidden: 4
+    });
+  });
+  it("con `max` no esconde un solo ítem: `max + 1` ítems van todos a la vista (5 pestañas)", () => {
+    expect(railOverflowCounts({ available: 358, itemWidth: 44, gap: 2, count: 5, max: 4 })).toEqual({
+      visible: 5,
+      hidden: 0
+    });
+  });
+  it("con `max` el ancho sigue mandando cuando entran menos", () => {
+    expect(railOverflowCounts({ available: 180, itemWidth: 44, gap: 2, count: 8, max: 4 })).toEqual({
+      visible: 2,
+      hidden: 6
+    });
+  });
+  it("con `max` el tope vale también sin medida (no es esconder a ciegas: es la regla)", () => {
+    expect(railOverflowCounts({ available: 0, itemWidth: 44, gap: 2, count: 8, max: 4 })).toEqual({
+      visible: 4,
+      hidden: 4
+    });
+  });
   it("descuenta lo que ya ocupan los divisores", () => {
     // 235 - 11 = 224 → floor(226 / 46) = 4 slots → 3 ítems + «Más».
     expect(railOverflowCounts({ available: 235, itemWidth: 44, gap: 2, count: 9, reserved: 11 })).toEqual({
       visible: 3,
       hidden: 6
     });
+  });
+});
+
+describe("railVisibleByWidths (etiquetas enteras en una línea)", () => {
+  // Ancho natural de cada ítem (etiqueta sin cortar + relleno), el del «Más» y 2px de separación.
+  const base = { gap: 2, moreWidth: 44 };
+
+  it("si las etiquetas no entran enteras, muestra MENOS ítems en vez de partirlas", () => {
+    // 4 ítems de 60px + «Más» = 4·60 + 44 + 4·2 = 292 > 228: no entran. 3 + «Más» = 230 > 228. 2 + «Más» = 168.
+    expect(railVisibleByWidths({ ...base, available: 228, widths: [60, 60, 60, 60, 60, 60], max: 4 })).toBe(
+      2
+    );
+  });
+  it("con anchos de piso táctil se comporta como el conteo por ancho de siempre", () => {
+    expect(railVisibleByWidths({ ...base, available: 235, widths: Array(9).fill(44), max: 9 })).toBe(4);
+  });
+  it("si entran todos (y no pasan el tope) no hay «Más»", () => {
+    expect(railVisibleByWidths({ ...base, available: 300, widths: [60, 60, 60, 60], max: 4 })).toBe(4);
+  });
+  it("cuenta el ancho del activo cuando sube al último lugar", () => {
+    // Sin activo entran 2 cortos + «Más» (40+40+44+4 = 128). Con el activo largo (90) en el 2º lugar no:
+    // 40 + 90 + 44 + 4 = 178 > 128, y ni el activo solo entra entero (136): queda él, con puntos suspensivos.
+    const widths = [40, 40, 40, 40, 90];
+    expect(railVisibleByWidths({ ...base, available: 128, widths, max: 4 })).toBe(2);
+    expect(railVisibleByWidths({ ...base, available: 128, widths, max: 4, activeIndex: 4 })).toBe(1);
+  });
+  it("si ni un ítem entra entero, deja uno (el CSS lo corta con puntos suspensivos)", () => {
+    expect(railVisibleByWidths({ ...base, available: 100, widths: [120, 120, 120], max: 4 })).toBe(1);
+  });
+  it("sin medida no esconde por ancho, pero el tope vale", () => {
+    expect(railVisibleByWidths({ ...base, available: 0, widths: Array(8).fill(60), max: 4 })).toBe(4);
   });
 });
 
@@ -121,6 +178,14 @@ describe("splitRailOverflow", () => {
   });
   it("los divisores no cuentan como ítems", () => {
     expect(splitRailOverflow([sep, a, sep, b], 1).shown).toEqual([sep, a]);
+  });
+  it("si el activo quedó después del corte, toma el último lugar visible y el desplazado va al menú", () => {
+    const e = item("e");
+    expect(splitRailOverflow([a, b, c, d, e], 2, "e")).toEqual({ shown: [a, e], hidden: [b, c, d] });
+    expect(splitRailOverflow([a, sep, b, c, d], 2, "d")).toEqual({ shown: [a, d], hidden: [b, c] });
+  });
+  it("un activo que ya está a la vista no mueve nada", () => {
+    expect(splitRailOverflow([a, b, c, d], 2, "b")).toEqual({ shown: [a, b], hidden: [c, d] });
   });
   it("con un corte de cero esconde todo", () => {
     expect(splitRailOverflow([a, b], 0)).toEqual({ shown: [], hidden: [a, b] });

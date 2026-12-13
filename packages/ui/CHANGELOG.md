@@ -1,5 +1,48 @@
 # Changelog — @kapiuara/ui
 
+## 2.18.0 — 2026-12-12
+
+Lo que una auditoría de una app de administración real encontró a 390px de ancho, arreglado en la
+librería para que lo reciba cada consumidor.
+
+### Agregado
+
+- **`KapiRail bottomBarMax`** (por defecto `4`): cuántos destinos de la zona del medio muestra, como
+  máximo, la barra inferior del celular antes del «Más». Ver «Cambiado».
+- **`KapiFilterBar pinned`**: filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el
+  listado no muestra nada). Van después de la búsqueda y se ven en todo ancho; en el teléfono quedan
+  fuera de «Filtros», donde van los `children`. Antes una pantalla que pedía «Elige una carrera y un
+  plan» tenía esos selectores escondidos detrás del botón. Parte nueva `pinned`
+  (`.kapi-filterbar__pinned`, `classNames.pinned`).
+- **`KapiWizard`: cabecera compacta en angosto.** Con seis pasos en 390px los títulos se pegaban
+  («AcadémicaDocumentaciónAntecedentes») y el último quedaba cortado. En un contenedor de menos de
+  560px (container query sobre el asistente, así vale también dentro de un modal o una columna) la
+  lista se reemplaza por «Paso 2 de 6 · Datos personales» y una barra de avance; en vertical, al
+  ancho de celular. En ancho no cambia nada. Texto nuevo `labels.stepOf`
+  (`"Paso {current} de {total}"`). Partes nuevas `header` (`.kapi-wz__head`, envuelve la lista
+  horizontal), `compact`, `count` y `progress` (`.kapi-wz__compact`, `__count`, `__progress`).
+- **«Ordenar por» del modo tarjeta** en `KapiTable` y `KapiDataTable` (`mobileCards`). Ver
+  «Cambiado». Texto nuevo `labels.sortNone` («Sin orden»). Partes nuevas `cardSort`,
+  `cardSortLabel`, `cardSortSelect` y `cardSortDirection` en `table` y `dataTable`
+  (`.kapi-cardsort`, `__label`, `__select`, `__dir`).
+
+### Cambiado
+
+- **`KapiRail` en celular: a lo sumo 4 destinos y el «Más».** Antes la barra mostraba todos los que
+  entraban con el piso táctil de 44px: con ocho destinos en 390px entraban casi todos y cada etiqueta
+  se cortaba («Perso…», «Acadé…»). Ahora se ven `bottomBarMax` (4) y el «Más» con el resto; con 5 o
+  menos van todos. **El activo siempre se ve:** si le tocaba el «Más», toma el último lugar y el que
+  lo ocupaba pasa al menú (antes quedaba adentro y el «Más» se marcaba). **Una etiqueta nunca se
+  parte:** la barra mide el ancho natural de cada etiqueta y, si las de los destinos a la vista no
+  entran enteras en una línea, muestra menos y manda el resto al «Más»; los puntos suspensivos quedan
+  sólo para cuando ni un destino entra entero.
+  Para volver a decidir sólo por el ancho, `bottomBarMax={Infinity}` (el activo igual se
+  mantiene a la vista). En escritorio no cambia nada.
+- **Modo tarjeta de las tablas: un «Ordenar por» en vez de una píldora por columna.** A 390px cada
+  columna ordenable era un botón arriba de las tarjetas (con ocho columnas, tres renglones antes del
+  primer dato). Ahora es un `<select>` nativo con las columnas ordenables y un botón que invierte la
+  dirección. En ancho ordena la cabecera, como siempre.
+
 ## 2.17.0 — 2026-12-12
 
 ### Cambiado

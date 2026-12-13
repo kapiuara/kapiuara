@@ -15,6 +15,8 @@ import {
 import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
+import { KapiFilterBar } from "../../src/components/inputs/KapiFilterBar";
+import { KapiSelect } from "../../src/components/inputs/KapiSelect";
 import { usePersistentState } from "../../src/hooks/usePersistentState";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -318,6 +320,49 @@ export const TableToolsDemo = () => {
 
       {tab === "servidor" && (
         <>
+          <DemoCard title="KapiFilterBar · filtros obligatorios fijos (pinned)">
+            <p style={{ margin: "0 0 10px" }}>
+              Carrera y Plan van en <code>pinned</code>: el listado no muestra nada sin ellos, así que se ven
+              en todo ancho. En un celular el resto de los filtros se guarda detrás de «Filtros»; los fijos
+              no.
+            </p>
+            <KapiFilterBar
+              search={<input className="kapi-input" aria-label="Buscar" placeholder="Buscar…" />}
+              pinned={
+                <>
+                  <KapiSelect
+                    size="sm"
+                    aria-label="Carrera"
+                    placeholder="Carrera"
+                    options={[
+                      { value: "med", label: "Medicina" },
+                      { value: "der", label: "Derecho" }
+                    ]}
+                  />
+                  <KapiSelect
+                    size="sm"
+                    aria-label="Plan"
+                    placeholder="Plan"
+                    options={[
+                      { value: "2020", label: "Plan 2020" },
+                      { value: "2024", label: "Plan 2024" }
+                    ]}
+                  />
+                </>
+              }
+            >
+              <KapiSegmented
+                aria-label="Sede"
+                defaultValue="todas"
+                items={[
+                  { id: "todas", label: "Todas las sedes" },
+                  { id: "centro", label: "Centro" },
+                  { id: "norte", label: "Norte" }
+                ]}
+              />
+            </KapiFilterBar>
+          </DemoCard>
+
           <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
             <p style={{ margin: "0 0 10px" }}>
               Emitido {emitted} {emitted === 1 ? "vez" : "veces"}: <code>{JSON.stringify(serverFilter)}</code>

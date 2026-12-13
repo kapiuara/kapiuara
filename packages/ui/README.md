@@ -482,7 +482,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
-- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros».
+- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros».
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
@@ -505,7 +505,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiEdgeTab`** — Marcador anclado al borde de la ventana, siempre visible. `side` lógico (`start`/`end`), resuelto por el CSS con `inset-inline-*`. No se desplaza en hover: lo prohíbe el invariante de `motionLifts.test.ts`; cambia la sombra.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
-- **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
+- **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal). En un contenedor angosto (menos de 560px en horizontal, por container query; el celular en vertical) la lista de pasos se reemplaza por una cabecera compacta: «Paso 2 de 6 · Datos personales» y una barra de avance. La plantilla sale de `labels.stepOf` (`"Paso {current} de {total}"`).
 - **`KapiPrevNext`** — Enlaces a la página anterior y la siguiente al pie de un documento, con el título de cada una.
 
 ### Capas (20)
@@ -1744,12 +1744,17 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la
   única que scrollea cuando no entra en el alto. Los divisores (`{ separator: true, pinned }`) siguen la misma regla.
 - **En celular el rail es una barra inferior y la zona del medio NO scrollea: los destinos que no entran van a
-  un «Más».** Cuántos se ven se **mide** (el ancho de ítem es el piso táctil `--kapi-tap`): a 320px entran 2 y
-  el «Más», a 375px 3, a 390px 4, a 430px 5; arriba de 768px el rail vuelve a ser vertical y no esconde nada.
-  Es intrínseco, no hay prop para apagarlo: scrollear de costado en 235px no tiene affordance y ninguna barra
-  inferior nativa lo hace. Las zonas fijas y el `footer` no se tocan. El «Más» abre hacia arriba, marca el
-  destino activo en el menú y, si el activo quedó adentro, lo dice en su nombre accesible; si algún escondido
-  tiene aviso, muestra un punto. El texto sale de `labels.more` y `labels.moreCurrent`.
+  un «Más».** Se ven **a lo sumo `bottomBarMax` destinos (4 por defecto) y el «Más»**: la guía de las barras
+  inferiores es de 3 a 5 pestañas, y con ocho en 390px cada etiqueta se cortaba («Perso…», «Acadé…»). Con
+  `bottomBarMax + 1` destinos o menos van todos (un «Más» que guarde uno solo no ayuda). Si el ancho no alcanza
+  se ven menos (el ancho de un ítem nunca baja del piso táctil `--kapi-tap`).
+  **El destino activo siempre se ve:** si le tocaba el «Más», toma el último lugar y el que lo ocupaba pasa al
+  menú. **Una etiqueta nunca se parte:** si las de los destinos a la vista no entran enteras en una línea (se mide
+  su ancho natural), se ven menos y el resto va al «Más»; sólo si ni uno entra entero se corta con «…». Arriba de 768px el rail
+  vuelve a ser vertical y no esconde nada. Es intrínseco, no hay prop para apagarlo: scrollear de costado en
+  235px no tiene affordance y ninguna barra inferior nativa lo hace. Las zonas fijas y el `footer` no se tocan.
+  El «Más» abre hacia arriba y, si algún escondido tiene aviso, muestra un punto. El texto sale de
+  `labels.more` (y `labels.moreCurrent`, que nombra al activo si alguna vez queda adentro).
 - **Como barra inferior, el rail publica su alto** en `<html>` como `--kapi-viewport-inset-bottom`
   (`VIEWPORT_INSET_BOTTOM_VAR`). Menús, popovers, tooltips, el panel «Columnas» de la tabla y el FAB la
   descuentan: no quedan debajo de la barra. En escritorio la variable no existe. Para posicionar algo propio
@@ -3196,6 +3201,11 @@ columnas suma un buscador común que filtra las tres listas a la vez.
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
 scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora. En un teléfono (≤575px), una tabla `fill` con `mobileCards` deja de llenar el alto: toma el suyo y scrollea la página, para que las tarjetas no queden en una franja con scroll propio.
+
+En tarjetas (`mobileCards`) no hay cabecera de columnas: las columnas ordenables se ordenan con un único
+**«Ordenar por»** arriba de las tarjetas (un `<select>` nativo, que en el celular abre el selector del sistema,
+y un botón que invierte la dirección), no con una píldora por columna. La opción vacía sale de
+`labels.sortNone` («Sin orden»). Vale igual en `KapiTable` y en `KapiDataTable`; en ancho ordena la cabecera.
 
 ### Fila clickeable → detalle
 
