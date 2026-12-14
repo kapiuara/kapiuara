@@ -2224,14 +2224,7 @@
     color: var(--kapi-ink-2);
     background: var(--kapi-card);
   }
-  .kapi-table2 tbody tr:nth-child(even) td {
-    background: var(--kapi-surface);
-  }
-  @media (hover: hover) {
-    .kapi-table2--hover tbody tr:hover td {
-      background: var(--kapi-primary-soft);
-    }
-  }
+  /* Cebra, hover y selección de las filas: en `KapiTable.css`. */
   .kapi-table2 .is-sticky {
     position: sticky;
     z-index: 1;
@@ -2374,9 +2367,6 @@
     min-width: 0;
     padding: 0 var(--kapi-space-1);
     gap: 0;
-  }
-  .kapi-table2 tbody tr.is-selected td {
-    background: var(--kapi-primary-soft);
   }
   .kapi-table2 tbody tr.is-rowsel {
     cursor: pointer;

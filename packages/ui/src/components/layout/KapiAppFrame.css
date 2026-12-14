@@ -70,6 +70,9 @@
   /* A visible fixed `KapiBottomNav` publishes its height (safe area included) on the root: the
      end of the content stays above it. Without it the variable is 0. */
   padding-bottom: calc(var(--kapi-frame-pad, var(--kapi-space-8)) + var(--kapi-bottomnav-space, 0px));
+  /* How far the end marker of a `KapiStack fill` may shift (`layout-primitives.css`): never more than
+     the bottom padding, or a page that does not overflow would gain scroll (`contentPadding={0}`). */
+  --kapi-fill-end: min(var(--kapi-space-6), var(--kapi-frame-pad, var(--kapi-space-8)));
 }
 /*
  * Con un hijo que pide llenar (`KapiStack fill`, `KapiTable fill`) el contenido pasa a columna flex,

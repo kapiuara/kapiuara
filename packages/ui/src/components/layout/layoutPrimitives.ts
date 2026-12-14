@@ -91,17 +91,26 @@ export const stackProps = ({
   minHeight?: KapiHeight | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
-} = {}): PrimitiveProps => ({
-  className: join("kapi-stackx", fill === true && "kapi-stackx--fill", className),
-  style: {
-    ...compact({
-      gap: gapValue(gap),
-      alignItems: align && ALIGN[align],
-      minHeight: resolveHeight(minHeight)
-    }),
-    ...style
-  }
-});
+} = {}): PrimitiveProps => {
+  // The gap also goes to `--kapi-stackx-gap`, the inherited mirror that the end marker of `fill`
+  // reads to give back exactly the gap before it (see `layout-primitives.css`). A `gap` in the
+  // consumer's `style` wins, so it is mirrored too.
+  const resolved = gapValue(gap);
+  const own = style?.gap;
+  const mirror = own === undefined ? resolved : lengthValue(own);
+  return {
+    className: join("kapi-stackx", fill === true && "kapi-stackx--fill", className),
+    style: {
+      ...compact({
+        gap: resolved,
+        alignItems: align && ALIGN[align],
+        minHeight: resolveHeight(minHeight),
+        ...(mirror === undefined ? {} : { "--kapi-stackx-gap": mirror })
+      } as CSSProperties),
+      ...style
+    }
+  };
+};
 
 /** Clases + estilo de KapiCluster. `wrap` default true. */
 export const clusterProps = ({

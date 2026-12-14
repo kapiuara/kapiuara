@@ -20,9 +20,12 @@
 
 .kapi {
   .kapi-stackx {
+    /* El gap resuelto, en una variable que SÍ se hereda: la lee el marcador del final de `fill`
+       (abajo), que es un pseudo-elemento y no ve `--kapi-stack-gap` (`inherits: false`). */
+    --kapi-stackx-gap: var(--kapi-stack-gap, var(--kapi-space-6));
     display: flex;
     flex-direction: column;
-    gap: var(--kapi-stack-gap, var(--kapi-space-6));
+    gap: var(--kapi-stackx-gap);
     min-width: 0;
   }
   /*
@@ -40,6 +43,37 @@
   .kapi-stackx--fill {
     flex: 1;
     min-height: 0;
+  }
+  /*
+   * EL FINAL DE UNA PÁGINA LARGA NO QUEDA PEGADO AL BORDE (2.29.1). Sin un hijo que llene, una página
+   * más alta que la pantalla (tarjetas, una ficha) DESBORDA la pila, y el relleno de abajo del
+   * contenido que scrollea queda detrás de la caja de la pila, no de lo que desborda: en el celular la
+   * última tarjeta terminaba contra la barra inferior (medido a 390×844: −0,4px).
+   *
+   * Este marcador va después del último hijo y NO OCUPA LUGAR: su `margin-top` devuelve su 1px y el
+   * `gap` que la pila pone antes de él, así un hijo que llena (`KapiTable fill`, un hilo de chat, uno
+   * propio con `flex: 1; min-height: 0`) mide lo mismo que antes. Pero está en el flujo y corrido
+   * hacia abajo (`position: relative`), y eso SÍ cuenta para lo que scrollea: lo que desborda termina
+   * ese corrimiento antes del borde.
+   *
+   * EL CORRIMIENTO LO PUBLICA EL CONTENEDOR QUE SCROLLEA (`--kapi-fill-end`), Y SIN ÉL ES 0. Sin
+   * desborde el marcador queda corrido debajo de la pila, y sólo no agrega scroll si cae dentro del
+   * relleno de abajo del contenedor: con un corrimiento fijo de 12px, `KapiAppFrame contentPadding={0}`
+   * con una tabla `fill` ganaba 12px de scroll en una página que no desbordaba (medido). Por eso lo
+   * publica sólo quien conoce su relleno: `KapiShell` (12px; su relleno nunca baja de 14px) y
+   * `KapiAppFrame` (el menor entre 12px y su `contentPadding`). Una zona que scrollea de la app no lo
+   * publica, y ahí el marcador no corre nada: el comportamiento de antes.
+   * No se cambia el `min-height: 0`: subirlo a `auto` hacía crecer la pila con un hijo propio que
+   * scrollea (medido: 3092px en vez del alto de la pantalla). Ver `styles/fillStackEnd.test.ts`.
+   */
+  .kapi-stackx--fill::after {
+    content: "";
+    flex: none;
+    position: relative;
+    top: var(--kapi-fill-end, 0px);
+    height: 1px;
+    margin-top: calc(-1px - var(--kapi-stackx-gap));
+    pointer-events: none;
   }
   .kapi-clusterx {
     display: flex;
@@ -147,7 +181,9 @@
 /* density: el mismo componente en otro contexto, con nombre y sin número. Gana sobre el contexto. */
 .kapi {
   /* `none`: dos renglones de un mismo dato (nombre y documento, cifra y rótulo), sin aire entre ellos. */
-  .kapi-stackx.kapi-stackx--none,
+  .kapi-stackx.kapi-stackx--none {
+    --kapi-stackx-gap: 0px;
+  }
   .kapi-clusterx.kapi-clusterx--none {
     gap: 0;
   }
@@ -155,10 +191,10 @@
     --kapi-gridx-gap: 0px;
   }
   .kapi-stackx.kapi-stackx--compact {
-    gap: var(--kapi-space-3);
+    --kapi-stackx-gap: var(--kapi-space-3);
   }
   .kapi-stackx.kapi-stackx--relaxed {
-    gap: var(--kapi-space-10);
+    --kapi-stackx-gap: var(--kapi-space-10);
   }
   .kapi-clusterx.kapi-clusterx--compact {
     gap: var(--kapi-space-2);
