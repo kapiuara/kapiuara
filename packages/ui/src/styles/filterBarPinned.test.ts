@@ -32,3 +32,17 @@ it("the component measures pinned by its children, since it has no box", () => {
   const tsx = readFileSync(join(SRC, "components/inputs/KapiFilterBar.tsx"), "utf8");
   expect(tsx).toContain("filterBarGroupWidth");
 });
+
+/*
+ * 2.26.1: con una carrera larga el `KapiField` que envuelve al chip medía 345px y el chip, adentro,
+ * 320px: quedaba un hueco a la derecha del chip y, a 390px, el campo se salía de la tarjeta. El techo
+ * del chip (`min(100%, 20rem)`) lleva un porcentaje, que al medir el contenido del campo no cuenta:
+ * el campo tomaba el ancho del valor entero. El campo lleva el mismo techo que su chip.
+ */
+it("a field around a chip select is capped like the chip, so no gap is left beside it", () => {
+  const field = rules.find((r) => r.selector.includes(".kapi-field:has(> .kapisel--chip)"));
+  const select = parseRules(readFileSync(join(SRC, "components/inputs/KapiSelect.css"), "utf8"));
+  const chip = select.find((r) => r.selector.endsWith(".kapisel--chip.kapi-filterchip"));
+  expect(chip?.props.get("max-width")?.value).toBe("min(100%, var(--kapi-select-chip-max, 20rem))");
+  expect(field?.props.get("max-width")?.value).toBe(chip?.props.get("max-width")?.value);
+});
