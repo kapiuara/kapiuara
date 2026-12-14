@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterBarChildActive,
   filterBarGroupWidth,
+  filterBarOverflow,
   filterBarLeadRest,
   filterBarPriority,
   filterBarPhoneActions,
@@ -135,5 +136,34 @@ describe("filterBarLeadRest", () => {
   it("without the toggle or the search there is one box and one gap less each", () => {
     expect(filterBarLeadRest(input, false, true)).toBe(137 + 131 + 3 * 8);
     expect(filterBarLeadRest(input, true, false)).toBe(137 + 131 + 141 + 3 * 8);
+  });
+});
+
+/*
+ * Un filtro que dibuja varias cajas (un fragmento con la sede y el estado, las dos cortadas con «…» en
+ * la fila justa) sumaba sólo el corte más grande: su ancho «natural» daba de menos, la fila parecía
+ * entrar, la barra salía de la fila justa, ahí no entraba y volvía a entrar: un render sin fin
+ * (`Maximum update depth exceeded`) en cuanto el filtro fijo de al lado era ancho.
+ */
+describe("filterBarOverflow", () => {
+  it("suma el corte de cada caja cortada", () => {
+    expect(
+      filterBarOverflow([
+        { group: 0, cut: 60 },
+        { group: 1, cut: 52 }
+      ])
+    ).toBe(112);
+  });
+  it("de cajas cortadas una dentro de otra cuenta la mayor, una sola vez", () => {
+    expect(
+      filterBarOverflow([
+        { group: 0, cut: 40 },
+        { group: 0, cut: 44 },
+        { group: 1, cut: 10 }
+      ])
+    ).toBe(54);
+  });
+  it("sin cortes es 0", () => {
+    expect(filterBarOverflow([])).toBe(0);
   });
 });

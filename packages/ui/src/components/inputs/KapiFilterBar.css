@@ -105,6 +105,13 @@
   flex: none !important;
   max-width: min(100%, var(--kapi-select-chip-max, 20rem));
 }
+/* Un chip pendiente (valor sin opción todavía) reserva su techo para no saltar cuando llega el nombre
+   (`KapiSelect.css`). En la fila que se reparte, no: la barra mide esos filtros para decidir cuáles
+   entran, y el ancho prestado se encogía en la fila justa sin cortar texto, así que la fila entraba y
+   dejaba de entrar sin fin. Los fijos (`pinned`) sí lo reservan: no se encogen ni se esconden. */
+.kapi .kapi-filterbar .kapi-filterbar__item .kapisel--chip.kapisel--pending {
+  width: auto;
+}
 /* The filters that fit, on one line: the ones that do not are moved behind «Más filtros» by the
    component, so this group never wraps into a second line beside the search. */
 .kapi .kapi-filterbar__primary {
@@ -116,6 +123,9 @@
   display: flex;
   flex: none;
   align-items: center;
+  /* Un filtro que dibuja varias cajas (un fragmento con la sede y el estado) las separa como la fila:
+     sin esto quedaban pegadas a 2px. */
+  gap: var(--kapi-space-4);
 }
 .kapi .kapi-filterbar__toggle,
 .kapi .kapi-filterbar__clear {

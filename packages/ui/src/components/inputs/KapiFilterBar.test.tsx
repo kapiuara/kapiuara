@@ -533,3 +533,36 @@ describe("KapiFilterBar · selects in the bar", () => {
     expect(css).toMatch(/> \.kapisel:not\(\.kapisel--chip\) \{[^}]*max-width: 20rem;/);
   });
 });
+
+/*
+ * Una pantalla que pasa sus filtros en un fragmento (`filters={<>…</>}` reenviado como `children`)
+ * los recibe como UN filtro de la barra: una sola caja, y adentro la sede y el estado quedaban
+ * pegados a 2px. La caja de un filtro separa sus cajas como la fila.
+ */
+describe("KapiFilterBar con varias cajas en un filtro", () => {
+  it("un filtro que dibuja varias cajas las separa como la fila", () => {
+    const rules = parseRules(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterBar.css"), "utf8")
+    );
+    const item = rules.find((r) => r.selector === ".kapi .kapi-filterbar__item");
+    expect(item?.props.get("gap")?.value).toBe("var(--kapi-space-4)");
+  });
+});
+
+/*
+ * Un chip pendiente (valor sin opción todavía) reserva su techo para no saltar al llegar el nombre. En
+ * la fila de filtros que se reparten no: la barra los mide y ese ancho prestado se encogía en la fila
+ * justa sin cortar texto, así que la fila entraba y dejaba de entrar sin fin (`Maximum update depth`).
+ * Lo reservan los fijos (`pinned`), que no se encogen ni se esconden.
+ */
+describe("KapiFilterBar y un chip pendiente", () => {
+  it("en la fila que se reparte el chip pendiente mide su contenido", () => {
+    const rules = parseRules(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterBar.css"), "utf8")
+    );
+    const item = rules.find(
+      (r) => r.selector.includes(".kapi-filterbar__item") && r.selector.includes(".kapisel--pending")
+    );
+    expect(item?.props.get("width")?.value).toBe("auto");
+  });
+});

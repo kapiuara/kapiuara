@@ -133,6 +133,15 @@
       border-color var(--kapi-dur-fast) ease,
       box-shadow var(--kapi-dur-fast) ease;
   }
+  /*
+   * Valor sin opción todavía (las opciones llegan después que el valor de la dirección): el chip
+   * reserva su techo, así no salta cuando llega el nombre. El `width` va SIN porcentaje a propósito:
+   * es lo que un `KapiField` que lo envuelve mide; el `max-width` de arriba lo sigue acotando a su
+   * contenedor al dibujar.
+   */
+  .kapisel--chip.kapisel--pending {
+    width: var(--kapi-select-chip-max, 20rem);
+  }
   .kapisel--chip.kapi-filterchip:focus-within,
   .kapisel--chip.kapisel--open {
     border-color: var(--kapi-primary);

@@ -270,6 +270,7 @@ export const selectClasses = ({
   readOnly,
   multi,
   chip,
+  pending,
   invalid,
   className
 }: {
@@ -279,6 +280,8 @@ export const selectClasses = ({
   readOnly?: boolean | undefined;
   multi?: boolean | undefined;
   chip?: boolean | undefined;
+  /** Chip con un valor cuya opción todavía no llegó: reserva su techo para no saltar al llegar. */
+  pending?: boolean | undefined;
   /** Pinta la caja en rojo, como ya hacían el input, el textarea y el stepper. */
   invalid?: boolean | undefined;
   className?: string | undefined;
@@ -290,6 +293,7 @@ export const selectClasses = ({
     disabled && "kapisel--disabled",
     readOnly && "kapisel--readonly",
     multi && "kapisel--multi",
+    chip && pending && "kapisel--pending",
     invalid && "kapisel--err",
     className
   ]
@@ -549,6 +553,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const active = activeIndex >= 0 && activeIndex < flat.length ? activeIndex : -1;
 
   const hasValue = selected.length > 0;
+  // Un chip con un valor que todavía no tiene opción (las opciones llegan después) se dibuja con su
+  // techo: con el valor crudo era angosto y al llegar el nombre crecía y corría a los de al lado.
+  const pending =
+    chip && !multiple && !isAll && source.selected.length === 0 && currentValues.some((v) => v !== "");
   const showQuery = searchable && query !== "";
   const message = isLoading
     ? loadingMessage
@@ -828,6 +836,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           readOnly,
           multi: multiple,
           chip,
+          pending,
           invalid: esInvalido,
           className
         })

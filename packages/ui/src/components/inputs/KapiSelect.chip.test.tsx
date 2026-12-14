@@ -235,3 +235,45 @@ describe("KapiSelect chip · valor largo y rótulo", () => {
     expect(rule).toContain("white-space: nowrap");
   });
 });
+
+/*
+ * Un chip con valor cuya opción todavía no llegó (las opciones se cargan después, la página abrió con
+ * `?carrera=126`) mostraba el valor crudo, angosto, y al llegar el nombre crecía hasta su techo: los
+ * filtros de al lado se corrían 172px. Mientras el valor no tiene opción, el chip reserva su techo.
+ */
+describe("KapiSelect chip con un valor sin opción todavía", () => {
+  it("se marca pendiente mientras su opción no llegó, y deja de estarlo cuando llega", () => {
+    const { container, rerender } = renderKapi(
+      <KapiSelect variant="chip" chipLabel="Carrera" options={[]} value="126" onChange={() => {}} />
+    );
+    const chip = container.querySelector(".kapisel--chip")!;
+    expect(chip).toHaveClass("kapisel--pending");
+    rerender(
+      <KapiSelect
+        variant="chip"
+        chipLabel="Carrera"
+        options={[{ value: "126", label: "Abogacía" }]}
+        value="126"
+        onChange={() => {}}
+      />
+    );
+    expect(container.querySelector(".kapisel--chip")).not.toHaveClass("kapisel--pending");
+  });
+
+  it("sin valor, o fuera del chip, no se marca", () => {
+    const { container } = renderKapi(
+      <>
+        <KapiSelect variant="chip" chipLabel="Plan" options={[]} value="" onChange={() => {}} />
+        <KapiSelect label="Carrera" options={[]} value="126" onChange={() => {}} />
+      </>
+    );
+    expect(container.querySelector(".kapisel--pending")).toBeNull();
+  });
+
+  it("el pendiente reserva el techo del chip con un ancho sin porcentaje, que su campo también mide", () => {
+    const css = readFileSync(join(__dirname, "KapiSelect.css"), "utf8");
+    const at = css.indexOf(".kapisel--chip.kapisel--pending {");
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf("}", at))).toContain("width: var(--kapi-select-chip-max, 20rem);");
+  });
+});
