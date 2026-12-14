@@ -501,7 +501,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSkipLink`** — «Saltar al contenido», visible sólo con foco; mueve el foco al destino (o al primer `<main>`).
 - **`KapiSteps`** — Pasos de un circuito; de solo lectura, o apretables con `onSelect` (p.
 - **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
-- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Con `wrap` las que no entran bajan de renglón en vez de scrollear de costado; con `overflow="menu"` pasan a un botón «Más» al final (ver «Pestañas que no entran: `overflow`»). Cuando la tira no entra, scrollea de costado: la pestaña activa se revela sola, ninguna pestaña recorta su texto con «…», y cada borde con más pestañas muestra un botón de chevrón (‹ ›) sobre un degradé, con nombre («Pestañas anteriores» / «Pestañas siguientes»), que scrollea una página hacia ese lado; con el teclado, las flechas recorren todas las pestañas.
+- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Las que no entran pasan a un botón «Más ▾» al final, y la activa siempre queda en la fila; con `wrap` bajan de renglón, y con `overflow="scroll"` la tira scrollea de costado con un botón de chevrón en cada borde con más pestañas (ver «Pestañas que no entran: `overflow`»).
 - **`KapiEdgeTab`** — Marcador anclado al borde de la ventana, siempre visible. `side` lógico (`start`/`end`), resuelto por el CSS con `inset-inline-*`. No se desplaza en hover: lo prohíbe el invariante de `motionLifts.test.ts`; cambia la sombra.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
 - **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
@@ -1909,25 +1909,28 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
 
 Una ficha con muchas secciones no entra en una fila. `KapiTabs` tiene tres formas de resolverlo:
 
-- `overflow="scroll"` (el default): la tira scrollea de costado, con un botón de chevrón (‹ ›) en el
-  borde que tiene más: un clic avanza una página. No suma paradas de Tab, porque las flechas ya
-  recorren todas las pestañas y la activa siempre queda a la vista. Los nombres salen de `labels`
-  (`previous` / `next`).
-- `wrap`: las pestañas bajan de renglón. Para pocas pestañas de nombre largo en una columna angosta.
-- `overflow="menu"`: quedan a la vista las que entran y las demás pasan a un botón «Más» al final
-  (`KapiMenuButton`), fuera del `tablist`.
+- `overflow="menu"` (el default): quedan a la vista las que entran y las demás pasan a un botón «Más ▾»
+  al final (`KapiMenuButton`, con `aria-haspopup` y `aria-expanded`), fuera del `tablist`. Era `scroll`
+  hasta la 2.28: con la tira que scrollea no se veía que había más pestañas.
+- `overflow="scroll"`: la tira scrollea de costado, con un botón de chevrón (‹ ›) en el borde que tiene
+  más: un clic avanza una página. No suma paradas de Tab, porque las flechas ya recorren todas las
+  pestañas y la activa siempre queda a la vista. Los nombres salen de `labels` (`previous` / `next`).
+- `wrap`: las pestañas bajan de renglón, con cualquier `overflow`. Para pocas pestañas de nombre largo
+  en una columna angosta.
 
 ```tsx
-<KapiTabs items={secciones} value={tab} onChange={setTab} overflow="menu" aria-label="Secciones" />
+<KapiTabs items={secciones} value={tab} onChange={setTab} aria-label="Secciones" />
 ```
 
 Con `menu`:
 
 - **La activa siempre está en la fila.** Si la activa es una del menú (la eligieron ahí, o llegó por
   `value`), ocupa el lugar de la última visible y esa pasa al menú; el menú conserva el orden original.
-- Las flechas, Home y End recorren sólo las visibles; las del menú se eligen desde el menú, que llama a
-  `onChange`. Con pestañas-enlace (`render`) controladas, el menú no tiene clic que navegue: navega tú en
-  `onChange`, igual que con las flechas.
+- Las flechas recorren las visibles y «Más», en ciclo (después de la última visible y antes de la
+  primera); Home y End van a la primera y la última visible. Las del menú se eligen desde el menú, que
+  llama a `onChange` y deja el foco en la pestaña que activó, ya en la fila. Con pestañas-enlace
+  (`render`) controladas, el menú no tiene clic que navegue: navega tú en `onChange`, igual que con las
+  flechas.
 - Se mide con `ResizeObserver` sobre la fila, que ocupa el ancho de su contenedor: en un contenedor que
   se ajusta a su contenido (`width: fit-content`, un ítem flex sin ancho) todo «entra» y no aparece el menú.
 - La fila no scrollea ni muestra chevrones: se reparte para entrar. Si la activa queda sola y aun así no

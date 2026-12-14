@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { useState } from "react";
+import { act, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
@@ -105,14 +105,18 @@ describe("KapiTabs overflow=menu", () => {
     expect(inRow()).toEqual(["A", "E"]);
   });
 
-  it("arrow keys rove over the visible tabs only", async () => {
-    const { user } = renderKapi(<Owner initial="b" />);
-    tab("B").focus();
+  it("arrow keys rove over the visible tabs only, and Home/End stay on them", async () => {
+    const { user } = renderKapi(<Owner initial="a" />);
+    tab("A").focus();
     await user.keyboard("{ArrowRight}");
+    expect(tab("B")).toHaveFocus();
+    expect(tab("B")).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Home}");
     expect(tab("A")).toHaveFocus();
-    expect(tab("A")).toHaveAttribute("aria-selected", "true");
     await user.keyboard("{End}");
     expect(tab("B")).toHaveFocus();
+    await user.keyboard("{Home}{ArrowLeft}");
+    expect(screen.getByRole("button", { name: "Más" })).toHaveFocus();
   });
 
   it("without overflow there is no menu button", () => {
@@ -134,11 +138,70 @@ describe("KapiTabs overflow=menu", () => {
     expect(screen.getByRole("button", { name: "Otras" })).toBeInTheDocument();
   });
 
-  it("the default (scroll) keeps every tab in the strip, with no menu", () => {
+  it("the default is the menu: the tabs that fit and «Más» (decisión del dueño)", () => {
     renderKapi(<Owner overflow={undefined} />);
+    expect(inRow()).toEqual(["A", "B"]);
+    expect(screen.getByRole("button", { name: "Más" })).toHaveAttribute("aria-haspopup", "menu");
+    expect(screen.getByRole("button", { name: "Más" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("overflow=scroll is still there, explicit: every tab in the strip, with no menu", () => {
+    renderKapi(<Owner overflow="scroll" />);
     expect(inRow()).toEqual(["A", "B", "C", "D", "E", "F"]);
     expect(screen.queryByRole("button", { name: "Más" })).toBeNull();
     expect(document.querySelector(".kapi-tabsbar")).toBeNull();
+  });
+
+  it("wrap keeps every tab, also with the default overflow", () => {
+    renderKapi(<Owner overflow={undefined} wrap />);
+    expect(inRow()).toEqual(["A", "B", "C", "D", "E", "F"]);
+    expect(screen.queryByRole("button", { name: "Más" })).toBeNull();
+  });
+
+  it("the arrows go from the last visible tab to «Más» and back", async () => {
+    const { user } = renderKapi(<Owner initial="b" />);
+    const more = screen.getByRole("button", { name: "Más" });
+    tab("B").focus();
+    await user.keyboard("{ArrowRight}");
+    expect(more).toHaveFocus();
+    expect(tab("B")).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowLeft}");
+    expect(tab("B")).toHaveFocus();
+    more.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(tab("A")).toHaveFocus();
+    expect(tab("A")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("a menu item leaves the focus on the tab it activated, like a tab", async () => {
+    const { user } = renderKapi(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Más" }));
+    await user.click(screen.getByRole("menuitem", { name: "D" }));
+    expect(tab("D")).toHaveAttribute("aria-selected", "true");
+    expect(tab("D")).toHaveFocus();
+  });
+
+  it("measures again when the fonts finish loading", async () => {
+    const fonts = Object.assign(new EventTarget(), { ready: Promise.resolve() });
+    Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+    try {
+      renderKapi(<Owner />);
+      expect(inRow()).toEqual(["A", "B"]);
+      barWidth = 800;
+      // Sin ResizeObserver en jsdom: el ancho nuevo sólo se lee si algo vuelve a medir.
+      const original = HTMLElement.prototype.getBoundingClientRect;
+      HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        const r = original.call(this);
+        return this.getAttribute("role") === "tab" ? ({ ...r, width: 40, right: 40 } as DOMRect) : r;
+      };
+      await act(async () => {
+        fonts.dispatchEvent(new Event("loadingdone"));
+      });
+      expect(inRow()).toEqual(["A", "B", "C", "D", "E", "F"].slice(0, inRow().length));
+      expect(inRow().length).toBeGreaterThan(2);
+    } finally {
+      delete (document as { fonts?: unknown }).fonts;
+    }
   });
 
   it("has no axe violations, closed and with the menu open", async () => {

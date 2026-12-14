@@ -5,6 +5,7 @@ import "./navigation.css";
 import "../layout/KapiVisible.css";
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -20,7 +21,7 @@ import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { splitTabsOverflow } from "./tabsOverflowLogic";
 import { useElementSize } from "../../hooks/useElementSize";
-import { computedStyleOf } from "../../hooks/ownerDocument";
+import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -128,15 +129,15 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    */
   wrap?: boolean | undefined;
   /**
-   * Pestañas que no entran en el ancho: `scroll` las deja en una tira que scrollea de costado, con un
-   * botón de chevrón en cada borde que tiene más pestañas (un clic avanza una página; las flechas del
-   * teclado recorren todas y la activa siempre queda a la vista, así que los botones no suman paradas
-   * de Tab); `menu` muestra las que entran y pasa las demás a un botón «Más» al final,
-   * fuera del `tablist`. Con `menu`, si la activa queda en el menú ocupa el lugar de la última visible
-   * (la activa siempre está en la fila), las flechas recorren sólo las visibles y elegir un ítem del
-   * menú la activa (`onChange`; con pestañas-enlace controladas, navega ahí, como con las flechas).
-   * `className`, `ref` y los atributos nativos siguen yendo al `tablist`.
-   * @default "scroll"
+   * Pestañas que no entran en el ancho: `menu` muestra las que entran y pasa las demás a un botón «Más»
+   * al final, fuera del `tablist`; si la activa queda en el menú ocupa el lugar de la última visible (la
+   * activa siempre está en la fila), las flechas recorren las visibles y «Más», y elegir un ítem del menú
+   * la activa (`onChange`; con pestañas-enlace controladas, navega ahí, como con las flechas) y deja el
+   * foco en ella. Se vuelve a medir al cambiar el ancho y al cargar las fuentes. `scroll` las deja en una
+   * tira que scrollea de costado, con un botón de chevrón en cada borde que tiene más pestañas. Con
+   * `wrap` bajan de renglón y no hay menú. `className`, `ref` y los atributos nativos siguen yendo al
+   * `tablist`.
+   * @default "menu"
    */
   overflow?: KapiTabsOverflow | undefined;
   /** Textos fijos (`more`: el botón del menú de desborde; `previous`/`next`: los botones de los bordes con `scroll`). */
@@ -188,7 +189,7 @@ export function KapiTabs<Id extends string = string>({
   disabled = false,
   size = "md",
   wrap = false,
-  overflow = "scroll",
+  overflow = "menu",
   labels,
   onKeyDown: onKeyDownProp,
   ref,
@@ -196,7 +197,8 @@ export function KapiTabs<Id extends string = string>({
 }: KapiTabsProps<Id>) {
   const formatLocale = useKapiFormatLocale();
   const tx = useLabels("tabs", DEFAULT_TABS_LABELS, labels);
-  const menuMode = overflow === "menu";
+  // `wrap` gana: baja de renglón y no desborda, así que no hay menú.
+  const menuMode = overflow === "menu" && !wrap;
   const tabs = items ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
@@ -225,6 +227,24 @@ export function KapiTabs<Id extends string = string>({
   const barRef = useRef<HTMLDivElement | null>(null);
   const setBar = useMergedRefs(barRef, bar.ref);
   const [metrics, setMetrics] = useState<TabsMetrics | null>(null);
+  // Una fuente que termina de cargar cambia el ancho de las pestañas sin cambiar el de la barra (el
+  // observer no se entera): se vuelve a medir.
+  const [fontsTick, setFontsTick] = useState(0);
+  useEffect(() => {
+    if (!menuMode) return;
+    const fonts = docOf(barRef.current)?.fonts;
+    if (!fonts) return;
+    let live = true;
+    const onFonts = () => {
+      if (live) setFontsTick((n) => n + 1);
+    };
+    fonts.ready?.then(onFonts, () => {});
+    fonts.addEventListener?.("loadingdone", onFonts);
+    return () => {
+      live = false;
+      fonts.removeEventListener?.("loadingdone", onFonts);
+    };
+  }, [menuMode]);
   const split =
     menuMode && metrics
       ? splitTabsOverflow({
@@ -308,7 +328,7 @@ export function KapiTabs<Id extends string = string>({
       };
       return sameMetrics(prev, next) ? prev : next;
     });
-  }, [containerRef, menuMode, bar.width, tabs, value, size, hasOverflow, tx.more]);
+  }, [containerRef, menuMode, bar.width, tabs, value, size, hasOverflow, tx.more, fontsTick]);
 
   const isDisabled = (id: Id) => disabled || tabs.some((t) => t.id === id && t.disabled === true);
   // Roving tabindex: la activa; si no hay (o está deshabilitada), la primera elegible.
@@ -319,15 +339,52 @@ export function KapiTabs<Id extends string = string>({
       ? value
       : rowTabs.find((t) => !isDisabled(t.id))?.id;
 
+  const moreButton = () => barRef.current?.querySelector<HTMLButtonElement>(".kapi-tabsmore button") ?? null;
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
     if (e.defaultPrevented || value === undefined) return;
-    const next = nextTabId<Id>(rowIds as Id[], value, logicalKeyOf(e), isDisabled);
+    const key = logicalKeyOf(e);
+    // Con el menú, «Más» es una parada más de las flechas, en el ciclo: después de la última visible y
+    // antes de la primera.
+    const enabledRow = (rowIds as Id[]).filter((id) => !isDisabled(id));
+    if (
+      hasOverflow &&
+      ((key === "ArrowRight" && value === enabledRow[enabledRow.length - 1]) ||
+        (key === "ArrowLeft" && value === enabledRow[0]))
+    ) {
+      e.preventDefault();
+      moreButton()?.focus();
+      return;
+    }
+    const next = nextTabId<Id>(rowIds as Id[], value, key, isDisabled);
     if (next === undefined) return;
     e.preventDefault();
     setValue(next);
     refs.current[next]?.focus();
   };
+  // Desde «Más» las flechas vuelven a la fila: ← a la última visible, → a la primera (como una pestaña
+  // más). Con el menú abierto las teclas son del menú.
+  const onMoreKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const button = moreButton();
+    if (e.defaultPrevented || e.target !== button || button?.getAttribute("aria-expanded") === "true") return;
+    const key = logicalKeyOf(e);
+    if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+    const enabledRow = (rowIds as Id[]).filter((id) => !isDisabled(id));
+    const to = key === "ArrowLeft" ? enabledRow[enabledRow.length - 1] : enabledRow[0];
+    if (to === undefined) return;
+    e.preventDefault();
+    setValue(to);
+    refs.current[to]?.focus();
+  };
+  // Elegir un ítem del menú deja el foco en la pestaña que activó, ya en la fila, como un clic en una
+  // pestaña (el menú, al cerrarse, lo devolvía a «Más»).
+  const focusAfterMenu = useRef<Id | null>(null);
+  useEffect(() => {
+    const id = focusAfterMenu.current;
+    if (id === null || id !== value || overflowIds.has(id)) return;
+    focusAfterMenu.current = null;
+    refs.current[id]?.focus();
+  });
 
   // Las visibles en su orden (la activa traída del menú va al final) y después las del menú, que
   // quedan en el DOM fuera de la vista (inertes) para poder medirlas.
@@ -351,7 +408,10 @@ export function KapiTabs<Id extends string = string>({
         : {}),
       icon: t.icon,
       disabled: isDisabled(t.id),
-      onClick: () => setValue(t.id)
+      onClick: () => {
+        focusAfterMenu.current = t.id;
+        setValue(t.id);
+      }
     }));
 
   const tablist = (
@@ -484,7 +544,7 @@ export function KapiTabs<Id extends string = string>({
     );
   }
   return (
-    <div ref={setBar} className="kapi-tabsbar">
+    <div ref={setBar} className="kapi-tabsbar" onKeyDown={onMoreKeyDown}>
       {tablist}
       {hasOverflow && (
         <KapiMenuButton
