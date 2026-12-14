@@ -271,6 +271,7 @@
 
   /* ---------- Botones ---------- */
   .kapi-btn {
+    white-space: nowrap;
     border-radius: var(--kapi-radius-md);
     min-height: var(--kapi-ctl-h);
     padding: 0 15px;

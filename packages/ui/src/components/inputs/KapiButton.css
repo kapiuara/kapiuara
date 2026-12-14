@@ -117,3 +117,8 @@
 .kapi .kapi-btn.kapi-btn--family-link {
   color: var(--kapi-tone);
 }
+
+/* `wrap`: el texto del botón se parte en renglones (el default es un renglón, ver `.kapi-btn`). */
+.kapi .kapi-btn.kapi-btn--wrap {
+  white-space: normal;
+}

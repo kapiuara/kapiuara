@@ -57,6 +57,8 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    * @default "center"
    */
   justify?: KapiButtonJustify | undefined;
+  /** El texto se parte en renglones si no entra. Sin esto el botón es un renglón: nunca parte su texto. @default false */
+  wrap?: boolean | undefined;
   /**
    * Escala de control compartida con inputs y selects: `xs` · `sm` · `md` · `lg` · `xl`. Un número es
    * el alto en px (escape: relleno y letra quedan los de `md`).
@@ -120,10 +122,20 @@ export const buttonClasses = ({
   loading = false,
   fullWidth = false,
   justify = "center",
+  wrap = false,
   className = ""
 }: Pick<
   KapiButtonProps,
-  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "fullWidth" | "justify" | "className"
+  | "tone"
+  | "variant"
+  | "size"
+  | "iconOnly"
+  | "bordered"
+  | "loading"
+  | "fullWidth"
+  | "justify"
+  | "wrap"
+  | "className"
 > = {}): string => {
   // Una familia propia no tiene una clase por forma y color: son cuatro formas que leen los slots
   // locales (`--kapi-tone*`) que el componente pone en `style`.
@@ -139,6 +151,7 @@ export const buttonClasses = ({
     bordered && "kapi-btn--bordered",
     fullWidth && "kapi-btn--full",
     justify !== "center" && `kapi-btn--justify-${justify}`,
+    wrap && "kapi-btn--wrap",
     loading && "is-loading",
     className
   ]
@@ -160,6 +173,7 @@ export const KapiButton = ({
   bordered = false,
   fullWidth = false,
   justify,
+  wrap,
   icon,
   endIcon,
   loading = false,
@@ -208,6 +222,7 @@ export const KapiButton = ({
       loading,
       fullWidth,
       justify,
+      wrap,
       className: saliendo ? `is-unloading${className ? ` ${className}` : ""}` : className
     }),
     ...(family.style || style || typeof size === "number"
