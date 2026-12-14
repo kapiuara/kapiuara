@@ -1,5 +1,50 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.1 — 2026-12-14
+
+### Corregido
+
+- **El buscador ya no crece al tipear.** La × de limpiar de `KapiSearchChip` (14px más su aire) era
+  más alta que la línea de texto: con la primera letra la caja pasaba de 33px a 36px y quedaba más alta
+  que el chip de al lado en la fila de filtros. Lo mismo en `KapiSelect clearable`: su × de 24px fijos
+  llevaba un select `size="xs"` de 24px a 30px al elegir un valor (y en densidad `compact`, `sm` de
+  28px a 30px), y un chip `variant="chip"` con `clearable` también crecía. Ahora la × no le suma alto a
+  la línea (un `margin-block` negativo de la mitad de su tamaño) y en el select su tamaño tiene como
+  techo el alto del control menos sus bordes: el control mide lo mismo vacío que con valor, en todos los
+  tamaños, densidades y en el celular. `KapiInput clearable` no tenía el defecto (su caja tiene alto
+  fijo). Medido en Chromium a 1280 y 390.
+- **El panel de una fila expandida de `KapiTable` se ve igual debajo de una fila par o impar.** La
+  cebra contaba la fila abierta y llegaba, por selectores de descendiente, a las celdas de una tabla
+  anidada: debajo de una fila impar la tabla anidada perdía su cebra y su aspecto de tarjeta, debajo de
+  una par no, y todas las filas de abajo de una abierta cambiaban de color. Ahora la cebra, el hover y
+  la selección pintan sólo las filas propias (`>`), la fila abierta no cuenta en la cebra (la siguiente
+  sigue con la paridad que tenía) ni se ilumina al pasar el mouse, el panel tiene su superficie propia
+  (`--kapi-bg`, hundida, con su valor oscuro) y una tabla anidada se ve como una tarjeta con borde y su
+  propia cebra. La cebra, el hover y la selección de las celdas se mudaron de `styles/kapi.css` a
+  `KapiTable.css`, con el mismo peso.
+- **La × de limpiar de `KapiSelect` conserva un objetivo de 24px** aunque se dibuje más chica en un
+  control `xs`: un área invisible centrada, como la del buscador en pantalla táctil.
+- **En el celular, el final de una página larga ya no queda pegado a la barra inferior.** Con
+  `KapiStack fill` (`flex: 1; min-height: 0`) una página más alta que la pantalla desbordaba la pila, y
+  el relleno de abajo del contenido quedaba detrás de la caja de la pila y no del contenido: la última
+  tarjeta terminaba contra la barra (medido a 390×844: −0,4px; ahora 11,6px). La pila `fill` termina
+  con un marcador en el flujo, corrido hacia abajo, que no ocupa lugar: devuelve su
+  1px y el `gap` de la pila, así un hijo que llena (`KapiTable fill`, un hilo de chat, uno propio con
+  `flex: 1; min-height: 0`) mide exactamente lo mismo (medido). El `gap` de `KapiStack` pasa por una
+  variable heredable nueva, `--kapi-stackx-gap`, que escriben la pila, sus densidades y la prop `gap`.
+  El corrimiento lo publica el contenedor que scrollea en `--kapi-fill-end` y nunca pasa su relleno de
+  abajo: `KapiShell` corre 12px y `KapiAppFrame` el menor entre 12px y su `contentPadding`, así una
+  página que no desborda no gana scroll con ningún relleno (medido: con `contentPadding={0}` y una
+  tabla `fill`, 0px de scroll; un corrimiento fijo agregaba 12px). Una zona que scrollea propia no lo
+  publica y el marcador no corre nada.
+  Pasaba también en escritorio, contra el borde de abajo del contenido.
+
+### Demo
+
+- Sección nueva «Tabla: filas expandibles» (dos filas abiertas con una tabla anidada) y, en Inputs ›
+  Selects, la tarjeta «Con valor y botón de limpiar», con un control vacío al lado de uno con valor en los
+  cinco tamaños.
+
 ## 2.29.0 — 2026-12-14
 
 ### Añadido

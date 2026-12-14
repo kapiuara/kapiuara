@@ -254,7 +254,6 @@
 }
 .kapi-table2 .kapi-subrow > td {
   padding: var(--kapi-space-7) var(--kapi-space-9) var(--kapi-space-9);
-  background: var(--kapi-surface);
   white-space: normal;
 }
 
@@ -284,30 +283,69 @@
   font-size: var(--kapi-fs-base);
   color: var(--kapi-ink-2);
 }
-.kapi .kapi-table2 tbody tr:nth-child(even) th {
+/*
+ * Zebra, hover and selection paint only the table's OWN rows (2.29.1).
+ *
+ * Two defects, both from descendant selectors (`tbody tr:nth-child(even) td`):
+ * - The expanded row (`.kapi-subrow`) counted in the zebra, so every row below an open one swapped
+ *   colour, and the panel took the colour of whatever position it landed on.
+ * - A table nested in that panel was matched through the OUTER row: under an odd parent row the
+ *   panel is an even child, so EVERY nested cell got the stripe colour and the nested table lost its
+ *   own stripes and its card look; under an even parent it kept them. The same panel looked different
+ *   by the parity of its parent. Hovering the panel also lit up every nested cell.
+ *
+ * So the rows are reached with `>` (a nested table only answers to its own rules) and the zebra
+ * counts `of :where(:not(.kapi-subrow))`: the row after an open one keeps the parity it had. `:where`
+ * keeps the weight of the old selectors, so the hover and selection rules below still win by order,
+ * as before. Pinned by `KapiTable.subrowStripes.test.tsx`; measured in Chromium.
+ */
+.kapi .kapi-table2 > tbody > tr:nth-child(even of :where(:not(.kapi-subrow))) > :is(td, th) {
   background: var(--kapi-surface);
 }
-.kapi .kapi-table2.kapi-table2--plain tbody tr:nth-child(even) :is(td, th) {
+.kapi
+  .kapi-table2.kapi-table2--plain
+  > tbody
+  > tr:nth-child(even of :where(:not(.kapi-subrow)))
+  > :is(td, th) {
   background: var(--kapi-card);
+}
+/* Row hover only where a pointer hovers: on touch a tap leaves `:hover` stuck on the row. The open
+   panel is not a row: hovering it lit up the whole panel. */
+@media (hover: hover) {
+  .kapi .kapi-table2--hover > tbody > tr:hover:where(:not(.kapi-subrow)) > :is(td, th) {
+    background: var(--kapi-primary-soft);
+  }
+}
+.kapi .kapi-table2 > tbody > tr.is-selected > :is(td, th) {
+  background: var(--kapi-primary-soft);
 }
 /* The plain rule above outranks the base hover and selection rules, so on even rows they lost:
    hovering highlighted every other row. Restate both for plain tables with equal weight. */
 @media (hover: hover) {
-  .kapi .kapi-table2.kapi-table2--plain.kapi-table2--hover tbody tr:hover :is(td, th) {
+  .kapi
+    .kapi-table2.kapi-table2--plain.kapi-table2--hover
+    > tbody
+    > tr:hover:where(:not(.kapi-subrow))
+    > :is(td, th) {
     background: var(--kapi-primary-soft);
   }
 }
-.kapi .kapi-table2.kapi-table2--plain tbody tr.is-selected :is(td, th) {
+.kapi .kapi-table2.kapi-table2--plain > tbody > tr.is-selected > :is(td, th) {
   background: var(--kapi-primary-soft);
 }
-/* Row hover only where a pointer hovers: on touch a tap leaves `:hover` stuck on the row. */
-@media (hover: hover) {
-  .kapi .kapi-table2--hover tbody tr:hover th {
-    background: var(--kapi-primary-soft);
-  }
+/*
+ * The open panel: its own sunken surface, the same under an odd or an even row (`--kapi-bg`, the
+ * page colour, which has its dark override), and a nested table inside always reads as a contained
+ * card on it, with its own zebra starting fresh. A nested table with `card` already has its surface.
+ */
+.kapi .kapi-table2 > tbody > tr.kapi-subrow > td {
+  background: var(--kapi-bg);
 }
-.kapi .kapi-table2 tbody tr.is-selected th {
-  background: var(--kapi-primary-soft);
+.kapi .kapi-subrow .kapi-table-shell:not(.kapi-table-shell--card) {
+  background: var(--kapi-card);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
+  overflow: hidden;
 }
 
 /* Footer de paginación */
@@ -470,7 +508,7 @@
   }
   .kapi-table2--card .kapi-subrow > td {
     border-radius: var(--card-radius);
-    background: var(--kapi-surface);
+    background: var(--kapi-bg);
   }
   /* Con sticky, la sombra lateral no necesita cortarse en las puntas redondeadas */
   .kapi-table2--card td.is-sticky::after {

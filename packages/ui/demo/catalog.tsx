@@ -94,6 +94,7 @@ const TableToolsDemo = view(() => import("./views/TableToolsDemo"), "TableToolsD
 const TableSelectionDemo = view(() => import("./views/TableSelectionDemo"), "TableSelectionDemo");
 const TableBulkDemo = view(() => import("./views/TableBulkDemo"), "TableBulkDemo");
 const TableFillDemo = view(() => import("./views/TableFillDemo"), "TableFillDemo");
+const TableExpandDemo = view(() => import("./views/TableExpandDemo"), "TableExpandDemo");
 const RecentDemo = view(() => import("./views/RecentDemo"), "RecentDemo");
 const OffcanvasResizeDemo = view(() => import("./views/OffcanvasResizeDemo"), "OffcanvasResizeDemo");
 const GrowDemo = view(() => import("./views/GrowDemo"), "GrowDemo");
@@ -173,6 +174,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tabla-seleccion", label: "Tabla: selección por rango", render: () => <TableSelectionDemo /> },
       { id: "tabla-masivas", label: "Tabla: acciones masivas", render: () => <TableBulkDemo /> },
       { id: "table-fill", label: "Tabla: llenar alto", render: () => <TableFillDemo /> },
+      { id: "tabla-expandible", label: "Tabla: filas expandibles", render: () => <TableExpandDemo /> },
       { id: "personas-card", label: "Personas (estilo card)", render: () => <PersonasCardDemo /> },
       { id: "paginacion", label: "Paginación", render: () => <PaginationDemo /> },
       { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> },

@@ -299,13 +299,32 @@
     background: color-mix(in srgb, var(--kapi-primary) 18%, transparent);
   }
 
-  /* Indicadores. */
+  /* Indicadores.
+     La × no le suma alto al control (2.29.1): medía 24px fijos y un select `xs` (24px) pasaba a
+     30px al elegir un valor, igual que el chip (33→36). Ahora su tamaño tiene como techo el alto del
+     control menos sus dos bordes de 1.5px, y el `margin-block` negativo de la mitad la saca de la
+     cuenta de la línea (ver `styles/clearButtons.test.ts`). */
   .kapisel__clear {
-    width: 24px;
-    height: 24px;
+    --kapisel-clear: min(24px, calc(var(--kapisel-h) - 3px));
+    width: var(--kapisel-clear);
+    height: var(--kapisel-clear);
+    margin-block: calc(-0.5 * var(--kapisel-clear));
     flex: none;
     border-radius: var(--kapi-radius-inner);
     color: var(--kapi-muted-2);
+  }
+  /* Objetivo de al menos 24px (WCAG 2.5.8) aunque la × se dibuje más chica en un control `xs` (21px;
+     17px en densidad compacta): un área invisible centrada, la misma técnica que `touch.css`. No
+     mide nada, así que no le devuelve alto al control. */
+  .kapisel__clear {
+    position: relative;
+  }
+  .kapisel__clear::before {
+    content: "";
+    position: absolute;
+    /* Each side moves out by what the axis lacks to reach 24px, so the area is centered without a
+       physical `left` (RTL) and is never smaller than the button. */
+    inset: min(0px, calc(50% - 12px));
   }
   .kapisel__clear:hover {
     color: var(--kapi-ink);
