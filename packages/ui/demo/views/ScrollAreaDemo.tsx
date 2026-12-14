@@ -55,9 +55,9 @@ export const ScrollAreaDemo = () => {
           </ul>
         </KapiScrollArea>
       </DemoCard>
-      <DemoCard title="KapiTabs: la pestaña activa se revela">
+      <DemoCard title='KapiTabs overflow="scroll": la pestaña activa se revela'>
         <div style={{ maxWidth: 360 }}>
-          <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
+          <KapiTabs items={TABS} value={tab} onChange={setTab} overflow="scroll" aria-label="Secciones" />
         </div>
       </DemoCard>
       <DemoCard title="KapiTabs · desborde en un teléfono: chevrón y degradé en el borde con más">
@@ -66,7 +66,13 @@ export const ScrollAreaDemo = () => {
           pestañas muestra su chevrón, y ninguna pestaña recorta su texto: la tira scrollea.
         </p>
         <div style={{ maxWidth: 300 }}>
-          <KapiTabs items={LONG_TABS} value={longTab} onChange={setLongTab} aria-label="Vistas" />
+          <KapiTabs
+            items={LONG_TABS}
+            value={longTab}
+            onChange={setLongTab}
+            overflow="scroll"
+            aria-label="Vistas"
+          />
         </div>
       </DemoCard>
     </DemoPage>
