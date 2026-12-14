@@ -70,4 +70,15 @@ describe("clear buttons do not grow their control", () => {
   ])("%s has a fixed token height, so its clear × cannot grow it", (selector, height) => {
     expect(decl(ruleBody(read("styles/kapi.css"), selector), "height")).toBe(height);
   });
+
+  // Verifier, 2.29.1: capped by the control, the select's × draws at 21px in `xs` (17px compact).
+  // It keeps that visual size, but an invisible centered area keeps the target at 24px or more.
+  it("the select's clear keeps a hit area of at least 24px (WCAG 2.5.8)", () => {
+    const css = read("components/inputs/KapiSelect.css");
+    expect(decl(ruleBody(css, ".kapisel__clear"), "position")).toBe("relative");
+    const area = ruleBody(css, ".kapisel__clear::before");
+    expect(decl(area, "position")).toBe("absolute");
+    expect(decl(area, "width")).toBe("max(100%, 24px)");
+    expect(decl(area, "height")).toBe("max(100%, 24px)");
+  });
 });
