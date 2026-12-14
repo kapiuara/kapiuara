@@ -343,6 +343,11 @@ export function KapiFilterBar({
     // cambia de ancho, pero el lugar que quedaba para los filtros sí.
     const tools = main.querySelector(".kapi-filterbar__tools");
     if (tools) ro.observe(tools);
+    // Un filtro cuyo texto cambia sin que cambie la fila (la etiqueta de un chip que llega después de
+    // sus opciones: «…» → «Creada») tampoco la entera: se mide de nuevo, sin olvidar lo decidido (la
+    // medida devuelve lo mismo si nada cambió, y no vuelve a renderizar).
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => measure());
+    mo?.observe(main, { childList: true, characterData: true, subtree: true });
     // Una fuente que termina de cargar cambia el ancho de los filtros y los botones sin cambiar el de
     // la fila, así que el observer no se entera: se olvidan los anchos recordados y se mide de nuevo.
     const fonts = docOf(main)?.fonts;
@@ -358,6 +363,7 @@ export function KapiFilterBar({
     return () => {
       live = false;
       ro.disconnect();
+      mo?.disconnect();
       fonts?.removeEventListener?.("loadingdone", onFonts);
     };
   }, [measure]);

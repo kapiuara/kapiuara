@@ -43,14 +43,17 @@
    (`--kapi-filterbar-lead-rest`) y el filtro activo se acota a lo que queda junto a la búsqueda justa
    (los `8rem` de arriba); el chip corta su valor con «…» (su texto y su `title` siguen llevando el
    valor entero). Una fila que se parte lo hace por la BASE de cada caja, así que acotar el `max-width`
-   es lo que la deja en un renglón. El piso deja ver el rótulo del chip; por debajo la fila sí se parte,
-   que es lo inevitable en una barra más angosta que sus botones. */
+   es lo que la deja en un renglón. El piso es 13rem: el chip toma su ancho hasta ahí, así que un valor
+   corto se ve entero y uno largo se corta dejando ver el rótulo y un trozo del valor. Era 7rem, que
+   sólo dejaba el rótulo: en Mesas a 1280, con Carrera y Plan fijos llevándose la fila, el chip
+   «Estado» quedaba en «Estado:» con el valor en 0. Por debajo del piso la fila sí se parte, que es lo
+   inevitable en una barra más angosta que sus botones. */
 .kapi .kapi-filterbar--tight .kapi-filterbar__primary {
   flex-shrink: 1;
-  max-width: max(7rem, calc(100% - var(--kapi-filterbar-lead-rest, 0px)));
+  max-width: max(13rem, calc(100% - var(--kapi-filterbar-lead-rest, 0px)));
 }
 .kapi .kapi-filterbar--tight:has(.kapi-filterbar__search) .kapi-filterbar__primary {
-  max-width: max(7rem, calc(100% - 8rem - var(--kapi-filterbar-lead-rest, 0px)));
+  max-width: max(13rem, calc(100% - 8rem - var(--kapi-filterbar-lead-rest, 0px)));
 }
 .kapi .kapi-filterbar--tight .kapi-filterbar__item {
   flex-shrink: 1;

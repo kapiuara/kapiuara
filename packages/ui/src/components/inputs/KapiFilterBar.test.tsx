@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, useState } from "react";
 import { parseRules } from "../../../scripts/cssOrder.mjs";
 import { setMediaMatches } from "../../test/matchMedia";
 import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./KapiFilterBar";
@@ -494,6 +494,50 @@ describe("KapiFilterBar · a long active filter in a tight row with table tools"
     const item = rules.find((r) => r.selector.endsWith(".kapi-filterbar--tight .kapi-filterbar__item"));
     expect(item?.props.get("min-width")?.value).toBe("0");
     expect(item?.props.get("flex-shrink")?.value).toBe("1");
+  });
+
+  it("measures again when a filter changes its own text (a label that arrives after its options)", async () => {
+    // El chip «Estado» se dibuja con «…» mientras cargan las opciones y después con «Creada», sin que la
+    // barra vuelva a renderizar ni cambie de ancho: medido con «…», quedaba acotado de más.
+    let grow: () => void = () => {};
+    // `value` es lo que la barra mira para saber que el filtro está puesto.
+    const Late = (_: { value: string }) => {
+      const [w, setW] = useState(100);
+      grow = () => setW(320);
+      return (
+        <button type="button" data-w={w}>
+          {w === 100 ? "…" : "Sede Norte del Interior"}
+        </button>
+      );
+    };
+    const { container } = render(
+      <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+        <Late value="1" />
+        <Chip label="Carrera" w={145} />
+      </KapiFilterBar>
+    );
+    const root = container.firstElementChild as HTMLElement;
+    // 256 + 100 + 141 + 137 + 131 = 765 entra en 830.
+    expect(root).not.toHaveClass("kapi-filterbar--tight");
+    await act(async () => {
+      grow();
+    });
+    expect(root).toHaveClass("kapi-filterbar--tight");
+  });
+
+  it("CSS: the lead filter never shrinks below its label and a piece of its value", () => {
+    // Mesas a 1280: Carrera y Plan fijos se llevaban la fila y el piso de 7rem dejaba «Estado:» con el
+    // valor («Creada») en 0. Con 13rem el chip toma su ancho (un valor corto, entero; uno largo, cortado
+    // con un trozo a la vista); si ni eso entra, la fila baja de renglón en vez de esconder el valor.
+    const here = dirname(fileURLToPath(import.meta.url));
+    const rules = parseRules(readFileSync(join(here, "KapiFilterBar.css"), "utf8"));
+    const tightPrimary = rules.filter(
+      (r) => r.selector.includes(".kapi-filterbar--tight") && r.selector.endsWith(" .kapi-filterbar__primary")
+    );
+    expect(tightPrimary).toHaveLength(2);
+    for (const rule of tightPrimary) {
+      expect(rule.props.get("max-width")?.value).toMatch(/^max\(13rem, /);
+    }
   });
 });
 
