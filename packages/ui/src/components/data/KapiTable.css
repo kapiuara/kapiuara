@@ -297,7 +297,7 @@
  * So the rows are reached with `>` (a nested table only answers to its own rules) and the zebra
  * counts `of :where(:not(.kapi-subrow))`: the row after an open one keeps the parity it had. `:where`
  * keeps the weight of the old selectors, so the hover and selection rules below still win by order,
- * as before. Pinned by `styles/tableStripes.test.ts`; measured in Chromium.
+ * as before. Pinned by `KapiTable.subrowStripes.test.tsx`; measured in Chromium.
  */
 .kapi .kapi-table2 > tbody > tr:nth-child(even of :where(:not(.kapi-subrow))) > :is(td, th) {
   background: var(--kapi-surface);

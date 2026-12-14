@@ -23,7 +23,10 @@ describe("2.0: el espacio lo decide el contexto", () => {
   });
 
   it("defaults sin contexto: pila 12px, fila 8px, grilla 16px, columnas de KapiSplit 24px", () => {
-    expect(regla("  .kapi-stackx")).toContain("gap: var(--kapi-stack-gap, var(--kapi-space-6));");
+    // Exact declarations: a bare substring would also match inside `--kapi-stackx-gap: var(…)`.
+    const pila = regla("  .kapi-stackx");
+    expect(pila).toMatch(/(?:^|\s)--kapi-stackx-gap: var\(--kapi-stack-gap, var\(--kapi-space-6\)\);/);
+    expect(pila).toMatch(/(?:^|\s)gap: var\(--kapi-stackx-gap\);/);
     expect(regla("  .kapi-clusterx")).toContain("gap: var(--kapi-cluster-gap, var(--kapi-space-4));");
     expect(regla("  .kapi-gridx")).toContain("gap: var(--kapi-gridx-gap, var(--kapi-space-8));");
     expect(SPLIT).toContain("gap: var(--kapi-split-gap, var(--kapi-space-12));");
