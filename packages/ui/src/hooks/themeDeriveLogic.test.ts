@@ -87,7 +87,7 @@ describe("deriveTheme contra tokens.css", () => {
 describe("deriveTheme no reproduce el tema claro del repo (decisión fijada)", () => {
   it("el tema claro del repo está hecho a mano: derivar sus propios diez colores da otra rampa", () => {
     // If this ever fails, someone calibrated the ratios to imitate the hand-tuned theme. Don't:
-    // that theme is manual on purpose (see tokens.css and the design notes in odd/tasks).
+    // that theme is manual on purpose (see tokens.css).
     const derived = deriveTheme(full("light"));
     const handTuned = RAMP.filter((name) => derived[name] === tokens[name]);
     expect(handTuned).toEqual([]);

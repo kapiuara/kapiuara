@@ -14,7 +14,7 @@ export const RAW_HEIGHT_REASONS: Record<string, string> = {
   "fixed-geometry":
     "Geometría que no es un control: mínimo de contenido (una celda de calendario, las filas de un textarea), asa de resize, ancho de scrollbar, separador, botón flotante (FAB) o tarjeta de marca del rail. Pertenece al layout, no a la escala de controles.",
   "follow-up":
-    "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: ver T7 en odd/tasks/libreria-reemplaza-los-fronts.md.",
+    "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: está anotado como T7 en el seguimiento por feature (repositorio de notas internas, ver CLAUDE.md).",
   "mantine-compat":
     "Un valor de MANTINE, no de Kapi. La hoja opt-in `mantine-compat.css` existe para que un front " +
     "migrado conserve su aspecto anterior, así que por definición sus medidas NO salen de los tokens " +

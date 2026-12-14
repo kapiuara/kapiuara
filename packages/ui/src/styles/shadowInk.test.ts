@@ -6,7 +6,7 @@ import { parseColor } from "../hooks/colorLogic";
 // Las sombras de superficie y los scrims pertenecen al MARCO (la institución), no al acento del
 // sistema: en claro derivan de `--kapi-ink`, que es una de las claves que pisa un preset. Antes
 // tenían el violeta de fábrica escrito a mano (`rgba(60, 55, 110, …)`), así que un preset con un
-// neutro cálido cambiaba la tinta y dejaba la sombra violeta. Ver docs/identidad.md.
+// neutro cálido cambiaba la tinta y dejaba la sombra violeta.
 // Desde disco: vitest vacía los imports de CSS. Dónde viven los tokens: tokensSource.test.ts.
 const require = createRequire(import.meta.url);
 const tokensCss = readFileSync(require.resolve("@kapiuara/tokens/tokens.css"), "utf8").replace(

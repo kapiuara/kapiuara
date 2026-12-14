@@ -4,7 +4,7 @@
 
 ## Fuentes vigentes
 
-- `odd/tasks/*.md` (raíz del monorepo): seguimiento por feature.
+- `odd/tasks/*.md`: seguimiento por feature. **No está en este repo**: vive en el repositorio privado de notas internas (ver CLAUDE.md), porque nombra a la institución y su hoja de ruta.
 - `packages/ui/CHANGELOG.md`: qué se publicó.
 - `CLAUDE.md` (raíz): decisiones vigentes. Por ejemplo, el scope es `@kapiuara/*` y `kapiuara` es un nombre de trabajo provisorio, así que la recomendación de scope institucional de abajo quedó superada.
 
@@ -84,7 +84,7 @@ Sección **"Pantallas"** del demo: **Personas (listado)** y **Detalle de persona
 
 ### ⚠️ Decisiones pendientes para vos (mañana)
 
-1. **Tabla potente**: ✅ HECHO (ver `odd/tasks/v2table-enhancements.md`). Veredicto previo: **NO adoptar `@tanstack/react-table`** (el ~95% de los call-sites reales solo necesita paginación + orden server). Se agregaron a la `V2Table` nativa las 4 piezas que faltaban, cero deps nuevas: (a) **footer de paginación** (`pagination`, presentacional/server — no corta filas), (b) **`manualSort`** (apaga el orden local cuando ordena el server), (c) **`isLoading`/`emptyMessage` + `isRowSelectable`** (saca la fila del "seleccionar todo" y deshabilita su checkbox), (d) **fila expandible** `renderSubComponent` (abre una sub-fila a ancho completo; sirve para anidar otra `V2Table`; deshabilitada bajo `virtual`). `pnpm check` verde (158 tests). Pendiente menor: verificar el look del footer/spinner/expander en el browser.
+1. **Tabla potente**: ✅ HECHO (ver `packages/ui/odd/tasks/v2table-enhancements.md`). Veredicto previo: **NO adoptar `@tanstack/react-table`** (el ~95% de los call-sites reales solo necesita paginación + orden server). Se agregaron a la `V2Table` nativa las 4 piezas que faltaban, cero deps nuevas: (a) **footer de paginación** (`pagination`, presentacional/server — no corta filas), (b) **`manualSort`** (apaga el orden local cuando ordena el server), (c) **`isLoading`/`emptyMessage` + `isRowSelectable`** (saca la fila del "seleccionar todo" y deshabilita su checkbox), (d) **fila expandible** `renderSubComponent` (abre una sub-fila a ancho completo; sirve para anidar otra `V2Table`; deshabilitada bajo `virtual`). `pnpm check` verde (158 tests). Pendiente menor: verificar el look del footer/spinner/expander en el browser.
 2. **Nombre** del paquete y scope: resuelto después: `@kapiuara/*`.
 3. ~~ESLint/Prettier~~ ✅ HECHO (ver Fase 3). Nota: se bajó TypeScript a 6.x por incompatibilidad de typescript-eslint con TS7.
 4. Componentes de dominio (CarreraPanel, AgentePanel, etc.) quedan como **ejemplos**, no como librería base.
