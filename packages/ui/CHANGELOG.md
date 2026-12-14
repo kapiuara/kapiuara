@@ -15,6 +15,10 @@
   una acción.** Subía a la cabecera de la tarjeta con `flex: none` y su texto sin partir, y al título le
   quedaban unos píxeles: el nombre de la materia salía letra por letra. Ahora queda como campo, con su
   rótulo; las acciones de la cabecera siguen siendo los botones que no son enlace y los `KapiMenuButton`.
+- **`KapiCard`: las acciones de la cabecera ya no se salen de la tarjeta.** Bajan enteras al renglón de
+  abajo como antes, pero ahí no pasan del ancho de la tarjeta y parten sus botones (al final). La caja
+  era `flex: none` y medía sus botones en fila: con cuatro acciones en un teléfono, la última quedaba
+  fuera de la pantalla.
 - **`KapiNavPanel`: en el celular, volver a tocar el ítem activo cierra el drawer, también si es un
   enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
   como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se
