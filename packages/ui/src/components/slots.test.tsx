@@ -1646,6 +1646,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         ui: (
           <KapiSelect
             variant="chip"
+            searchable={false}
             icon={<span>i</span>}
             chipLabel="Estado"
             aria-label="Estado"

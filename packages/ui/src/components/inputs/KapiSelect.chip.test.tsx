@@ -35,7 +35,7 @@ describe("selectClasses con chip", () => {
 });
 
 describe('KapiSelect variant="chip"', () => {
-  it("dibuja ícono y rótulo dentro del chip, sin búsqueda, y el rótulo nombra al control", () => {
+  it("dibuja ícono y rótulo dentro del chip, con búsqueda, y el rótulo nombra al control", () => {
     const { container } = renderKapi(
       <KapiSelect
         variant="chip"
@@ -46,13 +46,12 @@ describe('KapiSelect variant="chip"', () => {
       />
     );
     const combo = screen.getByRole("combobox", { name: "Estado" });
-    expect(combo.tagName).toBe("DIV");
-    expect(container.querySelector("input[type=text]")).toBeNull();
+    expect(combo.tagName).toBe("INPUT");
     const root = container.querySelector(".kapisel--chip")!;
     expect(root).toHaveClass("kapi-filterchip");
     expect(root).toContainElement(screen.getByTestId("ico"));
     expect(root.querySelector(".kapisel__chiplabel")).toHaveTextContent("Estado:");
-    expect(combo).toHaveTextContent("Activo");
+    expect(root.querySelector(".kapisel__single")).toHaveTextContent("Activo");
   });
 
   it("elige con el teclado y avisa con el valor", async () => {
@@ -275,5 +274,52 @@ describe("KapiSelect chip con un valor sin opción todavía", () => {
     const at = css.indexOf(".kapisel--chip.kapisel--pending {");
     expect(at).toBeGreaterThan(-1);
     expect(css.slice(at, css.indexOf("}", at))).toContain("width: var(--kapi-select-chip-max, 20rem);");
+  });
+});
+
+/* El chip busca, como todos los selects (decisión del dueño): `searchable={false}` lo apaga. */
+describe("KapiSelect chip con búsqueda", () => {
+  const sedes = [
+    { value: "1", label: "Sede Norte" },
+    { value: "2", label: "Sede Concepción del Uruguay" }
+  ];
+
+  it("busca por defecto: el combobox es un campo de texto y filtra al tipear", async () => {
+    const { user } = renderKapi(<KapiSelect variant="chip" chipLabel="Sede" options={sedes} />);
+    const combo = screen.getByRole("combobox", { name: "Sede" });
+    expect(combo.tagName).toBe("INPUT");
+    await user.click(combo);
+    await user.keyboard("conc");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Sede Concepción del Uruguay"]);
+    await user.keyboard("{Enter}");
+    expect(combo).toHaveValue("");
+  });
+
+  it("searchable={false} lo deja sin búsqueda", () => {
+    renderKapi(<KapiSelect variant="chip" chipLabel="Sede" searchable={false} options={sedes} />);
+    expect(screen.getByRole("combobox", { name: "Sede" }).tagName).not.toBe("INPUT");
+  });
+
+  it("con loadOptions busca en el servidor con lo tipeado", async () => {
+    const load = vi.fn(async (q: string) => sedes.filter((s) => s.label.toLowerCase().includes(q)));
+    const { user } = renderKapi(
+      <KapiSelect variant="chip" chipLabel="Sede" loadOptions={load} loadDelay={0} />
+    );
+    await user.click(screen.getByRole("combobox", { name: "Sede" }));
+    await user.keyboard("norte");
+    expect(await screen.findByRole("option", { name: "Sede Norte" })).toBeInTheDocument();
+    expect(load).toHaveBeenLastCalledWith("norte", expect.anything());
+  });
+
+  it("es accesible con la búsqueda", async () => {
+    const { container } = renderKapi(<KapiSelect variant="chip" chipLabel="Sede" options={sedes} />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("el campo de búsqueda mide lo tipeado, no ensancha el chip", () => {
+    const css = readFileSync(join(__dirname, "KapiSelect.css"), "utf8");
+    const at = css.indexOf(".kapisel--chip .kapisel__input {");
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf("}", at))).toContain("field-sizing: content;");
   });
 });
