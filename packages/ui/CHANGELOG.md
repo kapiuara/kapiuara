@@ -67,6 +67,11 @@
   enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
   como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se
   llama a `onSelect` (un enlace navega solo).
+- **`KapiAuthLayout` en un teléfono (≤575px) ya no se ve chico**: la tarjeta y el margen aprietan su
+  relleno (en una pantalla de 390px el formulario pasa de ~310 a ~332px), los controles toman el alto grande
+  (`--kapi-ctl-h-lg`), los campos escriben a 16px (por debajo, iOS agranda la página al enfocar) y el
+  título sube un paso. `--kapi-authlayout-card-padding` y `--kapi-authlayout-title-size` siguen
+  ganando.
 
 ## 2.28.1 — 2026-12-14
 
