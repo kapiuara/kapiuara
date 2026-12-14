@@ -78,7 +78,7 @@ describe("clear buttons do not grow their control", () => {
     expect(decl(ruleBody(css, ".kapisel__clear"), "position")).toBe("relative");
     const area = ruleBody(css, ".kapisel__clear::before");
     expect(decl(area, "position")).toBe("absolute");
-    expect(decl(area, "width")).toBe("max(100%, 24px)");
-    expect(decl(area, "height")).toBe("max(100%, 24px)");
+    // Per axis: offset = min(0, size/2 - 12px), so the area is max(size, 24px), centered.
+    expect(decl(area, "inset")).toBe("min(0px, calc(50% - 12px))");
   });
 });
