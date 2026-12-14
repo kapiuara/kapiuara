@@ -17,7 +17,7 @@ import {
   type KapiThemeState
 } from "../../hooks/useKapiTheme";
 import type { KapiDensity } from "../../hooks/densityLogic";
-import type { KapiTheme } from "../../hooks/useKapiTheme";
+import type { KapiTheme, KapiThemePreference } from "../../hooks/useKapiTheme";
 import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
@@ -57,6 +57,8 @@ export type KapiRootWiringOptions = {
   density?: KapiDensity | undefined;
   /** Tema impuesto por la app (ver `KapiRootProps.theme`). */
   theme?: KapiTheme | undefined;
+  /** Tema sin elección guardada (ver `KapiRootProps.defaultThemePreference`). */
+  defaultThemePreference?: KapiThemePreference | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -101,10 +103,15 @@ export const useKapiRootWiring = ({
   toneFamilies,
   density,
   theme,
+  defaultThemePreference,
   style,
   ref
 }: KapiRootWiringOptions): KapiRootWiring => {
-  const themeState = useKapiThemeState({ namespace: storageNamespace, theme });
+  const themeState = useKapiThemeState({
+    namespace: storageNamespace,
+    theme,
+    defaultPreference: defaultThemePreference
+  });
   // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
   const dir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
@@ -274,6 +281,13 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   density?: KapiDensity | undefined;
   /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno (`"light"`, `"dark"` o
+   * `"system"`): `"light"` empieza claro aunque el SO esté en oscuro. NO se guarda; lo que la persona
+   * elige sí, y desde ahí gana. Pasa el mismo valor al script de arranque
+   * (`kapiThemeBoot({ defaultPreference })`) para que el primer cuadro no destelle. @default "system"
+   */
+  defaultThemePreference?: KapiThemePreference | undefined;
+  /**
    * Tema que impone la APP: `"light"` o `"dark"`. Gana sobre lo guardado y sobre el sistema.
    *
    * Es para una app host que ya tiene su propio modo oscuro. Sin esto la raíz decide sola —con
@@ -336,6 +350,7 @@ export const KapiRoot = ({
   toneFamilies,
   density,
   theme,
+  defaultThemePreference,
   style,
   ref,
   fullscreen = false,
@@ -349,6 +364,7 @@ export const KapiRoot = ({
     toneFamilies,
     density,
     theme,
+    defaultThemePreference,
     style,
     ref
   });

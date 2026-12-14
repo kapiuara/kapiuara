@@ -144,7 +144,7 @@ describe("KapiTable · acciones propias en la tarjeta", () => {
   const cards = css.slice(css.indexOf("@container kapi-table (max-width: 599px)"));
 
   it("una celda de sólo botones va a la cabecera de la tarjeta; una columna `shrink` de datos no", () => {
-    expect(cards).toMatch(/td:has\(> :is\(\.kapi-btn, \.kapi-menubtn\)\)/);
+    expect(cards).toMatch(/td:has\(> :is\(\.kapi-btn:not\(\.kapi-btn--link\), \.kapi-menubtn\)\)/);
     expect(cards).not.toMatch(/td\.is-shrink/);
   });
 

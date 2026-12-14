@@ -224,7 +224,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiViewport",
   "KapiWizard",
 
-  // Hooks (39)
+  // Hooks (40)
   "useAsyncResource",
   "useDragScroll",
   "useFieldErrors",
@@ -245,6 +245,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiOffcanvasPanel",
   "useKapiOffcanvasStack",
   "useKapiPanelMini",
+  "useKapiPanelCollapse",
   "useKapiRoot",
   "useKapiTheme",
   "useKapiThemeState",

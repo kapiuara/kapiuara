@@ -86,3 +86,33 @@ describe("script de arranque (tema en el <html> antes de pintar)", () => {
     expect(KAPI_THEME_BOOT_SCRIPT).toBe(kapiThemeScript());
   });
 });
+
+describe("script de arranque · defaultPreference (2.29.0)", () => {
+  it("sin nada guardado aplica el default de la app, aunque el SO esté en oscuro", () => {
+    const code = kapiThemeScript({ defaultPreference: "light" });
+    expect(run({ systemDark: true, code }).getAttribute("data-theme")).toBe("light");
+    expect(run({ code: kapiThemeScript({ defaultPreference: "dark" }) }).getAttribute("data-theme")).toBe(
+      "dark"
+    );
+  });
+
+  it("lo guardado le gana al default", () => {
+    const code = kapiThemeScript({ defaultPreference: "light" });
+    expect(run({ storage: { "kapi:theme": "dark" }, code }).getAttribute("data-theme")).toBe("dark");
+    expect(
+      run({ storage: { "kapi:theme": "system" }, systemDark: true, code }).getAttribute("data-theme")
+    ).toBe("dark");
+  });
+
+  it("un valor guardado inválido o un storage que tira caen al default", () => {
+    const code = kapiThemeScript({ defaultPreference: "light" });
+    expect(
+      run({ storage: { "kapi:theme": "sepia" }, systemDark: true, code }).getAttribute("data-theme")
+    ).toBe("light");
+    expect(run({ storage: "throws", systemDark: true, code }).getAttribute("data-theme")).toBe("light");
+  });
+
+  it("`system` (o nada) es el default de siempre: el mismo script", () => {
+    expect(kapiThemeScript({ defaultPreference: "system" })).toBe(kapiThemeScript());
+  });
+});

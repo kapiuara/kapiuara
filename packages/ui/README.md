@@ -482,7 +482,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
-- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros». **Regla de prioridad de la fila (2.20.0):** la búsqueda conserva un ancho mínimo (16rem, lo que pide un placeholder largo) y crece; siguen los `pinned`; «Limpiar filtros» y las `actions` quedan al final de la primera fila, alineadas a la derecha; los `children` entran en orden mientras quepan y los que no caben pasan al panel de «Más filtros» (el botón aparece aunque no haya `more`), en vez de bajar a un segundo renglón desordenado. La barra se mide a sí misma (no la ventana), así que vale igual en un panel angosto. Si bajar de renglón es inevitable (una barra más angosta que búsqueda + acciones), los renglones se apilan desde arriba y cada uno centra lo suyo. Un filtro que pasa al panel se vuelve a montar ahí: con filtros controlados no se pierde nada. **2.21.0:** cada `pinned` toma el ancho de su rótulo y su valor y nunca se encoge hasta perderlo (antes un `KapiField minWidth` al lado dejaba otro select en «Plan: |»); en ancho de escritorio el contenedor `pinned` no tiene caja propia (`display: contents`), así que su parte de `classNames` no pinta fondo ni borde ahí. Una barra dentro de otra avisa en desarrollo: usa una sola y pásale `search`, `more` y `actions`. **2.22.0:** en un teléfono la barra es UNA fila: la búsqueda, «Filtros» en su ícono con el contador, y de las `actions` la última (pon la principal al final) en su ícono, con las demás detrás de un menú ⋯ («Más acciones»). Una `KapiTable` sin filtro propio puesta justo después de la barra acopla sus herramientas («Columnas», CSV, `toolbar`) al final de la fila (`dockTools`, ver `KapiTable`). Un chip mide su rótulo y su valor (un `KapiField minWidth` alrededor ya no lo ensancha) y lleva el valor entero en `title`. **2.25.0:** un filtro con valor no se esconde detrás de «Más filtros»: los `children` activos piden su lugar en la fila antes que los vacíos (una sede que la app restauró al volver queda a la vista, no como «Más filtros 1»). La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda afuera. «Activo» se lee de las props, sin cambiar la app: el elemento (o uno adentro, hasta tres niveles, como un `KapiField` alrededor del select) trae `value` puesto (no `undefined`, `null`, `""`, `false`, `[]` ni un rango `{ from: null, to: null }`) o `checked`. Un control con un valor por defecto siempre puesto (un segmentado en «Todos») cuenta como activo. **2.25.2:** el primero en prioridad, si tiene valor, queda siempre a la vista: si no entra junto a la búsqueda a su mínimo, la búsqueda cede su mínimo (`kapi-filterbar--tight`) en vez de dejar la fila sin filtros; poner o vaciar un filtro vuelve a medir la fila sin montar la pantalla. **2.28.0:** la barra no oscila: para un mismo ancho cada disposición de la fila se prueba una vez, y si las mediciones vuelven a una ya probada queda fija en la que entra hasta que cambie el ancho, los filtros o las fuentes. Un fragmento en los `children` cuenta como un filtro por hijo.
+- **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros». **Regla de prioridad de la fila (2.20.0):** la búsqueda conserva un ancho mínimo (16rem, lo que pide un placeholder largo) y crece; siguen los `pinned`; «Limpiar filtros» y las `actions` quedan al final de la primera fila, alineadas a la derecha; los `children` entran en orden mientras quepan y los que no caben pasan al panel de «Más filtros» (el botón aparece aunque no haya `more`), en vez de bajar a un segundo renglón desordenado. La barra se mide a sí misma (no la ventana), así que vale igual en un panel angosto. Si bajar de renglón es inevitable (una barra más angosta que búsqueda + acciones), los renglones se apilan desde arriba y cada uno centra lo suyo. Un filtro que pasa al panel se vuelve a montar ahí: con filtros controlados no se pierde nada. **2.21.0:** cada `pinned` toma el ancho de su rótulo y su valor y nunca se encoge hasta perderlo (antes un `KapiField minWidth` al lado dejaba otro select en «Plan: |»); en ancho de escritorio el contenedor `pinned` no tiene caja propia (`display: contents`), así que su parte de `classNames` no pinta fondo ni borde ahí. Una barra dentro de otra avisa en desarrollo: usa una sola y pásale `search`, `more` y `actions`. **2.22.0:** en un teléfono la barra es UNA fila: la búsqueda, «Filtros» en su ícono con el contador, y de las `actions` la última (pon la principal al final) en su ícono, con las demás detrás de un menú ⋯ («Más acciones»). Una `KapiTable` sin filtro propio puesta justo después de la barra acopla sus herramientas («Columnas», CSV, `toolbar`) al final de la fila (`dockTools`, ver `KapiTable`). Un chip mide su rótulo y su valor (un `KapiField minWidth` alrededor ya no lo ensancha) y lleva el valor entero en `title`. **2.25.0:** un filtro con valor no se esconde detrás de «Más filtros»: los `children` activos piden su lugar en la fila antes que los vacíos (una sede que la app restauró al volver queda a la vista, no como «Más filtros 1»). La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda afuera. «Activo» se lee de las props, sin cambiar la app: el elemento (o uno adentro, hasta tres niveles, como un `KapiField` alrededor del select) trae `value` puesto (no `undefined`, `null`, `""`, `false`, `[]` ni un rango `{ from: null, to: null }`) o `checked`. Un control con un valor por defecto siempre puesto (un segmentado en «Todos») cuenta como activo. **2.25.2:** el primero en prioridad, si tiene valor, queda siempre a la vista: si no entra junto a la búsqueda a su mínimo, la búsqueda cede su mínimo (`kapi-filterbar--tight`) en vez de dejar la fila sin filtros; poner o vaciar un filtro vuelve a medir la fila sin montar la pantalla. **2.28.0:** la barra no oscila: para un mismo ancho cada disposición de la fila se prueba una vez, y si las mediciones vuelven a una ya probada queda fija en la que entra hasta que cambie el ancho, los filtros o las fuentes. Un fragmento en los `children` cuenta como un filtro por hijo. **2.29.0 · `layout="grid"`** (opt-in; `"row"` sigue siendo el default): la anatomía es arriba la búsqueda (crece) y las `actions` al final, cada una en su zona; abajo TODOS los filtros a la vista (`pinned` primero, después los `children`) en columnas del mismo ancho (`repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr))`), cada control al ancho de su celda con el valor cortado con «…»; y al final de los filtros «Más filtros» (sólo con `more`, que se abre en las mismas columnas) y «Limpiar». Nada se mide ni se esconde por ancho, y el botón de filtros nunca queda entre los filtros y las acciones. Partes nuevas `grid` y `gridEnd`. En los dos `layout`, el panel abierto de «Más filtros» es una grilla del mismo ancho de columna, y en un teléfono cada filtro va en su renglón, a lo ancho (como un `row`/`col` de una columna). Las acciones van como botones sueltos: la barra ya junta en el ⋯ del teléfono las que no entran; un `KapiMenuButton` entre ellas es un error de uso (dentro del ⋯ se aplana en sus ítems y avisa en desarrollo).
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
 - **`KapiMiniNavItem`** — Ítem de la tira del panel plegado: píldora con la inicial (o un ícono),
   tooltip, aviso en la esquina y nombre accesible. Es la pieza para dibujar contenido propio en
@@ -1180,6 +1180,29 @@ export default defineConfig({ plugins: [react(), kapiThemeBoot({ namespace: "mia
 - Con el fondo por defecto no hay salto al montar. Un `institution` o un `accent` que tiñen el fondo
   se ven recién cuando monta la raíz.
 - En SSR (abajo), `KapiThemeScript` hace lo mismo.
+
+### Claro por defecto (`defaultThemePreference`)
+
+Sin una elección guardada el tema sigue al SO (`"system"`): con el SO en oscuro, la app arranca
+oscura. Si la app quiere arrancar en claro hasta que la persona elija, lo dice en los dos lugares que
+deciden el tema, con el mismo valor:
+
+```tsx
+// vite.config.ts: el primer cuadro, antes de montar
+kapiThemeBoot({ defaultPreference: "light" });
+// la raíz de la app
+<KapiShell defaultThemePreference="light">…</KapiShell>;
+```
+
+- Sólo vale mientras no hay nada válido guardado en `kapi:theme`, y **nunca se guarda**: el selector
+  de tema muestra `preference: "light"` con `themeChosen: false`. Lo que la persona elige (claro,
+  oscuro o `"system"`) sí se guarda y desde ahí gana.
+- Es distinto de `theme`, que impone el tema siempre y no deja elegir.
+- Los nombres: `defaultThemePreference` en `KapiShell`/`KapiRoot`, `defaultPreference` en
+  `useKapiThemeState`, `kapiThemeBoot`, `kapiThemeScript` y `<KapiThemeScript>`, y el segundo
+  parámetro de `readThemePreference(namespace, defaultPreference)`. El default de la librería sigue
+  siendo `"system"`.
+- El plugin marca el `<html>` con el default (`data-theme="light"`) en vez de `"system"`.
 
 ## SSR (Next.js, Remix)
 
@@ -1892,6 +1915,35 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
   actions={<KapiButton tone="primary">Nueva solicitud</KapiButton>}
 />
 ```
+
+### Plegar el panel en una pantalla densa (`useKapiPanelCollapse`)
+
+Una pantalla de detalle con mucho contenido (un acta, una ficha) puede pedir el panel de navegación
+plegado mientras está montada, y al salir vuelve a como estaba:
+
+```tsx
+function ActaDetalle({ acta }: { acta: Acta }) {
+  useKapiPanelCollapse(); // o useKapiPanelCollapse(condición)
+  return (
+    <>
+      <KapiPageHeader title={`Acta ${acta.numero}`} back={{ render: <Link to="/actas" /> }} />
+      {/* … */}
+    </>
+  );
+}
+```
+
+- Sólo en escritorio (en el celular el panel ya es un drawer) y como el botón de plegar: con
+  `collapsedMode="mini"` queda la tira de íconos.
+- Es un pliegue de vista: el `KapiContextSlot` no cambia su `open` ni llama a `onOpenChange`, así que lo
+  que la app guarde con eso (la preferencia de la persona) no se pisa.
+- Si la persona lo despliega a mano durante la visita, queda desplegado hasta que se va la pantalla; la
+  próxima visita lo vuelve a plegar. Un panel que ya estaba plegado sigue plegado al salir.
+- Los pedidos se cuentan: con dos pantallas que lo piden (una dentro de otra), el panel vuelve cuando se va
+  la última.
+- Lo respeta el panel de la izquierda (el de `KapiNavPanel`); `collapseOnRequest` en `KapiContextSlot`
+  lo cambia (`false` para no plegarse, `true` en un panel de la derecha). Vale dentro de `KapiShell` y de
+  `KapiAppFrame`; fuera, el hook no hace nada.
 
 ## Selección e ids tipados
 

@@ -18,6 +18,12 @@ import { DEFAULT_STORAGE_NAMESPACE } from "./storageLogic";
 export type KapiThemeScriptOptions = {
   /** Namespace de las claves (el mismo `storageNamespace` de `KapiShell`). Default `kapi`. */
   namespace?: string | undefined;
+  /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno (nada válido guardado en
+   * `kapi:theme`): el mismo `defaultThemePreference` de `KapiShell`/`KapiRoot`. No se guarda.
+   * @default "system"
+   */
+  defaultPreference?: "light" | "dark" | "system" | undefined;
 };
 
 /* JSON seguro dentro de un `<script>`: `<` escapado para que no se pueda cerrar la etiqueta, y los
@@ -33,8 +39,13 @@ const scriptLiteral = (value: string): string =>
  * antes de pintar, y escribe el tema resuelto en el `<html>`. Va en el `<head>` (o usa
  * `<KapiThemeScript />`). Nunca tira: sin storage sigue al SO.
  */
-export const kapiThemeScript = ({ namespace }: KapiThemeScriptOptions = {}): string => {
+export const kapiThemeScript = ({ namespace, defaultPreference }: KapiThemeScriptOptions = {}): string => {
   const ns = scriptLiteral(namespace || DEFAULT_STORAGE_NAMESPACE);
+  // Sin elección guardada: el default de la app. `system` deja el script como siempre (sigue al SO).
+  const fallback =
+    defaultPreference === "light" || defaultPreference === "dark"
+      ? 'if(p!=="light"&&p!=="dark"&&p!=="system")p=' + scriptLiteral(defaultPreference) + ";"
+      : "";
   return (
     "(function(){try{" +
     "var d=document,n=" +
@@ -43,8 +54,10 @@ export const kapiThemeScript = ({ namespace }: KapiThemeScriptOptions = {}): str
     // Lee la clave nueva; si no está, la vieja `v2_*` (sólo lectura: la migra el hook). Sin storage
     // (o si tira) no hay preferencia guardada.
     'g=function(k,l){try{var s=window.localStorage,v=s.getItem(n+":"+k);return v===null?s.getItem(l):v}catch(e){return null}},' +
-    'p=g("theme","v2_theme"),m=g("motion","v2_motion"),' +
-    // Sin preferencia válida guardada manda el SO, como en `readThemePreference`.
+    'p=g("theme","v2_theme"),m=g("motion","v2_motion");' +
+    fallback +
+    // Sin preferencia válida guardada manda el SO (o el default de la app), como en `readThemePreference`.
+    "var " +
     't=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",' +
     'a=function(e){e.setAttribute("data-theme",t);if(m==="reduced")e.setAttribute("data-motion","reduced")},' +
     "w=function(e){if(e.nodeType!==1)return;if(e.matches(q))a(e);var r=e.querySelectorAll(q);for(var i=0;i<r.length;i++)a(r[i])};" +

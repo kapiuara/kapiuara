@@ -49,4 +49,10 @@ describe("kapiThemeBoot (plugin de Vite)", () => {
       '<html data-theme="system"><head></head></html>'
     );
   });
+
+  it("defaultPreference: el script y la marca del <html> usan el default de la app", () => {
+    const { html, tags } = transform(INDEX, { defaultPreference: "light" });
+    expect(html).toContain('<html lang="es" data-theme="light">');
+    expect(tags[0]!.children).toBe(kapiThemeScript({ defaultPreference: "light" }));
+  });
 });

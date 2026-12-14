@@ -102,7 +102,9 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   /**
    * Acciones a la derecha (botones principales de la página). Van en una sola fila: las que no
    * entran pasan a un menú ⋯ desde el principio, así que la principal va AL FINAL. En una cabecera
-   * angosta (teléfono) queda sólo la última y el ⋯.
+   * angosta (teléfono) queda sólo la última y el ⋯. Cada acción va como un botón propio: la
+   * cabecera ya junta en el ⋯ las que no entran. Un `KapiMenuButton` acá es un error de uso (un menú
+   * dentro del ⋯): adentro del ⋯ sus ítems se dibujan sueltos, bajo su rótulo, y en desarrollo avisa.
    */
   actions?: ReactNode;
   /** Etiqueta/estado inline junto al título. */

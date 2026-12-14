@@ -24,6 +24,7 @@ export type {
   KapiRailZone
 } from "./KapiRail";
 export { KapiContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./KapiContextSlot";
+export { useKapiPanelCollapse } from "./panelCollapse";
 export type {
   KapiContextSlotClassNames,
   KapiContextSlotProps,

@@ -19,7 +19,9 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const rules = parseRules(readFileSync(join(SRC, "components/data/KapiTable.css"), "utf8")).filter((r) =>
   r.context.includes("@container kapi-table")
 );
-const ACTION = "td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))";
+/** A library button that is an action: a `variant="link"` button reads as data (a turno, a name). */
+const BTN = ".kapi-btn:not(.kapi-btn--link)";
+const ACTION = `td:has(> :is(${BTN}, .kapi-menubtn)):not(:has(> :not(${BTN}, .kapi-menubtn)))`;
 const squash = (s: string) => s.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
 
 it("a shrink data cell no longer goes to the card header nor loses its label", () => {
@@ -41,7 +43,7 @@ it("several action cells: only the first pushes to the end", () => {
 });
 
 /** First data cell of a row with a library button in a cell and no expander head (`:has()` does not nest). */
-const IMPLICIT = `tr:has(> td > :is(.kapi-btn, .kapi-menubtn)):not(:has(> td.kapi-cardhead)) > td:nth-child(1 of [data-col]):not(${ACTION.slice(2)})`;
+const IMPLICIT = `tr:has(> td > :is(${BTN}, .kapi-menubtn)):not(:has(> td.kapi-cardhead)) > td:nth-child(1 of [data-col]):not(${ACTION.slice(2)})`;
 
 it("a row with a header action and no expander makes its first data cell the card title", () => {
   const head = rules.find(
@@ -60,4 +62,11 @@ it("the card title has no label and is start-aligned", () => {
     });
     expect(align?.props.get("justify-content")?.value, head).toBe("flex-start");
   }
+});
+
+it("a cell holding only a link button is data: no card rule takes a bare .kapi-btn as an action", () => {
+  // 2.29.0: a turno drawn as `KapiButton variant="link"` went up to the card header with `flex: none`
+  // and `nowrap`, and left the title a letter per line at 390px.
+  const bare = rules.filter((r) => /:is\(\.kapi-btn,|:not\(\.kapi-btn,/.test(squash(r.selector)));
+  expect(bare.map((r) => r.selector)).toEqual([]);
 });
