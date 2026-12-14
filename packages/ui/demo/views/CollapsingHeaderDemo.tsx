@@ -13,6 +13,7 @@ const FILLER = Array.from({ length: 40 }, (_, i) => i + 1);
 
 export function CollapsingHeaderDemo() {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const [detail, setDetail] = useState<HTMLDivElement | null>(null);
 
   return (
     <DemoPage
@@ -89,6 +90,50 @@ export function CollapsingHeaderDemo() {
           ))}
         </div>
       </div>
+      <DemoCard title="Ficha de detalle · título con volver, fijo al scrollear">
+        <KapiText muted>
+          La cabecera de un módulo: volver, título y acciones. Al scrollear queda fija arriba como una barra
+          compacta con la flecha junto al título; en un celular la acción principal y el ⋯ suben al renglón
+          del título.
+        </KapiText>
+        <div
+          ref={setDetail}
+          id="demo-detalle-fijo"
+          tabIndex={0}
+          style={{
+            height: 360,
+            overflow: "auto",
+            border: "1px solid var(--kapi-border)",
+            borderRadius: 12,
+            background: "var(--kapi-card)"
+          }}
+        >
+          <KapiPageHeader
+            title="Acta 7983/2026"
+            back={{ onClick: () => {} }}
+            chip={<KapiBadge tone="success">Validada</KapiBadge>}
+            subtitle="Introducción al Derecho · Mesa de agosto"
+            scrollRoot={detail}
+            actions={
+              <>
+                <KapiButton size="sm" variant="outline" icon={<Download size={15} />}>
+                  Imprimir
+                </KapiButton>
+                <KapiButton size="sm" tone="primary" icon={<GitBranch size={15} />}>
+                  Rectificar
+                </KapiButton>
+              </>
+            }
+          />
+          <div style={{ padding: "8px 24px 24px" }}>
+            {FILLER.map((n) => (
+              <p key={n} style={{ margin: "0 0 12px", color: "var(--kapi-ink-2)" }}>
+                Alumno {n}. Nota y condición del acta.
+              </p>
+            ))}
+          </div>
+        </div>
+      </DemoCard>
       <KapiPageHeader
         title="Pérez, Ana"
         back={{ onClick: () => {} }}

@@ -174,6 +174,33 @@
     .kapi-pageheader--lead.kapi-pageheader--cq > .kapi-pageheader__actions {
       flex-basis: 100%;
     }
+    /* Fija arriba (colapsada) es UNA barra: volver, el título cortado con «…» y las acciones en su
+       ícono, en el mismo renglón. En dos renglones se comía unos 100px de la pantalla del celular. */
+    .kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__main {
+      flex-basis: 0;
+      min-width: 0;
+    }
+    .kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__actions {
+      flex-basis: auto;
+    }
+    .kapi-pageheader--collapsed .kapi-pageheader__titlerow {
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .kapi-pageheader--collapsed .kapi-pageheader__title {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* El texto sigue siendo el nombre accesible (`font-size: 0` no lo saca del árbol). */
+    .kapi-pageheader--collapsed .kapi-pageheader__actions > .kapi-btn:has(svg):not(.kapi-overflow) {
+      gap: 0;
+      min-width: var(--kapi-ctl-h-sm);
+      padding-inline: 0;
+      justify-content: center;
+      font-size: 0;
+    }
   }
   /* `variant="plain"` · la misma disposición sin la banda: sin fondo, borde, sombra ni relleno
      lateral, para una cabecera dentro de una hoja que ya pone su fondo. Doble clase para ganarle a

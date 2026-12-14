@@ -41,6 +41,11 @@
   dos `layout`). Eran chips del ancho de su texto en filas que se partían: en escritorio quedaban
   dentados y en un teléfono, en escalera.
 
+- **`KapiPageHeader` fija arriba en un celular es una sola barra**: volver, el título cortado con «…» y
+  las acciones en su ícono (el texto sigue siendo su nombre accesible) en el mismo renglón. Antes eran
+  dos renglones, unos 100px de la pantalla. Desplegada (sin scroll) no cambia. El demo suma una ficha
+  de detalle con volver en «Header colapsable».
+
 ### Corregido
 
 - **Un `KapiMenuButton` pasado como acción de `KapiFilterBar` o `KapiPageHeader` ya no queda como un
