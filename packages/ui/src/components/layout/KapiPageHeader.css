@@ -175,13 +175,29 @@
       flex-basis: 100%;
     }
     /* Fija arriba (colapsada) es UNA barra: volver, el título cortado con «…» y las acciones en su
-       ícono, en el mismo renglón. En dos renglones se comía unos 100px de la pantalla del celular. */
-    .kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__main {
+       ícono, en el mismo renglón. En dos renglones se comía unos 100px de la pantalla del celular.
+       Sólo con acciones que son botones (los que se achican a su ícono): otro control (un switch, un
+       checkbox con texto) no se achica y le robaría el renglón al título. */
+    .kapi-pageheader--collapsed.kapi-pageheader--cq:not(
+        :has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn))
+      )
+      > .kapi-pageheader__main {
       flex-basis: 0;
       min-width: 0;
     }
-    .kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__actions {
+    .kapi-pageheader--collapsed.kapi-pageheader--cq:not(
+        :has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn))
+      )
+      > .kapi-pageheader__actions {
       flex-basis: auto;
+    }
+    /* En la barra el título manda: el chip de estado vuelve al desplegarse. */
+    .kapi-pageheader--collapsed.kapi-pageheader--cq:not(
+        :has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn))
+      )
+      .kapi-pageheader__titlerow
+      > :not(.kapi-pageheader__title) {
+      display: none;
     }
     .kapi-pageheader--collapsed .kapi-pageheader__titlerow {
       flex-wrap: nowrap;
@@ -194,7 +210,11 @@
       text-overflow: ellipsis;
     }
     /* El texto sigue siendo el nombre accesible (`font-size: 0` no lo saca del árbol). */
-    .kapi-pageheader--collapsed .kapi-pageheader__actions > .kapi-btn:has(svg):not(.kapi-overflow) {
+    .kapi-pageheader--collapsed.kapi-pageheader--cq:not(
+        :has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn))
+      )
+      > .kapi-pageheader__actions
+      > .kapi-btn:has(svg):not(.kapi-overflow) {
       gap: 0;
       min-width: var(--kapi-ctl-h-sm);
       padding-inline: 0;

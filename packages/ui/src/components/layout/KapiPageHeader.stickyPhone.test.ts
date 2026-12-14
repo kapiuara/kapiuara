@@ -14,14 +14,21 @@ const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiPage
 const narrow = parseRules(css).filter((r) =>
   r.context.includes("@container kapi-pageheader (max-width: 559px)")
 );
-const find = (end: string) => narrow.find((r) => r.selector.replace(/\s+/g, " ").endsWith(end));
+const flat = (sel: string) => sel.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+const find = (end: string) => narrow.find((r) => flat(r.selector).endsWith(end));
 
 it("stuck on a phone: the actions share the title row", () => {
-  const actions = find(".kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__actions");
+  const guard =
+    ".kapi-pageheader--collapsed.kapi-pageheader--cq:not(:has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn)))";
+  const actions = find(`${guard} > .kapi-pageheader__actions`);
   expect(actions?.props.get("flex-basis")?.value).toBe("auto");
-  const main = find(".kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__main");
+  const main = find(`${guard} > .kapi-pageheader__main`);
   expect(main?.props.get("flex-basis")?.value).toBe("0");
   expect(main?.props.get("min-width")?.value).toBe("0");
+});
+
+it("only when every action is a button: another control (a checkbox with text) cannot shrink to an icon", () => {
+  expect(find(".kapi-pageheader--collapsed.kapi-pageheader--cq > .kapi-pageheader__actions")).toBeUndefined();
 });
 
 it("stuck on a phone: the title cuts with an ellipsis and the actions show their icon", () => {
@@ -32,4 +39,11 @@ it("stuck on a phone: the title cuts with an ellipsis and the actions show their
     (r) => r.selector.includes(".kapi-pageheader--collapsed") && r.selector.includes(":has(svg)")
   );
   expect(icon?.props.get("font-size")?.value).toBe("0");
+});
+
+it("stuck on a phone the title rules the bar: the status chip comes back when it expands", () => {
+  const chip = narrow.find((r) =>
+    flat(r.selector).endsWith(".kapi-pageheader__titlerow > :not(.kapi-pageheader__title)")
+  );
+  expect(chip?.props.get("display")?.value).toBe("none");
 });
