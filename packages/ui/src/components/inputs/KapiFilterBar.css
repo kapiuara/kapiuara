@@ -91,7 +91,11 @@
 /* Un chip mide su rótulo y su valor, con su techo y elipsis: un `KapiField minWidth` que lo envuelve
    lo dejaba mucho más ancho que su contenido, y su `min(240px, 100%)` (un porcentaje cíclico que al
    medir cuenta 0) hacía que la barra calculara mal lo que entraba y se desbordara de la tarjeta.
-   El `minWidth` del campo es un estilo en línea: sólo `!important` lo pisa. */
+   El `minWidth` del campo es un estilo en línea: sólo `!important` lo pisa.
+   El campo lleva el MISMO techo que su chip: el del chip tiene un porcentaje, que al medir el
+   contenido del campo no cuenta, así que con un valor largo el campo tomaba el ancho del valor
+   entero (345px) y el chip, adentro, se cortaba en 320px: un hueco a la derecha del chip y, a 390px,
+   un campo más ancho que la tarjeta. */
 .kapi
   .kapi-filterbar
   :is(.kapi-filterbar__pinned, .kapi-filterbar__item)
@@ -99,6 +103,7 @@
   min-width: 0 !important;
   width: auto !important;
   flex: none !important;
+  max-width: min(100%, var(--kapi-select-chip-max, 20rem));
 }
 /* The filters that fit, on one line: the ones that do not are moved behind «Más filtros» by the
    component, so this group never wraps into a second line beside the search. */
