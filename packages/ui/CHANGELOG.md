@@ -42,8 +42,10 @@
   dentados y en un teléfono, en escalera.
 
 - **`KapiPageHeader` fija arriba en un celular es una sola barra**: volver, el título cortado con «…» y
-  las acciones en su ícono (el texto sigue siendo su nombre accesible) en el mismo renglón. Antes eran
-  dos renglones, unos 100px de la pantalla. Desplegada (sin scroll) no cambia. El demo suma una ficha
+  las acciones en su ícono (el texto sigue siendo su nombre accesible) en el mismo renglón; el chip de
+  estado se esconde en la barra y vuelve al desplegarse. Sólo cuando todas las acciones son botones:
+  otro control (un checkbox con texto) no se achica y queda en su renglón, como antes. Antes eran dos
+  renglones, unos 100px de la pantalla. Desplegada (sin scroll) no cambia. El demo suma una ficha
   de detalle con volver en «Header colapsable».
 
 ### Corregido
