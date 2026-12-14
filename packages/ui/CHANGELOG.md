@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.28.1 — 2026-12-14
+
+### Corregido
+
+- **`KapiSelect` nunca muestra el valor crudo** (un id: «11») mientras su opción no se resolvió: chip,
+  campo y cada etiqueta de un múltiple dibujan un «…» apagado hasta que llega la opción. El formulario
+  sigue enviando el valor, se puede limpiar, el lector oye «Cargando…» y `renderValue` no se llama con
+  una opción sin resolver.
+- **`KapiFilterBar`: el filtro activo de una fila justa ya no queda sin valor** (regresión de la 2.28.0):
+  en Mesas a 1280, con Carrera y Plan fijos llevándose la fila, el chip «Estado» se dibujaba como
+  «Estado:» con «Creada» en 0. El piso de su lugar pasa de 7rem a 13rem (un valor corto se ve entero,
+  uno largo se corta con un trozo a la vista); si ni eso entra, la fila baja de renglón. Además la barra
+  se vuelve a medir cuando un filtro cambia su texto sin cambiar el ancho de la fila (la etiqueta de un
+  chip que llega después de sus opciones).
+
 ## 2.28.0 — 2026-12-14
 
 ### Cambiado
