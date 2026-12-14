@@ -4,6 +4,13 @@
 
 ### Corregido
 
+- **Un `KapiMenuButton` pasado como acción de `KapiFilterBar` o `KapiPageHeader` ya no queda como un
+  menú dentro del menú ⋯.** En el celular la barra junta las acciones secundarias en el ⋯; un
+  `KapiMenuButton` entre ellas se dibujaba como un botón «Más acciones» adentro, y el popover se cerraba
+  con el mismo clic que debía abrirlo (sus ítems no se podían usar). Ahora sus ítems se dibujan sueltos
+  dentro del ⋯ (`role="menu"`, agrupados bajo su rótulo, con íconos, apagados y teclado como en
+  cualquier menú). Es una red de seguridad: pasar un menú como acción es un error de uso, las acciones
+  van como botones individuales, y en desarrollo se avisa con un `console.warn`.
 - **`KapiNavPanel`: en el celular, volver a tocar el ítem activo cierra el drawer, también si es un
   enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
   como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se

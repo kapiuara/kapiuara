@@ -8,6 +8,7 @@ import { act, useState } from "react";
 import { parseRules } from "../../../scripts/cssOrder.mjs";
 import { setMediaMatches } from "../../test/matchMedia";
 import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./KapiFilterBar";
+import { KapiMenuButton } from "../overlays/KapiMenuButton";
 
 describe("KapiFilterBar", () => {
   it("is a labelled group with the primary filters in view and the rest behind a toggle", async () => {
@@ -156,6 +157,49 @@ describe("KapiFilterBar · phone row", () => {
     await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
     expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Códigos" })).toBeInTheDocument();
+  });
+
+  it("a KapiMenuButton in the overflow becomes its items, never a menu trigger inside the ⋯ menu", async () => {
+    toPhone();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const onTribunal = vi.fn();
+    const onFuera = vi.fn();
+    render(
+      <KapiFilterBar
+        actions={
+          <>
+            <KapiMenuButton
+              label="Más acciones"
+              items={[
+                { id: "tribunal", label: "Aplicar tribunal", icon: <svg />, onClick: onTribunal },
+                { id: "fuera", label: "Acta fuera de calendario", onClick: onFuera, disabled: true }
+              ]}
+            />
+            <button type="button">Exportar</button>
+            <button type="button">Agregar</button>
+          </>
+        }
+      />
+    );
+    const more = screen.getByRole("button", { name: "Más acciones" });
+    await userEvent.click(more);
+    // Dentro del ⋯ no hay otro disparador de menú: los ítems están a la vista, agrupados bajo su rótulo.
+    const pop = document.querySelector(".kapi-overflow-menu")!;
+    expect(pop.querySelector('[aria-haspopup="menu"]')).toBeNull();
+    const group = screen.getByRole("menu", { name: "Más acciones" });
+    expect(group).toHaveTextContent("Más acciones");
+    expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
+    const fuera = screen.getByRole("menuitem", { name: "Acta fuera de calendario" });
+    expect(fuera).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(fuera);
+    expect(onFuera).not.toHaveBeenCalled();
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("menuitem", { name: "Aplicar tribunal" }));
+    expect(onTribunal).toHaveBeenCalledTimes(1);
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    // Es un error de uso: en desarrollo avisa que las acciones van como botones sueltos.
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("KapiMenuButton como acción"));
+    warn.mockRestore();
   });
 
   it("a single action on a phone has no ⋯ menu", () => {
