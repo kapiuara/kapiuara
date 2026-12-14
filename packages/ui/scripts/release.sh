@@ -10,7 +10,9 @@
 #   pnpm release <paquete> [--dry-run]
 #
 # `--dry-run` corre TODOS los guards y el gate, y frena justo antes de publicar. Es la forma de
-# probar el script sin quemar un número de versión.
+# probar el script sin quemar un número de versión. El gate NO es la suite completa: typecheck, lint,
+# formato, build, `check:package` y los tests de lo que cambió desde el tag anterior. Los mismos pasos,
+# para hacerlos sin el script, están en `packages/ui/RELEASE.md`: si cambia uno, cambia el otro.
 #
 # Lo que NO hace, a propósito: no sube la versión, no escribe el CHANGELOG, no crea el tag y no lo
 # empuja. Esas son decisiones, y el commit de release ya las dejó tomadas antes de llegar acá.
@@ -109,14 +111,41 @@ case "$CODE" in
   *)   fallo "el registro contestó HTTP $CODE; no se puede saber si existe, así que no se publica" ;;
 esac
 
-# ------------------------------------------------------------------------------ El gate, completo
-# El workflow corre `pnpm check` sobre los TRES paquetes, no sólo el que se publica, porque comparten
-# tokens y lockfile. Y después el artefacto, no sólo el fuente: `check:package` sobre el tarball
-# atrapó dos defectos de empaquetado que llegaron en verde hasta el release (un techo de bytes pasado
-# y `/logic` sin resolver con `moduleResolution: node`). Un release que confía en que otro workflow
-# verificó, no verifica.
-paso "Gate: pnpm check (los tres paquetes)"
-pnpm check
+# ------------------------------------------------------------------------------ El gate, acotado
+# Decisión del dueño (2026-12-13): el release NO corre la suite completa (`pnpm check`). Corre lo que
+# cubre a TODO el paquete y es barato —typecheck, lint, formato, build y `check:package`— y de los
+# tests sólo los que tocan lo que cambió desde el release anterior del mismo paquete (el tag
+# `<paquete>-v*` alcanzable más reciente que no sea este), más los gates del repo (`scripts/`), que
+# leen archivos con `fs` y `vitest related` no los asocia a nada. La suite entera la corre el CI.
+# La regresión visual no la corría el script y sigue sin correrla (va con Docker, `test:visual`).
+PREV=$(git describe --tags --abbrev=0 --match "$PKG-v*" --exclude "$TAG" HEAD 2>/dev/null) \
+  || fallo "no hay un tag $PKG-v* anterior desde donde medir qué cambió; corré los tests a mano"
+
+paso "Gate: typecheck, lint y formato de @kapiuara/$PKG"
+pnpm --filter @kapiuara/tokens build
+pnpm --filter "@kapiuara/$PKG" typecheck
+pnpm --filter "@kapiuara/$PKG" lint
+pnpm --filter "@kapiuara/$PKG" format:check
+
+# Sólo fuente que vitest puede seguir por imports. NUNCA `package.json` ni configs de vite/vitest:
+# están en los `forceRerunTriggers` de vitest y, pasados a `vitest related`, disparan la suite entera
+# (el bump de versión cambia el `package.json` en TODOS los releases).
+paso "Gate: tests de lo que cambió desde $PREV"
+CAMBIOS=$(git diff --name-only --diff-filter=d "$PREV" HEAD -- "packages/$PKG" \
+  | sed "s|^packages/$PKG/||" \
+  | grep -E '\.(ts|tsx|mjs|js|css)$' \
+  | grep -vE '(^|/)(vite|vitest)[^/]*\.config\.' || true)
+if [ -z "$CAMBIOS" ]; then
+  echo "   no cambió fuente con tests desde $PREV"
+else
+  printf '%s\n' "$CAMBIOS" | sed 's/^/   · /'
+  # shellcheck disable=SC2086 # una ruta por palabra, a propósito: los nombres no llevan espacios
+  ( cd "packages/$PKG" && pnpm exec vitest related --run $CAMBIOS )
+fi
+if [ -d "packages/$PKG/scripts" ] && ls "packages/$PKG"/scripts/*.test.mjs >/dev/null 2>&1; then
+  paso "Gate: los gates del repo (scripts/*.test.mjs)"
+  ( cd "packages/$PKG" && pnpm exec vitest run scripts )
+fi
 
 paso "Gate: pnpm build"
 pnpm build

@@ -6,8 +6,8 @@
  * máquina de alguien». El repo ya testea `visual/seal.sh` por el mismo motivo, y ahí la lección fue
  * que una rama sin cubrir —el `cp` que falla— dejaba el sello sin escribir e informaba verde.
  *
- * Qué se cubre: las ramas de decisión de los guards, que fallan ANTES del gate (`pnpm check`,
- * `pnpm build`), así que cada caso corre en milisegundos y no necesita red ni pnpm. Lo que viene
+ * Qué se cubre: las ramas de decisión de los guards, que fallan ANTES del gate (typecheck, tests
+ * de lo que cambió, `pnpm build`), así que cada caso corre en milisegundos y no necesita red ni pnpm. Lo que viene
  * después del guard 2 no se ejercita acá: tarda minutos y ya lo cubre el uso real.
  *
  * Cada caso arma un repo git de verdad en un temporal del SISTEMA, nunca dentro del repo: un test
@@ -159,5 +159,48 @@ describe("release.sh: el dry-run no puede publicar", () => {
     const salida = src.indexOf("exit 0", dry);
     expect(salida).toBeGreaterThan(dry);
     expect(salida, "el dry-run tiene que salir ANTES del publish").toBeLessThan(publicaciones[0]);
+  });
+});
+
+describe("release.sh: el gate no corre la suite completa", () => {
+  const codigo = () =>
+    readFileSync(SCRIPT, "utf8")
+      .split("\n")
+      .filter((l) => !l.trimStart().startsWith("#"));
+
+  it("ninguna línea de código corre `pnpm check` ni `pnpm test` del monorepo", () => {
+    // Decisión del dueño: la suite entera es del CI. Un release que la corre tarda minutos y, con
+    // otra corrida en paralelo, falla por timeouts que no son regresiones.
+    const suite = codigo().filter((l) => /\bpnpm (-r )?(check|test)\b/.test(l));
+    expect(suite).toEqual([]);
+  });
+
+  it("los tests salen del diff contra el tag anterior del paquete, sin package.json ni configs", () => {
+    const src = codigo().join("\n");
+    expect(src).toContain('git describe --tags --abbrev=0 --match "$PKG-v*" --exclude "$TAG" HEAD');
+    expect(src).toContain("vitest related --run");
+    // `package.json` y las configs de vite/vitest son `forceRerunTriggers`: pasarlos a `related`
+    // corre la suite entera. Sólo entran extensiones de fuente, y las configs se filtran.
+    expect(src).toContain(String.raw`grep -E '\.(ts|tsx|mjs|js|css)$'`);
+    expect(src).toMatch(/grep -vE .*vitest.*config/);
+  });
+
+  it("RELEASE.md describe los mismos comandos que el script", () => {
+    // El md es el plan B si el script vuelve a fallar: si los dos divergen, uno de los dos miente.
+    const md = readFileSync(join(AQUI, "..", "RELEASE.md"), "utf8");
+    for (const comando of [
+      "pnpm --filter @kapiuara/tokens build",
+      "typecheck",
+      "format:check",
+      "vitest related --run",
+      "vitest run scripts",
+      "pnpm build",
+      "check:package",
+      "pnpm publish --no-git-checks --access public",
+      "previously staged version"
+    ]) {
+      expect(md, comando).toContain(comando);
+      expect(readFileSync(SCRIPT, "utf8"), comando).toContain(comando);
+    }
   });
 });
