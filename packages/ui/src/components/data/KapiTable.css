@@ -733,7 +733,9 @@
   font-weight: 700;
   color: var(--kapi-muted);
 }
-.kapi .kapi-cardsort__select {
+/* El rótulo del control compacto (sin orden, abajo) se ve como el select. */
+.kapi .kapi-cardsort__select,
+.kapi .kapi-cardsort.is-idle .kapi-cardsort__label {
   flex: 1 1 auto;
   min-width: 0;
   height: var(--kapi-ctl-h-sm);
@@ -782,14 +784,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--kapi-space-2);
-  height: var(--kapi-ctl-h-sm);
-  padding: 0 var(--kapi-space-4);
-  border: 1px solid var(--kapi-border);
-  border-radius: var(--kapi-radius-ctl-sm);
-  background: var(--kapi-card);
-  color: var(--kapi-ink);
-  font-size: var(--kapi-fs-sm);
-  font-weight: 600;
 }
 .kapi .kapi-cardsort.is-idle .kapi-cardsort__select {
   position: absolute;
@@ -1115,9 +1109,8 @@
    renglones. `flex-wrap` y no `column`: una celda de sólo botones (sin rótulo) sigue en fila. */
 @container kapi-table (max-width: 399px) {
   .kapi .kapi-table-shell--cards .kapi-table2 tbody {
-    td[data-label],
-    tr:nth-child(even) td[data-label],
-    tr.is-selected td[data-label] {
+    /* `tr td`: empata en especificidad con las filas pares y elegidas, y gana por orden. */
+    tr td[data-label] {
       flex-wrap: wrap;
       row-gap: var(--kapi-space-1);
       text-align: start !important;
