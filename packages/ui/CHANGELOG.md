@@ -1,5 +1,54 @@
 # Changelog — @kapiuara/ui
 
+## 2.28.0 — 2026-12-14
+
+### Cambiado
+
+- **`KapiTabs`: las pestañas que no entran van a un botón «Más ▾», y es el default** (`overflow="menu"`;
+  era `scroll`, con una tira que scrolleaba y no avisaba que había más). La activa siempre queda en la
+  fila (si estaba en el menú, ocupa el lugar de la última visible), se vuelve a medir al cambiar el
+  ancho y al cargar las fuentes, las flechas recorren las visibles y «Más» en ciclo, y elegir un ítem
+  del menú activa la pestaña y deja el foco en ella. `overflow="scroll"` sigue, explícito. `wrap` gana
+  sobre el menú.
+- **`KapiSelect` en chip busca por defecto**, como todos los selects: tipear filtra (o llama a
+  `loadOptions`). `searchable={false}` lo deja sin búsqueda. El campo de búsqueda no aporta ancho
+  (`contain: inline-size`), ni vacío ni al tipear: el chip mide lo mismo que sin buscador (su valor, su
+  placeholder o el ancho que reserva). En la 2.27 el `<input>` de 20 caracteres ensanchaba el chip y
+  tiraba la barra de filtros a React #185.
+- **`KapiFilterBar`: un fragmento en los filtros cuenta como un filtro por hijo.** `<>{sede}{estado}</>`
+  eran un solo filtro (una caja con dos chips que entraba o salía entera de la fila).
+- **Tablas con columnas ajustadas al ancho (`kapi-table2--fit`): los encabezados también parten
+  líneas**, entre palabras. Con el encabezado sin partir, una tabla de 688px con encabezados largos
+  pedía 928px y caía al scroll horizontal aunque las celdas ya partieran.
+- **`KapiGrid cols` + `responsive`: pone menos columnas cuando cada una quedaría por debajo de
+  `--kapi-grid-col-min` (20rem).** Antes bajaba por umbrales fijos de la grilla (2 columnas bajo 768px,
+  1 bajo 480px): una grilla de 530px seguía en dos columnas de 260px. El gap pasa por
+  `--kapi-grid-gap` (entra al cálculo) y ya no se escribe `--kapi-grid-cols-md`.
+- **`KapiButton` no parte su texto en dos renglones**; la prop nueva `wrap` lo permite.
+
+### Corregido
+
+- **Un chip con valor cuya opción todavía no llegó reserva su techo** (`kapisel--pending`): con
+  `?carrera=126` y las carreras cargando, el chip se dibujaba angosto y al llegar el nombre crecía hasta
+  su techo, y los filtros de al lado se corrían 172px. En la fila de filtros que se reparten no lo
+  reserva (la barra los mide); sí en los fijos (`pinned`).
+- **`KapiFilterBar`: los filtros de un fragmento ya no quedan pegados** (2px entre la sede y el
+  estado): la caja de un filtro separa sus cajas como la fila.
+- **`KapiFilterBar` ya no puede oscilar** (`Maximum update depth exceeded`, React #185). Para un mismo
+  ancho de contenedor cada disposición de la fila (holgada/justa, cuántos filtros a la vista) se prueba
+  una vez: si las mediciones vuelven a una ya probada, la fila queda fija en la que entra hasta que
+  cambie el ancho, los filtros o las fuentes. Además, con un filtro que dibuja varias cajas cortadas
+  suma el corte de cada una en vez de sólo el mayor.
+- **`KapiCard`: el header no aprieta el título contra las acciones.** Si no entran juntos, las acciones
+  bajan enteras al renglón de abajo (al final) y el título sólo se parte si ni solo entra; el contador
+  del título ya no baja debajo del título.
+- **`KapiCluster justify="between" wrap={false}` (renglón título/detalle): el detalle corto no se
+  parte** y cede el título (el detalle mide su contenido hasta la mitad del renglón).
+
+### Agregado
+
+- `KapiButton` `wrap`.
+
 ## 2.27.1 — 2026-12-13
 
 ### Cambiado
