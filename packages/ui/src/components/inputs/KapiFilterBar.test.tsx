@@ -566,3 +566,59 @@ describe("KapiFilterBar y un chip pendiente", () => {
     expect(item?.props.get("width")?.value).toBe("auto");
   });
 });
+
+describe("KapiFilterBar · measurements that alternate do not loop", () => {
+  // Lo de Mesas con la 2.27: el chip buscable medía de más con la fila holgada (no entra → justa) y de
+  // menos con la justa (entra → holgada), y la barra alternaba en cada render hasta React #185.
+  const widths: Record<string, number> = {
+    "kapi-filterbar__main": 700,
+    "kapi-filterbar__search": 256,
+    "kapi-filterbar__clear": 137
+  };
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const cls = Object.keys(widths).find((c) => this.classList.contains(c));
+      let width = cls ? widths[cls]! : 0;
+      if (this.classList.contains("kapi-filterbar__item")) {
+        width = this.closest(".kapi-filterbar--tight") ? 100 : 500;
+      }
+      if (this.classList.contains("kapi-filterbar__toggle")) width = 141;
+      return { width, height: 36, top: 0, left: 0, right: width, bottom: 36, x: 0, y: 0 } as DOMRect;
+    };
+  });
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = original;
+  });
+
+  it("settles on the row that fits instead of flipping on every render", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(
+      <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+        <button type="button" value="11">
+          Carrera
+        </button>
+        <button type="button">Plan</button>
+      </KapiFilterBar>
+    );
+    errors.mockRestore();
+    expect(container.firstElementChild).toHaveClass("kapi-filterbar--tight");
+    expect(screen.getByRole("button", { name: "Carrera" })).toBeInTheDocument();
+  });
+});
+
+describe("KapiFilterBar · fragments", () => {
+  it("a fragment passed as children counts as one filter per child, not one filter", () => {
+    const { container } = render(
+      <KapiFilterBar>
+        <>
+          <button type="button">Sede</button>
+          <button type="button">Estado</button>
+        </>
+        <button type="button">Plan</button>
+      </KapiFilterBar>
+    );
+    const items = container.querySelectorAll(".kapi-filterbar__primary > .kapi-filterbar__item");
+    expect(Array.from(items, (el) => el.textContent)).toEqual(["Sede", "Estado", "Plan"]);
+  });
+});
