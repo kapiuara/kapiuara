@@ -889,14 +889,16 @@
       margin-inline-start: auto;
     }
     /* Columnas de acción propias (una celda con sólo botones de la librería, `KapiButton` o
-       `KapiMenuButton`: «Ver», «Editar», un tacho; un `<button>` suelto con estilo de enlace es un
-       dato): en la cabecera de la tarjeta, al final y sin rótulo, igual que las acciones de la
+       `KapiMenuButton`: «Ver», «Editar», un tacho; un `<button>` suelto con estilo de enlace o un
+       `KapiButton variant="link"` (`.kapi-btn--link`, un turno, un nombre) es un dato): en la cabecera de la tarjeta, al final y sin rótulo, igual que las acciones de la
        tabla. Una columna `shrink` de datos («ID», «Estado») NO sube: queda como campo con su
        rótulo. Subían las dos, y tres `shrink` le dejaban al título una letra por renglón a 390px. */
     .kapi-table2
       tbody
       tr
-      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn))) {
+      td:has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+        :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+      ) {
       order: -1;
       flex: none;
       margin-inline-start: auto;
@@ -905,8 +907,8 @@
     }
     .kapi-table2
       tbody
-      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(
-        :has(> :not(.kapi-btn, .kapi-menubtn))
+      td:has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+        :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
       )[data-label]::before {
       content: none;
     }
@@ -914,9 +916,13 @@
     .kapi-table2
       tbody
       tr
-      td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
-      ~ td:has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn))),
-    .kapi-table2 tbody tr td:has(> :is(.kapi-btn, .kapi-menubtn)) ~ td.kapi-actcol {
+      td:has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+        :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+      )
+      ~ td:has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+        :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+      ),
+    .kapi-table2 tbody tr td:has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)) ~ td.kapi-actcol {
       margin-inline-start: 0;
     }
     /* Con expansor, la primera celda de datos es la cabecera de la tarjeta: comparte el renglón con
@@ -940,9 +946,11 @@
        reconoce por «una celda con un botón directo», sin exigir que la celda tenga sólo botones. */
     .kapi-table2
       tbody
-      tr:has(> td > :is(.kapi-btn, .kapi-menubtn)):not(:has(> td.kapi-cardhead))
+      tr:has(> td > :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(:has(> td.kapi-cardhead))
       > td:nth-child(1 of [data-col]):not(
-        :has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
+        :has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+          :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+        )
       ) {
       order: -2;
       flex: 1 1 0;
@@ -955,9 +963,11 @@
     }
     .kapi-table2
       tbody
-      tr:has(> td > :is(.kapi-btn, .kapi-menubtn)):not(:has(> td.kapi-cardhead))
+      tr:has(> td > :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(:has(> td.kapi-cardhead))
       > td:nth-child(1 of [data-col]):not(
-        :has(> :is(.kapi-btn, .kapi-menubtn)):not(:has(> :not(.kapi-btn, .kapi-menubtn)))
+        :has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+          :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+        )
       )[data-label]::before {
       content: none;
     }
