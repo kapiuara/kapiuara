@@ -1916,6 +1916,35 @@ como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del loca
 />
 ```
 
+### Plegar el panel en una pantalla densa (`useKapiPanelCollapse`)
+
+Una pantalla de detalle con mucho contenido (un acta, una ficha) puede pedir el panel de navegación
+plegado mientras está montada, y al salir vuelve a como estaba:
+
+```tsx
+function ActaDetalle({ acta }: { acta: Acta }) {
+  useKapiPanelCollapse(); // o useKapiPanelCollapse(condición)
+  return (
+    <>
+      <KapiPageHeader title={`Acta ${acta.numero}`} back={{ render: <Link to="/actas" /> }} />
+      {/* … */}
+    </>
+  );
+}
+```
+
+- Sólo en escritorio (en el celular el panel ya es un drawer) y como el botón de plegar: con
+  `collapsedMode="mini"` queda la tira de íconos.
+- Es un pliegue de vista: el `KapiContextSlot` no cambia su `open` ni llama a `onOpenChange`, así que lo
+  que la app guarde con eso (la preferencia de la persona) no se pisa.
+- Si la persona lo despliega a mano durante la visita, queda desplegado hasta que se va la pantalla; la
+  próxima visita lo vuelve a plegar. Un panel que ya estaba plegado sigue plegado al salir.
+- Los pedidos se cuentan: con dos pantallas que lo piden (una dentro de otra), el panel vuelve cuando se va
+  la última.
+- Lo respeta el panel de la izquierda (el de `KapiNavPanel`); `collapseOnRequest` en `KapiContextSlot`
+  lo cambia (`false` para no plegarse, `true` en un panel de la derecha). Vale dentro de `KapiShell` y de
+  `KapiAppFrame`; fuera, el hook no hace nada.
+
 ## Selección e ids tipados
 
 - Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree` y `KapiTable`:

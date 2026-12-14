@@ -19,6 +19,13 @@
   mide ni se esconde por ancho. Partes nuevas `grid` y `gridEnd`. `layout="row"` sigue siendo el
   default.
 
+- **`useKapiPanelCollapse(active = true)`: una pantalla densa pliega el panel de navegación mientras
+  está montada** y al irse vuelve a como estaba. Sólo en escritorio; es un pliegue de vista (el
+  `KapiContextSlot` no cambia su `open` ni llama a `onOpenChange`, así que la preferencia guardada de la
+  persona no se pisa); desplegarlo a mano durante la visita gana hasta que se va la pantalla; los pedidos
+  se cuentan (vuelve cuando se va el último). Prop nueva `collapseOnRequest` en `KapiContextSlot`
+  (default `true` a la izquierda, `false` a la derecha). Lo proveen `KapiShell` y `KapiAppFrame`.
+
 ### Cambiado
 
 - **Menús (`KapiMenuButton`, `KapiContextMenu`, menús de fila de `KapiTable`, «Más» de `KapiTabs`):

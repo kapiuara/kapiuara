@@ -11,6 +11,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
+import { KapiPanelCollapseProvider } from "./panelCollapse";
 import "../navigation/navigation.css";
 import "./KapiShell.css";
 
@@ -208,33 +209,35 @@ export const KapiShell = ({
 
   return (
     <KapiRootScope wiring={root}>
-      <div
-        {...(root.dir ? { dir: root.dir } : {})}
-        {...rest}
-        {...slot(SHELL_SLOTS, "root", classNames, surface === "inset" && "kapi-shell--inset", className)}
-        {...root.attrs}
-      >
-        {rail}
-        {panel}
-        {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
+      <KapiPanelCollapseProvider>
+        <div
+          {...(root.dir ? { dir: root.dir } : {})}
+          {...rest}
+          {...slot(SHELL_SLOTS, "root", classNames, surface === "inset" && "kapi-shell--inset", className)}
+          {...root.attrs}
+        >
+          {rail}
+          {panel}
+          {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-        <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
-          {children}
-        </main>
-        {panelRight}
-        {overlays}
-        {menu && contextMenuItems && (
-          <KapiContextMenu
-            open
-            x={menu.x}
-            y={menu.y}
-            items={contextMenuItems}
-            onClose={() => setMenu(null)}
-          />
-        )}
-      </div>
+          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
+            {children}
+          </main>
+          {panelRight}
+          {overlays}
+          {menu && contextMenuItems && (
+            <KapiContextMenu
+              open
+              x={menu.x}
+              y={menu.y}
+              items={contextMenuItems}
+              onClose={() => setMenu(null)}
+            />
+          )}
+        </div>
+      </KapiPanelCollapseProvider>
     </KapiRootScope>
   );
 };

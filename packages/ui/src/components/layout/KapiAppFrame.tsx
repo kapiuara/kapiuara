@@ -6,6 +6,7 @@ import { FRAME_SLOTS } from "./frameSlots";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
 import "./layout-primitives.css";
+import { KapiPanelCollapseProvider } from "./panelCollapse";
 
 /**
  * Partes de `KapiAppFrame` que acepta `classNames`: `root`, `header`, `body` y `content`
@@ -224,45 +225,53 @@ export function KapiAppFrame({
   } as Record<string, string>;
 
   return (
-    <div
-      ref={ref}
-      {...rest}
-      {...slot(
-        FRAME_SLOTS,
-        "root",
-        classNames,
-        layout === "fixed" && "kapi-frame--fijo",
-        layout !== "fixed" && surface === "inset" && "kapi-frame--inset",
-        layout === "fixed" && anchoPanel !== undefined && "kapi-frame--panel-ancho",
-        header == null && "kapi-frame--sin-cabecera",
-        className
-      )}
-      style={{ ...vars, ...style }}
-    >
-      {before}
-      {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
-      <div {...slot(FRAME_SLOTS, "body", classNames)}>
-        {panel}
-        <Contenido
-          ref={contentRef as Ref<HTMLDivElement>}
-          {...slot(FRAME_SLOTS, "content", classNames)}
-          {...(contentId === undefined ? {} : { id: contentId })}
-          tabIndex={-1}
-          {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
-        >
-          {/* La columna existe SIEMPRE: si apareciera sólo con `contentWidth`, pasar de no tenerlo a
+    // El pedido de plegar el panel (`useKapiPanelCollapse`) también vale en este marco.
+    <KapiPanelCollapseProvider>
+      <div
+        ref={ref}
+        {...rest}
+        {...slot(
+          FRAME_SLOTS,
+          "root",
+          classNames,
+          layout === "fixed" && "kapi-frame--fijo",
+          layout !== "fixed" && surface === "inset" && "kapi-frame--inset",
+          layout === "fixed" && anchoPanel !== undefined && "kapi-frame--panel-ancho",
+          header == null && "kapi-frame--sin-cabecera",
+          className
+        )}
+        style={{ ...vars, ...style }}
+      >
+        {before}
+        {header != null && <header {...slot(FRAME_SLOTS, "header", classNames)}>{header}</header>}
+        <div {...slot(FRAME_SLOTS, "body", classNames)}>
+          {panel}
+          <Contenido
+            ref={contentRef as Ref<HTMLDivElement>}
+            {...slot(FRAME_SLOTS, "content", classNames)}
+            {...(contentId === undefined ? {} : { id: contentId })}
+            tabIndex={-1}
+            {...(contentLabel === undefined ? {} : { "aria-label": contentLabel })}
+          >
+            {/* La columna existe SIEMPRE: si apareciera sólo con `contentWidth`, pasar de no tenerlo a
               tenerlo cambiaría el padre de `children` y React desmontaría la pantalla entera (una
               pantalla que carga al montar entraba en bucle). Sin ancho es `display: contents`. */}
-          <div
-            {...slot(FRAME_SLOTS, "column", classNames, columna === undefined && "kapi-frame__column--full")}
-          >
-            {children}
-          </div>
-          {footer != null && <footer {...slot(FRAME_SLOTS, "footer", classNames)}>{footer}</footer>}
-        </Contenido>
-        {panelRight}
+            <div
+              {...slot(
+                FRAME_SLOTS,
+                "column",
+                classNames,
+                columna === undefined && "kapi-frame__column--full"
+              )}
+            >
+              {children}
+            </div>
+            {footer != null && <footer {...slot(FRAME_SLOTS, "footer", classNames)}>{footer}</footer>}
+          </Contenido>
+          {panelRight}
+        </div>
+        {bottomNav}
       </div>
-      {bottomNav}
-    </div>
+    </KapiPanelCollapseProvider>
   );
 }
