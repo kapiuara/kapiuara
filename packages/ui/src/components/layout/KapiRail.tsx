@@ -291,23 +291,36 @@ export const KapiRail = <Id extends string = string>({
 
   // Ítems escondidos → menú del «Más». Los enlaces navegan como lo haría el `<a>`; el activo se marca. El aviso
   // de un escondido se escribe en su etiqueta: el menú no dibuja la burbuja.
-  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, render, newTab, badge, badgeLabel }) => {
-    const notice = navBadgeA11yText(badge, badgeLabel);
-    return {
-      label: notice === null ? label : `${label} ${notice}`,
-      current: activeId === id,
-      // Un `href` nativo es un `<a>` de verdad también acá (clic del medio, «abrir en pestaña nueva»): antes
-      // era un `window.location.assign` que ignoraba los modificadores. No llama a `onSelect`, como en la barra.
-      ...(render !== undefined
-        ? { render }
-        : href !== undefined
-          ? { href, ...(newTab ? { target: "_blank" as const } : {}) }
+  // Cada uno repite su ícono de la barra (a tamaño de menú): sin él, el menú era el único lugar donde
+  // el ítem perdía su ícono.
+  const moreItems: KapiMenuItem[] = hidden.map(
+    ({ id, label, icon, href, render, newTab, badge, badgeLabel }) => {
+      const notice = navBadgeA11yText(badge, badgeLabel);
+      return {
+        label: notice === null ? label : `${label} ${notice}`,
+        ...(icon !== undefined && icon !== null && icon !== false
+          ? {
+              icon: (
+                <span className="kapi-rail__more-icon" aria-hidden="true">
+                  {icon}
+                </span>
+              )
+            }
           : {}),
-      onClick: () => {
-        if (href === undefined && render === undefined) onSelect?.(id);
-      }
-    };
-  });
+        current: activeId === id,
+        // Un `href` nativo es un `<a>` de verdad también acá (clic del medio, «abrir en pestaña nueva»): antes
+        // era un `window.location.assign` que ignoraba los modificadores. No llama a `onSelect`, como en la barra.
+        ...(render !== undefined
+          ? { render }
+          : href !== undefined
+            ? { href, ...(newTab ? { target: "_blank" as const } : {}) }
+            : {}),
+        onClick: () => {
+          if (href === undefined && render === undefined) onSelect?.(id);
+        }
+      };
+    }
+  );
 
   return (
     <nav

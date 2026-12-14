@@ -1,5 +1,80 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.0 — 2026-12-14
+
+### Añadido
+
+- **Tema por defecto cuando la persona no eligió uno: `defaultThemePreference`** en `KapiShell` y
+  `KapiRoot` (`"light"`, `"dark"` o `"system"`; default `"system"`, como hasta ahora), y
+  `defaultPreference` en `useKapiThemeState`, `kapiThemeBoot`, `kapiThemeScript` y `<KapiThemeScript>`
+  (más el segundo parámetro de `readThemePreference`). Sin nada guardado en `kapi:theme` la app arranca
+  con ese tema aunque el SO esté en oscuro, y no se guarda: una elección de la persona sí, y desde ahí
+  gana. El script de arranque lo aplica antes del primer cuadro y el plugin marca el `<html>` con él,
+  así no hay destello. Ver «Claro por defecto» en el README.
+- **`KapiFilterBar layout="grid"`**: arriba la búsqueda y las acciones, cada una en su zona; abajo
+  todos los filtros a la vista (`pinned` primero) en columnas del mismo ancho
+  (`--kapi-filterbar-col`, mínimo 14rem: las que entren), cada control al ancho de su celda con el
+  valor cortado con «…»; y «Más filtros» (sólo con `more`, que se abre en las mismas columnas) y
+  «Limpiar» en su renglón, debajo del último filtro, nunca entre los filtros y las acciones. Nada se
+  mide ni se esconde por ancho. Partes nuevas `grid` y `gridEnd`. `layout="row"` sigue siendo el
+  default.
+
+- **`useKapiPanelCollapse(active = true)`: una pantalla densa pliega el panel de navegación mientras
+  está montada** y al irse vuelve a como estaba. Sólo en escritorio; es un pliegue de vista (el
+  `KapiContextSlot` no cambia su `open` ni llama a `onOpenChange`, así que la preferencia guardada de la
+  persona no se pisa); desplegarlo a mano durante la visita gana hasta que se va la pantalla; los pedidos
+  se cuentan (vuelve cuando se va el último). Prop nueva `collapseOnRequest` en `KapiContextSlot`
+  (default `true` a la izquierda, `false` a la derecha). Lo proveen `KapiShell` y `KapiAppFrame`.
+
+### Cambiado
+
+- **Menús (`KapiMenuButton`, `KapiContextMenu`, menús de fila de `KapiTable`, «Más» de `KapiTabs`):
+  si algún ítem trae `icon`, los que no lo traen guardan su lugar** (parte nueva `iconGap`,
+  `.kapi-ctxmenu__icongap`, 16px), así los textos quedan en una columna. Un menú sin íconos no cambia.
+  En desarrollo, un menú con íconos en algunos ítems y no en otros avisa con un `console.warn` que
+  nombra los que faltan: un menú lleva ícono en todos sus ítems o en ninguno.
+- **`KapiRail`: los ítems del menú «Más» de la barra inferior repiten su ícono** (llevado a 16px); antes
+  salían sólo con el texto.
+
+- **`KapiFilterBar`: el panel abierto de «Más filtros» es una grilla de columnas del mismo ancho**, y
+  **en un teléfono cada filtro va en su renglón, a lo ancho** (fijos y los que abre «Filtros», en los
+  dos `layout`). Eran chips del ancho de su texto en filas que se partían: en escritorio quedaban
+  dentados y en un teléfono, en escalera.
+
+- **`KapiPageHeader` fija arriba en un celular es una sola barra**: volver, el título cortado con «…» y
+  las acciones en su ícono (el texto sigue siendo su nombre accesible) en el mismo renglón; el chip de
+  estado se esconde en la barra y vuelve al desplegarse. Sólo cuando todas las acciones son botones:
+  otro control (un checkbox con texto) no se achica y queda en su renglón, como antes. Antes eran dos
+  renglones, unos 100px de la pantalla. Desplegada (sin scroll) no cambia. El demo suma una ficha
+  de detalle con volver en «Header colapsable».
+
+### Corregido
+
+- **Un `KapiMenuButton` pasado como acción de `KapiFilterBar` o `KapiPageHeader` ya no queda como un
+  menú dentro del menú ⋯.** En el celular la barra junta las acciones secundarias en el ⋯; un
+  `KapiMenuButton` entre ellas se dibujaba como un botón «Más acciones» adentro, y el popover se cerraba
+  con el mismo clic que debía abrirlo (sus ítems no se podían usar). Ahora sus ítems se dibujan sueltos
+  dentro del ⋯ (`role="menu"`, agrupados bajo su rótulo, con íconos, apagados y teclado como en
+  cualquier menú). Es una red de seguridad: pasar un menú como acción es un error de uso, las acciones
+  van como botones individuales, y en desarrollo se avisa con un `console.warn`.
+- **`KapiTable` en tarjetas (celular): una celda con sólo un `KapiButton variant="link"` es un dato, no
+  una acción.** Subía a la cabecera de la tarjeta con `flex: none` y su texto sin partir, y al título le
+  quedaban unos píxeles: el nombre de la materia salía letra por letra. Ahora queda como campo, con su
+  rótulo; las acciones de la cabecera siguen siendo los botones que no son enlace y los `KapiMenuButton`.
+- **`KapiCard`: las acciones de la cabecera ya no se salen de la tarjeta.** Bajan enteras al renglón de
+  abajo como antes, pero ahí no pasan del ancho de la tarjeta y parten sus botones (al final). La caja
+  era `flex: none` y medía sus botones en fila: con cuatro acciones en un teléfono, la última quedaba
+  fuera de la pantalla.
+- **`KapiNavPanel`: en el celular, volver a tocar el ítem activo cierra el drawer, también si es un
+  enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
+  como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se
+  llama a `onSelect` (un enlace navega solo).
+- **`KapiAuthLayout` en un teléfono (≤575px) ya no se ve chico**: la tarjeta y el margen aprietan su
+  relleno (en una pantalla de 390px el formulario pasa de ~310 a ~332px), los controles toman el alto grande
+  (`--kapi-ctl-h-lg`), los campos escriben a 16px (por debajo, iOS agranda la página al enfocar) y el
+  título sube un paso. `--kapi-authlayout-card-padding` y `--kapi-authlayout-title-size` siguen
+  ganando.
+
 ## 2.28.1 — 2026-12-14
 
 ### Corregido

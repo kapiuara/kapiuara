@@ -1214,6 +1214,21 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       },
       {
+        // `layout="grid"`: la grilla de los filtros (`grid`) y su celda final (`gridEnd`).
+        ui: (
+          <KapiFilterBar
+            classNames={m}
+            layout="grid"
+            pinned={<span>obligatorio</span>}
+            more={<span>más</span>}
+            activeCount={1}
+            onClear={() => {}}
+          >
+            <span>filtro</span>
+          </KapiFilterBar>
+        )
+      },
+      {
         // En el teléfono: la última acción a la vista (`lead`) y las demás detrás del ⋯ (`overflow`,
         // que abre `overflowMenu`). `tools` es el lugar vacío donde una tabla acopla las suyas.
         ui: (
@@ -1331,7 +1346,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     /*
      * Un solo render con todas las formas de ítem: encabezado, separador, ítem con atajo y
      * descripción (`text`/`label`/`description`/`shortcut`), ítem marcable (`check`) y uno con
-     * submenú (`chevron`). El renderer de ítems es compartido, así que estas partes son las mismas
+     * submenú (`chevron`); con un ícono en «Copiar», los demás guardan su lugar (`iconGap`). El renderer de ítems es compartido, así que estas partes son las mismas
      * que emiten `KapiMenuButton` y los `items` de `KapiAccountMenu`.
      */
     renders: [
@@ -1345,7 +1360,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             items={[
               { header: "Archivo" },
               { sep: true },
-              { label: "Copiar", shortcut: "Control+C", description: "Copia la fila" },
+              { label: "Copiar", shortcut: "Control+C", description: "Copia la fila", icon: <svg /> },
               { label: "Ver columnas", checked: false },
               { label: "Exportar", items: [{ label: "CSV" }] }
             ]}

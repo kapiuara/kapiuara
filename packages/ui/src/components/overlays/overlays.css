@@ -136,6 +136,12 @@
 .kapi .kapi-ctxmenu a.kapi-ctxmenu__item {
   text-decoration: none;
 }
+/* El lugar del ícono en un ítem sin `icon` cuando otro del menú lo trae: el ancho de un ícono del
+   menú (16px, el de la marca de `checked`), así los textos quedan en columna. */
+.kapi-ctxmenu__icongap {
+  flex: none;
+  width: 16px;
+}
 .kapi-ctxmenu__check {
   flex: none;
   display: inline-flex;

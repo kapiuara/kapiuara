@@ -1,7 +1,7 @@
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiDensity } from "../../hooks/densityLogic";
-import type { KapiTheme } from "../../hooks/useKapiTheme";
+import type { KapiTheme, KapiThemePreference } from "../../hooks/useKapiTheme";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccentSetting } from "../../hooks/accentLogic";
 import type { KapiInstitutionPreset } from "../../hooks/institutionLogic";
@@ -11,6 +11,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
+import { KapiPanelCollapseProvider } from "./panelCollapse";
 import "../navigation/navigation.css";
 import "./KapiShell.css";
 
@@ -121,6 +122,13 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    */
   density?: KapiDensity | undefined;
   /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno (`"light"`, `"dark"` o
+   * `"system"`): `"light"` empieza claro aunque el SO esté en oscuro. NO se guarda; lo que la persona
+   * elige sí, y desde ahí gana. Pasa el mismo valor al script de arranque
+   * (`kapiThemeBoot({ defaultPreference })`) para que el primer cuadro no destelle. @default "system"
+   */
+  defaultThemePreference?: KapiThemePreference | undefined;
+  /**
    * Tema que impone la APP: `"light"` o `"dark"`. Gana sobre lo guardado y sobre el sistema.
    *
    * Para una app host que ya tiene su propio modo oscuro: sin esto la raíz decide sola y las dos
@@ -174,6 +182,7 @@ export const KapiShell = ({
   toneFamilies,
   density,
   theme,
+  defaultThemePreference,
   style,
   ref,
   ...rest
@@ -187,6 +196,7 @@ export const KapiShell = ({
     toneFamilies,
     density,
     theme,
+    defaultThemePreference,
     style,
     ref
   });
@@ -199,33 +209,35 @@ export const KapiShell = ({
 
   return (
     <KapiRootScope wiring={root}>
-      <div
-        {...(root.dir ? { dir: root.dir } : {})}
-        {...rest}
-        {...slot(SHELL_SLOTS, "root", classNames, surface === "inset" && "kapi-shell--inset", className)}
-        {...root.attrs}
-      >
-        {rail}
-        {panel}
-        {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
+      <KapiPanelCollapseProvider>
+        <div
+          {...(root.dir ? { dir: root.dir } : {})}
+          {...rest}
+          {...slot(SHELL_SLOTS, "root", classNames, surface === "inset" && "kapi-shell--inset", className)}
+          {...root.attrs}
+        >
+          {rail}
+          {panel}
+          {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-        <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
-          {children}
-        </main>
-        {panelRight}
-        {overlays}
-        {menu && contextMenuItems && (
-          <KapiContextMenu
-            open
-            x={menu.x}
-            y={menu.y}
-            items={contextMenuItems}
-            onClose={() => setMenu(null)}
-          />
-        )}
-      </div>
+          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
+            {children}
+          </main>
+          {panelRight}
+          {overlays}
+          {menu && contextMenuItems && (
+            <KapiContextMenu
+              open
+              x={menu.x}
+              y={menu.y}
+              items={contextMenuItems}
+              onClose={() => setMenu(null)}
+            />
+          )}
+        </div>
+      </KapiPanelCollapseProvider>
     </KapiRootScope>
   );
 };

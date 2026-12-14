@@ -17,6 +17,12 @@ import { kapiThemeScript } from "./hooks/themeScript";
 export type KapiThemeBootOptions = {
   /** Namespace de las preferencias (el mismo `storageNamespace` de `KapiShell`). Default `kapi`. */
   namespace?: string | undefined;
+  /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno: el mismo
+   * `defaultThemePreference` de `KapiShell`/`KapiRoot`. Lo aplica el script y marca el `<html>`
+   * (`data-theme="light"`), así no hay destello. No se guarda. @default "system"
+   */
+  defaultPreference?: "light" | "dark" | "system" | undefined;
 };
 
 /** Una etiqueta que Vite inyecta en el HTML (subconjunto de `HtmlTagDescriptor`). */
@@ -35,10 +41,10 @@ export type KapiThemeBootPlugin = {
 /** El primer `<html …>` del documento, con sus atributos. */
 const HTML_OPEN = /<html(\s[^>]*)?>/i;
 
-/** Agrega `data-theme="system"` al `<html>` salvo que ya traiga un `data-theme`. */
-const markHtml = (html: string): string =>
+/** Agrega `data-theme` (el default de la app, `system` si no hay) al `<html>` salvo que ya traiga uno. */
+const markHtml = (html: string, theme: string): string =>
   html.replace(HTML_OPEN, (tag: string, attrs: string | undefined = "") =>
-    /\sdata-theme\s*=/i.test(attrs) ? tag : `<html${attrs} data-theme="system">`
+    /\sdata-theme\s*=/i.test(attrs) ? tag : `<html${attrs} data-theme="${theme}">`
   );
 
 /**
@@ -48,12 +54,16 @@ const markHtml = (html: string): string =>
  *   // vite.config.ts (se importa de `@kapiuara/ui/vite`)
  *   export default defineConfig({ plugins: [react(), kapiThemeBoot()] });
  */
-export const kapiThemeBoot = ({ namespace }: KapiThemeBootOptions = {}): KapiThemeBootPlugin => {
-  const children = kapiThemeScript({ namespace });
+export const kapiThemeBoot = ({
+  namespace,
+  defaultPreference
+}: KapiThemeBootOptions = {}): KapiThemeBootPlugin => {
+  const children = kapiThemeScript({ namespace, defaultPreference });
+  const mark = defaultPreference === "light" || defaultPreference === "dark" ? defaultPreference : "system";
   return {
     name: "kapi-theme-boot",
     transformIndexHtml: (html) => ({
-      html: markHtml(html),
+      html: markHtml(html, mark),
       tags: [{ tag: "script", children, injectTo: "head-prepend" }]
     })
   };

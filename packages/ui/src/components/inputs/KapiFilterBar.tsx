@@ -61,6 +61,12 @@ export const FILTER_BAR_PHONE_QUERY = "(max-width: 575px)";
 
 export type KapiFilterBarClassNames = KapiClassNames<"filterBar">;
 
+/**
+ * How the bar lays out its filters. `"row"`: one row by priority, the filters that do not fit go
+ * behind «Más filtros» (measured). `"grid"`: every filter in view, in columns of the same width.
+ */
+export type KapiFilterBarLayout = "row" | "grid";
+
 export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
   /**
    * The filters in view, in priority order. The ones that do not fit beside the search (at its
@@ -83,13 +89,25 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   /**
    * Actions of the screen (add, export…), at the end of the bar. On a phone the LAST one (put the
    * primary action last) stays in the row, as an icon when it has one, and the rest go behind a ⋯
-   * menu, so the bar keeps one row.
+   * menu, so the bar keeps one row. Pass each action as its own button: the bar already gathers
+   * the ones that do not fit. A `KapiMenuButton` here is a usage error (a menu inside the ⋯ menu):
+   * inside the ⋯ its items are drawn loose, under its label, and in development it warns.
    */
   actions?: ReactNode;
   /** How many filters are set: shown on the toggle, and shows the clear button when above zero. */
   activeCount?: number | undefined;
   /** Clears every filter. Without it there is no clear button. */
   onClear?: (() => void) | undefined;
+  /**
+   * `"row"`: search, filters and actions share one row; the filters that do not fit go behind «Más
+   * filtros». `"grid"`: the search and the actions on the top row, and below every filter in view, in
+   * columns of the same width (`--kapi-filterbar-col`, 14rem minimum: as many as fit), each control at
+   * the full width of its cell; «Más filtros» (only with `more`) and clear close the grid, after the
+   * last filter, and open `more` in the same columns. On a phone both are one column at full width,
+   * behind «Filtros» except `pinned`.
+   * @default "row"
+   */
+  layout?: KapiFilterBarLayout | undefined;
   /** Start with the secondary filters open. @default false */
   defaultExpanded?: boolean | undefined;
   /** Texts (key `filterBar`). */
@@ -160,6 +178,7 @@ export function KapiFilterBar({
   actions,
   activeCount = 0,
   onClear,
+  layout = "row",
   defaultExpanded = false,
   labels,
   classNames,
@@ -218,7 +237,10 @@ export function KapiFilterBar({
   // Lo decidido para el ancho de ahora: una medición que alterna entre la fila holgada y la justa
   // queda fija en la que entra en vez de alternar en cada render (ver `filterBarSettle`).
   const latchRef = useRef<FilterBarLatch | null>(null);
+  const grid = layout === "grid";
   const measure = useCallback(() => {
+    // En la grilla no se reparte nada: todos los filtros están a la vista.
+    if (grid) return;
     const root = rootRef.current;
     const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
     if (!root || !main) return;
@@ -319,7 +341,7 @@ export function KapiFilterBar({
         )
       : null;
     setLeadRest(rest);
-  }, [hasMore]);
+  }, [hasMore, grid]);
   // Otro conjunto de filtros, o un filtro que se puso o se vació: se vuelven a medir todos. El ancho
   // recordado de uno escondido es el de su valor viejo (la sede «Sede Norte» que se limpió a «Todas»)
   // y dejaba la fila con menos filtros de los que entran hasta volver a montar la pantalla.
@@ -376,6 +398,106 @@ export function KapiFilterBar({
   const hasOverflow = overflow.length > 0;
   const hasPanel = hasMore || hasOverflow;
 
+  const toggleFor = (controls: string | undefined) => (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={() => setOpen((v) => !v)}
+      {...slot(FILTER_BAR_SLOTS, "toggle", classNames, "kapi-btn kapi-btn--outline kapi-btn--sm")}
+    >
+      <SlidersHorizontal size={15} aria-hidden="true" />
+      <span {...slot(FILTER_BAR_SLOTS, "label", classNames)}>{tx.more}</span>
+      <span {...slot(FILTER_BAR_SLOTS, "labelShort", classNames)}>{tx.filters}</span>
+      {activeCount > 0 && <span {...slot(FILTER_BAR_SLOTS, "count", classNames)}>{activeCount}</span>}
+    </button>
+  );
+  const clearButton = onClear !== undefined && activeCount > 0 && (
+    <button
+      type="button"
+      onClick={onClear}
+      {...slot(FILTER_BAR_SLOTS, "clear", classNames, "kapi-btn kapi-btn--ghost kapi-btn--sm")}
+    >
+      <X size={15} aria-hidden="true" />
+      {tx.clear}
+    </button>
+  );
+  const actionZone =
+    phoneActions === null
+      ? actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>
+      : phoneActions.lead !== null && (
+          <>
+            <OverflowActions
+              items={phoneActions.overflow}
+              label={tx.moreActions}
+              slots={{
+                button: slot(FILTER_BAR_SLOTS, "overflow", classNames),
+                menu: slot(FILTER_BAR_SLOTS, "overflowMenu", classNames)
+              }}
+            />
+            <div {...slot(FILTER_BAR_SLOTS, "lead", classNames)}>{phoneActions.lead}</div>
+          </>
+        );
+
+  if (grid) {
+    // Grilla: arriba la búsqueda y las acciones (cada una en su zona); abajo los filtros, todos a la
+    // vista y del mismo ancho, y al final «Más filtros» y «Limpiar», que cierran los filtros. En el
+    // celular «Filtros» va junto a la búsqueda y abre los filtros abajo, en una columna.
+    const hasPinned = pinned != null && pinned !== false;
+    const showItems = hasPrimary && (!phone || open);
+    const showToggle = phone ? hasMore || hasPrimary : hasMore;
+    const showMore = hasMore && open;
+    const gridEnd = !phone && (showToggle || clearButton);
+    // La grilla existe aunque quede vacía (celular, cerrada, sin fijos): es lo que abre el botón.
+    const hasGrid = hasPinned || showItems || showMore || gridEnd || showToggle;
+    const toggleButton = toggleFor(moreId);
+    return (
+      <InsideFilterBar.Provider value={true}>
+        <div
+          ref={refs}
+          role="group"
+          aria-label={tx.region}
+          {...rest}
+          {...slot(
+            FILTER_BAR_SLOTS,
+            "root",
+            classNames,
+            [className, "kapi-filterbar--grid", open && "is-open"].filter(Boolean).join(" ")
+          )}
+        >
+          <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
+            {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
+            {phone && showToggle && toggleButton}
+            {phone && clearButton}
+            <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
+            {actionZone}
+          </div>
+          {hasGrid && (
+            <div id={moreId} {...slot(FILTER_BAR_SLOTS, "grid", classNames, "kapi-filters")}>
+              {hasPinned && <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames)}>{pinned}</div>}
+              {showItems && (
+                <div {...slot(FILTER_BAR_SLOTS, "primary", classNames)}>
+                  {items.map((child, i) => (
+                    <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                      {child}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {showMore && <div {...slot(FILTER_BAR_SLOTS, "more", classNames)}>{more}</div>}
+              {gridEnd && (
+                <div {...slot(FILTER_BAR_SLOTS, "gridEnd", classNames)}>
+                  {showToggle && toggleButton}
+                  {clearButton}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </InsideFilterBar.Provider>
+    );
+  }
+
   return (
     <InsideFilterBar.Provider value={true}>
       <div
@@ -416,48 +538,12 @@ export function KapiFilterBar({
               ))}
             </div>
           )}
-          {(hasMore || hasPrimary) && (
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={hasPanel ? moreId : undefined}
-              onClick={() => setOpen((v) => !v)}
-              {...slot(FILTER_BAR_SLOTS, "toggle", classNames, "kapi-btn kapi-btn--outline kapi-btn--sm")}
-            >
-              <SlidersHorizontal size={15} aria-hidden="true" />
-              <span {...slot(FILTER_BAR_SLOTS, "label", classNames)}>{tx.more}</span>
-              <span {...slot(FILTER_BAR_SLOTS, "labelShort", classNames)}>{tx.filters}</span>
-              {activeCount > 0 && <span {...slot(FILTER_BAR_SLOTS, "count", classNames)}>{activeCount}</span>}
-            </button>
-          )}
-          {onClear !== undefined && activeCount > 0 && (
-            <button
-              type="button"
-              onClick={onClear}
-              {...slot(FILTER_BAR_SLOTS, "clear", classNames, "kapi-btn kapi-btn--ghost kapi-btn--sm")}
-            >
-              <X size={15} aria-hidden="true" />
-              {tx.clear}
-            </button>
-          )}
+          {(hasMore || hasPrimary) && toggleFor(hasPanel ? moreId : undefined)}
+          {clearButton}
           {/* Donde una `KapiTable` justo debajo acopla sus herramientas (columnas, exportar): vacío
               no ocupa lugar (`:empty`), así la fila es la misma sin tabla. */}
           <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
-          {phoneActions === null
-            ? actions != null && <div {...slot(FILTER_BAR_SLOTS, "actions", classNames)}>{actions}</div>
-            : phoneActions.lead !== null && (
-                <>
-                  <OverflowActions
-                    items={phoneActions.overflow}
-                    label={tx.moreActions}
-                    slots={{
-                      button: slot(FILTER_BAR_SLOTS, "overflow", classNames),
-                      menu: slot(FILTER_BAR_SLOTS, "overflowMenu", classNames)
-                    }}
-                  />
-                  <div {...slot(FILTER_BAR_SLOTS, "lead", classNames)}>{phoneActions.lead}</div>
-                </>
-              )}
+          {actionZone}
         </div>
         {hasPanel && open && (
           <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>

@@ -38,6 +38,7 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/inputs/KapiFileUpload.css::.kapi-upload__ico": "glyph",
   "components/layout/KapiRail.css::.kapi-rail__brand": "fixed-geometry",
   "components/layout/KapiRail.css::.kapi-rail__avatar": "glyph",
+  "components/layout/KapiRail.css::.kapi .kapi-rail__more-icon": "glyph",
   "styles/kapi.css::.kapi-tl-dot": "glyph",
   "styles/kapi.css::.kapi-fab": "fixed-geometry",
   "styles/kapi.css::.kapi-ctxslot__reopen": "follow-up",

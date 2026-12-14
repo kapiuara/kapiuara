@@ -49,9 +49,16 @@
     font-size: var(--kapi-fs-lg);
     color: var(--kapi-ink);
   }
+  /* Las acciones bajan enteras (su base es su contenido), pero en su renglón no pasan del ancho de la
+     tarjeta: con `flex: none` la caja medía sus botones en fila y un `KapiCluster` adentro nunca
+     partía (en un teléfono «Ver materias» quedaba fuera de la pantalla). Ahora parten, al final. */
   .kapi-panelcard__actions {
     display: inline-flex;
-    flex: none;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
     align-items: center;
     gap: var(--kapi-space-4);
     margin-inline-start: auto;

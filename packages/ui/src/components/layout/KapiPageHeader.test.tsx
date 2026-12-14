@@ -2,7 +2,9 @@ import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiPageHeader } from "./KapiPageHeader";
+import { KapiPageHeader, PAGE_HEADER_PHONE_QUERY } from "./KapiPageHeader";
+import { KapiMenuButton } from "../overlays/KapiMenuButton";
+import { setMediaMatches } from "../../test/matchMedia";
 
 /** IntersectionObserver controlable: el centinela "sale de vista" cuando el test lo pide. */
 const stubIntersection = () => {
@@ -68,5 +70,34 @@ describe("KapiPageHeader (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
     await setSentinelVisible(false);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiPageHeader · a KapiMenuButton among the actions", () => {
+  afterEach(() => act(() => setMediaMatches({ [PAGE_HEADER_PHONE_QUERY]: false })));
+
+  it("on a phone its items go loose inside the ⋯ menu, with no menu trigger inside it", async () => {
+    act(() => setMediaMatches({ [PAGE_HEADER_PHONE_QUERY]: true }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const onShare = vi.fn();
+    const { user } = renderKapi(
+      <KapiPageHeader
+        title="Acta"
+        actions={
+          <>
+            <KapiMenuButton
+              label="Opciones"
+              items={[{ id: "share", label: "Compartir", onClick: onShare }]}
+            />
+            <button type="button">Firmar</button>
+          </>
+        }
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Más acciones" }));
+    expect(document.querySelector('.kapi-overflow-menu [aria-haspopup="menu"]')).toBeNull();
+    await user.click(screen.getByRole("menuitem", { name: "Compartir" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });

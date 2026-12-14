@@ -26,6 +26,9 @@ import { defineSlots } from "../slotsLogic";
  * ítem): la clase se sigue emitiendo por si alguna app la apunta desde afuera, y la parte queda
  * direccionable igual. Mismo caso que `menuButton.chevron`.
  *
+ * `iconGap` es el lugar vacío del ícono en un ítem sin `icon` cuando otro ítem del mismo menú lo
+ * trae: así los textos quedan alineados en una columna.
+ *
  * `kapi-ctxmenu__subwrap` no es parte: es el envoltorio `role="none"` que agrupa al ítem con su
  * submenú, no lo estiliza ningún CSS y el submenú lo posiciona `usePlacement`.
  */
@@ -35,6 +38,7 @@ export const CONTEXT_MENU_SLOTS = defineSlots("contextMenu", {
   header: "kapi-ctxmenu__header",
   separator: "kapi-ctxmenu__sep",
   check: "kapi-ctxmenu__check",
+  iconGap: "kapi-ctxmenu__icongap",
   text: "kapi-ctxmenu__text",
   label: null,
   description: "kapi-ctxmenu__desc",

@@ -8,7 +8,9 @@ import { defineSlots } from "../slotsLogic";
  * `more` la zona que abre el botón `toggle` (con su `count`
  * de filtros activos). `tools` es el lugar donde una `KapiTable` justo debajo acopla sus
  * herramientas; en el teléfono `lead` es la acción que queda a la vista y `overflow` el botón ⋯ que
- * abre `overflowMenu` con las demás.
+ * abre `overflowMenu` con las demás. Con `layout="grid"`, `grid` es la grilla de los filtros (con
+ * `pinned`, `primary` y `more` sin caja propia adentro) y `gridEnd` la celda final con el botón de
+ * filtros y el de limpiar.
  */
 export const FILTER_BAR_SLOTS = defineSlots("filterBar", {
   root: "kapi-filterbar",
@@ -27,5 +29,7 @@ export const FILTER_BAR_SLOTS = defineSlots("filterBar", {
   lead: "kapi-filterbar__lead",
   overflow: "kapi-filterbar__overflow",
   overflowMenu: "kapi-filterbar__overflow-menu",
-  more: "kapi-filterbar__more"
+  more: "kapi-filterbar__more",
+  grid: "kapi-filterbar__grid",
+  gridEnd: "kapi-filterbar__gridend"
 } as const);

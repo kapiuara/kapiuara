@@ -41,7 +41,14 @@ describe("tarjetas apretadas", () => {
   it("el header de KapiCard: el título cede, las acciones bajan enteras al renglón de abajo", () => {
     const rules = css("components/layout/KapiCard.css");
     expect(prop(rules, (s) => s.endsWith(".kapi-panelcard__head"), "flex-wrap")).toBe("wrap");
-    expect(prop(rules, (s) => s.endsWith(".kapi-panelcard__actions"), "flex")).toBe("none");
+    // Baja entera (no se encoge para entrar al lado del título: la base es su contenido), pero en su
+    // renglón no pasa del ancho de la tarjeta y parte sus botones (2.29.0: «Ver materias» quedaba a
+    // 515px en un teléfono de 390 porque la caja medía lo que sus cuatro botones en fila).
+    const actions = (p: string) => prop(rules, (s) => s.endsWith(".kapi-panelcard__actions"), p);
+    expect(actions("flex")).toBe("0 1 auto");
+    expect(actions("max-width")).toBe("100%");
+    expect(actions("min-width")).toBe("0");
+    expect(actions("flex-wrap")).toBe("wrap");
     expect(prop(rules, (s) => s.endsWith('.kapi-panelcard__head > [data-slot="card-title"]'), "flex")).toBe(
       "1 1 auto"
     );

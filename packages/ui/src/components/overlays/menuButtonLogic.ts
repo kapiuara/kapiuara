@@ -40,6 +40,22 @@ export const menuItemText = (item: KapiMenuItem): string => {
 };
 
 /**
+ * Columna de íconos de un menú: si algún ítem accionable trae `icon`, los que no lo traen guardan su
+ * lugar (`reserve`) para que los textos queden alineados; `missing` nombra a esos (por su texto o su
+ * `id`) para el aviso de desarrollo. Sin ningún ícono no se reserva nada.
+ */
+export const menuIconColumn = (items: readonly KapiMenuItem[]): { reserve: boolean; missing: string[] } => {
+  const actions = items.filter(isActionMenuItem);
+  const hasIcon = (item: MenuActionItem) =>
+    item.icon !== undefined && item.icon !== null && item.icon !== false;
+  if (!actions.some(hasIcon)) return { reserve: false, missing: [] };
+  return {
+    reserve: true,
+    missing: actions.filter((item) => !hasIcon(item)).map((item) => menuItemText(item) || (item.id ?? "?"))
+  };
+};
+
+/**
  * Typeahead del menú: el siguiente ítem accionable (después de `fromIndex`, con vuelta) cuyo texto
  * empieza con `query`, sin mayúsculas ni acentos. Igual que el árbol: varias letras distintas pueden
  * quedarse en el actual y repetir la misma letra ("bb") recorre los que empiezan con ella. `-1` sin

@@ -5,7 +5,7 @@ import {
   type KapiTableContext,
   type KapiTableFilterState
 } from "../../src/components/data/KapiTable";
-import { Eye, FileDown, GraduationCap, Plus } from "lucide-react";
+import { CalendarDays, Eye, FileDown, GraduationCap, MapPin, Plus, Tag, Users } from "lucide-react";
 import { KapiTableFilter } from "../../src/components/data/KapiTableFilter";
 import {
   filterRows,
@@ -460,6 +460,84 @@ export const TableToolsDemo = () => {
                 chipLabel="Sede"
                 defaultValue="todas"
                 options={[{ value: "todas", label: "Todas" }]}
+              />
+            </KapiFilterBar>
+          </DemoCard>
+          <DemoCard title='KapiFilterBar layout="grid" · todos los filtros a la vista, del mismo ancho'>
+            <p style={{ margin: "0 0 10px" }}>
+              Arriba la búsqueda y las acciones, cada una en su zona; abajo los filtros en columnas del mismo
+              ancho (las que entren, con un mínimo de 14rem) y, al final de los filtros, «Más filtros» y
+              «Limpiar». En un celular, un filtro por renglón a lo ancho detrás de «Filtros», salvo los fijos.
+            </p>
+            <KapiFilterBar
+              layout="grid"
+              search={<KapiSearchChip placeholder="Buscar mesa o materia…" />}
+              actions={
+                <>
+                  <KapiButton variant="outline" icon={<FileDown size={15} />}>
+                    Exportar
+                  </KapiButton>
+                  <KapiButton tone="primary" icon={<Plus size={15} />}>
+                    Agregar mesa
+                  </KapiButton>
+                </>
+              }
+              pinned={
+                <KapiSelect
+                  variant="chip"
+                  chipLabel="Carrera"
+                  icon={<GraduationCap size={15} strokeWidth={1.9} />}
+                  defaultValue="lic"
+                  options={[
+                    { value: "lic", label: "Licenciatura en Gestión de la Educación" },
+                    { value: "der", label: "Derecho" }
+                  ]}
+                />
+              }
+              more={
+                <>
+                  <KapiSelect
+                    variant="chip"
+                    chipLabel="Libro"
+                    icon={<Tag size={15} strokeWidth={1.9} />}
+                    defaultValue="todos"
+                    options={[{ value: "todos", label: "Todos" }]}
+                  />
+                  <KapiSelect
+                    variant="chip"
+                    chipLabel="Tribunal"
+                    icon={<Users size={15} strokeWidth={1.9} />}
+                    defaultValue="todos"
+                    options={[{ value: "todos", label: "Todos" }]}
+                  />
+                </>
+              }
+              activeCount={1}
+              onClear={() => {}}
+            >
+              <KapiSelect
+                variant="chip"
+                chipLabel="Estado"
+                icon={<Eye size={15} strokeWidth={1.9} />}
+                defaultValue="activa"
+                options={[
+                  { value: "activa", label: "Activa" },
+                  { value: "cerrada", label: "Cerrada" }
+                ]}
+              />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Sede"
+                icon={<MapPin size={15} strokeWidth={1.9} />}
+                defaultValue="todas"
+                options={[{ value: "todas", label: "Todas" }]}
+              />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Turno"
+                icon={<CalendarDays size={15} strokeWidth={1.9} />}
+                defaultValue="todos"
+                options={[{ value: "todos", label: "Todos los turnos" }]}
               />
             </KapiFilterBar>
           </DemoCard>

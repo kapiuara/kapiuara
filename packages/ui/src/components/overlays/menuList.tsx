@@ -25,6 +25,7 @@ import {
   actionableIndexes,
   isActionMenuItem,
   matchMenuTypeahead,
+  menuIconColumn,
   menuItemRole,
   submenuKeyAction,
   type MenuActionItem
@@ -185,6 +186,16 @@ export const MenuList = ({
   const { itemEls, focusItem, openSub, hasSubmenu } = subs;
   const enabled = actionableIndexes(items);
   const nested = onBack !== undefined;
+  // Si algún ítem trae ícono, los demás guardan su lugar y los textos quedan en columna.
+  const icons = menuIconColumn(items);
+  const missingIcons = icons.missing.join("|");
+  useEffect(() => {
+    if (missingIcons === "" || process.env.NODE_ENV === "production") return;
+    console.warn(
+      `Menú con íconos en algunos ítems y no en otros (${missingIcons.split("|").join(", ")}): ` +
+        "los textos quedan alineados, pero un menú lleva ícono en todos sus ítems o en ninguno."
+    );
+  }, [missingIcons]);
 
   useEffect(() => {
     if (focusRequest > 0) focusItem(initialMenuFocus(enabled));
@@ -263,6 +274,7 @@ export const MenuList = ({
             {...subs.entryProps(i)}
             item={it}
             index={i}
+            iconGap={icons.reserve}
             newTabLabel={link.newTab}
             onActivate={onActivate}
             onClose={onClose}
@@ -277,6 +289,8 @@ export const MenuList = ({
 export type MenuEntryProps = {
   item: MenuActionItem;
   index: number;
+  /** Otro ítem del menú trae ícono: sin uno propio, este guarda su lugar. */
+  iconGap?: boolean | undefined;
   newTabLabel: string;
   itemRef: (el: HTMLElement | null) => void;
   subOpen: boolean;
@@ -299,6 +313,7 @@ export type MenuEntryProps = {
 export const MenuEntry = ({
   item,
   index,
+  iconGap = false,
   newTabLabel,
   itemRef,
   subOpen,
@@ -383,7 +398,8 @@ export const MenuEntry = ({
             ))}
         </span>
       )}
-      {item.icon}
+      {item.icon ??
+        (iconGap && <span {...slot(CONTEXT_MENU_SLOTS, "iconGap", classNames)} aria-hidden="true" />)}
       {item.description !== undefined ? (
         <span {...slot(CONTEXT_MENU_SLOTS, "text", classNames)}>
           {/* La clase vestigial va como extra: no la estiliza ningún CSS, pero se sigue emitiendo. */}
