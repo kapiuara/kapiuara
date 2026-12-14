@@ -398,9 +398,14 @@ export function KapiFilterBar({
   const hasOverflow = overflow.length > 0;
   const hasPanel = hasMore || hasOverflow;
 
+  /* Explicit names: on a phone both buttons collapse to their icon and the CSS hides their text
+     (`display: none`, a clip, `font-size: 0`); a browser can drop hidden text from the name. */
+  const toggleBase = phone ? tx.filters : tx.more;
+  const toggleName = activeCount > 0 ? `${toggleBase} (${activeCount})` : toggleBase;
   const toggleFor = (controls: string | undefined) => (
     <button
       type="button"
+      aria-label={toggleName}
       aria-expanded={open}
       aria-controls={controls}
       onClick={() => setOpen((v) => !v)}
@@ -416,6 +421,7 @@ export function KapiFilterBar({
     <button
       type="button"
       onClick={onClear}
+      aria-label={tx.clear}
       {...slot(FILTER_BAR_SLOTS, "clear", classNames, "kapi-btn kapi-btn--ghost kapi-btn--sm")}
     >
       <X size={15} aria-hidden="true" />
