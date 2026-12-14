@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { KapiContextSlot, type KapiContextSlotProps } from "../layout/KapiContextSlot";
 import { KapiPanelItem, KapiPanelLabel, KapiPanelList } from "../layout/KapiPanelParts";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -30,7 +30,10 @@ export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlot
    * sólo el área: ningún ítem del panel queda activo (el grupo, si lo es, se abre). @default true
    */
   resolveToLeaf?: boolean | undefined;
-  /** En el celular (drawer), cerrar el panel al cambiar de ítem dentro del mismo panel. @default true */
+  /**
+   * En el celular (drawer), cerrar el panel al elegir un ítem dentro del mismo panel, también al volver a
+   * tocar el activo (botón o enlace: un enlace activo cierra sin llamar a `onSelect`). @default true
+   */
   closeOnSelect?: boolean | undefined;
   /** Contenido extra debajo de la lista (filtros, ayudas). */
   children?: ReactNode;
@@ -55,7 +58,15 @@ const toGroupItem = <Id extends string>(node: KapiNavNode<Id>): KapiPanelGroupIt
  * del panel para que el espacio entre tramos no cambie. En modo mini cada tramo queda como estaba:
  * la tira tiene sus propias reglas de qué hijo directo se ve.
  */
-const PanelTrack = ({ active, children }: { active: string | null; children: ReactNode }) => {
+const PanelTrack = ({
+  active,
+  onClick,
+  children
+}: {
+  active: string | null;
+  onClick: (event: MouseEvent<HTMLDivElement>) => void;
+  children: ReactNode;
+}) => {
   const { mini } = useKapiPanelMini();
   if (mini) return <>{children}</>;
   return (
@@ -64,6 +75,7 @@ const PanelTrack = ({ active, children }: { active: string | null; children: Rea
     <CtxSlidingList
       host
       active={active}
+      onClick={onClick}
       slots={{
         list: slot(PANEL_LIST_SLOTS, "root"),
         indicator: slot(PANEL_LIST_SLOTS, "indicator")
@@ -119,11 +131,21 @@ export const KapiNavPanel = <Id extends string = string>({
     if (mobile && closeOnSelect && id === nav.leafId) setOpen(false);
   };
   const [, firstLevel, secondLevel] = nav.path;
+  // Tocar el ítem ACTIVO no cambia la hoja, así que el efecto de arriba no se entera; con un botón lo
+  // cierra `select`, pero un enlace (`href`/`render`) no tiene handler propio: el rail deja al usuario
+  // en la primera hoja y volver a tocarla dejaba el drawer abierto. Se mira el clic en la lista: si cae
+  // en el ítem marcado como actual, se cierra (sin llamar a `onSelect`: un enlace navega solo).
+  const closeOnActive = (event: MouseEvent<HTMLDivElement>) => {
+    if (!mobile || !closeOnSelect) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const hit = target?.closest('[aria-current="page"]');
+    if (hit && event.currentTarget.contains(hit)) setOpen(false);
+  };
 
   return (
     <KapiContextSlot {...rest} title={title ?? nav.panel.label} open={isOpen} onOpenChange={setOpen}>
       {listLabel != null && <KapiPanelLabel>{listLabel}</KapiPanelLabel>}
-      <PanelTrack active={nav.leafId ?? null}>
+      <PanelTrack active={nav.leafId ?? null} onClick={closeOnActive}>
         {panelRuns(nav.panel.children ?? []).map((run) =>
           run.group ? (
             <KapiPanelGroup<Id>
