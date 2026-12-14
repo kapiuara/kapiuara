@@ -218,6 +218,69 @@ describe("useKapiNav", () => {
   });
 });
 
+const LINK_TREE: KapiNavNode[] = [
+  { id: "inicio", label: "Inicio", icon: <span>I</span> },
+  {
+    id: "ajustes",
+    label: "Ajustes",
+    icon: <span>A</span>,
+    children: [
+      { id: "perfil", label: "Perfil", href: "#perfil" },
+      {
+        id: "grupo",
+        label: "Grupo",
+        children: [
+          { id: "uno", label: "Uno", href: "#uno" },
+          { id: "dos", label: "Dos", render: <a href="#dos" /> }
+        ]
+      }
+    ]
+  }
+];
+
+const LinkApp = ({ start = "inicio" }: { start?: string }) => {
+  const [id, setId] = useState(start);
+  const nav = useKapiNav({ tree: LINK_TREE, currentId: id, onNavigate: setId });
+  return <KapiShell rail={<KapiNavRail {...nav.rail} />} panel={<KapiNavPanel {...nav.panel} />} />;
+};
+
+describe("KapiNavPanel · tapping the active link on a phone closes the drawer", () => {
+  it("the first leaf the rail opened, a link, closes the drawer when tapped again", async () => {
+    toMobile();
+    const { user } = renderKapi(<LinkApp />);
+    await user.click(within(rail()).getByRole("button", { name: /Ajustes/ }));
+    const panel = slotOf("Ajustes");
+    expect(panel).not.toHaveClass("is-collapsed");
+    const perfil = screen.getByRole("link", { name: "Perfil" });
+    expect(perfil).toHaveAttribute("aria-current", "page");
+    await user.click(perfil);
+    expect(panel).toHaveClass("is-collapsed");
+  });
+
+  it("the active link inside a group closes it too, and onSelect is not called", async () => {
+    toMobile();
+    const onSelect = vi.fn();
+    const tree = LINK_TREE[1]!;
+    const { user } = renderKapi(
+      <KapiShell panel={<KapiNavPanel tree={[tree]} currentId="dos" onSelect={onSelect} defaultOpen />} />
+    );
+    const panel = slotOf("Ajustes");
+    expect(panel).not.toHaveClass("is-collapsed");
+    const dos = screen.getByRole("link", { name: "Dos" });
+    expect(dos).toHaveAttribute("aria-current", "page");
+    await user.click(dos);
+    expect(panel).toHaveClass("is-collapsed");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("on a desktop the panel stays open", async () => {
+    const { user } = renderKapi(<LinkApp start="perfil" />);
+    const panel = slotOf("Ajustes");
+    await user.click(screen.getByRole("link", { name: "Perfil" }));
+    expect(panel).not.toHaveClass("is-collapsed");
+  });
+});
+
 describe("KapiNavRail · a node's shortLabel reaches the phone bar", () => {
   it("on the phone the rail item shows and is named by the node's shortLabel", () => {
     setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true });

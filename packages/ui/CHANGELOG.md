@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.0 — 2026-12-14
+
+### Corregido
+
+- **`KapiNavPanel`: en el celular, volver a tocar el ítem activo cierra el drawer, también si es un
+  enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
+  como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se
+  llama a `onSelect` (un enlace navega solo).
+
 ## 2.28.1 — 2026-12-14
 
 ### Corregido
