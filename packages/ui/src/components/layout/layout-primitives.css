@@ -53,9 +53,16 @@
    * Este marcador va después del último hijo y NO OCUPA LUGAR: su `margin-top` devuelve su 1px y el
    * `gap` que la pila pone antes de él, así un hijo que llena (`KapiTable fill`, un hilo de chat, uno
    * propio con `flex: 1; min-height: 0`) mide lo mismo que antes. Pero está en el flujo y corrido
-   * `--kapi-space-6` hacia abajo (`position: relative`), y eso SÍ cuenta para lo que scrollea: lo que
-   * desborda termina 12px antes del borde. Sin desborde, ese corrimiento cae dentro del relleno de abajo
-   * del contenido (14px o más en `KapiShell` y `KapiAppFrame`), así que no agrega scroll.
+   * hacia abajo (`position: relative`), y eso SÍ cuenta para lo que scrollea: lo que desborda termina
+   * ese corrimiento antes del borde.
+   *
+   * EL CORRIMIENTO LO PUBLICA EL CONTENEDOR QUE SCROLLEA (`--kapi-fill-end`), Y SIN ÉL ES 0. Sin
+   * desborde el marcador queda corrido debajo de la pila, y sólo no agrega scroll si cae dentro del
+   * relleno de abajo del contenedor: con un corrimiento fijo de 12px, `KapiAppFrame contentPadding={0}`
+   * con una tabla `fill` ganaba 12px de scroll en una página que no desbordaba (medido). Por eso lo
+   * publica sólo quien conoce su relleno: `KapiShell` (12px; su relleno nunca baja de 14px) y
+   * `KapiAppFrame` (el menor entre 12px y su `contentPadding`). Una zona que scrollea de la app no lo
+   * publica, y ahí el marcador no corre nada: el comportamiento de antes.
    * No se cambia el `min-height: 0`: subirlo a `auto` hacía crecer la pila con un hijo propio que
    * scrollea (medido: 3092px en vez del alto de la pantalla). Ver `styles/fillStackEnd.test.ts`.
    */
@@ -63,7 +70,7 @@
     content: "";
     flex: none;
     position: relative;
-    top: var(--kapi-space-6);
+    top: var(--kapi-fill-end, 0px);
     height: 1px;
     margin-top: calc(-1px - var(--kapi-stackx-gap));
     pointer-events: none;

@@ -39,7 +39,8 @@ describe("a fill stack without a child that fills does not overflow the end of t
     expect(body).toMatch(/content:\s*"";/);
     expect(body).toMatch(/flex:\s*none;/);
     expect(body).toMatch(/position:\s*relative;/);
-    expect(body).toMatch(/top:\s*var\(--kapi-space-6\);/);
+    // The shift is published by the scroller that knows its padding; without it, nothing moves.
+    expect(body).toMatch(/top:\s*var\(--kapi-fill-end, 0px\);/);
     expect(body).toMatch(/height:\s*1px;/);
     // Gives back its own 1px AND the gap the stack puts before it: net zero.
     expect(body).toMatch(/margin-top:\s*calc\(-1px - var\(--kapi-stackx-gap\)\);/);
@@ -50,5 +51,28 @@ describe("a fill stack without a child that fills does not overflow the end of t
     expect(rule(".kapi-stackx.kapi-stackx--none")).toMatch(/--kapi-stackx-gap:\s*0px;/);
     expect(rule(".kapi-stackx.kapi-stackx--compact")).toMatch(/--kapi-stackx-gap:/);
     expect(rule(".kapi-stackx.kapi-stackx--relaxed")).toMatch(/--kapi-stackx-gap:/);
+  });
+
+  // Verifier, 2.29.1: a fixed 12px shift gave `KapiAppFrame contentPadding={0}` + `KapiTable fill`
+  // 12px of scroll on a page that did not overflow (measured in Chromium: 12px with 0 padding, 4px
+  // with 8px). The shift can never exceed the scroller's own bottom padding.
+  it("KapiAppFrame caps the shift at its content padding, so contentPadding={0} shifts nothing", () => {
+    const frame = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../components/layout/KapiAppFrame.css"),
+      "utf8"
+    );
+    expect(frame.replace(/\s+/g, " ")).toContain(
+      "--kapi-fill-end: min(var(--kapi-space-6), var(--kapi-frame-pad, var(--kapi-space-8)));"
+    );
+  });
+
+  it("KapiShell publishes 12px, under its smallest content padding (14px)", () => {
+    const shell = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../components/layout/KapiShell.css"),
+      "utf8"
+    );
+    expect(shell.replace(/\s+/g, " ")).toContain(
+      ".kapi > .kapi-content { --kapi-fill-end: var(--kapi-space-6); }"
+    );
   });
 });

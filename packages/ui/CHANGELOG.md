@@ -22,14 +22,21 @@
   (`--kapi-bg`, hundida, con su valor oscuro) y una tabla anidada se ve como una tarjeta con borde y su
   propia cebra. La cebra, el hover y la selección de las celdas se mudaron de `styles/kapi.css` a
   `KapiTable.css`, con el mismo peso.
+- **La × de limpiar de `KapiSelect` conserva un objetivo de 24px** aunque se dibuje más chica en un
+  control `xs`: un área invisible centrada, como la del buscador en pantalla táctil.
 - **En el celular, el final de una página larga ya no queda pegado a la barra inferior.** Con
   `KapiStack fill` (`flex: 1; min-height: 0`) una página más alta que la pantalla desbordaba la pila, y
   el relleno de abajo del contenido quedaba detrás de la caja de la pila y no del contenido: la última
   tarjeta terminaba contra la barra (medido a 390×844: −0,4px; ahora 11,6px). La pila `fill` termina
-  con un marcador en el flujo, corrido `--kapi-space-6` hacia abajo, que no ocupa lugar: devuelve su
+  con un marcador en el flujo, corrido hacia abajo, que no ocupa lugar: devuelve su
   1px y el `gap` de la pila, así un hijo que llena (`KapiTable fill`, un hilo de chat, uno propio con
   `flex: 1; min-height: 0`) mide exactamente lo mismo (medido). El `gap` de `KapiStack` pasa por una
   variable heredable nueva, `--kapi-stackx-gap`, que escriben la pila, sus densidades y la prop `gap`.
+  El corrimiento lo publica el contenedor que scrollea en `--kapi-fill-end` y nunca pasa su relleno de
+  abajo: `KapiShell` corre 12px y `KapiAppFrame` el menor entre 12px y su `contentPadding`, así una
+  página que no desborda no gana scroll con ningún relleno (medido: con `contentPadding={0}` y una
+  tabla `fill`, 0px de scroll; un corrimiento fijo agregaba 12px). Una zona que scrollea propia no lo
+  publica y el marcador no corre nada.
   Pasaba también en escritorio, contra el borde de abajo del contenido.
 
 ### Demo
