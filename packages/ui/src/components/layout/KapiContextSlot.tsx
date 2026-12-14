@@ -8,7 +8,8 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode
+  type ReactNode,
+  useContext
 } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
@@ -41,6 +42,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, physicalSide } from "../../hooks/directionLogic";
 import { useDismiss } from "../../hooks/useDismiss";
+import { KapiPanelCollapseContext } from "./panelCollapse";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`, `bar`,
@@ -79,6 +81,12 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   onOpenChange?: ((open: boolean) => void) | undefined;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right" | undefined;
+  /**
+   * Se pliega mientras una pantalla lo pide con `useKapiPanelCollapse()` (dentro de `KapiShell`), sólo
+   * en escritorio y sin cambiar `open` ni llamar a `onOpenChange`: al irse la pantalla vuelve a como
+   * estaba. @default true a la izquierda (el panel de navegación), false a la derecha
+   */
+  collapseOnRequest?: boolean | undefined;
   /**
    * Qué queda al plegar en desktop: `mini` (default) deja una tira de íconos
    * (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip y avisos,
@@ -179,6 +187,7 @@ export const KapiContextSlot = ({
   defaultOpen,
   onOpenChange,
   side = "left",
+  collapseOnRequest,
   collapsedMode = "mini",
   hideCollapse = false,
   resizable = false,
@@ -317,14 +326,23 @@ export const KapiContextSlot = ({
   // Escape (el clic afuera ya es del backdrop) y sólo como drawer: en escritorio el panel es
   // persistente y Escape le pertenece a lo que tenga el foco. Con el foco adentro, el handler del
   // contenedor consume la tecla ahí y no llega a los `onKeyDown` de la app que lo envuelven.
+  // Una pantalla pidió el panel plegado (`useKapiPanelCollapse`): se pliega SÓLO la vista, sin tocar
+  // `isOpen` (ni `onOpenChange`), así lo que la app guarda queda intacto y al irse vuelve solo. Si la
+  // persona lo despliega a mano durante la visita, gana hasta que se va la pantalla.
+  const { requested } = useContext(KapiPanelCollapseContext);
+  const [expandedByHand, setExpandedByHand] = useState(false);
+  if (!requested && expandedByHand) setExpandedByHand(false);
+  const forced = (collapseOnRequest ?? !right) && requested && !expandedByHand && !mobile && isOpen;
+  const shown = forced ? false : isOpen;
+
   const onDrawerKeyDown = useDismiss(mobile && isOpen, {
     zones: [slotRef],
     outside: false,
     onDismiss: () => setOpen(false)
   });
 
-  const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
-  const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
+  const mini = resolveMini({ collapsedMode, open: shown, mobile });
+  const gone = resolveGone({ collapsedMode, open: shown, mobile });
 
   // En celular, la fila de reabrir nombra la sección actual: el ítem marcado con
   // `aria-current="page"` dentro del panel. El panel plegado sigue montado (inerte), así que se lee
@@ -346,14 +364,19 @@ export const KapiContextSlot = ({
     return () => mo.disconnect();
   }, [mobile]);
 
-  const expand = useCallback(() => setOpen(true), [setOpen]);
+  // Desplegar a mano durante un pedido gana hasta que se va la pantalla (también si estaba plegado
+  // por la persona: si no, al abrirse lo volvería a plegar el pedido).
+  const expand = useCallback(() => {
+    if (requested) setExpandedByHand(true);
+    setOpen(true);
+  }, [requested, setOpen]);
   // Con `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
   // sólo se engancha al nodo cuando existe.
   const split = footer !== undefined;
   const { ref: bodyRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const miniState = useMemo<KapiPanelMiniState>(
-    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "start" : "end" }),
-    [mini, setOpen, right]
+    () => ({ mini, expand, tooltipSide: right ? "start" : "end" }),
+    [mini, expand, right]
   );
 
   return (
@@ -366,7 +389,7 @@ export const KapiContextSlot = ({
           "root",
           classNames,
           right && "kapi-ctxslot--right",
-          !isOpen && "is-collapsed",
+          !shown && "is-collapsed",
           resizing && "is-resizing",
           mini && "is-mini kapi-navmini",
           gone && "is-gone",
@@ -381,7 +404,7 @@ export const KapiContextSlot = ({
             región de un acordeón abierto hacen exactamente eso. Medido en Chromium sobre el build:
             con el panel en 44px y `visibility: hidden` en el interior, los 19 controles seguían
             recibiendo foco. En mini no va, porque ahí el interior ES la tira visible. */}
-        <div {...slot(CONTEXT_SLOT_SLOTS, "inner", classNames)} inert={!isOpen && !mini}>
+        <div {...slot(CONTEXT_SLOT_SLOTS, "inner", classNames)} inert={!shown && !mini}>
           <aside
             {...slot(CONTEXT_SLOT_SLOTS, "panel", classNames)}
             {...(ariaLabel === undefined ? { "aria-labelledby": tituloId } : { "aria-label": ariaLabel })}
@@ -397,7 +420,7 @@ export const KapiContextSlot = ({
                     className="kapi-paneltoggle"
                     onClick={() => setOpen(false)}
                     aria-label={tx.collapse}
-                    aria-expanded={isOpen}
+                    aria-expanded={shown}
                     aria-controls={panelId}
                   >
                     <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
@@ -427,7 +450,7 @@ export const KapiContextSlot = ({
         {/* After the panel, not before: it is absolutely positioned on the edge, so the DOM order
             only decides the Tab order, and first it was the first Tab stop of the whole page,
             ahead of the navigation the panel holds. */}
-        {resizable && isOpen && !mobile && (
+        {resizable && shown && !mobile && (
           <div
             {...slot(CONTEXT_SLOT_SLOTS, "resize", classNames)}
             role="separator"
@@ -453,9 +476,9 @@ export const KapiContextSlot = ({
             onClick={expand}
             // Open, the button is only faded out (it fades back in when the panel folds), so
             // `inert` takes it out of the Tab order and the accessibility tree meanwhile.
-            inert={isOpen}
+            inert={shown}
             aria-label={tx.expand}
-            aria-expanded={isOpen}
+            aria-expanded={shown}
             aria-controls={panelId}
           >
             <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
@@ -478,7 +501,7 @@ export const KapiContextSlot = ({
           type="button"
           {...slot(CONTEXT_SLOT_SLOTS, "bar", classNames, right && "kapi-ctxslot__bar--right")}
           onClick={expand}
-          aria-expanded={isOpen}
+          aria-expanded={shown}
           aria-controls={panelId}
         >
           <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
