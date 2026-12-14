@@ -648,13 +648,17 @@ export const InputsDemo = () => {
             </p>
             {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
               <div key={s} className="kapi-cluster" data-clear-size={s} style={{ marginBottom: 8 }}>
-                <KapiInput size={s} clearable aria-label={`Texto ${s} vacío`} placeholder={`Vacío ${s}`} />
-                <KapiInput
-                  size={s}
-                  clearable
-                  aria-label={`Texto ${s} con valor`}
-                  defaultValue={`Con valor ${s}`}
-                />
+                <div style={{ width: 180 }}>
+                  <KapiInput size={s} clearable aria-label={`Texto ${s} vacío`} placeholder={`Vacío ${s}`} />
+                </div>
+                <div style={{ width: 180 }}>
+                  <KapiInput
+                    size={s}
+                    clearable
+                    aria-label={`Texto ${s} con valor`}
+                    defaultValue={`Con valor ${s}`}
+                  />
+                </div>
                 <div style={{ width: 180 }}>
                   <KapiSelect
                     size={s}
