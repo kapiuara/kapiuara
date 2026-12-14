@@ -7,11 +7,17 @@
  * dirección. Lo muestra el CSS sólo cuando la tabla está en tarjetas (la misma container query que
  * arma las tarjetas); en ancho no se ve y ordena la cabecera, como siempre.
  *
+ * Sin orden es un control compacto al final del renglón: el ícono y «Ordenar», con el `<select>`
+ * transparente encima (el toque lo abre igual). Un «Ordenar por: Sin orden» a lo ancho arriba de cada
+ * lista era ruido. Con orden vuelve la forma completa: la columna elegida y la dirección. El nombre
+ * accesible es siempre «Ordenar por» (`aria-label`), aunque el rótulo visible diga «Ordenar».
+ *
  * Es un `<select>` nativo y no `KapiSelect` a propósito: `KapiDataTable` existe para no cargar lo
  * pesado de `KapiTable` (lo fija `KapiDataTable.weight.test.ts`), y `KapiSelect` es de lo pesado.
  */
 import { useId } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { joinClasses } from "../rootProps";
 import type { KapiSlotAttrs } from "../slotsLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import { columnText, flipSortDirection, sortFromSelect, type KapiTableSortState } from "./tableLogic";
@@ -33,7 +39,7 @@ type Props<T> = {
   columns: ReadonlyArray<KapiTableColumn<T>>;
   sort: KapiTableSortState | null;
   onSortChange: (sort: KapiTableSortState | null) => void;
-  text: Pick<KapiTableLabels, "sortBy" | "sortNone" | "sortAsc" | "sortDesc">;
+  text: Pick<KapiTableLabels, "sortBy" | "sortNone" | "sortIdle" | "sortAsc" | "sortDesc">;
   slots: TableCardSortSlots;
 };
 
@@ -44,14 +50,24 @@ export const TableCardSort = <T,>({ columns, sort, onSortChange, text, slots }: 
   if (sortable.length === 0) return null;
   const active = sort !== null && sortable.some((c) => c.key === sort.key) ? sort : null;
   const descending = active?.direction === "desc";
+  const idle = active === null;
+  const root = idle ? { ...slots.root, className: joinClasses(slots.root.className, "is-idle") } : slots.root;
   return (
-    <div {...slots.root}>
+    <div {...root}>
       <label {...slots.label} htmlFor={id}>
-        {text.sortBy}
+        {idle ? (
+          <>
+            <ArrowUpDown size={16} strokeWidth={2.2} aria-hidden="true" />
+            {text.sortIdle}
+          </>
+        ) : (
+          text.sortBy
+        )}
       </label>
       <select
         id={id}
         {...slots.select}
+        aria-label={text.sortBy}
         value={active?.key ?? ""}
         onChange={(e) => onSortChange(sortFromSelect(active, e.currentTarget.value))}
       >
@@ -62,20 +78,21 @@ export const TableCardSort = <T,>({ columns, sort, onSortChange, text, slots }: 
           </option>
         ))}
       </select>
-      <button
-        type="button"
-        {...slots.direction}
-        disabled={active === null}
-        aria-label={descending ? text.sortDesc : text.sortAsc}
-        title={descending ? text.sortDesc : text.sortAsc}
-        onClick={() => onSortChange(flipSortDirection(active))}
-      >
-        {descending ? (
-          <ArrowDown size={16} strokeWidth={2.2} aria-hidden="true" />
-        ) : (
-          <ArrowUp size={16} strokeWidth={2.2} aria-hidden="true" />
-        )}
-      </button>
+      {!idle && (
+        <button
+          type="button"
+          {...slots.direction}
+          aria-label={descending ? text.sortDesc : text.sortAsc}
+          title={descending ? text.sortDesc : text.sortAsc}
+          onClick={() => onSortChange(flipSortDirection(active))}
+        >
+          {descending ? (
+            <ArrowDown size={16} strokeWidth={2.2} aria-hidden="true" />
+          ) : (
+            <ArrowUp size={16} strokeWidth={2.2} aria-hidden="true" />
+          )}
+        </button>
+      )}
     </div>
   );
 };

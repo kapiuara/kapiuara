@@ -3419,7 +3419,12 @@ scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeig
 En tarjetas (`mobileCards`) no hay cabecera de columnas: las columnas ordenables se ordenan con un único
 **«Ordenar por»** arriba de las tarjetas (un `<select>` nativo, que en el celular abre el selector del sistema,
 y un botón que invierte la dirección), no con una píldora por columna. La opción vacía sale de
-`labels.sortNone` («Sin orden»). Vale igual en `KapiTable` y en `KapiDataTable`; en ancho ordena la cabecera.
+`labels.sortNone` («Sin orden»). Sin orden activo es un control compacto al final del renglón (un ícono y
+`labels.sortIdle`, «Ordenar», con el select encima; su nombre accesible sigue siendo «Ordenar por»); con orden
+muestra la columna elegida y la dirección. Vale igual en `KapiTable` y en `KapiDataTable`; en ancho ordena la cabecera.
+
+En una tarjeta angosta (la tabla bajo 400px de ancho) el rótulo de cada campo va arriba, en su renglón, y el
+valor toma todo el ancho; más ancha, rótulo y valor van lado a lado y el rótulo se encoge antes que el valor.
 
 ### Fila clickeable → detalle
 
