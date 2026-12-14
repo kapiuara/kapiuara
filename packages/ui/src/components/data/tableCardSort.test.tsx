@@ -44,9 +44,36 @@ describe.each([
         .map((o) => o.textContent)
     ).toEqual(["Sin orden", "Nombre", "Edad"]);
     expect(select).toHaveValue("");
-    // Sin orden no hay dirección que invertir.
-    expect(screen.getByRole("button", { name: "Orden ascendente" })).toBeDisabled();
+    // Sin orden no hay dirección que invertir: el botón no se dibuja.
+    expect(screen.queryByRole("button", { name: "Orden ascendente" })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin orden es un control compacto que dice «Ordenar» con un ícono, y se sigue llamando «Ordenar por»", () => {
+    const { container } = renderKapi(<Table columns={columns} rows={rows} keyField="id" mobileCards />);
+    const root = container.querySelector(".kapi-cardsort");
+    expect(root).toHaveClass("is-idle");
+    const label = container.querySelector(".kapi-cardsort__label");
+    expect(label).toHaveTextContent(/^Ordenar$/);
+    expect(label?.querySelector("svg")).not.toBeNull();
+    const select = screen.getByRole("combobox", { name: "Ordenar por" });
+    expect(select).toHaveAttribute("aria-label", "Ordenar por");
+  });
+
+  it("con orden muestra la columna elegida y el botón de dirección, sin la forma compacta", () => {
+    const { container } = renderKapi(
+      <Table
+        columns={columns}
+        rows={rows}
+        keyField="id"
+        mobileCards
+        sort={{ key: "age", direction: "asc" }}
+      />
+    );
+    expect(container.querySelector(".kapi-cardsort")).not.toHaveClass("is-idle");
+    expect(container.querySelector(".kapi-cardsort__label")).toHaveTextContent(/^Ordenar por$/);
+    expect(screen.getByRole("combobox", { name: "Ordenar por" })).toHaveValue("age");
+    expect(screen.getByRole("button", { name: "Orden ascendente" })).toBeEnabled();
   });
 
   it("elegir una columna ordena ascendente y el botón invierte la dirección", async () => {
@@ -111,6 +138,13 @@ describe("KapiTable.css · el modo tarjeta ordena con el select", () => {
     expect(before).toMatch(/\.kapi-cardsort\s*\{[^}]*display: none/);
     expect(cards).toMatch(/\.kapi-cardsort\s*\{[^}]*display: flex/);
   });
+
+  it("sin orden no ocupa un renglón a lo ancho: va al final y el select nativo cubre el control", () => {
+    expect(css).toMatch(/\.kapi-cardsort\.is-idle\s*\{[^}]*justify-content: flex-end/);
+    expect(css).toMatch(
+      /\.kapi-cardsort\.is-idle \.kapi-cardsort__select\s*\{[^}]*position: absolute;[^}]*opacity: 0/
+    );
+  });
 });
 
 describe("KapiTable · «Ordenar por» con selección", () => {
@@ -158,5 +192,21 @@ describe("KapiTable · acciones propias en la tarjeta", () => {
 
   it("el rótulo de «Ordenar por» dentro de la celda de selección no se estira (`.kapi-cbcol label`)", () => {
     expect(cards).toMatch(/th\.kapi-cbcol > \.kapi-cardsort > \.kapi-cardsort__label \{\s*width: auto;/);
+  });
+});
+
+describe("KapiTable.css · campos de la tarjeta", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8");
+  const cards = css.slice(css.indexOf("@container kapi-table (max-width: 599px)"));
+
+  it("el rótulo puede encogerse: un rótulo largo no le quita el lugar al valor", () => {
+    expect(cards).toMatch(/td\[data-label\]::before \{[^}]*flex: 0 1 auto;/);
+  });
+
+  it("en una tarjeta angosta el rótulo va arriba, en su renglón, y el valor toma todo el ancho", () => {
+    const narrow = css.slice(css.indexOf("@container kapi-table (max-width: 399px)"));
+    expect(narrow.length).toBeLessThan(css.length);
+    expect(narrow).toMatch(/td\[data-label\] \{[^}]*flex-wrap: wrap;[^}]*text-align: start !important;/);
+    expect(narrow).toMatch(/td\[data-label\]::before \{[^}]*flex: 1 1 100%;[^}]*max-width: none;/);
   });
 });

@@ -1449,7 +1449,8 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   table: (m) => ({
-    // `mobileCards` con una columna ordenable dibuja el «Ordenar por» del modo tarjeta (`cardSort*`).
+    // `mobileCards` con una columna ordenable dibuja el «Ordenar por» del modo tarjeta (`cardSort*`);
+    // con orden activo, porque sin orden no hay botón de dirección (`cardSortDirection`).
     renders: [
       {
         ui: (
@@ -1464,6 +1465,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             toolbar={<span>Herramientas</span>}
             pagination={{ page: 1, pageSize: 2, total: 50, onPageChange: () => {} }}
             mobileCards
+            sort={{ key: "name", direction: "asc" }}
             classNames={m}
           />
         )
@@ -1515,7 +1517,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   dataTable: (m) => ({
     // Una columna copiable dibuja el envoltorio de celda; `actions` dibuja la caja de acciones;
-    // `mobileCards` con una columna ordenable, el «Ordenar por» del modo tarjeta.
+    // `mobileCards` con una columna ordenable y orden activo: el «Ordenar por» completo, con dirección.
     renders: [
       {
         ui: (
@@ -1525,6 +1527,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             keyField="id"
             actions={() => <button type="button">Ver</button>}
             mobileCards
+            sort={{ key: "name", direction: "asc" }}
             classNames={m}
           />
         )

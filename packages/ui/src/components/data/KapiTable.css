@@ -769,6 +769,40 @@
   outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
 }
+/* Sin orden: un control compacto al final («⇅ Ordenar»), no un renglón «Ordenar por: Sin orden» a lo
+   ancho arriba de cada lista. Lo que se ve es el rótulo; el `<select>` nativo va encima, transparente,
+   así el toque abre el selector del sistema y el teclado sigue en el select. */
+.kapi .kapi-cardsort.is-idle {
+  position: relative;
+  justify-content: flex-end;
+  width: fit-content;
+  margin-inline-start: auto;
+}
+.kapi .kapi-cardsort.is-idle .kapi-cardsort__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  height: var(--kapi-ctl-h-sm);
+  padding: 0 var(--kapi-space-4);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-ctl-sm);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  font-size: var(--kapi-fs-sm);
+  font-weight: 600;
+}
+.kapi .kapi-cardsort.is-idle .kapi-cardsort__select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.kapi .kapi-cardsort.is-idle:has(.kapi-cardsort__select:focus-visible) .kapi-cardsort__label {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
 /* `fill` + tarjetas en un teléfono: la tabla toma su alto natural y scrollea la PÁGINA. Con el
    alto del padre, lo que quedaba bajo los filtros era una franja con scroll propio donde entraba
    una tarjeta a la vez (medido a 390px: 177px de alto para 9.116px de tarjetas). Va con media
@@ -837,6 +871,11 @@
       min-width: 0;
       padding: 0;
     }
+    /* Sin orden, el control compacto va al final del renglón, al lado del checkbox. */
+    .kapi-table2 thead th.kapi-cbcol > .kapi-cardsort.is-idle {
+      flex: none;
+      margin-inline-start: auto;
+    }
     /* `.kapi-cbcol label` estira el label del checkbox a la celda; el rótulo del orden no. */
     .kapi-table2 thead th.kapi-cbcol > .kapi-cardsort > .kapi-cardsort__label {
       width: auto;
@@ -895,9 +934,11 @@
       overflow-wrap: anywhere;
       background: transparent;
     }
+    /* El rótulo se encoge (`0 1 auto`): con `flex: none` un rótulo largo se quedaba con su 45% y
+       el valor, a 390px, partía en cuatro o cinco renglones. */
     .kapi-table2 tbody td[data-label]::before {
       content: attr(data-label);
-      flex: none;
+      flex: 0 1 auto;
       max-width: 45%;
       text-align: start;
       font-size: var(--kapi-fs-3xs);
@@ -1066,6 +1107,24 @@
     }
     .kapi-table2 tbody tr.kapi-table-staterow > td {
       text-align: center !important;
+    }
+  }
+}
+/* Tarjeta angosta (un teléfono): el rótulo va arriba, en su renglón, y el valor toma todo el ancho.
+   Lado a lado, a 390px el valor quedaba en una columna de ~150px y partía en cuatro o cinco
+   renglones. `flex-wrap` y no `column`: una celda de sólo botones (sin rótulo) sigue en fila. */
+@container kapi-table (max-width: 399px) {
+  .kapi .kapi-table-shell--cards .kapi-table2 tbody {
+    td[data-label],
+    tr:nth-child(even) td[data-label],
+    tr.is-selected td[data-label] {
+      flex-wrap: wrap;
+      row-gap: var(--kapi-space-1);
+      text-align: start !important;
+    }
+    td[data-label]::before {
+      flex: 1 1 100%;
+      max-width: none;
     }
   }
 }
