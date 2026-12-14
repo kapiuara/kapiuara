@@ -313,6 +313,21 @@
     border-radius: var(--kapi-radius-inner);
     color: var(--kapi-muted-2);
   }
+  /* Objetivo de al menos 24px (WCAG 2.5.8) aunque la × se dibuje más chica en un control `xs` (21px;
+     17px en densidad compacta): un área invisible centrada, la misma técnica que `touch.css`. No
+     mide nada, así que no le devuelve alto al control. */
+  .kapisel__clear {
+    position: relative;
+  }
+  .kapisel__clear::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    transform: translate(-50%, -50%);
+  }
   .kapisel__clear:hover {
     color: var(--kapi-ink);
     background: var(--kapi-primary-soft);
