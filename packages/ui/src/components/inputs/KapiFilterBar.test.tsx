@@ -710,3 +710,106 @@ describe("KapiFilterBar · fragments", () => {
     expect(Array.from(items, (el) => el.textContent)).toEqual(["Sede", "Estado", "Plan"]);
   });
 });
+
+/*
+ * 2.29.0, `layout="grid"`: the filters of a real app had a different width each (the chip took its
+ * text) and «Más filtros» sat between the filters and the actions. In the grid every filter is in
+ * view in columns of the same width, the search and the actions share the top row, and the toggle
+ * and clear close the filters, after the last one. On a phone everything is one column, full width.
+ */
+describe("KapiFilterBar · layout grid", () => {
+  afterEach(() => act(() => setMediaMatches({ [FILTER_BAR_PHONE_QUERY]: false })));
+  const css = () =>
+    parseRules(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterBar.css"), "utf8"));
+  const bar = (extra: Partial<Parameters<typeof KapiFilterBar>[0]> = {}) => (
+    <KapiFilterBar
+      layout="grid"
+      search={<input aria-label="Buscar" />}
+      pinned={<button type="button">Carrera</button>}
+      actions={
+        <>
+          <button type="button">Exportar</button>
+          <button type="button">Agregar</button>
+        </>
+      }
+      more={<button type="button">Folio</button>}
+      activeCount={1}
+      onClear={() => {}}
+      {...extra}
+    >
+      <button type="button">Sede</button>
+      <button type="button">Estado</button>
+    </KapiFilterBar>
+  );
+
+  it("search and actions in the top row; every filter in the grid, then the toggle and clear", () => {
+    const { container } = render(bar());
+    const root = container.firstElementChild!;
+    expect(root).toHaveClass("kapi-filterbar", "kapi-filterbar--grid");
+    const main = root.querySelector(".kapi-filterbar__main")!;
+    const grid = root.querySelector(".kapi-filterbar__grid")!;
+    expect(main).toContainElement(screen.getByRole("textbox", { name: "Buscar" }));
+    expect(main).toContainElement(screen.getByRole("button", { name: "Agregar" }));
+    expect(main).toContainElement(screen.getByRole("button", { name: "Exportar" }));
+    // The filters, in order, then «Más filtros» and «Limpiar»: nothing of the filters sits among the actions.
+    const order = Array.from(grid.querySelectorAll("button"), (b) => b.textContent);
+    expect(order).toEqual(["Carrera", "Sede", "Estado", "Más filtrosFiltros1", "Limpiar filtros"]);
+    expect(main.querySelector(".kapi-filterbar__toggle")).toBeNull();
+  });
+
+  it("the toggle opens the secondary filters inside the same grid, before the toggle", async () => {
+    const { container } = render(bar());
+    expect(screen.queryByRole("button", { name: "Folio" })).not.toBeInTheDocument();
+    const toggle = screen.getByRole("button", { name: /Más filtros/ });
+    await userEvent.click(toggle);
+    const folio = screen.getByRole("button", { name: "Folio" });
+    expect(document.getElementById(toggle.getAttribute("aria-controls")!)).toContainElement(folio);
+    const grid = container.querySelector(".kapi-filterbar__grid")!;
+    const order = Array.from(grid.querySelectorAll("button"), (b) => b.textContent);
+    expect(order.slice(0, 4)).toEqual(["Carrera", "Sede", "Estado", "Folio"]);
+  });
+
+  it("without `more` there is no toggle on a desktop: every filter is already in view", () => {
+    render(bar({ more: undefined }));
+    expect(screen.queryByRole("button", { name: /Más filtros/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sede" })).toBeInTheDocument();
+  });
+
+  it("on a phone the toggle sits by the search and opens the filters below, pinned always in view", async () => {
+    act(() => setMediaMatches({ [FILTER_BAR_PHONE_QUERY]: true }));
+    const { container } = render(bar());
+    const main = container.querySelector(".kapi-filterbar__main")!;
+    const toggle = screen.getByRole("button", { name: /Filtros/ });
+    expect(main).toContainElement(toggle);
+    expect(screen.getByRole("button", { name: "Carrera" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sede" })).not.toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Sede" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Folio" })).toBeInTheDocument();
+  });
+
+  it("the CSS: equal columns from a token-sized minimum, cells at full width, one column on a phone", () => {
+    const rules = css();
+    const grid = rules.find(
+      (r) => r.selector.endsWith(".kapi-filterbar__grid") && r.props.has("grid-template-columns")
+    );
+    expect(grid?.props.get("display")?.value).toBe("grid");
+    expect(grid?.props.get("grid-template-columns")?.value).toBe(
+      "repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr))"
+    );
+    const phone = parseRules(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterBar.css"), "utf8").slice(
+        readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiFilterBar.css"), "utf8").indexOf(
+          "@media (max-width: 575px)"
+        )
+      )
+    );
+    // Row layout on a phone too: the filters stack one per line, at full width (no text-sized chips).
+    for (const part of ["pinned", "primary", "more"]) {
+      const rule = phone.find(
+        (r) => r.selector.endsWith(`.kapi-filterbar__${part}`) && r.props.get("display")?.value === "grid"
+      );
+      expect(rule?.props.get("grid-template-columns")?.value, part).toBe("minmax(0, 1fr)");
+    }
+  });
+});

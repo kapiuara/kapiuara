@@ -196,7 +196,14 @@
 .kapi .kapi-filterbar__overflow-menu {
   max-width: calc(100vw - var(--kapi-space-16));
 }
+/* Los filtros detrás de «Más filtros», abiertos: columnas del mismo ancho (las que entren, con un
+   mínimo de `--kapi-filterbar-col`), cada control al ancho de su celda. Eran chips del ancho de su
+   texto en filas que se partían, y quedaban dentados. */
 .kapi .kapi-filterbar__more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr));
+  align-items: end;
+  gap: var(--kapi-space-4);
   padding-top: var(--kapi-space-5);
   border-top: 1px solid var(--kapi-divider);
 }
@@ -240,19 +247,28 @@
   .kapi .kapi-filterbar__overflow + .kapi-filterbar__lead {
     margin-inline-start: 0;
   }
+  /* Los filtros, uno por renglón y a lo ancho (como un `row`/`col` de una columna): en un teléfono
+     los chips del ancho de su texto quedaban en escalera. */
   .kapi .kapi-filterbar__pinned {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--kapi-space-4);
     order: 8;
     flex-basis: 100%;
-    flex-wrap: wrap;
   }
   .kapi .kapi-filterbar__primary {
     display: none;
     order: 9;
     flex-basis: 100%;
-    flex-wrap: wrap;
   }
   .kapi .kapi-filterbar.is-open .kapi-filterbar__primary {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--kapi-space-4);
+  }
+  .kapi .kapi-filterbar__more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .kapi .kapi-filterbar--no-more .kapi-filterbar__toggle {
     display: inline-flex;
@@ -269,5 +285,107 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* ---- Celdas de una grilla de filtros (el panel abierto, `layout="grid"` y el teléfono) ----
+   Cada control ocupa su celda entera, con su valor cortado con «…». Pisa el ancho de contenido que
+   la fila le da a los chips (`width: auto !important` arriba): misma especificidad, va después. */
+.kapi .kapi-filterbar__more,
+.kapi .kapi-filterbar__grid {
+  --kapi-select-chip-max: 100%;
+}
+.kapi
+  .kapi-filterbar
+  :is(
+    .kapi-filterbar__more,
+    .kapi-filterbar__grid .kapi-filterbar__pinned,
+    .kapi-filterbar__grid .kapi-filterbar__item
+  )
+  > * {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.kapi
+  .kapi-filterbar
+  :is(
+    .kapi-filterbar__more,
+    .kapi-filterbar__grid .kapi-filterbar__pinned,
+    .kapi-filterbar__grid .kapi-filterbar__item
+  )
+  > .kapi-field:has(> .kapisel--chip) {
+  width: 100% !important;
+  max-width: none;
+}
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapisel--chip.kapi-filterchip {
+  width: 100%;
+}
+/* El valor se corta y la flecha queda al final de la celda, como en un campo. */
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapisel--chip .kapisel__caret {
+  margin-inline-start: auto;
+}
+
+/* ---- `layout="grid"` ----
+   Arriba la búsqueda (crece) y las acciones al final, cada una en su zona; abajo los filtros, todos a
+   la vista en columnas del mismo ancho, y «Más filtros» y «Limpiar» al final de los filtros (nunca
+   entre los filtros y las acciones). Sin búsqueda ni acciones la fila de arriba no se dibuja. */
+.kapi .kapi-filterbar__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr));
+  align-items: end;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-filterbar__grid:empty {
+  display: none;
+}
+/* Fijos, a la vista y secundarios son celdas de la MISMA grilla: sus envoltorios no tienen caja. */
+/* Con la especificidad de `.is-open` del teléfono (que abre `primary` como su propia grilla). */
+.kapi
+  .kapi-filterbar.kapi-filterbar--grid
+  .kapi-filterbar__grid
+  > :is(.kapi-filterbar__pinned, .kapi-filterbar__primary, .kapi-filterbar__more) {
+  display: contents;
+}
+.kapi .kapi-filterbar__grid .kapi-filterbar__item {
+  min-width: 0;
+}
+/* «Más filtros» y «Limpiar» cierran los filtros en su propio renglón, al inicio: siempre en el mismo
+   lugar (debajo del último filtro), nunca entre los filtros y las acciones. En una celda suelta no
+   entraban los dos en 14rem y se partían en dos renglones. */
+.kapi .kapi-filterbar__gridend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-filterbar--grid .kapi-filterbar__main:not(:has(> :not(.kapi-filterbar__tools:empty))) {
+  display: none;
+}
+
+/* Teléfono, en los dos `layout`: cada filtro a lo ancho de su renglón (fijos y los que abre
+   «Filtros»), con el valor cortado con «…» y la flecha al final. */
+@media (max-width: 575px) {
+  .kapi .kapi-filterbar {
+    --kapi-select-chip-max: 100%;
+  }
+  .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) > * {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .kapi
+    .kapi-filterbar
+    :is(.kapi-filterbar__pinned, .kapi-filterbar__item)
+    > .kapi-field:has(> .kapisel--chip) {
+    width: 100% !important;
+    max-width: none;
+  }
+  .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) .kapisel--chip.kapi-filterchip {
+    width: 100%;
+  }
+  .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) .kapisel--chip .kapisel__caret {
+    margin-inline-start: auto;
   }
 }

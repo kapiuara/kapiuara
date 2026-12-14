@@ -454,7 +454,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     lead: "kapi-filterbar__lead",
     overflow: "kapi-filterbar__overflow",
     overflowMenu: "kapi-filterbar__overflow-menu",
-    more: "kapi-filterbar__more"
+    more: "kapi-filterbar__more",
+    grid: "kapi-filterbar__grid",
+    gridEnd: "kapi-filterbar__gridend"
   },
   accountMenu: {
     root: "kapi-acct",
