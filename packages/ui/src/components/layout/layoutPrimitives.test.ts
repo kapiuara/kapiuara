@@ -17,7 +17,19 @@ describe("stackProps", () => {
   it("gap, align, className y style del usuario pisa", () => {
     const r = stackProps({ gap: 16, align: "end", className: "x", style: { gap: "2px", color: "red" } });
     expect(r.className).toBe("kapi-stackx x");
-    expect(r.style).toEqual({ gap: "2px", alignItems: "flex-end", color: "red" });
+    expect(r.style).toEqual({
+      gap: "2px",
+      "--kapi-stackx-gap": "2px",
+      alignItems: "flex-end",
+      color: "red"
+    });
+  });
+  it("mirrors the gap into --kapi-stackx-gap, which the fill end marker reads (2.29.1)", () => {
+    const style = (gap: Parameters<typeof stackProps>[0]) => stackProps(gap).style as Record<string, unknown>;
+    expect(style({ gap: "md" })["--kapi-stackx-gap"]).toBe("var(--kapi-space-md)");
+    expect(style({ gap: 6 })["--kapi-stackx-gap"]).toBe("6px");
+    expect(style({ style: { gap: 10 } })["--kapi-stackx-gap"]).toBe("10px");
+    expect(style({})).not.toHaveProperty("--kapi-stackx-gap");
   });
 });
 

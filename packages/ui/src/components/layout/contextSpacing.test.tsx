@@ -76,9 +76,9 @@ describe("2.0: el espacio lo decide el contexto", () => {
 
 describe("2.2: density none, dos renglones de un mismo dato", () => {
   it("pega la pila, la fila y la grilla", () => {
-    expect(CSS).toMatch(
-      /\.kapi-stackx\.kapi-stackx--none,\s*\.kapi-clusterx\.kapi-clusterx--none \{\s*gap: 0;/
-    );
+    // The stack goes through `--kapi-stackx-gap` (2.29.1): the end marker of `fill` reads it.
+    expect(regla("  .kapi-stackx.kapi-stackx--none")).toContain("--kapi-stackx-gap: 0px;");
+    expect(regla("  .kapi-clusterx.kapi-clusterx--none")).toContain("gap: 0;");
     expect(regla("  .kapi-gridx.kapi-gridx--none")).toContain("--kapi-gridx-gap: 0px;");
   });
 
