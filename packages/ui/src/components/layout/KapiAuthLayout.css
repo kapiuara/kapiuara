@@ -271,3 +271,29 @@
     grid-row: 4;
   }
 }
+
+/* Teléfono: el formulario es la pantalla. Más ancho (la tarjeta aprieta su relleno y el margen de la
+   página), los controles en el alto grande y los campos escriben a 16px, el tamaño por debajo del
+   cual iOS agranda la página al enfocar. Con 13px en controles de 40px dentro de una tarjeta de
+   24px, el ingreso se veía chico en un celular. */
+@media (max-width: 575px) {
+  .kapi .kapi-auth__main,
+  .kapi .kapi-auth--centered .kapi-auth__main {
+    padding-inline: var(--kapi-space-6);
+  }
+  .kapi .kapi-auth__form--card {
+    padding: var(--kapi-authlayout-card-padding, var(--kapi-space-12) var(--kapi-space-8));
+  }
+  .kapi .kapi-auth__form {
+    --kapi-ctl-h: var(--kapi-ctl-h-lg);
+  }
+  .kapi .kapi-auth__form :is(.kapi-input, .kapi-inputbox input, .kapi-inputbox textarea) {
+    font-size: 16px;
+  }
+  .kapi .kapi-auth__form .kapi-btn {
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi .kapi-auth__title {
+    font-size: var(--kapi-authlayout-title-size, var(--kapi-fs-3xl));
+  }
+}
