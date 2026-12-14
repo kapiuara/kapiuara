@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.26.1 — 2026-12-13
+
+### Corregido
+
+- **`KapiFilterBar`: un `KapiField` alrededor de un chip ya no deja un hueco al lado del chip.** Con
+  un valor largo (una carrera de 34 caracteres) el campo medía 345px y el chip, adentro, se cortaba
+  en sus 320px: el filtro siguiente quedaba 25px más lejos y, a 390px, el campo era más ancho que la
+  tarjeta. El techo del chip (`min(100%, 20rem)`) lleva un porcentaje, que al medir el contenido del
+  campo no cuenta, así que el campo tomaba el ancho del valor entero. Ahora el campo lleva el mismo
+  techo que su chip.
+- **`KapiDatePicker` en chip: el rótulo no parte línea ni se encoge**, igual que el de `KapiSelect`.
+
 ## 2.26.0 — 2026-12-13
 
 ### Corregido
