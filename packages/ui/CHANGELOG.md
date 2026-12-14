@@ -1,5 +1,26 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.2 — 2026-12-14
+
+### Corregido
+
+- **Las listas en tarjeta (`mobileCards`) ya no llevan «Ordenar por: Sin orden» arriba.** Sin orden
+  activo, el orden del modo tarjeta era un renglón a lo ancho con su rótulo, un select y un botón de
+  dirección deshabilitado, encima de cada lista con alguna columna ordenable. Ahora es un control
+  compacto al final del renglón: un ícono y «Ordenar» (`labels.sortIdle`, clave nueva), con el
+  `<select>` nativo transparente encima, así el toque abre el selector del sistema y el teclado sigue
+  igual; su nombre accesible sigue siendo «Ordenar por». Con un orden elegido vuelve la forma completa:
+  la columna y el botón de dirección. Vale igual en `KapiTable` y en `KapiDataTable`.
+- **Los campos de una tarjeta angosta ya no parten el valor en cuatro o cinco renglones.** El rótulo de
+  cada campo se quedaba con hasta el 45% del ancho aunque el valor no entrara. Con la tabla bajo 400px
+  de ancho (un teléfono) el rótulo va arriba, en su renglón, y el valor toma todo el ancho; más ancha,
+  rótulo y valor siguen lado a lado pero el rótulo se encoge antes que el valor.
+- **Los botones «Filtros» y «Limpiar filtros» de `KapiFilterBar` tienen nombre accesible en el
+  celular.** Ahí quedan en su ícono y el CSS esconde la palabra (`display: none`, un recorte,
+  `font-size: 0`); el nombre dependía de ese texto escondido. Ahora lo dan con `aria-label` desde sus
+  etiquetas (`labels.filters` en el celular, `labels.more` en ancho, con el contador entre paréntesis
+  cuando hay filtros activos: «Filtros (2)»; `labels.clear`).
+
 ## 2.29.1 — 2026-12-14
 
 ### Corregido
