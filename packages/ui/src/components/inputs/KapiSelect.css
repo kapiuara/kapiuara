@@ -170,18 +170,15 @@
     min-height: 0;
   }
   /*
-   * La búsqueda del chip mide lo tipeado: un `<input>` vacío mide unos 20 caracteres y ensanchaba el
-   * chip (y el ancho que reserva un chip pendiente). Sin `field-sizing`, no aporta ancho: el chip mide
-   * su valor y el campo ocupa ese lugar.
+   * La búsqueda del chip no aporta ancho, ni vacía ni con texto: el chip mide su valor (o su
+   * placeholder), igual que sin buscador, y lo tipeado se desplaza dentro de ese lugar. Un `<input>`
+   * vacío mide unos 20 caracteres (~195px): con la 2.27 ensanchaba el chip y la barra de filtros
+   * oscilaba entre la fila holgada y la justa (React #185). `field-sizing: content` no alcanza: el
+   * chip crecía letra a letra al tipear.
    */
   .kapisel--chip .kapisel__input {
-    field-sizing: content;
-  }
-  @supports not (field-sizing: content) {
-    .kapisel--chip .kapisel__input {
-      contain: inline-size;
-      min-width: 4ch;
-    }
+    contain: inline-size;
+    min-width: 0;
   }
   /* El valor es contenido: tinta plena (la caja es `--kapi-ink-2`); apagado hereda el gris. */
   .kapisel--chip .kapisel__single {

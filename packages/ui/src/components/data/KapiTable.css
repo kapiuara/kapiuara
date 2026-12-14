@@ -78,10 +78,14 @@
 }
 
 /* Columnas ajustadas al ancho (`useFitColumns`): la tabla desbordaba su área, así que las celdas de
-   datos parten líneas y el reparto de la tabla las achica hasta que entren. Quedan sin partir las
-   que no son texto corrido: `shrink`, las fijas (la columna fija nunca tapa a su vecina si ya no
-   hay nada debajo), checkbox, expansor y acciones. Sin `anywhere`: una palabra no se corta. */
-.kapi .kapi-table2--fit tbody td:not(.is-shrink, .is-sticky, .kapi-cbcol, .kapi-expandcol, .kapi-actcol) {
+   datos, y sus encabezados, parten líneas y el reparto de la tabla las achica hasta que entren
+   (con el encabezado sin partir, «Mesas sin controles» pedía 780px en 688 y caía al scroll). Quedan
+   sin partir las que no son texto corrido: `shrink`, las fijas (la columna fija nunca tapa a su
+   vecina si ya no hay nada debajo), checkbox, expansor y acciones. Sin `anywhere`: una palabra no
+   se corta. El botón de orden hereda el `white-space` de su celda. */
+.kapi
+  .kapi-table2--fit
+  :is(thead th, tbody td):not(.is-shrink, .is-sticky, .kapi-cbcol, .kapi-expandcol, .kapi-actcol) {
   white-space: normal;
   overflow-wrap: break-word;
 }

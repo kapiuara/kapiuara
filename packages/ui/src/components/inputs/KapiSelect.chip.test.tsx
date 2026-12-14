@@ -316,10 +316,14 @@ describe("KapiSelect chip con búsqueda", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("el campo de búsqueda mide lo tipeado, no ensancha el chip", () => {
+  it("el campo de búsqueda no aporta ancho al chip, ni vacío ni con texto", () => {
     const css = readFileSync(join(__dirname, "KapiSelect.css"), "utf8");
     const at = css.indexOf(".kapisel--chip .kapisel__input {");
     expect(at).toBeGreaterThan(-1);
-    expect(css.slice(at, css.indexOf("}", at))).toContain("field-sizing: content;");
+    const rule = css.slice(at, css.indexOf("}", at));
+    expect(rule).toContain("contain: inline-size;");
+    expect(rule).toContain("min-width: 0;");
+    // `field-sizing: content` hacía crecer el chip letra a letra al tipear.
+    expect(css).not.toMatch(/field-sizing:\s*content;/);
   });
 });

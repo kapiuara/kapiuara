@@ -7,6 +7,7 @@ import {
   filterBarPriority,
   filterBarPhoneActions,
   filterBarRowWidth,
+  filterBarSettle,
   filterBarVisibleCount,
   type FilterBarFitInput
 } from "./filterBarLogic";
@@ -165,5 +166,52 @@ describe("filterBarOverflow", () => {
   });
   it("sin cortes es 0", () => {
     expect(filterBarOverflow([])).toBe(0);
+  });
+});
+
+describe("filterBarSettle: una vez por ancho, sin oscilar", () => {
+  const loose = { tight: false, visible: 3 };
+  const tight = { tight: true, visible: 1 };
+
+  it("acepta la primera decisión y un cambio dentro del mismo ancho", () => {
+    const a = filterBarSettle(null, 700, loose);
+    expect(a.layout).toEqual(loose);
+    const b = filterBarSettle(a.latch, 700, tight);
+    expect(b.layout).toEqual(tight);
+    // Repetir la misma decisión es estable: no cuenta como vuelta.
+    expect(filterBarSettle(b.latch, 700, tight).layout).toEqual(tight);
+  });
+
+  it("mediciones que alternan entre holgada y justa quedan fijas en la que entra", () => {
+    // Lo que pasó en la v2: holgada mide 621 (no entra) → justa mide 383 (entra) → holgada otra vez…
+    let state = filterBarSettle(null, 700, loose);
+    const layouts = [state.layout];
+    for (let i = 0; i < 20; i += 1) {
+      state = filterBarSettle(state.latch, 700, i % 2 === 0 ? tight : loose);
+      layouts.push(state.layout);
+    }
+    // Un solo cambio (holgada → justa) y después nunca más.
+    const changes = layouts.filter((l, i) => i > 0 && JSON.stringify(l) !== JSON.stringify(layouts[i - 1]));
+    expect(changes).toHaveLength(1);
+    expect(layouts.at(-1)).toEqual(tight);
+  });
+
+  it("un vaivén del conteo de filtros se queda con el menor, que entra", () => {
+    let state = filterBarSettle(null, 900, { tight: false, visible: 3 });
+    for (let i = 0; i < 9; i += 1) {
+      state = filterBarSettle(state.latch, 900, { tight: false, visible: i % 2 === 0 ? 2 : 3 });
+    }
+    expect(state.layout).toEqual({ tight: false, visible: 2 });
+  });
+
+  it("otro ancho de contenedor vuelve a decidir", () => {
+    let state = filterBarSettle(null, 700, loose);
+    state = filterBarSettle(state.latch, 700, tight);
+    state = filterBarSettle(state.latch, 700, loose);
+    expect(state.layout).toEqual(tight);
+    // Más ancho: la holgada entra y se acepta.
+    expect(filterBarSettle(state.latch, 1000, loose).layout).toEqual(loose);
+    // Medio píxel no es otro ancho (redondeo del navegador).
+    expect(filterBarSettle(state.latch, 700.4, loose).layout).toEqual(tight);
   });
 });

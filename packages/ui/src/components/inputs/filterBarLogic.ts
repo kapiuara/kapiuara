@@ -139,3 +139,44 @@ export const filterBarOverflow = (cuts: readonly { group: number; cut: number }[
   for (const cut of byGroup.values()) total += cut;
   return total;
 };
+
+/** Cómo queda la fila: con la búsqueda cediendo su mínimo (`tight`) y cuántos filtros a la vista. */
+export type FilterBarLayout = { tight: boolean; visible: number };
+/** Lo decidido para un ancho de contenedor: las disposiciones que ya se probaron y, si hubo vaivén, la fija. */
+export type FilterBarLatch = {
+  available: number;
+  seen: FilterBarLayout[];
+  current: FilterBarLayout;
+  locked: FilterBarLayout | null;
+};
+
+const sameLayout = (a: FilterBarLayout, b: FilterBarLayout) => a.tight === b.tight && a.visible === b.visible;
+
+/**
+ * La barra se mide en un layout effect en cada render, y lo que mide depende de lo que decidió: la
+ * fila holgada puede no entrar y la justa sí, y medida justa parecer que la holgada entra. Sin freno,
+ * eso alterna para siempre (React #185). Regla: para un mismo ancho de contenedor cada disposición se
+ * prueba una vez; volver a una ya probada es un vaivén, y la fila queda fija en la que seguro entra
+ * (justa si alguna lo fue, con el menor número de filtros) hasta que cambie el ancho o los filtros.
+ * Medio píxel de diferencia es el mismo ancho.
+ */
+export function filterBarSettle(
+  latch: FilterBarLatch | null,
+  available: number,
+  proposal: FilterBarLayout
+): { latch: FilterBarLatch; layout: FilterBarLayout } {
+  if (latch === null || Math.abs(latch.available - available) > 0.5) {
+    return { latch: { available, seen: [proposal], current: proposal, locked: null }, layout: proposal };
+  }
+  if (latch.locked) return { latch, layout: latch.locked };
+  if (sameLayout(proposal, latch.current)) return { latch, layout: latch.current };
+  if (latch.seen.some((l) => sameLayout(l, proposal))) {
+    const all = [...latch.seen, proposal];
+    const locked = {
+      tight: all.some((l) => l.tight),
+      visible: Math.min(...all.map((l) => l.visible))
+    };
+    return { latch: { ...latch, current: locked, locked }, layout: locked };
+  }
+  return { latch: { ...latch, seen: [...latch.seen, proposal], current: proposal }, layout: proposal };
+}

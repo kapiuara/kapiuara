@@ -46,10 +46,20 @@ describe("KapiTable · columns fit the width", () => {
   });
 
   it("the fit rule wraps data cells but never shrink, sticky or action cells", () => {
-    const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8");
+    const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8").replace(/\s+/g, " ");
     expect(css).toMatch(
-      /\.kapi-table2--fit tbody td:not\(\.is-shrink, \.is-sticky, \.kapi-cbcol, \.kapi-expandcol, \.kapi-actcol\) \{\s*white-space: normal;/
+      /\.kapi-table2--fit :is\(thead th, tbody td\):not\(\.is-shrink, \.is-sticky, \.kapi-cbcol, \.kapi-expandcol, \.kapi-actcol\) \{ white-space: normal; overflow-wrap: break-word;/
     );
+  });
+
+  it("the fit rule also lets data headers wrap: a long header no longer forces the scroll", () => {
+    // «Mesas sin controles»: con los encabezados sin partir la tabla pedía 780px en 688 y caía al
+    // scroll aunque las celdas ya partieran líneas. Las palabras no se cortan (sin `anywhere`).
+    const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8").replace(/\s+/g, " ");
+    const at = css.indexOf(".kapi .kapi-table2--fit ");
+    const selector = css.slice(at, css.indexOf("{", at));
+    expect(selector).toContain("thead th");
+    expect(css.slice(at, css.indexOf("}", at))).not.toContain("anywhere");
   });
 });
 

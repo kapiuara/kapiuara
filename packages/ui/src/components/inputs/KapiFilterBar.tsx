@@ -1,6 +1,9 @@
 import {
   Children,
+  cloneElement,
   createContext,
+  Fragment,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -24,7 +27,9 @@ import {
   filterBarLeadRest,
   filterBarPhoneActions,
   filterBarPriority,
-  filterBarVisibleCount
+  filterBarSettle,
+  filterBarVisibleCount,
+  type FilterBarLatch
 } from "./filterBarLogic";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -119,6 +124,20 @@ const overflowOf = (el: Element): number => {
   });
   return filterBarOverflow(cuts);
 };
+/**
+ * Los filtros, con los fragmentos abiertos: `<>{sede}{estado}</>` son dos filtros, no uno. Un fragmento
+ * contado como un solo filtro se medía como una caja con dos chips y la fila justa entraba y salía.
+ * Cada hijo de un fragmento lleva la clave del fragmento delante, así dos fragmentos no repiten claves.
+ */
+const filterItems = (nodes: ReactNode, prefix = ""): ReactNode[] =>
+  Children.toArray(nodes).flatMap((child) => {
+    if (!isValidElement(child)) return [child];
+    const key = `${prefix}${String(child.key)}`;
+    if (child.type === Fragment) {
+      return filterItems((child.props as { children?: ReactNode }).children, `${key}/`);
+    }
+    return prefix ? [cloneElement(child, { key })] : [child];
+  });
 const gapOf = (el: Element) => parseFloat(computedStyleOf(el).columnGap) || 0;
 
 /**
@@ -163,7 +182,7 @@ export function KapiFilterBar({
   const phone = useMediaQuery(FILTER_BAR_PHONE_QUERY);
   const phoneActions = phone ? filterBarPhoneActions(flattenActions(actions)) : null;
   const hasMore = more != null && more !== false;
-  const items = Children.toArray(children);
+  const items = filterItems(children);
   const hasPrimary = items.length > 0;
   // Un filtro con valor (p. ej. la sede que la app restauró) gana su lugar en la fila antes que uno
   // vacío: escondido en «Más filtros» el usuario sólo vería «Más filtros 1» sin saber cuál.
@@ -196,6 +215,9 @@ export function KapiFilterBar({
   const [leadRest, setLeadRest] = useState<number | null>(null);
   // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
   const rowIndexes = useRef<number[]>([]);
+  // Lo decidido para el ancho de ahora: una medición que alterna entre la fila holgada y la justa
+  // queda fija en la que entra en vez de alternar en cada render (ver `filterBarSettle`).
+  const latchRef = useRef<FilterBarLatch | null>(null);
   const measure = useCallback(() => {
     const root = rootRef.current;
     const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
@@ -269,9 +291,14 @@ export function KapiFilterBar({
       itemGap: primary ? gapOf(primary) : 0
     });
     const keep = leadActiveRef.current ? 1 : 0;
-    const isTight = next < keep;
+    const settled = filterBarSettle(latchRef.current, available, {
+      tight: next < keep,
+      visible: Math.max(next, keep)
+    });
+    latchRef.current = settled.latch;
+    const isTight = settled.layout.tight;
     setTight(isTight);
-    setVisible(Math.max(next, keep));
+    setVisible(settled.layout.visible);
     // Fila justa: sólo el filtro activo queda en la fila, con la búsqueda a su base justa (`basis` ya
     // es esa una vez puesta la clase; la primera pasada, sin ella, se corrige en la siguiente).
     const rest = isTight
@@ -300,6 +327,7 @@ export function KapiFilterBar({
     lastCount.current = items.length;
     lastActive.current = activeKey;
     itemWidths.current = [];
+    latchRef.current = null;
     setVisible(items.length);
     // Se mide de nuevo con la fila suelta: acotado, el filtro no muestra su ancho.
     setTight(false);
@@ -322,6 +350,7 @@ export function KapiFilterBar({
     const onFonts = () => {
       if (!live) return;
       itemWidths.current = [];
+      latchRef.current = null;
       measure();
     };
     fonts?.ready.then(onFonts, () => {});
