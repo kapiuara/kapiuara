@@ -12,6 +12,15 @@ export { KapiTimeline } from "./KapiTimeline";
 export type { KapiTimelineClassNames, KapiTimelineItem, KapiTimelineProps } from "./KapiTimeline";
 export type { KapiTimelineTone } from "./timelineLogic";
 export { KapiList } from "./KapiList";
+export { DEFAULT_ACTION_LIST_LABELS, KapiActionList } from "./KapiActionList";
+export type {
+  KapiActionListClassNames,
+  KapiActionListGroup,
+  KapiActionListItem,
+  KapiActionListLabels,
+  KapiActionListProps,
+  KapiActionListTitleElement
+} from "./KapiActionList";
 export type { KapiListElement, KapiListMarker, KapiListProps } from "./KapiList";
 export { KapiDescriptionList } from "./KapiDescriptionList";
 export type {

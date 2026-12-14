@@ -28,6 +28,7 @@ import { KapiWizard } from "./navigation/KapiWizard";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiActionList } from "./display/KapiActionList";
 import { KapiProductCard } from "./layout/KapiProductCard";
 import { KapiBottomNav } from "./navigation/KapiBottomNav";
 import { KapiAccountMenu } from "./layout/KapiAccountMenu";
@@ -898,6 +899,32 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
+      },
+      {
+        // La forma agrupada, plegable y con buscador; buscar algo que no está dibuja el vacío.
+        ui: (
+          <KapiNav
+            aria-label="Secciones"
+            groups={[{ id: "g", label: "General", items: [{ id: "a", label: "Altas" }] }]}
+            activeId="a"
+            collapsible
+            searchable
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: (
+          <KapiNav
+            aria-label="Secciones"
+            groups={[{ id: "g", label: "General", items: [{ id: "a", label: "Altas" }] }]}
+            searchable
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.type(container.querySelector("input")!, "zzz");
+        }
       }
     ]
   }),
@@ -1100,6 +1127,34 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
+      }
+    ]
+  }),
+  actionList: (m) => ({
+    // Una fila con todo (bajada y estado) dibuja las partes; buscar algo que no está, el vacío.
+    renders: [
+      {
+        ui: (
+          <KapiActionList
+            searchable
+            groups={[
+              {
+                id: "g",
+                label: "Cuenta",
+                items: [
+                  { id: "a", title: "Vincular", description: "Asocia el usuario", tag: <span>Nuevo</span> }
+                ]
+              }
+            ]}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: <KapiActionList searchable items={[{ id: "a", title: "Vincular" }]} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.type(container.querySelector("input")!, "zzz");
+        }
       }
     ]
   }),

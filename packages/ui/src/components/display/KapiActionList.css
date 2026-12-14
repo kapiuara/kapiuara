@@ -1,0 +1,96 @@
+/* KapiActionList · lista de acciones agrupada: una superficie con borde por grupo y filas que son
+   botones enteros (ícono, título, bajada, estado, chevrón). */
+.kapi {
+  .kapi-actionlist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-12);
+    min-width: 0;
+  }
+  .kapi-actionlist__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+  }
+  .kapi-actionlist__label {
+    margin: 0;
+    padding-inline-start: var(--kapi-space-2);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .kapi-actionlist__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+  }
+  .kapi-actionlist__item + .kapi-actionlist__item {
+    border-top: 1px solid var(--kapi-line);
+  }
+  .kapi-actionlist__row {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-8);
+    width: 100%;
+    min-height: var(--kapi-ctl-h-xl);
+    padding: var(--kapi-space-6) var(--kapi-space-10);
+    border: 0;
+    background: transparent;
+    color: var(--kapi-ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-actionlist__row:hover:not(:disabled) {
+    background: var(--kapi-surface);
+  }
+  .kapi-actionlist__row:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-actionlist__row:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .kapi-actionlist__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+  }
+  .kapi-actionlist__title {
+    font-size: var(--kapi-fs-md);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .kapi-actionlist__desc {
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .kapi-actionlist__tag {
+    flex: none;
+    display: inline-flex;
+  }
+  .kapi-actionlist__go {
+    flex: none;
+    color: var(--kapi-muted-2);
+  }
+  .kapi-actionlist__empty {
+    margin: 0;
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
+}

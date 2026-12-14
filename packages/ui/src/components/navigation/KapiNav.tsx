@@ -1,15 +1,23 @@
 import {
   useContext,
+  useEffect,
+  useId,
   useMemo,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
   type Ref
 } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import { logicalKeyOf } from "../../hooks/directionLogic";
+import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { useToneLook } from "../../hooks/useToneFamilies";
+import { filterGroups, foldSearchText, searchTextOf } from "../groupSearchLogic";
+import { KapiInput } from "../inputs/KapiInput";
+import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiRender } from "../renderSlot";
@@ -71,6 +79,32 @@ export type KapiNavEntry<Id extends string = string> = {
   badgeLabel?: string | undefined;
 };
 
+/** Grupo de enlaces de la forma agrupada de `KapiNav` (`groups`): un rótulo y sus enlaces. */
+export type KapiNavGroup<Id extends string = string> = {
+  /** Id único del grupo (es el que guardan `openGroupIds` y `defaultOpenGroupIds`). */
+  id: string;
+  /** Rótulo del grupo: la cabecera que lo pliega (con `collapsible`) o un título fijo. */
+  label: ReactNode;
+  /** Los enlaces del grupo, en orden. */
+  items: readonly KapiNavEntry<Id>[];
+};
+
+/** Textos propios de `KapiNav` (clave `nav`): el buscador de la forma agrupada. */
+export type KapiNavLabels = {
+  /** Nombre accesible del buscador de `searchable`. */
+  search: string;
+  /** Texto de ayuda del buscador. */
+  searchPlaceholder: string;
+  /** Lo que se ve cuando la búsqueda no deja ningún enlace. */
+  noResults: string;
+};
+
+export const DEFAULT_NAV_LABELS: KapiNavLabels = {
+  search: "Buscar",
+  searchPlaceholder: "Buscar…",
+  noResults: "Nada coincide con la búsqueda."
+};
+
 /** Partes de `KapiNav` que acepta `classNames`. */
 export type KapiNavClassNames = KapiClassNames<"nav">;
 
@@ -93,9 +127,16 @@ type KapiNavOwnProps = {
   tone?: KapiToneName | undefined;
   /** Reparto del ancho en horizontal: `start` · `center` · `end` · `fill` · `justified`. @default "start" */
   justify?: KapiNavJustify | undefined;
-  /** Textos fijos de la forma corta (aviso de pestaña nueva; clave compartida `link`). */
-  labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
-  /** Clases por parte (`root`, `list`, `item`, `link`, `indicator`). Se suman a las propias, también en los hijos. */
+  /**
+   * Textos fijos: el aviso de pestaña nueva (clave compartida `link`) y el buscador de la forma
+   * agrupada (clave `nav`: `search`, `searchPlaceholder`, `noResults`).
+   */
+  labels?: KapiLabelsOverride<KapiLinkLabels & KapiNavLabels> | undefined;
+  /**
+   * Clases por parte (`root`, `list`, `item`, `link`, `indicator`; en la forma agrupada además
+   * `search`, `group`, `groupHead`, `groupLabel`, `groupCount`, `groupChevron` y `empty`). Se suman a
+   * las propias, también en los hijos.
+   */
   classNames?: KapiNavClassNames | undefined;
   /** Ref al `<nav>` raíz. */
   ref?: Ref<HTMLElement> | undefined;
@@ -111,6 +152,8 @@ type KapiNavChildrenProps = {
   activeId?: undefined;
   /** Sólo con `items`: en la forma compuesta cada `KapiNavLink` lleva su `onClick`. */
   onSelect?: undefined;
+  /** Sólo en la forma agrupada. */
+  groups?: undefined;
 };
 
 /** Forma corta: un arreglo de enlaces. */
@@ -126,6 +169,43 @@ type KapiNavItemsProps<Id extends string> = {
   activeId?: NoInfer<Id> | null | undefined;
   /** Se llama con el id del ítem elegido. Sólo en los ítems sin `href` ni `render` (los que son botones). */
   onSelect?: ((id: Id) => void) | undefined;
+  /** Sólo en la forma agrupada. */
+  groups?: undefined;
+};
+
+/**
+ * Forma agrupada: los enlaces en grupos con rótulo, siempre en vertical (un menú lateral largo). El
+ * activo se marca sin indicador deslizante: fondo suave, filo al inicio y la tinta del `tone`.
+ */
+type KapiNavGroupsProps<Id extends string> = {
+  /** Grupos de enlaces, en orden (forma agrupada). Excluye `items` y `children`. */
+  groups: readonly KapiNavGroup<Id>[];
+  /** Sólo en la forma corta. */
+  items?: undefined;
+  /** Sólo en la forma compuesta. */
+  children?: undefined;
+  /** Id del enlace de la página actual (`aria-current="page"`), como en la forma corta. */
+  activeId?: NoInfer<Id> | null | undefined;
+  /** Se llama con el id del ítem elegido (los que no traen `href` ni `render`). */
+  onSelect?: ((id: Id) => void) | undefined;
+  /**
+   * Cada grupo se pliega desde su cabecera (botón con `aria-expanded` y el número de enlaces). Sin
+   * controlar, abre sólo el grupo del activo, y se abre solo cuando el activo entra a otro grupo.
+   * Sin esto los rótulos son títulos fijos y todo queda a la vista.
+   */
+  collapsible?: boolean | undefined;
+  /** Grupos abiertos (controlado). Con `collapsible`. */
+  openGroupIds?: readonly string[] | undefined;
+  /** Grupos abiertos al montar (sin controlar). Sin esto, el del activo. */
+  defaultOpenGroupIds?: readonly string[] | undefined;
+  /** Se llama con los grupos abiertos cuando el usuario pliega o despliega uno. */
+  onOpenGroupIdsChange?: ((ids: string[]) => void) | undefined;
+  /**
+   * Buscador arriba de los grupos: filtra los enlaces de todos los grupos sin distinguir acentos ni
+   * mayúsculas (sobre el `label` si es texto, si no sobre el `id`), muestra abiertos los grupos que
+   * coinciden y avisa `labels.noResults` si no queda ninguno.
+   */
+  searchable?: boolean | undefined;
 };
 
 /**
@@ -138,7 +218,7 @@ export type KapiNavProps<Id extends string = string> = Omit<
   "children" | "onSelect"
 > &
   KapiNavOwnProps &
-  (KapiNavItemsProps<Id> | KapiNavChildrenProps);
+  (KapiNavItemsProps<Id> | KapiNavChildrenProps | KapiNavGroupsProps<Id>);
 
 /**
  * Navegación de enlaces (barra superior o menú lateral) con tres aspectos al estilo del `nav` de
@@ -152,11 +232,17 @@ export type KapiNavProps<Id extends string = string> = Omit<
 export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
   const {
     items,
+    groups,
+    collapsible = false,
+    openGroupIds,
+    defaultOpenGroupIds,
+    onOpenGroupIdsChange,
+    searchable = false,
     activeId,
     onSelect,
     children,
     variant = "underline",
-    orientation = "horizontal",
+    orientation: orientationProp = "horizontal",
     size = "md",
     tone,
     justify = "start",
@@ -171,15 +257,25 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
   } = props as KapiNavOwnProps &
     Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
       items?: readonly KapiNavEntry<Id>[] | undefined;
+      groups?: readonly KapiNavGroup<Id>[] | undefined;
+      collapsible?: boolean | undefined;
+      openGroupIds?: readonly string[] | undefined;
+      defaultOpenGroupIds?: readonly string[] | undefined;
+      onOpenGroupIdsChange?: ((ids: string[]) => void) | undefined;
+      searchable?: boolean | undefined;
       activeId?: Id | null | undefined;
       onSelect?: ((id: Id) => void) | undefined;
       children?: ReactNode;
     };
+  // La forma agrupada es siempre un menú vertical, y no lleva el indicador deslizante: los grupos se
+  // pliegan y el buscador cambia la lista, así que el activo se pinta en el propio enlace.
+  const grouped = groups !== undefined;
+  const orientation: KapiNavOrientation = grouped ? "vertical" : orientationProp;
   // Una familia sin registrar vuelve como `undefined` (el primario) y avisa en desarrollo.
   const family = useToneLook("KapiNav", tone);
   const inBar = useContext(NavHostContext) === "bar" && orientation === "horizontal";
-  const withIndicator = navHasIndicator(variant);
-  const tablist = role === "tablist";
+  const withIndicator = !grouped && navHasIndicator(variant);
+  const tablist = !grouped && role === "tablist";
   const { containerRef, indicatorRef, remeasure } = useSlidingIndicator<HTMLElement>({
     // Con hijos la raíz no sabe cuál es el activo: lo busca en el DOM (`.is-active`) y cada enlace
     // avisa cuando cambia (`remeasure` por contexto).
@@ -211,7 +307,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
     <nav
       {...rest}
       ref={rootRef}
-      role={role}
+      role={grouped ? undefined : role}
       onKeyDown={handleKeyDown}
       {...slot(
         NAV_SLOTS,
@@ -219,6 +315,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
         classNames,
         ...navModifiers({ variant, orientation, size, justify, tone: family.tone }),
         inBar && "kapi-nav--in-bar",
+        grouped && "kapi-nav--grouped",
         className
       )}
       {...(family.style || style ? { style: { ...family.style, ...style } } : {})}
@@ -228,33 +325,181 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
         <span ref={indicatorRef} {...slot(NAV_SLOTS, "indicator", classNames)} aria-hidden="true" />
       )}
       <NavContext.Provider value={context}>
-        <ul {...slot(NAV_SLOTS, "list", classNames)} role={tablist ? "none" : undefined}>
-          {items
-            ? items.map((item) => {
-                const isLink = item.href !== undefined || item.render !== undefined;
-                return (
-                  <KapiNavItem key={item.id}>
-                    <KapiNavLink
-                      active={activeId != null && item.id === activeId}
-                      href={item.href}
-                      render={item.render}
-                      newTab={item.newTab}
-                      disabled={item.disabled}
-                      icon={item.icon}
-                      badge={item.badge}
-                      badgeTone={item.badgeTone}
-                      badgeLabel={item.badgeLabel}
-                      labels={labels}
-                      {...(isLink ? {} : { onClick: () => onSelect?.(item.id) })}
-                    >
-                      {item.label}
-                    </KapiNavLink>
-                  </KapiNavItem>
-                );
-              })
-            : children}
-        </ul>
+        {grouped ? (
+          <NavGroups
+            groups={groups}
+            activeId={activeId}
+            onSelect={onSelect}
+            collapsible={collapsible}
+            openGroupIds={openGroupIds}
+            defaultOpenGroupIds={defaultOpenGroupIds}
+            onOpenGroupIdsChange={onOpenGroupIdsChange}
+            searchable={searchable}
+            labels={labels}
+            classNames={classNames}
+          />
+        ) : (
+          <ul {...slot(NAV_SLOTS, "list", classNames)} role={tablist ? "none" : undefined}>
+            {items
+              ? items.map((item) => (
+                  <EntryItem
+                    key={item.id}
+                    item={item}
+                    activeId={activeId}
+                    onSelect={onSelect}
+                    labels={labels}
+                  />
+                ))
+              : children}
+          </ul>
+        )}
       </NavContext.Provider>
     </nav>
+  );
+}
+
+/** Un enlace de la forma corta o agrupada: su `<li>` con el `KapiNavLink`. */
+function EntryItem<Id extends string>({
+  item,
+  activeId,
+  onSelect,
+  labels
+}: {
+  item: KapiNavEntry<Id>;
+  activeId: Id | null | undefined;
+  onSelect: ((id: Id) => void) | undefined;
+  labels: KapiLabelsOverride<KapiLinkLabels> | undefined;
+}) {
+  const isLink = item.href !== undefined || item.render !== undefined;
+  return (
+    <KapiNavItem>
+      <KapiNavLink
+        active={activeId != null && item.id === activeId}
+        href={item.href}
+        render={item.render}
+        newTab={item.newTab}
+        disabled={item.disabled}
+        icon={item.icon}
+        badge={item.badge}
+        badgeTone={item.badgeTone}
+        badgeLabel={item.badgeLabel}
+        labels={labels}
+        {...(isLink ? {} : { onClick: () => onSelect?.(item.id) })}
+      >
+        {item.label}
+      </KapiNavLink>
+    </KapiNavItem>
+  );
+}
+
+/** El cuerpo de la forma agrupada: buscador, grupos (plegables o con título fijo) y aviso vacío. */
+function NavGroups<Id extends string>({
+  groups,
+  activeId,
+  onSelect,
+  collapsible,
+  openGroupIds,
+  defaultOpenGroupIds,
+  onOpenGroupIdsChange,
+  searchable,
+  labels,
+  classNames
+}: {
+  groups: readonly KapiNavGroup<Id>[];
+  activeId: Id | null | undefined;
+  onSelect: ((id: Id) => void) | undefined;
+  collapsible: boolean;
+  openGroupIds: readonly string[] | undefined;
+  defaultOpenGroupIds: readonly string[] | undefined;
+  onOpenGroupIdsChange: ((ids: string[]) => void) | undefined;
+  searchable: boolean;
+  labels: KapiLabelsOverride<KapiLinkLabels & KapiNavLabels> | undefined;
+  classNames: KapiNavClassNames | undefined;
+}) {
+  const text = useLabels("nav", DEFAULT_NAV_LABELS, labels);
+  const uid = useId();
+  const [query, setQuery] = useState("");
+  const activeGroup =
+    activeId == null ? undefined : groups.find((g) => g.items.some((i) => i.id === activeId))?.id;
+  const [open, setOpen, setOpenSilently] = useControllableState<readonly string[], string[]>(
+    openGroupIds,
+    () => defaultOpenGroupIds ?? (activeGroup === undefined ? [] : [activeGroup]),
+    onOpenGroupIdsChange
+  );
+  // Sin controlar, el grupo del activo se abre solo cuando el activo entra a él.
+  useEffect(() => {
+    if (activeGroup === undefined) return;
+    setOpenSilently((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
+  }, [activeGroup, setOpenSilently]);
+
+  const searching = foldSearchText(query) !== "";
+  const shown = filterGroups(groups, query, (item) => searchTextOf(item.label, item.id));
+  const toggle = (id: string) => setOpen(open.includes(id) ? open.filter((g) => g !== id) : [...open, id]);
+
+  return (
+    <>
+      {searchable && (
+        <div {...slot(NAV_SLOTS, "search", classNames)}>
+          <KapiInput
+            type="search"
+            size="sm"
+            aria-label={text.search}
+            placeholder={text.searchPlaceholder}
+            spellCheck={false}
+            startIcon={<Search />}
+            clearable
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onClear={() => setQuery("")}
+          />
+        </div>
+      )}
+      {shown.map((group) => {
+        // Buscando, los grupos que coinciden se ven abiertos sin tocar los que el usuario abrió.
+        const expanded = !collapsible || searching || open.includes(group.id);
+        const headId = `${uid}-${group.id}-head`;
+        const listId = `${uid}-${group.id}-list`;
+        return (
+          <div key={group.id} {...slot(NAV_SLOTS, "group", classNames)}>
+            {collapsible ? (
+              <button
+                type="button"
+                id={headId}
+                {...slot(NAV_SLOTS, "groupHead", classNames)}
+                aria-expanded={expanded}
+                aria-controls={expanded ? listId : undefined}
+                onClick={() => toggle(group.id)}
+              >
+                <span {...slot(NAV_SLOTS, "groupLabel", classNames)}>{group.label}</span>{" "}
+                <span {...slot(NAV_SLOTS, "groupCount", classNames)}>{group.items.length}</span>
+                <ChevronDown {...slot(NAV_SLOTS, "groupChevron", classNames)} size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <div id={headId} {...slot(NAV_SLOTS, "groupHead", classNames)}>
+                <span {...slot(NAV_SLOTS, "groupLabel", classNames)}>{group.label}</span>
+              </div>
+            )}
+            {expanded && (
+              <ul {...slot(NAV_SLOTS, "list", classNames)} id={listId} aria-labelledby={headId}>
+                {group.items.map((item) => (
+                  <EntryItem
+                    key={item.id}
+                    item={item}
+                    activeId={activeId}
+                    onSelect={onSelect}
+                    labels={labels}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+      {searchable && searching && shown.length === 0 && (
+        <p {...slot(NAV_SLOTS, "empty", classNames)} role="status">
+          {text.noResults}
+        </p>
+      )}
+    </>
   );
 }

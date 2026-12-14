@@ -262,4 +262,98 @@
     border-radius: 0;
     box-shadow: inset 0 -2px 0 var(--kapi-border);
   }
+
+  /* Forma agrupada (`groups`): un menú lateral largo, pensado para ir a sangre dentro de una card
+     (`KapiCard flush`). Buscador arriba, cada grupo separado por una línea, con su cabecera (un
+     botón que pliega, o un título fijo) y sus enlaces con sangría. Sin indicador deslizante: el
+     activo se pinta en el enlace. */
+  .kapi-nav--grouped .kapi-nav__search {
+    padding: var(--kapi-space-6);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-nav__group + .kapi-nav__group {
+    border-top: 1px solid var(--kapi-line);
+  }
+  .kapi-nav__grouphead {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    width: 100%;
+    min-height: var(--kapi-ctl-h);
+    padding: 0 var(--kapi-space-8);
+    border: 0;
+    background: transparent;
+    color: var(--kapi-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-base);
+    font-weight: 700;
+    text-align: start;
+  }
+  div.kapi-nav__grouphead {
+    min-height: 0;
+    padding-block: var(--kapi-space-6) var(--kapi-space-2);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  button.kapi-nav__grouphead {
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  button.kapi-nav__grouphead:hover {
+    background: var(--kapi-surface);
+  }
+  button.kapi-nav__grouphead:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-nav__grouplabel {
+    min-width: 0;
+  }
+  .kapi-nav__groupcount {
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 500;
+  }
+  .kapi-nav__groupchevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--kapi-muted);
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-nav__grouphead[aria-expanded="true"] .kapi-nav__groupchevron {
+    transform: rotate(180deg);
+  }
+  .kapi-nav--grouped .kapi-nav__list {
+    gap: 0;
+    padding-bottom: var(--kapi-space-4);
+  }
+  /* Los enlaces del grupo: a lo ancho, con sangría y en varias líneas si el nombre no entra (la
+     columna es angosta y no debe scrollear de costado). El filo de inicio reserva su lugar siempre. */
+  .kapi-nav--grouped .kapi-nav__link {
+    justify-content: flex-start;
+    padding-inline: var(--kapi-space-12) var(--kapi-space-8);
+    border-inline-start: 3px solid transparent;
+    border-radius: 0;
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+  }
+  .kapi-nav--grouped .kapi-nav__link.is-active {
+    border-inline-start-color: var(--kapi-tone);
+    background: color-mix(in srgb, var(--kapi-tone) 10%, var(--kapi-card));
+    color: var(--kapi-nav-ink);
+    font-weight: 600;
+  }
+  .kapi-nav--grouped.kapi-nav--pills .kapi-nav__link.is-active {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-nav__empty {
+    margin: 0;
+    padding: var(--kapi-space-8);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
 }

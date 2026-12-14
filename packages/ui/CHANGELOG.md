@@ -1,5 +1,37 @@
 # Changelog — @kapiuara/ui
 
+## 2.27.0 — 2026-12-13
+
+### Agregado
+
+- **`KapiNav groups`: un menú lateral agrupado, plegable y con buscador.** Una tercera forma, al lado
+  de `items` y `children`: `groups` (`KapiNavGroup`, un `id`, un `label` y sus `items`) dibuja un menú
+  vertical con un rótulo por grupo. Con `collapsible` cada rótulo es un botón (`aria-expanded`) con el
+  número de enlaces; sin controlar abre sólo el grupo del activo y se abre solo el grupo al que entra
+  un activo nuevo (`openGroupIds` / `defaultOpenGroupIds` / `onOpenGroupIdsChange` para controlarlo).
+  Con `searchable` un buscador filtra los enlaces de todos los grupos sin distinguir acentos ni
+  mayúsculas, muestra abiertos los que coinciden y avisa `labels.noResults` si no queda ninguno. El
+  activo se pinta en el enlace (fondo suave, filo al inicio), sin indicador deslizante. Nuevos:
+  `KapiNavGroup`, `KapiNavLabels`, `DEFAULT_NAV_LABELS` y la clave `nav` del locale.
+- **`KapiActionList`**: lista de acciones agrupada (las opciones de una ficha, una pantalla de ajustes).
+  Una superficie con borde por grupo, con su título (`groupTitleAs`, `h3` por defecto), y filas que son
+  botones enteros: ícono en recuadro suave, título, bajada, estado opcional (`tag`) y chevrón, con
+  `onSelect(id)`. `searchable` filtra por título y bajada. Nuevos: `KapiActionListItem`,
+  `KapiActionListGroup`, `KapiActionListLabels`, `KapiActionListProps`, `KapiActionListTitleElement`,
+  `DEFAULT_ACTION_LIST_LABELS` y la clave `actionList` del locale.
+
+### Corregido
+
+- **`KapiCard` dibujada como botón (`render={<button type="button" />}`) ya no lleva el borde nativo
+  del botón.** El `button.kapi-panelcard` no lo quitaba, así que cada tarjeta tocable mostraba el
+  marco `outset` de 2px del navegador, oscuro y pesado. Ahora va sin borde, como las demás cards;
+  `bordered`, `toneMark` y `selected` lo siguen poniendo.
+
+### Cambiado
+
+- `KapiNav labels` acepta además las claves de la forma agrupada (`search`, `searchPlaceholder`,
+  `noResults`), al lado de `newTab`.
+
 ## 2.26.1 — 2026-12-13
 
 ### Corregido
