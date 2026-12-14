@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, useState } from "react";
 import { parseRules } from "../../../scripts/cssOrder.mjs";
+import { axe } from "../../test/axe";
 import { setMediaMatches } from "../../test/matchMedia";
 import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./KapiFilterBar";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
@@ -120,6 +121,36 @@ describe("KapiFilterBar · phone row", () => {
       <button type="button">Agregar</button>
     </>
   );
+
+  /* On a phone both buttons collapse to their icon (CSS hides «Filtros» and gives «Limpiar» a 0
+     font-size). The name must not depend on that hidden text: a real browser can drop it. */
+  it("names the icon-only toggle and clear buttons with an aria-label that does not depend on hidden text", async () => {
+    toPhone();
+    const { container } = render(
+      <KapiFilterBar
+        search={<input aria-label="Buscar" />}
+        more={<button type="button">Folio</button>}
+        activeCount={2}
+        onClear={() => {}}
+      >
+        <button type="button">Sede</button>
+      </KapiFilterBar>
+    );
+    const toggle = screen.getByRole("button", { name: "Filtros (2)" });
+    expect(toggle).toHaveAttribute("aria-label", "Filtros (2)");
+    const clear = screen.getByRole("button", { name: "Limpiar filtros" });
+    expect(clear).toHaveAttribute("aria-label", "Limpiar filtros");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("at desktop width the toggle keeps its long text as its name", () => {
+    render(
+      <KapiFilterBar more={<button type="button">Folio</button>}>
+        <button type="button">Sede</button>
+      </KapiFilterBar>
+    );
+    expect(screen.getByRole("button", { name: "Más filtros" })).toHaveAttribute("aria-label", "Más filtros");
+  });
 
   it("keeps the last action in view and the others behind a ⋯ menu that closes on use", async () => {
     toPhone();
