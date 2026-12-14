@@ -169,6 +169,20 @@
     min-width: 0;
     min-height: 0;
   }
+  /*
+   * La búsqueda del chip mide lo tipeado: un `<input>` vacío mide unos 20 caracteres y ensanchaba el
+   * chip (y el ancho que reserva un chip pendiente). Sin `field-sizing`, no aporta ancho: el chip mide
+   * su valor y el campo ocupa ese lugar.
+   */
+  .kapisel--chip .kapisel__input {
+    field-sizing: content;
+  }
+  @supports not (field-sizing: content) {
+    .kapisel--chip .kapisel__input {
+      contain: inline-size;
+      min-width: 4ch;
+    }
+  }
   /* El valor es contenido: tinta plena (la caja es `--kapi-ink-2`); apagado hereda el gris. */
   .kapisel--chip .kapisel__single {
     color: var(--kapi-ink);

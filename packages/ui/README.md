@@ -2224,7 +2224,8 @@ sólo con un valor elegido y limpiar vuelve a "Todas".
 `variant="chip"` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja que
 `KapiDatePicker` y `KapiDateRangePicker` con `label`/`icon`, y que `KapiSearchChip`), con el ancho de su contenido.
 `icon` y `label` van adentro del chip ("Estado: Activo") y, sin `aria-label` ni `KapiField`, `label` también nombra
-al control. Sin `searchable` explícito, el chip no tiene búsqueda. Mantiene todo lo de `KapiSelect`: contrato de
+al control. Busca como cualquier select: al tipear filtra (o llama a `loadOptions`), y `searchable={false}` lo
+deja sin búsqueda. Mantiene todo lo de `KapiSelect`: contrato de
 campo (`name`, `onBlur`, `ref`, `invalid`/`required`), opciones `{ value, label, disabled }`, teclado y
 `defaultValue`.
 

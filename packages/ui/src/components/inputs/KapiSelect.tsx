@@ -134,7 +134,7 @@ export interface KapiSelectBaseProps<T = unknown> {
   reloadKey?: unknown;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
   onCreate?: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
-  /** Filtrar tipeando. Default `true` (`false` con `variant="chip"`). */
+  /** Filtrar tipeando, también en el chip. `false` lo deja sin búsqueda. @default true */
   searchable?: boolean | undefined;
   /**
    * Muestra el botón de limpiar cuando hay valor (vuelve a `null` o `[]`). En un select simple, con el
@@ -170,8 +170,8 @@ export interface KapiSelectBaseProps<T = unknown> {
   size?: KapiSelectSize | undefined;
   /**
    * `chip` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja
-   * que el modo chip de `KapiDatePicker`): ancho del contenido, con `icon` y `label` adentro y sin
-   * búsqueda salvo `searchable` explícito. Reemplaza a `KapiDropdown`. @default "field"
+   * que el modo chip de `KapiDatePicker`): ancho del contenido, con `icon` y `label` adentro y con
+   * búsqueda como cualquier select (`searchable={false}` la saca). Reemplaza a `KapiDropdown`. @default "field"
    */
   variant?: KapiSelectVariant | undefined;
   /** Ícono a la izquierda del valor; sólo con `variant="chip"`. */
@@ -390,7 +390,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   } = props;
   const chip = variant === "chip";
   // El chip es un disparador de filtro: sin búsqueda salvo que se pida.
-  const searchable = props.searchable ?? !chip;
+  const searchable = props.searchable ?? true;
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
   const onChange = props.onChange as ((value: KapiSelectValue) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
