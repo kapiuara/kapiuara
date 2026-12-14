@@ -73,13 +73,21 @@
   }
   /* Mismo botón que el de limpiar de `KapiInput` (`.kapi-inputbox__clear`), con los mismos tokens:
      redonditas distintas en dos campos de la misma app se notan. Ocupa el lugar del chevron del
-     dropdown, así que las dos filas terminan igual de largas. */
+     dropdown, así que las dos filas terminan igual de largas.
+     NO LE SUMA ALTO A LA CAJA (2.29.1): la × (14px más su aire) era más alta que la línea de texto y,
+     al tipear la primera letra, la caja pasaba de 33px a 36px y quedaba más alta que el chip de al
+     lado. El `margin-block` negativo de la mitad de su alto la saca de la cuenta de la línea; queda
+     centrada por el `align-items: center` de la caja (ver `styles/clearButtons.test.ts`). */
   .kapi-searchchip__clear {
+    --kapi-searchchip-clear: calc(14px + 2 * var(--kapi-space-1));
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    padding: var(--kapi-space-1);
+    width: var(--kapi-searchchip-clear);
+    height: var(--kapi-searchchip-clear);
+    padding: 0;
+    margin-block: calc(-0.5 * var(--kapi-searchchip-clear));
     margin-inline-end: calc(-1 * var(--kapi-space-1));
     border: 0;
     border-radius: var(--kapi-radius-inner);
