@@ -284,6 +284,15 @@ describe("KapiRail (DOM, «Más» en la barra inferior)", () => {
     ).toEqual(["Ítem 5", "Ítem 6", "Ítem 7", "Ítem 8", "Ítem 9"]);
   });
 
+  it("cada ítem del menú repite el ícono que tiene en la barra (2.29.0: salían sin ícono)", async () => {
+    setMediaMatches(MOBILE);
+    const withIcons = nine.map((it) => ({ ...it, icon: <svg data-testid={`ico-${it.id}`} /> }));
+    const { user } = renderKapi(<KapiRail items={withIcons} />);
+    const menu = await openMore(user);
+    const item = within(menu).getByRole("menuitem", { name: "Ítem 7" });
+    expect(within(item).getByTestId("ico-i7").closest(".kapi-rail__more-icon")).not.toBeNull();
+  });
+
   it("el menú abre hacia arriba", async () => {
     setMediaMatches(MOBILE);
     const { user } = renderKapi(<KapiRail items={nine} />);

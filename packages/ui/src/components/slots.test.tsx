@@ -1331,7 +1331,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     /*
      * Un solo render con todas las formas de ítem: encabezado, separador, ítem con atajo y
      * descripción (`text`/`label`/`description`/`shortcut`), ítem marcable (`check`) y uno con
-     * submenú (`chevron`). El renderer de ítems es compartido, así que estas partes son las mismas
+     * submenú (`chevron`); con un ícono en «Copiar», los demás guardan su lugar (`iconGap`). El renderer de ítems es compartido, así que estas partes son las mismas
      * que emiten `KapiMenuButton` y los `items` de `KapiAccountMenu`.
      */
     renders: [
@@ -1345,7 +1345,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             items={[
               { header: "Archivo" },
               { sep: true },
-              { label: "Copiar", shortcut: "Control+C", description: "Copia la fila" },
+              { label: "Copiar", shortcut: "Control+C", description: "Copia la fila", icon: <svg /> },
               { label: "Ver columnas", checked: false },
               { label: "Exportar", items: [{ label: "CSV" }] }
             ]}

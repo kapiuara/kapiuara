@@ -289,3 +289,15 @@
     transform: scale(0.95);
   }
 }
+/* El ícono de un ítem del rail dentro del menú «Más»: el mismo nodo de la barra, llevado al tamaño de
+   un ícono de menú (16px) sin importar con qué tamaño lo dibujó la app. */
+.kapi .kapi-rail__more-icon {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.kapi .kapi-rail__more-icon > svg {
+  width: 100%;
+  height: 100%;
+}

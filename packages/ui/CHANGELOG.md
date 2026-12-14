@@ -2,6 +2,16 @@
 
 ## 2.29.0 — 2026-12-14
 
+### Cambiado
+
+- **Menús (`KapiMenuButton`, `KapiContextMenu`, menús de fila de `KapiTable`, «Más» de `KapiTabs`):
+  si algún ítem trae `icon`, los que no lo traen guardan su lugar** (parte nueva `iconGap`,
+  `.kapi-ctxmenu__icongap`, 16px), así los textos quedan en una columna. Un menú sin íconos no cambia.
+  En desarrollo, un menú con íconos en algunos ítems y no en otros avisa con un `console.warn` que
+  nombra los que faltan: un menú lleva ícono en todos sus ítems o en ninguno.
+- **`KapiRail`: los ítems del menú «Más» de la barra inferior repiten su ícono** (llevado a 16px); antes
+  salían sólo con el texto.
+
 ### Corregido
 
 - **Un `KapiMenuButton` pasado como acción de `KapiFilterBar` o `KapiPageHeader` ya no queda como un
