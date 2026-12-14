@@ -41,7 +41,7 @@ const gana = (a: string, b: string) => {
 };
 
 // 2.29.1: rows are reached with `>` and the open panel (`.kapi-subrow`) is left out of the zebra and
-// the hover, inside `:where()` so it adds no weight (see `tableStripes.test.ts`).
+// the hover, inside `:where()` so it adds no weight (see `components/data/KapiTable.subrowStripes.test.tsx`).
 const PAR =
   ".kapi .kapi-table2.kapi-table2--plain > tbody > tr:nth-child(even of :where(:not(.kapi-subrow))) > :is(td, th)";
 const HOVER =
