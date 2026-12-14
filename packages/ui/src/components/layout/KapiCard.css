@@ -10,11 +10,20 @@
     flex-direction: column;
     min-height: 0;
   }
+  /* Título y acciones en un renglón mientras entran. Si no entran, las acciones bajan ENTERAS al
+     renglón de abajo (al final) en vez de partirse, y el título se parte sólo si ni solo entra: en una
+     tarjeta de 260px el contador del título bajaba debajo del título y «Ver mesas» se partía en dos. */
   .kapi-panelcard__head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: var(--kapi-space-3) var(--kapi-space-4);
     margin-bottom: 11px;
+  }
+  .kapi-panelcard__head > [data-slot="card-title"] {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   /* El título: un `<span>` o, con `titleAs`, un encabezado con el mismo aspecto. */
   .kapi-panelcard__head > :is(span, h2, h3, h4, h5, h6):first-child {
@@ -42,8 +51,10 @@
   }
   .kapi-panelcard__actions {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: var(--kapi-space-4);
+    margin-inline-start: auto;
   }
   .kapi-card__body {
     min-width: 0;

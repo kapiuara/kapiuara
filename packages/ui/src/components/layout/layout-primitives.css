@@ -57,24 +57,33 @@
   }
 }
 
-/* KapiGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
+/* KapiGrid responsive (`cols` + `responsive`): hasta `cols` columnas, y menos cuando cada una quedaría
+   por debajo de `--kapi-grid-col-min` (20rem, una tarjeta legible). Antes bajaba por umbrales fijos de
+   la grilla (2 columnas bajo 768px, 1 bajo 480px), así que una grilla de 530px seguía en dos columnas de
+   260px y las tarjetas se apretaban: el contador debajo del título, el botón en dos líneas. Cada pista
+   mide lo que le toca de `cols` o el mínimo, lo que sea mayor (sin pasar el ancho entero), y
+   `auto-fill` pone las que entran. El gap entra al cálculo: por eso pasa por `--kapi-grid-gap`. */
 .kapi {
   .kapi-gridx-cq {
     container: kapi-grid / inline-size;
     min-width: 0;
   }
   .kapi-gridx--cols {
-    grid-template-columns: repeat(var(--kapi-grid-cols), minmax(0, 1fr));
-  }
-  @container kapi-grid (max-width: 767px) {
-    .kapi-gridx--cols {
-      grid-template-columns: repeat(var(--kapi-grid-cols-md), minmax(0, 1fr));
-    }
-  }
-  @container kapi-grid (max-width: 479px) {
-    .kapi-gridx--cols {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    --kapi-grid-gap: var(--kapi-gridx-gap, var(--kapi-space-8));
+    gap: var(--kapi-grid-gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--kapi-grid-col-min, 20rem),
+            (100% - (var(--kapi-grid-cols) - 1) * var(--kapi-grid-gap)) / var(--kapi-grid-cols)
+          )
+        ),
+        1fr
+      )
+    );
   }
 }
 
@@ -163,5 +172,19 @@
   }
   .kapi-gridx.kapi-gridx--relaxed {
     --kapi-gridx-gap: var(--kapi-space-10);
+  }
+}
+
+/* Un renglón título/detalle (`KapiCluster justify="between" wrap={false}`): el detalle corto no se
+   parte y cede el título. El detalle mide su contenido hasta la mitad del renglón (uno largo se parte
+   adentro de esa mitad); el título toma el resto y se parte él. */
+.kapi {
+  .kapi-clusterx--nowrap.kapi-clusterx--between > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .kapi-clusterx--nowrap.kapi-clusterx--between > :not(:first-child) {
+    flex-shrink: 0;
+    max-width: 50%;
   }
 }

@@ -60,17 +60,17 @@ describe("gridProps", () => {
   });
 });
 
-describe("gridProps responsive (container queries)", () => {
+describe("gridProps responsive (columnas con mínimo)", () => {
   it("con cols: pasa las columnas por variables CSS en vez de gridTemplateColumns", () => {
     expect(gridProps({ cols: 4, responsive: true })).toEqual({
       className: "kapi-gridx kapi-gridx--cols",
-      style: { "--kapi-grid-cols": 4, "--kapi-grid-cols-md": 2 }
+      style: { "--kapi-grid-cols": 4 }
     });
   });
-  it("cols menor a 2: la variante media no supera cols", () => {
-    expect(gridProps({ cols: 1, responsive: true }).style).toEqual({
+  it("el gap va por la variable que usa el cálculo de columnas", () => {
+    expect(gridProps({ cols: 1, responsive: true, gap: 8 }).style).toEqual({
       "--kapi-grid-cols": 1,
-      "--kapi-grid-cols-md": 1
+      "--kapi-grid-gap": "8px"
     });
   });
   it("sin cols: igual que sin responsive (auto-fit ya es fluido)", () => {
@@ -127,7 +127,11 @@ describe("espacios con nombre (xs … xl)", () => {
     expect(stackProps({ gap: "md" }).style.gap).toBe("var(--kapi-space-md)");
     expect(clusterProps({ gap: "xs" }).style.gap).toBe("var(--kapi-space-xs)");
     expect(gridProps({ gap: "xl" }).style.gap).toBe("var(--kapi-space-xl)");
-    expect(gridProps({ gap: "lg", cols: 3, responsive: true }).style.gap).toBe("var(--kapi-space-lg)");
+    expect(
+      (gridProps({ gap: "lg", cols: 3, responsive: true }).style as Record<string, unknown>)[
+        "--kapi-grid-gap"
+      ]
+    ).toBe("var(--kapi-space-lg)");
     expect(boxStyle({ pad: "sm", padX: "lg" })).toEqual({
       paddingTop: "var(--kapi-space-sm)",
       paddingBottom: "var(--kapi-space-sm)",
