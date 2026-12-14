@@ -11,6 +11,10 @@
   dentro del ⋯ (`role="menu"`, agrupados bajo su rótulo, con íconos, apagados y teclado como en
   cualquier menú). Es una red de seguridad: pasar un menú como acción es un error de uso, las acciones
   van como botones individuales, y en desarrollo se avisa con un `console.warn`.
+- **`KapiTable` en tarjetas (celular): una celda con sólo un `KapiButton variant="link"` es un dato, no
+  una acción.** Subía a la cabecera de la tarjeta con `flex: none` y su texto sin partir, y al título le
+  quedaban unos píxeles: el nombre de la materia salía letra por letra. Ahora queda como campo, con su
+  rótulo; las acciones de la cabecera siguen siendo los botones que no son enlace y los `KapiMenuButton`.
 - **`KapiNavPanel`: en el celular, volver a tocar el ítem activo cierra el drawer, también si es un
   enlace** (`href` o `render`). El rail deja al usuario en la primera hoja del área y, con las hojas
   como `<Link>`, tocarla no cambiaba la hoja ni corría ningún handler: el panel quedaba abierto. No se
