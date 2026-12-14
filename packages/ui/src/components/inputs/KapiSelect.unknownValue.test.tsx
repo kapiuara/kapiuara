@@ -27,7 +27,7 @@ describe("withUnknownValues", () => {
 });
 
 describe("KapiSelect: valor sin opción conocida (DOM)", () => {
-  it("async con valor precargado: no se ve vacío, muestra el valor y se puede limpiar", async () => {
+  it("async con valor precargado: no se ve vacío ni muestra el valor crudo, y se puede limpiar", async () => {
     const onChange = vi.fn();
     const { container, user } = renderKapi(
       <KapiSelect
@@ -41,7 +41,10 @@ describe("KapiSelect: valor sin opción conocida (DOM)", () => {
     );
     expect(hidden(container).value).toBe("42");
     expect(container.querySelector(".kapisel__placeholder")).toBeNull();
-    expect(container.querySelector(".kapisel__single")).toHaveTextContent("42");
+    // Nunca ids en pantalla: mientras la opción no se resuelve, un «…» neutro.
+    expect(container.querySelector(".kapisel__single")).toHaveTextContent("…");
+    expect(container.querySelector(".kapisel__single")).toHaveClass("kapisel__unresolved");
+    expect(container.textContent).not.toContain("42");
     await user.click(screen.getByRole("button", { name: "Limpiar selección" }));
     expect(onChange).toHaveBeenCalledWith(null);
   });
@@ -59,11 +62,12 @@ describe("KapiSelect: valor sin opción conocida (DOM)", () => {
     expect(container.querySelector(".kapisel__single")).toHaveTextContent("Ana Pérez");
   });
 
-  it("opciones estáticas sin la del valor: muestra el valor y, al llegar la opción, su label", () => {
+  it("opciones estáticas sin la del valor: «…» y, al llegar la opción, su label", () => {
     const { container, rerender } = renderKapi(
       <KapiSelect aria-label="Tipo" value="7" onChange={() => {}} options={[]} />
     );
-    expect(container.querySelector(".kapisel__single")).toHaveTextContent("7");
+    expect(container.querySelector(".kapisel__single")).toHaveTextContent("…");
+    expect(container.textContent).not.toContain("7");
     rerender(
       <KapiSelect
         aria-label="Tipo"
@@ -112,5 +116,42 @@ describe("KapiSelect: valor sin opción conocida (DOM)", () => {
       />
     );
     expect(container.querySelectorAll(".kapisel__chip")).toHaveLength(2);
+  });
+});
+
+describe("KapiSelect: nunca el valor crudo en pantalla mientras la opción no se resuelve", () => {
+  it("el chip pendiente muestra «…», no el id («11»)", () => {
+    const { container } = renderKapi(
+      <KapiSelect variant="chip" chipLabel="Carrera" value="11" onChange={() => {}} options={[]} />
+    );
+    const chip = container.querySelector(".kapisel--chip")!;
+    expect(chip).toHaveClass("kapisel--pending");
+    expect(chip.querySelector(".kapisel__single")).toHaveTextContent("…");
+    expect(chip.textContent).not.toContain("11");
+  });
+
+  it("los valores múltiples sin opción muestran «…» en su etiqueta, y el lector oye «Cargando…»", () => {
+    const { container } = renderKapi(
+      <KapiSelect
+        aria-label="Sedes"
+        multiple
+        value={["3", "9"]}
+        onChange={() => {}}
+        options={[{ value: "3", label: "Norte" }]}
+      />
+    );
+    const tags = Array.from(container.querySelectorAll(".kapisel__chip-label"), (t) => t.textContent);
+    expect(tags).toEqual(["Norte", "…"]);
+    expect(container.querySelector(".kapisel__sr")).toHaveTextContent("Norte, Cargando…");
+    expect(container.textContent).not.toContain("9");
+  });
+
+  it("`renderValue` no recibe una opción sin resolver (vería el id como label)", () => {
+    const renderValue = vi.fn(() => "x");
+    const { container } = renderKapi(
+      <KapiSelect aria-label="Tipo" value="7" onChange={() => {}} options={[]} renderValue={renderValue} />
+    );
+    expect(renderValue).not.toHaveBeenCalled();
+    expect(container.querySelector(".kapisel__single")).toHaveTextContent("…");
   });
 });
