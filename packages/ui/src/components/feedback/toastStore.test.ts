@@ -35,6 +35,41 @@ describe("toastStore", () => {
     expect(s.getSnapshot()).toHaveLength(0);
   });
 
+  it("un toast de error no se cierra solo por defecto: queda hasta que lo cierran", () => {
+    const s = createToastStore();
+    s.push("danger", "falló");
+    s.show({ tone: "danger", title: "falló también" });
+    expect(s.getSnapshot().map((t) => t.duration)).toEqual([null, null]);
+    vi.advanceTimersByTime(TOAST_DEFAULT_DURATION * 10);
+    expect(s.getSnapshot().every((t) => !t.leaving)).toBe(true);
+  });
+
+  it("un error con duración explícita sí se cierra; los demás tonos conservan la suya", () => {
+    const s = createToastStore();
+    s.push("danger", "breve", 1000);
+    s.push("success", "ok");
+    s.push("info", "info");
+    s.push("warning", "ojo");
+    expect(s.getSnapshot().map((t) => [t.tone, t.duration])).toEqual([
+      ["warning", TOAST_DEFAULT_DURATION],
+      ["info", TOAST_DEFAULT_DURATION],
+      ["success", TOAST_DEFAULT_DURATION],
+      ["danger", 1000]
+    ]);
+    vi.advanceTimersByTime(1000);
+    expect(s.getSnapshot().find((t) => t.tone === "danger")?.leaving).toBe(true);
+  });
+
+  it("promise rechazada: el error queda hasta que lo cierran", async () => {
+    const s = createToastStore();
+    const out = s.promise(Promise.reject(new Error("x")), { loading: "…", success: "ok", error: "Falló" });
+    await expect(out).rejects.toThrow("x");
+    await Promise.resolve();
+    expect(s.getSnapshot()[0]).toMatchObject({ tone: "danger", duration: null });
+    vi.advanceTimersByTime(TOAST_DEFAULT_DURATION * 10);
+    expect(s.getSnapshot()[0]?.leaving).toBe(false);
+  });
+
   it("dismiss manual y notifica con snapshot nuevo", () => {
     const s = createToastStore();
     const l = vi.fn();
