@@ -52,10 +52,25 @@ for (const route of ROUTES) {
     const base = `light-${route.group}-${route.section}`;
     await captureContent(page, base);
 
-    // Sin las pestañas inertes: con `overflow="menu"` las que no entran quedan en el DOM fuera de
-    // la vista (se eligen desde el menú «Más»), y un clic no las alcanza.
-    const tabs = page.locator("main.kapi-content [role='tab']:not([inert])");
-    const n = await tabs.count();
+    /*
+     * Con `overflow="menu"` (el default desde la 2.28) las pestañas que no entran quedan inertes
+     * en el DOM y se eligen desde «Más»: se llega a ellas por el menú, no se saltean, o una
+     * pestaña que hoy no entra a 1280 pierde su captura en silencio. Elegir una la mete en la
+     * fila y reordena el DOM, así que se recorren por id y no por índice.
+     */
+    // Se marca cada pestaña una vez: React mueve el mismo nodo al reordenar, y la marca viaja con él.
+    const ids = await page.locator("main.kapi-content [role='tab']").evaluateAll((els) =>
+      els.map((el, i) => {
+        el.setAttribute("data-visual-tab", String(i));
+        const nombre =
+          el.getAttribute("aria-controls") ??
+          // `innerText` separa el rótulo del contador («En curso\n4»); una inerte no lo tiene.
+          ((el as HTMLElement).innerText || el.textContent || "");
+        return nombre.trim();
+      })
+    );
+    // Cada pestaña puede ser varias capturas: el tiempo crece con ellas en vez de cortar a los 60s.
+    test.setTimeout(60_000 + ids.length * 15_000);
     const inicial = await firma(page);
     /*
      * Una ruta puede traer MÁS DE UNA lista de pestañas, y dos listas distintas pueden repetir un
@@ -65,17 +80,23 @@ for (const route of ROUTES) {
      */
     const usados = new Set<string>();
     // La primera ya quedó fotografiada arriba: es la que abre sola.
-    for (let i = 1; i < n; i += 1) {
-      const tab = tabs.nth(i);
+    for (let i = 1; i < ids.length; i += 1) {
       // El id del panel es más estable que el rótulo: no cambia si se reescribe el texto.
-      const id = ((await tab.getAttribute("aria-controls")) ?? (await tab.innerText())).trim();
-      await tab.click();
-      /*
-       * Esperar al propio componente y no a un tiempo: el clic dispara un re-render de React y
-       * fotografiar antes de que termine sale la pestaña ANTERIOR marcada. Pasó: la baseline de
-       * `tabs-breadcrumb--historial` quedó con «Historial» activa y la verificación la sacó con
-       * «Panel», 11636 píxeles de diferencia que no eran un cambio de diseño sino una carrera.
-       */
+      const id = ids[i]!;
+      const tab = page.locator(`main.kapi-content [data-visual-tab="${i}"]`);
+      // Una lista anidada en otro panel se desmonta al cambiar de pestaña: lo que ya no está, no se fotografía.
+      if ((await tab.count()) === 0) continue;
+      if ((await tab.getAttribute("inert")) === null) {
+        await tab.click();
+      } else {
+        const rotulo = ((await tab.textContent()) ?? "").replace(/\s+/g, " ").trim();
+        const exacto = new RegExp(`^\\s*${rotulo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`);
+        const barra = tab.locator(
+          "xpath=ancestor::*[contains(concat(' ', @class, ' '), ' kapi-tabsbar ')][1]"
+        );
+        await barra.locator(".kapi-tabsmore button").click();
+        await page.getByRole("menuitem").filter({ hasText: exacto }).click();
+      }
       await expect(tab).toHaveAttribute("aria-selected", "true");
       /*
        * Hay pestañas que SON la demo del componente y no cambian el contenido (`I18nDemo` es una).
