@@ -29,6 +29,12 @@
 
 ### Cambiado
 
+- **Un toast de error no se cierra solo por defecto.** Sin `duration`, `kapiToast.danger`, el error de
+  `kapiToast.promise` y `show({ tone: "danger" })` quedan hasta que el usuario los cierra: a los 2,8 s
+  se iban antes de leerlos y un error de la API parecía «no mostrar nada». `success`, `info` y
+  `warning` conservan su duración, y una `duration` explícita sigue mandando también en los errores.
+  Una app que ponía `duration: null` a mano en sus errores ya no lo necesita.
+
 - `KapiNav labels` acepta además las claves de la forma agrupada (`search`, `searchPlaceholder`,
   `noResults`), al lado de `newTab`.
 

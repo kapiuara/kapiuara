@@ -15,7 +15,8 @@ export type KapiToastAction = {
 export type KapiToastOptions = {
   /**
    * Milisegundos hasta que se cierra solo (default `TOAST_DEFAULT_DURATION`, o `TOAST_ACTION_DURATION`
-   * con `action`). `null` o `Infinity`: persistente, queda hasta que se cierra.
+   * con `action`; un error, `danger`, por defecto no se cierra solo). `null` o `Infinity`:
+   * persistente, queda hasta que se cierra.
    */
   duration?: number | null | undefined;
   /** Botón de acción del toast. */
@@ -127,11 +128,21 @@ export type KapiToastStoreOptions = {
 /** Máximo de `setTimeout` (2^31 − 1 ms): más que eso dispara al instante, así que cuenta como persistente. */
 const MAX_TIMEOUT = 2_147_483_647;
 
-/** `null`, `Infinity` o más del máximo de `setTimeout` = persistente (`null`); sin valor, el default. */
-const resolveDuration = (duration: number | null | undefined, hasAction: boolean): number | null => {
+/**
+ * `null`, `Infinity` o más del máximo de `setTimeout` = persistente (`null`); sin valor, el default
+ * del tono: un error (`danger`) queda hasta que lo cierran (a los 2,8 s se iba antes de leerlo y
+ * parecía que no había pasado nada), el resto se cierra solo.
+ */
+const resolveDuration = (
+  duration: number | null | undefined,
+  hasAction: boolean,
+  tone: KapiToastTone
+): number | null => {
   if (duration === null) return null;
-  if (duration === undefined || Number.isNaN(duration))
+  if (duration === undefined || Number.isNaN(duration)) {
+    if (tone === "danger") return null;
     return hasAction ? TOAST_ACTION_DURATION : TOAST_DEFAULT_DURATION;
+  }
   if (duration > MAX_TIMEOUT) return null;
   return Math.max(0, duration);
 };
@@ -218,7 +229,7 @@ export const createToastStore = ({
     const action = patch.action ?? current.action;
     const loading = patch.loading ?? current.loading;
     const restart = patch.duration !== undefined || (current.loading && !loading);
-    const duration = restart ? resolveDuration(patch.duration, Boolean(action)) : current.duration;
+    const duration = restart ? resolveDuration(patch.duration, Boolean(action), tone) : current.duration;
     const { description: _old, ...rest } = current;
     const description = patch.description === undefined ? current.description : patch.description;
     const next: KapiToastItem = {
@@ -260,7 +271,7 @@ export const createToastStore = ({
     items = items.filter((x) => x.id !== id);
     const tone = requested ?? "info";
     const { action } = options;
-    const duration = resolveDuration(options.duration, Boolean(action));
+    const duration = resolveDuration(options.duration, Boolean(action), tone);
     const item: KapiToastItem = {
       id,
       tone,

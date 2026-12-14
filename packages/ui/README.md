@@ -2537,6 +2537,12 @@ el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`)
 (sigue aceptando un número como duración). La acción es un botón dentro del toast: ejecuta y lo cierra, sin mover
 el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION`).
 
+**Los errores no se cierran solos.** Sin `duration`, un toast `danger` (`kapiToast.danger`, el resultado
+rechazado de `kapiToast.promise`, `show({ tone: "danger" })`) queda hasta que el usuario lo cierra: a los
+2,8 s se iba antes de leerlo y parecía que no había pasado nada. `success`, `info` y `warning` siguen
+cerrándose solos (`TOAST_DEFAULT_DURATION`, 2,8 s). Una `duration` explícita lo anula:
+`kapiToast.danger("Sin conexión", { duration: 5000 })`.
+
 ```ts
 kapiToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
 ```
