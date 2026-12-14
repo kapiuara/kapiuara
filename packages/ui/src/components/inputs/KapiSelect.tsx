@@ -67,6 +67,9 @@ const textTitle = (node: ReactNode): string | undefined =>
 
 export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
 
+/** Lo que muestra un valor cuya opción todavía no se resolvió: neutro, nunca el valor (un id). */
+const UNRESOLVED_LABEL = "…";
+
 /** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */
 export type KapiSelectSize = KapiControlSize;
 
@@ -813,8 +816,31 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     "aria-busy": busy || undefined
   };
 
-  // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto.
-  const customValue = renderValue && hasValue && !isAll ? renderValue(selected) : null;
+  // Un valor sin opción resuelta (las opciones no llegaron, o no lo traen) tiene una opción de respaldo
+  // con el valor como label: nunca se muestra (un id en pantalla), en su lugar va un «…» neutro.
+  const unresolved = useMemo(
+    () =>
+      new Set(isAll ? [] : selected.filter((opt) => !source.selected.includes(opt)).map((opt) => opt.value)),
+    [isAll, selected, source.selected]
+  );
+  const shownLabel = (opt: KapiSelectOption<T>) => (unresolved.has(opt.value) ? UNRESOLVED_LABEL : opt.label);
+  // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto. Con un
+  // valor sin resolver no se llama: recibiría el id como label.
+  const customValue =
+    renderValue && hasValue && !isAll && unresolved.size === 0 ? renderValue(selected) : null;
+  const singleSlot = slot(SELECT_SLOTS, "single", classNames);
+  const singleUnresolved =
+    customValue === null && selected[0] !== undefined && unresolved.has(selected[0].value);
+  const singleNode = (
+    <span
+      {...singleSlot}
+      className={singleUnresolved ? `${singleSlot.className} kapisel__unresolved` : singleSlot.className}
+      aria-hidden="true"
+      title={singleUnresolved ? undefined : textTitle(customValue ?? selected[0]?.label)}
+    >
+      {customValue ?? (selected[0] ? shownLabel(selected[0]) : null)}
+    </span>
+  );
 
   const placeholderNode = !hasValue && !showQuery && (
     <span {...slot(SELECT_SLOTS, "placeholder", classNames)} aria-hidden="true">
@@ -860,13 +886,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           customValue === null &&
           selected.map((opt) => (
             <span key={opt.value} {...slot(SELECT_SLOTS, "tag", classNames)}>
-              <span {...slot(SELECT_SLOTS, "tagLabel", classNames)}>{opt.label}</span>
+              <span {...slot(SELECT_SLOTS, "tagLabel", classNames)}>{shownLabel(opt)}</span>
               <button
                 type="button"
                 tabIndex={-1}
                 data-kapisel-action
                 {...slot(SELECT_SLOTS, "tagRemove", classNames)}
-                aria-label={`${tx.remove} ${opt.label}`}
+                aria-label={`${tx.remove} ${unresolved.has(opt.value) ? tx.loading : opt.label}`}
                 disabled={disabled}
                 hidden={readOnly || undefined}
                 onClick={() => removeValue(opt.value)}
@@ -878,15 +904,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
 
         {searchable ? (
           <div className="kapisel__inputwrap">
-            {!multiple && hasValue && !showQuery && (
-              <span
-                {...slot(SELECT_SLOTS, "single", classNames)}
-                aria-hidden="true"
-                title={textTitle(customValue ?? selected[0]?.label)}
-              >
-                {customValue ?? selected[0]?.label}
-              </span>
-            )}
+            {!multiple && hasValue && !showQuery && singleNode}
             {placeholderNode}
             <input
               {...comboAria}
@@ -912,15 +930,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
           >
-            {!multiple && hasValue && (
-              <span
-                {...slot(SELECT_SLOTS, "single", classNames)}
-                aria-hidden="true"
-                title={textTitle(customValue ?? selected[0]?.label)}
-              >
-                {customValue ?? selected[0]?.label}
-              </span>
-            )}
+            {!multiple && hasValue && singleNode}
             {placeholderNode}
           </div>
         )}
@@ -928,7 +938,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
 
       {/* Valor para lectores de pantalla (el visible es aria-hidden). */}
       <span id={valueTextId} className="kapisel__sr">
-        {displayLabel(selected, placeholder)}
+        {displayLabel(
+          selected.map((opt) => (unresolved.has(opt.value) ? { label: tx.loading } : opt)),
+          placeholder
+        )}
       </span>
 
       {busy && (

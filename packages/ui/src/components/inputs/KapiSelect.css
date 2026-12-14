@@ -187,6 +187,11 @@
   .kapisel--chip.kapisel--disabled .kapisel__single {
     color: inherit;
   }
+  /* Un valor sin opción resuelta muestra «…», apagado como el placeholder (va después de la tinta del
+     chip, con la misma especificidad, para ganarle). */
+  .kapisel__single.kapisel__unresolved {
+    color: var(--kapi-muted-2);
+  }
   .kapisel--chip .kapisel__caret {
     padding: 0;
   }
