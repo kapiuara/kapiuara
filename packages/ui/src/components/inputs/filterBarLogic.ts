@@ -125,3 +125,17 @@ export function filterBarPriority(active: readonly boolean[]): number[] {
   const idx = active.map((_, i) => i);
   return [...idx.filter((i) => active[i]), ...idx.filter((i) => !active[i])];
 }
+
+/**
+ * Cuánto más ancho sería un filtro sin cortes: la suma de lo que desborda cada caja de texto cortada
+ * con «…». Las cajas cortadas una dentro de otra comparten `group` (su caja cortada de más afuera) y
+ * cuentan una vez, con su corte mayor. Un filtro con varias cajas (un fragmento) suma las suyas: con
+ * sólo el corte más grande su ancho daba de menos y la fila justa entraba y salía sin parar.
+ */
+export const filterBarOverflow = (cuts: readonly { group: number; cut: number }[]): number => {
+  const byGroup = new Map<number, number>();
+  for (const { group, cut } of cuts) byGroup.set(group, Math.max(byGroup.get(group) ?? 0, cut));
+  let total = 0;
+  for (const cut of byGroup.values()) total += cut;
+  return total;
+};

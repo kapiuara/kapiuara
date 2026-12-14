@@ -20,6 +20,7 @@ import { FILTER_BAR_SLOTS } from "./filterBarSlots";
 import {
   filterBarChildActive,
   filterBarGroupWidth,
+  filterBarOverflow,
   filterBarLeadRest,
   filterBarPhoneActions,
   filterBarPriority,
@@ -102,15 +103,21 @@ const InsideFilterBar = createContext(false);
 const TOGGLE_ESTIMATE = 128;
 
 const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
-/** Lo que desborda el texto cortado con «…» dentro de `el`: 0 si nada se corta. */
+/** Lo que desborda el texto cortado con «…» dentro de `el` (todas sus cajas cortadas): 0 si nada se corta. */
 const overflowOf = (el: Element): number => {
-  let cut = 0;
+  const cut: Element[] = [];
+  const cuts: { group: number; cut: number }[] = [];
   el.querySelectorAll("*").forEach((child) => {
     if (child.clientWidth > 0 && computedStyleOf(child).textOverflow === "ellipsis") {
-      cut = Math.max(cut, child.scrollWidth - child.clientWidth);
+      const over = child.scrollWidth - child.clientWidth;
+      if (over <= 0) return;
+      // `querySelectorAll` va en orden de documento: el contenedor cortado ya está en la lista.
+      const outer = cut.findIndex((c) => c.contains(child));
+      cuts.push({ group: outer === -1 ? cut.length : outer, cut: over });
+      if (outer === -1) cut.push(child);
     }
   });
-  return cut;
+  return filterBarOverflow(cuts);
 };
 const gapOf = (el: Element) => parseFloat(computedStyleOf(el).columnGap) || 0;
 
