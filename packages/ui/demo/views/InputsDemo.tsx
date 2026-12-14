@@ -33,6 +33,7 @@ import {
 import { KapiRadio } from "../../src/components/inputs/KapiRadio";
 import { KapiRating } from "../../src/components/inputs/KapiRating";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
+import { KapiSearchChip } from "../../src/components/inputs/KapiSearchChip";
 import { KapiSelect, type KapiSelectOption } from "../../src/components/inputs/KapiSelect";
 import { KapiSlider } from "../../src/components/inputs/KapiSlider";
 import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
@@ -183,6 +184,11 @@ const UNIDADES = [
   { value: "rect", label: "Rectorado" },
   { value: "fcj", label: "Ciencias Jurídicas" },
   { value: "fce", label: "Ciencias Económicas" }
+];
+
+const SELECT_SIZE_OPTIONS: KapiSelectOption[] = [
+  { value: "a", label: "Centro" },
+  { value: "b", label: "Norte" }
 ];
 
 export const InputsDemo = () => {
@@ -633,6 +639,52 @@ export const InputsDemo = () => {
                 Controlado: este botón setea la fecha desde afuera (
                 {fecha ? fecha.toLocaleDateString("es-UY") : "vacía"}).
               </span>
+            </div>
+          </DemoCard>
+          <DemoCard title="Con valor y botón de limpiar · el mismo alto que vacío">
+            <p className="kapi-muted" style={{ margin: "0 0 10px" }}>
+              La × de limpiar aparece al escribir o elegir y no agranda el control: cada fila tiene un campo
+              vacío al lado de uno con valor, en los cinco tamaños.
+            </p>
+            {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
+              <div key={s} className="kapi-cluster" data-clear-size={s} style={{ marginBottom: 8 }}>
+                <KapiInput size={s} clearable aria-label={`Texto ${s} vacío`} placeholder={`Vacío ${s}`} />
+                <KapiInput
+                  size={s}
+                  clearable
+                  aria-label={`Texto ${s} con valor`}
+                  defaultValue={`Con valor ${s}`}
+                />
+                <div style={{ width: 180 }}>
+                  <KapiSelect
+                    size={s}
+                    clearable
+                    aria-label={`Select ${s} vacío`}
+                    options={SELECT_SIZE_OPTIONS}
+                  />
+                </div>
+                <div style={{ width: 180 }}>
+                  <KapiSelect
+                    size={s}
+                    clearable
+                    aria-label={`Select ${s} con valor`}
+                    defaultValue="a"
+                    options={SELECT_SIZE_OPTIONS}
+                  />
+                </div>
+              </div>
+            ))}
+            <div className="kapi-cluster" data-clear-size="chip">
+              <KapiSearchChip placeholder="Buscar…" aria-label="Búsqueda vacía" />
+              <KapiSearchChip defaultValue="Derecho" aria-label="Búsqueda con valor" />
+              <KapiSelect
+                variant="chip"
+                chipLabel="Sede"
+                clearable
+                defaultValue="a"
+                options={SELECT_SIZE_OPTIONS}
+              />
+              <KapiSelect variant="chip" chipLabel="Sede" options={SELECT_SIZE_OPTIONS} placeholder="Todas" />
             </div>
           </DemoCard>
           <FormPatternsDemo />

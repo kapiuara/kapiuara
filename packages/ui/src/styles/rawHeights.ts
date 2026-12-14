@@ -76,7 +76,6 @@ export const RAW_HEIGHTS: Record<string, string> = {
   'components/inputs/inputsExtra.css::.kapi-checkcard input[type="radio"]': "form-glyph",
   "components/inputs/KapiChecklist.css::.kapi-checklist__box": "form-glyph",
   "components/inputs/KapiSelect.css::.kapisel__chip-x": "micro-target",
-  "components/inputs/KapiSelect.css::.kapisel__clear": "micro-target",
   "components/navigation/navigation.css::.kapi-cpanel__stripbtn": "follow-up",
   "components/navigation/navigation.css::.kapi-cpanel__fold": "follow-up",
   "components/navigation/navigation.css::.kapi-ctxpanel__resize::after": "fixed-geometry",
