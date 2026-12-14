@@ -1214,6 +1214,21 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       },
       {
+        // `layout="grid"`: la grilla de los filtros (`grid`) y su celda final (`gridEnd`).
+        ui: (
+          <KapiFilterBar
+            classNames={m}
+            layout="grid"
+            pinned={<span>obligatorio</span>}
+            more={<span>más</span>}
+            activeCount={1}
+            onClear={() => {}}
+          >
+            <span>filtro</span>
+          </KapiFilterBar>
+        )
+      },
+      {
         // En el teléfono: la última acción a la vista (`lead`) y las demás detrás del ⋯ (`overflow`,
         // que abre `overflowMenu`). `tools` es el lugar vacío donde una tabla acopla las suyas.
         ui: (

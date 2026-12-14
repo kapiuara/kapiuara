@@ -11,6 +11,13 @@
   con ese tema aunque el SO esté en oscuro, y no se guarda: una elección de la persona sí, y desde ahí
   gana. El script de arranque lo aplica antes del primer cuadro y el plugin marca el `<html>` con él,
   así no hay destello. Ver «Claro por defecto» en el README.
+- **`KapiFilterBar layout="grid"`**: arriba la búsqueda y las acciones, cada una en su zona; abajo
+  todos los filtros a la vista (`pinned` primero) en columnas del mismo ancho
+  (`--kapi-filterbar-col`, mínimo 14rem: las que entren), cada control al ancho de su celda con el
+  valor cortado con «…»; y «Más filtros» (sólo con `more`, que se abre en las mismas columnas) y
+  «Limpiar» en su renglón, debajo del último filtro, nunca entre los filtros y las acciones. Nada se
+  mide ni se esconde por ancho. Partes nuevas `grid` y `gridEnd`. `layout="row"` sigue siendo el
+  default.
 
 ### Cambiado
 
@@ -21,6 +28,11 @@
   nombra los que faltan: un menú lleva ícono en todos sus ítems o en ninguno.
 - **`KapiRail`: los ítems del menú «Más» de la barra inferior repiten su ícono** (llevado a 16px); antes
   salían sólo con el texto.
+
+- **`KapiFilterBar`: el panel abierto de «Más filtros» es una grilla de columnas del mismo ancho**, y
+  **en un teléfono cada filtro va en su renglón, a lo ancho** (fijos y los que abre «Filtros», en los
+  dos `layout`). Eran chips del ancho de su texto en filas que se partían: en escritorio quedaban
+  dentados y en un teléfono, en escalera.
 
 ### Corregido
 
