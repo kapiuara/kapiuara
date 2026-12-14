@@ -93,10 +93,16 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapisel__opt-body": "contenedor interno del texto de la opción; se retoca desde `option`",
   "kapisel__group-list": "`<ul role=group>` estructural; se retoca desde `group`",
   kapisel__sr: "texto sólo para lectores de pantalla",
+  kapisel__unresolved:
+    "estado del valor mientras su opción no llegó (el «…» apagado): un modificador de la parte `value`, no una parte",
+  "kapi-overflow-menu__group":
+    "grupo interno del ⋯ con los ítems de un `KapiMenuButton` pasado como acción (un error de uso que se aplana); se retoca desde `overflowMenu` del dueño",
   "kapi-ctxslot__bartext":
     "envoltorio del título y la sección dentro de la fila `bar`, sólo para cortar con puntos suspensivos; se retoca desde `bar`",
   "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
   "kapi-rail__sr": "texto sólo para lectores de pantalla",
+  "kapi-rail__more-icon":
+    "envoltorio que lleva el ícono de un ítem del rail al tamaño de menú dentro del «Más»; el ícono es el de la app",
   "kapi-accesscard__sr":
     "texto sólo para lectores de pantalla (el aviso de pestaña nueva del enlace con `newTab`)",
   "kapi-bell__sr": "texto sólo para lectores de pantalla (la marca «Sin leer» de cada notificación)",
@@ -529,6 +535,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     header: "kapi-ctxmenu__header",
     separator: "kapi-ctxmenu__sep",
     check: "kapi-ctxmenu__check",
+    iconGap: "kapi-ctxmenu__icongap",
     text: "kapi-ctxmenu__text",
     label: null,
     description: "kapi-ctxmenu__desc",
