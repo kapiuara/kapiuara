@@ -46,4 +46,6 @@ it("stuck on a phone the title rules the bar: the status chip comes back when it
     flat(r.selector).endsWith(".kapi-pageheader__titlerow > :not(.kapi-pageheader__title)")
   );
   expect(chip?.props.get("display")?.value).toBe("none");
+  // Only with button actions sharing the row: without actions there is room for what follows the title.
+  expect(flat(chip!.selector)).toContain(":has(> .kapi-pageheader__actions > :is(.kapi-btn, .kapi-menubtn))");
 });

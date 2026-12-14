@@ -191,10 +191,11 @@
       > .kapi-pageheader__actions {
       flex-basis: auto;
     }
-    /* En la barra el título manda: el chip de estado vuelve al desplegarse. */
-    .kapi-pageheader--collapsed.kapi-pageheader--cq:not(
-        :has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn))
-      )
+    /* En la barra con acciones el título manda: el chip de estado vuelve al desplegarse. Sin acciones
+       hay lugar y lo que acompaña al título (un avatar) se queda. */
+    .kapi-pageheader--collapsed.kapi-pageheader--cq:has(
+        > .kapi-pageheader__actions > :is(.kapi-btn, .kapi-menubtn)
+      ):not(:has(> .kapi-pageheader__actions > :not(.kapi-btn, .kapi-menubtn)))
       .kapi-pageheader__titlerow
       > :not(.kapi-pageheader__title) {
       display: none;
