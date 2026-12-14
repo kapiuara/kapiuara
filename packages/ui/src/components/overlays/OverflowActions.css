@@ -16,3 +16,15 @@
 .kapi .kapi-overflow-menu > .kapi-btn {
   justify-content: flex-start;
 }
+/* Los ítems de un `KapiMenuButton` pasado como acción: un grupo con su rótulo dentro del ⋯, separado
+   de las acciones sueltas por una línea (un menú adentro de otro no se dibuja nunca). */
+.kapi .kapi-overflow-menu__group {
+  display: flex;
+  flex-direction: column;
+}
+.kapi .kapi-overflow-menu__group + .kapi-btn,
+.kapi .kapi-overflow-menu > .kapi-btn + .kapi-overflow-menu__group {
+  margin-top: var(--kapi-space-2);
+  padding-top: var(--kapi-space-3);
+  border-top: 1px solid var(--kapi-divider);
+}

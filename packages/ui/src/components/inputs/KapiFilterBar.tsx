@@ -83,7 +83,9 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   /**
    * Actions of the screen (add, export…), at the end of the bar. On a phone the LAST one (put the
    * primary action last) stays in the row, as an icon when it has one, and the rest go behind a ⋯
-   * menu, so the bar keeps one row.
+   * menu, so the bar keeps one row. Pass each action as its own button: the bar already gathers
+   * the ones that do not fit. A `KapiMenuButton` here is a usage error (a menu inside the ⋯ menu):
+   * inside the ⋯ its items are drawn loose, under its label, and in development it warns.
    */
   actions?: ReactNode;
   /** How many filters are set: shown on the toggle, and shows the clear button when above zero. */

@@ -1,10 +1,13 @@
 /* Acciones que no entran en una fila, detrás de un botón ⋯ (interno; lo usan `KapiFilterBar` y
    `KapiPageHeader`). Recibe los nodos ya elegidos: qué queda a la vista lo decide el dueño. */
-import { Children, Fragment, cloneElement, isValidElement, useRef, useState } from "react";
-import type { ReactElement, ReactNode } from "react";
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useRef, useState } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import type { KapiSlotAttrs } from "../slotsLogic";
+import type { KapiMenuItem } from "./KapiContextMenu";
+import { KapiMenuButton, type KapiMenuButtonProps } from "./KapiMenuButton";
 import { KapiPopover } from "./KapiPopover";
+import { MenuList } from "./menuList";
 import "./OverflowActions.css";
 
 /**
@@ -21,6 +24,26 @@ export const flattenActions = (node: ReactNode, prefix = ""): ReactNode[] =>
       : [prefix === "" ? child : cloneElement(child, { key })];
   });
 
+/** ¿Es un `KapiMenuButton`? Dentro del ⋯ sería un menú adentro de un menú. */
+const isMenuButton = (node: ReactNode): node is ReactElement<KapiMenuButtonProps> =>
+  isValidElement(node) && node.type === KapiMenuButton;
+
+/** Texto del grupo de un menú aplanado: su `label` de texto o, si no, su nombre accesible. */
+const menuGroupLabel = (props: KapiMenuButtonProps): string | undefined =>
+  typeof props.label === "string" ? props.label : props["aria-label"];
+
+/**
+ * Los ítems de un `KapiMenuButton` puesto como acción, para dibujarlos dentro del ⋯: con su rótulo de
+ * encabezado y apagados si el botón lo estaba.
+ */
+export const overflowMenuItems = (props: KapiMenuButtonProps): KapiMenuItem[] => {
+  const label = menuGroupLabel(props);
+  const items = props.disabled
+    ? props.items.map((it) => (("sep" in it && it.sep) || "header" in it ? it : { ...it, disabled: true }))
+    : [...props.items];
+  return label === undefined ? items : [{ header: label }, ...items];
+};
+
 type Props = {
   /** Las acciones del menú; sin ninguna no se dibuja nada. */
   items: ReactNode[];
@@ -33,7 +56,23 @@ type Props = {
 export const OverflowActions = ({ items, label, slots }: Props) => {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const hasMenuButton = items.some(isMenuButton);
+  useEffect(() => {
+    if (!hasMenuButton || process.env.NODE_ENV === "production") return;
+    console.warn(
+      "KapiFilterBar/KapiPageHeader: se pasó un KapiMenuButton como acción. En el menú ⋯ sus ítems se " +
+        "muestran sueltos para no dibujar un menú dentro de otro, pero las acciones van como botones " +
+        "individuales: la barra ya junta en el ⋯ las que no entran."
+    );
+  }, [hasMenuButton]);
   if (items.length === 0) return null;
+  // Usar una acción cierra el menú (el clic llega acá después del suyo). Un clic dentro de un menú
+  // aplanado no: lo decide su `onActivate` (un ítem apagado o un encabezado no cierran nada).
+  const closeOnAction = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('[role="menu"]')) return;
+    setOpen(false);
+  };
   return (
     <>
       <button
@@ -58,13 +97,31 @@ export const OverflowActions = ({ items, label, slots }: Props) => {
         align="end"
         aria-label={label}
       >
-        {/* Usar una acción cierra el menú (el clic llega acá después del suyo). */}
         <div
           {...slots.menu}
           className={["kapi-overflow-menu", slots.menu.className].filter(Boolean).join(" ")}
-          onClick={() => setOpen(false)}
+          onClick={closeOnAction}
         >
-          {items}
+          {items.map((item, i) =>
+            isMenuButton(item) ? (
+              // Un `KapiMenuButton` adentro del ⋯ abría un menú dentro de otro (y el popover se cerraba
+              // con el clic que lo abría): sus ítems se dibujan acá, como un grupo con su rótulo.
+              <MenuList
+                key={item.key ?? `menu${i}`}
+                className="kapi-overflow-menu__group"
+                aria-label={menuGroupLabel(item.props)}
+                items={overflowMenuItems(item.props)}
+                focusRequest={0}
+                onClose={() => setOpen(false)}
+                onActivate={(entry, event) => {
+                  if (!entry.keepOpen) setOpen(false);
+                  entry.onClick?.(event);
+                }}
+              />
+            ) : (
+              item
+            )
+          )}
         </div>
       </KapiPopover>
     </>
