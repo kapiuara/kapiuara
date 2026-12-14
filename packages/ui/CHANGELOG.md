@@ -2,6 +2,16 @@
 
 ## 2.29.0 — 2026-12-14
 
+### Añadido
+
+- **Tema por defecto cuando la persona no eligió uno: `defaultThemePreference`** en `KapiShell` y
+  `KapiRoot` (`"light"`, `"dark"` o `"system"`; default `"system"`, como hasta ahora), y
+  `defaultPreference` en `useKapiThemeState`, `kapiThemeBoot`, `kapiThemeScript` y `<KapiThemeScript>`
+  (más el segundo parámetro de `readThemePreference`). Sin nada guardado en `kapi:theme` la app arranca
+  con ese tema aunque el SO esté en oscuro, y no se guarda: una elección de la persona sí, y desde ahí
+  gana. El script de arranque lo aplica antes del primer cuadro y el plugin marca el `<html>` con él,
+  así no hay destello. Ver «Claro por defecto» en el README.
+
 ### Cambiado
 
 - **Menús (`KapiMenuButton`, `KapiContextMenu`, menús de fila de `KapiTable`, «Más» de `KapiTabs`):

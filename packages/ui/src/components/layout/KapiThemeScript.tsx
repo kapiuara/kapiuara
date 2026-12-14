@@ -4,6 +4,11 @@ import { kapiThemeScript } from "../../hooks/themeScript";
 export type KapiThemeScriptProps = {
   /** Namespace de las preferencias (el mismo `storageNamespace` de `KapiShell`). Default `kapi`. */
   namespace?: string | undefined;
+  /**
+   * Tema con el que arranca la app si la persona no eligió uno: el mismo `defaultThemePreference` de
+   * `KapiShell`/`KapiRoot`. @default "system"
+   */
+  defaultPreference?: "light" | "dark" | "system" | undefined;
   /** Nonce de la Content-Security-Policy (`script-src 'nonce-…'`) para permitir el script inline. */
   nonce?: string | undefined;
   /** `id` del `<script>`. */
@@ -23,13 +28,13 @@ export type KapiThemeScriptProps = {
  * destello). En una app sólo de cliente no hace falta: React no ejecuta scripts que renderiza él.
  * El código es `kapiThemeScript()`, por si el `<head>` lo arma otra cosa que React.
  */
-export const KapiThemeScript = ({ namespace, nonce, id, ref }: KapiThemeScriptProps) => (
+export const KapiThemeScript = ({ namespace, defaultPreference, nonce, id, ref }: KapiThemeScriptProps) => (
   <script
     ref={ref}
     {...(id === undefined ? {} : { id })}
     {...(nonce === undefined ? {} : { nonce })}
     // El navegador oculta el `nonce` del DOM después de usarlo: el atributo difiere al hidratar.
     suppressHydrationWarning
-    dangerouslySetInnerHTML={{ __html: kapiThemeScript({ namespace }) }}
+    dangerouslySetInnerHTML={{ __html: kapiThemeScript({ namespace, defaultPreference }) }}
   />
 );

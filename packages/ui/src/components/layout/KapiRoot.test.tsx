@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { createRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { KapiPortalRootProvider } from "../../hooks/portalRoot";
-import { useKapiTheme } from "../../hooks/useKapiTheme";
+import { DARK_SCHEME_QUERY, useKapiTheme } from "../../hooks/useKapiTheme";
+import { setMediaMatches } from "../../test/matchMedia";
 import { axe } from "../../test/axe";
 import { KapiFab } from "../feedback/KapiFab";
 import { KapiToastContainer } from "../feedback/KapiToastContainer";
@@ -270,5 +271,31 @@ describe("varias raíces: los overlays sin ancla van a la suya (DOM)", () => {
       </KapiRoot>
     );
     expect(screen.getByTestId("raiz")).toHaveClass("mi-app");
+  });
+});
+
+describe("KapiRoot / KapiShell · defaultThemePreference (2.29.0)", () => {
+  afterEach(() => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: false });
+    localStorage.clear();
+  });
+
+  it("con el SO en oscuro y nada guardado, arranca en claro y no guarda nada", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const { container } = render(
+      <>
+        <KapiRoot defaultThemePreference="light" data-testid="root" />
+        <KapiShell defaultThemePreference="light" data-testid="shell" />
+      </>
+    );
+    expect(container.querySelector('[data-testid="root"]')).toHaveAttribute("data-theme", "light");
+    expect(container.querySelector('[data-testid="shell"]')).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("kapi:theme")).toBeNull();
+  });
+
+  it("lo que eligió la persona gana", () => {
+    localStorage.setItem("kapi:theme", "dark");
+    const { container } = render(<KapiRoot defaultThemePreference="light" data-testid="root" />);
+    expect(container.querySelector('[data-testid="root"]')).toHaveAttribute("data-theme", "dark");
   });
 });

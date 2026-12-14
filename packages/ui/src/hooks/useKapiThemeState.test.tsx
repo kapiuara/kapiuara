@@ -364,3 +364,32 @@ describe("useKapiThemeState · el <html> que marcó el script de arranque", () =
     unmount();
   });
 });
+
+describe("useKapiThemeState · defaultPreference (2.29.0)", () => {
+  afterEach(() => setMediaMatches({ [DARK_SCHEME_QUERY]: false }));
+
+  it("sin nada guardado aplica el default y NO lo escribe", () => {
+    setMediaMatches({ [DARK_SCHEME_QUERY]: true });
+    const probe = mountProbe({ defaultPreference: "light" });
+    const state = probe.seen.at(-1)!;
+    expect(state.theme).toBe("light");
+    expect(state.preference).toBe("light");
+    expect(state.themeChosen).toBe(false);
+    expect(localStorage.getItem("kapi:theme")).toBeNull();
+    probe.unmount();
+  });
+
+  it("lo guardado le gana al default", () => {
+    localStorage.setItem("kapi:theme", "dark");
+    const probe = mountProbe({ defaultPreference: "light" });
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    probe.unmount();
+  });
+
+  it("una elección de la persona sí se guarda", () => {
+    const probe = mountProbe({ defaultPreference: "light" });
+    act(() => probe.seen.at(-1)!.setPreference("system"));
+    expect(localStorage.getItem("kapi:theme")).toBe("system");
+    probe.unmount();
+  });
+});
