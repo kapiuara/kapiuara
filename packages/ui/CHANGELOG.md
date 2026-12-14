@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.27.1 — 2026-12-13
+
+### Cambiado
+
+- **Sin cambios en la API ni en el CSS publicado.** El release a mano (`pnpm release`) ya no corre la
+  suite completa: typecheck, lint, formato, build, `check:package` y los tests de lo que cambió desde
+  el tag anterior; los mismos pasos, para publicar sin el script, están en `RELEASE.md`. Las
+  capturas de la regresión visual se regeneraron para `KapiCard` como botón y la referencia de props.
+
 ## 2.27.0 — 2026-12-13
 
 ### Agregado
