@@ -1,7 +1,7 @@
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiDensity } from "../../hooks/densityLogic";
-import type { KapiTheme } from "../../hooks/useKapiTheme";
+import type { KapiTheme, KapiThemePreference } from "../../hooks/useKapiTheme";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccentSetting } from "../../hooks/accentLogic";
 import type { KapiInstitutionPreset } from "../../hooks/institutionLogic";
@@ -121,6 +121,13 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    */
   density?: KapiDensity | undefined;
   /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno (`"light"`, `"dark"` o
+   * `"system"`): `"light"` empieza claro aunque el SO esté en oscuro. NO se guarda; lo que la persona
+   * elige sí, y desde ahí gana. Pasa el mismo valor al script de arranque
+   * (`kapiThemeBoot({ defaultPreference })`) para que el primer cuadro no destelle. @default "system"
+   */
+  defaultThemePreference?: KapiThemePreference | undefined;
+  /**
    * Tema que impone la APP: `"light"` o `"dark"`. Gana sobre lo guardado y sobre el sistema.
    *
    * Para una app host que ya tiene su propio modo oscuro: sin esto la raíz decide sola y las dos
@@ -174,6 +181,7 @@ export const KapiShell = ({
   toneFamilies,
   density,
   theme,
+  defaultThemePreference,
   style,
   ref,
   ...rest
@@ -187,6 +195,7 @@ export const KapiShell = ({
     toneFamilies,
     density,
     theme,
+    defaultThemePreference,
     style,
     ref
   });

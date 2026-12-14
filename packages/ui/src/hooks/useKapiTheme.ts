@@ -172,9 +172,12 @@ export const resolveTheme = (preference: KapiThemePreference, systemDark: boolea
  * Preferencia guardada en el namespace, o `system` si no hay una válida: sin elección de la
  * persona manda el SO. Migra `v2_theme`.
  */
-export const readThemePreference = (namespace?: string): KapiThemePreference => {
+export const readThemePreference = (
+  namespace?: string,
+  defaultPreference: KapiThemePreference = "system"
+): KapiThemePreference => {
   const v = readThemeValue(namespace, "theme", "");
-  return isThemePreference(v) ? v : "system";
+  return isThemePreference(v) ? v : defaultPreference;
 };
 
 /** Alternar desde el tema que se ve: queda el opuesto, explícito. */
@@ -299,6 +302,14 @@ export type KapiThemeStateOptions = {
    * y las dos quedan desincronizadas. Ver `KapiRootProps.theme`.
    */
   theme?: KapiTheme | undefined;
+  /**
+   * Tema con el que arranca la app si la persona todavía no eligió uno (nada válido guardado):
+   * `"light"` para empezar claro aunque el SO esté en oscuro. NO se guarda: lo que la persona elige
+   * sí, y desde ahí gana. Para que el primer cuadro no destelle, pasa el mismo valor al script de
+   * arranque (`kapiThemeBoot({ defaultPreference })` o `<KapiThemeScript defaultPreference>`).
+   * @default "system"
+   */
+  defaultPreference?: KapiThemePreference | undefined;
 };
 
 /* De dónde salen las preferencias: el storage de un namespace, o los defaults del servidor. */
@@ -342,7 +353,8 @@ const loadThemePrefs = (source: ThemeSource): StoredThemePrefs => {
 /** Crea el estado del tema (lo usa KapiShell; usalo directo si armás tu propia raíz). */
 export const useKapiThemeState = ({
   namespace,
-  theme: impuesto
+  theme: impuesto,
+  defaultPreference = "system"
 }: KapiThemeStateOptions = {}): KapiThemeState => {
   const keys = useMemo(() => themeStorageKeys(namespace), [namespace]);
   // En SSR y en la pasada de hidratación no hay storage: se dibujan los defaults (lo mismo que
@@ -364,7 +376,9 @@ export const useKapiThemeState = ({
    * pisara la preferencia, una app que fuerza oscuro le borraría al usuario la elección que hizo en
    * otra del mismo origen, porque comparten el storage del namespace.
    */
-  const theme = impuesto ?? resolveTheme(preference, systemDark);
+  // Sin elección de la persona manda el default de la app (que puede cambiar sin guardarse nunca).
+  const shownPreference = themeChosen ? preference : defaultPreference;
+  const theme = impuesto ?? resolveTheme(shownPreference, systemDark);
   const [accent, setAccentState] = useState<string>(initial.accent);
   const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(initial.customTheme);
   const [radii, setRadiiState] = useState<KapiThemeRadii>(initial.radii);
@@ -449,7 +463,7 @@ export const useKapiThemeState = ({
   return useMemo(
     () => ({
       theme,
-      preference,
+      preference: shownPreference,
       themeChosen,
       accent,
       customTheme,
@@ -469,7 +483,7 @@ export const useKapiThemeState = ({
     }),
     [
       theme,
-      preference,
+      shownPreference,
       themeChosen,
       accent,
       customTheme,

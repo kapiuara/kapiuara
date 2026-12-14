@@ -1181,6 +1181,29 @@ export default defineConfig({ plugins: [react(), kapiThemeBoot({ namespace: "mia
   se ven recién cuando monta la raíz.
 - En SSR (abajo), `KapiThemeScript` hace lo mismo.
 
+### Claro por defecto (`defaultThemePreference`)
+
+Sin una elección guardada el tema sigue al SO (`"system"`): con el SO en oscuro, la app arranca
+oscura. Si la app quiere arrancar en claro hasta que la persona elija, lo dice en los dos lugares que
+deciden el tema, con el mismo valor:
+
+```tsx
+// vite.config.ts: el primer cuadro, antes de montar
+kapiThemeBoot({ defaultPreference: "light" });
+// la raíz de la app
+<KapiShell defaultThemePreference="light">…</KapiShell>;
+```
+
+- Sólo vale mientras no hay nada válido guardado en `kapi:theme`, y **nunca se guarda**: el selector
+  de tema muestra `preference: "light"` con `themeChosen: false`. Lo que la persona elige (claro,
+  oscuro o `"system"`) sí se guarda y desde ahí gana.
+- Es distinto de `theme`, que impone el tema siempre y no deja elegir.
+- Los nombres: `defaultThemePreference` en `KapiShell`/`KapiRoot`, `defaultPreference` en
+  `useKapiThemeState`, `kapiThemeBoot`, `kapiThemeScript` y `<KapiThemeScript>`, y el segundo
+  parámetro de `readThemePreference(namespace, defaultPreference)`. El default de la librería sigue
+  siendo `"system"`.
+- El plugin marca el `<html>` con el default (`data-theme="light"`) en vez de `"system"`.
+
 ## SSR (Next.js, Remix)
 
 Los componentes se renderizan en el servidor sin `window` ni `document` (lo fija `src/ssr/ssrSmoke.ssr.test.tsx`).
