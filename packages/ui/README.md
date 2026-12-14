@@ -490,7 +490,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
   sin viñetas que pone cada ítem en su `<li>` y queda a la vista en el modo mini (lleva
   `kapi-mini-keep`).
 - **`KapiNav`** — Barra de enlaces (superior o lateral) con aspecto elegible: `variant="underline" | "pills" | "tabs"`,
-  como el `nav` de Bootstrap. Contenedor de `KapiNavItem` + `KapiNavLink` (o `items` como forma corta). El activo lleva `aria-current="page"` y la barra o la píldora se desliza.
+  como el `nav` de Bootstrap. Contenedor de `KapiNavItem` + `KapiNavLink` (o `items` como forma corta). El activo lleva `aria-current="page"` y la barra o la píldora se desliza. Con `groups` es un menú lateral agrupado: grupos plegables (`collapsible`) con su número de enlaces y un buscador (`searchable`); ver «Menú agrupado: `KapiNav groups`».
 - **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
 - **`KapiNavItem`** — El `<li>` de un `KapiNav` compuesto, como el `NavItem` de reactstrap.
 - **`KapiNavLink`** — Lo accionable de la navegación (`href`, `render` o botón) con `active`, `icon` y `badge`;
@@ -577,8 +577,9 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiToolbarSeparator`** — Línea vertical entre grupos de una `KapiToolbar`.
 - **`KapiVisible`** — Muestra u oculta algo según el ancho (`below`/`above` un breakpoint) o en papel (`print="only"`/`"hide"`), sin CSS en la app.
 
-### Contenido (31)
+### Contenido (32)
 
+- **`KapiActionList`** — Lista de acciones agrupada (las opciones de una ficha, una pantalla de ajustes): `groups` con un título y una superficie con borde por grupo (o `items`, una sola superficie); cada fila es un botón entero con ícono en recuadro suave, título, bajada, un estado opcional (`tag`) y chevrón, y `onSelect(id)`. `searchable` suma un buscador que filtra por título y bajada sin distinguir acentos ni mayúsculas. Ver «Lista de acciones: `KapiActionList`».
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline` (`"hover"`, el default: sólo al pasar el mouse; `"always"`; `"never"`, ni al pasar); hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
@@ -1991,6 +1992,55 @@ const items: KapiNavEntry[] = [
   chicas es de la app (por ejemplo con `useMediaQuery` y un `KapiOffcanvas`).
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
 
+### Menú agrupado: `KapiNav groups`
+
+Para un menú lateral largo (las secciones de una ficha), `groups` reparte los enlaces en grupos con
+rótulo. Es una tercera forma, que no se mezcla con `items` ni con `children`, y siempre es vertical.
+
+```tsx
+const groups: KapiNavGroup<Seccion>[] = [
+  {
+    id: "general",
+    label: "General",
+    items: [
+      { id: "resumen", label: "Resumen" },
+      { id: "datos", label: "Datos" }
+    ]
+  },
+  { id: "cursada", label: "Cursada", items: [{ id: "inscripciones", label: "Inscripciones" }] }
+];
+
+<KapiCard flush bordered title="Secciones">
+  <KapiNav
+    aria-label="Secciones"
+    groups={groups}
+    activeId={seccion}
+    onSelect={irA}
+    collapsible
+    searchable
+    labels={{
+      search: "Buscar sección",
+      searchPlaceholder: "Buscar sección…",
+      noResults: "Ninguna sección coincide."
+    }}
+  />
+</KapiCard>;
+```
+
+- `collapsible`: cada cabecera es un botón (`aria-expanded`) con el número de enlaces del grupo. Sin
+  controlar abre sólo el grupo del activo, y se abre solo el grupo al que entra un activo nuevo;
+  controlado con `openGroupIds` / `defaultOpenGroupIds` / `onOpenGroupIdsChange`. Sin `collapsible`
+  los rótulos son títulos fijos y todo queda a la vista (lo que conviene dentro de una hoja o un modal).
+- `searchable`: un buscador arriba filtra los enlaces de todos los grupos sin distinguir acentos ni
+  mayúsculas (sobre el `label` si es texto, si no sobre el `id`), muestra abiertos los grupos que
+  coinciden y, si no queda ninguno, avisa `labels.noResults` (`role="status"`). Los textos van en la
+  clave `nav` del locale (`DEFAULT_NAV_LABELS`).
+- Sin indicador deslizante (los grupos se pliegan y la búsqueda cambia la lista): el activo se pinta
+  en el enlace, con fondo suave, un filo al inicio y la tinta del `tone` (`variant="pills"` lo llena).
+  Los nombres largos parten de renglón: la columna no scrollea de costado.
+- Está pensado para ir a sangre dentro de una `KapiCard flush`: el buscador y los grupos llevan su
+  propio relleno y una línea entre ellos. `role="tablist"` no aplica a esta forma.
+
 ```tsx
 type View = "list" | "grid";
 const tabs: KapiTabItem<View>[] = [
@@ -2298,6 +2348,43 @@ const [nodes, setNodes] = useState(UNIDADES);
   genera un click sin coordenadas, y posicionar con eso manda el menú lejos del nodo que lo abrió.
 - Su nombre accesible nombra al nodo (`labels.actions`, «Acciones de {label}»): «Más acciones» repetido por fila
   no le sirve a nadie que navegue por lista de botones.
+
+## Lista de acciones: `KapiActionList`
+
+Las acciones de una ficha o de una pantalla de ajustes, agrupadas: un título por grupo y una
+superficie con borde por grupo, con una fila por acción. La fila entera es un `<button>`: el título es
+su nombre accesible y la bajada y el estado su descripción.
+
+```tsx
+<KapiActionList
+  groups={[
+    {
+      id: "datos",
+      label: "Datos personales",
+      items: [
+        {
+          id: "editar",
+          title: "Editar datos",
+          description: "Datos personales y de contacto.",
+          icon: <Pencil />
+        },
+        { id: "vincular", title: "Vincular acceso", icon: <Link />, tag: <KapiTag>Sin vincular</KapiTag> }
+      ]
+    }
+  ]}
+  onSelect={(id) => abrir(id)}
+/>
+```
+
+- `items` en vez de `groups` dibuja una sola superficie sin título. `groupTitleAs` elige el nivel de
+  los títulos (`h3` por defecto) para que entren en el esquema de la página.
+- `icon` va en un `KapiIconTile` suave del color de `tone` (un `KapiTone` o una familia de la app);
+  `tag` es lo que la app quiera mostrar como estado (un `KapiTag`, un `KapiBadge`); `disabled` atenúa
+  la fila y no la deja tocar.
+- `searchable` suma un buscador que filtra por título y bajada (o `searchText`) en todos los grupos,
+  sin distinguir acentos ni mayúsculas, y avisa `labels.noResults` si no queda nada (clave
+  `actionList` del locale). Para listas cortas no hace falta.
+- Para accesos que se ven como tarjetas sueltas en una grilla va `KapiAccessCard`.
 
 ## Árbol de navegación: `wrap`, `guides`, `strongRoots` y `markSelected`
 

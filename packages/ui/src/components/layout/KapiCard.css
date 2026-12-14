@@ -86,8 +86,11 @@
     outline-offset: 2px;
   }
   /* Card dibujada como botón (`render={<button type="button" />}`): la tarjeta entera se toca. No
-     hereda el aspecto del botón nativo: ocupa el ancho, con la letra y la alineación del texto. */
+     hereda el aspecto del botón nativo: ocupa el ancho, con la letra y la alineación del texto, y
+     sin el borde nativo (2px `outset` oscuro, que se veía como un marco pesado alrededor de cada
+     card). `bordered`, `toneMark` y `selected` lo vuelven a poner: sus reglas son más específicas. */
   button.kapi-panelcard {
+    border: 0;
     width: 100%;
     font: inherit;
     color: inherit;

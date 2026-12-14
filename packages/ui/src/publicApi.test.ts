@@ -21,8 +21,9 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (200)
+  // Componentes, contextos y constantes con prefijo Kapi (201)
   "KapiAccessCard",
+  "KapiActionList",
   "KapiAccordion",
   "KapiAccountButton",
   "KapiAccentPicker",
@@ -264,7 +265,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (96)
+  // Textos y valores por defecto (98)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -328,6 +329,8 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_ROOT_MARGIN",
   "DEFAULT_SCROLL_AREA_LABELS",
   "DEFAULT_TABS_LABELS",
+  "DEFAULT_NAV_LABELS",
+  "DEFAULT_ACTION_LIST_LABELS",
   "DEFAULT_APP_FOOTER_LABELS",
   "DEFAULT_BRAND_LOADER_LABELS",
   "DEFAULT_SKIP_LINK_LABELS",
@@ -554,7 +557,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (799)
+  // Tipos y componentes con prefijo Kapi (807)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -570,6 +573,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
+  "KapiActionListClassNames",
+  "KapiActionListGroup",
+  "KapiActionListItem",
+  "KapiActionListLabels",
+  "KapiActionListProps",
+  "KapiActionListTitleElement",
   "KapiAccordionItem",
   "KapiAccordionProps",
   "KapiAccountMenuBuiltin",
@@ -902,7 +911,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiNavBadgeProps",
   "KapiNavClassNames",
   "KapiNavEntry",
+  "KapiNavGroup",
   "KapiNavItemProps",
+  "KapiNavLabels",
   "KapiNavJustify",
   "KapiNavLinkProps",
   "KapiNavOrientation",

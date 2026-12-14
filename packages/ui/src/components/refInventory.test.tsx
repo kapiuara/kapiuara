@@ -12,6 +12,7 @@ import { renderKapi } from "../test/renderKapi";
 
 const {
   KapiAccessCard,
+  KapiActionList,
   KapiAppBar,
   KapiAppLauncher,
   KapiAccountButton,
@@ -623,6 +624,10 @@ const entries: Record<string, Entry> = {
   KapiStat: { render: (r) => <KapiStat {...P} ref={r} label="Alumnos" value={3} />, tag: "DIV" },
   KapiTimeline: { render: (r) => <KapiTimeline {...P} ref={r} items={[{ text: "Alta" }]} />, tag: "OL" },
   KapiList: { render: (r) => <KapiList {...P} ref={r} />, tag: "UL" },
+  KapiActionList: {
+    render: (r) => <KapiActionList {...P} ref={r} items={[{ id: "a", title: "Acción" }]} />,
+    tag: "DIV"
+  },
   KapiDescriptionList: {
     render: (r) => <KapiDescriptionList {...P} ref={r} items={[{ label: "CUIT", value: "20-1" }]} />,
     tag: "DL"

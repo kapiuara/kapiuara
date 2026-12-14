@@ -209,4 +209,12 @@ describe("KapiCard tone y borde", () => {
       expect(css).toContain(`var(--kapi-${tone}-border)`);
     }
   });
+
+  it("una card dibujada como <button> no hereda el borde nativo del botón", () => {
+    const css = readFileSync(join(__dirname, "KapiCard.css"), "utf8");
+    const rule = /button\.kapi-panelcard \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toMatch(/border:\s*0;/);
+    // `bordered` sigue ganando: su regla es más específica que la del botón.
+    expect(css).toContain(".kapi-panelcard.kapi-card--bordered {");
+  });
 });

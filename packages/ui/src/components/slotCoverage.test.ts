@@ -374,6 +374,20 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     body: "kapi-card__body",
     footer: "kapi-card__foot"
   },
+  actionList: {
+    root: "kapi-actionlist",
+    group: "kapi-actionlist__group",
+    label: "kapi-actionlist__label",
+    list: "kapi-actionlist__list",
+    item: "kapi-actionlist__item",
+    row: "kapi-actionlist__row",
+    text: "kapi-actionlist__text",
+    title: "kapi-actionlist__title",
+    description: "kapi-actionlist__desc",
+    tag: "kapi-actionlist__tag",
+    affordance: "kapi-actionlist__go",
+    empty: "kapi-actionlist__empty"
+  },
   accessCard: {
     root: "kapi-accesscard",
     icon: "kapi-accesscard__icon",
@@ -1136,7 +1150,14 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     list: "kapi-nav__list",
     item: "kapi-nav__item",
     link: "kapi-nav__link",
-    indicator: "kapi-nav__indicator"
+    indicator: "kapi-nav__indicator",
+    search: "kapi-nav__search",
+    group: "kapi-nav__group",
+    groupHead: "kapi-nav__grouphead",
+    groupLabel: "kapi-nav__grouplabel",
+    groupCount: "kapi-nav__groupcount",
+    groupChevron: "kapi-nav__groupchevron",
+    empty: "kapi-nav__empty"
   },
   tabs: {
     root: "kapi-tabs",
