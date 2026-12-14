@@ -60,7 +60,7 @@ function Harness() {
         rerender
       </button>
       {/* Array nuevo en cada render, como lo pasaría un consumidor con `tabs` inline. */}
-      <KapiTabs items={tabs.map((t) => ({ ...t }))} value={value} onChange={setValue} />
+      <KapiTabs items={tabs.map((t) => ({ ...t }))} value={value} onChange={setValue} overflow="scroll" />
     </>
   );
 }
@@ -121,7 +121,7 @@ describe("KapiTabs con scroll (geometría simulada)", () => {
  * teclado no necesita los botones (las flechas recorren las pestañas y la activa siempre se revela),
  * así que no suman paradas de Tab, como las zonas de borde de `KapiScrollArea`.
  */
-describe("KapiTabs · scroll buttons on the edge with more tabs (default overflow)", () => {
+describe('KapiTabs · scroll buttons on the edge with more tabs (overflow="scroll")', () => {
   it("shows a named «next» button (outside the tablist) and no «previous» at the start", () => {
     const { getByRole, queryByRole } = renderKapi(<Harness />);
     const next = getByRole("button", { name: "Pestañas siguientes" });
@@ -149,7 +149,7 @@ describe("KapiTabs · scroll buttons on the edge with more tabs (default overflo
 
   it("the button names follow `labels`", () => {
     const { getByRole } = renderKapi(
-      <KapiTabs items={tabs} labels={{ next: "More tabs", previous: "Earlier tabs" }} />
+      <KapiTabs items={tabs} overflow="scroll" labels={{ next: "More tabs", previous: "Earlier tabs" }} />
     );
     expect(getByRole("button", { name: "More tabs" })).toBeInTheDocument();
   });
