@@ -68,3 +68,10 @@
     background: none;
   }
 }
+
+/* How far the end marker of a `KapiStack fill` may shift (`layout-primitives.css`): the content's
+   bottom padding is never under 14px (`styles/shell.css`), so 12px never adds scroll to a page that
+   does not overflow. */
+.kapi > .kapi-content {
+  --kapi-fill-end: var(--kapi-space-6);
+}
