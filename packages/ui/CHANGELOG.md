@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.31.0 — 2026-12-15
+
+### Agregado
+
+- **`KapiCommandPalette` busca también en el servidor.** `onQueryChange` avisa cada cambio del texto, `loading` muestra la espera (spinner en lugar de la lupa, `aria-busy`, aviso `labels.searching`, clave nueva, y sin «Sin resultados» mientras busca) y un grupo con `remote: true` muestra sus comandos tal como llegan, sin volver a filtrarlos por el texto. Sirve para sumar personas o expedientes a la paleta que ya lleva a las pantallas.
+
 ## 2.30.0 — 2026-12-15
 
 ### Agregado

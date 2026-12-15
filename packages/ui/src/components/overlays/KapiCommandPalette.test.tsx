@@ -172,4 +172,48 @@ describe("KapiCommandPalette (DOM)", () => {
     await user.keyboard("zzz");
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  describe("búsqueda en el servidor", () => {
+    const people = (commands: KapiCommandGroup["commands"]): KapiCommandGroup[] => [
+      ...makeGroups(),
+      { id: "personas", label: "Personas", remote: true, commands }
+    ];
+
+    it("avisa cada cambio del texto con `onQueryChange`", async () => {
+      const onQueryChange = vi.fn();
+      const { user } = renderKapi(
+        <KapiCommandPalette open onClose={() => {}} groups={makeGroups()} onQueryChange={onQueryChange} />
+      );
+      await user.type(combobox(), "an");
+      expect(onQueryChange.mock.calls).toEqual([["a"], ["an"]]);
+    });
+
+    it("un grupo `remote` no se filtra por el texto y se elige con el teclado", async () => {
+      const onSelect = vi.fn();
+      const { user } = renderKapi(
+        <KapiCommandPalette
+          open
+          onClose={() => {}}
+          groups={people([{ id: "p1", label: "Paz, Ana", onSelect }])}
+        />
+      );
+      await user.type(combobox(), "30111222");
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Paz, Ana"]);
+      await user.keyboard("{Enter}");
+      expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    it("mientras busca lo dice y no afirma que no hay resultados", async () => {
+      const ui = (loading: boolean) => (
+        <KapiCommandPalette open onClose={() => {}} groups={[]} loading={loading} />
+      );
+      const { container, rerender } = renderKapi(ui(true));
+      expect(screen.queryByText("Sin resultados")).toBeNull();
+      expect(await screen.findByText("Buscando…")).toBeInTheDocument();
+      expect(combobox()).toHaveAttribute("aria-busy", "true");
+      expect(await axe(container)).toHaveNoViolations();
+      rerender(ui(false));
+      expect(await screen.findByText("Sin resultados")).toBeInTheDocument();
+    });
+  });
 });

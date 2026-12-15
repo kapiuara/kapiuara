@@ -75,6 +75,11 @@ describe("filterGroups", () => {
   it("returns empty when nothing matches", () => {
     expect(filterGroups(groups, "zzz")).toEqual([]);
   });
+  it("keeps every command of a remote group, and still drops it when it is empty", () => {
+    const remote = { id: "people", remote: true, commands: [cmd("p1", "Ana Paz")] };
+    expect(filterGroups([remote], "30111222")).toEqual([remote]);
+    expect(filterGroups([{ ...remote, commands: [] }], "30111222")).toEqual([]);
+  });
 });
 
 describe("flattenNavigable", () => {

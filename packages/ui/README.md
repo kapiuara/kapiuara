@@ -2885,6 +2885,26 @@ queda sólo la lupa. Va en la zona `search` de `KapiAppBar`.
 />
 ```
 
+### Paleta de comandos con resultados del servidor
+
+`KapiCommandPalette` filtra sola los comandos que recibe. Para sumar lo que sólo sabe el servidor, la app
+escucha `onQueryChange`, espera a que se deje de escribir y pasa los resultados en un grupo `remote`:
+
+```tsx
+<KapiCommandPalette
+  open={open}
+  onClose={cerrar}
+  onQueryChange={setTexto}
+  loading={buscando}
+  groups={[
+    { id: "ir", label: "Ir a", commands: pantallas },
+    { id: "personas", label: "Personas", remote: true, commands: personas }
+  ]}
+/>
+```
+
+`remote` evita que se vuelvan a filtrar: una persona encontrada por su documento no lo lleva en el nombre.
+
 ### Grupo de controles: `KapiFieldset`
 
 Un `<fieldset>` sin borde, relleno ni margen (y sin el ancho mínimo que le pone el navegador). Sirve
