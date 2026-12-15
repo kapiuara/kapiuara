@@ -32,6 +32,16 @@
   a.kapi-ctxitem {
     text-decoration: none;
   }
+  /* Hover de los ítems y recientes del panel: el encabezado de un grupo lo tenía y los ítems no,
+     así que el panel respondía a medias. El activo lo pinta el indicador deslizante. */
+  .kapi-ctxitem,
+  .kapi-ctxrec {
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-ctxitem:hover:not(.kapi-ctxitem--on, :disabled, [aria-disabled="true"]),
+  .kapi-ctxrec:hover:not(.kapi-ctxrec--on, :disabled, [aria-disabled="true"]) {
+    background: var(--kapi-surface);
+  }
   .kapi-ctxitem--link .kapi-ctxitem__main {
     flex: 1;
   }
