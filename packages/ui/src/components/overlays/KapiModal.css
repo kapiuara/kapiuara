@@ -30,8 +30,12 @@
   outline: none;
 }
 
-/* Cerrar flotante cuando no hay header (KapiConfirm). */
-.kapi .kapi-modal__x--float {
+/* Cerrar flotante cuando no hay header (KapiConfirm). Lleva las dos clases a propósito: con
+   puntero grueso, `touch.css` le pone `position: relative` a `.kapi-modal__x` (para su área táctil
+   invisible) con la misma especificidad que tenía esta regla, y ganaba por orden de hojas. La X
+   volvía al flujo, arriba a la izquierda, y el `inset-inline-end` la corría 14px más afuera del
+   borde: en el celular quedaba cortada. `absolute` también sirve de ancla al área táctil. */
+.kapi .kapi-modal__x.kapi-modal__x--float {
   position: absolute;
   top: 14px;
   inset-inline-end: 14px;
