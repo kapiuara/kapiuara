@@ -25,6 +25,28 @@ const makeSections = (): KapiContextPanelSection[] => [
 ];
 
 describe("KapiContextPanel (DOM)", () => {
+  it("un ítem con segunda línea conserva su ícono; con iniciales ganan las iniciales", () => {
+    renderKapi(
+      <KapiContextPanel
+        title="Recientes"
+        sections={[
+          {
+            id: "r",
+            items: [
+              { id: "a", label: "Ana", detail: "Doc. 1", icon: <svg data-testid="icono-a" /> },
+              { id: "b", label: "Beto", detail: "Doc. 2", initials: "B", icon: <svg data-testid="icono-b" /> }
+            ]
+          }
+        ]}
+      />
+    );
+    const avatar = screen.getByTestId("icono-a").parentElement;
+    expect(avatar).toHaveClass("kapi-ctxrec__av");
+    expect(avatar).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("button", { name: /Ana/ })).toContainElement(avatar);
+    expect(screen.queryByTestId("icono-b")).toBeNull();
+  });
+
   it("es un aside nombrado con el ítem activo marcado con aria-current=page", () => {
     renderKapi(<KapiContextPanel title="Alumno" sections={makeSections()} activeId="legajo" />);
     expect(screen.getByRole("complementary", { name: "Panel contextual" })).toBeInTheDocument();

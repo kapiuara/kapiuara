@@ -186,6 +186,41 @@ describe("KapiSplit collapse hide", () => {
   });
 });
 
+describe("KapiSplit stickySide", () => {
+  it("marca la raíz sólo cuando se pide", () => {
+    renderKapi(
+      <>
+        <KapiSplit side="Índice" stickySide data-testid="fijo" />
+        <KapiSplit side="Índice" data-testid="suelto" />
+      </>
+    );
+    expect(screen.getByTestId("fijo")).toHaveClass("kapi-splitx--sticky");
+    expect(screen.getByTestId("suelto")).not.toHaveClass("kapi-splitx--sticky");
+  });
+
+  // jsdom no aplica CSS: se fija la regla. Se pega la CELDA (no lo de adentro, que no tiene recorrido).
+  it("pega la columna con un alto tope y scrollea lo de adentro", () => {
+    const side = /\.kapi-splitx--sticky > \.kapi-splitx > \.kapi-splitx-side \{([^}]*)\}/.exec(CSS);
+    expect(side?.[1]).toMatch(/position: sticky;/);
+    expect(side?.[1]).toMatch(/max-height: calc\(/);
+    const inner = /\.kapi-splitx--sticky > \.kapi-splitx > \.kapi-splitx-side > \* \{([^}]*)\}/.exec(CSS);
+    expect(inner?.[1]).toMatch(/overflow-y: auto;/);
+  });
+
+  it.each([
+    ["sm", 575],
+    ["md", 767],
+    ["lg", 991],
+    ["xl", 1199]
+  ])("apilada bajo %s deja de estar pegada", (name, px) => {
+    expect(CSS).toMatch(
+      new RegExp(
+        `@container kapi-split \\(max-width: ${px}px\\) \\{\\s*\\.kapi-splitx--sticky\\.kapi-splitx--below-${name} > \\.kapi-splitx > \\.kapi-splitx-side \\{\\s*position: static;\\s*max-height: none;`
+      )
+    );
+  });
+});
+
 describe("KapiSplitFallback", () => {
   it("queda donde la app lo pone dentro del contenido, no arriba de todo", () => {
     renderKapi(

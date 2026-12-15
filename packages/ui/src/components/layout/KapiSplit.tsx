@@ -85,6 +85,13 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * `KapiSplitFallback` dentro del contenido.
    */
   sideFallback?: ReactNode;
+  /**
+   * La columna lateral queda a la vista mientras scrollea el contenido, con el alto de lo visible; lo
+   * que no entra scrollea adentro suyo. Para una navegación de secciones al lado de un contenido
+   * largo. Apilada (`collapseBelow`) vuelve a su lugar. Espera UNA superficie en `side`.
+   * @default false
+   */
+  stickySide?: boolean | undefined;
 };
 
 /**
@@ -101,6 +108,7 @@ export function KapiSplit({
   collapseBelow = "md",
   collapse = "stack",
   sideFallback,
+  stickySide = false,
   className,
   style,
   ref,
@@ -135,6 +143,7 @@ export function KapiSplit({
         solo && "kapi-splitx--solo",
         collapseBelow !== false && `kapi-splitx--below-${collapseBelow}`,
         collapse === "hide" && "kapi-splitx--hide",
+        stickySide && "kapi-splitx--sticky",
         className
       )}
       style={{ ...(vars as CSSProperties), ...style }}
