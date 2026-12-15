@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.32.0 — 2026-12-15
+
+### Agregado
+
+- **`KapiGrid alignControls`.** Los controles de una misma fila quedan a la misma altura aunque sus etiquetas ocupen distinta cantidad de renglones. Cada celda de la grilla es independiente, así que una etiqueta que corta en dos bajaba su control y rompía la línea con sus vecinos, y la librería no tenía con qué resolverlo. Reserva la misma altura de etiqueta para todos los campos de la grilla, en renglones de la propia etiqueta, así la reserva sigue a su tipografía; cuántos renglones sale de `--kapi-grid-label-lines` (default `2`). Es opt-in: cuando ninguna etiqueta corta, la fila queda un renglón más alta.
+
+### Corregido
+
+- **`KapiPageHeader` reacomodaba sus acciones a mitad del colapso.** Al colapsar transicionan el relleno de la cabecera, el tamaño del título y el `gap` de los botones, y el observer que decide cuántas acciones entran miraba ese mismo elemento sin filtrar por ancho: disparaba en cada frame y medía un estado intermedio que no existe. Los anchos quedaban guardados mal, así que las acciones entraban y salían del menú ⋯ en pleno scroll y la cabecera quedaba torcida después de terminar.
 ## 2.31.1 — 2026-12-15
 
 ### Corregido
