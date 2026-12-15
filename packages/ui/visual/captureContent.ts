@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /*
  * Captura una ruta ENTERA, de a pantallas.
@@ -51,6 +51,40 @@ const asentar = (page: Page) =>
       })
   );
 
+type Medida = { ch: number; sh: number };
+
+const medir = (main: Locator): Promise<Medida> =>
+  main.evaluate((el) => ({ ch: el.clientHeight, sh: el.scrollHeight }));
+
+/**
+ * Tope de rondas de `asentar` esperando que el alto deje de moverse. Lo normal es que la primera
+ * ronda ya coincida; el tope existe para que una página que no para de crecer no cuelgue la prueba.
+ */
+const MAX_RONDAS = 10;
+
+/**
+ * Alto del contenido recién cuando dejó de moverse: dos lecturas seguidas iguales, con dos frames
+ * entre una y otra.
+ *
+ * Por qué. Las fotos se reparten sobre `sh - ch` (ver abajo), así que un alto leído antes de tiempo
+ * corre TODAS las pantallas siguientes a la primera. Y la lectura llegaba sin un solo frame de por
+ * medio: tras elegir una pestaña desde «Más», la spec mide enseguida, antes de que corran los
+ * `ResizeObserver` que reacomodan la pestaña elegida y las tablas. Pasó en el CI (corrida
+ * 49449877669, `light-data-tabla--carga-vacio-p2`): el `scrollTop` de la foto fue 386 en vez de
+ * 420, o sea que se leyó un `sh` de 1186 cuando la página asentada mide 1220, y la foto salió 34 px
+ * corrida. En local, sin carga, nunca: el frame llegaba antes que la lectura.
+ */
+const medirAsentado = async (page: Page, main: Locator): Promise<Medida> => {
+  let antes = await medir(main);
+  for (let ronda = 0; ronda < MAX_RONDAS; ronda += 1) {
+    await asentar(page);
+    const ahora = await medir(main);
+    if (ahora.ch === antes.ch && ahora.sh === antes.sh) return ahora;
+    antes = ahora;
+  }
+  return antes;
+};
+
 /** Qué entra en la foto. `main` es el contenido; `page` es el viewport entero. */
 export type CaptureTarget = "main" | "page";
 
@@ -75,10 +109,7 @@ export const captureContent = async (
   const main = page.locator("main.kapi-content");
   const foto = target === "page" ? page : main;
 
-  let { ch, sh } = await main.evaluate((el) => ({
-    ch: el.clientHeight,
-    sh: el.scrollHeight
-  }));
+  let { ch, sh } = await medirAsentado(page, main);
 
   // Un desborde chico se traga agrandando la ventana, no sacando otra foto.
   //
