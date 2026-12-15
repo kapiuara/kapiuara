@@ -816,6 +816,15 @@
   .kapi .kapi-table-shell--cards .kapi-cardsort {
     display: flex;
   }
+  /* Dentro de un `KapiCard flush` nada separaba las tarjetas del borde: el «Ordenar» y cada fila
+     tocaban el contorno. El shell `card` ya trae ese aire; acá lo toman sus hijos (el shell es el
+     contenedor de la query y no puede estilarse a sí mismo). */
+  .kapi :is(.kapi-panelcard--flush) .kapi-table-shell--cards > * {
+    padding: var(--kapi-space-4) var(--kapi-space-4) 0;
+  }
+  .kapi :is(.kapi-panelcard--flush) .kapi-table-shell--cards > :last-child {
+    padding-bottom: var(--kapi-space-4);
+  }
   .kapi .kapi-table-shell--cards {
     .kapi-table2,
     .kapi-table2 tbody,

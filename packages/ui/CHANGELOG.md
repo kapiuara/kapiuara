@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.3 — 2026-12-15
+
+### Corregido
+
+- **Una tabla en tarjetas (`mobileCards`) dentro de un `KapiCard flush` ya no queda pegada al borde.**
+  La tarjeta `flush` no tiene relleno, así que en un teléfono el «Ordenar» y cada fila tocaban el
+  contorno de la tarjeta. Ahora, sólo en modo tarjeta, el orden y el área de filas toman el mismo aire
+  que ya tenía la tabla con `card`. En ancho no cambia nada.
+- **La X de `KapiConfirm` (y de `KapiSplitModal` sin cabecera) vuelve arriba a la derecha.** Una regla
+  de la base que da a la X su área táctil invisible le ponía `position: relative` con la misma
+  especificidad que la regla que la hace flotar, y ganaba por el orden de las hojas: la X caía al flujo,
+  arriba a la izquierda, corrida hacia afuera del borde y cortada en el celular.
+
 ## 2.29.2 — 2026-12-14
 
 ### Corregido
