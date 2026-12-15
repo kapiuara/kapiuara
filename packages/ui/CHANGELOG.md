@@ -4,6 +4,7 @@
 
 ### Agregado
 
+- **`KapiCard nested`.** Una card DENTRO de otra queda sin sombra y con un borde de línea fina, para que se lea como una subdivisión y no como otra capa flotando encima: dos sombras encimadas se ven como un borde sucio, y tres como suciedad a secas. Trae su borde él solo, así que no hace falta sumarle `bordered`; el mismo `--kapi-card-border` cambia los dos. Reemplaza el `style={{ boxShadow: "none" }}` que las apps venían poniendo a mano.
 - **`KapiGrid alignControls`.** Los controles de una misma fila quedan a la misma altura aunque sus etiquetas ocupen distinta cantidad de renglones. Cada celda de la grilla es independiente, así que una etiqueta que corta en dos bajaba su control y rompía la línea con sus vecinos, y la librería no tenía con qué resolverlo. Reserva la misma altura de etiqueta para todos los campos de la grilla, en renglones de la propia etiqueta, así la reserva sigue a su tipografía; cuántos renglones sale de `--kapi-grid-label-lines` (default `2`). Es opt-in: cuando ninguna etiqueta corta, la fila queda un renglón más alta.
 
 ### Corregido
