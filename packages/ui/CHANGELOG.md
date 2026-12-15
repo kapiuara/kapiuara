@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.29.4 — 2026-12-15
+
+### Corregido
+
+- **Los ítems del panel (`KapiPanelItem`, `KapiNavPanel`, `KapiContextPanel`) no respondían al pasar el puntero.** Sólo el encabezado de un grupo (`KapiPanelGroup`) tenía hover, así que en un mismo panel unas filas se pintaban y otras no. Ahora los ítems y los recientes que no están activos toman `--kapi-surface` al pasar el puntero; el activo lo sigue pintando el indicador deslizante.
+
 ## 2.29.3 — 2026-12-15
 
 ### Corregido
