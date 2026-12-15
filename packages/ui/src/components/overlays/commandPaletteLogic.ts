@@ -16,6 +16,8 @@ export type CommandLike = {
 export type GroupLike<C extends CommandLike> = {
   id: string;
   commands: readonly C[];
+  /** Already matched by the server: the query does not filter it again. */
+  remote?: boolean | undefined;
 };
 
 /** Text of a ReactNode-ish label: strings and numbers only; anything else yields "". */
@@ -37,14 +39,16 @@ export const matchesCommand = (command: CommandLike, query: string): boolean => 
   return q.split(/\s+/).every((term) => haystack.includes(term));
 };
 
-/** Keep only matching commands; drop groups left without matches (so their label is hidden). */
+/** Keep only matching commands (all of them in a `remote` group); drop groups left without matches (so their label is hidden). */
 export const filterGroups = <C extends CommandLike, G extends GroupLike<C>>(
   groups: readonly G[],
   query: string
 ): Array<G & { commands: C[] }> => {
   const result: Array<G & { commands: C[] }> = [];
   for (const group of groups) {
-    const commands = group.commands.filter((c) => matchesCommand(c, query));
+    const commands = group.remote
+      ? [...group.commands]
+      : group.commands.filter((c) => matchesCommand(c, query));
     if (commands.length > 0) result.push({ ...group, commands });
   }
   return result;

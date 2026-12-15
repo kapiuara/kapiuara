@@ -19,6 +19,8 @@ import { COMMAND_PALETTE_SLOTS as SLOTS } from "./commandPaletteSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { KapiSpinner } from "../feedback/KapiSpinner";
+import { useDelayedBusy } from "../inputs/useDelayedBusy";
 
 /** Partes de `KapiCommandPalette` que acepta `classNames` (`root` es el `<dialog>`; `item` cada comando). */
 export type KapiCommandPaletteClassNames = KapiClassNames<"commandPalette">;
@@ -42,6 +44,12 @@ export type KapiCommandGroup = {
   /** Título de la sección ("IR A", "Módulos"…). Se muestra sólo si el grupo tiene resultados. */
   label?: ReactNode;
   commands: KapiCommand[];
+  /**
+   * Sus comandos ya vienen buscados por el servidor (con `onQueryChange`): se muestran todos, sin
+   * volver a filtrarlos por el texto. Así aparece quien coincidió por un dato que el `label` no dice.
+   * @default false
+   */
+  remote?: boolean | undefined;
 };
 
 /** `className`/`style`/`id` (`KapiRootProps`) van al `<dialog>` `.kapi-cmdk` (la tarjeta de la paleta). */
@@ -52,6 +60,14 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   onClose: (reason: KapiCloseReason) => void;
   /** Secciones de comandos, en orden; la búsqueda filtra dentro de cada una. */
   groups: readonly KapiCommandGroup[];
+  /** Cada cambio del texto buscado, para pedir resultados al servidor y sumarlos en un grupo `remote`. */
+  onQueryChange?: ((query: string) => void) | undefined;
+  /**
+   * Hay una búsqueda en curso en el servidor: un spinner reemplaza a la lupa, el campo toma
+   * `aria-busy`, un aviso para lectores dice `labels.searching` y no se afirma que no hay resultados.
+   * @default false
+   */
+  loading?: boolean | undefined;
   /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
   placeholder?: string | undefined;
   /** Texto sin resultados. Gana sobre `labels.empty` ("Sin resultados"). */
@@ -66,12 +82,19 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
 
 export const DEFAULT_FOOTER_HINT = "↑↓ para moverte · Enter para ir · Esc para cerrar";
 
-export type KapiCommandPaletteLabels = { placeholder: string; empty: string; footerHint: string };
+export type KapiCommandPaletteLabels = {
+  placeholder: string;
+  empty: string;
+  footerHint: string;
+  /** Aviso para lectores mientras `loading`. */
+  searching: string;
+};
 
 export const DEFAULT_COMMAND_PALETTE_LABELS: KapiCommandPaletteLabels = {
   placeholder: "Buscar o ir a…",
   empty: "Sin resultados",
-  footerHint: DEFAULT_FOOTER_HINT
+  footerHint: DEFAULT_FOOTER_HINT,
+  searching: "Buscando…"
 };
 
 type Entry = KapiCommand & CommandLike;
@@ -79,6 +102,8 @@ type Entry = KapiCommand & CommandLike;
 const PaletteDialog = ({
   onClose,
   groups,
+  onQueryChange,
+  loading,
   placeholder: placeholderProp,
   emptyMessage,
   footerHint: footerHintProp,
@@ -99,6 +124,7 @@ const PaletteDialog = ({
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const busy = useDelayedBusy(loading === true);
 
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: () => onClose("escape") });
   const dialogRefs = useMergedRefs(ref, dialogRefProp);
@@ -178,7 +204,13 @@ const PaletteDialog = ({
       {...backdrop}
     >
       <div {...slot(SLOTS, "search", classNames)}>
-        <Search size={17} strokeWidth={2.2} aria-hidden="true" {...slot(SLOTS, "searchIcon", classNames)} />
+        {busy ? (
+          <span {...slot(SLOTS, "searchIcon", classNames)} aria-hidden="true">
+            <KapiSpinner size="xs" decorative />
+          </span>
+        ) : (
+          <Search size={17} strokeWidth={2.2} aria-hidden="true" {...slot(SLOTS, "searchIcon", classNames)} />
+        )}
         <input
           data-autofocus
           type="text"
@@ -192,10 +224,12 @@ const PaletteDialog = ({
           spellCheck={false}
           placeholder={placeholder}
           aria-label={placeholder}
+          aria-busy={busy || undefined}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
             setActiveIndex(0);
+            onQueryChange?.(e.target.value);
           }}
           onKeyDown={handleKeyDown}
         />
@@ -268,7 +302,12 @@ const PaletteDialog = ({
         inválido: lo reporta axe como `aria-required-children`. El listbox se sigue dibujando
         vacío para que el `aria-controls` del campo nunca apunte a un id que no existe.
       */}
-      {visibleGroups.length === 0 && (
+      {loading !== undefined && (
+        <span role="status" aria-live="polite" className="kapi-sr-only">
+          {busy ? tx.searching : ""}
+        </span>
+      )}
+      {visibleGroups.length === 0 && !loading && !busy && (
         <div {...slot(SLOTS, "empty", classNames)} role="status">
           {emptyLabel}
         </div>
@@ -284,6 +323,9 @@ const PaletteDialog = ({
  * Panel flotante centrado sobre `<dialog>` nativo (`showModal()`): top-layer, focus trap, Escape y
  * restauración de foco los da el navegador. Búsqueda por subcadena sobre el texto del `label` y los
  * `keywords`; resultados agrupados; ↑/↓ recorren los comandos de todos los grupos, Enter elige.
+ *
+ * Para buscar además en el servidor (personas, expedientes): `onQueryChange` avisa el texto, `loading`
+ * muestra la espera y los resultados van en un grupo `remote`, que no se vuelve a filtrar.
  *
  * PERMISOS: es puramente presentacional. La app debe pasar SÓLO los comandos que el usuario puede ver
  * (filtrados upstream con su propio motor de permisos); la paleta no valida ni oculta nada por sí misma.
