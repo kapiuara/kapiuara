@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -234,6 +234,38 @@ describe("KapiSearchChip (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
     const off = renderKapi(<Controlled initial="ana" disabled />);
     expect(await axe(off.container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiSearchChip con una búsqueda en curso (`loading`)", () => {
+  const spinner = (c: HTMLElement) => c.querySelector(".kapi-searchchip .kapi-spinner");
+  const lens = (c: HTMLElement) => c.querySelector("svg.kapi-searchchip__icon");
+
+  it("cambia la lupa por el disco, lo avisa y deja seguir escribiendo y limpiar", async () => {
+    const { user, container } = renderKapi(<Controlled loading initial="an" />);
+    // Como `KapiInput`: recién a los 150 ms, para que una respuesta rápida no parpadee.
+    expect(spinner(container)).toBeNull();
+    await waitFor(() => expect(spinner(container)).not.toBeNull());
+    expect(lens(container)).toBeNull();
+    expect(field()).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("Buscando…");
+    await user.type(field(), "a");
+    expect(field()).toHaveValue("ana");
+    expect(clearButton()).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin la prop sigue la lupa y no hay región de estado", () => {
+    const { container } = renderKapi(<Controlled />);
+    expect(spinner(container)).toBeNull();
+    expect(lens(container)).not.toBeNull();
+    expect(field()).not.toHaveAttribute("aria-busy");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("el aviso sale de `labels`", async () => {
+    renderKapi(<Controlled loading labels={{ searching: "Consultando" }} />);
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Consultando"));
   });
 });
 

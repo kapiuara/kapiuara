@@ -36,6 +36,7 @@ import type { KapiTone } from "../tone";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
+import { present } from "../inputs/inputLogic";
 import { CONTEXT_PANEL_SLOTS } from "./contextPanelSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -49,7 +50,7 @@ export type KapiContextPanelItem<Id extends string = string> = {
   detail?: ReactNode;
   /** Iniciales de un avatar a la izquierda. */
   initials?: string | undefined;
-  /** Ícono (lucide-react) a la izquierda de la etiqueta. */
+  /** Ícono (lucide-react) a la izquierda de la etiqueta. Con `detail` va en el círculo del avatar; si hay `initials`, ganan ellas. */
   icon?: ReactNode;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
@@ -210,10 +211,19 @@ const ItemView = <Id extends string>({
   if (rich) {
     const recent = (
       <>
-        {item.initials !== undefined && (
+        {item.initials !== undefined ? (
           <span {...slot(CONTEXT_PANEL_SLOTS, "recentAvatar", classNames, "kapi-ctxrec__av--tone")}>
             {item.initials}
           </span>
+        ) : (
+          present(item.icon) && (
+            <span
+              {...slot(CONTEXT_PANEL_SLOTS, "recentAvatar", classNames, "kapi-ctxrec__av--tone")}
+              aria-hidden="true"
+            >
+              {item.icon}
+            </span>
+          )
         )}
         <span {...slot(CONTEXT_PANEL_SLOTS, "recentText", classNames)}>
           <span {...slot(CONTEXT_PANEL_SLOTS, "recentName", classNames)}>{item.label}</span>

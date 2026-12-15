@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.30.0 — 2026-12-15
+
+### Agregado
+
+- **`KapiSearchChip loading`.** Mientras se busca en el servidor, un spinner chico reemplaza a la lupa, el campo toma `aria-busy` y un aviso para lectores dice `labels.searching` (clave nueva, «Buscando…»). Mismos tiempos que `KapiInput loading`: una respuesta rápida no parpadea. Reemplaza el `KapiSpinner` que las apps ponían al lado.
+- **`KapiSplit stickySide`.** La columna lateral queda a la vista mientras scrollea el contenido, con el alto de lo visible y su propio scroll. Apilada vuelve a su lugar. Es para una navegación de secciones al lado de un contenido largo.
+
+### Corregido
+
+- **Un ítem de `KapiContextPanel` con segunda línea (`detail`) perdía su `icon`.** Ahora va en el círculo del avatar; con `initials` siguen ganando las iniciales.
+
 ## 2.29.4 — 2026-12-15
 
 ### Corregido
