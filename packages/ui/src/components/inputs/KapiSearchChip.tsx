@@ -16,6 +16,8 @@ import { useControllableState } from "../../hooks/useControllableState";
 import "./KapiSearchChip.css";
 import { slot } from "../slotsLogic";
 import { SEARCH_CHIP_SLOTS } from "./searchChipSlots";
+import { useDelayedBusy } from "./useDelayedBusy";
+import { KapiSpinner } from "../feedback/KapiSpinner";
 import type { KapiClassNames } from "../slotCatalog";
 
 export type KapiSearchChipLabels = {
@@ -25,6 +27,8 @@ export type KapiSearchChipLabels = {
   search: string;
   /** Nombre accesible del botón que vacía el campo. */
   clear: string;
+  /** Aviso para lectores mientras `loading`. */
+  searching: string;
 };
 
 /*
@@ -32,12 +36,13 @@ export type KapiSearchChipLabels = {
  * `hasOwnProperty`…), y no es cosmético: `KapiFacetedSearchLabels` tiene una clave `valueOf` y por
  * eso un override parcial de esa clave NO tipea. `KapiLabelsOverride<L>` es un mapped type con
  * todas las claves opcionales, así que `{ valueOf: "…" }` se compara contra el `valueOf` heredado
- * de `Object` —una función— y choca. Las tres claves de acá son nombres propios del dominio.
+ * de `Object` —una función— y choca. Las claves de acá son nombres propios del dominio.
  */
 export const DEFAULT_SEARCH_CHIP_LABELS: KapiSearchChipLabels = {
   placeholder: "Buscar…",
   search: "Buscar",
-  clear: "Limpiar la búsqueda"
+  clear: "Limpiar la búsqueda",
+  searching: "Buscando…"
 };
 
 /** Partes de `KapiSearchChip` que acepta `classNames`. */
@@ -74,6 +79,12 @@ export type KapiSearchChipProps = Omit<
   onSubmit?: ((value: string) => void) | undefined;
   /** Apaga el campo y esconde el botón de limpiar; la caja se pinta como un chip de `KapiDropdown` deshabilitado. @default false */
   disabled?: boolean | undefined;
+  /**
+   * Hay una búsqueda en curso en el servidor: un spinner chico reemplaza a la lupa, el `<input>` toma
+   * `aria-busy` y un aviso para lectores dice `labels.searching`. Mismos tiempos que `KapiInput`: se
+   * muestra a los 150 ms y dura al menos 300 ms, así una respuesta rápida no parpadea.
+   */
+  loading?: boolean | undefined;
   /** Textos fijos (clave `searchChip`). */
   labels?: KapiLabelsOverride<KapiSearchChipLabels> | undefined;
   /** Clase de la caja visible (la que ocupa el lugar en la fila de filtros), no del `<input>`. */
@@ -142,6 +153,7 @@ export const KapiSearchChip = ({
   onChange,
   onSubmit,
   disabled = false,
+  loading,
   placeholder,
   "aria-label": ariaLabel,
   labels,
@@ -154,6 +166,7 @@ export const KapiSearchChip = ({
 }: KapiSearchChipProps) => {
   const tx = useLabels("searchChip", DEFAULT_SEARCH_CHIP_LABELS, labels);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const busy = useDelayedBusy(loading === true);
   // El aviso lleva el evento, así que el hook sólo guarda el texto (sin su `onChange`).
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? "");
 
@@ -200,12 +213,18 @@ export const KapiSearchChip = ({
 
   return (
     <div className={searchChipClasses({ disabled, className })} style={style} onMouseDown={focusFromBox}>
-      <Search
-        {...slot(SEARCH_CHIP_SLOTS, "icon", classNames)}
-        size={15}
-        strokeWidth={1.9}
-        aria-hidden="true"
-      />
+      {busy ? (
+        <span {...slot(SEARCH_CHIP_SLOTS, "icon", classNames)} aria-hidden="true">
+          <KapiSpinner size="xs" decorative />
+        </span>
+      ) : (
+        <Search
+          {...slot(SEARCH_CHIP_SLOTS, "icon", classNames)}
+          size={15}
+          strokeWidth={1.9}
+          aria-hidden="true"
+        />
+      )}
       <input
         {...inputRest}
         ref={setRefs}
@@ -215,6 +234,7 @@ export const KapiSearchChip = ({
         aria-label={accessibleName}
         placeholder={placeholderText}
         disabled={disabled}
+        aria-busy={busy || inputRest["aria-busy"]}
         value={value}
         onChange={(event) => {
           setValue(event.target.value);
@@ -231,6 +251,11 @@ export const KapiSearchChip = ({
         >
           <X size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
+      )}
+      {loading !== undefined && (
+        <span role="status" aria-live="polite" className="kapi-sr-only">
+          {busy ? tx.searching : ""}
+        </span>
       )}
     </div>
   );
