@@ -4,6 +4,11 @@ Monorepo pnpm con los paquetes compartidos del ecosistema.
 
 > La marca es `kapiuara`. Su significado, las fuentes y la evidencia de disponibilidad están en `BRANDING.md`. `@kapiuara/ui` está publicado en npm (`0.1.0`, público); `@kapiuara/access` y `@kapiuara/tokens` siguen `private: true`.
 
+## Documentación
+
+El índice de toda la documentación —guías, lo que viene y lo hecho (un documento por feature en
+`odd/tasks/`)— está en [`docs/README.md`](./docs/README.md).
+
 ## Paquetes
 
 - `packages/ui` (`@kapiuara/ui`): design system (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/kapi.css`.
