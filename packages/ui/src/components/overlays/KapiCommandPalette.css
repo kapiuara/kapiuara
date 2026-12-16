@@ -53,8 +53,10 @@
     font-size: var(--kapi-fs-lg);
     font-weight: 700;
   }
+  /* Peso 400 contra el 700 del campo: a 700 la sugerencia se leía como una consulta ya tipeada. */
   .kapi-cmdk__input::placeholder {
     color: var(--kapi-muted);
+    font-weight: 400;
   }
   .kapi-cmdk__list {
     flex: 1;

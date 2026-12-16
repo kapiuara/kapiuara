@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## 2.32.0 — 2026-12-15
+## 2.32.0 — 2026-12-16
 
 ### Agregado
 
@@ -10,6 +10,8 @@
 ### Corregido
 
 - **`KapiPageHeader` reacomodaba sus acciones a mitad del colapso.** Al colapsar transicionan el relleno de la cabecera, el tamaño del título y el `gap` de los botones, y el observer que decide cuántas acciones entran miraba ese mismo elemento sin filtrar por ancho: disparaba en cada frame y medía un estado intermedio que no existe. Los anchos quedaban guardados mal, así que las acciones entraban y salían del menú ⋯ en pleno scroll y la cabecera quedaba torcida después de terminar.
+- **El texto de sugerencia de los campos se leía como un dato ya cargado.** Los campos escriben su valor en peso 600 y la sugerencia sólo pisaba el color, así que a igual peso y tamaño «2018» o «Técnico mecánico electricista» pasaban por valores del formulario. Ahora las siete piezas de sugerencia de la librería declaran `font-weight: 400`: `KapiInput` (y con él `KapiTextarea`), `KapiSelect`, el campo con adornos, `KapiTagInput`, `KapiSearchChip`, `KapiFacetedSearch` y `KapiCommandPalette`, que venía en 700. **El color no se aclaró, y no es un olvido:** `--kapi-muted-2` mide 5,14:1 sobre `--kapi-bg`, la superficie clara más oscura y por lo tanto la que manda, y el siguiente paso de la rampa cae a 4,48:1, abajo de AA. Lo que la rampa de énfasis de `tokens.css` ya decía: desde `ink-3` la diferencia la termina de hacer el peso, no el color.
+
 ## 2.31.1 — 2026-12-15
 
 ### Corregido

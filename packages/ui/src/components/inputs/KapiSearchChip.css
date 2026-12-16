@@ -58,8 +58,10 @@
     color: var(--kapi-ink);
     appearance: none;
   }
+  /* Declarado, no heredado: ver `.kapi-input::placeholder` en `styles/kapi.css`. */
   .kapi-searchchip__input::placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   /* Apagado hereda el gris de la caja: a tinta plena el contraste diría "esto se puede tocar",
      que es el mismo arreglo que `KapiSelect.css` le hace al valor del chip apagado. */

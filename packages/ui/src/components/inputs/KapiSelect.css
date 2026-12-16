@@ -224,8 +224,10 @@
   .kapisel__single {
     color: var(--kapi-ink);
   }
+  /* Peso 400 contra el 600 de la caja: ver `.kapi-input::placeholder` en `styles/kapi.css`. */
   .kapisel__placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   .kapisel__input {
     box-sizing: border-box;
