@@ -5,13 +5,20 @@
     margin-bottom: -1px;
     pointer-events: none;
   }
+  /* En reposo el header no pinta nada: toma el fondo de la superficie que lo contiene. Antes pintaba
+     `--kapi-card` SIEMPRE, y sobre una página de `--kapi-bg` eso es una banda blanca suelta —sin
+     borde ni sombra, porque las dos aparecen recién al colapsar—, o sea una superficie distinta del
+     resto de la pantalla sin ningún borde que la explique. Medido en un front real: el header daba
+     rgb(255,255,255) dentro de un contenedor de rgb(244,242,251), sin ninguna card en el medio.
+     El fondo opaco lo necesita el header PEGADO, no el que está en reposo, y para eso está
+     `--stuck`. Dentro de una card el resultado no cambia: el fondo que hereda ya es `--kapi-card`. */
   .kapi-pageheader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--kapi-space-8);
     padding: var(--kapi-space-10) var(--kapi-space-12);
-    background: var(--kapi-card);
+    background: transparent;
     border-bottom: 1px solid transparent;
     box-shadow: none;
     /* El tamaño anima, y la aritmética es lo que evita el salto de scroll. Al colapsar el header
@@ -133,6 +140,27 @@
   }
   .kapi-pageheader--collapsed {
     padding: var(--kapi-space-4) var(--kapi-space-12);
+    border-bottom-color: var(--kapi-border);
+    box-shadow: var(--kapi-shadow-header);
+  }
+  /*
+   * Pegado al tope: recién acá la banda opaca, el borde y la sombra, porque recién acá hay contenido
+   * pasando por debajo. Sin fondo opaco se leería el contenido a través del título.
+   *
+   * Es una clase aparte de `--collapsed` y no la misma, aunque hoy casi siempre vayan juntas: se
+   * puede pedir `sticky` con `collapseOnScroll={false}` (un header que se pega sin achicarse), y esa
+   * combinación nunca recibe `--collapsed`. Atándole la banda al colapso, ese header se quedaba
+   * transparente mientras está pegado, que es el único estado donde el fondo es obligatorio.
+   *
+   * Repite el borde y la sombra de `--collapsed` a propósito: `--collapsed` las sigue necesitando por
+   * su cuenta para el caso inverso (colapsar sin estar pegado). Son los mismos valores, así que
+   * superpuestas no se pelean.
+   *
+   * Va ANTES de `--plain` y `--hero`: las tres tienen la misma especificidad y el orden decide.
+   * `--plain` además usa doble clase, así que gana siempre y se queda sin fondo como corresponde.
+   */
+  .kapi-pageheader--stuck {
+    background: var(--kapi-card);
     border-bottom-color: var(--kapi-border);
     box-shadow: var(--kapi-shadow-header);
   }

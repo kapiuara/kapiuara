@@ -471,6 +471,8 @@ export function KapiPageHeader({
     (back !== undefined || hasLeading) && "kapi-pageheader--lead",
     back !== undefined && hasCrumbs && "kapi-pageheader--crumbs",
     isCollapsed && "kapi-pageheader--collapsed",
+    // Pegado al tope, colapse o no: de acá sale la banda opaca. Ver el porqué en el CSS.
+    sticky && collapsed && "kapi-pageheader--stuck",
     className
   ]
     .filter(Boolean)
@@ -478,9 +480,14 @@ export function KapiPageHeader({
 
   return (
     <>
-      {/* Sin colapso no hace falta: y en una columna flex con `gap` el centinela de 1px es un ítem
-          más, que suma un `gap` arriba de la cabecera y corre una banda con margen negativo. */}
-      {collapseOnScroll && <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />}
+      {/* Ni pegado ni colapsando no hace falta: y en una columna flex con `gap` el centinela de 1px es
+          un ítem más, que suma un `gap` arriba de la cabecera y corre una banda con margen negativo.
+          Con `sticky` sí hace falta aunque no colapse: es la ÚNICA fuente de la señal «está pegado»,
+          y de ella sale el fondo opaco de la barra. `hero` y `plain` siguen sin centinela: arrancan
+          sin `sticky` y sin colapso, así que la condición les da falso igual. */}
+      {(collapseOnScroll || sticky) && (
+        <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
+      )}
       <header
         {...rest}
         ref={headerRefs}
