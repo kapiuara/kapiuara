@@ -222,6 +222,21 @@
   grid-row: 3;
 }
 
+/* Centrado sin texto de presentación: la columna del texto quedaba reservada y vacía, y el formulario
+   corrido a la derecha. Sin `copy` esa columna no mide nada y el formulario va al centro de la página.
+   Sólo en escritorio: en el celular ya es una columna. */
+@media (min-width: 769px) {
+  .kapi .kapi-auth--centered:not(:has(.kapi-auth__copy)) {
+    grid-template-columns:
+      minmax(var(--kapi-space-12), 1fr) 0
+      minmax(0, var(--kapi-authlayout-form-width, 26rem)) minmax(var(--kapi-space-12), 1fr);
+    column-gap: 0;
+  }
+  .kapi .kapi-auth--centered:not(:has(.kapi-auth__copy)) .kapi-auth__band {
+    column-gap: 0;
+  }
+}
+
 /* Celular: una columna, la banda arriba y compacta (marca y texto en un bloque corto). Mismo
    corte que el shell (`SHELL_MOBILE_QUERY`). */
 @media (max-width: 768px) {

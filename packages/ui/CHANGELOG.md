@@ -5,6 +5,7 @@
 ### Corregido
 
 - **Un `KapiDateRangePicker` con sus dos fechas ya no tapa el filtro de al lado en `KapiFilterBar layout="grid"`.** El chip medía 337px en una celda de 246px. Ahora llena su celda, y el rango ocupa dos columnas cuando la grilla las tiene, así que las dos fechas se leen enteras. Con una sola columna el texto se corta con «…».
+- **`KapiAuthLayout layout="centered"` sin presentación centra el formulario.** Sin `eyebrow`, `headline`, `lead` ni `aside` la columna del texto quedaba reservada y vacía, y el formulario corrido a la derecha.
 
 ## 2.31.0 — 2026-12-15
 
