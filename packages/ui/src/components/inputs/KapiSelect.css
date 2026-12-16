@@ -75,8 +75,16 @@
     border-color: var(--kapi-danger);
     box-shadow: var(--kapi-ring-danger);
   }
+  /* Apagado: los MISMOS tres tokens que el resto de los campos (`.kapi-input:disabled`,
+     `.kapi-inputbox.is-disabled`), y NO una opacidad. `opacity: 0.55` sobre toda la caja era el
+     único campo de la librería que lo hacía, y traía dos problemas: se leía como un campo a medio
+     cargar en vez de uno bloqueado a propósito, y hundía el contraste de su texto muy por debajo de
+     AA, así que el motivo del bloqueo («Elegí primero un país», escrito en el placeholder o en
+     `help`) quedaba ilegible justo cuando más hace falta leerlo. La opacidad apaga el contenido; lo
+     que corresponde es cambiar la superficie. */
   .kapisel--disabled {
-    opacity: 0.55;
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
     cursor: not-allowed;
     box-shadow: none;
   }
@@ -147,10 +155,9 @@
     border-color: var(--kapi-primary);
     box-shadow: var(--kapi-select-ring);
   }
-  /* Apagado: los MISMOS tokens que el resto de los chips de filtro (`.kapi-searchchip.is-disabled`)
-     y que `.kapi-inputbox.is-disabled`; sin la opacidad del campo. */
+  /* Apagado del chip. Repite el fondo a propósito: el del chip sale de `.kapisel--chip.kapi-filterchip`
+     (0,2,0) y la regla de apagado suelta (0,1,0) no le gana por más que venga después. */
   .kapisel--chip.kapisel--disabled {
-    opacity: 1;
     background: var(--kapi-soft);
     color: var(--kapi-muted);
     cursor: not-allowed;
