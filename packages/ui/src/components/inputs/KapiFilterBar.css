@@ -389,3 +389,32 @@
     margin-inline-start: auto;
   }
 }
+
+/* ---- Fechas en una celda ----
+   El chip de `KapiDatePicker`/`KapiDateRangePicker` es `inline-flex` al ancho de su texto: con las dos
+   fechas medía 337px en una celda de 246px y tapaba el filtro de al lado. Llena su celda, el texto es
+   lo que cede, y el rango ocupa dos columnas cuando la grilla las tiene (la consulta es al ancho de la
+   grilla, no al de la ventana: con el panel abierto una ventana ancha puede dejar una sola). */
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) {
+  container-type: inline-size;
+}
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapi-dp--chip .kapi-dp__field {
+  width: 100%;
+}
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapi-dp--chip .kapi-dp__input {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@container (min-width: 30rem) {
+  .kapi
+    .kapi-filterbar
+    :is(.kapi-filterbar__more, .kapi-filterbar__grid)
+    :is(
+      .kapi-filterbar__item:has(.kapi-dp--range.kapi-dp--chip),
+      .kapi-dp--range.kapi-dp--chip,
+      .kapi-field:has(> .kapi-dp--range.kapi-dp--chip)
+    ) {
+    grid-column: span 2;
+  }
+}

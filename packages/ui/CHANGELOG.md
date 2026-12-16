@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.31.1 — 2026-12-15
+
+### Corregido
+
+- **Un `KapiDateRangePicker` con sus dos fechas ya no tapa el filtro de al lado en `KapiFilterBar layout="grid"`.** El chip medía 337px en una celda de 246px. Ahora llena su celda, y el rango ocupa dos columnas cuando la grilla las tiene, así que las dos fechas se leen enteras. Con una sola columna el texto se corta con «…».
+
 ## 2.31.0 — 2026-12-15
 
 ### Agregado
