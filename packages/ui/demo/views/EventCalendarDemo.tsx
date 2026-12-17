@@ -42,6 +42,7 @@ export const EventCalendarDemo = () => {
           month={mes}
           onMonthChange={setMes}
           onEventClick={(e) => kapiToast.info(e.detail ? `${e.title} · ${e.detail}` : e.title)}
+          onDateClick={(d) => kapiToast.info(`Crear algo el ${d.toLocaleDateString("es")}`)}
         />
       </DemoCard>
 
@@ -72,7 +73,12 @@ export const EventCalendarDemo = () => {
           nombre de cada mes es un botón, porque ver el año sirve justamente para entrar a uno; sin eso habría
           que volver a las flechas y contar.
         </p>
-        <KapiEventCalendar events={EVENTOS} month={MES} defaultView="year" />
+        <KapiEventCalendar
+          events={EVENTOS}
+          month={MES}
+          defaultView="year"
+          onDateClick={(d, { view }) => kapiToast.info(`${d.toLocaleDateString("es")} · vista ${view}`)}
+        />
       </DemoCard>
 
       <DemoCard title="El color es el tipo, y está verificado">

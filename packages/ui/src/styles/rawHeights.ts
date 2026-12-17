@@ -94,6 +94,8 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/data/KapiEventCalendar.css::.kapi-evcal__ev--sigue": "wcag-target",
   "components/data/KapiEventCalendar.css::button.kapi-evcal__ev": "wcag-target",
   "components/data/KapiEventCalendar.css::.kapi-evcal__more": "wcag-target",
+  "components/data/KapiEventCalendar.css::button.kapi-evcal__daynum": "wcag-target",
+  "components/data/KapiEventCalendar.css::button.kapi-evcal__mini-day": "wcag-target",
   "components/data/KapiBarChart.css::.kapi-barchart__swatch": "glyph",
   "components/data/KapiSparkline.css::.kapi-sparkline__last": "glyph",
   // La muestra de color de la leyenda y el punto de la nube: glifos de dato. Crecer con la

@@ -2,9 +2,15 @@ import { useRef, useState, type CSSProperties, type HTMLAttributes, type Ref } f
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { KapiPopover } from "../overlays/KapiPopover";
-import { useKapiLocale, useKapiWeekStart, useLabels } from "../locale/KapiLocaleProvider";
+import {
+  useKapiFormatLocale,
+  useKapiLocale,
+  useKapiWeekStart,
+  useLabels
+} from "../locale/KapiLocaleProvider";
 import type { KapiWeekday } from "../locale/localeLogic";
 import { calendarNames, monthTitle, sameDay, weekdayOrder } from "../inputs/datePickerLogic";
+import { formatDate } from "../../hooks/dateFormat";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
@@ -46,6 +52,8 @@ export type KapiEventCalendarLabels = {
   moreTitle: string;
   /** Cómo se lee un rango en la lista; `{from}` y `{to}` se reemplazan. */
   range: string;
+  /** Nombre accesible del número de un día cuando se puede elegir; `{date}` se reemplaza por la fecha larga. */
+  pickDay: string;
 };
 
 export const DEFAULT_EVENT_CALENDAR_LABELS: KapiEventCalendarLabels = {
@@ -59,7 +67,8 @@ export const DEFAULT_EVENT_CALENDAR_LABELS: KapiEventCalendarLabels = {
   empty: "No hay nada agendado este mes",
   more: "+{n} más",
   moreTitle: "Eventos del {date}",
-  range: "del {from} al {to}"
+  range: "del {from} al {to}",
+  pickDay: "Elegir el {date}"
 };
 
 export type KapiEventCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> & {
@@ -86,6 +95,12 @@ export type KapiEventCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "onSel
    * recibe foco y promete algo que no va a pasar.
    */
   onEventClick?: ((event: KapiCalendarEvent) => void) | undefined;
+  /**
+   * Click en un día de la vista de mes o de año, con la vista de la que vino. SIN esto el número del
+   * día no es un botón. En el mes el botón es el número y no la celda (que ya contiene botones): el
+   * clic en el espacio vacío de la celda también dispara, pero uno en un evento o en «+N» no.
+   */
+  onDateClick?: ((date: Date, meta: { view: KapiEventCalendarView }) => void) | undefined;
   /** Reemplaza textos propios (i18n). */
   labels?: KapiLabelsOverride<KapiEventCalendarLabels> | undefined;
   /** Clases por parte: `classNames={{ day: "mi-dia" }}`. Se suman a las propias. */
@@ -125,6 +140,7 @@ export const KapiEventCalendar = ({
   onViewChange,
   maxPerDay = 2,
   onEventClick,
+  onDateClick,
   labels,
   classNames,
   weekStartsOn: weekStartsOnProp,
@@ -134,6 +150,9 @@ export const KapiEventCalendar = ({
 }: KapiEventCalendarProps) => {
   const text = useLabels("eventCalendar", DEFAULT_EVENT_CALENDAR_LABELS, labels);
   const nombres = calendarNames(useKapiLocale());
+  const formatLocale = useKapiFormatLocale();
+  const fechaLarga = (d: Date) => formatDate(d, formatLocale, { dateStyle: "full" });
+  const nombreDia = (d: Date) => text.pickDay.replace("{date}", fechaLarga(d));
   const weekStartsOn = useKapiWeekStart(weekStartsOnProp);
   const encabezados = weekdayOrder(nombres.weekdays, weekStartsOn);
   const nombresDia = weekdayOrder(nombres.weekdayNames, weekStartsOn);
@@ -287,8 +306,34 @@ export const KapiEventCalendar = ({
                       celda.out && "is-out",
                       sameDay(celda.date, hoy) && "is-today"
                     )}
+                    onClick={
+                      onDateClick
+                        ? (ev) => {
+                            // Camino de puntero: el espacio vacío de la celda. Un clic que viene de
+                            // un botón de adentro (evento, «+N», el número) tiene su propio dueño.
+                            const hit = (ev.target as HTMLElement).closest(
+                              "button, a, input, [role='button']"
+                            );
+                            if (hit && hit !== ev.currentTarget && ev.currentTarget.contains(hit)) return;
+                            onDateClick(celda.date, { view: "month" });
+                          }
+                        : undefined
+                    }
                   >
-                    <span {...slot(EVENT_CALENDAR_SLOTS, "dayNumber", classNames)}>{celda.day}</span>
+                    {/* El botón es el NÚMERO y no la celda: la celda ya contiene botones (eventos,
+                        «+N») y un botón no puede contener botones. */}
+                    {onDateClick ? (
+                      <button
+                        type="button"
+                        {...slot(EVENT_CALENDAR_SLOTS, "dayNumber", classNames)}
+                        aria-label={nombreDia(celda.date)}
+                        onClick={() => onDateClick(celda.date, { view: "month" })}
+                      >
+                        {celda.day}
+                      </button>
+                    ) : (
+                      <span {...slot(EVENT_CALENDAR_SLOTS, "dayNumber", classNames)}>{celda.day}</span>
+                    )}
                     {visibles.map((e) => (
                       <Evento
                         key={e.id}
@@ -338,24 +383,30 @@ export const KapiEventCalendar = ({
                     .flat()
                     .map((celda) => {
                       const marca = celda.out ? undefined : densidad.get(aDia(celda.date));
-                      return (
-                        <span
+                      const clases = slot(
+                        EVENT_CALENDAR_SLOTS,
+                        "miniDay",
+                        classNames,
+                        celda.out && "is-out",
+                        marca && "has-events"
+                      );
+                      const estilo = marca
+                        ? ({ "--kapi-evcal-color": `var(--kapi-series-${marca.slot})` } as CSSProperties)
+                        : undefined;
+                      // Los días de relleno (`out`) no se eligen: son del mes vecino y van ocultos.
+                      return onDateClick && !celda.out ? (
+                        <button
                           key={celda.date.toISOString()}
-                          {...slot(
-                            EVENT_CALENDAR_SLOTS,
-                            "miniDay",
-                            classNames,
-                            celda.out && "is-out",
-                            marca && "has-events"
-                          )}
-                          style={
-                            marca
-                              ? ({
-                                  "--kapi-evcal-color": `var(--kapi-series-${marca.slot})`
-                                } as CSSProperties)
-                              : undefined
-                          }
+                          type="button"
+                          {...clases}
+                          style={estilo}
+                          aria-label={nombreDia(celda.date)}
+                          onClick={() => onDateClick(celda.date, { view: "year" })}
                         >
+                          {celda.day}
+                        </button>
+                      ) : (
+                        <span key={celda.date.toISOString()} {...clases} style={estilo}>
                           {celda.out ? "" : celda.day}
                         </span>
                       );
