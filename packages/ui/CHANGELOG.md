@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.33.0 — 2026-12-17
+
+### Corregido
+
+- **Los chips de filtro no tenían el mismo alto entre sí ni el mismo que el resto de los controles.** `.kapi-filterchip` era la única familia de controles de la librería sin `height` ni `min-height`: su alto salía del relleno más la caja de línea de su contenido. Y es la caja compartida de tres componentes que meten contenidos distintos —el chip de `KapiSelect` mete un `<span>`, el de `KapiDatePicker` y `KapiDateRangePicker` meten un `<input>` de verdad y dos íconos, `KapiSearchChip` mete un campo de texto—, así que en una misma fila de filtros el rango de fechas se veía más alto que el select de al lado. **Medido en el demo a 1280px: el mismo chip daba 33px en una pantalla y 34px en otra, contra los 40px del botón de al lado.** Ahora deriva de `--kapi-ctl-h`, como el resto, y los tres dan 40. Por lo mismo, un chip vacío ya no mide menos que uno con valor cargado.
+- **En el celular los chips de filtro no llegaban al objetivo táctil (WCAG 2.5.5).** Es el mismo defecto y conviene leerlo junto: `touch.css` sube los controles a `--kapi-tap` (44px) **redefiniendo `--kapi-ctl-h*`**, así que un control que no deriva de esos tokens no sube. **Medido a 390px: el chip se quedaba en 32px mientras el botón, el select y la búsqueda facetada de la misma fila daban 44.** Derivar el alto lo arregla sin una sola regla táctil nueva. Estaba tapado: el CSS del demo tenía su propio bloque `@media (pointer: coarse)` que subía los chips a 44px **sólo ahí**, y el gate de accesibilidad corre contra el demo, así que medía 44 mientras el consumidor recibía 32. Ese parche se borró, y con él `.kapi-filterpill` entró de verdad a la lista táctil de `touch.css`, que decía tenerla desde siempre y no la tenía.
+
+### Gates
+
+- **`src/styles/controlHeightSource.test.ts`.** Exige que cada familia de controles —input, inputbox, select, chip de filtro, taginput, facetas, disparador de búsqueda y botón— declare un alto que llegue a `--kapi-ctl-h*` o `--kapi-tap`, siguiendo hasta dos saltos de variable propia. Es el complemento de `controlHeights.test.ts` y hacen falta los dos: aquél caza un alto en px escrito a mano, o sea mira el VALOR de lo declarado; éste mira la AUSENCIA, que es por donde entró este defecto. Un control nuevo que comparta fila con esos se suma a su lista.
+
+### Pendiente, a propósito
+
+- **El chip de filtro todavía ignora la prop `size`.** `KapiSelect variant="chip"` emite `kapi-filterchip kapisel--chip` y nunca `kapisel--<size>`, así que un chip `sm` y uno `lg` miden lo mismo: los 40px de `md`. Esta versión empareja los chips entre sí y con los controles `md` de su fila, que es el caso reportado. Hacer que el chip respete `size` es un cambio de TSX en tres componentes y queda para después.
+
 ## 2.32.0 — 2026-12-17
 
 ### Agregado
