@@ -19,6 +19,7 @@ import { COMMAND_PALETTE_SLOTS as SLOTS } from "./commandPaletteSlots";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { KapiSpinner } from "../feedback/KapiSpinner";
 import { useDelayedBusy } from "../inputs/useDelayedBusy";
 
@@ -122,6 +123,9 @@ const PaletteDialog = ({
   const listboxId = `${baseId}-listbox`;
   const optionId = (id: string) => `${baseId}-opt-${id}`;
   const listRef = useRef<HTMLDivElement>(null);
+  // Señal de "sigue más abajo" en la lista: el mismo motor y fade que las demás zonas con scroll.
+  const { ref: edgesRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const listRefs = useMergedRefs(listRef, edgesRef);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const busy = useDelayedBusy(loading === true);
@@ -235,11 +239,13 @@ const PaletteDialog = ({
         />
       </div>
       <div
-        ref={listRef}
+        ref={listRefs}
         id={listboxId}
         role="listbox"
         aria-label={placeholder}
-        {...slot(SLOTS, "list", classNames)}
+        {...slot(SLOTS, "list", classNames, "kapi-fade-y")}
+        data-edge-start={edges.start ? "" : undefined}
+        data-edge-end={edges.end ? "" : undefined}
       >
         {visibleGroups.map((group) => {
           const labelId = `${baseId}-grp-${group.id}`;

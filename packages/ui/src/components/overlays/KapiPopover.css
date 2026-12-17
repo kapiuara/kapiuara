@@ -10,6 +10,7 @@
     padding: var(--kapi-space-4);
     border: 1px solid var(--kapi-border);
     border-radius: var(--kapi-radius-lg);
+    --kapi-shade-bg: var(--kapi-surface);
     background: var(--kapi-surface);
     color: var(--kapi-ink);
     box-shadow: var(--kapi-shadow-pop);

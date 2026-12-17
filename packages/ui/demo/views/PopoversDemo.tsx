@@ -51,6 +51,36 @@ const PopoverExample = ({
   );
 };
 
+/** Popover con alto acotado y contenido que lo desborda: muestra la señal de «sigue más abajo». */
+const ScrollingPopoverExample = () => {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <KapiButton ref={anchorRef} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Con scroll
+      </KapiButton>
+      <KapiPopover
+        open={open}
+        anchorRef={anchorRef}
+        onClose={() => setOpen(false)}
+        aria-label="Popover con scroll"
+        style={{ maxHeight: 180 }}
+      >
+        <div style={{ display: "grid", gap: 8, maxWidth: 240 }}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i}>Línea {i + 1} del contenido del popover.</span>
+          ))}
+          {/* Una región que scrollea necesita contenido enfocable (axe: scrollable-region-focusable). */}
+          <KapiButton size="sm" onClick={() => setOpen(false)}>
+            Listo
+          </KapiButton>
+        </div>
+      </KapiPopover>
+    </>
+  );
+};
+
 const ESTADOS = ["Todos", "Activos", "Pendientes", "Finalizados"].map((e) => ({ value: e, label: e }));
 const PAGINAS = ["10", "25", "50"].map((n) => ({ value: n, label: n }));
 const FACULTADES = [{ value: "todas", label: "Todas" }];
@@ -103,6 +133,7 @@ export const PopoversDemo = () => {
           <PopoverExample side="top" align="center" label="Arriba · centro" />
           <PopoverExample side="right" align="start" label="Derecha" />
           <PopoverExample side="bottom" align="end" label="Abajo · fin" />
+          <ScrollingPopoverExample />
         </div>
       </DemoCard>
 

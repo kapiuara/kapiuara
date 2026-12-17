@@ -13,6 +13,8 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { KapiOverlayPortal } from "./overlayPortal";
 import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
+import "./scrollShade.css";
 import { useDismiss } from "../../hooks/useDismiss";
 import type { KapiPopoverAlign, KapiPopoverSide } from "./popoverLogic";
 import "./KapiPopover.css";
@@ -97,7 +99,10 @@ export function KapiPopover({
   children
 }: KapiPopoverProps) {
   const popRef = useRef<HTMLDivElement>(null);
-  const popRefs = useMergedRefs(popRef, ref);
+  // Señal de "sigue más abajo": el popover es a la vez el scroller y la caja con sombra, así que no
+  // lleva máscara (recortaría la sombra) sino el degradé de `scrollShade.css`.
+  const { ref: edgesRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const popRefs = useMergedRefs(popRef, ref, edgesRef);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   // Montado mientras abierto o animando la salida (el CSS de `data-closing` define la duración).
@@ -142,7 +147,9 @@ export function KapiPopover({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         tabIndex={-1}
-        className={`kapi-popover${className ? ` ${className}` : ""}`}
+        className={`kapi-popover kapi-shade-y${className ? ` ${className}` : ""}`}
+        data-edge-start={edges.start ? "" : undefined}
+        data-edge-end={edges.end ? "" : undefined}
         data-side={place?.side ?? side}
         data-align={align}
         data-closing={closing || undefined}

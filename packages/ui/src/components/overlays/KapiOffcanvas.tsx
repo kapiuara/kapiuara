@@ -61,6 +61,7 @@ import { OFFCANVAS_SLOTS as SLOTS } from "./offcanvasSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 
 /**
@@ -242,6 +243,8 @@ const OffcanvasDialog = ({
   const height = sheet && heightAsked === undefined ? "85%" : heightAsked;
   const side = normalizeSide(sideProp);
   const panelRef = useRef<HTMLDivElement>(null);
+  // Señal de "sigue más abajo" en el cuerpo: el mismo motor y fade que las demás zonas con scroll.
+  const { ref: bodyRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const stack = useSyncExternalStore(
     offcanvasStackStore.subscribe,
     offcanvasStackStore.getSnapshot,
@@ -430,7 +433,20 @@ const OffcanvasDialog = ({
           </button>
         )}
       </div>
-      <div {...slot(SLOTS, "body", classNames)}>{children}</div>
+      <div
+        ref={bodyRef}
+        {...slot(SLOTS, "body", classNames, "kapi-fade-y")}
+        /* Una región que scrollea sin nada enfocable adentro no la puede recorrer un teclado, y
+           axe lo marca como serio (`scrollable-region-focusable`). Es el mismo motivo por el que
+           el cuerpo de `KapiTable` y el de `KapiScrollArea` llevan `tabIndex`. Va sólo cuando
+           scrollea de verdad —`edges` es falso en los dos lados sin desborde— para no sumar una
+           parada de tabulación que no hace nada. */
+        tabIndex={edges.start || edges.end ? 0 : undefined}
+        data-edge-start={edges.start ? "" : undefined}
+        data-edge-end={edges.end ? "" : undefined}
+      >
+        {children}
+      </div>
       {footer && <div {...slot(SLOTS, "footer", classNames)}>{footer}</div>}
     </div>
   );

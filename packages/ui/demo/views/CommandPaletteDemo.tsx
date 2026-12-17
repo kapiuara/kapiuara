@@ -47,6 +47,17 @@ const GROUPS: KapiCommandGroup[] = [
     ]
   },
   {
+    // Más resultados de los que entran en la paleta: la lista scrollea y muestra la señal de «sigue más abajo».
+    id: "directory",
+    label: "Directorio",
+    commands: Array.from({ length: 24 }, (_, i) => ({
+      id: `person-${i + 1}`,
+      label: `Persona ${String(i + 1).padStart(2, "0")}`,
+      icon: <Users size={16} />,
+      onSelect: run(`Persona ${i + 1}`)
+    }))
+  },
+  {
     id: "inboxes",
     label: "Bandejas",
     commands: [

@@ -30,6 +30,17 @@ import { DemoPage } from "./DemoPage";
 const LOREM =
   "Contenido de ejemplo. El cuerpo del panel hace scroll por su cuenta; header y footer quedan fijos.";
 
+/** Cuerpo que siempre desborda (en cualquier tamaño): hace aparecer la señal de «sigue más abajo». */
+const LongBody = () => (
+  <>
+    {Array.from({ length: 30 }, (_, i) => (
+      <p key={i} className="demo-doc">
+        {i + 1}. {LOREM}
+      </p>
+    ))}
+  </>
+);
+
 /* ------------------------- paneles encadenados (stack) ------------------------- */
 
 const Level = ({ n }: { n: number }) => {
@@ -433,7 +444,7 @@ const ModalesDemo = () => {
             </>
           }
         >
-          <p className="demo-doc">{LOREM}</p>
+          <LongBody />
           {(open === "lg" || open === "full") && (
             <p className="demo-doc">
               Los modales grandes y fullscreen sirven para flujos densos (una inscripción con muchas materias,
@@ -453,7 +464,7 @@ const ModalesDemo = () => {
           </KapiButton>
         }
       >
-        <p className="demo-doc">{LOREM}</p>
+        <LongBody />
       </KapiOffcanvas>
       {origin !== null && (
         <KapiModal

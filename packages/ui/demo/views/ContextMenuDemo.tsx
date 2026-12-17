@@ -46,9 +46,26 @@ const useRichItems = (): KapiMenuItem[] => {
   ];
 };
 
+/** Más ítems de los que entran en el menú (máx. 480px): scrollea y muestra la señal de «sigue más abajo». */
+const longItems = (prefix: string, count: number): KapiMenuItem[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${prefix}-${i + 1}`,
+    label: `${prefix} ${i + 1}`,
+    onClick: () => {}
+  }));
+
+/** Menú largo con un submenú, también largo. El botón de menú scrollea en los dos niveles; el contextual sólo en el submenú. */
+const useLongItems = (rootCount: number): KapiMenuItem[] => [
+  ...longItems("Acción", rootCount),
+  { id: "more", label: "Más opciones", items: longItems("Opción", 24) }
+];
+
 export const ContextMenuDemo = () => {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [longMenu, setLongMenu] = useState<{ x: number; y: number } | null>(null);
   const richItems = useRichItems();
+  const longList = useLongItems(24);
+  const longContextList = useLongItems(4);
   const scrollRef = useDragScroll({ onMenu: (x, y) => setMenu({ x, y }) });
 
   return (
@@ -62,7 +79,11 @@ export const ContextMenuDemo = () => {
         </div>
       </div>
       <KapiButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</KapiButton>
+      <KapiButton onClick={() => setLongMenu({ x: 240, y: 120 })}>
+        Abrir menú largo (posición fija)
+      </KapiButton>
       <KapiMenuButton label="Ítems ricos" items={richItems} />
+      <KapiMenuButton label="Menú largo" items={longList} />
       <KapiMenuButton
         icon={<MoreVertical size={18} />}
         aria-label="Más acciones"
@@ -70,6 +91,15 @@ export const ContextMenuDemo = () => {
         size="sm"
         items={richItems}
       />
+      {longMenu && (
+        <KapiContextMenu
+          open
+          x={longMenu.x}
+          y={longMenu.y}
+          onClose={() => setLongMenu(null)}
+          items={longContextList}
+        />
+      )}
       {menu && (
         <KapiContextMenu
           open
