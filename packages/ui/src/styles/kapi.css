@@ -813,7 +813,10 @@
   .kapi-filters:has(> .kapi-field) {
     align-items: flex-end;
   }
+  /* El alto sale del token, no del contenido. Por qué: `controlHeightSource.test.ts`. */
   .kapi-filterchip {
+    box-sizing: border-box;
+    min-height: var(--kapi-ctl-h);
     display: flex;
     align-items: center;
     gap: 7px;

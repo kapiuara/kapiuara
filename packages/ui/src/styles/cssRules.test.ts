@@ -152,8 +152,16 @@ const BASE_DIR = join(SRC, "styles");
  * Bajado a 94.400 el 2026-12-12 (2.15.0): en celular el panel plegado se reabre con una fila en el
  * flujo, así que `shell.css` dejó de sumar `--kapi-reopen-space` al final de `.kapi-content`.
  * Medido después: 94.343.
+ *
+ * Subido a 94.550 el 2026-12-17 (2.33.0) por el alto del chip de filtro. `.kapi-filterchip` era la
+ * única familia de controles sin `height` ni `min-height`: su alto salía del contenido, así que un
+ * chip con un `<input>` adentro no coincidía con uno que lleva un `<span>`, y uno vacío medía menos
+ * que uno con valor. Ahora deriva de `--kapi-ctl-h`, como el resto. Va en la base porque
+ * `.kapi-filterchip` es la caja compartida de tres componentes y no tiene hoja propia. El saldo son
+ * 134 bytes del alto menos 57 de prosa falsa que se borró en `touch.css`, que afirmaba que las dos
+ * clases de filtro tenían piso táctil cuando ninguna lo tenía. Medido después: 94.477.
  */
-const BASE_MAX_BYTES = 94_400;
+const BASE_MAX_BYTES = 94_550;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

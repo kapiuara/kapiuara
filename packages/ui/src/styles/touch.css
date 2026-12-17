@@ -9,12 +9,11 @@
       cambiar el alto de filas (la tabla virtual depende de un alto fijo).
    Se usan min-* para ganarle a width/height sin pelear especificidad con el
    CSS de cada componente.
-   Las dos clases de filtro están las dos en la lista y no es una duplicación:
-   `.kapi-filterchip` es el control de filtro de kapi.css (disparador de
-   KapiDropdown, botones de la barra de KapiTable, buscador de la demo) y
-   `.kapi-filterpill` es la píldora de KapiFilterChips. Antes eran la misma
-   clase —de ahí el defecto que las separó—, así que una sola entrada dejaría a
-   la otra sin objetivo táctil. */
+   `.kapi-filterchip` NO está en estas listas y no hace falta: desde que su alto
+   sale de --kapi-ctl-h, el bloque de arriba ya se lo sube. `.kapi-filterpill`
+   (la píldora de KapiFilterChips) sí, porque su alto es el de su contenido.
+   Acá decía que las dos estaban en la lista y ninguna lo estaba: el chip quedaba
+   en ~38px en el celular y lo tapaba un parche de la demo. */
 @media (pointer: coarse), (max-width: 768px) {
   .kapi {
     --kapi-ctl-h-xs: var(--kapi-tap);
@@ -41,7 +40,8 @@
       .kapi-tablefoot__btn,
       .kapi-dp__nav,
       .kapi-dp__day,
-      .kapi-tab
+      .kapi-tab,
+      .kapi-filterpill
     ) {
     min-width: var(--kapi-tap);
     min-height: var(--kapi-tap);
