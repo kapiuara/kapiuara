@@ -46,6 +46,37 @@
     transition: width var(--kapi-dur-base) var(--kapi-ease);
   }
 
+  /*
+   * `sticky`: la barra de botones clavada al borde inferior del contenedor que scrollea.
+   *
+   * Un paso largo (un «Datos personales» de veinte campos) dejaba «Atrás / Siguiente / Cancelar»
+   * abajo de todo el formulario y fuera de la pantalla, incluso a 1920x1080. Pasó en un front real.
+   *
+   * `sticky` es la herramienta justa y no `fixed`: sólo se activa mientras el bloque que la contiene
+   * pasa el borde de la zona que scrollea, así que un paso que entra completo se ve EXACTAMENTE igual
+   * que antes, y al llegar al final del paso la barra vuelve sola a su lugar y no tapa nada. Por eso
+   * tampoco hace falta reservar espacio con un relleno: el hueco de la barra ya está en el flujo.
+   *
+   * Sirve en las dos orientaciones con un solo selector de descendencia: en horizontal la barra es
+   * hija de la raíz, y en vertical es hija de `__main`, que llega hasta abajo igual.
+   *
+   * Ojo, el precio de `sticky`: lo anula un ancestro con `overflow: hidden`/`clip` o con `transform`.
+   * Si la barra no se pega, el problema está en el contenedor de la app, no acá.
+   */
+  .kapi-wz--sticky .kapi-wz__nav {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--kapi-z-sticky);
+    /* Clavada al borde, la barra flota sobre el contenido que le pasa por debajo: sin fondo se
+       leerían los dos encimados. Mismo fondo que las otras dos barras sticky de la librería
+       (`KapiBulkBar`, `KapiUnsavedBar`), que sigue al tema. La separación ya la hace el
+       `border-top` de la base. */
+    background: var(--kapi-card);
+    /* Simétrico con el `padding-top` de la base: pegada al borde, sin esto los botones quedan al ras
+       del filo de la zona que scrollea (y en celular, contra la barra de gestos del sistema). */
+    padding-bottom: var(--kapi-space-7);
+  }
+
   /* Con el selector hijo: la base de `.kapi-wz__steps` está en otra hoja y no se depende del orden. */
   @container kapi-wz (max-width: 559px) {
     .kapi-wz__head > .kapi-wz__steps {

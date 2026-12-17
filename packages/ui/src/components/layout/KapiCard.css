@@ -126,6 +126,17 @@
   .kapi-panelcard.kapi-card--bordered {
     border: var(--kapi-card-border, 1px solid var(--kapi-line));
   }
+  /* `nested`: una card DENTRO de otra. Sin sombra y con borde de línea fina, así se lee como una
+     subdivisión de la de afuera y no como otra capa flotando encima: dos sombras encimadas se ven
+     como un borde sucio, y tres como suciedad a secas. Trae el borde él solo, así que no hace falta
+     sumarle `bordered`; el mismo `--kapi-card-border` cambia los dos.
+     Va anclada en `.kapi-panelcard` —y no en `.kapi-card`— por dos motivos: esa clase la define
+     ESTA hoja (la identidad de `.kapi-card` es de la base), y los dos compuestos le ganan en
+     especificidad a la sombra de `.kapi-card`, así no depende de qué hoja quede después. */
+  .kapi-panelcard.kapi-card--nested {
+    box-shadow: none;
+    border: var(--kapi-card-border, 1px solid var(--kapi-line));
+  }
   /* `tone` + `toneMark`: el tono sólo define sus dos colores (abajo); cómo se dibuja lo dice la
      marca, que el componente pone sólo cuando hay tono. Las marcas van antes de `selected` para que
      la elegida gane el borde. Los tokens del tono ya traen su override oscuro.

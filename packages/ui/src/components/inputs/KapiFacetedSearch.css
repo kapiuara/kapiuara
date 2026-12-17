@@ -37,8 +37,10 @@
     font: 600 13px var(--kapi-font);
     color: var(--kapi-ink);
   }
+  /* Peso 400 contra el 600 del campo: ver `.kapi-input::placeholder` en `styles/kapi.css`. */
   .kapi-facets__input::placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   .kapi-facets__date {
     flex: 1 1 160px;

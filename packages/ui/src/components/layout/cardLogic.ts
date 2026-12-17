@@ -13,6 +13,7 @@ export const cardClasses = ({
   interactive = false,
   selected = false,
   bordered = false,
+  nested = false,
   tone,
   toneMark = "dot",
   className = ""
@@ -22,6 +23,7 @@ export const cardClasses = ({
   interactive?: boolean | undefined;
   selected?: boolean | undefined;
   bordered?: boolean | undefined;
+  nested?: boolean | undefined;
   tone?: KapiCardTone | undefined;
   toneMark?: KapiCardToneMark | undefined;
   className?: string | undefined;
@@ -34,6 +36,7 @@ export const cardClasses = ({
     interactive && "kapi-card--interactive",
     selected && "kapi-card--selected",
     bordered && "kapi-card--bordered",
+    nested && "kapi-card--nested",
     tone !== undefined && `kapi-card--tone-${tone}`,
     tone !== undefined && `kapi-card--mark-${toneMark}`,
     className

@@ -1248,8 +1248,10 @@
       border-color var(--kapi-dur-fast) ease,
       box-shadow var(--kapi-dur-fast) ease;
   }
+  /* Peso 400 contra el 600 del valor; el color no se aclara. Por qué: `placeholderWeight.test.ts`. */
   .kapi-input::placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   .kapi-input:focus {
     border-color: var(--kapi-primary);
@@ -1409,8 +1411,10 @@
     color: inherit;
     appearance: none;
   }
+  /* Declarado, no heredado: la caja no fija peso. */
   .kapi-inputbox__control::placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   .kapi-inputbox__control:disabled {
     cursor: not-allowed;

@@ -89,6 +89,16 @@
     gap: var(--kapi-gridx-gap, var(--kapi-space-8));
     min-width: 0;
   }
+  /* `alignControls`: cada celda de la grilla es independiente, así que una etiqueta que corta en dos
+     renglones baja su control y lo desalinea de los vecinos de la misma fila. Reservando la misma
+     altura de etiqueta para todos los campos de esta grilla, los controles vuelven a la línea.
+     Es la etiqueta la que reserva y no la celda: el campo sigue siendo una columna flex, así que
+     esto no toca su estructura ni la de los campos de ninguna otra grilla.
+     `1lh` es el alto de línea de la PROPIA etiqueta, no uno escrito a mano: si cambia su tipografía,
+     la reserva la sigue. */
+  .kapi-gridx--align-controls .kapi-field > label {
+    min-block-size: calc(var(--kapi-grid-label-lines, 2) * 1lh);
+  }
 }
 
 /* KapiGrid responsive (`cols` + `responsive`): hasta `cols` columnas, y menos cuando cada una quedaría

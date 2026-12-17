@@ -87,8 +87,10 @@
     color: inherit;
     font: inherit;
   }
+  /* Peso 400 contra el 600 de la caja: ver `.kapi-input::placeholder` en `styles/kapi.css`. */
   .kapi-taginput__input::placeholder {
     color: var(--kapi-muted-2);
+    font-weight: 400;
   }
   .kapi-taginput__input:disabled {
     cursor: not-allowed;

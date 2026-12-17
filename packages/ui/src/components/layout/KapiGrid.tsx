@@ -65,6 +65,16 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * @default true
    */
   stackOnNarrow?: boolean | undefined;
+  /**
+   * Los controles de una misma fila quedan a la misma altura aunque sus etiquetas ocupen distinta
+   * cantidad de renglones. Cada celda de la grilla es independiente, así que una etiqueta que corta
+   * en dos renglones empuja su control hacia abajo y rompe la línea con sus vecinos; esto reserva
+   * la misma altura de etiqueta para todos los campos de ESTA grilla. Cuántos renglones se reservan
+   * sale de `--kapi-grid-label-lines` (default `2`): súbelo si tus etiquetas cortan en tres.
+   * Es opt-in por su precio: cuando ninguna etiqueta corta, la fila queda un renglón más alta.
+   * @default false
+   */
+  alignControls?: boolean | undefined;
 };
 
 /**
@@ -81,6 +91,7 @@ export function KapiGrid({
   breakpoints,
   viewport = false,
   stackOnNarrow = true,
+  alignControls = false,
   className,
   style,
   ref,
@@ -108,6 +119,7 @@ export function KapiGrid({
           "kapi-gridx--span",
           viewport && "kapi-gridx--viewport",
           stacksOnNarrow(tracks, stackOnNarrow) && "kapi-gridx--stack",
+          alignControls && "kapi-gridx--align-controls",
           density && `kapi-gridx--${density}`,
           className
         )}
@@ -129,7 +141,12 @@ export function KapiGrid({
         min,
         cols,
         responsive,
-        className: joinClasses(stack && "kapi-gridx--stack", density && `kapi-gridx--${density}`, className),
+        className: joinClasses(
+          stack && "kapi-gridx--stack",
+          alignControls && "kapi-gridx--align-controls",
+          density && `kapi-gridx--${density}`,
+          className
+        ),
         style
       })}
     >

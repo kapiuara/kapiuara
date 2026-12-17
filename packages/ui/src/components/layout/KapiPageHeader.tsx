@@ -271,6 +271,9 @@ export function KapiPageHeader({
   const phone = useMediaQuery(PAGE_HEADER_PHONE_QUERY);
   // Ancho medido de cada acción (por posición): las que están en el menú no se pueden medir.
   const actionWidths = useRef<number[]>([]);
+  // Último ancho con el que se acomodaron las acciones, para que su observer ignore los cambios de
+  // alto de la animación de colapso. `-1` es "todavía no se midió": un ancho real nunca es negativo.
+  const fitWidthRef = useRef(-1);
   const lastActionCount = useRef(actionCount);
   if (lastActionCount.current !== actionCount) {
     lastActionCount.current = actionCount;
@@ -393,6 +396,13 @@ export function KapiPageHeader({
     const header = headerRef.current;
     if (!header || actionCount < 2) return undefined;
     const fit = () => {
+      // En reposo, NUNCA a mitad del colapso. Al colapsar transicionan el `padding` del header, el
+      // `font-size` del título y el `gap` de los botones de acción (ver el CSS), así que medir
+      // durante la animación lee geometría de un estado que no existe: los anchos quedan guardados
+      // mal en `actionWidths`, que es un ref y sobrevive a la animación, y las acciones saltan al ⋯
+      // en pleno scroll y se quedan torcidas después. Es el mismo motivo por el que la medición de
+      // los altos se pospone mientras anima.
+      if (animatingRef.current) return;
       const box = header.querySelector(":scope > .kapi-pageheader__actions");
       if (!box) return;
       const shown = Array.from(box.children).filter((el) => !el.classList.contains("kapi-overflow"));
@@ -427,7 +437,19 @@ export function KapiPageHeader({
     };
     fit();
     if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(fit);
+    // Sólo cambios de ANCHO, igual que el observer de la medición de altos: el alto anima al
+    // colapsar, así que sin este guard el observer dispara en cada frame de la animación.
+    // El ancho va en un REF y no en una variable local porque este efecto no declara
+    // dependencias: corre en cada render, y una local volvería a arrancar en cada uno dejando el
+    // guard sin efecto.
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (width === fitWidthRef.current) return;
+      fitWidthRef.current = width;
+      fit();
+    });
     ro.observe(header);
     return () => ro.disconnect();
   });
@@ -449,6 +471,8 @@ export function KapiPageHeader({
     (back !== undefined || hasLeading) && "kapi-pageheader--lead",
     back !== undefined && hasCrumbs && "kapi-pageheader--crumbs",
     isCollapsed && "kapi-pageheader--collapsed",
+    // Pegado al tope, colapse o no: de acá sale la banda opaca. Ver el porqué en el CSS.
+    sticky && collapsed && "kapi-pageheader--stuck",
     className
   ]
     .filter(Boolean)
@@ -456,9 +480,14 @@ export function KapiPageHeader({
 
   return (
     <>
-      {/* Sin colapso no hace falta: y en una columna flex con `gap` el centinela de 1px es un ítem
-          más, que suma un `gap` arriba de la cabecera y corre una banda con margen negativo. */}
-      {collapseOnScroll && <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />}
+      {/* Ni pegado ni colapsando no hace falta: y en una columna flex con `gap` el centinela de 1px es
+          un ítem más, que suma un `gap` arriba de la cabecera y corre una banda con margen negativo.
+          Con `sticky` sí hace falta aunque no colapse: es la ÚNICA fuente de la señal «está pegado»,
+          y de ella sale el fondo opaco de la barra. `hero` y `plain` siguen sin centinela: arrancan
+          sin `sticky` y sin colapso, así que la condición les da falso igual. */}
+      {(collapseOnScroll || sticky) && (
+        <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
+      )}
       <header
         {...rest}
         ref={headerRefs}

@@ -118,6 +118,13 @@ export type KapiCardProps = DivProps & {
    */
   bordered?: boolean | undefined;
   /**
+   * La card va DENTRO de otra: queda sin sombra y con un borde de línea fina, así se lee como una
+   * subdivisión y no como una capa que flota sobre la de afuera. Dos sombras encimadas se ven como
+   * un borde sucio, que es lo que pasa al anidar sin esto. No hace falta sumarle `bordered`: el
+   * borde ya viene, y se cambia con `--kapi-card-border` igual que el de aquella. Default `false`.
+   */
+  nested?: boolean | undefined;
+  /**
    * Marca la card con un tono, para una card que dice algo de su estado (una deuda, un trámite
    * rechazado). Cómo se dibuja lo elige `toneMark` (por defecto, un punto de estado). Es sólo el
    * aspecto: el estado también tiene que estar en el contenido (un `KapiBadge`, el texto).
@@ -161,6 +168,7 @@ export function KapiCard({
   interactive = false,
   selected = false,
   bordered = false,
+  nested = false,
   tone,
   toneMark,
   className,
@@ -191,7 +199,7 @@ export function KapiCard({
       CARD_SLOTS,
       "root",
       classNames,
-      cardClasses({ flush, responsive, interactive, selected, bordered, tone, toneMark, className })
+      cardClasses({ flush, responsive, interactive, selected, bordered, nested, tone, toneMark, className })
     )
   };
   return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);

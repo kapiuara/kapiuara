@@ -100,6 +100,12 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
    * paso. Deshabilitado no llama a `validate`.
    */
   nextDisabled?: boolean | undefined;
+  /**
+   * Pega la barra de botones al borde inferior del contenedor que scrollea (`position: sticky`), para
+   * que «Atrás»/«Siguiente» no queden abajo de un paso largo y fuera de la pantalla.
+   * @default false
+   */
+  sticky?: boolean | undefined;
   /** Textos fijos de los botones (clave `wizard`). */
   labels?: KapiLabelsOverride<KapiWizardLabels> | undefined;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
@@ -137,6 +143,7 @@ export const KapiWizard = ({
   hideCancel = false,
   hideBack = false,
   nextDisabled = false,
+  sticky = false,
   labels,
   step,
   defaultStep = 0,
@@ -254,7 +261,10 @@ export const KapiWizard = ({
 
   if (orientation === "vertical") {
     return (
-      <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, "kapi-wz--v", className)}>
+      <div
+        {...rest}
+        {...slot(WIZARD_SLOTS, "root", classNames, "kapi-wz--v", sticky && "kapi-wz--sticky", className)}
+      >
         <div {...slot(WIZARD_SLOTS, "rail", classNames)}>
           {steps.map((s, idx) => (
             <button
@@ -292,7 +302,7 @@ export const KapiWizard = ({
   }
 
   return (
-    <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, className)}>
+    <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, sticky && "kapi-wz--sticky", className)}>
       {/* El contenedor de la container query: la lista y la cabecera compacta miden el ancho del asistente. */}
       <div {...slot(WIZARD_SLOTS, "header", classNames)}>
         <div {...slot(WIZARD_SLOTS, "steps", classNames)}>
