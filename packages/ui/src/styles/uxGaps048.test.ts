@@ -103,6 +103,10 @@ describe("KapiTabs: a tab reaches the touch target with a coarse pointer (guidel
   it("`.kapi-tab` is in the «grow» list of touch.css, which floors it at `--kapi-tap`", () => {
     const css = leer("styles", "touch.css");
     const crecer = css.slice(css.indexOf(":is("), css.indexOf("min-height: var(--kapi-tap)"));
-    expect(crecer).toMatch(/\.kapi-tab\s*\)/);
+    // `[,)]` y no `)`: lo que se verifica es que `.kapi-tab` ESTÉ en la lista, no que sea el
+    // último de la lista. El cierre de paréntesis pasaba sólo porque daba la casualidad de que lo
+    // era, así que sumar una clase después lo ponía en rojo sin que nada se hubiera roto. El
+    // delimitador sigue haciendo falta para no aceptar `.kapi-tab--algo` como si fuera `.kapi-tab`.
+    expect(crecer).toMatch(/\.kapi-tab\s*[,)]/);
   });
 });
