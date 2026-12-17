@@ -92,6 +92,23 @@
     font-weight: 700;
     color: var(--kapi-ink-3);
   }
+  /* Con `onDateClick` el número es un botón: el reset lo deja igual al `<span>` de siempre. El anillo
+     de foco es el de respaldo de `kapi.css`. 24px es el piso de WCAG 2.5.8 (ver `.kapi-evcal__more`). */
+  button.kapi-evcal__daynum {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 var(--kapi-space-2);
+    border: 0;
+    border-radius: var(--kapi-radius-pill);
+    background: transparent;
+    font: inherit;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.kapi-evcal__daynum:hover {
+    background: var(--kapi-surface);
+  }
   .kapi-evcal__day.is-today .kapi-evcal__daynum {
     display: inline-flex;
     align-items: center;
@@ -101,6 +118,9 @@
     border-radius: var(--kapi-radius-pill);
     background: var(--kapi-primary);
     color: var(--kapi-primary-fg);
+  }
+  .kapi-evcal__day.is-today button.kapi-evcal__daynum:hover {
+    background: var(--kapi-primary);
   }
 
   /* El evento: el color viene por `--kapi-evcal-color` desde la paleta de datos. El fondo es el
@@ -256,6 +276,32 @@
   .kapi-evcal__mini-day.has-events {
     background: color-mix(in oklab, var(--kapi-evcal-color) 22%, transparent);
     color: var(--kapi-ink-2);
+  }
+  /* Con `onDateClick` el mini-día es un botón: mismo reset, el resto de la regla lo pone la clase.
+     El piso de 24px es WCAG 2.5.8. Hoy NO cambia un píxel: el lado del mini-día sale de la
+     proporción de la grilla, y barriendo de 360px a 1920px el mínimo es 24,0px exacto, a 1600px.
+     O sea que el tamaño alcanza por geometría, pero por un décimo. Queda declarado para que lo
+     garantice la regla y no la casualidad: si mañana cambia el ancho de un mini-mes o el espaciado
+     de la grilla, el objetivo táctil no se cae en silencio en un ancho que nadie fotografía. */
+  button.kapi-evcal__mini-day {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.kapi-evcal__mini-day:hover {
+    background: var(--kapi-surface);
+  }
+  button.kapi-evcal__mini-day.has-events {
+    background: color-mix(in oklab, var(--kapi-evcal-color) 22%, transparent);
+  }
+  button.kapi-evcal__mini-day.has-events:hover {
+    background: color-mix(in oklab, var(--kapi-evcal-color) 38%, transparent);
   }
   .kapi-evcal__mini-day.is-out {
     visibility: hidden;

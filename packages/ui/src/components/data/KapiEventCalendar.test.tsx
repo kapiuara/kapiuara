@@ -119,3 +119,114 @@ describe("KapiEventCalendar (DOM): cambio de vista", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 });
+
+describe("KapiEventCalendar (DOM): onDateClick", () => {
+  const DIA_10 = "Elegir el " + "martes, 10 de noviembre de 2026";
+
+  it("clic en el número del día dispara onDateClick con la fecha y la vista de mes", async () => {
+    const onDateClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} onDateClick={onDateClick} />
+    );
+    await user.click(screen.getByRole("button", { name: DIA_10 }));
+    expect(onDateClick).toHaveBeenCalledTimes(1);
+    expect(onDateClick).toHaveBeenCalledWith(new Date(2026, 10, 10), { view: "month" });
+  });
+
+  it.each(["{Enter}", " "])("el número del día se activa con el teclado (%j)", async (tecla) => {
+    const onDateClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} onDateClick={onDateClick} />
+    );
+    screen.getByRole("button", { name: DIA_10 }).focus();
+    await user.keyboard(tecla);
+    expect(onDateClick).toHaveBeenCalledTimes(1);
+    expect(onDateClick).toHaveBeenCalledWith(new Date(2026, 10, 10), { view: "month" });
+  });
+
+  it("clic en un evento dispara onEventClick y NO onDateClick", async () => {
+    const onDateClick = vi.fn();
+    const onEventClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiEventCalendar
+        events={EVENTS}
+        month={MONTH}
+        maxPerDay={3}
+        onEventClick={onEventClick}
+        onDateClick={onDateClick}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Feriado" }));
+    expect(onEventClick).toHaveBeenCalledWith(EVENTS[3]);
+    expect(onDateClick).not.toHaveBeenCalled();
+    // También el texto interno del botón (el clic llega al `<span>` hijo).
+    await user.click(screen.getByText("Feriado"));
+    expect(onEventClick).toHaveBeenCalledTimes(2);
+    expect(onDateClick).not.toHaveBeenCalled();
+  });
+
+  it("clic en «+N más» abre el popover y NO dispara onDateClick", async () => {
+    const onDateClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} maxPerDay={2} onDateClick={onDateClick} />
+    );
+    await user.click(screen.getByRole("button", { name: "+2 más" }));
+    expect(screen.getByRole("dialog", { name: "Eventos del 10/11" })).toBeInTheDocument();
+    expect(onDateClick).not.toHaveBeenCalled();
+  });
+
+  it("clic en el espacio vacío de la celda dispara onDateClick", async () => {
+    const onDateClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} onDateClick={onDateClick} />
+    );
+    const celda = screen.getByRole("button", { name: DIA_10 }).closest("[role='cell']")!;
+    await user.click(celda);
+    expect(onDateClick).toHaveBeenCalledTimes(1);
+    expect(onDateClick).toHaveBeenCalledWith(new Date(2026, 10, 10), { view: "month" });
+  });
+
+  it("sin onDateClick el número del día es un span y no suma controles al tab order", () => {
+    const { container, rerender } = renderKapi(<KapiEventCalendar events={EVENTS} month={MONTH} />);
+    expect(screen.queryByRole("button", { name: /^Elegir el/ })).toBeNull();
+    expect(container.querySelector(".kapi-evcal__daynum")?.tagName).toBe("SPAN");
+    const sin = container.querySelectorAll("button").length;
+    rerender(<KapiEventCalendar events={EVENTS} month={MONTH} onDateClick={vi.fn()} />);
+    // 30 días de noviembre + los de relleno que dibuja la grilla.
+    const dias = container.querySelectorAll("button.kapi-evcal__daynum");
+    expect(dias.length).toBeGreaterThanOrEqual(30);
+    expect(container.querySelectorAll("button").length).toBe(sin + dias.length);
+  });
+
+  it("en la vista de año el mini-día dispara onDateClick con la vista de año y el relleno no es botón", async () => {
+    const onDateClick = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} defaultView="year" onDateClick={onDateClick} />
+    );
+    const botones = container.querySelectorAll("button.kapi-evcal__mini-day");
+    // 365 días de 2026, ni uno más: el relleno de cada mini-mes no es botón.
+    expect(botones).toHaveLength(365);
+    expect(container.querySelectorAll("span.kapi-evcal__mini-day.is-out").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: DIA_10 }));
+    expect(onDateClick).toHaveBeenCalledTimes(1);
+    expect(onDateClick).toHaveBeenCalledWith(new Date(2026, 10, 10), { view: "year" });
+  });
+
+  it("sin violaciones de axe con el handler, en mes y en año", async () => {
+    const mes = renderKapi(
+      <KapiEventCalendar
+        events={EVENTS}
+        month={MONTH}
+        maxPerDay={3}
+        onEventClick={vi.fn()}
+        onDateClick={vi.fn()}
+      />
+    );
+    expect(await axe(mes.container)).toHaveNoViolations();
+    mes.unmount();
+    const anio = renderKapi(
+      <KapiEventCalendar events={EVENTS} month={MONTH} defaultView="year" onDateClick={vi.fn()} />
+    );
+    expect(await axe(anio.container)).toHaveNoViolations();
+  });
+});

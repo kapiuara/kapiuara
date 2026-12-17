@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.34.0 — 2026-12-17
+
+### Agregado
+
+- **`KapiEventCalendar onDateClick(date, { view })`.** Clic en un día de la vista de mes o de la de año, para flujos como «crear evento en este día» (en FullCalendar era `dateClick`). `view` dice de cuál vista vino (`"month"` o `"year"`) y sale de la vista real, no de un valor fijo: es lo único que le da sentido a ese parámetro. La vista de lista no tiene celdas de día y no dispara nada. `onEventClick` y `onMonthChange` no cambian.
+- **Por qué el botón es el NÚMERO del día y no la celda.** La celda del mes ya contiene botones —los eventos cuando hay `onEventClick`, y el «+N más»—, y un `<button>` no puede contener botones: es HTML inválido y axe lo marca. Así que la celda no puede ser el control. El camino de teclado y de lector de pantalla es el número, que pasa a ser un `<button>` con nombre accesible completo («Elegir el martes, 10 de noviembre de 2026», clave `pickDay` de `labels`, con la fecha larga por `formatDate`) y trae Enter y Espacio nativos. El camino de puntero es la celda: un clic en su espacio vacío también dispara `onDateClick`, y se descarta si viene de un botón de adentro, así que un clic en un evento o en «+N» sigue siendo sólo de ese evento. Como el número ya es el control accesible, la celda no suma otro tabstop ni un rol.
+- **Sin `onDateClick` no se dibuja ningún control.** Es la misma regla que ya tenían los eventos con `onEventClick`: un control que no hace nada igual recibe foco y promete algo que no va a pasar. El número del día sigue siendo el `<span>` de siempre y el tab order no cambia. En la vista de año los mini-días pasan a botones con la misma condición, salvo los de relleno de los meses vecinos, que no se eligen.
+- El número del día como botón mide al menos 24px (piso de WCAG 2.5.8): el «hoy» pasa de 20 a 24px de alto sólo cuando hay `onDateClick`.
+- **El mini-día de la vista de año también declara el piso de 24px, y hoy no cambia un píxel.** Su lado sale de la proporción de la grilla: barriendo de 360px a 1920px el mínimo medido es **24,0px exacto, a 1600px**, y ninguno queda por debajo. O sea que el objetivo táctil alcanzaba por geometría, pero por un décimo. Queda declarado en la regla para que lo garantice el CSS y no la casualidad: si mañana cambia el ancho de un mini-mes o el espaciado de la grilla, no se cae en silencio en un ancho que ninguna captura fotografía.
+- **El demo ejercita la prop nueva**, en la vista de mes y en la de año. No es cosmético: el gate de accesibilidad (`visual/a11y.spec.ts`) es el único que corre en Chromium real y mide tamaño de objetivo y contraste, y mira el demo compilado. Una función que el demo no usa no tiene ninguna cobertura en navegador.
+
 ## 2.33.0 — 2026-12-17
 
 ### Corregido
