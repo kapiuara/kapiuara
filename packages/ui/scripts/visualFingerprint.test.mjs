@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { env, platform } from "node:process";
 import {
@@ -19,7 +19,9 @@ import {
   readFingerprint,
   sinVariablesDeHook,
   tokensCssPath,
-  writeFingerprint
+  writeFingerprint,
+  avisoDeSinVersionar,
+  listarSinVersionar
 } from "./visualFingerprint.mjs";
 
 const UI_DIR = join(import.meta.dirname, "..");
@@ -342,5 +344,31 @@ describe.skipIf(platform === "win32")("visual/seal.sh: la compuerta del sello", 
     const resultado = sellar(0, { destinoImposible: true });
     expect(resultado.salida).not.toBe(0);
     expect(resultado.destino).toBe("HUELLA-VIEJA");
+  });
+});
+
+describe("el aviso de archivos sin versionar", () => {
+  /* Existe porque la asimetría 1 cuesta una corrida entera de Playwright: se fotografía con el
+     archivo nuevo puesto, el sello sale sin él, y el gate recién reclama al commitearlo. */
+  it("sin archivos sueltos no dice nada: un aviso que sale siempre deja de leerse", () => {
+    expect(avisoDeSinVersionar([])).toBe(null);
+  });
+
+  it("nombra cada archivo y dice qué hacer, no sólo que algo pasa", () => {
+    const aviso = avisoDeSinVersionar(["demo/views/Nueva.tsx", "src/components/x/x.css"]);
+    expect(aviso).toContain("demo/views/Nueva.tsx");
+    expect(aviso).toContain("src/components/x/x.css");
+    expect(aviso).toContain("git add");
+  });
+
+  it("descarta un repositorio anidado, que git emite como UNA entrada de directorio", () => {
+    // `.claude/worktrees/` es donde caen los worktrees al paralelizar agentes, y `--others` los
+    // emite con barra final sin descender: sin el filtro de `isFile`, el aviso nombraría una
+    // carpeta como si fuera una hoja. Se prueba contra el repo real, que no tiene worktrees
+    // sueltos adentro de `src`/`demo`/`visual`: la lista no debe traer ninguna entrada de carpeta.
+    const uiDir = join(import.meta.dirname, "..");
+    for (const rel of listarSinVersionar(uiDir, {})) {
+      expect(statSync(join(uiDir, rel)).isFile(), rel).toBe(true);
+    }
   });
 });
