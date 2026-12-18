@@ -17,6 +17,12 @@
   syntax: "*";
   inherits: false;
 }
+/* El gap de las FILAS de una grilla con `rowGap`/`columnGap` (modos `responsive` y `columns`). No se
+   hereda: una grilla anidada no debe leer el de la que la contiene. */
+@property --kapi-grid-row-gap {
+  syntax: "*";
+  inherits: false;
+}
 
 .kapi {
   .kapi-stackx {
@@ -113,8 +119,12 @@
     min-width: 0;
   }
   .kapi-gridx--cols {
-    --kapi-grid-gap: var(--kapi-gridx-gap, var(--kapi-space-8));
+    --kapi-grid-gap-ctx: var(--kapi-gridx-gap, var(--kapi-space-8));
+    --kapi-grid-gap: var(--kapi-grid-gap-ctx);
     gap: var(--kapi-grid-gap);
+    /* Sin `rowGap` las filas siguen al gap de siempre, así el default no se mueve. Con `columnGap`
+       solo, `gridProps` apunta esta variable al contexto (`--kapi-grid-gap-ctx`) y no a las columnas. */
+    row-gap: var(--kapi-grid-row-gap, var(--kapi-grid-gap));
     grid-template-columns: repeat(
       auto-fill,
       minmax(

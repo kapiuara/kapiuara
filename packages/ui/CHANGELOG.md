@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.41.0 — 2026-12-18
+
+### Agregado
+
+- **`rowGap` y `columnGap` en `KapiGrid` y `KapiCluster`.** Una salida explícita para el caso en que los dos ejes no significan lo mismo: los datos de un acta, donde entre filas es el mismo dato continuando y entre columnas son datos distintos (6px de fila, 16px de columna). Mismo tipo que `gap` (`KapiGap`: nombre de la escala, número en px o largo CSS), y pisan a `gap` **sólo en su eje**: con `gap="md" rowGap="xs"` las columnas quedan en `md` y las filas en `xs`. Un eje sin valor propio ni `gap` sigue con el de `density` o el del contexto, no con el del otro eje.
+- **El default no se mueve.** Sin las props nuevas el estilo que se escribe es el mismo de antes (un solo `gap`). Con ellas se escriben las dos longhands y nunca el atajo, para que React no avise al re-renderizar.
+- **Por qué no `gap={{ row, column }}`.** `gap` ya es una unión de tres tipos; sumarle un objeto empeora los mensajes de TypeScript y el Playground del demo, que arma un control por prop desde la doc generada, no sabría qué hacer con él. Y los nombres son los de CSS.
+- **En la grilla por `columns` y en `responsive`,** `--kapi-grid-gap` sigue siendo el de las **columnas** (con él se calculan los `offset` de `KapiCol` y cuántas columnas entran), y las filas van en `--kapi-grid-row-gap`, que no se hereda a una grilla anidada.
+- **Un `gap` de dos valores (`"4px 8px"`) no se combina** con `rowGap`/`columnGap`: una longhand no lo acepta.
+- **Fuera de alcance, a propósito:** `KapiStack` y `KapiCenter` no los llevan (una pila no tiene eje de columnas y `KapiCenter` no salta de línea: una prop que no hace nada es el mismo defecto silencioso que `gap="4"`), `KapiSplit` tiene un solo eje y `KapiMasonry` pone la separación vertical con el `margin-bottom` de cada ítem, así que un `rowGap` tocaría el cálculo del empaque: queda como tarea aparte.
+
+### Gates
+
+- **`gapSource.test.ts` ahora mira `rowGap` y `columnGap`.** `\bgap` no encuentra el `gap` dentro de `rowGap`, así que sin nombrarlos en `LENGTH_PROPS` el gate no los veía. Verificado mutando: un `rowGap="4"` en el demo lo pone en rojo.
+
 ## 2.40.0 — 2026-12-18
 
 ### Agregado

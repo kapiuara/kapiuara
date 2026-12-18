@@ -30,6 +30,17 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
    * 16px `relaxed`). Un nombre de la escala, número = px o largo CSS siguen andando.
    */
   gap?: KapiGap | undefined;
+  /**
+   * Espacio entre los renglones cuando los hijos saltan de línea, para el caso en que los dos ejes no
+   * significan lo mismo. Pisa a `gap` sólo en este eje; el otro sigue con `gap` o con el del contexto.
+   * Mismos valores que `gap`. Un `gap` de dos valores (`"4px 8px"`) no se combina con esta prop.
+   */
+  rowGap?: KapiGap | undefined;
+  /**
+   * Espacio entre hijos del mismo renglón. Pisa a `gap` sólo en este eje; el otro sigue con `gap` o
+   * con el del contexto. Mismos valores que `gap`.
+   */
+  columnGap?: KapiGap | undefined;
   /** Distribución en el eje principal (`justify-content`). */
   justify?: KapiClusterJustify | undefined;
   /** Alineación en el eje cruzado (`align-items`). Default `center`. */
@@ -48,6 +59,8 @@ export type KapiClusterProps = HTMLAttributes<HTMLElement> & {
 export function KapiCluster({
   as = "div",
   gap,
+  rowGap,
+  columnGap,
   density,
   justify,
   align,
@@ -66,6 +79,8 @@ export function KapiCluster({
       {...rest}
       {...clusterProps({
         gap,
+        rowGap,
+        columnGap,
         justify,
         align,
         wrap,

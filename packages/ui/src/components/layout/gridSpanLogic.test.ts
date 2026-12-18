@@ -90,6 +90,20 @@ describe("gridSpanStyle", () => {
   it("gap con string pasa tal cual", () => {
     expect(gridSpanStyle(12, "1rem")["--kapi-grid-gap"]).toBe("1rem");
   });
+  it("por eje: `--kapi-grid-gap` es el de las columnas (con él se calculan los `offset`) y las filas van aparte", () => {
+    expect(gridSpanStyle(12, "md", 6, 16)).toEqual({
+      "--kapi-grid-tracks": 12,
+      "--kapi-grid-gap": "16px",
+      "--kapi-grid-row-gap": "6px"
+    });
+    expect(gridSpanStyle(12, "md", "xs")).toMatchObject({
+      "--kapi-grid-gap": "var(--kapi-space-md)",
+      "--kapi-grid-row-gap": "var(--kapi-space-xs)"
+    });
+    expect(gridSpanStyle(12, undefined, undefined, 16)["--kapi-grid-row-gap"]).toBe(
+      "var(--kapi-grid-gap-ctx)"
+    );
+  });
 });
 
 describe("colStyle", () => {
