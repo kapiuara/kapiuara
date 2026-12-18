@@ -282,6 +282,16 @@ export const DisplayDemo = () => {
               <KapiAvatarGroup items={PEOPLE} max={3} size="lg" />
               <KapiAvatarGroup items={PEOPLE} max={2} size={44} />
             </div>
+            <div className="kapi-gal__sub">
+              <code>KapiAvatar icon</code>: lo que no es una persona
+            </div>
+            <div className="kapi-cluster">
+              <KapiAvatar name="Becas" icon={<GraduationCap />} tone="primary" size="xs" />
+              <KapiAvatar name="Becas" icon={<GraduationCap />} tone="primary" size="sm" />
+              <KapiAvatar name="Becas" icon={<GraduationCap />} tone="primary" />
+              <KapiAvatar name="Tesorería" icon={<Wallet />} tone="success" size="lg" />
+              <KapiAvatar name="Comisión" icon={<Users />} tone="info" size="xl" />
+            </div>
           </DemoCard>
         </>
       )}

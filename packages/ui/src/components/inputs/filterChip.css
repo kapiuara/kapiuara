@@ -1,0 +1,27 @@
+/* Tamaños del chip de filtro (la base, que es `md`, está en styles/kapi.css). La importan los cuatro
+   controles que dibujan el chip con `filterChipClasses`. Dos clases: con una empataría con la base. */
+.kapi {
+  /* La misma escala de los demás controles; `md` es la base. */
+  .kapi-filterchip.kapi-filterchip--xs {
+    min-height: var(--kapi-ctl-h-xs);
+    padding: 0 var(--kapi-space-4);
+    font-size: var(--kapi-fs-xs);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-filterchip.kapi-filterchip--sm {
+    min-height: var(--kapi-ctl-h-sm);
+    padding: var(--kapi-space-1) var(--kapi-space-5);
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-filterchip.kapi-filterchip--lg {
+    min-height: var(--kapi-ctl-h-lg);
+    padding: var(--kapi-space-4) var(--kapi-space-7);
+    font-size: var(--kapi-fs-ctl-lg);
+  }
+  .kapi-filterchip.kapi-filterchip--xl {
+    min-height: var(--kapi-ctl-h-xl);
+    padding: var(--kapi-space-4) var(--kapi-space-8);
+    font-size: var(--kapi-fs-xl);
+    border-radius: var(--kapi-radius-lg);
+  }
+}

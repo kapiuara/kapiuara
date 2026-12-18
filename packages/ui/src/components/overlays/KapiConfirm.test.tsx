@@ -166,3 +166,14 @@ describe("KapiConfirm (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiConfirm · input controlado", () => {
+  it("al reabrir, el campo arranca vacío", async () => {
+    const props = { title: "¿Rechazar?", input: { label: "Motivo" }, onConfirm: vi.fn(), onClose: vi.fn() };
+    const { user, rerender } = renderKapi(<KapiConfirm open {...props} />);
+    await user.type(screen.getByRole("textbox"), "viejo");
+    rerender(<KapiConfirm open={false} {...props} />);
+    rerender(<KapiConfirm open {...props} />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+});

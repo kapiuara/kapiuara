@@ -60,9 +60,9 @@ puede hacer por construcción.
 - [x] T2. CSS: `.kapi-filterchip` deriva su alto de `--kapi-ctl-h`.
 - [x] T3. Gate que falle ante un control de la lista sin alto derivado, verificado mutando.
 - [x] T4. Documentar la regla donde vive la escala de tamaños.
-- [ ] T5. Medir en navegador: altos antes y después, chip por chip. **Necesita máquina libre.**
-- [ ] T6. `pnpm check` y capturas visuales regeneradas. **Necesita máquina libre.**
-- [ ] T7. Versión y publicación.
+- [x] T5. Medir en navegador: altos antes y después, chip por chip. **Necesita máquina libre.**
+- [x] T6. `pnpm check` y capturas visuales regeneradas. **Necesita máquina libre.**
+- [x] T7. Versión y publicación.
 
 ## Lo que apareció que nadie había pedido
 
@@ -101,3 +101,8 @@ falsa borrada (H3).
 - Decisión: el cambio toca **toda fila de filtros de toda la librería**. La sesión de Gestión le
   recomendó a Nico publicar la 2.33.0 **después** de la salida de la 2.0, el lunes, y quedó
   esperando su confirmación. Hasta entonces, no se publica.
+
+## Cierre (2026-12-18)
+
+T5 a T7 salieron en la 2.33.0: las medidas están en su entrada del CHANGELOG. Lo que había quedado
+pendiente ahí (el chip que ignoraba `size`) se cerró en la 2.41.0.

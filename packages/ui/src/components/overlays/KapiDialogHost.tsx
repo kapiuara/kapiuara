@@ -95,9 +95,9 @@ const ConfirmDialog = ({
   // Guarda sincrónica contra doble click antes de que se pinte el estado ocupado.
   const busyRef = useRef(false);
 
-  const confirm = () => {
-    const action = options.onConfirm;
-    if (!action) return onSettle(true);
+  // `confirmed` es con qué se resuelve la promesa si la acción sale bien: la secundaria da `false`.
+  const run = (action: (() => unknown) | undefined, confirmed: boolean) => {
+    if (!action) return onSettle(confirmed);
     if (busyRef.current) return;
     busyRef.current = true;
     setState({ busy: true, error: null });
@@ -105,7 +105,7 @@ const ConfirmDialog = ({
     new Promise((resolve) => resolve(action())).then(
       () => {
         busyRef.current = false;
-        onSettle(true);
+        onSettle(confirmed);
       },
       (error: unknown) => {
         busyRef.current = false;
@@ -113,6 +113,8 @@ const ConfirmDialog = ({
       }
     );
   };
+
+  const { onConfirm, secondaryAction } = options;
 
   return (
     <KapiConfirm
@@ -124,7 +126,14 @@ const ConfirmDialog = ({
       cancelLabel={options.cancelLabel}
       loading={state.busy}
       error={state.error ?? undefined}
-      onConfirm={confirm}
+      input={options.input}
+      secondaryAction={
+        secondaryAction && {
+          label: secondaryAction.label,
+          onClick: (value) => run(() => secondaryAction.onClick(value), false)
+        }
+      }
+      onConfirm={(value) => run(onConfirm && (() => onConfirm(value)), true)}
       onClose={() => onSettle(false)}
     />
   );

@@ -226,6 +226,17 @@
     object-fit: cover;
     border-radius: 50%;
   }
+  /* El ícono mide una fracción del avatar, no px: así acompaña a los cinco pasos y a un `size` en px. */
+  .kapi-avatar__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56%;
+    height: 56%;
+  }
+  .kapi-avatar__icon svg {
+    width: 100%;
+    height: 100%;
+  }
   .kapi-avatar--neutral {
     background: var(--kapi-neutral-bg);
     color: var(--kapi-neutral);

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { collapsedFromIntersection, DEFAULT_ROOT_MARGIN, normalizeRootMargin } from "./scrollCollapseLogic";
+import {
+  collapsedFromIntersection,
+  DEFAULT_ROOT_MARGIN,
+  isNonScrollingRoot,
+  normalizeRootMargin
+} from "./scrollCollapseLogic";
 
 describe("collapsedFromIntersection", () => {
   it("centinela visible → no colapsado", () => {
@@ -17,5 +22,13 @@ describe("normalizeRootMargin", () => {
   });
   it("recorta espacios", () => {
     expect(normalizeRootMargin(" 10px 0px ")).toBe("10px 0px");
+  });
+});
+
+describe("isNonScrollingRoot", () => {
+  it("sólo `visible` queda afuera: los demás pueden scrollear o recortar", () => {
+    expect(isNonScrollingRoot("visible")).toBe(true);
+    for (const value of ["auto", "scroll", "hidden", "clip", ""])
+      expect(isNonScrollingRoot(value)).toBe(false);
   });
 });

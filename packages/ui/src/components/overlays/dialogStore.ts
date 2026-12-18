@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import type { KapiConfirmInput, KapiConfirmSecondaryAction } from "./confirmInputLogic";
 import type { KapiConfirmTone } from "./KapiConfirm";
 import type { KapiTone } from "../tone";
 
-/** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */
-export type KapiConfirmOptions = {
+/** Opciones de `kapiConfirm()` que no dependen del campo de texto. */
+type ConfirmBaseOptions = {
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título. */
@@ -15,15 +16,40 @@ export type KapiConfirmOptions = {
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
   cancelLabel?: string | undefined;
   /**
+   * Segunda salida, entre Cancelar y Confirmar. Su `onClick` corre con las mismas reglas que
+   * `onConfirm` (espera, error adentro, reintento). Al terminar, la promesa de `kapiConfirm` da
+   * `false`: `true` es sólo la acción principal, así lo que venga después de `if (await …)` no corre
+   * por haber elegido la otra.
+   */
+  secondaryAction?: KapiConfirmSecondaryAction | undefined;
+};
+
+/** La acción de `kapiConfirm()`. Aparte para que su documentación no se repita en las dos formas. */
+type ConfirmAction = {
+  /**
    * Acción al confirmar. Mientras corre, el botón de confirmar muestra un spinner, los dos
    * botones quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
    * la promesa de `kapiConfirm` da `true`; si rechaza, el diálogo sigue abierto con el error
    * adentro y se puede reintentar o cancelar. La promesa tiene que terminar: mientras corre no hay
    * forma de cerrar el diálogo. `kapiCloseDialogs()` lo cierra igual y resuelve `false`, pero la
-   * acción ya iniciada sigue su curso.
+   * acción ya iniciada sigue su curso. Recibe el texto de `input`, sin espacios en los extremos.
    */
-  onConfirm?: (() => unknown | Promise<unknown>) | undefined;
+  onConfirm: (value: string) => unknown | Promise<unknown>;
 };
+
+/** Con `input`, `onConfirm` es obligatorio: es el único lugar donde se entrega el texto escrito. */
+type ConfirmWithInput = ConfirmAction & {
+  /** Campo de texto dentro del diálogo, para pedir un motivo o una aclaración. */
+  input: KapiConfirmInput;
+};
+
+type ConfirmWithoutInput = { [K in keyof ConfirmAction]?: ConfirmAction[K] | undefined } & {
+  /** Sin campo de texto. */
+  input?: undefined;
+};
+
+/** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */
+export type KapiConfirmOptions = ConfirmBaseOptions & (ConfirmWithInput | ConfirmWithoutInput);
 
 /** Tonos de `kapiAlertDialog()` (subconjunto de `KapiTone`). */
 export type KapiAlertDialogTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;

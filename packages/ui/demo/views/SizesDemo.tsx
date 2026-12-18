@@ -4,10 +4,12 @@ import {
   KapiBadge,
   KapiButton,
   KapiCluster,
+  KapiDatePicker,
   KapiInput,
   KapiModal,
   KapiProgress,
   KapiRating,
+  KapiSearchChip,
   KapiSegmented,
   KapiSelect,
   KapiSpinner,
@@ -17,6 +19,7 @@ import {
   type KapiSize,
   type KapiWidth
 } from "@kapiuara/ui";
+import { Users } from "lucide-react";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import "./sizes-demo.css";
@@ -84,6 +87,34 @@ export const SizesDemo = () => {
         </div>
       </DemoCard>
 
+      <DemoCard title="Chips de filtro">
+        <div className="sizes-demo__grid" role="list" aria-label="Chips de filtro por tamaño">
+          {SIZES.map((size) => (
+            <div key={size} className="sizes-demo__row" role="listitem">
+              <span className="sizes-demo__name">
+                <Codigo>{size}</Codigo> <span className="kapi-muted">{ALTOS[size]}</span>
+              </span>
+              <KapiSearchChip className="sizes-demo__field" size={size} aria-label={`Buscar (${size})`} />
+              <KapiSelect
+                variant="chip"
+                size={size}
+                chipLabel="Período"
+                aria-label={`Período, chip (${size})`}
+                options={PERIODOS}
+                value="a"
+                onChange={noop}
+              />
+              <KapiDatePicker
+                variant="chip"
+                size={size}
+                chipLabel="Fecha"
+                aria-label={`Fecha, chip (${size})`}
+              />
+            </div>
+          ))}
+        </div>
+      </DemoCard>
+
       <DemoCard title="Indicadores">
         <div className="sizes-demo__grid" role="list" aria-label="Indicadores por tamaño">
           {SIZES.map((size) => (
@@ -98,6 +129,7 @@ export const SizesDemo = () => {
                 Etiqueta
               </KapiTag>
               <KapiAvatar size={size} name="Ana Díaz" />
+              <KapiAvatar size={size} name="Equipo" icon={<Users />} tone="info" />
               <KapiSpinner size={size} label={`Cargando (${size})`} />
               <KapiRating size={size} value={3} readOnly aria-label={`Puntaje (${size})`} />
               <KapiProgress

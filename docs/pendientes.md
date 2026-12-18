@@ -43,8 +43,27 @@ puede verificar desde acá).
 | 9. Gate de orden entre modificadores del mismo bloque | ✅     | `src/styles/cssOrder.test.ts` («dos modificadores del mismo bloque en hojas distintas»)  |
 | 10. Decisiones de producto del Portal (un consumidor) | ➖     | Son del consumidor, no de la librería                                                    |
 
-Lo que sigue abierto en la librería, entonces: el espacio reservado de `KapiEdgeTab` (3), la
-frontera tema/marca (5) y las dos verificaciones de familia (6). Lo demás de la sección 9 ya salió.
+Lo que seguía abierto en ese corte: el espacio reservado de `KapiEdgeTab` (3), la frontera
+tema/marca (5) y las dos verificaciones de familia (6). Lo demás de la sección 9 ya salió.
+
+## Al día (2026-12-18, `@kapiuara/ui` 2.41.0)
+
+**Salió en la 2.41.0**, y estaba anotado suelto en tareas y en el CHANGELOG: texto y segunda acción en
+`kapiConfirm`, `KapiChecklist` en chips y con `collapse`, ícono en `KapiAvatar`, `size` en los cuatro
+chips de filtro, menú contextual más alto que la ventana, la tira del panel plegado contra el riel y
+el aviso de un `scrollRoot` que no scrollea.
+
+**Abierto, y qué lo destraba:**
+
+| Punto                                                        | Qué falta                                                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `KapiEdgeTab` no reserva su espacio (3)                      | Un consumidor: hoy nadie lo usa, y el mecanismo depende de dónde se lo ponga                                     |
+| Qué es tema y qué es marca (5)                               | Decisión del dueño, sin urgencia                                                                                 |
+| `institution` opcional y registro de acentos (6)             | Decisión del dueño: obligarlo rompe a quien no tiene marco, y el registro es de la institución, no de la librería |
+| Una sola barra inferior (`odd/tasks/familia-coherente.md`)   | Decisión del dueño                                                                                               |
+| Valores que no son texto en `KapiSelect`                     | Decisión de API: cambia el tipo de `value` y `onChange`                                                          |
+| Layout de página con la tabla al alto restante               | Un caso de uso concreto que fije cabecera, filtros y pie                                                         |
+| El header mide mutando el DOM en los cambios reales          | Rediseñar el cálculo del alto colapsado; un render sin cambios ya no muta nada                                    |
 
 ## Estado (corte 2026-12-05)
 

@@ -26,6 +26,7 @@ export type {
   KapiConfirmProps,
   KapiConfirmTone
 } from "./KapiConfirm";
+export type { KapiConfirmInput, KapiConfirmSecondaryAction } from "./confirmInputLogic";
 export { KapiDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiDialogHost";
 export type { KapiDialogHostProps, KapiDialogLabels } from "./KapiDialogHost";
 export { kapiAlertDialog, kapiCloseDialogs, kapiConfirm, kapiLoading } from "./dialogStore";

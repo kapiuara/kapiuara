@@ -192,6 +192,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "clase vestigial: no la estiliza NINGÚN CSS del paquete (el texto del ítem hereda de `.kapi-ctxmenu__item`). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `label` de `contextMenu` y se retoca por ahí. Mismo caso que `kapi-menubtn__chevron`",
   "kapi-ctxmenu__subwrap":
     'envoltorio estructural (`role="none"`) que agrupa al ítem con su submenú: no lo estiliza ningún CSS del paquete y el submenú lo posiciona `usePlacement`. El ítem es la parte `item`',
+  "kapi-avatar__icon":
+    "envoltorio que le da al ícono su tamaño relativo al avatar. `KapiAvatar` no declara partes: se retoca con `className`, y el ícono lo pone el consumidor",
   "kapi-avatargroup__more":
     'clase vestigial: no la estiliza NINGÚN CSS del paquete (el "+N" se distingue por el `tone="neutral"` de su avatar). Se sigue emitiendo por si alguna app la apunta desde afuera, pero la parte es `more` y se retoca por ahí'
 };
@@ -1039,6 +1041,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     icon: "kapi-confirm__icon",
     title: "kapi-confirm__title",
     message: "kapi-confirm__msg",
+    input: "kapi-confirm__input",
     error: "kapi-confirm__error"
   },
   viewport: {
@@ -1224,7 +1227,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     text: "kapi-checklist__text",
     name: "kapi-checklist__name",
     description: "kapi-checklist__desc",
-    empty: "kapi-checklist__empty"
+    empty: "kapi-checklist__empty",
+    more: "kapi-checklist__more"
   },
   facetedSearch: {
     root: "kapi-facets",

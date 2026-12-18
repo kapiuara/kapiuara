@@ -152,7 +152,8 @@
   .kapi-dp__field {
     position: relative;
   }
-  .kapi-dp__input {
+  /* Dos clases: el `padding` de `.kapi-input--<size>` pisaría el hueco del botón según el orden de las hojas. */
+  .kapi-dp__field .kapi-dp__input {
     padding-inline-end: var(--kapi-space-18);
   }
   .kapi-dp__toggle {

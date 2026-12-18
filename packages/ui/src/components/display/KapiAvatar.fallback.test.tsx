@@ -39,3 +39,21 @@ describe("KapiAvatar · respaldo cuando la imagen falla", () => {
     expect(container.querySelector("img")).toHaveAttribute("src", "/nueva.png");
   });
 });
+
+describe("KapiAvatar · icon", () => {
+  const icon = <svg data-testid="icono" />;
+
+  it("reemplaza a las iniciales y conserva el nombre accesible", async () => {
+    const { container, getByRole, getByTestId } = renderKapi(<KapiAvatar name="Mesa de ayuda" icon={icon} />);
+    expect(getByRole("img", { name: "Mesa de ayuda" })).toContainElement(getByTestId("icono"));
+    expect(container).not.toHaveTextContent(/./);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("la imagen gana, y si falla se ve el ícono", () => {
+    const { container, queryByTestId } = renderKapi(<KapiAvatar name="Grupo" src="/rota.png" icon={icon} />);
+    expect(queryByTestId("icono")).toBeNull();
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(queryByTestId("icono")).not.toBeNull();
+  });
+});

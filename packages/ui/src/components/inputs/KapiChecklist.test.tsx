@@ -165,3 +165,64 @@ describe("KapiChecklist", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiChecklist · chips y plegado", () => {
+  const MANY = ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"].map((label) => ({ id: label, label }));
+
+  it("layout chips marca con click y se recorre también con izquierda y derecha", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(<Harness layout="chips" onChange={onChange} />);
+    expect(container.querySelector(".kapi-checklist--chips")).not.toBeNull();
+    await user.click(option("Expediente"));
+    expect(onChange).toHaveBeenLastCalledWith(["a"]);
+    await user.keyboard("{ArrowRight} ");
+    expect(onChange).toHaveBeenLastCalledWith(["a", "b"]);
+  });
+
+  it("sin chips, izquierda y derecha no mueven", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Harness onChange={onChange} />);
+    await user.click(option("Expediente"));
+    await user.keyboard("{ArrowRight} ");
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("collapse esconde el resto, dice cuántos están marcados y los despliega", async () => {
+    const { user, container } = renderKapi(<Harness items={MANY} collapse={2} initial={["Seis"]} />);
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    const more = screen.getByRole("button", { name: "Ver 4 más (1 marcado)" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(more);
+    expect(screen.getAllByRole("option")).toHaveLength(6);
+    await user.click(screen.getByRole("button", { name: "Ver menos" }));
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+  });
+
+  it("marcar un ítem a la vista conserva los marcados que están plegados", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Harness items={MANY} collapse={2} initial={["Seis"]} onChange={onChange} />);
+    await user.click(option("Uno"));
+    expect(onChange).toHaveBeenLastCalledWith(["Uno", "Seis"]);
+  });
+
+  it("buscar muestra todas las coincidencias y saca el botón", async () => {
+    const { user } = renderKapi(<Harness items={MANY} collapse={2} searchable />);
+    await user.type(screen.getByRole("searchbox"), "s");
+    expect(screen.getAllByRole("option").length).toBe(3);
+    expect(screen.queryByRole("button", { name: /^Ver/ })).toBeNull();
+  });
+
+  it("Marcar todo alcanza a los plegados", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Harness items={MANY} collapse={2} selectAll onChange={onChange} />);
+    await user.click(screen.getByRole("button", { name: "Marcar todo" }));
+    expect(onChange.mock.lastCall?.[0]).toHaveLength(6);
+  });
+
+  it("no pliega por un solo ítem de diferencia", () => {
+    renderKapi(<Harness items={MANY} collapse={5} />);
+    expect(screen.getAllByRole("option")).toHaveLength(6);
+    expect(screen.queryByRole("button", { name: /^Ver/ })).toBeNull();
+  });
+});

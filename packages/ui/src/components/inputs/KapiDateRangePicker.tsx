@@ -46,9 +46,12 @@ import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fi
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { DATE_RANGE_PICKER_SLOTS } from "./dateRangePickerSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
+import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
+import "./filterChip.css";
 import "./KapiDatePicker.css";
 import "./inputAutofill.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -106,6 +109,11 @@ export type KapiDateRangePickerProps = {
    * En el chip el prefijo es `chipLabel`, no esta prop.
    */
   label?: ReactNode | undefined;
+  /**
+   * Escala de control compartida: `xs` · `sm` · `md` · `lg` · `xl`, o el alto en px. Como campo y como chip.
+   * @default "md"
+   */
+  size?: KapiControlSize | undefined;
   /** Ayuda / mensaje de error bajo el campo (envuelve el picker en un `KapiField`). */
   help?: ReactNode | undefined;
   /**
@@ -184,6 +192,7 @@ export const KapiDateRangePicker = ({
   icon,
   chipLabel: chipLabelProp,
   label: labelProp,
+  size,
   help,
   error,
   fieldClassName,
@@ -343,13 +352,16 @@ export const KapiDateRangePicker = ({
         readOnly && "kapi-dp--readonly",
         className
       )}
-      style={style}
+      style={withControlSize(size, style)}
       ref={rootWithReset}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div {...slot(DATE_RANGE_PICKER_SLOTS, "field", classNames, chip && "kapi-filterchip")} ref={fieldRef}>
+      <div
+        {...slot(DATE_RANGE_PICKER_SLOTS, "field", classNames, chip && filterChipClasses(size))}
+        ref={fieldRef}
+      >
         {chip && icon}
         {label && (
           <label {...slot(DATE_RANGE_PICKER_SLOTS, "label", classNames)} htmlFor={inputId}>
@@ -363,7 +375,13 @@ export const KapiDateRangePicker = ({
           }}
           {...fieldControlProps(field, { id: inputId, invalid, required })}
           {...(chip ? { size: chipFieldSize(placeholder) } : {})}
-          {...slot(DATE_RANGE_PICKER_SLOTS, "input", classNames, "kapi-input")}
+          {...slot(
+            DATE_RANGE_PICKER_SLOTS,
+            "input",
+            classNames,
+            "kapi-input",
+            !chip && `kapi-input--${controlSizeName(size)}`
+          )}
           value={text}
           placeholder={placeholder}
           disabled={disabled}

@@ -1,3 +1,6 @@
+import type { KapiControlSize } from "../scaleLogic";
+import { filterChipClasses } from "./filterChipLogic";
+
 // Decisiones puras de KapiSearchChip: el nombre accesible del campo y las clases de la caja.
 
 /**
@@ -39,10 +42,14 @@ export const searchChipName = ({
  * `is-disabled` es la misma clase de estado que usa la caja de `KapiInput` (`inputBoxClasses`).
  */
 export const searchChipClasses = ({
+  size,
   disabled = false,
   className = ""
 }: {
+  size?: KapiControlSize | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
-  ["kapi-filterchip", "kapi-searchchip", disabled && "is-disabled", className].filter(Boolean).join(" ");
+  [filterChipClasses(size), "kapi-searchchip", disabled && "is-disabled", className]
+    .filter(Boolean)
+    .join(" ");

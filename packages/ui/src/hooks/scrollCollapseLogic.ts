@@ -17,3 +17,6 @@ export const normalizeRootMargin = (rootMargin?: string): string => {
   const trimmed = rootMargin?.trim();
   return trimmed ? trimmed : DEFAULT_ROOT_MARGIN;
 };
+
+/** `true` si un contenedor con ese `overflow-y` calculado no puede ser el que scrollea. */
+export const isNonScrollingRoot = (overflowY: string): boolean => overflowY === "visible";

@@ -581,6 +581,27 @@ const ImperativeDemo = () => {
     setLast(ok ? "kapiConfirm → true" : "kapiConfirm → false");
   };
 
+  const askReason = async () => {
+    let outcome = "sin cambios";
+    await kapiConfirm({
+      title: "¿Rechazar la solicitud?",
+      message: "Quien la envió va a leer el motivo.",
+      tone: "warning",
+      confirmLabel: "Rechazar",
+      input: { label: "Motivo", required: true, multiline: true, maxLength: 200 },
+      onConfirm: (reason) => {
+        outcome = `rechazada: ${reason}`;
+      },
+      secondaryAction: {
+        label: "Devolver",
+        onClick: (reason) => {
+          outcome = `devuelta: ${reason}`;
+        }
+      }
+    });
+    setLast(outcome);
+  };
+
   const notify = async () => {
     await kapiAlertDialog({
       title: "No se pudo guardar",
@@ -624,6 +645,7 @@ const ImperativeDemo = () => {
         <KapiButton tone="primary" variant="tonal" onClick={askSend}>
           onConfirm async (question)
         </KapiButton>
+        <KapiButton onClick={askReason}>Con motivo y segunda acción</KapiButton>
         <KapiBadge>{last}</KapiBadge>
       </div>
     </DemoCard>

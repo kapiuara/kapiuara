@@ -10,6 +10,7 @@ import {
   type Ref
 } from "react";
 import { Check, Search } from "lucide-react";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
@@ -19,6 +20,7 @@ import { useOwnField } from "./ownField";
 import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import {
   checklistBulkState,
+  checklistHiddenCount,
   filterChecklistItems,
   orderedChecklistValue,
   setChecklistItems,
@@ -44,14 +46,29 @@ export type KapiChecklistLabels = {
   clearAll: string;
   /** Aviso cuando la búsqueda no encuentra nada. */
   empty: string;
+  /**
+   * Botón que despliega lo que `collapse` dejó afuera. `selected` es cuántos de los escondidos están
+   * marcados: sin decirlo, una marca quedaría fuera de la vista sin que nadie se entere.
+   */
+  showMore: (hidden: number, selected: number) => string;
+  /** Botón que vuelve a plegar la lista. */
+  showLess: string;
 };
+
+/** Forma de `KapiChecklist`: filas (`list`) o píldoras que se acomodan en renglones (`chips`). */
+export type KapiChecklistLayout = "list" | "chips";
 
 export const DEFAULT_CHECKLIST_LABELS: KapiChecklistLabels = {
   search: "Buscar en la lista",
   searchPlaceholder: "Buscar…",
   selectAll: "Marcar todo",
   clearAll: "Desmarcar todo",
-  empty: "Sin coincidencias"
+  empty: "Sin coincidencias",
+  showMore: (hidden, selected) =>
+    selected > 0
+      ? `Ver ${hidden} más (${selected} ${selected === 1 ? "marcado" : "marcados"})`
+      : `Ver ${hidden} más`,
+  showLess: "Ver menos"
 };
 
 /** Con más ítems que esto, el buscador aparece solo (si no se fija `searchable`). */
@@ -112,6 +129,18 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   defaultQuery?: string | undefined;
   /** Se llama al tipear en el buscador propio. */
   onQueryChange?: ((query: string) => void) | undefined;
+  /**
+   * `chips` dibuja cada ítem como una píldora, en renglones, para opciones cortas que se comparan de un
+   * vistazo. Misma selección y mismo teclado que `list`, más izquierda y derecha para moverse.
+   * @default "list"
+   */
+  layout?: KapiChecklistLayout | undefined;
+  /**
+   * Muestra sólo los primeros `n` ítems y un botón para ver el resto. El botón dice cuántos hay y
+   * cuántos de ellos están marcados. Con una búsqueda escrita no pliega nada: se ven todas las
+   * coincidencias. "Marcar todo" y Ctrl/Cmd + A alcanzan también a los plegados.
+   */
+  collapse?: number | undefined;
   /** Muestra "Marcar todo" y "Desmarcar todo" (actúan sobre los ítems visibles). */
   selectAll?: boolean | undefined;
   /** Shift + click y Shift + Espacio marcan el tramo desde el último ítem alternado. Default `true`. */
@@ -145,6 +174,8 @@ export function KapiChecklist<Id extends string = string>({
   defaultQuery,
   onQueryChange,
   selectAll = false,
+  layout = "list",
+  collapse,
   rangeSelect = true,
   disabled = false,
   labels,
@@ -159,6 +190,7 @@ export function KapiChecklist<Id extends string = string>({
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const baseId = useId();
   const labelId = `${baseId}-label`;
+  const listId = `${baseId}-list`;
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -171,7 +203,18 @@ export function KapiChecklist<Id extends string = string>({
   const [query, changeQuery] = useControllableState<string>(queryProp, defaultQuery ?? "", onQueryChange);
 
   const showSearch = searchable ?? items.length > CHECKLIST_SEARCH_THRESHOLD;
-  const visible = useMemo(() => filterChecklistItems(items, query), [items, query]);
+  const [expanded, setExpanded] = useState(false);
+  const matches = useMemo(() => filterChecklistItems(items, query), [items, query]);
+  // Buscar muestra todas las coincidencias: plegarlas escondería justo lo que se buscó.
+  const foldable = query.trim() === "" ? checklistHiddenCount(matches.length, collapse) : 0;
+  const visible = useMemo(
+    () => (foldable > 0 && !expanded ? matches.slice(0, matches.length - foldable) : matches),
+    [matches, foldable, expanded]
+  );
+  const foldedSelected =
+    foldable > 0
+      ? matches.slice(matches.length - foldable).filter((item) => selected.has(item.id)).length
+      : 0;
   const visibleIds = useMemo(() => visible.map((item) => item.id as string), [visible]);
   const enabled = useMemo(
     () => (disabled ? [] : visible.flatMap((item, index) => (item.disabled ? [] : [index]))),
@@ -196,15 +239,16 @@ export function KapiChecklist<Id extends string = string>({
     );
   };
 
-  const bulk = checklistBulkState(visible, selected);
-  const setVisible = (select: boolean) => {
+  const bulk = checklistBulkState(matches, selected);
+  const setMatches = (select: boolean) => {
     if (disabled) return;
-    commit(setChecklistItems(items, selected, visibleIds, select));
+    const ids = matches.map((item) => item.id as string);
+    commit(setChecklistItems(items, selected, ids, select));
   };
 
   const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
-    const dir = navKeyOf(event.key, "vertical");
+    const dir = navKeyOf(logicalKeyOf(event), layout === "chips" ? "both" : "vertical");
     if (dir) {
       event.preventDefault();
       const next = nextEnabledIndex(activeIndex, dir, enabled);
@@ -228,7 +272,7 @@ export function KapiChecklist<Id extends string = string>({
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
       event.preventDefault();
-      setVisible(bulk !== "all");
+      setMatches(bulk !== "all");
       return;
     }
     // Tipear con la lista enfocada busca: el carácter pasa al buscador.
@@ -255,6 +299,7 @@ export function KapiChecklist<Id extends string = string>({
         CHECKLIST_SLOTS,
         "root",
         classNames,
+        layout === "chips" && "kapi-checklist--chips",
         disabled && "is-disabled",
         readOnly && "is-readonly",
         className
@@ -292,14 +337,14 @@ export function KapiChecklist<Id extends string = string>({
           <button
             type="button"
             disabled={disabled || readOnly || bulk === "all"}
-            onClick={() => setVisible(true)}
+            onClick={() => setMatches(true)}
           >
             {text.selectAll}
           </button>
           <button
             type="button"
             disabled={disabled || readOnly || bulk === "none"}
-            onClick={() => setVisible(false)}
+            onClick={() => setMatches(false)}
           >
             {text.clearAll}
           </button>
@@ -309,6 +354,7 @@ export function KapiChecklist<Id extends string = string>({
         <div
           ref={listRef}
           role="listbox"
+          id={listId}
           aria-multiselectable="true"
           aria-invalid={validity["aria-invalid"]}
           aria-required={validity["aria-required"]}
@@ -372,6 +418,18 @@ export function KapiChecklist<Id extends string = string>({
         <div {...slot(CHECKLIST_SLOTS, "empty", classNames)} role="status">
           {items.length > 0 ? text.empty : null}
         </div>
+      )}
+      {foldable > 0 && (
+        // Plegar es ver, no editar: anda también con la lista deshabilitada o de solo lectura.
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          {...slot(CHECKLIST_SLOTS, "more", classNames)}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? text.showLess : text.showMore(foldable, foldedSelected)}
+        </button>
       )}
     </div>
   );

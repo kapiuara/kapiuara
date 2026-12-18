@@ -1047,6 +1047,24 @@
   }
 }
 
+/*
+ * El panel plegado al lado del riel: los dos son tiras angostas del color de la tarjeta, así que pegados
+ * se leen como una sola columna. Los separa un poco de fondo de página; otro relleno no puede (en claro,
+ * `surface` queda a 2/255 de la página). Sólo en escritorio (en el celular el panel es un cajón) y en
+ * los marcos donde el panel está en el flujo: con `surface="inset"` el marco es una sola pieza a
+ * propósito, y con `layout="fixed"` el contenido reserva el ancho exacto del panel.
+ */
+@media (min-width: 769px) {
+  .kapi
+    .kapi-ctxslot.is-collapsed:not(.is-gone):not(.kapi-ctxslot--right):is(
+      .kapi:not(.kapi-shell--inset) > .kapi-rail ~ *,
+      .kapi-frame:not(.kapi-frame--fijo):not(.kapi-frame--inset) > .kapi-frame__body > .kapi-rail ~ *
+    ) {
+    margin-inline-start: var(--kapi-space-2);
+    border-inline-start: 1px solid var(--kapi-line);
+  }
+}
+
 /* Modo mini del panel plegado (`collapsedMode="mini"`): tira de íconos con tooltip y avisos en la esquina. */
 .kapi {
   /* Ancho de la tira; el botón de desplegar (32px) se centra a partir de él. */

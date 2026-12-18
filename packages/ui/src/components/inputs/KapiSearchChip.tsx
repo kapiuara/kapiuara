@@ -13,7 +13,9 @@ import { searchChipClasses, searchChipName } from "./searchChipLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useControllableState } from "../../hooks/useControllableState";
+import "./filterChip.css";
 import "./KapiSearchChip.css";
+import { withControlSize, type KapiControlSize } from "../scaleLogic";
 import { slot } from "../slotsLogic";
 import { SEARCH_CHIP_SLOTS } from "./searchChipSlots";
 import { useDelayedBusy } from "./useDelayedBusy";
@@ -61,6 +63,7 @@ export type KapiSearchChipProps = Omit<
   | "onChange"
   | "onSubmit"
   | "placeholder"
+  | "size"
   | "style"
   | "type"
   | "value"
@@ -73,6 +76,11 @@ export type KapiSearchChipProps = Omit<
   onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
   /** Pista dentro del campo. De aquí sale el nombre accesible si no se pasa `aria-label`. @default "Buscar…" */
   placeholder?: string | undefined;
+  /**
+   * Escala de control compartida: `xs` · `sm` · `md` · `lg` · `xl`, o el alto en px. Como los demás chips de la fila.
+   * @default "md"
+   */
+  size?: KapiControlSize | undefined;
   /** Nombre accesible del campo. Sin él se deriva del `placeholder` sin su elipsis. */
   "aria-label"?: string | undefined;
   /** Enter llama a esto con el texto actual y frena el envío del `<form>` que lo contenga. Sin la prop, Enter no se toca. */
@@ -154,6 +162,7 @@ export const KapiSearchChip = ({
   onSubmit,
   disabled = false,
   loading,
+  size,
   placeholder,
   "aria-label": ariaLabel,
   labels,
@@ -212,7 +221,11 @@ export const KapiSearchChip = ({
   };
 
   return (
-    <div className={searchChipClasses({ disabled, className })} style={style} onMouseDown={focusFromBox}>
+    <div
+      className={searchChipClasses({ size, disabled, className })}
+      style={withControlSize(size, style)}
+      onMouseDown={focusFromBox}
+    >
       {busy ? (
         <span {...slot(SEARCH_CHIP_SLOTS, "icon", classNames)} aria-hidden="true">
           <KapiSpinner size="xs" decorative />

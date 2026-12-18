@@ -72,6 +72,7 @@ export type {
   KapiChecklistClassNames,
   KapiChecklistItem,
   KapiChecklistLabels,
+  KapiChecklistLayout,
   KapiChecklistProps
 } from "./KapiChecklist";
 export { KapiCheckCard } from "./KapiCheckCard";
