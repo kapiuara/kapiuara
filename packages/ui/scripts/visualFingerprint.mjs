@@ -56,7 +56,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { argv, env, stdout } from "node:process";
+import { argv, env, stderr, stdout } from "node:process";
 
 /** Nombre del archivo sellado, dentro de `visual/`. */
 export const FINGERPRINT_FILE = join("visual", ".fingerprint");
@@ -148,6 +148,51 @@ const trackedFiles = (uiDir) => {
       // entrada de directorio, y descarta un archivo versionado pero BORRADO del árbol. Lo segundo
       // es la asimetría 3 de la cabecera.
       .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true)
+  );
+};
+
+/**
+ * Archivos SIN versionar que el contenedor va a fotografiar igual, porque copia el árbol entero,
+ * pero que no entran al sello, porque el sello se arma con `git ls-files`.
+ *
+ * Es la asimetría 1 de la cabecera, y en la práctica cuesta una corrida entera: se fotografía con
+ * el archivo nuevo puesto, el sello sale sin él, y el gate recién reclama al commitearlo, cuando
+ * ya pasaron los minutos de Playwright. Avisar antes convierte eso en un `git add`.
+ *
+ * Best-effort a propósito: si git falla acá, se devuelve la lista vacía y la corrida sigue. El
+ * camino que SÍ necesita git es el de los versionados, que ya falla con su propio mensaje.
+ */
+export const listarSinVersionar = (uiDir, env = {}) => {
+  let salida;
+  try {
+    salida = execFileSync(
+      "git",
+      ["ls-files", "-z", "--others", "--exclude-standard", "--", "src", "demo", "visual", "playwright.config.ts"],
+      { cwd: uiDir, encoding: "utf8", env: sinVariablesDeHook(env), stdio: ["ignore", "pipe", "pipe"] }
+    );
+  } catch {
+    return [];
+  }
+  return salida
+    .split("\0")
+    .filter(Boolean)
+    // Mismo filtro que los versionados: `--others` emite un repositorio anidado (un `git worktree`
+    // dentro del repo, que es donde los pone Claude Code) como UNA entrada de directorio con barra
+    // final, sin descender. Sin esto, el aviso nombraría un directorio como si fuera una hoja.
+    .filter((rel) => statSync(join(uiDir, rel), { throwIfNoEntry: false })?.isFile() === true)
+    .filter(isVisualInput)
+    .sort();
+};
+
+/** Puro: el aviso que corresponde a esa lista, o `null` si no hay nada que avisar. */
+export const avisoDeSinVersionar = (rutas) => {
+  if (rutas.length === 0) return null;
+  const lista = rutas.map((r) => `  - ${r}`).join("\n");
+  return (
+    `AVISO: ${rutas.length} archivo(s) sin versionar que SÍ cambian las capturas:\n${lista}\n` +
+    "El contenedor los va a fotografiar, pero no entran al sello, que se arma con `git ls-files`.\n" +
+    "Si los commiteás después, el gate va a reclamar y vas a tener que correr esto de nuevo.\n" +
+    "Agregalos con `git add` antes de seguir y te ahorrás la corrida.\n"
   );
 };
 
@@ -272,4 +317,8 @@ if (argv[2] === "--write") {
      que no se había escrito. Ojo: `run.sh` manda este stdout a /dev/null, así que esto es para
      quien corra el script A MANO, no parte de lo que se ve en una corrida normal. */
   stdout.write(`${destino} sellado: ${sha256.slice(0, 12)}... (${files} archivos)\n`);
+  /* A stderr, no a stdout: `run.sh` manda el stdout de este script a /dev/null, así que un aviso
+     por stdout no lo vería nadie justo en la corrida donde sirve. */
+  const aviso = avisoDeSinVersionar(listarSinVersionar(uiDir, env));
+  if (aviso) stderr.write(`\n${aviso}\n`);
 }
