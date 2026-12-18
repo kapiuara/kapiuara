@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.37.0 — 2026-12-18
+
+### Agregado
+
+- **`KapiWizard navVariant="floating"`: la barra de botones `sticky` como card flotante.** Con `sticky` la barra es una franja (`border-top`, fondo de la card, sin relleno horizontal) pensada para ir dentro de una `KapiCard`. Fuera de una card, sobre el fondo de la pantalla, la franja blanca se ve entera y los botones quedan contra el filo; lo reportó un portal real, en una inscripción de aspirante. Con `navVariant="floating"` la barra pasa a ser su propia caja: `radius-xl`, `shadow-sm`, sin `border-top`, despegada del borde (`space-6`) y con relleno en los cuatro lados. Es la receta de las otras barras flotantes (`KapiBulkBar`), todo de tokens: la sombra deriva de la tinta en claro y es negro neutro en oscuro, sin valores nuevos. Valores: `"bar"` (default, la franja de siempre) y `"floating"`; sin `sticky` no hace nada.
+- **Es opt-in, y no un cambio del sticky, por la alineación.** La salida obvia era darle relleno horizontal a la franja, y rompe el uso normal: hoy los botones están alineados con los campos de arriba justamente porque ni la barra ni el contenido tienen relleno horizontal. Con relleno, los botones se corren hacia adentro en TODOS los wizards que van dentro de una card, que son la mayoría, para arreglarle algo a los que no. Medido en Chromium sobre una inscripción con `sticky` dentro de una `KapiCard`: borde izquierdo del primer botón y del primer campo, **396px y 396px antes y después**; relleno de la barra `14px 0px`, `border-top` 1px, igual. La otra salida evaluada, que la franja sangre hacia afuera con margen negativo, se descartó para este cambio.
+- **Elegir la forma es del consumidor, no de la librería.** Que la barra deba flotar depende de dónde vive el wizard (dentro de una card o sobre el fondo del sistema), y eso no se deduce desde el componente. Por eso es una prop y no una detección.
+- **Nombre y tipo.** `navVariant` y no `variant`: el wizard tiene otras partes (la cabecera, el riel) y la prop sólo elige la forma de la barra. Los valores son los de `KapiWizardNavVariant`, tipo nuevo exportado.
+- **El demo muestra las dos formas** en «Estructura › Wizard y paneles», dentro de una zona con scroll sobre el fondo del sistema, que es donde se ve para qué sirve.
+
+### Gates
+
+- **`src/components/navigation/KapiWizard.sticky.test.tsx`**: el default no cambia las clases de la raíz (con y sin `sticky`), `bar` es igual al default, `floating` marca la raíz en horizontal y en vertical, sin `sticky` no hace nada, la hoja dibuja la card con tokens y sin `border-top`, y axe.
+
 ## 2.36.1 — 2026-12-18
 
 ### Corregido

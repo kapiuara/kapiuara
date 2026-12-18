@@ -49,6 +49,21 @@ const SIX_STEPS: KapiWizardStep[] = [
   "Confirmar"
 ].map((title) => ({ title, content: <p>Contenido del paso «{title}».</p> }));
 
+/* Un paso largo: lo suficiente para que la barra sticky se pegue en la zona de 340px. */
+const LONG_STEPS: KapiWizardStep[] = [
+  {
+    title: "Datos",
+    content: (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <KapiInput key={i} label={`Campo ${i + 1}`} />
+        ))}
+      </div>
+    )
+  },
+  { title: "Confirmar", content: <p>Listo para finalizar.</p> }
+];
+
 const SECTIONS: KapiContextPanelSection[] = [
   {
     id: "main",
@@ -117,6 +132,23 @@ export const NavigationDemo = () => {
             <KapiBox maxWidth={380}>
               <KapiWizard steps={SIX_STEPS} defaultStep={1} />
             </KapiBox>
+          </DemoCard>
+
+          <DemoCard title="Wizard sticky · navVariant bar (default): la franja, alineada con los campos">
+            <div
+              className="demo-wz-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Wizard con barra en franja"
+            >
+              <KapiWizard steps={LONG_STEPS} sticky />
+            </div>
+          </DemoCard>
+
+          <DemoCard title='Wizard sticky · navVariant="floating": card flotante sobre el fondo'>
+            <div className="demo-wz-scroll" tabIndex={0} role="region" aria-label="Wizard con barra flotante">
+              <KapiWizard steps={LONG_STEPS} sticky navVariant="floating" />
+            </div>
           </DemoCard>
 
           <DemoCard title="Wizard vertical (estado interno)">

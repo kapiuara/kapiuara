@@ -77,6 +77,26 @@
     padding-bottom: var(--kapi-space-7);
   }
 
+  /*
+   * `navVariant="floating"`: la barra sticky como card flotante, para un wizard que NO va dentro de una
+   * card (la franja blanca se ve entera y los botones quedan contra el filo).
+   *
+   * Es opt-in porque la franja de arriba no tiene relleno horizontal A PROPÓSITO: así los botones
+   * quedan alineados con los campos. Darle relleno al sticky los corre hacia adentro para todos los que
+   * lo usan dentro de una card. Acá la barra es su propia caja, con relleno en los cuatro lados.
+   *
+   * Todo de tokens: la receta de las barras flotantes de la librería (`KapiBulkBar`): `radius-xl` y
+   * `shadow-sm`, que deriva de la tinta en claro y es negro neutro en oscuro. Más especificidad que
+   * la regla de arriba y que la base (`border-top`), así no depende del orden de las hojas.
+   */
+  .kapi-wz--sticky.kapi-wz--nav-floating .kapi-wz__nav {
+    bottom: var(--kapi-space-6);
+    padding: var(--kapi-space-5) var(--kapi-space-7);
+    border-top: 0;
+    border-radius: var(--kapi-radius-xl);
+    box-shadow: var(--kapi-shadow-sm);
+  }
+
   /* Con el selector hijo: la base de `.kapi-wz__steps` está en otra hoja y no se depende del orden. */
   @container kapi-wz (max-width: 559px) {
     .kapi-wz__head > .kapi-wz__steps {

@@ -4,6 +4,7 @@ export { KapiWizard, DEFAULT_WIZARD_LABELS } from "./KapiWizard";
 export type {
   KapiWizardClassNames,
   KapiWizardLabels,
+  KapiWizardNavVariant,
   KapiWizardOrientation,
   KapiWizardProps,
   KapiWizardStep

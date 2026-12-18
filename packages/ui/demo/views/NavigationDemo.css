@@ -16,3 +16,13 @@
 .demo-split:has(.kapi-cpanel.is-collapsed) {
   overflow: visible;
 }
+
+/* Una zona que scrollea con el fondo del sistema: ahí se ve para qué sirve la barra flotante. */
+.kapi .demo-wz-scroll {
+  height: 340px;
+  overflow: auto;
+  padding: var(--kapi-space-8);
+  background: var(--kapi-bg);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-lg);
+}

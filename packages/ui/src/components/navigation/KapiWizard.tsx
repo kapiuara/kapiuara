@@ -40,6 +40,12 @@ export type KapiWizardStep = {
 
 export type KapiWizardOrientation = "horizontal" | "vertical";
 
+/**
+ * Forma de la barra de botones cuando el wizard es `sticky`: `bar` es la franja de siempre (alineada
+ * con el contenido, pensada para ir dentro de una card) y `floating` una card flotante.
+ */
+export type KapiWizardNavVariant = "bar" | "floating";
+
 export type KapiWizardLabels = {
   finish: string;
   cancel: string;
@@ -106,6 +112,13 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
    * @default false
    */
   sticky?: boolean | undefined;
+  /**
+   * Forma de la barra de botones con `sticky`: `bar` (la franja de siempre, alineada con los campos
+   * de arriba; es la que va dentro de una card) o `floating` (una card con radio y sombra, despegada
+   * del borde, para un wizard que ocupa la pantalla sobre el fondo del sistema). Sin `sticky` no hace nada.
+   * @default "bar"
+   */
+  navVariant?: KapiWizardNavVariant | undefined;
   /** Textos fijos de los botones (clave `wizard`). */
   labels?: KapiLabelsOverride<KapiWizardLabels> | undefined;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
@@ -144,6 +157,7 @@ export const KapiWizard = ({
   hideBack = false,
   nextDisabled = false,
   sticky = false,
+  navVariant = "bar",
   labels,
   step,
   defaultStep = 0,
@@ -259,11 +273,20 @@ export const KapiWizard = ({
     </div>
   );
 
+  const floating = sticky && navVariant === "floating" && "kapi-wz--nav-floating";
   if (orientation === "vertical") {
     return (
       <div
         {...rest}
-        {...slot(WIZARD_SLOTS, "root", classNames, "kapi-wz--v", sticky && "kapi-wz--sticky", className)}
+        {...slot(
+          WIZARD_SLOTS,
+          "root",
+          classNames,
+          "kapi-wz--v",
+          sticky && "kapi-wz--sticky",
+          floating,
+          className
+        )}
       >
         <div {...slot(WIZARD_SLOTS, "rail", classNames)}>
           {steps.map((s, idx) => (
@@ -302,7 +325,10 @@ export const KapiWizard = ({
   }
 
   return (
-    <div {...rest} {...slot(WIZARD_SLOTS, "root", classNames, sticky && "kapi-wz--sticky", className)}>
+    <div
+      {...rest}
+      {...slot(WIZARD_SLOTS, "root", classNames, sticky && "kapi-wz--sticky", floating, className)}
+    >
       {/* El contenedor de la container query: la lista y la cabecera compacta miden el ancho del asistente. */}
       <div {...slot(WIZARD_SLOTS, "header", classNames)}>
         <div {...slot(WIZARD_SLOTS, "steps", classNames)}>

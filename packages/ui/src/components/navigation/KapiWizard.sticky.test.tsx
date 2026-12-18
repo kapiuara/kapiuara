@@ -59,4 +59,50 @@ describe("KapiWizard · sticky", () => {
     const { container } = renderKapi(<KapiWizard steps={steps} sticky />);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  describe("navVariant", () => {
+    it("por defecto no cambia nada: ni con sticky ni sin él", () => {
+      const a = renderKapi(<KapiWizard steps={steps} sticky />).container.querySelector(".kapi-wz")!;
+      expect(a.className).toBe("kapi-wz kapi-wz--sticky");
+      const b = renderKapi(<KapiWizard steps={steps} />).container.querySelector(".kapi-wz")!;
+      expect(b.className).toBe("kapi-wz");
+    });
+
+    it("`bar` explícito es igual al default", () => {
+      const { container } = renderKapi(<KapiWizard steps={steps} sticky navVariant="bar" />);
+      expect(container.querySelector(".kapi-wz")).not.toHaveClass("kapi-wz--nav-floating");
+    });
+
+    it("`floating` con sticky marca la raíz, en horizontal y en vertical", () => {
+      const h = renderKapi(<KapiWizard steps={steps} sticky navVariant="floating" />).container;
+      expect(h.querySelector(".kapi-wz")).toHaveClass("kapi-wz--sticky", "kapi-wz--nav-floating");
+      const v = renderKapi(
+        <KapiWizard steps={steps} sticky navVariant="floating" orientation="vertical" />
+      ).container;
+      expect(v.querySelector(".kapi-wz--v")).toHaveClass("kapi-wz--sticky", "kapi-wz--nav-floating");
+    });
+
+    it("`floating` sin sticky no hace nada: la forma es del nav pegado", () => {
+      const { container } = renderKapi(<KapiWizard steps={steps} navVariant="floating" />);
+      expect(container.querySelector(".kapi-wz")).not.toHaveClass("kapi-wz--nav-floating");
+    });
+
+    it("la hoja dibuja la card con tokens, sin borde superior, sin valores crudos y sin tocar la alineación", () => {
+      const rule = parseRules(css).find((r: { selector: string }) =>
+        r.selector.includes("kapi-wz--nav-floating")
+      ) as { selector: string; props: Map<string, { value: string }> } | undefined;
+      expect(rule?.selector).toContain(".kapi-wz__nav");
+      const v = (n: string) => rule?.props.get(n)?.value.trim();
+      expect(v("border-top")).toBe("0");
+      expect(v("border-radius")).toBe("var(--kapi-radius-xl)");
+      expect(v("box-shadow")).toBe("var(--kapi-shadow-sm)");
+      expect(v("bottom")).toBe("var(--kapi-space-6)");
+      expect(v("padding")).toBe("var(--kapi-space-5) var(--kapi-space-7)");
+    });
+
+    it("la variante flotante no agrega violaciones de accesibilidad", async () => {
+      const { container } = renderKapi(<KapiWizard steps={steps} sticky navVariant="floating" />);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
 });
