@@ -17,7 +17,17 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--kapi-space-8);
-    padding: var(--kapi-space-10) var(--kapi-space-12);
+    /* Sin relleno lateral: la banda en reposo es INVISIBLE —mirá las tres líneas de abajo:
+       fondo transparente, borde transparente, sin sombra—, así que un sangrado lateral no tiene
+       ninguna superficie que lo justifique y deja el título corrido respecto de los filtros, las
+       tablas y las tarjetas de la misma pantalla, que toman el gutter del área de contenido. Medido
+       en la demo: la caja del header arrancaba igual que el contenido y el título 24px a la derecha.
+       Va en reposo Y en la barra fija: sacarlo sólo en reposo haría que el título SALTE de costado
+       al pegarse al scrollear, que es peor que el desfase.
+       `--kapi-pageheader-pad-x` es la salida para quien sí quiera el sangrado (una cabecera fuera
+       del área de contenido), igual que `--kapi-pageheader-hero-pt` y `--kapi-pageheader-max`. Las
+       variantes de ancho completo —`hero` y `bleed`— fijan el suyo y no pasan por acá. */
+    padding: var(--kapi-pageheader-pad-y) var(--kapi-pageheader-pad-x, 0px);
     background: transparent;
     border-bottom: 1px solid transparent;
     box-shadow: none;
@@ -84,7 +94,7 @@
      mitad de la diferencia entre la línea del título (`line-height: 1.2`) y el botón, más la fila de
      migas si las hay. Sigue al tamaño del título en cada estado (colapsado, angosto). */
   .kapi-pageheader__back {
-    --kapi-pageheader-back-title: var(--kapi-fs-4xl);
+    --kapi-pageheader-back-title: var(--kapi-pageheader-title-fs);
     --kapi-pageheader-back-above: 0px;
     align-self: flex-start;
     margin-block-start: calc(
@@ -107,7 +117,7 @@
   }
   .kapi-pageheader__title {
     margin: 0;
-    font-size: var(--kapi-fs-4xl);
+    font-size: var(--kapi-pageheader-title-fs);
     line-height: 1.2;
     color: var(--kapi-ink);
     transition: font-size var(--kapi-dur-base) var(--kapi-ease);
@@ -139,7 +149,7 @@
     max-width: calc(100vw - var(--kapi-space-16));
   }
   .kapi-pageheader--collapsed {
-    padding: var(--kapi-space-4) var(--kapi-space-12);
+    padding: var(--kapi-space-4) var(--kapi-pageheader-pad-x, 0px);
     border-bottom-color: var(--kapi-border);
     box-shadow: var(--kapi-shadow-header);
   }
@@ -165,10 +175,14 @@
     box-shadow: var(--kapi-shadow-header);
   }
   .kapi-pageheader--collapsed .kapi-pageheader__title {
-    font-size: var(--kapi-fs-xl);
+    /* `min` y no el token pelado: el colapsado tiene que seguir siendo MÁS CHICO que el título en
+       reposo, y el reposo ahora lo elige el consumidor. Pisar el título a 16px con un colapsado fijo
+       de 17px invertiría la escala —el título crecería al colapsar— y nadie lo asociaría con su
+       propio override. Con el default (28px) resuelve a 17px, igual que antes. */
+    font-size: min(var(--kapi-pageheader-title-fs), var(--kapi-fs-xl));
   }
   .kapi-pageheader--collapsed .kapi-pageheader__back {
-    --kapi-pageheader-back-title: var(--kapi-fs-xl);
+    --kapi-pageheader-back-title: min(var(--kapi-pageheader-title-fs), var(--kapi-fs-xl));
     --kapi-pageheader-back-above: 0px;
   }
   .kapi-pageheader--collapsed .kapi-pageheader__breadcrumb,
@@ -189,10 +203,12 @@
       flex-basis: 100%;
     }
     .kapi-pageheader__title {
-      font-size: var(--kapi-fs-3xl);
+      /* Mismo motivo que el colapsado: en pantalla angosta el título baja a 3xl, pero nunca por
+         encima de lo que pidió el consumidor. Con el default resuelve a 22px, igual que antes. */
+      font-size: min(var(--kapi-pageheader-title-fs), var(--kapi-fs-3xl));
     }
     .kapi-pageheader__back {
-      --kapi-pageheader-back-title: var(--kapi-fs-3xl);
+      --kapi-pageheader-back-title: min(var(--kapi-pageheader-title-fs), var(--kapi-fs-3xl));
     }
     /* Con `back`/`leading` el título se queda en su fila, al lado de ellos, y son las acciones las
        que bajan a una fila propia. */

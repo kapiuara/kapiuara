@@ -3852,7 +3852,11 @@ densidad se elige **una vez, en la raíz**, no control por control:
   íconos chicos dentro de otro control (cerrar, quitar, acciones de fila) y geometría de layout. La lista está
   en `src/styles/rawHeights.ts`, cada una con su motivo, y `controlHeights.test.ts` falla ante un
   `height`/`min-height` en px nuevo que no esté derivado de un token ni declarado ahí.
-- El espaciado (`--kapi-space-N`) y la tipografía no cambian con la densidad.
+- **`KapiPageHeader`.** Su relleno vertical (`--kapi-pageheader-pad-y`) se mueve con la densidad: 16 / 20 / 24px
+  en `compact` / `default` / `comfortable`. El tamaño de su título (`--kapi-pageheader-title-fs`, 28px) **no**: es
+  jerarquía tipográfica y se pisa a mano, sin replicar el selector: `.kapi { --kapi-pageheader-title-fs: 24px }`.
+  Aplica a la banda en reposo; colapsada, `hero` y `plain` traen su propio relleno.
+- El resto del espaciado (`--kapi-space-N`) y la tipografía no cambian con la densidad.
 
 ## Preferencias guardadas (namespace)
 

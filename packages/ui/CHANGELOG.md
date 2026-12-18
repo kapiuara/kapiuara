@@ -1,5 +1,48 @@
 # Changelog — @kapiuara/ui
 
+## 2.40.0 — 2026-12-18
+
+### Agregado
+
+- **El relleno vertical de `KapiPageHeader` sigue a la `density` de la raíz.** Era `--kapi-space-10` escrito en el selector (20px) y no se enteraba de nada: el header era el único bloque grande de la pantalla que se quedaba igual mientras los controles y las filas se comprimían, y un consumidor real lo resolvía con un override en su CSS. Ahora sale de `--kapi-pageheader-pad-y` (token nuevo de `@kapiuara/tokens`): `compact` 16px, `default` 20px (el de siempre, no cambia nada sin `density`), `comfortable` 24px. Va en px y en los dos bloques de densidad, igual que `--kapi-row-y`, y `densityScale.test.mjs` lo exige (sumó una línea a su lista fija).
+- **Por qué 16 y 24.** Es relleno de arriba Y de abajo, así que ±4px por lado son ±8px de banda: lo mismo que baja un control `md` en `compact` (40 a 32). Simétrico en los dos sentidos, como `--kapi-row-y` (10/13/16). Y 16px es `--kapi-space-8`, el mismo aire que ya separa el título de las acciones dentro del header: debajo de eso la banda se leería más apretada que lo que lleva adentro.
+- **El tamaño del título es un token que se pisa, y la densidad NO lo mueve.** `--kapi-pageheader-title-fs` (valor de hoy: `var(--kapi-fs-4xl)`, 28px) reemplaza al `font-size` escrito en el selector, así que cambiarlo ya no obliga a replicar `.kapi .kapi-pageheader__title`: alcanza con `.kapi { --kapi-pageheader-title-fs: 24px }`. Queda a propósito fuera de los bloques de densidad: el relleno es espacio, que es lo que `density` gradúa; el tamaño del título es jerarquía tipográfica, y si `compact` lo moviera cambiaría la escala de lectura de la página, que es otra decisión que nadie pidió. La flecha de `back` lee el mismo token, así que sigue alineada con la línea del título si se lo pisa.
+- **Lo que el token NO gobierna:** el título colapsado (`--fs-xl`) y el del header angosto (bajo 560px, `--fs-3xl`) siguen con su tamaño propio, y `variant="hero"`, `variant="plain"` y la barra colapsada traen su relleno vertical y no leen `--kapi-pageheader-pad-y`. El colapso no se toca: el alto sigue midiéndose del DOM, así que un relleno distinto cierra la suma igual.
+- **El demo lo muestra** en «Densidad»: un `KapiPageHeader` en cada una de las tres columnas.
+
+### Gates
+
+- **`packages/tokens/scripts/densityScale.test.mjs`**: cada bloque de densidad mueve exactamente los cinco tamaños de control, `--kapi-row-y` y `--kapi-pageheader-pad-y`. `--kapi-pageheader-title-fs` queda a propósito fuera de la lista (sólo en el bloque base).
+
+### Arreglado (rompe visualmente)
+
+- **La cabecera de página alinea con el contenido de abajo.** `KapiPageHeader` tenía
+  `padding-inline: var(--kapi-space-12)`, así que el título, la flecha de volver y las acciones
+  quedaban 24px a la derecha de los filtros, las tablas y las tarjetas de la misma pantalla, que
+  toman el gutter del área de contenido. La banda en reposo es **invisible** —fondo transparente,
+  borde transparente, sin sombra—, así que no había ninguna superficie que justificara el sangrado.
+  Medido en la demo: la caja del header arrancaba en el mismo x que el contenido y el título 24px
+  más a la derecha. Ahora el relleno lateral es 0 en reposo **y** en la barra fija: sacarlo sólo en
+  reposo haría que el título salte de costado al pegarse al scrollear, que es peor que el desfase.
+  Las variantes de ancho completo (`hero`, `bleed`) y `plain` fijan el suyo y no cambian.
+  **Si tu cabecera va fuera del área de contenido y querés el sangrado de antes**, poné
+  `--kapi-pageheader-pad-x: var(--kapi-space-12)`.
+
+### Arreglado
+
+- **La reserva del header colapsable sigue a la densidad.** El `ResizeObserver` del componente
+  ignora el alto a propósito (el padding transiciona y reaccionar al alto dispararía en cada frame
+  del colapso), así que al mover la densidad en caliente el alto expandido cambiaba y la reserva se
+  quedaba con la de antes: medido en Chromium, `compact` se pasaba 8px y `comfortable` quedaba 8px
+  corto, con el contenido de abajo saltando al colapsar. Ahora el componente observa el atributo
+  `data-density` de la raíz —la señal exacta, que no se repite por frame— y vuelve a medir.
+  Lo fija `visual/headerDensity.spec.ts`, en Chromium, porque jsdom no aplica layout.
+- **El título colapsado y el de pantalla angosta respetan el override.** Con
+  `--kapi-pageheader-title-fs` pisado por debajo de 22px, el título **crecía** al angostar la
+  pantalla (el angosto era un `--kapi-fs-3xl` fijo). Los tres tamaños salen ahora de un `min()`
+  contra el token, así que la escala queda monótona. Con el valor por defecto resuelven a lo mismo
+  de antes: 28px en reposo, 22px angosto, 17px colapsado.
+
 ## 2.39.0 — 2026-12-18
 
 ### Agregado

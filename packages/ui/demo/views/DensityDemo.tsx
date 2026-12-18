@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { KapiButton, KapiInput, KapiRoot, KapiSelect, type KapiDensity } from "@kapiuara/ui";
+import { KapiButton, KapiInput, KapiPageHeader, KapiRoot, KapiSelect, type KapiDensity } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import "./density-demo.css";
 
@@ -38,6 +38,7 @@ const Ficha = ({ density }: { density: KapiDensity }) => {
   const button = useRef<HTMLButtonElement>(null);
   return (
     <KapiRoot density={density} className="density-demo__root">
+      <KapiPageHeader title="Cursos" subtitle="El relleno de la cabecera también sigue a la densidad." />
       <form className="density-demo__form" onSubmit={(e) => e.preventDefault()}>
         <KapiInput aria-label={`Nombre (${density})`} placeholder="Nombre del curso" />
         <KapiSelect aria-label={`Período (${density})`} options={PERIODS} value={term} onChange={setTerm} />
