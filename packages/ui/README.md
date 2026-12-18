@@ -533,7 +533,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 
 ### Estructura (40)
 
-- **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea. `footer` es el pie del contenido: queda abajo de todo en una página corta y al final del scroll en una larga.
+- **`KapiAppFrame`** — Marco de app: cabecera arriba, panel(es) al costado y el contenido en el medio. No es dueño del panel —le pasás un `KapiContextSlot`, un `KapiRail` o tu propia navegación—, que es la diferencia con `KapiShell`. El `<main>` es el único que scrollea; con `scrollKey={location.pathname}` vuelve arriba al cambiar de pantalla. `footer` es el pie del contenido: queda abajo de todo en una página corta y al final del scroll en una larga.
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail, o anclado a un disparador propio (`triggerRef`) fuera del rail (`placement`).
 - **`KapiAccountButton`** — Disparador de cuenta (avatar + nombre + chevron) que abre `KapiAccountMenu` anclado a sí mismo, fuera del riel; en el celular queda el avatar solo.
@@ -1634,6 +1634,9 @@ elige la navegación que le resulte cómoda.
 - **El marco** es `KapiAppFrame`: `header` (una `KapiAppBar`), `panel` (lateral), `bottomNav` (una
   `KapiBottomNav`, fuera del `<main>`) y `contentWidth`, el ancho máximo de la columna en la escala
   compartida `"sm" | "md" | "lg" | "xl"` (tokens `--kapi-width-*`), `"full"` o un valor propio.
+  Con un router, pasale `scrollKey={location.pathname}`: al cambiar de pantalla el marco lleva su
+  contenido arriba. Sin eso, como el `<main>` es el que scrollea y el router sólo resetea la
+  ventana, la página nueva se abre a la altura en que quedó la anterior.
 - **La barra superior** es `KapiAppBar`: escudo y nombre del sistema en `brand`/`title`, navegación
   opcional en `nav`, herramientas en `actions` (`KapiNotificationBell`, `KapiAppLauncher`) y la cuenta en
   `account` (`KapiAccountButton`, con el menú anclado). `accent="stripe"` (franja) o `"tonal"` (fondo en
@@ -1654,6 +1657,7 @@ elige la navegación que le resulte cómoda.
     }
     panel={<KapiNavPanel {...nav.panel} aria-label="Secciones" />}
     bottomNav={<KapiBottomNav items={modulos} activeId={modulo} onSelect={irA} />}
+    scrollKey={location.pathname}
   >
     <Outlet />
   </KapiAppFrame>

@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.36.0 — 2026-12-18
+
+### Agregado
+
+- **`KapiAppFrame scrollKey`: al cambiar de pantalla, el contenido vuelve arriba.** Con `layout="flow"` (el default) el único que scrollea es el `<main>`, y ni el router ni el navegador lo tocan: sólo resetean la ventana, que en ese modo no se mueve. Así, después de bajar en una página y pasar a otra desde el menú, la nueva se abría a la misma altura, no arriba. Lo reportó una app real, que lo tapaba en su propio layout poniendo `scrollTop = 0` a mano sobre el `id` del contenido. Ahora se pasa `scrollKey={location.pathname}` (o cualquier valor que identifique la pantalla) y, cuando cambia, el marco lleva su scroll arriba: en `flow` el `<main>`, en `layout="fixed"` el documento. Es opcional y no cambia nada sin ella: el marco nunca mueve el scroll por su cuenta.
+- **Lo que NO hace, a propósito.** El primer render no mueve nada (la posición inicial es del navegador: una recarga o un «atrás» que la restaura no se pisa), un re-render con la misma clave tampoco (un filtro o un cambio de estado conservan la posición) y el foco no se toca, porque adónde va al cambiar de ruta lo decide la app. El reset corre en un efecto de layout, antes de pintar, así la página nueva no se ve un cuadro a la altura de la anterior, y compara contra la clave anterior en vez de saltear «el primer efecto», así el doble montaje de `StrictMode` tampoco mueve nada. Conviene pasar sólo lo que cambia de pantalla: con `pathname + search`, un filtro que vive en la URL también volvería arriba.
+- **El demo la usa** en los tres marcos de «Estructura › Marco institucional» (`?marco=portal`, `gestion`, `digesto`), que cambian de sección sin recargar.
+
+### Gates
+
+- **`src/components/layout/KapiAppFrame.scrollKey.test.tsx`**: clave nueva en `flow` lleva el contenido arriba y no mueve la ventana; en `fixed` lleva el documento arriba; el primer render, la misma clave y la ausencia de la prop no mueven nada; anda con `contentAs` y claves numéricas; el foco no se mueve.
+
 ## 2.35.0 — 2026-12-17
 
 ### Agregado

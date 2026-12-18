@@ -183,6 +183,7 @@ const MarcoPortal = ({ sistema }: { sistema: MarcoSistema }) => {
   return (
     <KapiAppFrame
       before={<KapiSkipLink />}
+      scrollKey={actual}
       header={
         <Barra
           sistema={sistema}
@@ -216,6 +217,7 @@ const MarcoGestion = ({ sistema }: { sistema: MarcoSistema }) => {
   return (
     <KapiAppFrame
       before={<KapiSkipLink />}
+      scrollKey={id}
       header={
         <Barra
           sistema={sistema}
@@ -253,6 +255,7 @@ const MarcoDigesto = ({ sistema }: { sistema: MarcoSistema }) => {
   return (
     <KapiAppFrame
       before={<KapiSkipLink />}
+      scrollKey={id}
       header={<Barra sistema={sistema} />}
       panel={<KapiNavPanel {...nav.panel} aria-label="Normas" collapsedMode="mini" defaultWidth={220} />}
       contentWidth={sistema.ancho}
