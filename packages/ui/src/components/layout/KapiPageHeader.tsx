@@ -207,6 +207,14 @@ const measureHeights = (header: HTMLElement, isCollapsed: boolean): KapiPageHead
 };
 
 /**
+ * Lo que el usuario ve dentro del header, como texto: el HTML de los hijos. Es una LECTURA pura (no
+ * toca el DOM) y no incluye al `<header>` mismo, así que ni sus clases de estado (colapsado,
+ * animando, pegado) ni el alto que escribimos nosotros la cambian. Sirve para decidir si hay que
+ * volver a medir sin depender de la identidad de los `ReactNode` de las props.
+ */
+const contentSignature = (header: HTMLElement): string => header.innerHTML;
+
+/**
  * Caja en reposo. Colapsado conserva el alto medido; expandido vuelve a `auto`, porque un alto
  * fijado en px recortaría un cambio de contenido que nadie volvió a medir.
  */
@@ -300,6 +308,10 @@ export function KapiPageHeader({
   // `applyBox` salta al valor final. Un re-render del consumidor mientras el header anima es de lo
   // más común (scrollear suele cambiar estado), así que la medición se pospone.
   const animatingRef = useRef(false);
+  // La medición vigente, para que el efecto de contenido (abajo) la dispare sin ser dueño del observer.
+  const remeasureRef = useRef<(() => boolean) | null>(null);
+  // Firma del contenido con el que se midió por última vez. `null` = todavía no se midió.
+  const measuredSignatureRef = useRef<string | null>(null);
 
   // Efecto A · medición. Mide los dos altos naturales y aplica el estado actual sin animar. Va en
   // `useLayoutEffect` y escribe directo al DOM para que todo caiga en el MISMO frame que el cambio.
@@ -307,11 +319,13 @@ export function KapiPageHeader({
     const header = headerRef.current;
     if (!header) return undefined;
     const remeasure = () => {
-      if (animatingRef.current) return;
+      if (animatingRef.current) return false;
       heightsRef.current = measureHeights(header, isCollapsedRef.current);
       applyBox(header, settledBox(heightsRef.current, isCollapsedRef.current), false);
+      return true;
     };
-    remeasure();
+    remeasureRef.current = remeasure;
+    if (remeasure()) measuredSignatureRef.current = contentSignature(header);
     // La primera medición cae antes de que termine de cargar la tipografía, así que mide con la de
     // respaldo: medido en Chromium, el header real terminaba 6px más alto que lo medido y el
     // documento crecía al expandir. El ancho no cambia cuando el navegador cambia la fuente, así
@@ -342,7 +356,24 @@ export function KapiPageHeader({
       alive = false;
       observer.disconnect();
     };
-  }, [title, subtitle, meta, actions, chip, breadcrumbs, back, leading, collapseOnScroll, responsive]);
+    // Sólo lo que cambia el montaje del observer. El CONTENIDO (`title`, `actions`, `meta`…) NO va
+    // acá: son `ReactNode`, objetos nuevos en cada render escritos inline, y medir muta el DOM (ver
+    // `measureHeights`), así que depender de su identidad convertía cada render del padre en
+    // mutaciones visibles para quien observe el header. Un cambio real de contenido lo ve el efecto
+    // de abajo, que compara el DOM resultante.
+  }, [collapseOnScroll, responsive]);
+
+  // Efecto A' · contenido. Corre en cada render pero sólo LEE: vuelve a medir si el DOM de adentro
+  // cambió de verdad (texto, nodos, atributos de los hijos), no si cambió una referencia. Sin deps,
+  // y después de A, que es quien deja la primera firma. Si la medición se pospuso por una animación
+  // la firma queda vieja, y el próximo render lo reintenta.
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || measuredSignatureRef.current === null) return;
+    const signature = contentSignature(header);
+    if (signature === measuredSignatureRef.current) return;
+    if (remeasureRef.current?.()) measuredSignatureRef.current = signature;
+  });
 
   // Efecto B · estado. Anima el alto y la reserva con la misma curva y duración (ver el CSS):
   // la suma es siempre el alto expandido. Con movimiento reducido el gate CSS apaga la transición

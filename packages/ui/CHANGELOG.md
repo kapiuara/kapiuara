@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.38.0 — 2026-12-18
+
+### Corregido
+
+- **`KapiPageHeader` ya no vuelve a medirse (ni toca su DOM) cuando el padre renderiza sin que nada cambie.** El efecto de medición dependía de la identidad de `actions`, `meta`, `subtitle`, `leading`, `chip` y `breadcrumbs`: escritos inline en el JSX son objetos nuevos en cada render, así que corría siempre. Y medir no es una lectura, porque `measureHeights` pone y saca clases en el `<header>` para leer sus dos altos. Un consumidor real que observaba ese subárbol con un `MutationObserver` y reaccionaba con un `setState` armaba un lazo: sus mutaciones, su render, props nuevas, el efecto otra vez, más mutaciones. Sólo lo frenaba, a veces, que React corta cuando el estado nuevo es igual al viejo, y por eso se veía «a veces» y en el umbral de colapso. Medido en jsdom sobre un `KapiPageHeader sticky` con `actions` inline en un padre que renderiza una vez: **4 mutaciones de `class` por render del padre, y ahora 0**.
+- **La decisión de volver a medir ahora sale de lo que el usuario ve, no de una referencia.** El efecto de medición sólo depende de lo que cambia su montaje (`collapseOnScroll`, `responsive`); el contenido lo vigila otro efecto, que corre en cada render pero únicamente lee: compara el HTML de los hijos del header con el de la última medición y mide sólo si cambió. Un cambio real de contenido (otro rótulo, una acción que entra o pasa al ⋯) sigue remidiendo, así el header no queda con un alto viejo. Que el consumidor memorice cada `actions` de cada pantalla no era una salida.
+
+### Lo que NO se arregló, y por qué
+
+- **Medir sigue mutando el header cuando hay un cambio real**: al montar, al cambiar el ancho, al cambiar el contenido y al cargar las fuentes. Para leer el alto colapsado hay que dejar al header colapsado, y no hay forma de hacerlo sin tocar algo. Se evaluó medir sobre un clon (insertar el nodo también es una mutación, para quien observe un ancestro; el alto natural depende de una container query y de las reglas del header, que no se reproducen fuera de su contenedor) y derivar el colapsado restando lo que desaparece (no muta nada pero copia en JS lo que el CSS decide: padding, tamaño del título, partes ocultas, reglas por container query). Ninguna sale bien sin rediseñar cómo se calcula el alto colapsado. Lo que sí vale ahora es el criterio: **un render que no cambia nada para el usuario no produce mutaciones**. Las que quedan acompañan un cambio real.
+
+### Gates
+
+- **`src/components/layout/KapiPageHeader.measureMutations.test.tsx`**: un render del padre emite cero mutaciones de `class`; tampoco de ningún otro tipo (atributos sin filtro, `childList`, texto), así que cambiar de `class` a `style` no esquiva el gate; y un cambio real de contenido sigue disparando la medición.
+
 ## 2.37.0 — 2026-12-18
 
 ### Agregado
