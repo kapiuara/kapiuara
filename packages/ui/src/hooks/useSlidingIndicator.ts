@@ -44,6 +44,9 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
   // Último elemento activo medido. Sirve para detectar si la lista se reemplazó (el nodo
   // anterior quedó desmontado) y así snapear en vez de deslizar desde una posición que ya no existe.
   const prevActiveRef = useRef<HTMLElement | null>(null);
+  // Última caja escrita. Con el mismo activo, una caja distinta es un ítem que se MOVIÓ (un grupo
+  // de arriba que se abre, un panel que cambia de ancho), no una selección nueva.
+  const prevBoxRef = useRef("");
 
   // `findActive` suele ser una función inline: se guarda en un ref para que `measure` sea estable
   // y los observers no se re-suscriban en cada render.
@@ -65,6 +68,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       if (!keepPositionWhenHidden) {
         indicator.classList.remove("is-ready");
         prevActiveRef.current = null;
+        prevBoxRef.current = "";
       }
       return;
     }
@@ -82,6 +86,15 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       { left: container.scrollLeft, top: container.scrollTop },
       { left: parseFloat(cs.borderLeftWidth) || 0, top: parseFloat(cs.borderTopWidth) || 0 }
     );
+    const boxKey = `${box.x},${box.y},${box.width},${box.height}`;
+    // El mismo activo en otra caja: el indicador va pegado al ítem, sin su transición. Si deslizara,
+    // persigue a un ítem que se mueve con otra animación (la de alto de un `KapiPanelGroup`) y queda
+    // atrás, pintando el fondo de activo sobre otro ítem: medido, hasta 72px durante medio segundo.
+    // `is-ready` vuelve en el cuadro siguiente, así una selección nueva sigue deslizando.
+    if (prev === el && prevBoxRef.current !== "" && prevBoxRef.current !== boxKey) {
+      indicator.classList.remove("is-ready");
+    }
+    prevBoxRef.current = boxKey;
     indicator.style.transform = `translate(${box.x}px, ${box.y}px)`;
     indicator.style.width = `${box.width}px`;
     indicator.style.height = `${box.height}px`;
