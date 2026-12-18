@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.36.1 — 2026-12-18
+
+### Corregido
+
+- **Al abrir un grupo del panel, el resaltado del activo quedaba atrás y pintaba otro ítem.** Con el activo en un grupo de abajo, abrir un `KapiPanelGroup` de arriba empuja el ítem activo con la animación de alto del grupo, y el resaltado de `KapiNavPanel` (un indicador aparte, que no se mueve con el ítem) lo perseguía con su propia transición. Medido en Chromium sobre el demo: **hasta 72px de desfase durante medio segundo**, unos dos ítems. En un panel real de celular se veía así: «Actas de examen», el activo, quedaba con su fondo encima de «Mesas pendientes de cierre» y después bajaba, así que parecía que se había activado el otro y que el activo volvía a moverse.
+- **La regla ahora es: el indicador DESLIZA cuando cambia el activo y SIGUE al activo cuando sólo se mueve.** Un ítem que cambia de lugar (un grupo de arriba que se abre o se cierra, un panel que cambia de ancho) no es una selección nueva, así que el indicador va pegado a él, sin transición, cuadro a cuadro; la transición vuelve en el cuadro siguiente, así una selección nueva sigue deslizando. Vale para todos los que usan el motor (`useSlidingIndicator`: riel, tabs, segmentado, navegación y listas del panel). Medido después del arreglo, en el momento de pintar: **0px de desfase** en todo el recorrido.
+
+### Gates
+
+- **`src/hooks/useSlidingIndicator.follow.test.tsx`**: el mismo activo que se mueve va sin transición y la recupera al cuadro siguiente; un activo nuevo desliza; re-medir sin movimiento no apaga la transición.
+
 ## 2.36.0 — 2026-12-18
 
 ### Agregado
