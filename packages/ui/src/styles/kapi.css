@@ -2184,7 +2184,13 @@
     overflow: auto;
     border-radius: var(--kapi-radius-lg);
   }
-  .kapi-tablewrap.kapi-grabbing {
+  /* Arrastre para scrollear (`useDragScroll`), de cualquier área que scrollea, no sólo de la tabla:
+     `kapi-dragscroll` = hay desborde real y el primario dispara (la manito); `kapi-grabbing` = se está
+     arrastrando (gana por venir después y corta la selección de texto). */
+  .kapi-dragscroll {
+    cursor: grab;
+  }
+  .kapi-grabbing {
     cursor: grabbing;
     user-select: none;
   }

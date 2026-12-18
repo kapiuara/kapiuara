@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useDemoDragScrollTrigger } from "./dragScrollSetting";
 import { RotateCcw } from "lucide-react";
 import {
   KapiAccountMenu,
@@ -63,6 +64,7 @@ const LOADING = (
 export const App = () => {
   const route = useHashRoute();
   const avisos = useTramitesAvisos();
+  const dragScrollTrigger = useDemoDragScrollTrigger();
   const [withPanelRight, setWithPanelRight] = useState(false);
   const [inset, setInset] = useState(false);
   const [withRail, setWithRail] = useState(
@@ -209,6 +211,7 @@ export const App = () => {
   return (
     <KapiShell
       toneFamilies={DEMO_TONE_FAMILIES}
+      {...(dragScrollTrigger ? { dragScrollTrigger } : {})}
       {...(startDir ? { dir: startDir } : {})}
       rail={rail}
       surface={inset ? "inset" : "flat"}

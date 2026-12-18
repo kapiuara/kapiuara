@@ -22,6 +22,16 @@ export type UseScrollEdgesOptions = {
   tolerance?: number | undefined;
   /** Fracción de la zona visible que avanza un page. Default 0.85. */
   pageFraction?: number | undefined;
+  /**
+   * Ref propio del scroller, para medir un elemento que ya tiene ref (otro hook, el del consumidor) sin
+   * crear uno nuevo. Sin valor el hook crea el suyo y lo devuelve en `ref`.
+   */
+  ref?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * Apaga la medición (sin observers ni listeners; `edges` queda en `false`). Para quien mide sólo
+   * en una configuración y no quiere pagar re-renders en las demás. @default true
+   */
+  enabled?: boolean | undefined;
 };
 
 export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
@@ -61,22 +71,25 @@ const NONE: ScrollEdges = { start: false, end: false };
 export function useScrollEdges<E extends HTMLElement = HTMLElement>({
   axis = "x",
   tolerance = DEFAULT_SCROLL_EDGE_TOLERANCE,
-  pageFraction = DEFAULT_PAGE_FRACTION
+  pageFraction = DEFAULT_PAGE_FRACTION,
+  ref: externalRef,
+  enabled = true
 }: UseScrollEdgesOptions = {}): UseScrollEdgesResult<E> {
-  const ref = useRef<E>(null);
+  const ownRef = useRef<E>(null);
+  const ref = (externalRef as RefObject<E | null> | undefined) ?? ownRef;
   const [edges, setEdges] = useState<ScrollEdges>(NONE);
-  const cfg = useRef({ axis, tolerance, pageFraction });
+  const cfg = useRef({ axis, tolerance, pageFraction, enabled });
   useLayoutEffect(() => {
-    cfg.current = { axis, tolerance, pageFraction };
+    cfg.current = { axis, tolerance, pageFraction, enabled };
   });
 
   const update = useCallback(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !cfg.current.enabled) return;
     const { axis: a, tolerance: tol } = cfg.current;
     const next = scrollEdges(metricsOf(el, a), tol);
     setEdges((prev) => (sameScrollEdges(prev, next) ? prev : next));
-  }, []);
+  }, [ref]);
 
   // Hijos observados: un cambio de contenido no redimensiona al scroller (alto/ancho fijo), así
   // que se observan también los hijos directos; se re-sincronizan en cada render.
@@ -94,9 +107,13 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
       if (!observed.current.has(node)) ro.observe(node);
     });
     observed.current = current;
-  }, []);
+  }, [ref]);
 
   useLayoutEffect(() => {
+    if (!enabled) {
+      setEdges((prev) => (sameScrollEdges(prev, NONE) ? prev : NONE));
+      return undefined;
+    }
     update();
     // Suscriptor compartido: un solo juego de listeners de la ventana dueña para todos los scrollers
     // (y los indicadores deslizantes), un recálculo por frame.
@@ -115,7 +132,7 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
       roRef.current = null;
       observed.current = new Set();
     };
-  }, [update, syncObserved]);
+  }, [update, syncObserved, enabled, ref]);
 
   // Cada render puede sumar/quitar hijos o cambiar el desborde: re-sincroniza y re-mide.
   // `setEdges` tiene guarda de igualdad, así que no entra en loop.
@@ -141,7 +158,7 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
       const { axis: a, pageFraction: f } = cfg.current;
       scrollTo(el, pageTarget(metricsOf(el, a), direction, f), false);
     },
-    [scrollTo]
+    [scrollTo, ref]
   );
 
   const reveal = useCallback<UseScrollEdgesResult<E>["reveal"]>(
@@ -168,7 +185,7 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
       if (Math.abs(target - m.position) < 0.5) return;
       scrollTo(el, target, instant);
     },
-    [scrollTo]
+    [scrollTo, ref]
   );
 
   return { ref, edges, scrollByPage, reveal, update };

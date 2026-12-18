@@ -8,6 +8,8 @@ import "./KapiAppFrame.css";
 import "./layout-primitives.css";
 import { KapiPanelCollapseProvider } from "./panelCollapse";
 import { winOf } from "../../hooks/ownerDocument";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useDragScroll } from "../../hooks/useDragScroll";
 
 /**
  * Partes de `KapiAppFrame` que acepta `classNames`: `root`, `header`, `body` y `content`
@@ -253,6 +255,9 @@ export function KapiAppFrame({
   const anchoPanel = lengthValue(panelWidth);
   const contentRef = useRef<HTMLElement | null>(null);
   useContentWidth(contentRef);
+  // Arrastrar para scrollear el contenido: de adhesión, sólo si la raíz (`dragScrollTrigger`) lo pide.
+  const dragRef = useDragScroll<HTMLDivElement>({ optIn: true });
+  const setContent = useMergedRefs<HTMLDivElement>(contentRef as Ref<HTMLDivElement>, dragRef);
   useScrollReset(scrollKey, contentRef, layout === "fixed");
   const vars = {
     ...(alto === undefined ? {} : { "--kapi-frame-header": alto }),
@@ -284,7 +289,7 @@ export function KapiAppFrame({
         <div {...slot(FRAME_SLOTS, "body", classNames)}>
           {panel}
           <Contenido
-            ref={contentRef as Ref<HTMLDivElement>}
+            ref={setContent}
             {...slot(FRAME_SLOTS, "content", classNames)}
             {...(contentId === undefined ? {} : { id: contentId })}
             tabIndex={-1}

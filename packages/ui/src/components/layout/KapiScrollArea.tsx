@@ -1,5 +1,6 @@
 import { useCallback, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import "./KapiScrollArea.css";
+import { useDragScroll } from "../../hooks/useDragScroll";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import type { KapiScrollAxis } from "../../hooks/scrollEdgesLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -72,13 +73,17 @@ export function KapiScrollArea({
   const tx = useLabels("scrollArea", DEFAULT_SCROLL_AREA_LABELS, labels);
   const { ref: scrollerRef, edges, scrollByPage } = useScrollEdges<HTMLDivElement>({ axis });
 
+  // Arrastrar para scrollear: de adhesión, sólo si la raíz (`dragScrollTrigger`) lo pide.
+  const dragRef = useDragScroll<HTMLDivElement>({ optIn: true });
+
   const setViewport = useCallback(
     (node: HTMLDivElement | null) => {
       scrollerRef.current = node;
+      dragRef.current = node;
       if (typeof viewportRef === "function") viewportRef(node);
       else if (viewportRef) viewportRef.current = node;
     },
-    [scrollerRef, viewportRef]
+    [scrollerRef, dragRef, viewportRef]
   );
 
   return (

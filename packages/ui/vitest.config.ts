@@ -20,6 +20,8 @@ import { defineConfig } from "vitest/config";
 const LOGIC_WITH_DOM = [
   "src/hooks/focusLogic.test.ts",
   "src/hooks/downloadLogic.test.ts",
+  // `isOwnDragTarget` recibe elementos de verdad (`closest` sobre un árbol).
+  "src/hooks/dragScrollLogic.test.ts",
   "src/hooks/onlineStatusLogic.test.ts",
   "src/components/inputs/fieldLogic.test.ts",
   // Prueba que el portapapeles salga de la ventana DUEÑA del elemento: necesita una ventana real.

@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.39.0 — 2026-12-18
+
+### Agregado
+
+- **El arrastre para scrollear se configura para toda la app y se nota que existe.** `useDragScroll` ya permitía mover el scroll arrastrando, pero sólo con el botón derecho y sin ninguna pista: `cursor: grabbing` aparecía recién mientras arrastrabas. Estaba probado, exportado y usado por `KapiTable`, y nadie sabía que estaba ahí (el propio mantenedor afirmó que no existía hasta que un usuario se lo mostró). Ahora el botón que dispara es una decisión de la app: `dragScrollTrigger` en `KapiRoot` y `KapiShell` (`"primary"`, `"secondary"` o `"both"`), y un área lo afina con `useDragScroll({ trigger })`. Precedencia de la casa: default < raíz < prop del área; una raíz anidada sin valor hereda la de arriba. Es una sola perilla arriba y no una por componente porque el gesto tiene que ser el mismo en toda la app. Tipo nuevo: `KapiDragScrollTrigger`.
+- **El default sigue siendo el secundario, a propósito.** Pasarlo a primario cambiaría el gesto de todos los consumidores actuales sin ningún error ni aviso, y un cambio de comportamiento silencioso es peor que uno que rompe: nadie se entera hasta que una persona se queja. Quien lo quiere en primario lo pide en la raíz.
+- **El compromiso con la selección de texto.** Con el primario el navegador empieza a seleccionar desde el primer píxel, así que no se puede arrastrar y conservar toda la selección. Lo que se hace es lo que ya validó una implementación en producción: hasta 5px de movimiento no se toca nada y el texto se selecciona como siempre; al pasar el umbral se corta la selección que se había empezado (`kapi-grabbing` pone `user-select: none`); y al soltar se traga el click de ese gesto, para que no ordene una columna ni abra una fila. **Lo único que se pierde es seleccionar arrastrando de costado.** Doble y triple click, y cualquier click con Shift, Ctrl, Alt o Meta, siguen siendo de la selección y no arrancan un arrastre. Tampoco arranca sobre un interactivo, sobre algo con arrastre propio (un `draggable`, una imagen, el tirador de resize de una columna, un campo editable), sobre la barra de scroll nativa ni en un área que no tiene nada que scrollear. Mueve los dos ejes que scrolleen.
+- **La manito sólo aparece cuando hay desborde real.** `cursor: grab` (clase `kapi-dragscroll`) sale si el disparador incluye el primario y el área desborda en un eje que el autor deja scrollear; un área corta no promete un gesto que no hace nada. Reacciona al desborde (una tabla que se filtra, una ventana que se achica) porque mide con `useScrollEdges`, la misma medida de «hay más contenido de este lado» del resto de la librería, que ahora acepta `ref` y `enabled`. Con el secundario no hay manito: la mano promete el botón izquierdo. Y con el default la medición está apagada, así que un área que no usa el gesto no paga observadores ni re-renders.
+- **Dónde está cableado.** Además de `KapiTable`: `KapiScrollArea`, el contenido de `KapiAppFrame` (`.kapi-frame__content`) y el `main` de `KapiShell`. Son áreas de adhesión (`optIn`): sin disparador en la raíz ni en el área no hacen nada, ni siquiera suprimen el menú del click derecho, así que cablearlas no cambia lo que ya andaba. Con áreas anidadas (una tabla dentro del marco) el gesto es de la de adentro. **Quedan afuera, a propósito:** los menús, popovers, selects, listas con teclado, paleta de comandos, paneles y modales (el gesto no les sirve), el código y los diffs (ahí lo que se hace es seleccionar), el hilo de chat (seleccionar para copiar) y los gráficos (tienen hover y puntero propios).
+- **El demo lo muestra** en «Hooks › useDragScroll», con el disparador a la vista (secundario, primario, ambos) para probarlo sin tocar código; cambia el de toda la demo.
+
+### Cambiado
+
+- **`.kapi-grabbing` deja de estar atada a `.kapi-tablewrap`.** El cursor `grabbing` y el corte de la selección valen para cualquier área que use el hook; la tabla se ve y se comporta igual. Suma `.kapi-dragscroll` a la hoja base, que subió de techo (94.550 a 94.870 bytes) por eso.
+
 ## 2.38.0 — 2026-12-18
 
 ### Corregido

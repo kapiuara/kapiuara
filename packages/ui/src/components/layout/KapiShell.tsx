@@ -1,6 +1,8 @@
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
+import { useDragScroll } from "../../hooks/useDragScroll";
 import type { KapiDensity } from "../../hooks/densityLogic";
+import type { KapiDragScrollTrigger } from "../../hooks/dragScrollLogic";
 import type { KapiTheme, KapiThemePreference } from "../../hooks/useKapiTheme";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccentSetting } from "../../hooks/accentLogic";
@@ -121,6 +123,8 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
    */
   density?: KapiDensity | undefined;
+  /** Botón que dispara el arrastre para scrollear en toda la app. Ver `KapiRootProps.dragScrollTrigger`. @default "secondary" */
+  dragScrollTrigger?: KapiDragScrollTrigger | undefined;
   /**
    * Tema con el que arranca la app si la persona todavía no eligió uno (`"light"`, `"dark"` o
    * `"system"`): `"light"` empieza claro aunque el SO esté en oscuro. NO se guarda; lo que la persona
@@ -181,6 +185,7 @@ export const KapiShell = ({
   accent,
   toneFamilies,
   density,
+  dragScrollTrigger,
   theme,
   defaultThemePreference,
   style,
@@ -195,16 +200,25 @@ export const KapiShell = ({
     accent,
     toneFamilies,
     density,
+    dragScrollTrigger,
     theme,
     defaultThemePreference,
     style,
     ref
   });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  // Este componente es el padre del provider de la raíz: el disparador va directo, no por contexto.
+  // `onMenu` como el global: si el área toma el click derecho, el doble click derecho sigue abriendo el menú.
+  const openMenu = contextMenuItems?.length ? (x: number, y: number) => setMenu({ x, y }) : undefined;
+  const contentRef = useDragScroll<HTMLElement>({
+    optIn: true,
+    trigger: root.dragScrollTrigger,
+    onMenu: openMenu
+  });
 
   useGlobalRightClick({
     enabled: rightClick,
-    onMenu: contextMenuItems?.length ? (x, y) => setMenu({ x, y }) : undefined
+    onMenu: openMenu
   });
 
   return (
@@ -222,7 +236,7 @@ export const KapiShell = ({
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
+          <main ref={contentRef} {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
             {children}
           </main>
           {panelRight}
