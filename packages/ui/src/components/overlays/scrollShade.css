@@ -1,0 +1,25 @@
+/* Señal de "sigue más abajo" para una caja que scrollea y NO admite máscara: el popover y los menús
+   son a la vez el scroller y la caja con sombra (la máscara recortaría la sombra) y el menú aloja a
+   su submenú `fixed` (la máscara recortaría también al submenú). El motor es el mismo que el del
+   fade de `.kapi-fade-y` (`useScrollEdges` marca `data-edge-start` / `data-edge-end`), pero en vez de
+   desvanecer el contenido pega un degradé de la superficie en el borde que tiene más. El color sale
+   de `--kapi-shade-bg` (default `--kapi-card`, con override oscuro); el popover lo pisa con la suya. */
+.kapi-shade-y[data-edge-start]::before,
+.kapi-shade-y[data-edge-end]::after {
+  content: "";
+  display: block;
+  position: sticky;
+  z-index: 1;
+  height: var(--kapi-space-12);
+  pointer-events: none;
+}
+.kapi-shade-y[data-edge-start]::before {
+  top: 0;
+  margin-bottom: calc(-1 * var(--kapi-space-12));
+  background: linear-gradient(to bottom, var(--kapi-shade-bg, var(--kapi-card)), transparent);
+}
+.kapi-shade-y[data-edge-end]::after {
+  bottom: 0;
+  margin-top: calc(-1 * var(--kapi-space-12));
+  background: linear-gradient(to top, var(--kapi-shade-bg, var(--kapi-card)), transparent);
+}

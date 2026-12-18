@@ -10,7 +10,9 @@ import {
   type RefObject
 } from "react";
 import { Check, ChevronRight, Circle } from "lucide-react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useTypeahead } from "../../hooks/useTypeahead";
 import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -18,6 +20,7 @@ import { joinClasses } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { CONTEXT_MENU_SLOTS } from "./contextMenuSlots";
+import "./scrollShade.css";
 import { renderSlot, type SlotProps } from "../renderSlot";
 import type { KapiMenuItemTone } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
@@ -181,6 +184,10 @@ export const MenuList = ({
   "aria-labelledby": labelledBy
 }: MenuListProps) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS);
+  // Señal de "sigue más abajo" (menú y submenú): el menú es la caja con sombra y además aloja el submenú
+  // `fixed`, así que no lleva máscara (recortaría las dos cosas) sino el degradé de `scrollShade.css`.
+  const { ref: edgesRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const menuRefs = useMergedRefs(ref, edgesRef);
   const typeahead = useTypeahead(TYPEAHEAD_MS);
   const subs = useMenuSubmenus(items);
   const { itemEls, focusItem, openSub, hasSubmenu } = subs;
@@ -248,10 +255,12 @@ export const MenuList = ({
 
   return (
     <div
-      ref={ref}
+      ref={menuRefs}
       id={id}
       role="menu"
-      className={className}
+      className={joinClasses(className, "kapi-shade-y")}
+      data-edge-start={edges.start ? "" : undefined}
+      data-edge-end={edges.end ? "" : undefined}
       style={style}
       aria-label={ariaLabel}
       aria-labelledby={labelledBy}

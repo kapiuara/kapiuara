@@ -1,5 +1,26 @@
 # Changelog — @kapiuara/ui
 
+## 2.35.0 — 2026-12-17
+
+### Agregado
+
+- **Los cuerpos con scroll de los overlays avisan que sigue más abajo.** `KapiOffcanvas`, `KapiModal` (también el de pantalla completa), `KapiPopover`, `KapiCommandPalette`, el menú de `KapiMenuButton` y el submenú de `KapiContextMenu` marcan con `data-edge-start` / `data-edge-end` el lado que tiene más contenido y lo dibujan. Antes ningún overlay usaba el motor de bordes: lo tenían `KapiScrollArea`, `KapiRail`, `KapiContextSlot`, `KapiTabs` y `KapiChatThread`, todos de layout o navegación, y un cuerpo largo se cortaba contra el borde sin ninguna pista de que se podía seguir. No hay prop nueva: la señal es intrínseca, como la animación, y no hay zonas de paginado (las de `KapiScrollArea` compiten con el contenido de un overlay); es sólo la señal visual. Es `useScrollEdges({ axis: "y" })` —los cinco que ya lo usaban son tiras horizontales, el cuerpo de un overlay scrollea en vertical—.
+- **Dos formas de dibujarla, y la elección no es estética.** Offcanvas, modal y paleta usan el fade que ya existía (`.kapi-fade-y`, una máscara, la misma de `KapiContextSlot`): no suma CSS a la base. El popover y los menús NO pueden usar una máscara, por dos razones que no se ven en el diff. Son a la vez el scroller y la caja con sombra, y una máscara recorta todo lo que sale de la caja, sombra incluida. Y el menú aloja a su submenú `position: fixed`: `overflow` no recorta a un descendiente fijo, pero una máscara sí, así que un submenú abierto desde un menú que desborda habría quedado cortado. Para esos dos va `overlays/scrollShade.css` (`.kapi-shade-y`): un degradé de la superficie, pegado con `position: sticky` al borde que tiene más, sin tocar el contenido. El color sale de `--kapi-shade-bg` (default `--kapi-card`, con override oscuro; el popover usa `--kapi-surface`).
+- **El demo ejercita los seis con contenido que desborda** (modal, modal de pantalla completa, offcanvas, popover con alto acotado, paleta con un grupo «Directorio» de 24 comandos, menú largo y submenú largo), y `visual/a11yOverlays.spec.ts` los abre en claro y oscuro, exige `data-edge-end` y corre axe. Es lo que evita repetir la lección de la 2.34.0: el gate de accesibilidad abre cada ruta sin tocar nada, así que un overlay cerrado no está en el DOM y su señal no tenía ninguna cobertura en Chromium.
+
+### Corregido
+
+- **Un cuerpo que scrollea sin nada enfocable adentro no lo podía recorrer un teclado.** Es una violación seria de axe (`scrollable-region-focusable`) y la ve cualquiera que ponga texto largo en un `KapiModal` o un `KapiOffcanvas`: con la rueda se lee, con el teclado no. La librería ya lo resolvía así en `KapiTable` (`:891`) y en `KapiScrollArea` (`:91`), con un comentario que lo explica; faltaba en los overlays. Ahora el cuerpo del modal y el del offcanvas llevan `tabIndex` **sólo cuando scrollean de verdad** —`edges` es falso de los dos lados sin desborde—, así no se suma una parada de tabulación que no hace nada. Los menús, la paleta y el popover no lo necesitan: los dos primeros siempre traen ítems enfocables y el popover recibe el foco al abrirse.
+
+### Gates
+
+- **`src/components/overlays/scrollEdges.test.tsx`** cubre, para cada overlay, que con desborde aparezca `data-edge-end`, que al scrollear al fondo aparezca `data-edge-start` y desaparezca `data-edge-end`, y que sin desborde no aparezca ninguno. jsdom no tiene layout: la geometría se simula con getters.
+
+### Pendiente, a propósito
+
+- **El menú contextual raíz no scrollea.** `.kapi-ctxmenu` no declara `max-height` ni `overflow`; sólo el submenú (`--sub`) y el menú de `KapiMenuButton` lo hacen. Un `KapiContextMenu` con más ítems que el alto de la pantalla se sale por abajo (el motor de posición lo acota, pero no lo achica). La señal ya está cableada en el cuerpo del menú y aparecerá sola el día que el raíz desborde dentro de un alto máximo.
+- **La tira del panel plegado todavía no se distingue del riel.** Se intentó en esta versión y se dio marcha atrás **midiendo**: la tira pasaba a `--kapi-surface`, que en claro es `#f6f5fd` contra el `#f4f2fb` del fondo de página, o sea **2 sobre 255**. Dejaba de confundirse con el riel y pasaba a confundirse con el fondo, que es textual lo que se había reportado. En claro no hay tres neutros disponibles —`card` es el riel y las tarjetas, `bg` es la página, `surface` queda pegado a `bg`—, así que la separación tiene que venir de un **borde** entre riel y tira, no de un relleno distinto. Queda para la siguiente, con la captura oscura de `panel-mini`, que hoy no existe.
+
 ## 2.34.0 — 2026-12-17
 
 ### Agregado

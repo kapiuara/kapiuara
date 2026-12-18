@@ -18,6 +18,7 @@ import type { KapiWidth } from "../scaleLogic";
 import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence, useFrozenWhileClosing } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import "./KapiModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -157,6 +158,8 @@ const ModalDialog = ({
   const closeLabel = closeLabelProp ?? tx.close;
   const cardRef = useRef<HTMLDivElement>(null);
   const cardRefs = useMergedRefs(cardRef, cardRefProp);
+  // Señal de "sigue más abajo" en el cuerpo: el mismo motor y fade que las demás zonas con scroll.
+  const { ref: bodyRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const [grow, setGrow] = useState<{ x: number; y: number } | null>(null);
   const dismiss = resolveDismiss({
     dismissible,
@@ -260,7 +263,20 @@ const ModalDialog = ({
             )}
           </div>
         )}
-        <div {...slot(MODAL_SLOTS, "body", classNames)}>{children}</div>
+        <div
+          ref={bodyRef}
+          {...slot(MODAL_SLOTS, "body", classNames, "kapi-fade-y")}
+          /* Una región que scrollea sin nada enfocable adentro no la puede recorrer un teclado, y
+             axe lo marca como serio (`scrollable-region-focusable`). Es el mismo motivo por el que
+             el cuerpo de `KapiTable` y el de `KapiScrollArea` llevan `tabIndex`. Va sólo cuando
+             scrollea de verdad —`edges` es falso en los dos lados sin desborde— para no sumar una
+             parada de tabulación que no hace nada. */
+          tabIndex={edges.start || edges.end ? 0 : undefined}
+          data-edge-start={edges.start ? "" : undefined}
+          data-edge-end={edges.end ? "" : undefined}
+        >
+          {children}
+        </div>
         {footer && <div {...slot(MODAL_SLOTS, "footer", classNames)}>{footer}</div>}
       </div>
     </dialog>,
