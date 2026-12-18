@@ -34,7 +34,7 @@ sin tocar el selector del componente) pero queda **fuera** de los bloques de den
 - [x] T2 — `--kapi-pageheader-title-fs`, fijo, fuera de los bloques de densidad.
 - [x] T3 — el componente consume los dos tokens.
 - [x] T4 — demo, README y CHANGELOG.
-- [ ] T5 — verificación en Chromium de los tres niveles de densidad.
+- [x] T5 — verificación en Chromium de los tres niveles de densidad.
 
 ## Criterios
 
@@ -54,3 +54,33 @@ sin tocar el selector del componente) pero queda **fuera** de los bloques de den
 - **Hallazgos.** Colapsado, bajo 560px, `hero` y `plain` traen su propio relleno/tamaño y no leen los tokens. El README de tokens decía "los cinco" y no mencionaba `--kapi-row-y`; se corrigió y el conteo pasó de 210 a 212 (lo exige `tokensSync.test.mjs`).
 - **T4.** CHANGELOG 2.40.0, versión del `package.json` de ui, README de ui (sección Densidad) y de tokens, `KapiPageHeader` en cada columna de `DensityDemo`.
 - T5 (Chromium, tres densidades): del dueño.
+
+## Evidencia de T5, medida en Chromium
+
+| prueba | resultado |
+| --- | --- |
+| relleno vertical por densidad | **compact 16px · default 20px · comfortable 24px** |
+| alineacion con el contenido | titulo a 376px, contenido a 376px: **desfase 0** (antes 400 contra 376) |
+| invariante del colapso | compact 39+89=128 · default 39+97=136 · comfortable 39+105=144, **las tres cierran** |
+| capturas movidas | **21**, todas en rutas CON cabecera; en `portal`, 5459 px en la zona del titulo |
+
+## Tres defectos que apareciron verificando, ninguno reportado
+
+1. **La reserva no seguia a la densidad.** El `ResizeObserver` ignora el alto a proposito (el padding
+   transiciona), asi que al mover la densidad el alto expandido cambiaba y la reserva quedaba vieja:
+   `compact` se pasaba 8px y `comfortable` quedaba 8px corto. **Lo cree este mismo cambio**: era un
+   agujero dormido y hacer que la densidad mueva el alto lo desperto. Arreglado observando
+   `data-density`, y fijado por `visual/headerDensity.spec.ts`.
+2. **El token del titulo invertia la escala.** Pisado por debajo de 22px, el titulo CRECIA al
+   angostar la pantalla. Cerrado con `min()` en los tres tamanios.
+3. **El relleno lateral desalineaba la cabecera** de todo el contenido de abajo, sin ninguna
+   superficie que lo justificara (fondo, borde y sombra transparentes en reposo).
+
+## Dos errores mios que vale dejar escritos
+
+- **Casi acepto un «cero capturas movidas»** que era imposible. La causa: con `--update`, `run.sh`
+  copia las baselines al repo **solo si Playwright sale en 0**, y mi spec nuevo fallaba. El log lo
+  decia en stderr y yo habia filtrado por `passed|failed|EXIT`, o sea por el patron que esperaba.
+- **El spec fallaba por un error que yo ya habia arreglado ese mismo dia** en una sonda descartable:
+  `page.goto` con solo cambio de hash no recarga una SPA. Arregle lo desechable y escribi el test
+  permanente sin el arreglo.

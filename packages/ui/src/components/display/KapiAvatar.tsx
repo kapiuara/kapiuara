@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import { useState, type CSSProperties, type HTMLAttributes, type Ref } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
@@ -68,6 +68,15 @@ export function KapiAvatar({
   style,
   ...rest
 }: KapiAvatarProps) {
+  /* Qué `src` falló, no un booleano: con un booleano, una imagen rota dejaría al avatar en
+     iniciales para siempre, incluso después de que el consumidor pase otra URL (un usuario que se
+     cambia la foto). Guardando la URL, un `src` distinto se reintenta solo. */
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  /* La imagen se dibuja sólo si hay `src` Y no es el que falló. Todo lo que antes miraba `src`
+     mira esto, el `role` y el `aria-label` incluidos: caer a iniciales conservando el `role="img"`
+     del caso con imagen dejaría iniciales sin rótulo, que es exactamente la violación seria que
+     explica el comentario de más abajo. */
+  const showingImage = src !== undefined && src !== "" && src !== failedSrc;
   const picked = tone;
   /* `auto` es un nombre reservado, así que nunca es una familia; se saca antes para que el resolver
      no lo reclame. */
@@ -94,11 +103,15 @@ export function KapiAvatar({
     <span
       className={avatarClasses({ size, role, family: look.style !== undefined, className })}
       style={sizeStyle}
-      role={src || !label ? undefined : "img"}
-      aria-label={src || !label ? undefined : label}
+      role={showingImage || !label ? undefined : "img"}
+      aria-label={showingImage || !label ? undefined : label}
       {...rest}
     >
-      {src ? <img src={src} alt={name} /> : (initials ?? initialsFrom(name))}
+      {showingImage ? (
+        <img src={src} alt={name} onError={() => setFailedSrc(src ?? null)} />
+      ) : (
+        (initials ?? initialsFrom(name))
+      )}
     </span>
   );
 }

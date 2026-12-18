@@ -352,9 +352,26 @@ export function KapiPageHeader({
       remeasure();
     });
     observer.observe(header);
+    /* La densidad de la raíz mueve el relleno vertical de la banda, así que mueve el alto
+       expandido… y el observer de arriba ignora el alto A PROPÓSITO (lee el comentario: el padding
+       transiciona y reaccionar al alto dispararía en cada frame del colapso). Sin esto la reserva
+       queda con el valor de la densidad anterior y el espaciador deja de cerrar: medido en Chromium,
+       `compact` se pasaba 8px y `comfortable` quedaba 8px corto, con el contenido de abajo saltando
+       al colapsar. Se mira el ATRIBUTO, no el alto, que es la señal exacta y no se repite por frame.
+       Va sobre la raíz `.kapi` porque `data-density` puede aparecer y desaparecer (el valor
+       `default` no escribe atributo), así que observar un ancestro que hoy no existe no alcanza. */
+    const root = header.closest(".kapi");
+    const densityObserver =
+      root && typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            remeasure();
+          })
+        : null;
+    densityObserver?.observe(root as Element, { attributes: true, attributeFilter: ["data-density"] });
     return () => {
       alive = false;
       observer.disconnect();
+      densityObserver?.disconnect();
     };
     // Sólo lo que cambia el montaje del observer. El CONTENIDO (`title`, `actions`, `meta`…) NO va
     // acá: son `ReactNode`, objetos nuevos en cada render escritos inline, y medir muta el DOM (ver
