@@ -33,7 +33,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOTS = [join(HERE, "..", "..", "..", "src"), join(HERE, "..", "..", "..", "demo")];
 
 /** Props de las primitivas que esperan un largo CSS y aceptan string. */
-const LENGTH_PROPS = ["gap", "min", "pad", "padX", "padY"];
+const LENGTH_PROPS = ["gap", "rowGap", "columnGap", "min", "pad", "padX", "padY"];
 
 /** `gap="4"` o `gap="4.5"`, pero no `gap="4px"` ni `gap={4}`. */
 const BARE = new RegExp(`\\b(${LENGTH_PROPS.join("|")})="(\\d+(?:\\.\\d+)?)"`, "g");
@@ -109,6 +109,13 @@ describe("largos CSS sin unidad en las primitivas de layout", () => {
   it('cubre el relleno de KapiBox: `pad="16"` también se descarta en silencio', () => {
     const sample = '<KapiBox pad="16" padX="8" padY={4} />\n<KapiBox pad="1rem" />';
     expect([...sample.matchAll(BARE)].map((m) => m[0])).toEqual(['pad="16"', 'padX="8"']);
+  });
+
+  it("cubre los ejes: `rowGap` y `columnGap` sin unidad también se descartan en silencio", () => {
+    // `\bgap` no encuentra el `gap` de `rowGap` (no hay borde de palabra entre `w` y `G`), así que sin
+    // nombrarlos en `LENGTH_PROPS` el gate no los vería: el hueco que él mismo viene a cerrar.
+    const sample = '<KapiGrid rowGap="4" columnGap="16" />\n<KapiCluster rowGap={4} columnGap="1rem" />';
+    expect([...sample.matchAll(BARE)].map((m) => m[0])).toEqual(['rowGap="4"', 'columnGap="16"']);
   });
 
   it("cada espacio con nombre mide lo mismo que en Mantine (un gap copiado no cambia de tamaño)", () => {

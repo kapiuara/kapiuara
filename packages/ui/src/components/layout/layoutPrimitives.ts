@@ -65,6 +65,21 @@ export const gapValue = (gap: KapiGap | undefined): string | undefined => resolv
 export const lengthValue = (length: number | string | undefined): string | undefined =>
   typeof length === "number" ? `${length}px` : length;
 
+/**
+ * Los gaps de una primitiva con dos ejes. `rowGap`/`columnGap` pisan a `gap` SÓLO en su eje, y un eje
+ * sin valor propio ni `gap` queda sin escribir: gana el default del contexto o de `density`, no el
+ * del otro eje. `split` dice si alguno de los dos se pidió; sin eso el estilo es el de siempre.
+ */
+const axisGaps = (
+  gap: KapiGap | undefined,
+  rowGap: KapiGap | undefined,
+  columnGap: KapiGap | undefined
+): { row: string | undefined; column: string | undefined; split: boolean } => ({
+  row: gapValue(rowGap ?? gap),
+  column: gapValue(columnGap ?? gap),
+  split: rowGap !== undefined || columnGap !== undefined
+});
+
 const compact = (style: CSSProperties): CSSProperties =>
   Object.fromEntries(Object.entries(style).filter(([, v]) => v !== undefined)) as CSSProperties;
 
@@ -115,6 +130,8 @@ export const stackProps = ({
 /** Clases + estilo de KapiCluster. `wrap` default true. */
 export const clusterProps = ({
   gap,
+  rowGap,
+  columnGap,
   justify,
   align,
   wrap = true,
@@ -123,31 +140,38 @@ export const clusterProps = ({
   style
 }: {
   gap?: KapiGap | undefined;
+  rowGap?: KapiGap | undefined;
+  columnGap?: KapiGap | undefined;
   justify?: KapiClusterJustify | undefined;
   align?: KapiClusterAlign | undefined;
   wrap?: boolean | undefined;
   minHeight?: KapiHeight | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
-} = {}): PrimitiveProps => ({
-  // Sin wrap y entre extremos es un renglón título/detalle: el CSS deja que ceda el título.
-  className: join(
-    "kapi-clusterx",
-    !wrap && "kapi-clusterx--nowrap",
-    justify === "between" && "kapi-clusterx--between",
-    className
-  ),
-  style: {
-    ...compact({
-      gap: gapValue(gap),
-      justifyContent: justify && JUSTIFY[justify],
-      alignItems: align && ALIGN[align],
-      flexWrap: wrap ? undefined : "nowrap",
-      minHeight: resolveHeight(minHeight)
-    }),
-    ...style
-  }
-});
+} = {}): PrimitiveProps => {
+  const axes = axisGaps(gap, rowGap, columnGap);
+  return {
+    // Sin wrap y entre extremos es un renglón título/detalle: el CSS deja que ceda el título.
+    className: join(
+      "kapi-clusterx",
+      !wrap && "kapi-clusterx--nowrap",
+      justify === "between" && "kapi-clusterx--between",
+      className
+    ),
+    style: {
+      ...compact({
+        // Por eje se escriben las dos longhands y nunca `gap`: mezclar atajo y lados hace que React
+        // avise al re-renderizar. Con `split`, el `gap` ya está repartido en `row`/`column`.
+        ...(axes.split ? { rowGap: axes.row, columnGap: axes.column } : { gap: axes.row }),
+        justifyContent: justify && JUSTIFY[justify],
+        alignItems: align && ALIGN[align],
+        flexWrap: wrap ? undefined : "nowrap",
+        minHeight: resolveHeight(minHeight)
+      }),
+      ...style
+    }
+  };
+};
 
 /**
  * `gridTemplateColumns` de KapiGrid. `cols` (entero >= 1) gana sobre `min`.
@@ -176,6 +200,8 @@ export const gridColumns = (
 
 export const gridProps = ({
   gap,
+  rowGap,
+  columnGap,
   cols,
   min,
   responsive = false,
@@ -183,6 +209,8 @@ export const gridProps = ({
   style
 }: {
   gap?: KapiGap | undefined;
+  rowGap?: KapiGap | undefined;
+  columnGap?: KapiGap | undefined;
   cols?: number | undefined;
   min?: KapiGridMin | number | (string & {}) | undefined;
   /**
@@ -195,20 +223,32 @@ export const gridProps = ({
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => {
   const fixed = cols !== undefined && Number.isFinite(cols) && cols >= 1 ? Math.floor(cols) : undefined;
+  const axes = axisGaps(gap, rowGap, columnGap);
   if (responsive && fixed !== undefined) {
     return {
       className: join("kapi-gridx", "kapi-gridx--cols", className),
       // El gap va por variable: el CSS lo usa para el gap y para calcular cuántas columnas entran.
       style: {
         "--kapi-grid-cols": fixed,
-        ...compact({ "--kapi-grid-gap": gapValue(gap) } as CSSProperties),
+        // `--kapi-grid-gap` es el de las columnas (el CSS lo usa para calcular cuántas entran); el de
+        // las filas va aparte y sólo si se pidió, así el default no cambia ni una línea del `style`.
+        ...compact({
+          "--kapi-grid-gap": axes.column,
+          "--kapi-grid-row-gap": axes.split ? (axes.row ?? "var(--kapi-grid-gap-ctx)") : undefined
+        } as CSSProperties),
         ...style
       } as CSSProperties
     };
   }
   return {
     className: join("kapi-gridx", className),
-    style: { ...compact({ gap: gapValue(gap), gridTemplateColumns: gridColumns(cols, min) }), ...style }
+    style: {
+      ...compact({
+        ...(axes.split ? { rowGap: axes.row, columnGap: axes.column } : { gap: axes.row }),
+        gridTemplateColumns: gridColumns(cols, min)
+      }),
+      ...style
+    }
   };
 };
 

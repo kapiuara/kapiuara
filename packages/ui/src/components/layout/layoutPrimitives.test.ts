@@ -167,3 +167,48 @@ describe("gridColumns con min con nombre", () => {
     expect(gridColumns(undefined, "18rem")).toBe("repeat(auto-fit, minmax(min(100%, 18rem), 1fr))");
   });
 });
+
+describe("gap por eje (rowGap / columnGap)", () => {
+  it("sin las props nuevas el estilo es el de siempre: un solo `gap`, sin longhands", () => {
+    expect(clusterProps({ gap: "md" }).style).toEqual({ gap: "var(--kapi-space-md)" });
+    expect(gridProps({ gap: 8 }).style).toEqual({ gap: "8px" });
+    expect(clusterProps({}).style).toEqual({});
+    expect(gridProps({}).style).toEqual({});
+  });
+
+  it("cada prop pisa a `gap` sólo en su eje", () => {
+    expect(clusterProps({ gap: "md", rowGap: "xs" }).style).toEqual({
+      rowGap: "var(--kapi-space-xs)",
+      columnGap: "var(--kapi-space-md)"
+    });
+    expect(gridProps({ gap: "md", columnGap: 4 }).style).toEqual({
+      rowGap: "var(--kapi-space-md)",
+      columnGap: "4px"
+    });
+  });
+
+  it("un eje sin valor propio ni `gap` no se escribe: gana el contexto, no el otro eje", () => {
+    expect(clusterProps({ rowGap: 6 }).style).toEqual({ rowGap: "6px" });
+    expect(gridProps({ columnGap: 16 }).style).toEqual({ columnGap: "16px" });
+    expect(gridProps({ rowGap: 6, columnGap: 16 }).style).toEqual({ rowGap: "6px", columnGap: "16px" });
+  });
+
+  it("nunca mezcla el atajo `gap` con las longhands (React avisa al re-renderizar)", () => {
+    expect(clusterProps({ gap: 8, rowGap: 2 }).style).not.toHaveProperty("gap");
+    expect(gridProps({ gap: 8, rowGap: 2 }).style).not.toHaveProperty("gap");
+  });
+
+  it("grilla responsive: las columnas van en `--kapi-grid-gap` y las filas en su variable", () => {
+    const base = { cols: 3, responsive: true };
+    expect(gridProps({ ...base, gap: 8 }).style).toEqual({ "--kapi-grid-cols": 3, "--kapi-grid-gap": "8px" });
+    expect(gridProps({ ...base, rowGap: 6, columnGap: 16 }).style).toEqual({
+      "--kapi-grid-cols": 3,
+      "--kapi-grid-gap": "16px",
+      "--kapi-grid-row-gap": "6px"
+    });
+    // Sólo `columnGap`: las filas vuelven al contexto, no siguen a las columnas.
+    expect(gridProps({ ...base, columnGap: 16 }).style).toMatchObject({
+      "--kapi-grid-row-gap": "var(--kapi-grid-gap-ctx)"
+    });
+  });
+});

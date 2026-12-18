@@ -21,6 +21,18 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    */
   gap?: KapiGap | undefined;
   /**
+   * Espacio entre filas, para el caso en que los dos ejes no significan lo mismo (los renglones de un
+   * mismo dato, las columnas de datos distintos). Pisa a `gap` sólo en las filas; las columnas siguen con
+   * `gap`, `density` o el contexto. Mismos valores que `gap`. Un `gap` de dos valores (`"4px 8px"`) no se combina con esta prop.
+   */
+  rowGap?: KapiGap | undefined;
+  /**
+   * Espacio entre columnas. Pisa a `gap` sólo en las columnas; las filas siguen con `gap`, `density` o
+   * el contexto. Mismos valores que `gap`. Las columnas entran al cálculo del ancho de `responsive` y
+   * de los `offset` de `columns`, así que esto también mueve cuántas caben.
+   */
+  columnGap?: KapiGap | undefined;
+  /**
    * Ancho mínimo de la tarjeta que se repite (`auto-fit` + `minmax`): `"sm"` 220px (el default), `"md"`
    * 280px, `"lg"` 340px. Número = px o largo CSS siguen andando, en desuso.
    */
@@ -83,6 +95,8 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function KapiGrid({
   gap,
+  rowGap,
+  columnGap,
   density,
   min,
   cols,
@@ -124,7 +138,7 @@ export function KapiGrid({
           className
         )}
         data-kapi-bp={active}
-        style={{ ...gridSpanStyle(tracks, gap), ...style }}
+        style={{ ...gridSpanStyle(tracks, gap, rowGap, columnGap), ...style }}
       >
         {children}
       </div>
@@ -138,6 +152,8 @@ export function KapiGrid({
       {...rest}
       {...gridProps({
         gap,
+        rowGap,
+        columnGap,
         min,
         cols,
         responsive,
