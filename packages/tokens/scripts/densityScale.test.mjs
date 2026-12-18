@@ -30,14 +30,17 @@ describe("la escala de densidad de tokens.css", () => {
      un control. Por eso se ordena contra su propia base y no entra en la comparación xs…xl. */
   const scale = ["--kapi-ctl-h-xs", "--kapi-ctl-h-sm", "--kapi-ctl-h", "--kapi-ctl-h-lg", "--kapi-ctl-h-xl"];
   const ROW_Y = "--kapi-row-y";
-  const movidos = [...scale, ROW_Y];
+  /* El relleno vertical del encabezado de página es espacio, como la sangría de fila. NO está su tamaño de
+     título (`--kapi-pageheader-title-fs`): es jerarquía tipográfica y la densidad no la mueve. */
+  const PAGEHEADER_PAD_Y = "--kapi-pageheader-pad-y";
+  const movidos = [...scale, ROW_Y, PAGEHEADER_PAD_Y];
 
   it("define exactamente las dos densidades que no son la de base", () => {
     expect(Object.keys(blocks).sort()).toEqual(["comfortable", "compact"]);
   });
 
   it.each(["compact", "comfortable"])(
-    "%s mueve los cinco tamaños de control y la sangría de fila, ni uno menos (un token que falta deja una UI a medio densificar sin avisar)",
+    "%s mueve los cinco tamaños de control, la sangría de fila y el relleno del encabezado, ni uno menos (un token que falta deja una UI a medio densificar sin avisar)",
     (name) => {
       expect(Object.keys(blocks[name]).sort()).toEqual([...movidos].sort());
     }

@@ -138,6 +138,8 @@ export type KapiTokenName =
   | "--kapi-ctl-h-xl"
   | "--kapi-ctl-h-md"
   | "--kapi-row-y"
+  | "--kapi-pageheader-pad-y"
+  | "--kapi-pageheader-title-fs"
   | "--kapi-tap"
   | "--kapi-scroll-fade"
   | "--kapi-mask-opaque"
@@ -393,6 +395,10 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-ctl-h-md": "var(--kapi-ctl-h)",
   /** Sangría vertical de una celda de tabla. Es el mismo eje que los altos de control —qué tan apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token: densityRows.test.ts comprueba que la celda lo lea y que se mueva con la densidad. */
   "--kapi-row-y": "13px",
+  /** Relleno vertical de la banda de `KapiPageHeader` en reposo. Es espacio puro, así que sigue a la densidad como `--kapi-row-y` (un token con valor en px: el gate los compara en px). Colapsada, hero y plain traen su propio relleno y no lo leen. */
+  "--kapi-pageheader-pad-y": "20px",
+  /** Tamaño del título de `KapiPageHeader` en reposo. A propósito FUERA de los bloques de densidad: es jerarquía tipográfica, no espacio, y `compact` no debe cambiar la escala de lectura de la página. Existe para que el consumidor lo pise sin replicar el selector del componente. Colapsado y bajo 560px el título usa su propio tamaño y tampoco lo lee. */
+  "--kapi-pageheader-title-fs": "var(--kapi-fs-4xl)",
   /** Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e íconos llegan a este tamaño (WCAG 2.5.5). */
   "--kapi-tap": "44px",
   /** Fade de bordes de un scroller (KapiScrollArea, KapiTabs): ancho del degradé y de la zona de click-para-paginar. La máscara sólo usa el canal alfa: el color es irrelevante (sin override oscuro). */

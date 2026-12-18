@@ -17,7 +17,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--kapi-space-8);
-    padding: var(--kapi-space-10) var(--kapi-space-12);
+    padding: var(--kapi-pageheader-pad-y) var(--kapi-space-12);
     background: transparent;
     border-bottom: 1px solid transparent;
     box-shadow: none;
@@ -84,7 +84,7 @@
      mitad de la diferencia entre la línea del título (`line-height: 1.2`) y el botón, más la fila de
      migas si las hay. Sigue al tamaño del título en cada estado (colapsado, angosto). */
   .kapi-pageheader__back {
-    --kapi-pageheader-back-title: var(--kapi-fs-4xl);
+    --kapi-pageheader-back-title: var(--kapi-pageheader-title-fs);
     --kapi-pageheader-back-above: 0px;
     align-self: flex-start;
     margin-block-start: calc(
@@ -107,7 +107,7 @@
   }
   .kapi-pageheader__title {
     margin: 0;
-    font-size: var(--kapi-fs-4xl);
+    font-size: var(--kapi-pageheader-title-fs);
     line-height: 1.2;
     color: var(--kapi-ink);
     transition: font-size var(--kapi-dur-base) var(--kapi-ease);

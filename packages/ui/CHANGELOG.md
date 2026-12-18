@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.40.0 — 2026-12-18
+
+### Agregado
+
+- **El relleno vertical de `KapiPageHeader` sigue a la `density` de la raíz.** Era `--kapi-space-10` escrito en el selector (20px) y no se enteraba de nada: el header era el único bloque grande de la pantalla que se quedaba igual mientras los controles y las filas se comprimían, y un consumidor real lo resolvía con un override en su CSS. Ahora sale de `--kapi-pageheader-pad-y` (token nuevo de `@kapiuara/tokens`): `compact` 16px, `default` 20px (el de siempre, no cambia nada sin `density`), `comfortable` 24px. Va en px y en los dos bloques de densidad, igual que `--kapi-row-y`, y `densityScale.test.mjs` lo exige (sumó una línea a su lista fija).
+- **Por qué 16 y 24.** Es relleno de arriba Y de abajo, así que ±4px por lado son ±8px de banda: lo mismo que baja un control `md` en `compact` (40 a 32). Simétrico en los dos sentidos, como `--kapi-row-y` (10/13/16). Y 16px es `--kapi-space-8`, el mismo aire que ya separa el título de las acciones dentro del header: debajo de eso la banda se leería más apretada que lo que lleva adentro.
+- **El tamaño del título es un token que se pisa, y la densidad NO lo mueve.** `--kapi-pageheader-title-fs` (valor de hoy: `var(--kapi-fs-4xl)`, 28px) reemplaza al `font-size` escrito en el selector, así que cambiarlo ya no obliga a replicar `.kapi .kapi-pageheader__title`: alcanza con `.kapi { --kapi-pageheader-title-fs: 24px }`. Queda a propósito fuera de los bloques de densidad: el relleno es espacio, que es lo que `density` gradúa; el tamaño del título es jerarquía tipográfica, y si `compact` lo moviera cambiaría la escala de lectura de la página, que es otra decisión que nadie pidió. La flecha de `back` lee el mismo token, así que sigue alineada con la línea del título si se lo pisa.
+- **Lo que el token NO gobierna:** el título colapsado (`--fs-xl`) y el del header angosto (bajo 560px, `--fs-3xl`) siguen con su tamaño propio, y `variant="hero"`, `variant="plain"` y la barra colapsada traen su relleno vertical y no leen `--kapi-pageheader-pad-y`. El colapso no se toca: el alto sigue midiéndose del DOM, así que un relleno distinto cierra la suma igual.
+- **El demo lo muestra** en «Densidad»: un `KapiPageHeader` en cada una de las tres columnas.
+
+### Gates
+
+- **`packages/tokens/scripts/densityScale.test.mjs`**: cada bloque de densidad mueve exactamente los cinco tamaños de control, `--kapi-row-y` y `--kapi-pageheader-pad-y`. `--kapi-pageheader-title-fs` queda a propósito fuera de la lista (sólo en el bloque base).
+
 ## 2.39.0 — 2026-12-18
 
 ### Agregado

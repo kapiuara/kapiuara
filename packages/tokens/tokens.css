@@ -255,6 +255,15 @@
      apretada está la interfaz— pero una tabla no es un control, así que necesita su propio token:
      densityRows.test.ts comprueba que la celda lo lea y que se mueva con la densidad. */
   --kapi-row-y: 13px;
+  /* Relleno vertical de la banda de `KapiPageHeader` en reposo. Es espacio puro, así que sigue a la
+     densidad como `--kapi-row-y` (un token con valor en px: el gate los compara en px). Colapsada, hero
+     y plain traen su propio relleno y no lo leen. */
+  --kapi-pageheader-pad-y: 20px;
+  /* Tamaño del título de `KapiPageHeader` en reposo. A propósito FUERA de los bloques de densidad: es
+     jerarquía tipográfica, no espacio, y `compact` no debe cambiar la escala de lectura de la página.
+     Existe para que el consumidor lo pise sin replicar el selector del componente. Colapsado y bajo
+     560px el título usa su propio tamaño y tampoco lo lee. */
+  --kapi-pageheader-title-fs: var(--kapi-fs-4xl);
   /* Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e
      íconos llegan a este tamaño (WCAG 2.5.5). */
   --kapi-tap: 44px;
@@ -574,7 +583,8 @@
    select, grupo, stepper, tag input, buscador facetado, composer del chat): un token más acá sin
    que nadie lo lea dejaría una UI a medio densificar, y lo caza densityScale.test.mjs. A los cinco
    se suma `--kapi-row-y`, la sangría de fila de tabla: mismo eje, pero una tabla no es un control,
-   así que no entra en la escala xs…xl. `--kapi-ctl-h-md` no se mueve: es un alias de `--kapi-ctl-h`.
+   así que no entra en la escala xs…xl. Lo mismo `--kapi-pageheader-pad-y`, el relleno vertical del
+   encabezado de página (no el tamaño de su título: eso es tipografía y no se mueve). `--kapi-ctl-h-md` no se mueve: es un alias de `--kapi-ctl-h`.
    Con :where() la especificidad baja a la de `.kapi`: el piso táctil de touch.css (que lleva
    `.kapi[data-density]`) le gana siempre, sin depender del orden de las hojas. */
 .kapi:where([data-density="compact"]) {
@@ -584,6 +594,7 @@
   --kapi-ctl-h-lg: 40px;
   --kapi-ctl-h-xl: 48px;
   --kapi-row-y: 10px;
+  --kapi-pageheader-pad-y: 16px;
 }
 .kapi:where([data-density="comfortable"]) {
   --kapi-ctl-h-xs: 28px;
@@ -592,4 +603,5 @@
   --kapi-ctl-h-lg: 52px;
   --kapi-ctl-h-xl: 60px;
   --kapi-row-y: 16px;
+  --kapi-pageheader-pad-y: 24px;
 }
