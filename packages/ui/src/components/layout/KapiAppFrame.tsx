@@ -7,6 +7,7 @@ import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
 import "./layout-primitives.css";
 import { KapiPanelCollapseProvider } from "./panelCollapse";
+import { winOf } from "../../hooks/ownerDocument";
 
 /**
  * Partes de `KapiAppFrame` que acepta `classNames`: `root`, `header`, `body` y `content`
@@ -133,6 +134,17 @@ export type KapiAppFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   footer?: ReactNode;
   /** Clases por parte: `classNames={{ content: "mi-contenido" }}`. Se suman a las propias. */
   classNames?: KapiAppFrameClassNames | undefined;
+  /**
+   * Identifica la pantalla que se está viendo; cuando cambia, el marco lleva su scroll arriba.
+   * Con un router: `scrollKey={location.pathname}`. Hace falta porque el router y el navegador
+   * sólo resetean la ventana, y en `layout="flow"` la ventana no se mueve: scrollea el contenido,
+   * así que una página nueva se abría a la altura en que había quedado la anterior. En
+   * `layout="fixed"` lleva arriba el documento. El primer render no mueve nada (la posición
+   * inicial es del navegador) ni tampoco un re-render con la misma clave, y el foco no se toca.
+   * Pasa sólo lo que cambia de pantalla: con `pathname + search` un filtro en la URL también
+   * volvería arriba. Sin la prop, el marco nunca mueve el scroll.
+   */
+  scrollKey?: string | number | undefined;
 };
 
 /**
@@ -153,6 +165,29 @@ const useContentWidth = (contentRef: { readonly current: HTMLElement | null }) =
     observer.observe(el);
     return () => observer.disconnect();
   }, [contentRef]);
+};
+
+/**
+ * Lleva arriba el scroll del que el marco es dueño cada vez que cambia `scrollKey`. Va en un
+ * efecto de layout, antes de pintar, para que la página nueva no se vea un cuadro a la altura de
+ * la anterior. Compara contra la clave anterior en vez de saltear "el primer efecto": así el doble
+ * montaje de `StrictMode` tampoco mueve nada.
+ */
+const useScrollReset = (
+  scrollKey: string | number | undefined,
+  contentRef: { readonly current: HTMLElement | null },
+  documentScrolls: boolean
+) => {
+  const previous = useRef(scrollKey);
+  useLayoutEffect(() => {
+    if (Object.is(previous.current, scrollKey)) return;
+    previous.current = scrollKey;
+    if (scrollKey === undefined) return;
+    const el = contentRef.current;
+    // `scrollTop` y no `scrollTo`: es instantáneo y existe en todos los entornos.
+    if (el && el.scrollTop !== 0) el.scrollTop = 0;
+    if (documentScrolls) winOf(el)?.scrollTo({ top: 0, behavior: "instant" });
+  }, [scrollKey, contentRef, documentScrolls]);
 };
 
 /**
@@ -209,6 +244,7 @@ export function KapiAppFrame({
   className,
   classNames,
   style,
+  scrollKey,
   ...rest
 }: KapiAppFrameProps) {
   const columna = resolveContentWidth(contentWidth);
@@ -217,6 +253,7 @@ export function KapiAppFrame({
   const anchoPanel = lengthValue(panelWidth);
   const contentRef = useRef<HTMLElement | null>(null);
   useContentWidth(contentRef);
+  useScrollReset(scrollKey, contentRef, layout === "fixed");
   const vars = {
     ...(alto === undefined ? {} : { "--kapi-frame-header": alto }),
     ...(relleno === undefined ? {} : { "--kapi-frame-pad": relleno }),
