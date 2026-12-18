@@ -29,6 +29,8 @@ import {
   useToneFamilyProblemWarning,
   useToneFamilyRegistry
 } from "../../hooks/useToneFamilies";
+import { DragScrollTriggerContext } from "../../hooks/dragScrollPreference";
+import type { KapiDragScrollTrigger } from "../../hooks/dragScrollLogic";
 import { useFontCheck } from "../../hooks/useFontCheck";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
@@ -55,6 +57,8 @@ export type KapiRootWiringOptions = {
   toneFamilies?: KapiToneFamilies | undefined;
   /** Densidad de la interfaz (ver `KapiRootProps.density`). */
   density?: KapiDensity | undefined;
+  /** Disparador del arrastre para scrollear (ver `KapiRootProps.dragScrollTrigger`). */
+  dragScrollTrigger?: KapiDragScrollTrigger | undefined;
   /** Tema impuesto por la app (ver `KapiRootProps.theme`). */
   theme?: KapiTheme | undefined;
   /** Tema sin elección guardada (ver `KapiRootProps.defaultThemePreference`). */
@@ -71,6 +75,8 @@ export type KapiRootWiring = {
   themeState: KapiThemeState;
   /** Nombres de las familias de tono registradas (las de esta raíz y las heredadas). */
   toneNames: ReadonlySet<string>;
+  /** Disparador del arrastre de esta raíz (el propio o, si no lo fija, el de la raíz de arriba). */
+  dragScrollTrigger: KapiDragScrollTrigger | undefined;
   /** `dir` del `KapiLocaleProvider`; se escribe ANTES del passthrough, así un `dir` propio gana. */
   dir: KapiDir | undefined;
   /** Atributos propios de la raíz; van DESPUÉS del passthrough (no se pisan). */
@@ -102,6 +108,7 @@ export const useKapiRootWiring = ({
   accent,
   toneFamilies,
   density,
+  dragScrollTrigger,
   theme,
   defaultThemePreference,
   style,
@@ -142,9 +149,12 @@ export const useKapiRootWiring = ({
   const override = usePortalRootOverride();
   const inherited = useContext(InheritedPortalRootContext);
   const portalRoot = override && override !== inherited ? override : element;
+  // Una raíz anidada que no lo fija hereda el de la de arriba (default < raíz < prop del área).
+  const inheritedTrigger = useContext(DragScrollTriggerContext);
   return {
     themeState,
     toneNames,
+    dragScrollTrigger: dragScrollTrigger ?? inheritedTrigger,
     dir,
     attrs: {
       ref: rootRef,
@@ -182,9 +192,11 @@ export const useKapiRootWiring = ({
 export const KapiRootScope = ({ wiring, children }: { wiring: KapiRootWiring; children: ReactNode }) => (
   <KapiThemeContext.Provider value={wiring.themeState}>
     <ToneFamilyNamesContext.Provider value={wiring.toneNames}>
-      <InheritedPortalRootContext.Provider value={wiring.element}>
-        <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
-      </InheritedPortalRootContext.Provider>
+      <DragScrollTriggerContext.Provider value={wiring.dragScrollTrigger}>
+        <InheritedPortalRootContext.Provider value={wiring.element}>
+          <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
+        </InheritedPortalRootContext.Provider>
+      </DragScrollTriggerContext.Provider>
     </ToneFamilyNamesContext.Provider>
   </KapiThemeContext.Provider>
 );
@@ -281,6 +293,16 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   density?: KapiDensity | undefined;
   /**
+   * Botón que dispara el arrastre para scrollear en TODA la app: `"primary"` (el izquierdo),
+   * `"secondary"` (el derecho) o `"both"`. Lo lee cada área que scrollea con `useDragScroll` (hoy
+   * `KapiTable`), así el gesto es el mismo en toda la app; un área lo afina con su opción `trigger`.
+   * Precedencia: default < esta raíz < `trigger` del área. Una raíz anidada sin valor hereda el de la
+   * de arriba. Con el primario hay umbral de 5px (la selección de texto sigue normal hasta ahí), el
+   * click que cierra el arrastre se traga, y el área con desborde real muestra `cursor: grab`.
+   * @default "secondary"
+   */
+  dragScrollTrigger?: KapiDragScrollTrigger | undefined;
+  /**
    * Tema con el que arranca la app si la persona todavía no eligió uno (`"light"`, `"dark"` o
    * `"system"`): `"light"` empieza claro aunque el SO esté en oscuro. NO se guarda; lo que la persona
    * elige sí, y desde ahí gana. Pasa el mismo valor al script de arranque
@@ -349,6 +371,7 @@ export const KapiRoot = ({
   accent,
   toneFamilies,
   density,
+  dragScrollTrigger,
   theme,
   defaultThemePreference,
   style,
@@ -363,6 +386,7 @@ export const KapiRoot = ({
     accent,
     toneFamilies,
     density,
+    dragScrollTrigger,
     theme,
     defaultThemePreference,
     style,

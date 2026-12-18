@@ -32,6 +32,8 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   "components/layout/layoutPrimitives.ts": ["components/layout/layout-primitives.css"],
   // `kapi-tablewrap` lo arma KapiTable; filtros y búsqueda facetada usan el resto de la lógica.
   "components/data/tableLogic.ts": ["components/data/KapiTable.css"],
+  // `kapi-colresize` es el tirador de resize de columna: el arrastre para scrollear no arranca sobre él.
+  "hooks/dragScrollLogic.ts": ["components/data/KapiTable.css"],
   // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
   "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
   // `kapi-ctxitem__label` es el selector con que la fila de reabrir lee la etiqueta del ítem activo
@@ -160,8 +162,14 @@ const BASE_DIR = join(SRC, "styles");
  * `.kapi-filterchip` es la caja compartida de tres componentes y no tiene hoja propia. El saldo son
  * 134 bytes del alto menos 57 de prosa falsa que se borró en `touch.css`, que afirmaba que las dos
  * clases de filtro tenían piso táctil cuando ninguna lo tenía. Medido después: 94.477.
+ *
+ * Subido a 94.870 el 2026-12-18 por el arrastre para scrollear: `.kapi-grabbing` y `.kapi-dragscroll`
+ * (la manito) pasan de estar atadas a `.kapi-tablewrap` a ser primitivas de la base, porque
+ * `useDragScroll` sirve a cualquier área que scrollea y no hay hoja co-locada que las traiga. Son
+ * +314 bytes (una de las dos reglas ya existía, 250 de ellos son el comentario que explica las
+ * dos clases). Medido después: 94.791.
  */
-const BASE_MAX_BYTES = 94_550;
+const BASE_MAX_BYTES = 94_870;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

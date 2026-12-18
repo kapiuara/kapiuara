@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiConfirm } from "../../src/components/overlays/KapiConfirm";
 import { useKapiTheme } from "../../src/hooks/useKapiTheme";
@@ -7,6 +7,8 @@ import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../src/hooks/useMediaQuery
 import { useDragScroll } from "../../src/hooks/useDragScroll";
 import { formatFileSize } from "../../src/hooks/downloadLogic";
 import { formatDate, formatRelativeTime } from "../../src/hooks/dateFormat";
+import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
+import { setDemoDragScrollTrigger, useDemoDragScrollTrigger } from "../dragScrollSetting";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
@@ -20,6 +22,34 @@ const FORMAT_DATES = [
   new Date(FORMAT_NOW.getTime() + 10 * 60_000)
 ];
 
+const STRIP_STYLE: CSSProperties = {
+  display: "flex",
+  gap: 10,
+  overflowX: "auto",
+  padding: 10,
+  borderRadius: 12,
+  background: "var(--kapi-surface)"
+};
+const TILE_STYLE: CSSProperties = {
+  flex: "0 0 auto",
+  width: 90,
+  height: 64,
+  borderRadius: 10,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: "var(--kapi-card)",
+  color: "var(--kapi-muted)",
+  fontWeight: 700
+};
+const BOX_STYLE: CSSProperties = {
+  height: 120,
+  overflow: "auto",
+  padding: 10,
+  borderRadius: 12,
+  background: "var(--kapi-surface)"
+};
+
 /**
  * Hooks y utilidades de la librería (no son UI). Se muestran aparte de los componentes
  * porque son lógica reutilizable, no piezas visuales.
@@ -28,7 +58,10 @@ export const HooksDemo = () => {
   const { theme, font, toggle, setFont } = useKapiTheme();
   const [dirty, setDirty] = useState(false);
   const isMobile = useMediaQuery(SHELL_MOBILE_QUERY);
+  const trigger = useDemoDragScrollTrigger();
   const scrollRef = useDragScroll<HTMLDivElement>();
+  const shortRef = useDragScroll<HTMLDivElement>();
+  const boxRef = useDragScroll<HTMLDivElement>();
 
   const guard = useUnsavedGuard(dirty);
 
@@ -117,42 +150,58 @@ export const HooksDemo = () => {
         </p>
       </DemoCard>
 
-      <DemoCard title="useDragScroll">
+      <DemoCard title="useDragScroll · arrastrar para scrollear">
         <p className="demo-doc">
-          Scroll arrastrando con el <b>click derecho</b> (el izquierdo queda libre). Mantené el botón derecho
-          sobre la tira y arrastrá. Devuelve el ref del contenedor scrolleable.
+          Mantené un botón del mouse sobre un área que scrollea y arrastrá. <b>Qué botón</b> lo decide la app
+          una sola vez, en la raíz: <code>{'<KapiRoot dragScrollTrigger="primary">'}</code> (o{" "}
+          <code>KapiShell</code>), y un área lo afina con <code>useDragScroll({"{ trigger }"})</code>. Elegilo
+          acá para probarlo, sin tocar código; vale para <b>toda</b> la demo (también el contenido del marco y
+          las tablas).
         </p>
-        <div
-          ref={scrollRef}
-          tabIndex={0}
-          style={{
-            display: "flex",
-            gap: 10,
-            overflowX: "auto",
-            padding: 10,
-            borderRadius: 12,
-            background: "var(--kapi-surface)",
-            cursor: "grab"
-          }}
-        >
+        <KapiSegmented
+          aria-label="Botón que arrastra"
+          value={trigger ?? "secondary"}
+          onChange={(next) => setDemoDragScrollTrigger(next === "secondary" ? undefined : next)}
+          items={[
+            { id: "secondary", label: "Secundario (default)" },
+            { id: "primary", label: "Primario" },
+            { id: "both", label: "Ambos" }
+          ]}
+        />
+        <p className="demo-doc">
+          <b>La manito aparece sólo con el primario y desborde real:</b> la tira de abajo la muestra; la
+          corta, que cabe entera, no, porque no promete un gesto que no hace nada. Con el secundario no hay
+          manito: la mano promete el botón izquierdo.
+        </p>
+        <div ref={scrollRef} tabIndex={0} aria-label="Tira con desborde" style={STRIP_STYLE}>
           {Array.from({ length: 24 }, (_, i) => (
-            <div
-              key={i}
-              style={{
-                flex: "0 0 auto",
-                width: 90,
-                height: 64,
-                borderRadius: 10,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "var(--kapi-card)",
-                color: "var(--kapi-muted)",
-                fontWeight: 700
-              }}
-            >
+            <div key={i} style={TILE_STYLE}>
               #{i + 1}
             </div>
+          ))}
+        </div>
+        <div ref={shortRef} aria-label="Tira corta, sin desborde" style={{ ...STRIP_STYLE, marginTop: 10 }}>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} style={TILE_STYLE}>
+              #{i + 1}
+            </div>
+          ))}
+        </div>
+        <p className="demo-doc">
+          <b>La selección de texto sigue andando:</b> hasta 5px de movimiento no se toca nada, y al pasarlos
+          empieza el arrastre y se limpia lo que se había empezado a seleccionar. El click con que termina el
+          arrastre no ordena la columna ni abre la fila. Lo único que se pierde es seleccionar arrastrando de
+          costado; doble y triple click siguen seleccionando.
+        </p>
+        <p className="demo-doc">
+          Probá seleccionar este texto arrastrando en vertical dentro de la caja, y arrastrar la tira:
+        </p>
+        <div ref={boxRef} tabIndex={0} aria-label="Texto largo con scroll" style={BOX_STYLE}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <p key={i} style={{ margin: "0 0 8px", width: 520 }}>
+              Párrafo {i + 1}: el capibara come pasto, se baña al mediodía y duerme en grupo. Seleccioná
+              palabras con doble click o arrastrá el contenido con el botón elegido.
+            </p>
           ))}
         </div>
       </DemoCard>

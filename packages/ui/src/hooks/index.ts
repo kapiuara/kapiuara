@@ -1,5 +1,6 @@
 export { useDragScroll } from "./useDragScroll";
 export type { UseDragScrollOptions } from "./useDragScroll";
+export type { KapiDragScrollTrigger } from "./dragScrollLogic";
 export { useGlobalRightClick } from "./useGlobalRightClick";
 export type { UseGlobalRightClickOptions } from "./useGlobalRightClick";
 export {
