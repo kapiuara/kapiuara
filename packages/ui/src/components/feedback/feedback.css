@@ -401,6 +401,8 @@
     gap: var(--kapi-space-3);
     padding: 40px var(--kapi-space-8);
     text-align: center;
+    /* Dentro de una celda de tabla heredaba `nowrap`: el texto no partía y se corría a un costado. */
+    white-space: normal;
     color: var(--kapi-muted);
   }
   .kapi-empty__icon {

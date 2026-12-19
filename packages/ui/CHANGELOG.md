@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.44.1 — 2026-12-19
+
+### Corregido
+
+- **`KapiEmpty` dentro de una tabla vacía queda centrado.** La descripción heredaba el `nowrap` de la celda: no partía en líneas y se corría a la derecha.
+
 ## 2.44.0 — 2026-12-19
 
 ### Agregado
