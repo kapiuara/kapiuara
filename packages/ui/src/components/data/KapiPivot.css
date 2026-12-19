@@ -1,0 +1,220 @@
+/* Tabla dinámica: campos a un lado, zonas y resultado al otro. */
+.kapi {
+  .kapi-pivot {
+    container: kapi-pivot / inline-size;
+    min-width: 0;
+  }
+  .kapi-pivot__body {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--kapi-space-7);
+    min-width: 0;
+  }
+  .kapi-pivot__fields,
+  .kapi-pivot__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+  }
+  .kapi-pivot__fieldlist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+  }
+  .kapi-pivot__title {
+    margin: 0;
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-pivot__fieldgroup {
+    display: flex;
+    flex-direction: column;
+    margin: var(--kapi-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-pivot__field {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-sm);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+  }
+  .kapi-pivot__field:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-pivot__field > .kapi-fieldchip__text {
+    flex: 1;
+  }
+  .kapi-pivot__field.is-used > .kapi-fieldchip__text {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-pivot__zones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--kapi-space-4);
+  }
+  .kapi-pivot__zone {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+    padding: var(--kapi-space-4) var(--kapi-space-5);
+    border: 1px dashed var(--kapi-line);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-surface);
+  }
+  .kapi-pivot__zone.is-target {
+    border-color: var(--kapi-primary);
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-pivot__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-height: var(--kapi-ctl-h-sm);
+  }
+  .kapi-pivot__hint {
+    margin: 0;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-pivot__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-pivot__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3);
+    margin-inline-start: auto;
+  }
+  .kapi-pivot__empty {
+    margin: 0;
+    padding: var(--kapi-space-10) var(--kapi-space-5);
+    text-align: center;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+  .kapi-pivot__scroll {
+    overflow: auto;
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-card);
+  }
+  /* `separate`: con `collapse` los bordes de las celdas fijas se quedan atrás al scrollear. */
+  .kapi-pivot__table {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-pivot__table :is(th, td) {
+    padding: var(--kapi-space-3) var(--kapi-space-5);
+    border-bottom: 1px solid var(--kapi-divider);
+    background: var(--kapi-card);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .kapi-pivot__table td {
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-pivot__table td.is-zero {
+    color: var(--kapi-muted);
+  }
+  .kapi-pivot__table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .kapi-pivot__table thead th {
+    background: var(--kapi-surface);
+    border-bottom-color: var(--kapi-line);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    vertical-align: bottom;
+  }
+  .kapi-pivot__table thead th.kapi-pivot__group {
+    border-inline-start: 1px solid var(--kapi-line);
+    text-align: start;
+  }
+  .kapi-pivot__table thead tr:first-child > th:first-child,
+  .kapi-pivot__table :is(tbody, tfoot) th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    border-inline-end: 1px solid var(--kapi-line);
+    text-align: start;
+  }
+  .kapi-pivot__table tbody th {
+    max-width: 320px;
+    padding-inline-start: calc(var(--kapi-space-5) + var(--kapi-pivot-level, 0) * var(--kapi-space-8));
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .kapi-pivot__table tbody tr.is-parent > * {
+    font-weight: 700;
+  }
+  .kapi-pivot__rowhead {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    min-width: 120px;
+  }
+  .kapi-pivot__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    background: none;
+    color: var(--kapi-muted);
+  }
+  button.kapi-pivot__toggle {
+    cursor: pointer;
+  }
+  .kapi-pivot__toggle[aria-expanded="true"] > svg {
+    transform: rotate(90deg);
+  }
+  .kapi-pivot__table tfoot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+  .kapi-pivot__table tfoot :is(th, td) {
+    border-top: 1px solid var(--kapi-line);
+    border-bottom: 0;
+    background: var(--kapi-surface);
+    font-weight: 700;
+  }
+  .kapi-pivot__table .kapi-pivot__pad > td {
+    padding: 0;
+    border: 0;
+  }
+  @container kapi-pivot (max-width: 767px) {
+    .kapi-pivot__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kapi-pivot__fieldlist {
+      max-height: 220px;
+    }
+    .kapi-pivot__zones {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

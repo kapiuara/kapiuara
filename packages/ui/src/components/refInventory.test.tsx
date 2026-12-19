@@ -92,6 +92,8 @@ const {
   KapiGrid,
   KapiSplit,
   KapiHeatmap,
+  KapiPivot,
+  KapiColumnPicker,
   KapiHighlight,
   KapiIconButton,
   KapiIconTile,
@@ -504,6 +506,14 @@ const entries: Record<string, Entry> = {
   KapiEventCalendar: { render: (r) => <KapiEventCalendar {...P} ref={r} events={[]} />, tag: "DIV" },
   KapiHeatmap: {
     render: (r) => <KapiHeatmap {...P} ref={r} rows={["a"]} columns={["x"]} values={[[1]]} />,
+    tag: "DIV"
+  },
+  KapiPivot: {
+    render: (r) => <KapiPivot {...P} ref={r} data={[]} dimensions={[]} measures={[]} />,
+    tag: "DIV"
+  },
+  KapiColumnPicker: {
+    render: (r) => <KapiColumnPicker {...P} ref={r} columns={[]} />,
     tag: "DIV"
   },
   KapiSparkline: { render: (r) => <KapiSparkline {...P} ref={r} values={[1, 2]} />, tag: "SPAN" },

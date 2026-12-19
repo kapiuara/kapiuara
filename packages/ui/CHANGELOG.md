@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 2.42.0 — 2026-12-19
+
+### Agregado
+
+- **`KapiPivot`:** tabla dinámica. Los campos se reparten en Filas, Columnas, Medidas y Filtros, arrastrando, con el botón «+» de cada campo o desde el propio chip, que es el camino del teclado y del teléfono. El encabezado se agrupa por nivel, las filas se abren y cierran con su subtotal, y el total, el encabezado y la primera columna quedan fijos. Con muchas filas dibuja sólo las que se ven, y con más de `maxColumns` columnas recorta y lo avisa. Una clave de `value` que ya no existe se ignora, así un enlace viejo no rompe la pantalla.
+- **`pivotData`:** la misma cuenta sin la tabla, para exportarla. Recorre los datos una sola vez. `toolbarActions` como función recibe ese resultado.
+- **`KapiColumnPicker`:** elegir las columnas de un listado, ordenarlas y filtrarlas en el mismo lugar. Cada chip dice su filtro («Año: 2025, 2026») y al tocarlo abre el de su tipo: texto, número, fecha u opciones.
+- **`applyColumnFilters`:** aplica ese resultado a las filas. El texto ignora mayúsculas y acentos, y los dos extremos de un rango entran.
+
+### Corregido
+
+- **Elegir en un `KapiSelect`, un menú o un autocompletado dentro de un `KapiPopover` cerraba el popover.** Su lista se dibuja fuera de él, y tocarla contaba como un clic afuera. Ahora lo que se abre desde adentro de una capa es parte de ella; un clic afuera de las dos las cierra a las dos.
+
 ## 2.41.0 — 2026-12-18
 
 ### Agregado

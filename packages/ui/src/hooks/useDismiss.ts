@@ -33,14 +33,29 @@ const stacks = new Map<Document, Layer[]>();
 const holds = (zones: UseDismissOptions["zones"], event: Event): boolean =>
   zones.some((zone) => eventWithin(event, zone.current));
 
+/** `inner` se abrió desde adentro de `outer`: alguna de sus zonas (el disparador) está contenida en ella. */
+const opensFrom = (inner: Layer, outer: Layer): boolean =>
+  inner.current.zones.some(({ current: child }) =>
+    outer.current.zones.some(({ current: parent }) => child && parent !== child && parent?.contains(child))
+  );
+
+/**
+ * El evento cayó en la capa o en otra abierta desde adentro de ella. El menú de un select dentro de un
+ * popover se portalea: en el DOM queda afuera, pero tocarlo no es salir del popover.
+ */
+const holdsNested = (layers: readonly Layer[], index: number, event: Event): boolean =>
+  holds(layers[index]!.current.zones, event) ||
+  layers.some((inner, i) => i > index && opensFrom(inner, layers[index]!) && holdsNested(layers, i, event));
+
 const onPointerDown = (event: PointerEvent) => {
   const layers = stacks.get(event.currentTarget as Document);
   if (!layers) return;
   // Copia: un `onDismiss` puede desmontar capas mientras se recorre.
-  for (const layer of [...layers]) {
-    const options = layer.current;
-    if (options.outside !== false && !holds(options.zones, event)) options.onDismiss("outside", event);
-  }
+  // Primero se decide y después se descarta: al cerrarse una capa, sus zonas dejan de estar en el DOM.
+  const leaving = [...layers].filter(
+    (layer, i, all) => layer.current.outside !== false && !holdsNested(all, i, event)
+  );
+  for (const layer of leaving) layer.current.onDismiss("outside", event);
 };
 
 /**
@@ -103,7 +118,8 @@ const register = (layer: Layer): (() => void) => {
  *   (por `composedPath()`: en un shadow root el `target` llega retargeteado al host). `pointerdown`
  *   cubre mouse, touch y lápiz sin esperar los eventos de compatibilidad (`mousedown` llega tarde
  *   en touch y no llega si se cancela el gesto); en captura, un `stopPropagation` de otro
- *   componente no lo esconde. Un arrastre que empieza adentro y suelta afuera no cierra.
+ *   componente no lo esconde. Un arrastre que empieza adentro y suelta afuera no cierra. Lo que se
+ *   abrió desde adentro de la capa (el menú de un select) cuenta como adentro, aunque se portalee.
  * - **Escape:** solo la capa de arriba con `escape` activo lo toma (y hace `preventDefault`); un
  *   Escape ya consumido por un control interno (`defaultPrevented`) no cierra nada. Si hay un
  *   `<dialog>` modal (`modalStack`) encima de la capa, Escape queda para su `cancel` nativo:

@@ -109,6 +109,8 @@ import { KapiLineChart } from "./data/KapiLineChart";
 import { KapiScatterChart } from "./data/KapiScatterChart";
 import { KapiSparkline } from "./data/KapiSparkline";
 import { KapiHeatmap } from "./data/KapiHeatmap";
+import { KapiPivot } from "./data/KapiPivot";
+import { KapiColumnPicker } from "./data/KapiColumnPicker";
 import { KapiToastContainer } from "./feedback/KapiToastContainer";
 import { kapiToast, toastStore } from "./feedback/toastStore";
 import { KapiFab } from "./feedback/KapiFab";
@@ -477,6 +479,46 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       },
       { ui: <KapiHeatmap title="Actividad" rows={[]} columns={[]} values={[]} classNames={m} /> }
+    ]
+  }),
+  pivot: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiPivot
+            data={[{ a: "x", b: "y", n: 1 }]}
+            dimensions={[
+              { key: "a", label: "A" },
+              { key: "b", label: "B" }
+            ]}
+            measures={[{ key: "n", label: "N" }]}
+            defaultValue={{ rows: ["a", "b"], columns: [], measures: ["n"], filters: {} }}
+            classNames={m}
+          />
+        ),
+        // El panel es lo que abre un chip.
+        after: async ({ user, baseElement }) => {
+          await user.click(within(baseElement).getByRole("button", { name: "A" }));
+        }
+      },
+      { ui: <KapiPivot data={[]} dimensions={[]} measures={[]} classNames={m} /> }
+    ]
+  }),
+  columnPicker: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiColumnPicker
+            columns={[{ key: "a", label: "A", type: "number" }]}
+            defaultValue={[{ key: "a" }]}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, baseElement }) => {
+          await user.click(within(baseElement).getByRole("button", { name: "A" }));
+        }
+      },
+      { ui: <KapiColumnPicker columns={[]} classNames={m} /> }
     ]
   }),
   toast: (m) => ({

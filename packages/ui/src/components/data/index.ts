@@ -21,6 +21,38 @@ export { DEFAULT_CHART_LABELS } from "./chartFrame";
 export type { KapiChartLabels, KapiChartUnit, KapiChartView } from "./chartFrame";
 export { DIRECT_LABEL_MAX_BARS } from "./barChartLogic";
 export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
+export { KapiPivot, DEFAULT_PIVOT_LABELS } from "./KapiPivot";
+export type { KapiPivotClassNames, KapiPivotLabels, KapiPivotProps } from "./KapiPivot";
+export { pivotData } from "./pivotLogic";
+export type {
+  KapiPivotColumn,
+  KapiPivotDataOptions,
+  KapiPivotDimension,
+  KapiPivotHeaderCell,
+  KapiPivotMeasure,
+  KapiPivotResult,
+  KapiPivotRow,
+  KapiPivotValue,
+  KapiPivotZone
+} from "./pivotLogic";
+export { KapiColumnPicker, DEFAULT_COLUMN_PICKER_LABELS } from "./KapiColumnPicker";
+export type {
+  KapiColumnPickerClassNames,
+  KapiColumnPickerLabels,
+  KapiColumnPickerProps
+} from "./KapiColumnPicker";
+export { applyColumnFilters } from "./columnFilterLogic";
+export type {
+  KapiColumnDateFilter,
+  KapiColumnFilter,
+  KapiColumnNumberFilter,
+  KapiColumnOptionsFilter,
+  KapiColumnPickerColumn,
+  KapiColumnPickerItem,
+  KapiColumnPickerOption,
+  KapiColumnPickerType,
+  KapiColumnTextFilter
+} from "./columnFilterLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export {
