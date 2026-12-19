@@ -168,7 +168,9 @@
   cursor: not-allowed;
 }
 
-/* Horizontal: cada paso es una columna (cabeza arriba, texto abajo) y la línea corre a la derecha. */
+/* Horizontal: cada paso es una columna con el marcador y el texto centrados. La línea une los centros:
+   cada cabeza dibuja la mitad que llega (::before) y la que sale (::after), así no se va de su columna
+   cuando los pasos se parten en líneas. En las puntas la mitad que falta ocupa su lugar sin pintarse. */
 .kapi .kapi-steps--horizontal {
   flex-direction: row;
   flex-wrap: wrap;
@@ -183,14 +185,36 @@
   flex-direction: row;
   align-self: stretch;
 }
-.kapi .kapi-steps--horizontal .kapi-steps__item:not(:last-child) .kapi-steps__head::after {
+.kapi .kapi-steps--horizontal .kapi-steps__head::before,
+.kapi .kapi-steps--horizontal .kapi-steps__item .kapi-steps__head::after {
+  content: "";
+  flex: 1 1 0;
   width: auto;
   height: 2px;
   min-height: 0;
-  margin: 0 var(--kapi-space-3);
+  margin: 0;
+  border-radius: 0;
+  transition: background-color var(--kapi-dur-base) ease;
+}
+.kapi .kapi-steps--horizontal .kapi-steps__head::before {
+  margin-inline-end: var(--kapi-space-3);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item .kapi-steps__head::after {
+  margin-inline-start: var(--kapi-space-3);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item + .kapi-steps__item .kapi-steps__head::before {
+  background: var(--kapi-border);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item.is-complete + .kapi-steps__item .kapi-steps__head::before {
+  background: var(--kapi-primary);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item:last-child .kapi-steps__head::after {
+  background: none;
 }
 .kapi .kapi-steps--horizontal .kapi-steps__body {
-  padding: 0 var(--kapi-space-4) 0 0;
+  align-items: center;
+  padding: 0 var(--kapi-space-2);
+  text-align: center;
 }
 .kapi .kapi-steps--horizontal .kapi-steps__btn {
   flex-direction: column;

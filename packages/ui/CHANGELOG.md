@@ -1,6 +1,10 @@
 # Changelog — @kapiuara/ui
 
-## 2.44.1 — 2026-12-19
+## 2.45.0 — 2026-12-19
+
+### Cambiado
+
+- **`KapiSteps` horizontal va centrado.** El marcador y el texto quedan en el medio de su columna y la línea une los centros; antes quedaban pegados al inicio. El vertical no cambia.
 
 ### Corregido
 
