@@ -167,8 +167,12 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  *
  * 2.29.3: el aire de la tabla en tarjetas dentro de un `KapiCard flush` llevó el CSS a 53.677 con el
  * techo a 42 bytes (53.558 de base). Sube a 55.300, ~3% sobre la medición nueva, el mismo criterio.
+ *
+ * 2.42.0 (2026-12-19): `kapi.css` mide 55.633 (333 de más) e `index.js` 9.336 (36 de más). Entran
+ * `KapiPivot` y `KapiColumnPicker`, que comparten el chip arrastrable, y `rowGap`/`columnGap` en las
+ * grillas. Techos a 57.300 y 9.600 (~3% sobre cada medición), el criterio de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 55_300, "dist/index.js": 9_300 };
+const TECHOS_GZIP = { "dist/kapi.css": 57_300, "dist/index.js": 9_600 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
