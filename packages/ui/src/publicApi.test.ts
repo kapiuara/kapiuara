@@ -564,7 +564,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (836)
+  // Tipos y componentes con prefijo Kapi (838)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -887,6 +887,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiColumnPickerProps",
   "KapiColumnPickerType",
   "KapiColumnTextFilter",
+  "KapiColumnTextOperator",
   "KapiPivotClassNames",
   "KapiPivotColumn",
   "KapiPivotDataOptions",
@@ -897,6 +898,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPivotProps",
   "KapiPivotResult",
   "KapiPivotRow",
+  "KapiPivotSort",
   "KapiPivotValue",
   "KapiPivotZone",
   "KapiHeatmapClassNames",

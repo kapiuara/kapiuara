@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   cleanPivotValue,
+  nextDimensionSort,
+  nextMeasureSort,
   pivotData,
   pivotFieldValues,
   placePivotField,
@@ -145,6 +147,80 @@ describe("filas a la vista", () => {
   });
 });
 
+describe("orden de las filas", () => {
+  const names = (v: Partial<KapiPivotValue>, data?: readonly object[]) =>
+    run({ rows: ["sede", "tipo"], columns: ["anio"], ...v }, data).rows.map((r) => r.path.join("/"));
+
+  it("por una dimensión al revés: sólo cambia su nivel, y el vacío sigue al final", () => {
+    const data = [...DATA, { sede: null, anio: 2025, tipo: "Libre", cantidad: 1 }];
+    expect(names({ sort: { by: "dimension", key: "sede", direction: "desc" } }, data)).toEqual([
+      "Norte",
+      "Norte/Libre",
+      "Norte/Regular",
+      "Centro",
+      "Centro/Regular",
+      "Sin dato",
+      "Sin dato/Libre"
+    ]);
+  });
+
+  it("por una columna: ordena cada nivel dentro de su padre", () => {
+    const sort = { by: "measure", key: "cantidad", column: ["2025"] } as const;
+    expect(names({ sort: { ...sort, direction: "desc" } })).toEqual([
+      "Centro",
+      "Centro/Regular",
+      "Norte",
+      "Norte/Regular",
+      "Norte/Libre"
+    ]);
+    expect(names({ sort: { ...sort, direction: "asc" } }).slice(0, 3)).toEqual([
+      "Norte",
+      "Norte/Libre",
+      "Norte/Regular"
+    ]);
+  });
+
+  it("sin columna ordena por el total de la fila, con la medida pedida", () => {
+    const sort = { by: "measure", key: "cantidad", direction: "desc" } as const;
+    expect(names({ rows: ["sede"], sort })).toEqual(["Norte", "Centro"]);
+    expect(
+      names({
+        rows: ["anio"],
+        columns: [],
+        measures: ["cantidad", "bajas"],
+        sort: { ...sort, key: "bajas", direction: "asc" }
+      })
+    ).toEqual(["2026", "2025"]);
+  });
+
+  it("una columna que no está en los datos deja el orden por nombre", () => {
+    const sort = { by: "measure", key: "cantidad", direction: "desc", column: ["1999"] } as const;
+    expect(names({ rows: ["sede"], sort })).toEqual(["Centro", "Norte"]);
+  });
+
+  it("el ciclo al tocar un encabezado", () => {
+    const column = { keys: ["2025"], measure: "cantidad" };
+    const first = nextMeasureSort(undefined, column);
+    expect(first).toEqual({ by: "measure", key: "cantidad", direction: "desc", column: ["2025"] });
+    const second = nextMeasureSort(first, column);
+    expect(second?.direction).toBe("asc");
+    expect(nextMeasureSort(second, column)).toBeUndefined();
+    expect(nextMeasureSort(second, { ...column, keys: ["2026"] })?.direction).toBe("desc");
+    const sede = nextDimensionSort(undefined, "sede");
+    expect(sede).toEqual({ by: "dimension", key: "sede", direction: "desc" });
+    expect(nextDimensionSort(sede, "tipo")?.key).toBe("tipo");
+    expect(nextDimensionSort(sede, "sede")).toBeUndefined();
+    expect(nextDimensionSort(first, "sede")).toBeUndefined();
+  });
+});
+
+it("la misma dimensión en filas y en columnas cruza cada valor consigo mismo", () => {
+  expect(run({ rows: ["sede"], columns: ["sede"] }).table).toEqual([
+    [0, "Centro", 5, 0],
+    [0, "Norte", 0, 6]
+  ]);
+});
+
 describe("mover campos", () => {
   const base = value({ rows: ["sede", "tipo"], columns: ["anio"], filters: { sede: ["Norte"] } });
 
@@ -158,11 +234,18 @@ describe("mover campos", () => {
     expect(next.columns).toEqual(["sede", "anio"]);
   });
 
-  it("al agregar en columnas algo que estaba en filas, deja las filas", () => {
+  it("agregar en columnas algo que está en filas lo deja en las dos; moverlo, no", () => {
     expect(placePivotField(base, "tipo", "columns")).toMatchObject({
-      rows: ["sede"],
+      rows: ["sede", "tipo"],
       columns: ["anio", "tipo"]
     });
+    expect(placePivotField(base, "tipo", "columns", undefined, "rows").rows).toEqual(["sede"]);
+  });
+
+  it("al cambiar las columnas se suelta el orden que dependía de una", () => {
+    const sort = { by: "measure", key: "cantidad", direction: "desc", column: ["2025"] } as const;
+    expect(placePivotField({ ...base, sort }, "tipo", "columns")).not.toHaveProperty("sort");
+    expect(placePivotField({ ...base, sort }, "anio", "filters").sort).toEqual(sort);
   });
 
   it("agregar a filtros no lo saca de filas y conserva lo elegido", () => {
@@ -176,9 +259,23 @@ describe("mover campos", () => {
     expect(removePivotField(base, "sede", "filters").filters).toEqual({});
   });
 
-  it("limpia repetidos y una dimensión en filas y columnas queda en filas", () => {
+  it("limpia repetidos, y una dimensión puede estar en filas y en columnas", () => {
     const sucio = value({ rows: ["sede", "sede"], columns: ["sede", "anio"] });
-    expect(cleanPivotValue(sucio, dimensions, measures)).toMatchObject({ rows: ["sede"], columns: ["anio"] });
+    expect(cleanPivotValue(sucio, dimensions, measures)).toMatchObject({
+      rows: ["sede"],
+      columns: ["sede", "anio"]
+    });
+  });
+
+  it("limpia un orden que ya no corresponde", () => {
+    const clean = (v: Partial<KapiPivotValue>) => cleanPivotValue(value(v), dimensions, measures).sort;
+    const porSede = { by: "dimension", key: "sede", direction: "desc" } as const;
+    const porAnio = { by: "measure", key: "cantidad", direction: "desc", column: ["2025"] } as const;
+    expect(clean({ rows: ["sede"], sort: porSede })).toEqual(porSede);
+    expect(clean({ rows: ["tipo"], sort: porSede })).toBeUndefined();
+    expect(clean({ columns: ["anio"], sort: porAnio })).toEqual(porAnio);
+    expect(clean({ columns: [], sort: porAnio })).toBeUndefined();
+    expect(clean({ columns: ["anio"], measures: ["bajas"], sort: porAnio })).toBeUndefined();
   });
 });
 

@@ -496,9 +496,9 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         ),
-        // El panel es lo que abre un chip.
+        // El panel es lo que abre un chip; el otro botón «A» es el encabezado que ordena.
         after: async ({ user, baseElement }) => {
-          await user.click(within(baseElement).getByRole("button", { name: "A" }));
+          await user.click(within(baseElement).getByRole("button", { name: "A", expanded: false }));
         }
       },
       { ui: <KapiPivot data={[]} dimensions={[]} measures={[]} classNames={m} /> }

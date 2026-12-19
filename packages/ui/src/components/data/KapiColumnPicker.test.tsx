@@ -98,6 +98,31 @@ describe("KapiColumnPicker", () => {
     expect(onChange).toHaveBeenLastCalledWith([{ key: "nota" }]);
   });
 
+  it("número y fecha: «está vacío» esconde el rango y volver lo quita", async () => {
+    const { user, onChange } = setup([{ key: "nota", filter: { from: 4 } }]);
+    await user.click(chip("Nota"));
+    await user.click(screen.getByRole("combobox", { name: "Cómo comparar" }));
+    await user.click(screen.getByRole("option", { name: "está vacío" }));
+    expect(onChange).toHaveBeenLastCalledWith([{ key: "nota", filter: { op: "empty" } }]);
+    expect(chip("Nota")).toHaveTextContent("Nota: está vacío");
+    expect(screen.queryByRole("spinbutton", { name: "Desde" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: "Cómo comparar" }));
+    await user.click(screen.getByRole("option", { name: "está entre" }));
+    expect(onChange).toHaveBeenLastCalledWith([{ key: "nota" }]);
+  });
+
+  it("un operador que esta versión no conoce no se escribe en el chip", () => {
+    setup([{ key: "nombre", filter: { op: "otro", value: "ana" } as never }]);
+    expect(chip("Nombre")).toHaveTextContent(/^Nombre$/);
+  });
+
+  it("las comillas del chip se cambian desde labels, y cada comparación se escribe", () => {
+    setup([{ key: "nombre", filter: { op: "startsWith", value: "ana" } }], {
+      labels: { quote: (text) => `"${text}"` }
+    });
+    expect(chip("Nombre")).toHaveTextContent('Nombre: empieza con "ana"');
+  });
+
   it("fecha: emite el día como YYYY-MM-DD", async () => {
     const { user, onChange } = setup([{ key: "alta" }]);
     await user.click(chip("Alta"));

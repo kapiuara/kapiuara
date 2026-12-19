@@ -4,8 +4,11 @@ import { foldSearchText } from "../groupSearchLogic";
 /** Tipo de una columna: decide qué filtro se ofrece. */
 export type KapiColumnPickerType = "text" | "number" | "date" | "options";
 
-/** Filtro de texto. `empty` deja las filas sin dato. */
-export type KapiColumnTextFilter = { op: "contains" | "equals" | "empty"; value?: string | undefined };
+/** Cómo compara un filtro de texto. `empty` (las filas sin dato) vale también para números y fechas. */
+export type KapiColumnTextOperator =
+  "contains" | "equals" | "notEquals" | "startsWith" | "endsWith" | "empty";
+/** Filtro de texto. `notEquals` deja pasar las filas sin dato. */
+export type KapiColumnTextFilter = { op: KapiColumnTextOperator; value?: string | undefined };
 /** Filtro de número, con los dos extremos incluidos. */
 export type KapiColumnNumberFilter = { from?: number | undefined; to?: number | undefined };
 /** Filtro de fecha (`YYYY-MM-DD`), con los dos días incluidos. */
@@ -60,6 +63,17 @@ export const toIsoDay = (value: unknown): string | null => {
 
 type Test = (value: unknown) => boolean;
 
+const TEXT_TESTS: Record<
+  Exclude<KapiColumnTextOperator, "empty">,
+  (have: string, wanted: string) => boolean
+> = {
+  contains: (have, wanted) => have.includes(wanted),
+  equals: (have, wanted) => have === wanted,
+  notEquals: (have, wanted) => have !== wanted,
+  startsWith: (have, wanted) => have.startsWith(wanted),
+  endsWith: (have, wanted) => have.endsWith(wanted)
+};
+
 /** La comprobación de un filtro, o `null` si no filtra nada (vacío o de otro tipo de columna). */
 export const columnFilterTest = (type: KapiColumnPickerType, filter?: KapiColumnFilter): Test | null => {
   if (!filter) return null;
@@ -68,12 +82,16 @@ export const columnFilterTest = (type: KapiColumnPickerType, filter?: KapiColumn
     const chosen = new Set(filter.values);
     return (v) => (Array.isArray(v) ? v.some((one) => chosen.has(text(one))) : chosen.has(text(v)));
   }
+  if ("op" in filter && filter.op === "empty") return (v) => fold(v) === "";
   if (type === "text") {
     if (!("op" in filter)) return null;
-    if (filter.op === "empty") return (v) => fold(v) === "";
     const wanted = fold(filter.value);
     if (wanted === "") return null;
-    return filter.op === "equals" ? (v) => fold(v) === wanted : (v) => fold(v).includes(wanted);
+    // Un operador desconocido (un enlace de otra versión) no filtra.
+    const compare = Object.hasOwn(TEXT_TESTS, filter.op)
+      ? TEXT_TESTS[filter.op as keyof typeof TEXT_TESTS]
+      : undefined;
+    return compare ? (v) => compare(fold(v), wanted) : null;
   }
   if ("op" in filter || "values" in filter) return null;
   const { from, to } = filter;

@@ -1,5 +1,7 @@
 import {
+  Fragment,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -8,7 +10,16 @@ import {
   type ReactNode,
   type Ref
 } from "react";
-import { ChevronRight, GripVertical, Plus, Search } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsUpDown,
+  ChevronUp,
+  GripVertical,
+  Plus,
+  Search,
+  SlidersHorizontal
+} from "lucide-react";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
@@ -26,6 +37,9 @@ import { FieldChip, withDropMark } from "./FieldChip";
 import {
   cleanPivotValue,
   clipPivotHeaders,
+  isPivotSortColumn,
+  nextDimensionSort,
+  nextMeasureSort,
   pivotData,
   pivotFieldValues,
   pivotZoneKeys,
@@ -35,6 +49,7 @@ import {
   type KapiPivotDimension,
   type KapiPivotMeasure,
   type KapiPivotResult,
+  type KapiPivotSort,
   type KapiPivotValue,
   type KapiPivotZone
 } from "./pivotLogic";
@@ -70,12 +85,17 @@ export type KapiPivotLabels = {
   remove: (field: string, zone: string) => string;
   /** Ayuda del filtro: sin nada marcado se muestran todos. */
   filterHint: string;
-  /** Cuántos valores hay elegidos, cuando no entran en el chip. */
-  selectedCount: (count: number) => string;
+  /** Cuántos valores hay elegidos en un filtro, de cuántos. */
+  selectedCount: (count: number, total: number) => string;
   /** Un campo en Filtros que todavía no filtra. */
   all: string;
   /** Aviso para lectores de pantalla al mover un campo. */
   moved: (field: string, zone: string, position: number, total: number) => string;
+  /** Botones que esconden y muestran los campos y las zonas. */
+  hideFields: string;
+  showFields: string;
+  /** Ayuda del encabezado que ordena. */
+  sortBy: (field: string) => string;
   expandAll: string;
   collapseAll: string;
   expandRow: (row: string) => string;
@@ -109,9 +129,12 @@ export const DEFAULT_PIVOT_LABELS: KapiPivotLabels = {
   moveAfter: "Mover después",
   remove: (field, zone) => `Quitar ${field} de ${zone}`,
   filterHint: "Sin nada marcado se muestran todos.",
-  selectedCount: (count) => `${count} elegidos`,
+  selectedCount: (count, total) => `${count} de ${total}`,
   all: "todos",
   moved: (field, zone, position, total) => `${field} en ${zone}, lugar ${position} de ${total}`,
+  hideFields: "Esconder campos",
+  showFields: "Mostrar campos",
+  sortBy: (field) => `Ordenar por ${field}`,
   expandAll: "Abrir todo",
   collapseAll: "Cerrar todo",
   expandRow: (row) => `Abrir ${row}`,
@@ -132,7 +155,7 @@ const VIRTUAL_FROM = 100;
 const ROW_ESTIMATE = 34;
 /** Valores del filtro que se listan antes de «Ver más»; el buscador llega a todos. */
 const FILTER_COLLAPSE = 50;
-/** Valores elegidos que se escriben en el chip; con más, se cuentan. */
+/** Valores elegidos que se nombran en el chip; con más, va sólo la cuenta. */
 const SUMMARY_MAX = 3;
 
 /** Atributos nativos (`id`, `data-*`, `aria-label`…) van al contenedor. */
@@ -150,12 +173,18 @@ export type KapiPivotProps = Omit<
   value?: KapiPivotValue | undefined;
   /** Configuración inicial, sin controlar. */
   defaultValue?: KapiPivotValue | undefined;
-  /** Al mover, agregar, quitar o filtrar un campo. */
+  /** Al mover, agregar, quitar o filtrar un campo, y al ordenar por un encabezado. */
   onChange?: ((value: KapiPivotValue) => void) | undefined;
   /** Acciones sobre la tabla (exportar). Como función recibe lo calculado, con los mismos números que se ven. */
   toolbarActions?: ReactNode | ((result: KapiPivotResult) => ReactNode);
   /** Qué se dice sin datos o cuando ninguno pasa los filtros. */
   emptyMessage?: ReactNode;
+  /** Si se ven los campos y las zonas, o sólo la tabla (controlado). */
+  fieldsOpen?: boolean | undefined;
+  /** Si se ven al empezar, sin controlar. @default true */
+  defaultFieldsOpen?: boolean | undefined;
+  /** Al esconderlos o mostrarlos. */
+  onFieldsOpenChange?: ((open: boolean) => void) | undefined;
   /** Filas hijas abiertas al empezar. @default false */
   defaultExpanded?: boolean | undefined;
   /** Alto máximo de la tabla, donde scrollea. @default "min(70vh, 640px)" */
@@ -173,6 +202,7 @@ export type KapiPivotProps = Omit<
 /**
  * Tabla dinámica: los campos se reparten en Filas, Columnas, Medidas y Filtros, arrastrando o con el
  * botón «+» de cada campo, y la tabla se recalcula. Las filas con hijas llevan el subtotal y se abren.
+ * Tocar el encabezado de una dimensión o de una medida ordena las filas.
  *
  * El cálculo es `pivotData`, exportada aparte para usarla sin la tabla.
  */
@@ -185,6 +215,9 @@ export function KapiPivot({
   onChange,
   toolbarActions,
   emptyMessage,
+  fieldsOpen: fieldsOpenProp,
+  defaultFieldsOpen = true,
+  onFieldsOpenChange,
   defaultExpanded = false,
   maxHeight = "min(70vh, 640px)",
   maxColumns = 200,
@@ -200,6 +233,12 @@ export function KapiPivot({
   const rootRefs = useMergedRefs(rootRef, ref);
   const [raw, setValue] = useControllableState(valueProp, defaultValue, onChange);
   const value = useMemo(() => cleanPivotValue(raw, dimensions, measures), [raw, dimensions, measures]);
+  const [fieldsOpen, setFieldsOpen] = useControllableState(
+    fieldsOpenProp,
+    defaultFieldsOpen,
+    onFieldsOpenChange
+  );
+  const bodyId = useId();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const measureOf = useMemo(() => new Map(measures.map((m) => [m.key, m])), [measures]);
@@ -254,11 +293,25 @@ export function KapiPivot({
     [data, dimensions, measures, value, tx.emptyValue, locale]
   );
 
+  /* Los valores de cada campo en Filtros. Las claves van como texto: elegir un valor no los recalcula. */
+  const filterKeys = JSON.stringify(Object.keys(value.filters));
+  const filterValues = useMemo(
+    () =>
+      new Map(
+        (JSON.parse(filterKeys) as string[]).map(
+          (key) => [key, pivotFieldValues(data, key, tx.emptyValue, locale)] as const
+        )
+      ),
+    [data, filterKeys, tx.emptyValue, locale]
+  );
   const summaryOf = (key: string): string => {
     const chosen = value.filters[key] ?? [];
     if (chosen.length === 0) return tx.all;
-    if (chosen.length > SUMMARY_MAX) return tx.selectedCount(chosen.length);
-    return chosen.map((v) => (v === "" ? tx.emptyValue : v)).join(", ");
+    // Un valor guardado puede no estar en los datos (todavía cargan, o ya no existe): también cuenta.
+    const all = new Set([...(filterValues.get(key) ?? []).map((v) => v.id), ...chosen]);
+    const count = tx.selectedCount(chosen.length, all.size);
+    if (chosen.length > SUMMARY_MAX) return count;
+    return `${chosen.map((v) => (v === "" ? tx.emptyValue : v)).join(", ")} (${count})`;
   };
 
   const renderChip = (key: string, zone: KapiPivotZone) => {
@@ -340,8 +393,14 @@ export function KapiPivot({
 
   return (
     <div {...rest} ref={rootRefs} {...slot(PIVOT_SLOTS, "root", classNames, className)}>
-      <div className="kapi-pivot__body">
-        <div {...slot(PIVOT_SLOTS, "fields", classNames)} role="group" aria-label={tx.fields}>
+      <div className={`kapi-pivot__body${fieldsOpen ? "" : " is-bare"}`}>
+        <div
+          {...slot(PIVOT_SLOTS, "fields", classNames)}
+          id={`${bodyId}-fields`}
+          role="group"
+          aria-label={tx.fields}
+          hidden={!fieldsOpen}
+        >
           <KapiInput
             type="search"
             size="sm"
@@ -400,7 +459,7 @@ export function KapiPivot({
         </div>
 
         <div className="kapi-pivot__main">
-          <div {...slot(PIVOT_SLOTS, "zones", classNames)}>
+          <div {...slot(PIVOT_SLOTS, "zones", classNames)} id={`${bodyId}-zones`} hidden={!fieldsOpen}>
             {ZONES.map((zone) => {
               const keys = pivotZoneKeys(value, zone);
               const at = drag.dropAt(zone);
@@ -430,7 +489,24 @@ export function KapiPivot({
           </div>
           <PivotTable
             result={result}
-            corner={value.rows.map((key) => labelOf.get(key) ?? key).join(" / ")}
+            rowFields={value.rows.map((key) => ({ key, label: labelOf.get(key) ?? key }))}
+            sort={value.sort}
+            onSort={(sort) => {
+              const { sort: _sort, ...next } = value;
+              setValue(sort ? { ...next, sort } : next);
+            }}
+            fieldsButton={
+              <KapiButton
+                size="sm"
+                variant="ghost"
+                icon={<SlidersHorizontal size={16} />}
+                aria-expanded={fieldsOpen}
+                aria-controls={`${bodyId}-fields ${bodyId}-zones`}
+                onClick={() => setFieldsOpen(!fieldsOpen)}
+              >
+                {fieldsOpen ? tx.hideFields : tx.showFields}
+              </KapiButton>
+            }
             measureOf={measureOf}
             hasMeasures={value.measures.length > 0}
             defaultExpanded={defaultExpanded}
@@ -490,9 +566,40 @@ const PivotFilter = ({
   );
 };
 
+/** Encabezado que ordena al tocarlo. */
+const SortButton = ({
+  label,
+  direction,
+  title,
+  onClick
+}: {
+  label: string;
+  direction: KapiPivotSort["direction"] | undefined;
+  title: string;
+  onClick: () => void;
+}) => {
+  const Icon = direction === "asc" ? ChevronUp : direction === "desc" ? ChevronDown : ChevronsUpDown;
+  return (
+    <button
+      type="button"
+      className={`kapi-pivot__sort${direction ? " is-active" : ""}`}
+      title={title}
+      onClick={onClick}
+    >
+      {label}
+      <Icon size={13} aria-hidden="true" />
+    </button>
+  );
+};
+
+const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
+
 const PivotTable = ({
   result,
-  corner,
+  rowFields,
+  sort,
+  onSort,
+  fieldsButton,
   measureOf,
   hasMeasures,
   defaultExpanded,
@@ -505,7 +612,10 @@ const PivotTable = ({
   classNames
 }: {
   result: KapiPivotResult;
-  corner: string;
+  rowFields: readonly { key: string; label: string }[];
+  sort: KapiPivotSort | undefined;
+  onSort: (sort: KapiPivotSort | undefined) => void;
+  fieldsButton: ReactNode;
   measureOf: ReadonlyMap<string, KapiPivotMeasure>;
   hasMeasures: boolean;
   defaultExpanded: boolean;
@@ -555,6 +665,36 @@ const PivotTable = ({
     ));
   const nested = result.rows.some((row) => row.hasChildren);
   const empty = columns.length === 0;
+  /* Sin un orden por números, cada dimensión va por nombre: el encabezado lo dice. */
+  const dimensionDirection = (key: string) =>
+    sort?.by === "measure" ? undefined : sort?.key === key ? sort.direction : "asc";
+  const corner = (rowSpan?: number) => (
+    <th
+      scope="col"
+      rowSpan={rowSpan}
+      aria-sort={
+        rowFields.length === 0
+          ? undefined
+          : sort?.by === "measure"
+            ? "none"
+            : ARIA_SORT[sort?.direction ?? "asc"]
+      }
+    >
+      {rowFields.length === 0
+        ? tx.total
+        : rowFields.map(({ key, label }, i) => (
+            <Fragment key={key}>
+              {i > 0 && " / "}
+              <SortButton
+                label={label}
+                direction={dimensionDirection(key)}
+                title={tx.sortBy(label)}
+                onClick={() => onSort(nextDimensionSort(sort, key))}
+              />
+            </Fragment>
+          ))}
+    </th>
+  );
   const pad = (height: number) =>
     height > 0 && (
       <tr aria-hidden="true" className="kapi-pivot__pad">
@@ -564,29 +704,20 @@ const PivotTable = ({
 
   return (
     <>
-      {(toolbarActions || (nested && !empty)) && (
-        <div {...slot(PIVOT_SLOTS, "toolbar", classNames)}>
-          {nested && !empty && (
-            <>
-              <KapiButton
-                size="sm"
-                variant="ghost"
-                onClick={() => setOpen({ all: true, flipped: new Set() })}
-              >
-                {tx.expandAll}
-              </KapiButton>
-              <KapiButton
-                size="sm"
-                variant="ghost"
-                onClick={() => setOpen({ all: false, flipped: new Set() })}
-              >
-                {tx.collapseAll}
-              </KapiButton>
-            </>
-          )}
-          <div className="kapi-pivot__actions">{toolbarActions}</div>
-        </div>
-      )}
+      <div {...slot(PIVOT_SLOTS, "toolbar", classNames)}>
+        {fieldsButton}
+        {nested && !empty && (
+          <>
+            <KapiButton size="sm" variant="ghost" onClick={() => setOpen({ all: true, flipped: new Set() })}>
+              {tx.expandAll}
+            </KapiButton>
+            <KapiButton size="sm" variant="ghost" onClick={() => setOpen({ all: false, flipped: new Set() })}>
+              {tx.collapseAll}
+            </KapiButton>
+          </>
+        )}
+        {toolbarActions && <div className="kapi-pivot__actions">{toolbarActions}</div>}
+      </div>
       {empty ? (
         <p {...slot(PIVOT_SLOTS, "empty", classNames, "kapi-muted")}>
           {hasMeasures ? emptyMessage : tx.noMeasures}
@@ -615,11 +746,7 @@ const PivotTable = ({
               <thead>
                 {headers.map((level, i) => (
                   <tr key={i}>
-                    {i === 0 && (
-                      <th scope="col" rowSpan={headers.length + 1}>
-                        {corner || tx.total}
-                      </th>
-                    )}
+                    {i === 0 && corner(headers.length + 1)}
                     {level.map((cell) => (
                       <th key={cell.id} scope="colgroup" colSpan={cell.span} className="kapi-pivot__group">
                         {cell.label}
@@ -628,12 +755,27 @@ const PivotTable = ({
                   </tr>
                 ))}
                 <tr>
-                  {headers.length === 0 && <th scope="col">{corner || tx.total}</th>}
-                  {columns.map((column) => (
-                    <th key={column.id} scope="col">
-                      {measureOf.get(column.measure)?.label}
-                    </th>
-                  ))}
+                  {headers.length === 0 && corner()}
+                  {columns.map((column) => {
+                    const label = measureOf.get(column.measure)?.label ?? column.measure;
+                    const direction = isPivotSortColumn(sort, column) ? sort?.direction : undefined;
+                    if (rowFields.length === 0)
+                      return (
+                        <th key={column.id} scope="col">
+                          {label}
+                        </th>
+                      );
+                    return (
+                      <th key={column.id} scope="col" aria-sort={direction ? ARIA_SORT[direction] : "none"}>
+                        <SortButton
+                          label={label}
+                          direction={direction}
+                          title={tx.sortBy([...column.path, label].join(", "))}
+                          onClick={() => onSort(nextMeasureSort(sort, column))}
+                        />
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>

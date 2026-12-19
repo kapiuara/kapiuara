@@ -21,6 +21,18 @@ export type KapiPivotMeasure = {
   format?: ((value: number) => string) | undefined;
 };
 
+/** Por qué se ordenan las filas. Sin orden, cada dimensión va por nombre. */
+export type KapiPivotSort = {
+  /** Por el nombre de una dimensión en filas, o por los números de una medida. */
+  by: "dimension" | "measure";
+  /** Clave de la dimensión o de la medida. */
+  key: string;
+  /** Sentido. El valor vacío de una dimensión va siempre al final. */
+  direction: "asc" | "desc";
+  /** Con una medida: los valores de la columna que ordena, uno por dimensión en columnas. Sin esto, el total de la fila. */
+  column?: readonly string[] | undefined;
+};
+
 /** Qué campo va en cada zona, por clave. */
 export type KapiPivotValue = {
   /** Dimensiones en filas, de la que agrupa afuera a la de adentro. */
@@ -31,6 +43,8 @@ export type KapiPivotValue = {
   measures: readonly string[];
   /** Valores elegidos por dimensión. Una lista vacía no filtra; `""` es el valor vacío. */
   filters: Readonly<Record<string, readonly string[]>>;
+  /** Orden de las filas. Uno que ya no corresponde a los campos elegidos se ignora. */
+  sort?: KapiPivotSort | undefined;
 };
 
 /** Las cuatro zonas de `KapiPivot`. */
@@ -42,6 +56,8 @@ export type KapiPivotColumn = {
   id: string;
   /** Nombre del valor en cada nivel del encabezado. */
   path: readonly string[];
+  /** Los valores en los datos, sin traducir: `""` es el vacío. */
+  keys: readonly string[];
   /** Clave de la medida. */
   measure: string;
 };
@@ -102,13 +118,25 @@ const toNumber = (value: unknown): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/** Por nombre, con los números en orden natural y el vacío al final. */
-const byName = (locale: string) => {
+/** Por nombre, con los números en orden natural y el vacío al final en los dos sentidos. */
+const byName = (locale: string, sign = 1) => {
   const { compare } = new Intl.Collator(locale, { numeric: true });
-  return (a: string, b: string): number => (a === b ? 0 : a === "" ? 1 : b === "" ? -1 : compare(a, b));
+  return (a: string, b: string): number =>
+    a === b ? 0 : a === "" ? 1 : b === "" ? -1 : sign * compare(a, b);
 };
 
-/** La configuración sin repetidos ni claves que no existen; una dimensión va en filas o en columnas. */
+/** El orden, si todavía corresponde a los campos elegidos. */
+const cleanSort = (
+  sort: KapiPivotSort | undefined,
+  { rows, columns, measures }: Pick<KapiPivotValue, "rows" | "columns" | "measures">
+): KapiPivotSort | undefined => {
+  if (!sort) return undefined;
+  if (sort.by === "dimension") return rows.includes(sort.key) ? sort : undefined;
+  if (!measures.includes(sort.key)) return undefined;
+  return !sort.column || sort.column.length === columns.length ? sort : undefined;
+};
+
+/** La configuración sin repetidos, sin claves que no existen y sin un orden que ya no corresponde. */
 export const cleanPivotValue = (
   value: KapiPivotValue,
   dimensions: readonly { key: string }[],
@@ -116,11 +144,15 @@ export const cleanPivotValue = (
 ): KapiPivotValue => {
   const dims = new Set(dimensions.map((d) => d.key));
   const nums = new Set(measures.map((m) => m.key));
-  const rows = [...new Set(value.rows)].filter((k) => dims.has(k));
+  const zones = {
+    rows: [...new Set(value.rows)].filter((k) => dims.has(k)),
+    columns: [...new Set(value.columns)].filter((k) => dims.has(k)),
+    measures: [...new Set(value.measures)].filter((k) => nums.has(k))
+  };
+  const sort = cleanSort(value.sort, zones);
   return {
-    rows,
-    columns: [...new Set(value.columns)].filter((k) => dims.has(k) && !rows.includes(k)),
-    measures: [...new Set(value.measures)].filter((k) => nums.has(k)),
+    ...zones,
+    ...(sort && { sort }),
     filters: Object.fromEntries(Object.entries(value.filters).filter(([k]) => dims.has(k)))
   };
 };
@@ -145,6 +177,7 @@ export const pivotData = (data: readonly object[], options: KapiPivotDataOptions
   const value = cleanPivotValue(options.value, dimensions, measures);
   const name = (key: string) => (key === "" ? emptyLabel : key);
   const compare = byName(locale);
+  const { sort } = value;
   const filters = Object.entries(value.filters)
     .filter(([, chosen]) => chosen.length > 0)
     .map(([key, chosen]) => [key, new Set(chosen)] as const);
@@ -175,6 +208,33 @@ export const pivotData = (data: readonly object[], options: KapiPivotDataOptions
 
   const sorted = (node: Node) => [...node.children.values()].sort((a, b) => compare(a.key, b.key));
 
+  /* Orden de las filas por una medida: dónde se sumó la columna elegida, o todas para el total. */
+  const sign = sort?.direction === "desc" ? -1 : 1;
+  const sortCells: number[] = [];
+  if (sort?.by === "measure") {
+    const offset = value.measures.indexOf(sort.key);
+    const leaf = sort.column?.reduce<Node | undefined>((node, key) => node?.children.get(key), columnRoot);
+    for (let i = 0; i < leaves; i++) if (!sort.column || leaf?.leaf === i) sortCells.push(i * width + offset);
+  }
+  const weight = new Map<Node, number>();
+  const weightOf = (node: Node): number => {
+    let n = weight.get(node);
+    if (n === undefined) {
+      n = sortCells.reduce((sum, at) => sum + (node.cells.get(at) ?? 0), 0);
+      weight.set(node, n);
+    }
+    return n;
+  };
+  const compareDesc = byName(locale, -1);
+  const sortedRows = (node: Node, level: number): Node[] => {
+    if (sort?.by === "measure")
+      return [...node.children.values()].sort(
+        (a, b) => sign * (weightOf(a) - weightOf(b)) || compare(a.key, b.key)
+      );
+    const byKey = sign < 0 && sort?.key === value.rows[level] ? compareDesc : compare;
+    return [...node.children.values()].sort((a, b) => byKey(a.key, b.key));
+  };
+
   /* Columnas: las hojas en orden, y por nivel cuántas abarca cada grupo. `cellAt` va de la posición
      en pantalla al lugar donde se sumó, que es el orden de llegada. */
   const columns: KapiPivotColumn[] = [];
@@ -183,7 +243,7 @@ export const pivotData = (data: readonly object[], options: KapiPivotDataOptions
   const walkColumns = (node: Node, level: number, keys: string[]): number => {
     if (level === value.columns.length) {
       value.measures.forEach((measure, i) => {
-        columns.push({ id: [...keys, measure].join(SEP), path: keys.map(name), measure });
+        columns.push({ id: [...keys, measure].join(SEP), path: keys.map(name), keys, measure });
         cellAt.push(node.leaf * width + i);
       });
       return width;
@@ -203,7 +263,7 @@ export const pivotData = (data: readonly object[], options: KapiPivotDataOptions
   const rows: KapiPivotRow[] = [];
   const nodes = new Map<string, Node>();
   const walkRows = (node: Node, level: number, parent: string, path: readonly string[]) => {
-    for (const child of sorted(node)) {
+    for (const child of sortedRows(node, level)) {
       const id = parent + SEP + child.key;
       const names = [...path, name(child.key)];
       nodes.set(id, child);
@@ -249,14 +309,51 @@ export const pivotFieldValues = (
   return [...keys].sort(byName(locale)).map((id) => ({ id, label: id === "" ? emptyLabel : id }));
 };
 
+/** El orden que sigue al tocar el encabezado de una dimensión: por nombre, y al revés. */
+export const nextDimensionSort = (sort: KapiPivotSort | undefined, key: string): KapiPivotSort | undefined =>
+  sort && (sort.by === "measure" || (sort.key === key && sort.direction === "desc"))
+    ? undefined
+    : { by: "dimension", key, direction: "desc" };
+
+/** Si una columna de números es la que ordena las filas. */
+export const isPivotSortColumn = (
+  sort: KapiPivotSort | undefined,
+  column: Pick<KapiPivotColumn, "keys" | "measure">
+): boolean =>
+  sort?.by === "measure" &&
+  sort.key === column.measure &&
+  (sort.column ?? []).length === column.keys.length &&
+  column.keys.every((key, i) => sort.column?.[i] === key);
+
+/** El orden que sigue al tocar una columna de números: de mayor a menor, al revés y sin orden. */
+export const nextMeasureSort = (
+  sort: KapiPivotSort | undefined,
+  column: Pick<KapiPivotColumn, "keys" | "measure">
+): KapiPivotSort | undefined => {
+  const on = isPivotSortColumn(sort, column);
+  if (on && sort?.direction === "asc") return undefined;
+  return {
+    by: "measure",
+    key: column.measure,
+    direction: on ? "asc" : "desc",
+    ...(column.keys.length > 0 && { column: column.keys })
+  };
+};
+
 /** Las claves de una zona, en orden. */
 export const pivotZoneKeys = (value: KapiPivotValue, zone: KapiPivotZone): readonly string[] =>
   zone === "filters" ? Object.keys(value.filters) : value[zone];
 
-const withZone = (value: KapiPivotValue, zone: KapiPivotZone, keys: readonly string[]): KapiPivotValue =>
-  zone === "filters"
-    ? { ...value, filters: Object.fromEntries(keys.map((k) => [k, value.filters[k] ?? []])) }
-    : { ...value, [zone]: keys };
+const withZone = (value: KapiPivotValue, zone: KapiPivotZone, keys: readonly string[]): KapiPivotValue => {
+  if (zone === "filters")
+    return { ...value, filters: Object.fromEntries(keys.map((k) => [k, value.filters[k] ?? []])) };
+  // El orden por una columna se apoya en las dimensiones de columnas: si cambian, ya no es esa columna.
+  if (zone === "columns" && value.sort?.column) {
+    const { sort: _sort, ...rest } = value;
+    return { ...rest, columns: keys };
+  }
+  return { ...value, [zone]: keys };
+};
 
 /** Saca un campo de una zona. */
 export const removePivotField = (value: KapiPivotValue, key: string, zone: KapiPivotZone): KapiPivotValue =>
@@ -268,7 +365,7 @@ export const removePivotField = (value: KapiPivotValue, key: string, zone: KapiP
 
 /**
  * Pone un campo en una zona. `index` cuenta sin el propio campo (sin él, al final) y `from` es la zona de
- * la que sale. Una dimensión no puede estar en filas y en columnas a la vez: al entrar en una deja la otra.
+ * la que sale; sin ella el campo se suma y sigue donde ya estaba.
  */
 export const placePivotField = (
   value: KapiPivotValue,
@@ -278,9 +375,7 @@ export const placePivotField = (
   from?: KapiPivotZone
 ): KapiPivotValue => {
   const current = value.filters[key];
-  let next = from && from !== to ? removePivotField(value, key, from) : value;
-  if (to === "rows") next = removePivotField(next, key, "columns");
-  if (to === "columns") next = removePivotField(next, key, "rows");
+  const next = from && from !== to ? removePivotField(value, key, from) : value;
   const keys = pivotZoneKeys(next, to).filter((k) => k !== key);
   const at = Math.max(0, Math.min(index ?? keys.length, keys.length));
   const placed = withZone(next, to, [...keys.slice(0, at), key, ...keys.slice(at)]);

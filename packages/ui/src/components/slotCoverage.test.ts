@@ -179,6 +179,7 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-pivot__actions": "empuja las acciones de la app al final de `toolbar`",
   "kapi-pivot__group": "celda de un grupo del encabezado, dentro de `table`",
   "kapi-pivot__rowhead": "alinea el botón de abrir con el nombre de la fila, dentro de `table`",
+  "kapi-pivot__sort": "el botón de ordenar dentro del encabezado de `table`; hereda su aspecto",
   "kapi-pivot__toggle": "el botón que abre una fila, o su hueco cuando no tiene hijas",
   "kapi-heatmap__cellwrap":
     "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del heatmap. La marca visible es `cell`",
