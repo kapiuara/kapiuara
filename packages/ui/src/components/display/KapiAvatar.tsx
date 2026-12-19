@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type HTMLAttributes, type Ref } from "react";
+import { useState, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
@@ -19,6 +19,12 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   initials?: string | undefined;
   /** URL de imagen; si está, reemplaza a las iniciales. */
   src?: string | undefined;
+  /**
+   * Ícono en lugar de las iniciales, para lo que no es una persona (un grupo, un sistema, un edificio).
+   * Escala con `size`. Es decorativo: el nombre accesible sigue saliendo de `name`. Con `src`, la imagen
+   * gana, y si falla se ve el ícono.
+   */
+  icon?: ReactNode;
   /** `xs` 20 · `sm` 28 · `md` 36 · `lg` 48 · `xl` 64, o un número con el tamaño exacto en px. */
   size?: KapiAvatarSize | undefined;
   /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
@@ -57,11 +63,12 @@ export const avatarClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Avatar circular: imagen o iniciales sobre el color subtle del rol. */
+/** Avatar circular: imagen, ícono o iniciales (en ese orden) sobre el color subtle del rol. */
 export function KapiAvatar({
   name = "",
   initials,
   src,
+  icon,
   size = "md",
   tone = "auto",
   className,
@@ -109,6 +116,10 @@ export function KapiAvatar({
     >
       {showingImage ? (
         <img src={src} alt={name} onError={() => setFailedSrc(src ?? null)} />
+      ) : icon != null && icon !== false ? (
+        <span className="kapi-avatar__icon" aria-hidden="true">
+          {icon}
+        </span>
       ) : (
         (initials ?? initialsFrom(name))
       )}

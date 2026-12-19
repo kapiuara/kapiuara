@@ -296,3 +296,123 @@ describe("KapiDialogHost con el store global (API pública)", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
+
+describe("kapiConfirm · input y secondaryAction", () => {
+  const ask = (store: ReturnType<typeof createDialogStore>, options: Parameters<typeof store.confirm>[0]) => {
+    let result!: Promise<boolean>;
+    act(() => {
+      result = store.confirm(options);
+    });
+    return result;
+  };
+
+  it("entrega el texto a onConfirm, y el campo toma el foco", async () => {
+    const { store, user, baseElement } = setup();
+    const onConfirm = vi.fn();
+    const result = ask(store, {
+      title: "¿Rechazar?",
+      input: { label: "Motivo", multiline: true },
+      onConfirm
+    });
+    const field = screen.getByRole("textbox", { name: "Motivo" });
+    expect(field).toHaveFocus();
+    expect(await axe(baseElement)).toHaveNoViolations();
+    await user.type(field, "  Falta la firma ");
+    await user.click(screen.getByRole("button", { name: "Sí" }));
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm).toHaveBeenCalledWith("Falta la firma");
+  });
+
+  it("obligatorio y vacío: no confirma, marca el campo y le devuelve el foco", async () => {
+    const { store, user } = setup();
+    const onConfirm = vi.fn();
+    const result = ask(store, {
+      title: "¿Rechazar?",
+      input: { label: "Motivo", required: true, maxLength: 5 },
+      onConfirm
+    });
+    const field = screen.getByRole("textbox", { name: /Motivo/ });
+    await user.type(field, "   ");
+    await user.click(screen.getByRole("button", { name: "Sí" }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(field).toHaveFocus();
+    expect(screen.getByText("Completa este campo")).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, "abcdefgh{Enter}");
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm).toHaveBeenCalledWith("abcde");
+  });
+
+  it("si la acción falla, el texto escrito sigue ahí para reintentar", async () => {
+    const { store, user } = setup();
+    const onConfirm = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Sin conexión"))
+      .mockResolvedValueOnce(undefined);
+    const result = ask(store, { title: "¿Rechazar?", input: { label: "Motivo" }, onConfirm });
+    await user.type(screen.getByRole("textbox"), "Vencido{Enter}");
+    expect(await screen.findByText("Sin conexión")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("Vencido");
+    await user.click(screen.getByRole("button", { name: "Sí" }));
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm).toHaveBeenLastCalledWith("Vencido");
+  });
+
+  it("secondaryAction recibe el texto y la promesa da false", async () => {
+    const { store, user } = setup();
+    const onConfirm = vi.fn();
+    const onClick = vi.fn().mockResolvedValue(undefined);
+    const result = ask(store, {
+      title: "¿Aprobar?",
+      input: { label: "Nota" },
+      onConfirm,
+      secondaryAction: { label: "Devolver", onClick }
+    });
+    await user.type(screen.getByRole("textbox"), "Corregir fecha");
+    await user.click(screen.getByRole("button", { name: "Devolver" }));
+    await expect(result).resolves.toBe(false);
+    expect(onClick).toHaveBeenCalledWith("Corregir fecha");
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("sin campo de texto, onConfirm se llama sin argumentos", async () => {
+    const { store, user } = setup();
+    const onConfirm = vi.fn();
+    const result = ask(store, { title: "¿Borrar?", onConfirm });
+    await user.click(screen.getByRole("button", { name: /Sí/ }));
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm.mock.calls).toEqual([[]]);
+  });
+
+  it("mientras corre la secundaria, el spinner está en su botón y, si falla, se puede reintentar", async () => {
+    const { store, user } = setup();
+    let fail!: (error: Error) => void;
+    const onClick = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValueOnce(undefined);
+    const result = ask(store, { title: "¿Aprobar?", secondaryAction: { label: "Devolver", onClick } });
+    const secondary = screen.getByRole("button", { name: /Devolver/ });
+    const main = screen.getByRole("button", { name: /Sí/ });
+    await user.click(secondary);
+    expect(secondary).toHaveAttribute("aria-busy", "true");
+    expect(main).not.toHaveAttribute("aria-busy", "true");
+    expect(main).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await act(async () => fail(new Error("Sin conexión")));
+    expect(screen.getByRole("alert")).toHaveTextContent("Sin conexión");
+    await user.click(screen.getByRole("button", { name: /Devolver/ }));
+    await expect(result).resolves.toBe(false);
+  });
+
+  it("el texto de una confirmación no pasa a la siguiente", async () => {
+    const { store, user } = setup();
+    void ask(store, { title: "Primera", input: { label: "Motivo" }, onConfirm: vi.fn() });
+    void ask(store, { title: "Segunda", input: { label: "Motivo" }, onConfirm: vi.fn() });
+    await user.type(screen.getByRole("textbox"), "uno{Enter}");
+    expect(await screen.findByRole("dialog", { name: "Segunda" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+});

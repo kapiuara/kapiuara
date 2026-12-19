@@ -21,7 +21,8 @@
     gap: var(--kapi-space-2);
     padding: 0 var(--kapi-space-1);
   }
-  .kapi-checklist__bulk button {
+  .kapi-checklist__bulk button,
+  .kapi-checklist__more {
     border: 0;
     background: transparent;
     padding: var(--kapi-space-1) var(--kapi-space-2);
@@ -32,7 +33,8 @@
     color: var(--kapi-primary-ink);
     cursor: pointer;
   }
-  .kapi-checklist__bulk button:hover:not(:disabled) {
+  .kapi-checklist__bulk button:hover:not(:disabled),
+  .kapi-checklist__more:hover {
     background: var(--kapi-primary-soft);
   }
   .kapi-checklist__bulk button:disabled {
@@ -115,5 +117,38 @@
   /* Solo lectura: se recorre con el teclado, pero no se marca. */
   .kapi-checklist.is-readonly .kapi-checklist__option {
     cursor: default;
+  }
+
+  .kapi-checklist__more {
+    align-self: flex-start;
+    margin-inline-start: var(--kapi-space-1);
+    min-height: var(--kapi-ctl-h-xs);
+  }
+
+  /* `chips`: los mismos ítems como píldoras. El alto sale de la escala de controles, así que el piso
+     táctil de `touch.css` lo alcanza solo. La casilla queda: el estado no puede depender sólo del color,
+     y sacarla al desmarcar cambiaría el ancho y movería a las de al lado. */
+  .kapi-checklist--chips .kapi-checklist__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3);
+    /* Aire para el anillo de foco de las píldoras del borde, que el scroll recortaría. */
+    padding: var(--kapi-space-1);
+  }
+  .kapi-checklist--chips .kapi-checklist__option {
+    min-height: var(--kapi-ctl-h-sm);
+    max-width: 100%;
+    padding: var(--kapi-space-1) var(--kapi-space-4);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+  }
+  .kapi-checklist--chips .kapi-checklist__option:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-checklist--chips .kapi-checklist__option.is-on {
+    border-color: var(--kapi-primary);
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
   }
 }

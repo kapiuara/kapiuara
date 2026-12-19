@@ -790,6 +790,18 @@ export const InputsDemo = () => {
             <span className="kapi-muted">
               {areas.length} {areas.length === 1 ? "área elegida" : "áreas elegidas"}
             </span>
+            <div className="kapi-gal__sub">
+              <code>layout=&quot;chips&quot;</code> con <code>collapse</code>: misma selección, en píldoras
+            </div>
+            <KapiChecklist
+              aria-label="Áreas, en píldoras"
+              layout="chips"
+              collapse={4}
+              searchable={false}
+              items={AREAS}
+              value={areas}
+              onChange={setAreas}
+            />
           </DemoCard>
 
           <DemoCard title="Segmentado">

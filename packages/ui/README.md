@@ -582,7 +582,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiActionList`** — Lista de acciones agrupada (las opciones de una ficha, una pantalla de ajustes): `groups` con un título y una superficie con borde por grupo (o `items`, una sola superficie); cada fila es un botón entero con ícono en recuadro suave, título, bajada, un estado opcional (`tag`) y chevrón, y `onSelect(id)`. `searchable` suma un buscador que filtra por título y bajada sin distinguir acentos ni mayúsculas. Ver «Lista de acciones: `KapiActionList`».
 - **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline` (`"hover"`, el default: sólo al pasar el mouse; `"always"`; `"never"`, ni al pasar); hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
-- **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
+- **`KapiAvatar`** — Avatar circular: imagen, ícono o iniciales (en ese orden) sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
 - **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol. `variant="plain"` (sin pastilla: el tono sólo en el `dot` o en el `icon`) es un estado en línea con su etiqueta: `<KapiBadge variant="plain" tone="success" dot>Vigente</KapiBadge>`. `pulse` hace latir el punto de algo que está pasando ahora: `<KapiBadge tone="success" dot pulse>En curso</KapiBadge>`.
 - **`KapiCallout`** — Nota destacada de un documento (`info`, `success`, `warning`, `danger`): borde de acento, fondo suave del tono, ícono y título opcionales. Es `role="note"`, contenido estático que no se anuncia; para estado de la app va `KapiAlert`.
@@ -2161,6 +2161,25 @@ const ok = await kapiConfirm({
 });
 ```
 
+- `input` (`{ label, required, multiline, maxLength }`): un campo de texto dentro del diálogo, para pedir un motivo.
+  Toma el foco inicial y `onConfirm` recibe lo escrito, sin espacios en los extremos; por eso con `input` el tipo
+  exige `onConfirm`. Obligatorio y vacío no confirma: marca el campo (`labels.required`) y le devuelve el foco. Con
+  una sola línea, Enter confirma. Si la acción falla, el texto queda para reintentar. Para más de un campo va un
+  `KapiModal`.
+- `secondaryAction` (`{ label, onClick }`): una segunda salida entre Cancelar y Confirmar. `onClick` recibe el mismo
+  texto y corre con las mismas reglas que `onConfirm` (el spinner sale en su propio botón), pero la promesa da **`false`**: `true` es sólo la principal.
+
+```tsx
+await kapiConfirm({
+  title: "¿Rechazar la solicitud?",
+  tone: "warning",
+  confirmLabel: "Rechazar",
+  input: { label: "Motivo", required: true, multiline: true },
+  onConfirm: (motivo) => api.rechazar(id, motivo),
+  secondaryAction: { label: "Devolver", onClick: (motivo) => api.devolver(id, motivo) }
+});
+```
+
 - `kapiAlertDialog(options)` → `Promise<void>`: aviso modal con un solo botón (`title`, `message`, `tone` `success` ·
   `danger` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
 - `kapiLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
@@ -3527,7 +3546,11 @@ filtros, columnas, permisos o áreas. Su estado sigue la convención de los cont
   mayúsculas ni acentos. Con `query` / `onQueryChange` se controla de afuera, así un buscador sirve para
   varias listas (es lo que hace el panel «Columnas» de `KapiTable`).
 - Los ítems `disabled` se saltean con el teclado y los tramos no los tocan. «Marcar todo» y «Desmarcar
-  todo» (`selectAll`) actúan solo sobre lo visible.
+  todo» (`selectAll`) actúan solo sobre lo que pasa la búsqueda, incluido lo que `collapse` dejó plegado.
+- **`layout="chips"`:** los ítems como píldoras que se acomodan en renglones, para opciones cortas. Misma
+  selección y teclado, más izquierda y derecha.
+- **`collapse={n}`:** muestra los primeros `n` y un botón «Ver 8 más (2 marcados)». Con una búsqueda escrita no
+  pliega, y si sobra un solo ítem lo muestra en vez de dibujar el botón.
 
 La selección por tramo está disponible aparte para cualquier lista: `useRangeSelect` guarda el ancla entre
 eventos, y la lógica pura (`toggleWithRange`, `extendRange`, `rangeBetween`) decide. La usan las filas de

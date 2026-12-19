@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+## 2.41.0 — 2026-12-18
+
+### Agregado
+
+- **`kapiConfirm` y `KapiConfirm` piden un texto: `input={{ label, required, multiline, maxLength }}`.** Es el «¿por qué lo rechaza?», que cada app armaba con un modal propio. El campo toma el foco inicial, `onConfirm` recibe lo escrito sin espacios en los extremos, y si la acción falla el texto queda para reintentar. Obligatorio y vacío no apaga el botón: al apretarlo marca el campo (texto nuevo `labels.required` de la clave `confirm`) y le devuelve el foco. En `kapiConfirm`, con `input` el tipo exige `onConfirm`, porque es el único lugar donde se entrega el texto.
+- **`secondaryAction={{ label, onClick }}` en los dos.** Una segunda salida entre Cancelar y Confirmar («Devolver»). Recibe el mismo texto y corre con las mismas reglas que `onConfirm`, pero la promesa de `kapiConfirm` da `false`: `true` sigue siendo sólo la acción principal.
+- **`KapiChecklist layout="chips"`:** los ítems como píldoras que se acomodan en renglones. Misma selección y teclado, más izquierda y derecha (con RTL). El alto sale de `--kapi-ctl-h-sm`, así que sube solo al piso táctil.
+- **`KapiChecklist collapse={n}`:** muestra los primeros `n` y un botón que dice cuántos faltan y cuántos de ésos están marcados. Buscar muestra todas las coincidencias; «Marcar todo» y Ctrl/Cmd + A alcanzan también a los plegados. Textos nuevos `showMore` y `showLess` de la clave `checklist`.
+- **`KapiAvatar icon`:** un ícono en lugar de las iniciales, para un grupo, un sistema o un edificio. Escala con `size`, es decorativo (el nombre sigue saliendo de `name`) y también es el respaldo si la imagen falla.
+- **`size` en `KapiDatePicker`, `KapiDateRangePicker` y `KapiSearchChip`**, como campo y como chip, con la escala de los demás controles.
+- **Aviso en desarrollo cuando `KapiPageHeader scrollRoot` recibe un elemento que no scrollea.** Pasaba con el `<main>` de `KapiAppFrame layout="fixed"`: el colapso se calculaba mal y nada lo decía.
+
+### Corregido
+
+- **`KapiSelect variant="chip"` ignoraba `size`.** Un chip `sm` y uno `lg` medían lo mismo. Ahora las cuatro piezas que comparten la caja del chip (select, los dos pickers y la búsqueda) respetan la misma escala, y su clase sale de un solo lugar. Sin `size`, nada cambia.
+- **Un `KapiContextMenu` con más ítems que el alto de la ventana dejaba los últimos inalcanzables.** El menú raíz ahora tiene tope y scrollea, con la misma señal de «sigue más abajo» de los demás overlays.
+
+- **La tira del panel plegado se confundía con el riel.** Las dos son angostas y del color de la tarjeta, así que pegadas se leían como una sola columna. Ahora las separan 4px de fondo de página, en `KapiShell` y en `KapiAppFrame` con `layout="flow"`. No cambia con `surface="inset"`, en el celular ni en un panel sin riel al lado.
+
+### Migración
+
+Un `KapiSelect variant="chip"` que ya pasaba `size` cambia de alto, porque antes la prop no hacía nada. En `KapiSearchChip`, `size` era el atributo nativo del `<input>` (ancho en caracteres) y ahora es el alto del control: quien lo usaba así fija el ancho con `className`. Los tipos `KapiConfirmLabels` y `KapiChecklistLabels` suman claves: sólo afecta a quien arma el objeto **completo** con ese tipo; `labels={{ … }}` y el locale siguen siendo parciales. `KapiConfirmOptions` ahora es una unión (con `input`, `onConfirm` es obligatorio): una `interface` que la extendía pasa a `type X = KapiConfirmOptions & { … }`.
+
 ## 2.40.0 — 2026-12-18
 
 ### Agregado

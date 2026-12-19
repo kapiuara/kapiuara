@@ -33,3 +33,9 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* El campo de texto de la confirmación: el cuerpo va centrado, un formulario no. */
+.kapi-confirm__input {
+  margin-top: var(--kapi-space-7);
+  text-align: start;
+}

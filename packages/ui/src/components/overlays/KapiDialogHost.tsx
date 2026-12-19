@@ -77,7 +77,8 @@ const AlertDialog = ({
   );
 };
 
-type ConfirmState = { busy: boolean; error: string | null };
+/** `running`: qué acción corre, para que el spinner salga en su botón. */
+type ConfirmState = { running: "main" | "secondary" | null; error: string | null };
 
 /**
  * Confirmación de la cola. Con `onConfirm` corre la acción antes de resolver: spinner y botones
@@ -91,27 +92,35 @@ const ConfirmDialog = ({
   onSettle: (confirmed: boolean) => void;
 }) => {
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS);
-  const [state, setState] = useState<ConfirmState>({ busy: false, error: null });
+  const [state, setState] = useState<ConfirmState>({ running: null, error: null });
   // Guarda sincrónica contra doble click antes de que se pinte el estado ocupado.
   const busyRef = useRef(false);
 
-  const confirm = () => {
-    const action = options.onConfirm;
-    if (!action) return onSettle(true);
+  // `confirmed` es con qué se resuelve la promesa si la acción sale bien: la secundaria da `false`.
+  const run = (action: (() => unknown) | undefined, confirmed: boolean) => {
+    if (!action) return onSettle(confirmed);
     if (busyRef.current) return;
     busyRef.current = true;
-    setState({ busy: true, error: null });
+    setState({ running: confirmed ? "main" : "secondary", error: null });
     // new Promise atrapa también un throw sincrónico de la acción.
     new Promise((resolve) => resolve(action())).then(
       () => {
         busyRef.current = false;
-        onSettle(true);
+        onSettle(confirmed);
       },
       (error: unknown) => {
         busyRef.current = false;
-        setState({ busy: false, error: confirmErrorMessage(error) ?? tx.error });
+        setState({ running: null, error: confirmErrorMessage(error) ?? tx.error });
       }
     );
+  };
+
+  const { secondaryAction } = options;
+  // Sin `input` la acción va sin argumentos: un `""` pisaría el valor por defecto de su parámetro.
+  const confirm = (value: string) => {
+    if (options.input) return run(() => options.onConfirm(value), true);
+    const { onConfirm } = options;
+    return run(onConfirm && (() => onConfirm()), true);
   };
 
   return (
@@ -122,8 +131,16 @@ const ConfirmDialog = ({
       tone={options.tone}
       confirmLabel={options.confirmLabel}
       cancelLabel={options.cancelLabel}
-      loading={state.busy}
+      loading={state.running === "main"}
       error={state.error ?? undefined}
+      input={options.input}
+      secondaryAction={
+        secondaryAction && {
+          label: secondaryAction.label,
+          loading: state.running === "secondary",
+          onClick: (value) => run(() => secondaryAction.onClick(value), false)
+        }
+      }
       onConfirm={confirm}
       onClose={() => onSettle(false)}
     />

@@ -38,6 +38,7 @@ import {
 import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
 import { useOwnField } from "./ownField";
 import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
+import "./filterChip.css";
 import "./KapiSelect.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useKapiInputGroup } from "./KapiInputGroup";
@@ -59,6 +60,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SELECT_SLOTS } from "./selectSlots";
+import { filterChipClasses } from "./filterChipLogic";
 import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
 
 /** El valor entero como `title`, para cuando la elipsis lo corta (sólo si es texto o número). */
@@ -168,7 +170,7 @@ export interface KapiSelectBaseProps<T = unknown> {
   placeholder?: string | undefined;
   /**
    * Escala compartida con inputs y botones (misma altura por token): `xs` · `sm` · `md` · `lg` · `xl`,
-   * o el alto en px. Default `md`. En `chip` no aplica.
+   * o el alto en px. Default `md`. Vale igual en `chip`.
    */
   size?: KapiSelectSize | undefined;
   /**
@@ -291,7 +293,7 @@ export const selectClasses = ({
 }): string =>
   [
     // El chip toma la caja del chip de filtro (base en styles/kapi.css) en lugar de la del campo.
-    ...(chip ? ["kapi-filterchip", "kapisel--chip"] : ["kapisel", `kapisel--${controlSizeName(size)}`]),
+    ...(chip ? [filterChipClasses(size), "kapisel--chip"] : ["kapisel", `kapisel--${controlSizeName(size)}`]),
     open && "kapisel--open",
     disabled && "kapisel--disabled",
     readOnly && "kapisel--readonly",
@@ -867,7 +869,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           className
         })
       )}
-      style={chip ? style : withControlSize(size, style)}
+      style={withControlSize(size, style)}
       onMouseDown={handleWrapMouseDown}
     >
       {chip && icon ? <span {...slot(SELECT_SLOTS, "icon", classNames)}>{icon}</span> : null}

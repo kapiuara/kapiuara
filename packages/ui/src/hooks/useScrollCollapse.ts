@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   collapsedFromIntersection,
+  isNonScrollingRoot,
   normalizeRootMargin,
   type ScrollCollapseOptions
 } from "./scrollCollapseLogic";
@@ -37,6 +38,19 @@ export const useScrollCollapse = ({
     observer.observe(node);
     return () => observer.disconnect();
   }, [node, root, margin]);
+
+  /* El observer acepta cualquier elemento como `root`: con uno que no scrollea no falla, calcula mal y en
+     silencio. El caso real es el `<main>` de `KapiAppFrame layout="fixed"`, donde scrollea el documento. */
+  const warned = useRef(false);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || warned.current || !node || !root) return;
+    if (!isNonScrollingRoot(window.getComputedStyle(root).overflowY)) return;
+    warned.current = true;
+    console.warn(
+      "KapiPageHeader/useScrollCollapse: el contenedor de scroll indicado no scrollea (overflow-y: visible), " +
+        "así que el colapso se calcula mal. Si scrollea el documento, no pases `scrollRoot`."
+    );
+  }, [node, root]);
 
   return { collapsed, sentinelRef };
 };

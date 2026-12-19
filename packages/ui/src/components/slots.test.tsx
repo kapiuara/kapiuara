@@ -628,7 +628,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     ]
   }),
   confirm: (m) => ({
-    // `error` es la única parte que depende de una prop: sin él el aviso no se dibuja.
+    // `error` e `input` dependen de su prop: sin ellas no se dibujan.
     renders: [
       {
         ui: (
@@ -636,6 +636,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             open
             title="¿Seguro?"
             message="Detalle"
+            input={{ label: "Motivo" }}
             error="No se pudo"
             onConfirm={() => {}}
             onClose={() => {}}
@@ -1929,10 +1930,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         ui: (
           <KapiChecklist
             aria-label="Trámites"
-            items={CHECKLIST_ITEMS}
+            items={[...CHECKLIST_ITEMS, { id: "c", label: "Cambio" }]}
             defaultValue={["a"]}
             label="Trámites"
             selectAll
+            collapse={1}
             classNames={m}
           />
         )

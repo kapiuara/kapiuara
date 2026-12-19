@@ -73,14 +73,14 @@ layout de página de la tabla, que van a la 2.36.0 por prioridad de Nico.
 
 ## Tareas
 
-- [ ] **T1.** Cablear `useScrollEdges({ axis: "y" })` en el cuerpo de los seis overlays, con
+- [x] **T1.** Cablear `useScrollEdges({ axis: "y" })` en el cuerpo de los seis overlays, con
       `data-edge-start` / `data-edge-end` como ya lo hacen `KapiScrollArea` y `KapiTabs`.
-- [ ] **T2.** El CSS de la señal, compartido, derivado de tokens (sin sombras sueltas).
-- [ ] **T3.** La tira colapsada con superficie distinta del riel.
-- [ ] **T4.** Tests: que la señal aparezca y desaparezca según la posición del scroll, y axe.
-- [ ] **T5.** El demo tiene que ejercitar los seis con contenido largo. **Sin eso no hay
+- [x] **T2.** El CSS de la señal, compartido, derivado de tokens (sin sombras sueltas).
+- [x] **T3.** La tira colapsada con superficie distinta del riel.
+- [x] **T4.** Tests: que la señal aparezca y desaparezca según la posición del scroll, y axe.
+- [x] **T5.** El demo tiene que ejercitar los seis con contenido largo. **Sin eso no hay
       cobertura en navegador**, que es la lección de la 2.34.0.
-- [ ] **T6.** `pnpm check` y capturas medidas una por una. **Aviso: T3 mueve capturas de todo el
+- [x] **T6.** `pnpm check` y capturas medidas una por una. **Aviso: T3 mueve capturas de todo el
       catálogo**, porque el panel está en la cáscara del demo.
 
 ## Checks
@@ -98,3 +98,10 @@ en esta máquina se caen solas por timeout.
 restante. **Y una que no pidió nadie:** dos equipos distintos pidieron hoy algo que ya existía
 (`KapiChecklist` completo, `kapiToast.promise`). Si un componente existe y nadie lo encuentra, el
 problema es de la librería.
+
+## Cierre (2026-12-18)
+
+T1, T2, T4, T5 y T6 salieron en la 2.35.0. T3 salió en la 2.41.0, con una separación de 4px de fondo
+de página y no con otro relleno. También salió en la 2.41.0 la cola que esta tarea apuntaba a la
+2.36.0: chips y `collapse` en `KapiChecklist`, `icon` en `KapiAvatar`, y texto y segunda acción en
+`kapiConfirm`. Lo que sigue abierto está en `docs/pendientes.md`.

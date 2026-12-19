@@ -53,6 +53,16 @@ export const setChecklistItems = (
   return next;
 };
 
+/**
+ * Cuántos ítems quedan sin mostrar con la lista plegada en `limit`. Si sobra uno solo se muestra: el
+ * botón "Ver 1 más" ocuparía el mismo lugar que el ítem. Un `limit` que no es un entero positivo no pliega.
+ */
+export const checklistHiddenCount = (total: number, limit: number | undefined): number => {
+  if (limit === undefined || !Number.isInteger(limit) || limit < 1) return 0;
+  const hidden = total - limit;
+  return hidden > 1 ? hidden : 0;
+};
+
 /** Cuántos de los ítems habilitados dados están marcados: ninguno, algunos o todos. */
 export const checklistBulkState = (
   items: readonly ItemLike[],
