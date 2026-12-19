@@ -25,8 +25,8 @@
     --kapi-grid-gap: var(--kapi-grid-gap-ctx);
     container: kapi-span / inline-size;
     grid-template-columns: repeat(var(--kapi-grid-tracks), minmax(0, 1fr));
-    gap: var(--kapi-grid-gap);
-    row-gap: var(--kapi-grid-row-gap, var(--kapi-grid-gap));
+    /* El fallback vacío es a propósito: ver `.kapi-gridx--cols` en layout-primitives.css. */
+    gap: var(--kapi-grid-row-gap,) var(--kapi-grid-gap);
     /* Las entradas de un KapiCol se heredan: una grilla anidada no debe leer las de su columna. */
     --kapi-col-span-xs: initial;
     --kapi-col-span-sm: initial;

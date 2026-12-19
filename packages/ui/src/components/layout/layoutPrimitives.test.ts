@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { boxStyle, clusterProps, gapValue, gridColumns, gridProps, stackProps } from "./layoutPrimitives";
 
@@ -210,5 +212,13 @@ describe("gap por eje (rowGap / columnGap)", () => {
     expect(gridProps({ ...base, columnGap: 16 }).style).toMatchObject({
       "--kapi-grid-row-gap": "var(--kapi-grid-gap-ctx)"
     });
+  });
+
+  it("un `gap` de dos valores sigue valiendo: las filas no lo toman en una longhand", () => {
+    for (const sheet of ["gridSpan.css", "layout-primitives.css"]) {
+      const css = readFileSync(join(import.meta.dirname, sheet), "utf8");
+      expect(css, sheet).toContain("gap: var(--kapi-grid-row-gap,) var(--kapi-grid-gap);");
+      expect(css, sheet).not.toMatch(/row-gap:\s*var\(--kapi-grid/);
+    }
   });
 });
