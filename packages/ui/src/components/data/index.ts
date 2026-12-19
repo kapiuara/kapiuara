@@ -32,6 +32,7 @@ export type {
   KapiPivotMeasure,
   KapiPivotResult,
   KapiPivotRow,
+  KapiPivotSort,
   KapiPivotValue,
   KapiPivotZone
 } from "./pivotLogic";
@@ -51,7 +52,8 @@ export type {
   KapiColumnPickerItem,
   KapiColumnPickerOption,
   KapiColumnPickerType,
-  KapiColumnTextFilter
+  KapiColumnTextFilter,
+  KapiColumnTextOperator
 } from "./columnFilterLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";

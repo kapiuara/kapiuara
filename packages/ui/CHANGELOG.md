@@ -1,5 +1,23 @@
 # Changelog — @kapiuara/ui
 
+## 2.43.0 — 2026-12-19
+
+### Agregado
+
+- **`KapiPivot` ordena al tocar un encabezado.** Una medida: de mayor a menor, al revés y sin orden, dentro de cada grupo. Una dimensión en filas: por nombre y al revés, con «Sin dato» siempre al final. Queda en `value.sort` (tipo `KapiPivotSort`), así que se guarda con el resto, y `pivotData` lo respeta al exportar. `KapiPivotColumn` suma `keys`, los valores de la columna sin traducir.
+- **Esconder los campos de `KapiPivot`:** un botón deja sólo la tabla, a todo el ancho. `fieldsOpen`, `defaultFieldsOpen` y `onFieldsOpenChange` lo manejan desde la app.
+- **Cada filtro de `KapiPivot` dice cuántos valores hay elegidos, de cuántos** («Estado: Abierto, En curso (2 de 4)»).
+- **`KapiColumnPicker`:** el texto suma «es distinto de», «empieza con» y «termina con», y los números y las fechas suman «está vacío». «Es distinto de» deja pasar las filas sin dato.
+- **`labels.quote` en `KapiColumnPicker`:** cómo se cita en el chip el texto buscado. Por defecto, «así».
+
+### Cambiado
+
+- **Una dimensión puede estar en Filas y en Columnas a la vez en `KapiPivot`.** El botón «+» ahora la suma y ya no la saca de la otra zona; arrastrar el chip o «Pasar a…» la sigue moviendo.
+
+### Migración
+
+`selectedCount` de `KapiPivotLabels` recibe ahora `(elegidos, total)` y aparece en todos los filtros que filtran: quien lo había cambiado revisa su texto. Los tipos `KapiPivotLabels` y `KapiColumnPickerLabels` suman claves, que sólo afectan a quien arma el objeto completo.
+
 ## 2.42.0 — 2026-12-19
 
 ### Agregado

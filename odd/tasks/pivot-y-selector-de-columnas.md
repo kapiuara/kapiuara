@@ -28,3 +28,4 @@ Objetivo: dos componentes genéricos para reportes. Rama `feat/pivot-y-selector-
 - 2026-12-19 Hallazgo: un select dentro de un popover lo cerraba; corregido en `useDismiss` con `nestedDismiss.test.tsx`.
 - 2026-12-19 Se probó en Chrome: arrastre con mouse, filtro, y el ancho de 390px sin desborde.
 - Pendiente: revisión, publicación (la decide el dueño del repo) e integración en el consumidor.
+- 2026-12-19 La 2.42.0 se publicó. El consumidor la probó y pidió cinco ajustes, que van en la 2.43.0: comillas configurables, más operadores y «vacío» en números y fechas, ordenar por encabezado, esconder los campos con la cuenta «N de M» en cada filtro, y la misma dimensión en filas y en columnas.

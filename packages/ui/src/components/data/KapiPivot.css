@@ -11,6 +11,9 @@
     gap: var(--kapi-space-7);
     min-width: 0;
   }
+  .kapi-pivot__body.is-bare {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .kapi-pivot__fields,
   .kapi-pivot__main {
     display: flex;
@@ -56,6 +59,9 @@
   }
   .kapi-pivot__field.is-used > .kapi-fieldchip__text {
     color: var(--kapi-primary-ink);
+  }
+  .kapi-pivot :is(.kapi-pivot__fields, .kapi-pivot__zones)[hidden] {
+    display: none;
   }
   .kapi-pivot__zones {
     display: grid;
@@ -143,6 +149,26 @@
     font-size: var(--kapi-fs-xs);
     font-weight: 700;
     vertical-align: bottom;
+  }
+  .kapi-pivot__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-1);
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .kapi-pivot__sort > svg {
+    flex: none;
+    color: var(--kapi-muted);
+  }
+  .kapi-pivot__sort:is(:hover, .is-active) > svg {
+    color: var(--kapi-primary-ink);
   }
   .kapi-pivot__table thead th.kapi-pivot__group {
     border-inline-start: 1px solid var(--kapi-line);

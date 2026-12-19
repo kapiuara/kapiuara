@@ -29,6 +29,23 @@ describe("applyColumnFilters", () => {
     expect(ids("nombre", { op: "equals", value: " perez " })).toEqual([2]);
   });
 
+  it("texto: distinto de, empieza con y termina con; «distinto» deja pasar las filas sin dato", () => {
+    expect(ids("nombre", { op: "notEquals", value: "pérez" })).toEqual([1, 3, 4]);
+    expect(ids("nombre", { op: "startsWith", value: "ána" })).toEqual([1]);
+    expect(ids("nombre", { op: "endsWith", value: "PEREZ" })).toEqual([1, 2]);
+    expect(ids("nombre", { op: "notEquals", value: "" })).toEqual(all);
+  });
+
+  it("número y fecha: vacío deja las filas sin dato, y el 0 es un dato", () => {
+    expect(ids("nota", { op: "empty" })).toEqual([4]);
+    expect(ids("alta", { op: "empty" })).toEqual([4]);
+  });
+
+  it("un operador que no existe no filtra", () => {
+    expect(ids("nombre", { op: "otro", value: "ana" } as unknown as KapiColumnFilter)).toEqual(all);
+    expect(ids("nombre", { op: "toString", value: "ana" } as unknown as KapiColumnFilter)).toEqual(all);
+  });
+
   it("texto: vacío deja las filas sin dato", () => {
     expect(ids("nombre", { op: "empty" })).toEqual([3, 4]);
   });

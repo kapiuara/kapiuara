@@ -47,12 +47,19 @@ export type KapiColumnPickerLabels = {
   operator: string;
   contains: string;
   equals: string;
+  notEquals: string;
+  startsWith: string;
+  endsWith: string;
+  /** Comparación por rango, en números y fechas. */
+  between: string;
   /** Comparación que deja las filas sin dato. */
   isEmpty: string;
   /** Nombre del campo con el texto buscado. */
   text: string;
   from: string;
   to: string;
+  /** Cómo se cita en el chip el texto buscado. */
+  quote: (text: string) => string;
   /** Cuántas opciones hay elegidas, cuando no entran en el chip. */
   selectedCount: (count: number) => string;
   /** Aviso para lectores de pantalla al agregar o mover. */
@@ -70,10 +77,15 @@ export const DEFAULT_COLUMN_PICKER_LABELS: KapiColumnPickerLabels = {
   operator: "Cómo comparar",
   contains: "contiene",
   equals: "es igual a",
+  notEquals: "es distinto de",
+  startsWith: "empieza con",
+  endsWith: "termina con",
+  between: "está entre",
   isEmpty: "está vacío",
   text: "Texto",
   from: "Desde",
   to: "Hasta",
+  quote: (text) => `«${text}»`,
   selectedCount: (count) => `${count} elegidas`,
   moved: (column, position, total) => `${column}, lugar ${position} de ${total}`
 };
@@ -176,7 +188,7 @@ export function KapiColumnPicker({
     }
     if ("op" in filter) {
       if (filter.op === "empty") return tx.isEmpty;
-      return `${filter.op === "equals" ? tx.equals : tx.contains} «${filter.value?.trim()}»`;
+      return `${tx[filter.op]} ${tx.quote(filter.value?.trim() ?? "")}`;
     }
     const write = (v: string | number | undefined) =>
       typeof v === "number" ? formatDataValue(v, locale) : day(v);
@@ -315,6 +327,9 @@ const FilterEditor = ({
           options={[
             { value: "contains", label: tx.contains },
             { value: "equals", label: tx.equals },
+            { value: "notEquals", label: tx.notEquals },
+            { value: "startsWith", label: tx.startsWith },
+            { value: "endsWith", label: tx.endsWith },
             { value: "empty", label: tx.isEmpty }
           ]}
           value={current.op}
@@ -340,30 +355,49 @@ const FilterEditor = ({
     const changed = next === undefined ? others : { ...others, [end]: next };
     onChange(Object.keys(changed).length > 0 ? (changed as KapiColumnFilter) : undefined);
   };
+  const empty = filter !== undefined && "op" in filter && filter.op === "empty";
   return (
-    <div className="kapi-colpicker__range">
-      {(["from", "to"] as const).map((end) => {
-        const at = range[end];
-        return column.type === "number" ? (
-          <KapiField key={end} label={tx[end]}>
-            <KapiInput
-              size="sm"
-              type="number"
-              step="any"
-              value={typeof at === "number" ? at : ""}
-              onChange={(e) => setEnd(end, e.target.value === "" ? undefined : Number(e.target.value))}
-            />
-          </KapiField>
-        ) : (
-          <KapiField key={end} label={tx[end]}>
-            <KapiDatePicker
-              size="sm"
-              value={typeof at === "string" ? toDate(at) : null}
-              onChange={(date) => setEnd(end, toIsoDay(date) ?? undefined)}
-            />
-          </KapiField>
-        );
-      })}
-    </div>
+    <>
+      <KapiSelect
+        aria-label={tx.operator}
+        size="sm"
+        searchable={false}
+        options={[
+          { value: "between", label: tx.between },
+          { value: "empty", label: tx.isEmpty }
+        ]}
+        value={empty ? "empty" : "between"}
+        onChange={(op) => {
+          if (op === "empty") onChange({ op });
+          else if (empty) onChange(undefined);
+        }}
+      />
+      {!empty && (
+        <div className="kapi-colpicker__range">
+          {(["from", "to"] as const).map((end) => {
+            const at = range[end];
+            return (
+              <KapiField key={end} label={tx[end]}>
+                {column.type === "number" ? (
+                  <KapiInput
+                    size="sm"
+                    type="number"
+                    step="any"
+                    value={typeof at === "number" ? at : ""}
+                    onChange={(e) => setEnd(end, e.target.value === "" ? undefined : Number(e.target.value))}
+                  />
+                ) : (
+                  <KapiDatePicker
+                    size="sm"
+                    value={typeof at === "string" ? toDate(at) : null}
+                    onChange={(date) => setEnd(end, toIsoDay(date) ?? undefined)}
+                  />
+                )}
+              </KapiField>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 };

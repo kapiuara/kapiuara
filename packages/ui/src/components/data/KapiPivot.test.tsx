@@ -121,14 +121,69 @@ describe("KapiPivot · tabla", () => {
   });
 });
 
+describe("KapiPivot · ordenar y esconder los campos", () => {
+  const first = () => tableText()[2]![0];
+
+  it("tocar una medida ordena las filas por esa columna, al revés y sin orden", async () => {
+    const { user, onChange } = setup();
+    const button = () => within(screen.getByRole("table")).getAllByRole("button", { name: "Cantidad" })[1]!;
+    const sort = { by: "measure", key: "cantidad", column: ["2026"] };
+    await user.click(button());
+    expect(onChange).toHaveBeenLastCalledWith({ ...BASE, sort: { ...sort, direction: "desc" } });
+    expect(first()).toBe("Norte");
+    expect(button().closest("th")).toHaveAttribute("aria-sort", "descending");
+    await user.click(button());
+    expect(onChange).toHaveBeenLastCalledWith({ ...BASE, sort: { ...sort, direction: "asc" } });
+    expect(first()).toBe("Centro");
+    await user.click(button());
+    expect(onChange.mock.lastCall![0]).not.toHaveProperty("sort");
+    expect(button().closest("th")).toHaveAttribute("aria-sort", "none");
+  });
+
+  it("tocar una dimensión la da vuelta, con la flecha anunciada en el encabezado", async () => {
+    const { user, container } = setup();
+    const button = within(screen.getByRole("table")).getByRole("button", { name: "Sede" });
+    expect(button.closest("th")).toHaveAttribute("aria-sort", "ascending");
+    await user.click(button);
+    expect(first()).toBe("Norte");
+    expect(button.closest("th")).toHaveAttribute("aria-sort", "descending");
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(button);
+    expect(first()).toBe("Centro");
+  });
+
+  it("esconde y muestra los campos, y la tabla sigue con sus filtros", async () => {
+    const onFieldsOpenChange = vi.fn();
+    const { user } = setup({
+      defaultValue: { ...BASE, filters: { tipo: ["Libre"] } },
+      onFieldsOpenChange
+    });
+    await user.click(screen.getByRole("button", { name: "Esconder campos" }));
+    expect(onFieldsOpenChange).toHaveBeenLastCalledWith(false);
+    expect(screen.queryByRole("group", { name: "Filas" })).not.toBeInTheDocument();
+    expect(tableText().at(-1)).toEqual(["Total", "1", "2"]);
+    const show = screen.getByRole("button", { name: "Mostrar campos" });
+    expect(show).toHaveAttribute("aria-expanded", "false");
+    expect(show).toHaveFocus();
+    await user.click(show);
+    expect(zone("Filas")).toBeInTheDocument();
+  });
+
+  it("puede empezar con los campos escondidos", () => {
+    setup({ defaultFieldsOpen: false });
+    expect(screen.queryByRole("group", { name: "Campos" })).not.toBeInTheDocument();
+  });
+});
+
 describe("KapiPivot · campos sin arrastrar", () => {
   it("el botón + agrega a una zona; la que ya lo tiene queda apagada", async () => {
     const { user, onChange } = setup();
     await user.click(screen.getByRole("button", { name: "Agregar Sede a…" }));
     expect(screen.getByRole("menuitem", { name: "Filas" })).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByRole("menuitem", { name: "Columnas" }));
-    expect(onChange).toHaveBeenLastCalledWith({ ...BASE, rows: ["tipo"], columns: ["anio", "sede"] });
+    expect(onChange).toHaveBeenLastCalledWith({ ...BASE, columns: ["anio", "sede"] });
     expect(screen.getByText("Sede en Columnas, lugar 2 de 2")).toBeInTheDocument();
+    expect(chip("Filas", "Sede")).toBeInTheDocument();
   });
 
   it("una medida sólo se puede agregar a Medidas", async () => {
@@ -177,7 +232,7 @@ describe("KapiPivot · filtros", () => {
     await user.click(within(panel).getByRole("option", { name: "Libre" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...BASE, filters: { tipo: ["Libre"] } });
     expect(tableText().at(-1)).toEqual(["Total", "1", "2"]);
-    expect(chip("Filtros", "Tipo")).toHaveTextContent("Tipo: Libre");
+    expect(chip("Filtros", "Tipo")).toHaveTextContent("Tipo: Libre (1 de 2)");
     await user.click(within(panel).getByRole("option", { name: "Libre" }));
     expect(tableText().at(-1)).toEqual(["Total", "9", "2"]);
   });
