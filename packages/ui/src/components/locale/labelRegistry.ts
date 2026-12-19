@@ -3,6 +3,8 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiChartLabels } from "../data/chartFrame";
 import type { KapiEventCalendarLabels } from "../data/KapiEventCalendar";
 import type { KapiHeatmapLabels } from "../data/KapiHeatmap";
+import type { KapiPivotLabels } from "../data/KapiPivot";
+import type { KapiColumnPickerLabels } from "../data/KapiColumnPicker";
 import type { KapiSparklineLabels } from "../data/KapiSparkline";
 import type { KapiTableLabels } from "../data/KapiTable";
 import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
@@ -145,6 +147,8 @@ export interface KapiLabelRegistry {
   turnstile: KapiTurnstileLabels;
   filterChips: KapiFilterChipsLabels;
   heatmap: KapiHeatmapLabels;
+  pivot: KapiPivotLabels;
+  columnPicker: KapiColumnPickerLabels;
   copyButton: KapiCopyButtonLabels;
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;

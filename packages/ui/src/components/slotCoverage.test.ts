@@ -156,6 +156,30 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del gráfico. Retocarlo desplaza el punto del dato. La marca visible es `dot`",
   "kapi-scatterchart__dotwrap":
     "wrapper de `KapiTooltip` que posiciona el punto desde `--kapi-chart-x`/`--kapi-chart-y`; desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del gráfico. Retocarlo desplaza el punto del dato. La marca visible es `dot`",
+  "kapi-fieldchip__grip":
+    "el asa del chip compartido por `KapiPivot` y `KapiColumnPicker`, decorativa (`aria-hidden`). La marca visible es `chip`",
+  "kapi-fieldchip__label":
+    "el botón del chip compartido: ocupa todo el chip y hereda su aspecto. La marca visible es `chip`",
+  "kapi-fieldchip__text": "recorta el nombre del campo con puntos suspensivos; no tiene aspecto propio",
+  "kapi-fieldchip__summary": "sólo pinta el filtro escrito después del nombre, dentro de `chip`",
+  "kapi-fieldchip__remove": "la × del chip compartido; hereda el aspecto de `chip`",
+  "kapi-fieldpop__title": "el nombre del campo arriba de lo que abre el chip. La marca visible es `panel`",
+  "kapi-fieldpop__hint": "la ayuda del filtro dentro de `panel`",
+  "kapi-fieldpop__actions": "acomoda los botones de `panel`, que son `KapiButton` con su propio `data-slot`",
+  "kapi-colpicker__range": "acomoda los campos Desde y Hasta dentro de `panel`",
+  "kapi-pivot__body":
+    "la grilla de dos columnas: existe porque un contenedor no puede responder a su propia `@container`",
+  "kapi-pivot__fieldlist": "el contenedor que scrollea dentro de `fields`",
+  "kapi-pivot__title": "rótulo de un grupo de campos o de una zona; va dentro de `fields` y de `zone`",
+  "kapi-pivot__fieldgroup": "la `<ul>` sin viñetas de cada grupo de campos; las filas son `field`",
+  "kapi-pivot__hint": "texto de ayuda: zona vacía, búsqueda sin campos o columnas recortadas",
+  "kapi-pivot__main": "apila las zonas y la tabla; no tiene aspecto propio",
+  "kapi-pivot__chips": "acomoda los chips dentro de `zone`",
+  "kapi-pivot__pad": "el relleno de la lista virtual, sin nada visible",
+  "kapi-pivot__actions": "empuja las acciones de la app al final de `toolbar`",
+  "kapi-pivot__group": "celda de un grupo del encabezado, dentro de `table`",
+  "kapi-pivot__rowhead": "alinea el botón de abrir con el nombre de la fila, dentro de `table`",
+  "kapi-pivot__toggle": "el botón que abre una fila, o su hueco cuando no tiene hijas",
   "kapi-heatmap__cellwrap":
     "wrapper de `KapiTooltip` de cada celda (la grilla la ubica por orden); desde el lote 14 ese elemento lleva el `data-slot` del tooltip y `KapiTooltip` sigue sin reenviar `data-*`, así que no puede llevar el del heatmap. La marca visible es `cell`",
   "kapi-actcol__dots":
@@ -928,6 +952,26 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     area: "kapi-sparkline__area",
     line: "kapi-sparkline__line",
     last: "kapi-sparkline__last"
+  },
+  pivot: {
+    root: "kapi-pivot",
+    fields: "kapi-pivot__fields",
+    field: "kapi-pivot__field",
+    zones: "kapi-pivot__zones",
+    zone: "kapi-pivot__zone",
+    chip: null,
+    panel: null,
+    toolbar: "kapi-pivot__toolbar",
+    scroll: "kapi-pivot__scroll",
+    table: "kapi-pivot__table",
+    empty: "kapi-pivot__empty"
+  },
+  columnPicker: {
+    root: "kapi-colpicker",
+    list: "kapi-colpicker__list",
+    chip: null,
+    panel: null,
+    empty: "kapi-colpicker__empty"
   },
   heatmap: {
     root: "kapi-heatmap",

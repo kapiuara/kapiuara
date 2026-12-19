@@ -76,10 +76,20 @@ export const normalizeColumns = (columns: number | undefined): number | undefine
  * Estilo inline de una grilla por columnas. Escribe custom properties y NUNCA `gridTemplateColumns`
  * ni `gap`: un inline le gana a cualquier regla de la app, y las custom properties no.
  */
-export const gridSpanStyle = (columns: number, gap: KapiGap | undefined): KapiCustomPropsStyle => {
+export const gridSpanStyle = (
+  columns: number,
+  gap: KapiGap | undefined,
+  rowGap?: KapiGap | undefined,
+  columnGap?: KapiGap | undefined
+): KapiCustomPropsStyle => {
   const style: CustomProps = { "--kapi-grid-tracks": columns };
-  const g = gapValue(gap);
+  // `--kapi-grid-gap` es el de las columnas: los desplazamientos de `KapiCol` se calculan con él.
+  const g = gapValue(columnGap ?? gap);
   if (g !== undefined) style["--kapi-grid-gap"] = g;
+  // El de las filas va aparte y sólo si se pidió un eje, para que el default no cambie.
+  // Con sólo `columnGap`, las filas vuelven al contexto y no siguen a las columnas.
+  if (rowGap !== undefined || columnGap !== undefined)
+    style["--kapi-grid-row-gap"] = gapValue(rowGap ?? gap) ?? "var(--kapi-grid-gap-ctx)";
   return style as KapiCustomPropsStyle;
 };
 

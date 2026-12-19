@@ -276,5 +276,15 @@ export const LayoutPrimitivesDemo = () => (
         <span className="kapi-muted">Doc. 4.512.338-1</span>
       </KapiStack>
     </DemoCard>
+    <DemoCard title="2.3 · rowGap / columnGap: los datos de un acta (filas 6px, columnas 16px)">
+      <KapiGrid cols={3} rowGap={6} columnGap={16}>
+        <span>Acta Nº 1042</span>
+        <span>Libro 7, folio 31</span>
+        <span>Fecha: 12/03/2026</span>
+        <span>Estudiante: Fernández, Lucía</span>
+        <span>Documento: 4.512.338-1</span>
+        <span>Carrera: Ingeniería en Informática</span>
+      </KapiGrid>
+    </DemoCard>
   </DemoPage>
 );

@@ -1,0 +1,24 @@
+/* Elegir y filtrar columnas: los chips en su orden y, al final, el que agrega. */
+.kapi {
+  .kapi-colpicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  .kapi-colpicker__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  .kapi-colpicker__empty {
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-colpicker__range {
+    display: grid;
+    gap: var(--kapi-space-4);
+  }
+}

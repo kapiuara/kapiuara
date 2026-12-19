@@ -122,6 +122,8 @@ import { LINE_CHART_SLOTS } from "./data/lineChartSlots";
 import { SCATTER_CHART_SLOTS } from "./data/scatterChartSlots";
 import { SPARKLINE_SLOTS } from "./data/sparklineSlots";
 import { HEATMAP_SLOTS } from "./data/heatmapSlots";
+import { PIVOT_SLOTS } from "./data/pivotSlots";
+import { COLUMN_PICKER_SLOTS } from "./data/columnPickerSlots";
 import { TOAST_SLOTS } from "./feedback/toastSlots";
 import { FAB_SLOTS } from "./feedback/fabSlots";
 import { PROGRESS_SLOTS } from "./feedback/progressSlots";
@@ -248,6 +250,8 @@ export const KAPI_SLOTS = {
   scatterChart: SCATTER_CHART_SLOTS.parts,
   sparkline: SPARKLINE_SLOTS.parts,
   heatmap: HEATMAP_SLOTS.parts,
+  pivot: PIVOT_SLOTS.parts,
+  columnPicker: COLUMN_PICKER_SLOTS.parts,
   toast: TOAST_SLOTS.parts,
   fab: FAB_SLOTS.parts,
   edgetab: EDGE_TAB_SLOTS.parts,

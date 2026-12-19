@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (201)
+  // Componentes, contextos y constantes con prefijo Kapi (203)
   "KapiAccessCard",
   "KapiActionList",
   "KapiAccordion",
@@ -104,6 +104,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiHeadingAnchor",
   "KapiEventCalendar",
   "KapiHeatmap",
+  "KapiPivot",
+  "KapiColumnPicker",
   "KapiHighlight",
   "KapiIconButton",
   "KapiIconTile",
@@ -266,7 +268,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (98)
+  // Textos y valores por defecto (100)
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -308,6 +310,8 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILTER_CHIPS_LABELS",
   "DEFAULT_EVENT_CALENDAR_LABELS",
   "DEFAULT_HEATMAP_LABELS",
+  "DEFAULT_PIVOT_LABELS",
+  "DEFAULT_COLUMN_PICKER_LABELS",
   "DEFAULT_HEADING_ANCHOR_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
@@ -399,7 +403,9 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (101)
+  // Helpers y lógica pura (103)
+  "pivotData",
+  "applyColumnFilters",
   "deriveNav",
   "findNavPath",
   "firstLeaf",
@@ -558,7 +564,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (812)
+  // Tipos y componentes con prefijo Kapi (836)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -869,6 +875,30 @@ const PUBLIC_TYPE_NAMES = [
   "KapiEventCalendarView",
   "KapiHeadingAnchorLabels",
   "KapiHeadingAnchorProps",
+  "KapiColumnDateFilter",
+  "KapiColumnFilter",
+  "KapiColumnNumberFilter",
+  "KapiColumnOptionsFilter",
+  "KapiColumnPickerClassNames",
+  "KapiColumnPickerColumn",
+  "KapiColumnPickerItem",
+  "KapiColumnPickerLabels",
+  "KapiColumnPickerOption",
+  "KapiColumnPickerProps",
+  "KapiColumnPickerType",
+  "KapiColumnTextFilter",
+  "KapiPivotClassNames",
+  "KapiPivotColumn",
+  "KapiPivotDataOptions",
+  "KapiPivotDimension",
+  "KapiPivotHeaderCell",
+  "KapiPivotLabels",
+  "KapiPivotMeasure",
+  "KapiPivotProps",
+  "KapiPivotResult",
+  "KapiPivotRow",
+  "KapiPivotValue",
+  "KapiPivotZone",
   "KapiHeatmapClassNames",
   "KapiHeatmapLabels",
   "KapiHeatmapProps",

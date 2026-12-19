@@ -93,6 +93,7 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/data/KapiEventCalendar.css::.kapi-evcal__dot": "glyph",
   "components/data/KapiEventCalendar.css::.kapi-evcal__ev--sigue": "wcag-target",
   "components/data/KapiEventCalendar.css::button.kapi-evcal__ev": "wcag-target",
+  "components/data/KapiPivot.css::.kapi-pivot__toggle": "wcag-target",
   "components/data/KapiEventCalendar.css::.kapi-evcal__more": "wcag-target",
   "components/data/KapiEventCalendar.css::button.kapi-evcal__daynum": "wcag-target",
   "components/data/KapiEventCalendar.css::button.kapi-evcal__mini-day": "wcag-target",

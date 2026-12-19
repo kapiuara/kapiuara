@@ -42,6 +42,8 @@ const FabDemo = view(() => import("./views/FeedbackDemo"), "FabDemo");
 const TourDemo = view(() => import("./views/FeedbackDemo"), "TourDemo");
 const ChartsDemo = view(() => import("./views/ChartsDemo"), "ChartsDemo");
 const HeatmapDemo = view(() => import("./views/HeatmapDemo"), "HeatmapDemo");
+const PivotDemo = view(() => import("./views/PivotDemo"), "PivotDemo");
+const ColumnPickerDemo = view(() => import("./views/PivotDemo"), "ColumnPickerDemo");
 const PartsDemo = view(() => import("./views/PartsDemo"), "PartsDemo");
 const EventCalendarDemo = view(() => import("./views/EventCalendarDemo"), "EventCalendarDemo");
 const LineChartDemo = view(() => import("./views/LineChartDemo"), "LineChartDemo");
@@ -182,6 +184,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> },
       { id: "graficos-dispersion", label: "Gráficos: dispersión", render: () => <ScatterChartDemo /> },
       { id: "graficos-mapa", label: "Gráficos: mapa de calor", render: () => <HeatmapDemo /> },
+      { id: "tabla-dinamica", label: "Tabla dinámica", render: () => <PivotDemo /> },
+      { id: "elegir-columnas", label: "Elegir columnas", render: () => <ColumnPickerDemo /> },
       { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> },
       { id: "calendario-eventos", label: "Calendario de eventos", render: () => <EventCalendarDemo /> }
     ]

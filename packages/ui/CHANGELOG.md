@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+## 2.42.0 — 2026-12-19
+
+### Agregado
+
+- **`KapiPivot`:** tabla dinámica. Los campos se reparten en Filas, Columnas, Medidas y Filtros, arrastrando, con el botón «+» de cada campo o desde el propio chip, que es el camino del teclado y del teléfono. El encabezado se agrupa por nivel, las filas se abren y cierran con su subtotal, y el total, el encabezado y la primera columna quedan fijos. Con muchas filas dibuja sólo las que se ven, y con más de `maxColumns` columnas recorta y lo avisa. Una clave de `value` que ya no existe se ignora, así un enlace viejo no rompe la pantalla.
+- **`pivotData`:** la misma cuenta sin la tabla, para exportarla. Recorre los datos una sola vez. `toolbarActions` como función recibe ese resultado.
+- **`KapiColumnPicker`:** elegir las columnas de un listado, ordenarlas y filtrarlas en el mismo lugar. Cada chip dice su filtro («Año: 2025, 2026») y al tocarlo abre el de su tipo: texto, número, fecha u opciones.
+- **`applyColumnFilters`:** aplica ese resultado a las filas. El texto ignora mayúsculas y acentos, y los dos extremos de un rango entran.
+- **`rowGap` y `columnGap` en `KapiGrid` y `KapiCluster`.** Una salida explícita para el caso en que los dos ejes no significan lo mismo: los datos de un acta, donde entre filas es el mismo dato continuando y entre columnas son datos distintos (6px de fila, 16px de columna). Mismo tipo que `gap` (`KapiGap`: nombre de la escala, número en px o largo CSS), y pisan a `gap` **sólo en su eje**: con `gap="md" rowGap="xs"` las columnas quedan en `md` y las filas en `xs`. Un eje sin valor propio ni `gap` sigue con el de `density` o el del contexto, no con el del otro eje.
+- **El default no se mueve.** Sin las props nuevas el estilo que se escribe es el mismo de antes (un solo `gap`). Con ellas se escriben las dos longhands y nunca el atajo, para que React no avise al re-renderizar.
+- **Por qué no `gap={{ row, column }}`.** `gap` ya es una unión de tres tipos; sumarle un objeto empeora los mensajes de TypeScript y el Playground del demo, que arma un control por prop desde la doc generada, no sabría qué hacer con él. Y los nombres son los de CSS.
+- **En la grilla por `columns` y en `responsive`,** `--kapi-grid-gap` sigue siendo el de las **columnas** (con él se calculan los `offset` de `KapiCol` y cuántas columnas entran), y las filas van en `--kapi-grid-row-gap`, que no se hereda a una grilla anidada.
+- **Un `gap` de dos valores (`"4px 8px"`) no se combina** con `rowGap`/`columnGap`: una longhand no lo acepta.
+- **Fuera de alcance, a propósito:** `KapiStack` y `KapiCenter` no los llevan (una pila no tiene eje de columnas y `KapiCenter` no salta de línea: una prop que no hace nada es el mismo defecto silencioso que `gap="4"`), `KapiSplit` tiene un solo eje y `KapiMasonry` pone la separación vertical con el `margin-bottom` de cada ítem, así que un `rowGap` tocaría el cálculo del empaque: queda como tarea aparte.
+
+### Corregido
+
+- **Elegir en un `KapiSelect`, un menú o un autocompletado dentro de un `KapiPopover` cerraba el popover.** Su lista se dibuja fuera de él, y tocarla contaba como un clic afuera. Ahora lo que se abre desde adentro de una capa es parte de ella; un clic afuera de las dos las cierra a las dos.
+
+### Gates
+
+- **`gapSource.test.ts` ahora mira `rowGap` y `columnGap`.** `\bgap` no encuentra el `gap` dentro de `rowGap`, así que sin nombrarlos en `LENGTH_PROPS` el gate no los veía. Verificado mutando: un `rowGap="4"` en el demo lo pone en rojo.
+
 ## 2.41.0 — 2026-12-18
 
 ### Agregado
