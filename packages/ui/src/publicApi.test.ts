@@ -403,8 +403,9 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (103)
+  // Helpers y lógica pura (104)
   "pivotData",
+  "cleanPivotValue",
   "applyColumnFilters",
   "deriveNav",
   "findNavPath",

@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.44.0 — 2026-12-19
+
+### Agregado
+
+- **`KapiColumnPicker`: «es distinto de» en columnas de números.** El filtro es `{ not: 7 }` y deja pasar las filas sin dato, igual que en el texto. El tipo `KapiColumnPickerLabels` suma la clave `number`.
+- **`cleanPivotValue` es pública**, también desde `@kapiuara/ui/logic`: deja una configuración de `KapiPivot` sin repetidos, sin claves que ya no existen y sin un orden que ya no corresponde.
+
+### Gates
+
+- El arnés de capturas vuelve a medir hasta que el alto se asienta también después de agrandar la ventana. Con el CI cargado sacaba, cada tanto, una segunda foto de más.
+
 ## 2.43.0 — 2026-12-19
 
 ### Agregado

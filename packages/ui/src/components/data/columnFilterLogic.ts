@@ -9,8 +9,12 @@ export type KapiColumnTextOperator =
   "contains" | "equals" | "notEquals" | "startsWith" | "endsWith" | "empty";
 /** Filtro de texto. `notEquals` deja pasar las filas sin dato. */
 export type KapiColumnTextFilter = { op: KapiColumnTextOperator; value?: string | undefined };
-/** Filtro de número, con los dos extremos incluidos. */
-export type KapiColumnNumberFilter = { from?: number | undefined; to?: number | undefined };
+/** Filtro de número: un rango con los dos extremos incluidos, o distinto de `not` (pasan las filas sin dato). */
+export type KapiColumnNumberFilter = {
+  from?: number | undefined;
+  to?: number | undefined;
+  not?: number | undefined;
+};
 /** Filtro de fecha (`YYYY-MM-DD`), con los dos días incluidos. */
 export type KapiColumnDateFilter = { from?: string | undefined; to?: string | undefined };
 /** Filtro de opciones: pasa la fila que tenga alguna. Una lista vacía no filtra. */
@@ -96,6 +100,8 @@ export const columnFilterTest = (type: KapiColumnPickerType, filter?: KapiColumn
   if ("op" in filter || "values" in filter) return null;
   const { from, to } = filter;
   if (type === "number") {
+    const not = "not" in filter ? filter.not : undefined;
+    if (typeof not === "number") return (v) => text(v).trim() === "" || Number(v) !== not;
     const low = typeof from === "number" ? from : -Infinity;
     const high = typeof to === "number" ? to : Infinity;
     if (low === -Infinity && high === Infinity) return null;

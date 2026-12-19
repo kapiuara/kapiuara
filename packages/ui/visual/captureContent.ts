@@ -138,9 +138,10 @@ export const captureContent = async (
     const paso = sh - ch;
     const vp = page.viewportSize()!;
     await page.setViewportSize({ width: vp.width, height: vp.height + paso });
-    await asentar(page);
     crecido += paso;
-    ({ ch, sh } = await main.evaluate((el) => ({ ch: el.clientHeight, sh: el.scrollHeight })));
+    // Asentado, como la primera medida: con el CI cargado una sola lectura devolvió el alto de antes
+    // de agrandar y salió una segunda foto de más (corrida 50459841265, `rtl-data-paginacion-p2`).
+    ({ ch, sh } = await medirAsentado(page, main));
   }
 
   const cuantas = Math.min(Math.max(1, Math.ceil(sh / ch)), MAX_PANTALLAS);

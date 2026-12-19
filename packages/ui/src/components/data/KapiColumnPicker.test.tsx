@@ -111,6 +111,18 @@ describe("KapiColumnPicker", () => {
     expect(onChange).toHaveBeenLastCalledWith([{ key: "nota" }]);
   });
 
+  it("número: «es distinto de» pide un solo número", async () => {
+    const { user, onChange } = setup([{ key: "nota" }]);
+    await user.click(chip("Nota"));
+    await user.click(screen.getByRole("combobox", { name: "Cómo comparar" }));
+    await user.click(screen.getByRole("option", { name: "es distinto de" }));
+    expect(chip("Nota")).toHaveTextContent(/^Nota$/);
+    await user.type(screen.getByRole("spinbutton", { name: "Número" }), "7.5");
+    expect(onChange).toHaveBeenLastCalledWith([{ key: "nota", filter: { not: 7.5 } }]);
+    expect(chip("Nota")).toHaveTextContent("Nota: es distinto de 7,5");
+    expect(screen.queryByRole("spinbutton", { name: "Desde" })).not.toBeInTheDocument();
+  });
+
   it("un operador que esta versión no conoce no se escribe en el chip", () => {
     setup([{ key: "nombre", filter: { op: "otro", value: "ana" } as never }]);
     expect(chip("Nombre")).toHaveTextContent(/^Nombre$/);

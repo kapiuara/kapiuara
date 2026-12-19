@@ -41,6 +41,12 @@ describe("applyColumnFilters", () => {
     expect(ids("alta", { op: "empty" })).toEqual([4]);
   });
 
+  it("número: distinto de deja pasar las filas sin dato, y sin número no filtra", () => {
+    expect(ids("nota", { not: 4 })).toEqual([1, 3, 4]);
+    expect(ids("nota", { not: 0 })).toEqual([1, 2, 4]);
+    expect(ids("nota", { not: undefined })).toEqual(all);
+  });
+
   it("un operador que no existe no filtra", () => {
     expect(ids("nombre", { op: "otro", value: "ana" } as unknown as KapiColumnFilter)).toEqual(all);
     expect(ids("nombre", { op: "toString", value: "ana" } as unknown as KapiColumnFilter)).toEqual(all);
