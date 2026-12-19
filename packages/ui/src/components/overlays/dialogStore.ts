@@ -43,9 +43,11 @@ type ConfirmWithInput = ConfirmAction & {
   input: KapiConfirmInput;
 };
 
-type ConfirmWithoutInput = { [K in keyof ConfirmAction]?: ConfirmAction[K] | undefined } & {
+type ConfirmWithoutInput = {
   /** Sin campo de texto. */
   input?: undefined;
+  /** Acción al confirmar, con las mismas reglas que con `input`. Se llama sin argumentos: no hay texto. */
+  onConfirm?: (() => unknown | Promise<unknown>) | undefined;
 };
 
 /** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */

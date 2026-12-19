@@ -376,6 +376,15 @@ describe("kapiConfirm · input y secondaryAction", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it("sin campo de texto, onConfirm se llama sin argumentos", async () => {
+    const { store, user } = setup();
+    const onConfirm = vi.fn();
+    const result = ask(store, { title: "¿Borrar?", onConfirm });
+    await user.click(screen.getByRole("button", { name: /Sí/ }));
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm.mock.calls).toEqual([[]]);
+  });
+
   it("mientras corre la secundaria, el spinner está en su botón y, si falla, se puede reintentar", async () => {
     const { store, user } = setup();
     let fail!: (error: Error) => void;

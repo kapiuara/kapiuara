@@ -115,7 +115,13 @@ const ConfirmDialog = ({
     );
   };
 
-  const { onConfirm, secondaryAction } = options;
+  const { secondaryAction } = options;
+  // Sin `input` la acción va sin argumentos: un `""` pisaría el valor por defecto de su parámetro.
+  const confirm = (value: string) => {
+    if (options.input) return run(() => options.onConfirm(value), true);
+    const { onConfirm } = options;
+    return run(onConfirm && (() => onConfirm()), true);
+  };
 
   return (
     <KapiConfirm
@@ -135,7 +141,7 @@ const ConfirmDialog = ({
           onClick: (value) => run(() => secondaryAction.onClick(value), false)
         }
       }
-      onConfirm={(value) => run(onConfirm && (() => onConfirm(value)), true)}
+      onConfirm={confirm}
       onClose={() => onSettle(false)}
     />
   );
