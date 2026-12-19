@@ -307,7 +307,9 @@ export function KapiPivot({
   const summaryOf = (key: string): string => {
     const chosen = value.filters[key] ?? [];
     if (chosen.length === 0) return tx.all;
-    const count = tx.selectedCount(chosen.length, filterValues.get(key)?.length ?? chosen.length);
+    // Un valor guardado puede no estar en los datos (todavía cargan, o ya no existe): también cuenta.
+    const all = new Set([...(filterValues.get(key) ?? []).map((v) => v.id), ...chosen]);
+    const count = tx.selectedCount(chosen.length, all.size);
     if (chosen.length > SUMMARY_MAX) return count;
     return `${chosen.map((v) => (v === "" ? tx.emptyValue : v)).join(", ")} (${count})`;
   };

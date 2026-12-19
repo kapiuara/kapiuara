@@ -238,6 +238,11 @@ describe("KapiPivot · filtros", () => {
   });
 });
 
+it("un filtro guardado que no está en los datos no cuenta más que el total", () => {
+  setup({ data: [], defaultValue: { ...BASE, filters: { tipo: ["Libre"] } } });
+  expect(chip("Filtros", "Tipo")).toHaveTextContent("Tipo: Libre (1 de 1)");
+});
+
 describe("KapiPivot · arrastre", () => {
   const original = document.elementFromPoint;
   afterEach(() => {

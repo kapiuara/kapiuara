@@ -111,6 +111,11 @@ describe("KapiColumnPicker", () => {
     expect(onChange).toHaveBeenLastCalledWith([{ key: "nota" }]);
   });
 
+  it("un operador que esta versión no conoce no se escribe en el chip", () => {
+    setup([{ key: "nombre", filter: { op: "otro", value: "ana" } as never }]);
+    expect(chip("Nombre")).toHaveTextContent(/^Nombre$/);
+  });
+
   it("las comillas del chip se cambian desde labels, y cada comparación se escribe", () => {
     setup([{ key: "nombre", filter: { op: "startsWith", value: "ana" } }], {
       labels: { quote: (text) => `"${text}"` }
