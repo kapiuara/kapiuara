@@ -23,7 +23,7 @@ export { DIRECT_LABEL_MAX_BARS } from "./barChartLogic";
 export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
 export { KapiPivot, DEFAULT_PIVOT_LABELS } from "./KapiPivot";
 export type { KapiPivotClassNames, KapiPivotLabels, KapiPivotProps } from "./KapiPivot";
-export { pivotData } from "./pivotLogic";
+export { cleanPivotValue, pivotData } from "./pivotLogic";
 export type {
   KapiPivotColumn,
   KapiPivotDataOptions,

@@ -56,6 +56,8 @@ export type KapiColumnPickerLabels = {
   isEmpty: string;
   /** Nombre del campo con el texto buscado. */
   text: string;
+  /** Nombre del campo con el número de «es distinto de». */
+  number: string;
   from: string;
   to: string;
   /** Cómo se cita en el chip el texto buscado. */
@@ -83,6 +85,7 @@ export const DEFAULT_COLUMN_PICKER_LABELS: KapiColumnPickerLabels = {
   between: "está entre",
   isEmpty: "está vacío",
   text: "Texto",
+  number: "Número",
   from: "Desde",
   to: "Hasta",
   quote: (text) => `«${text}»`,
@@ -190,6 +193,8 @@ export function KapiColumnPicker({
       if (filter.op === "empty") return tx.isEmpty;
       return `${tx[filter.op]} ${tx.quote(filter.value?.trim() ?? "")}`;
     }
+    if ("not" in filter && typeof filter.not === "number")
+      return `${tx.notEquals} ${formatDataValue(filter.not, locale)}`;
     const write = (v: string | number | undefined) =>
       typeof v === "number" ? formatDataValue(v, locale) : day(v);
     const from = write(filter.from);
@@ -351,11 +356,20 @@ const FilterEditor = ({
   const range: { from?: string | number | undefined; to?: string | number | undefined } =
     filter && !("op" in filter) && !("values" in filter) ? filter : {};
   const setEnd = (end: "from" | "to", next: string | number | undefined) => {
-    const { [end]: _old, ...others } = range;
+    const { from, to } = range;
+    const others =
+      end === "from" ? { ...(to !== undefined && { to }) } : { ...(from !== undefined && { from }) };
     const changed = next === undefined ? others : { ...others, [end]: next };
     onChange(Object.keys(changed).length > 0 ? (changed as KapiColumnFilter) : undefined);
   };
   const empty = filter !== undefined && "op" in filter && filter.op === "empty";
+  // Un `not` vacío junto a un rango (un filtro guardado) no filtra: manda el rango, como en la lógica.
+  const not =
+    filter &&
+    "not" in filter &&
+    (typeof filter.not === "number" || (filter.from === undefined && filter.to === undefined))
+      ? filter
+      : undefined;
   return (
     <>
       <KapiSelect
@@ -364,15 +378,28 @@ const FilterEditor = ({
         searchable={false}
         options={[
           { value: "between", label: tx.between },
+          ...(column.type === "number" ? [{ value: "not" as const, label: tx.notEquals }] : []),
           { value: "empty", label: tx.isEmpty }
         ]}
-        value={empty ? "empty" : "between"}
+        value={empty ? "empty" : not ? "not" : "between"}
         onChange={(op) => {
           if (op === "empty") onChange({ op });
-          else if (empty) onChange(undefined);
+          else if (op === "not") onChange({ not: undefined });
+          else if (empty || not) onChange(undefined);
         }}
       />
-      {!empty && (
+      {not && (
+        <KapiInput
+          size="sm"
+          type="number"
+          step="any"
+          aria-label={tx.number}
+          placeholder={tx.number}
+          value={not.not ?? ""}
+          onChange={(e) => onChange({ not: e.target.value === "" ? undefined : Number(e.target.value) })}
+        />
+      )}
+      {!empty && !not && (
         <div className="kapi-colpicker__range">
           {(["from", "to"] as const).map((end) => {
             const at = range[end];
