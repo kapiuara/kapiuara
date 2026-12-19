@@ -376,6 +376,28 @@ describe("kapiConfirm · input y secondaryAction", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it("mientras corre la secundaria, el spinner está en su botón y, si falla, se puede reintentar", async () => {
+    const { store, user } = setup();
+    let fail!: (error: Error) => void;
+    const onClick = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValueOnce(undefined);
+    const result = ask(store, { title: "¿Aprobar?", secondaryAction: { label: "Devolver", onClick } });
+    const secondary = screen.getByRole("button", { name: /Devolver/ });
+    const main = screen.getByRole("button", { name: /Sí/ });
+    await user.click(secondary);
+    expect(secondary).toHaveAttribute("aria-busy", "true");
+    expect(main).not.toHaveAttribute("aria-busy", "true");
+    expect(main).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await act(async () => fail(new Error("Sin conexión")));
+    expect(screen.getByRole("alert")).toHaveTextContent("Sin conexión");
+    await user.click(screen.getByRole("button", { name: /Devolver/ }));
+    await expect(result).resolves.toBe(false);
+  });
+
   it("el texto de una confirmación no pasa a la siguiente", async () => {
     const { store, user } = setup();
     void ask(store, { title: "Primera", input: { label: "Motivo" }, onConfirm: vi.fn() });

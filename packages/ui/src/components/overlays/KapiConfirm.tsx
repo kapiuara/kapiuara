@@ -83,7 +83,7 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
   /** Textos fijos (clave `confirm`). */
   labels?: KapiLabelsOverride<KapiConfirmLabels> | undefined;
   /**
-   * Acción en curso: spinner en el botón de confirmar, los dos botones deshabilitados y ningún
+   * Acción en curso: spinner en el botón de confirmar, todos los botones deshabilitados y ningún
    * cierre (Escape, fondo, X). Default false.
    */
   loading?: boolean | undefined;
@@ -96,9 +96,10 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
   input?: KapiConfirmInput | undefined;
   /**
    * Segunda salida, entre Cancelar y Confirmar. Comparte el `input` con la principal (y su
-   * `required`), y se deshabilita con `loading`.
+   * `required`). Su `loading` es el de esta acción: el spinner va en este botón y todo lo demás se
+   * deshabilita, igual que con el `loading` de la principal.
    */
-  secondaryAction?: KapiConfirmSecondaryAction | undefined;
+  secondaryAction?: (KapiConfirmSecondaryAction & { loading?: boolean | undefined }) | undefined;
   /** Click en el botón de confirmar. Recibe el texto de `input`, sin espacios en los extremos (`""` sin campo). */
   onConfirm: (value: string) => void;
   /** Clases por parte: `classNames={{ title: "mi-titulo" }}`. Se suman a las propias. La tarjeta se retoca con `className`. */
@@ -139,8 +140,10 @@ export const KapiConfirm = ({
   const picked = tone ?? "question";
   const known: KapiConfirmTone = picked in TONES ? (picked as KapiConfirmTone) : "question";
   const { Icon, button } = TONES[known];
+  // Cualquiera de las dos acciones en curso traba el diálogo; el spinner va en el botón de la que corre.
+  const busy = loading || secondaryAction?.loading === true;
   // Con una acción en curso ningún pedido de cierre llega al padre.
-  const requestClose: (reason: KapiCloseReason) => void = loading ? () => {} : onClose;
+  const requestClose: (reason: KapiCloseReason) => void = busy ? () => {} : onClose;
 
   const [text, setText] = useState("");
   const [missing, setMissing] = useState(false);
@@ -157,7 +160,7 @@ export const KapiConfirm = ({
   /* El botón no se deshabilita con el campo vacío: un botón apagado no dice qué falta. Al apretarlo se
      marca el campo, con su motivo, y el foco vuelve ahí. */
   const submit = (action: (value: string) => unknown) => {
-    if (loading) return;
+    if (busy) return;
     if (isConfirmInputMissing(input, text)) {
       setMissing(true);
       fieldRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
@@ -173,7 +176,7 @@ export const KapiConfirm = ({
     label: input.label,
     required: input.required,
     maxLength: input.maxLength,
-    readOnly: loading,
+    readOnly: busy,
     error: missing ? tx.required : undefined,
     value: text,
     "data-autofocus": true
@@ -190,23 +193,32 @@ export const KapiConfirm = ({
       aria-labelledby={titleId}
       open={open}
       onClose={requestClose}
-      closeOnEscape={!loading}
-      closeOnBackdrop={!loading}
+      closeOnEscape={!busy}
+      closeOnBackdrop={!busy}
       footer={
         <>
           <KapiButton
             data-autofocus={input ? undefined : true}
-            disabled={loading}
+            disabled={busy}
             onClick={() => onClose("cancel")}
           >
             {cancelLabel ?? tx.cancel}
           </KapiButton>
           {secondaryAction && (
-            <KapiButton disabled={loading} onClick={() => submit(secondaryAction.onClick)}>
+            <KapiButton
+              disabled={loading}
+              loading={secondaryAction.loading}
+              onClick={() => submit(secondaryAction.onClick)}
+            >
               {secondaryAction.label}
             </KapiButton>
           )}
-          <KapiButton tone={button} loading={loading} onClick={() => submit(onConfirm)}>
+          <KapiButton
+            tone={button}
+            disabled={busy && !loading}
+            loading={loading}
+            onClick={() => submit(onConfirm)}
+          >
             {confirmLabel ?? tx[known]}
           </KapiButton>
         </>

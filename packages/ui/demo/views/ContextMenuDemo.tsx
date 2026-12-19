@@ -54,7 +54,7 @@ const longItems = (prefix: string, count: number): KapiMenuItem[] =>
     onClick: () => {}
   }));
 
-/** Menú largo con un submenú, también largo. El botón de menú scrollea en los dos niveles; el contextual sólo en el submenú. */
+/** Menú largo con un submenú, también largo. El botón de menú y el contextual scrollean en los dos niveles. */
 const useLongItems = (rootCount: number): KapiMenuItem[] => [
   ...longItems("Acción", rootCount),
   { id: "more", label: "Más opciones", items: longItems("Opción", 24) }
@@ -65,7 +65,7 @@ export const ContextMenuDemo = () => {
   const [longMenu, setLongMenu] = useState<{ x: number; y: number } | null>(null);
   const richItems = useRichItems();
   const longList = useLongItems(24);
-  const longContextList = useLongItems(4);
+  const longContextList = useLongItems(24);
   const scrollRef = useDragScroll({ onMenu: (x, y) => setMenu({ x, y }) });
 
   return (

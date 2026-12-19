@@ -2167,7 +2167,7 @@ const ok = await kapiConfirm({
   una sola línea, Enter confirma. Si la acción falla, el texto queda para reintentar. Para más de un campo va un
   `KapiModal`.
 - `secondaryAction` (`{ label, onClick }`): una segunda salida entre Cancelar y Confirmar. `onClick` recibe el mismo
-  texto y corre con las mismas reglas que `onConfirm`, pero la promesa da **`false`**: `true` es sólo la principal.
+  texto y corre con las mismas reglas que `onConfirm` (el spinner sale en su propio botón), pero la promesa da **`false`**: `true` es sólo la principal.
 
 ```tsx
 await kapiConfirm({

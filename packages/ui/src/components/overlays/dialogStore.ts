@@ -27,8 +27,8 @@ type ConfirmBaseOptions = {
 /** La acción de `kapiConfirm()`. Aparte para que su documentación no se repita en las dos formas. */
 type ConfirmAction = {
   /**
-   * Acción al confirmar. Mientras corre, el botón de confirmar muestra un spinner, los dos
-   * botones quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
+   * Acción al confirmar. Mientras corre, su botón muestra un spinner, todos los botones
+   * quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
    * la promesa de `kapiConfirm` da `true`; si rechaza, el diálogo sigue abierto con el error
    * adentro y se puede reintentar o cancelar. La promesa tiene que terminar: mientras corre no hay
    * forma de cerrar el diálogo. `kapiCloseDialogs()` lo cierra igual y resuelve `false`, pero la

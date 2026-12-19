@@ -21,7 +21,7 @@
 
 ### Migración
 
-Un `KapiSelect variant="chip"` que ya pasaba `size` cambia de alto, porque antes la prop no hacía nada. Los tipos `KapiConfirmLabels` y `KapiChecklistLabels` suman claves: sólo afecta a quien arma el objeto **completo** con ese tipo; `labels={{ … }}` y el locale siguen siendo parciales.
+Un `KapiSelect variant="chip"` que ya pasaba `size` cambia de alto, porque antes la prop no hacía nada. En `KapiSearchChip`, `size` era el atributo nativo del `<input>` (ancho en caracteres) y ahora es el alto del control: quien lo usaba así fija el ancho con `className`. Los tipos `KapiConfirmLabels` y `KapiChecklistLabels` suman claves: sólo afecta a quien arma el objeto **completo** con ese tipo; `labels={{ … }}` y el locale siguen siendo parciales.
 
 ## 2.40.0 — 2026-12-18
 

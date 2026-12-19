@@ -40,9 +40,9 @@ export type KapiChecklistLabels = {
   search: string;
   /** Placeholder del buscador. */
   searchPlaceholder: string;
-  /** Botón que marca todos los ítems visibles. */
+  /** Botón que marca todos los ítems que pasan la búsqueda. */
   selectAll: string;
-  /** Botón que desmarca todos los ítems visibles. */
+  /** Botón que desmarca todos los ítems que pasan la búsqueda. */
   clearAll: string;
   /** Aviso cuando la búsqueda no encuentra nada. */
   empty: string;
@@ -141,7 +141,7 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
    * coincidencias. "Marcar todo" y Ctrl/Cmd + A alcanzan también a los plegados.
    */
   collapse?: number | undefined;
-  /** Muestra "Marcar todo" y "Desmarcar todo" (actúan sobre los ítems visibles). */
+  /** Muestra "Marcar todo" y "Desmarcar todo" (actúan sobre todo lo que pasa la búsqueda, plegado o no). */
   selectAll?: boolean | undefined;
   /** Shift + click y Shift + Espacio marcan el tramo desde el último ítem alternado. Default `true`. */
   rangeSelect?: boolean | undefined;
