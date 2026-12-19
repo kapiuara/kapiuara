@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Inbox, SearchX } from "lucide-react";
-import { KapiButton, KapiEmpty } from "@kapiuara/ui";
+import { KapiButton, KapiEmpty, KapiTable } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
@@ -47,6 +47,23 @@ export const EmptyDemo = () => (
     <div className="kapi-card">
       <KapiEmpty title="No hay nada para mostrar" />
     </div>
+
+    <SectionTitle>Dentro de una tabla</SectionTitle>
+    <KapiTable<{ id: number; curso: string; docente: string; cupo: number }>
+      rows={[]}
+      keyField="id"
+      columns={[
+        { key: "curso", label: "Curso" },
+        { key: "docente", label: "Docente" },
+        { key: "cupo", label: "Cupo" }
+      ]}
+      emptyMessage={
+        <KapiEmpty
+          title="Sin cursos"
+          description="No hay cursos en el período elegido. Prueba con otro período o quita alguno de los filtros aplicados."
+        />
+      }
+    />
 
     <SectionTitle>Error con reintento</SectionTitle>
     <div className="kapi-card">
