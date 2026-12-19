@@ -356,12 +356,20 @@ const FilterEditor = ({
   const range: { from?: string | number | undefined; to?: string | number | undefined } =
     filter && !("op" in filter) && !("values" in filter) ? filter : {};
   const setEnd = (end: "from" | "to", next: string | number | undefined) => {
-    const { [end]: _old, ...others } = range;
+    const { from, to } = range;
+    const others =
+      end === "from" ? { ...(to !== undefined && { to }) } : { ...(from !== undefined && { from }) };
     const changed = next === undefined ? others : { ...others, [end]: next };
     onChange(Object.keys(changed).length > 0 ? (changed as KapiColumnFilter) : undefined);
   };
   const empty = filter !== undefined && "op" in filter && filter.op === "empty";
-  const not = filter && "not" in filter ? filter : undefined;
+  // Un `not` vacío junto a un rango (un filtro guardado) no filtra: manda el rango, como en la lógica.
+  const not =
+    filter &&
+    "not" in filter &&
+    (typeof filter.not === "number" || (filter.from === undefined && filter.to === undefined))
+      ? filter
+      : undefined;
   return (
     <>
       <KapiSelect

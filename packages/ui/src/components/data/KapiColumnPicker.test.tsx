@@ -123,6 +123,25 @@ describe("KapiColumnPicker", () => {
     expect(screen.queryByRole("spinbutton", { name: "Desde" })).not.toBeInTheDocument();
   });
 
+  it("número: borrar el número no filtra, y volver a «está entre» saca el filtro", async () => {
+    const { user, onChange } = setup([{ key: "nota", filter: { not: 7 } }]);
+    await user.click(chip("Nota"));
+    await user.clear(screen.getByRole("spinbutton", { name: "Número" }));
+    expect(chip("Nota")).toHaveTextContent(/^Nota$/);
+    await user.click(screen.getByRole("combobox", { name: "Cómo comparar" }));
+    await user.click(screen.getByRole("option", { name: "está entre" }));
+    expect(onChange).toHaveBeenLastCalledWith([{ key: "nota" }]);
+    expect(screen.getByRole("spinbutton", { name: "Desde" })).toBeInTheDocument();
+  });
+
+  it("número: un rango guardado con `not` vacío se edita como rango", async () => {
+    const { user, onChange } = setup([{ key: "nota", filter: { from: 1, to: 5, not: undefined } }]);
+    await user.click(chip("Nota"));
+    expect(screen.getByRole("spinbutton", { name: "Desde" })).toHaveValue(1);
+    await user.clear(screen.getByRole("spinbutton", { name: "Hasta" }));
+    expect(onChange.mock.lastCall![0]).toStrictEqual([{ key: "nota", filter: { from: 1 } }]);
+  });
+
   it("un operador que esta versión no conoce no se escribe en el chip", () => {
     setup([{ key: "nombre", filter: { op: "otro", value: "ana" } as never }]);
     expect(chip("Nombre")).toHaveTextContent(/^Nombre$/);
