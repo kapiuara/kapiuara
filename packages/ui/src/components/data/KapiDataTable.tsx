@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
+import type { KapiTextWeight } from "../display/textLogic";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -49,11 +50,14 @@ import {
   type KapiTableSortState
 } from "./tableLogic";
 import { useRowKeyWarning } from "./useRowKeyWarning";
+import { TableFooter } from "./KapiTableFooter";
+import { useDelayedBusy } from "../inputs/useDelayedBusy";
 import { useFitColumns } from "./useFitColumns";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
 import type {
   KapiTableColumn,
+  KapiTableFooterRow,
   KapiTableGetRowKey,
   KapiTableKey,
   KapiTableKeyField,
@@ -102,6 +106,25 @@ export type KapiDataTableProps<
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse. */
   rowHover?: boolean | undefined;
+  /**
+   * Filas del pie (totales) en un `<tfoot>`, igual que el `footer` de `KapiTable`. Como función recibe
+   * las filas en el orden en que se muestran. No se dibuja mientras `loading`.
+   */
+  footer?:
+    | ReadonlyArray<KapiTableFooterRow>
+    | ((rows: ReadonlyArray<T>) => ReadonlyArray<KapiTableFooterRow>)
+    | undefined;
+  /**
+   * Las filas a la vista quedaron viejas mientras llegan las nuevas (otra página, otro orden del
+   * servidor): se atenúan y la tabla avisa `aria-busy`, sin cambiarlas por el esqueleto de `loading`,
+   * que haría saltar el alto. A los 150 ms corre una barra fina en el borde de arriba.
+   */
+  stale?: boolean | undefined;
+  /**
+   * Grosor del texto de las celdas del cuerpo. Sin la prop quedan en seminegrita. No cambia la cabecera
+   * ni el pie; una columna con `weight` le gana.
+   */
+  cellWeight?: KapiTextWeight | undefined;
   /**
    * Debajo de 600px de ancho, cada fila se muestra como una tarjeta con "columna: valor". Las columnas
    * ordenables se ordenan con un único «Ordenar por» (select + botón de dirección) arriba de las tarjetas.
@@ -159,6 +182,9 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   card = false,
   density = "default",
   rowHover = false,
+  footer,
+  stale = false,
+  cellWeight,
   mobileCards = false,
   labels,
   sort,
@@ -224,6 +250,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   );
 
   const hasActions = Boolean(actions);
+  const footerRows = typeof footer === "function" ? footer(shownRows) : footer;
+  const staleBar = useDelayedBusy(stale);
   const hasRightPins = columns.some((c) => stickySideOf(c.sticky) === "right");
   /* Las fijas a la derecha se apilan después de Acciones, cuyo ancho depende de su contenido. */
   const actHeadRef = useRef<HTMLTableCellElement>(null);
@@ -332,10 +360,12 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
           card && "kapi-table-shell--card",
           fill && "kapi-table-shell--fill",
           mobileCards && "kapi-table-shell--cards",
+          stale && "kapi-table-shell--stale",
+          staleBar && "kapi-table-shell--busy",
           className
         )
       )}
-      aria-busy={loading || undefined}
+      aria-busy={stale || loading || undefined}
     >
       {/* La región vive siempre (un `role="status"` que aparece junto con su texto no siempre se
           anuncia); el texto sólo con las filas de esqueleto, que son `aria-hidden`. */}
@@ -379,7 +409,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
               density === "card" && "kapi-table2--card",
               rowHover && "kapi-table2--hover",
               !striped && "kapi-table2--plain",
-              fitColumns && "kapi-table2--fit"
+              fitColumns && "kapi-table2--fit",
+              cellWeight && `kapi-table2--weight-${cellWeight}`
             )
           )}
         >
@@ -441,6 +472,17 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
                 );
               })}
           </tbody>
+          {!loading && footerRows && footerRows.length > 0 && (
+            <TableFooter<T>
+              rows={footerRows}
+              columns={columns}
+              layout={layout}
+              widths={NO_WIDTHS}
+              selectable={false}
+              expandable={false}
+              hasActions={hasActions}
+            />
+          )}
         </table>
       </div>
     </div>

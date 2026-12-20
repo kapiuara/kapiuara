@@ -51,6 +51,8 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   visibleColumns: ReadonlyArray<KapiTableColumn<T>>;
   manualFilter: boolean;
   filterDebounce: number;
+  /** Selector de columna del buscador. */
+  filterColumnSelect: boolean;
   /** Filas que pasan el filtro y filas totales, para el "N de M". */
   shownCount: number;
   totalCount: number;
@@ -91,6 +93,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   visibleColumns,
   manualFilter,
   filterDebounce,
+  filterColumnSelect,
   busy,
   shownCount,
   totalCount,
@@ -196,6 +199,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
           value={filter}
           onChange={onFilterChange}
           columns={visibleColumns}
+          columnSelect={filterColumnSelect}
           count={manualFilter ? undefined : { shown: shownCount, total: totalCount }}
           loadDelay={manualFilter ? filterDebounce : 0}
           loading={busy}

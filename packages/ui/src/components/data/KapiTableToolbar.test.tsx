@@ -27,6 +27,7 @@ const renderToolbar = (props: Partial<ToolbarProps> = {}) => {
       visibleColumns={COLUMNS}
       manualFilter={false}
       filterDebounce={0}
+      filterColumnSelect
       shownCount={3}
       totalCount={3}
       content={undefined}

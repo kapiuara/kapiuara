@@ -441,7 +441,8 @@ export const DataDemo = () => {
           <code>KapiDataTable</code>: para mostrar datos. Usa las mismas columnas y estilos que{" "}
           <code>KapiTable</code> (orden, fijas, copiar, carga, vacío, acciones, tarjetas en celular), pero no
           carga selección, menús, filtro, columnas ni paginación: suma ~5 kB gzip contra ~25 kB de la tabla
-          completa.
+          completa. Acá con <code>cellWeight="regular"</code> (texto normal en vez de seminegrita) y un pie de
+          totales con <code>footer</code>; <code>stale</code> atenúa las filas mientras llegan las nuevas.
         </p>
         <KapiDataTable
           card
@@ -450,6 +451,17 @@ export const DataDemo = () => {
           maxHeight={360}
           mobileCards
           striped={false}
+          cellWeight="regular"
+          footer={(shown) => {
+            const notas = shown.flatMap((r) => (r.promedio === null ? [] : [r.promedio]));
+            const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
+            return [
+              [
+                { content: `Total: ${shown.length} personas`, colSpan: 4, header: true },
+                { content: media === null ? "—" : media.toFixed(1), column: "promedio" }
+              ]
+            ];
+          }}
           actions={() => (
             <KapiIconButton aria-label="Borrar" tone="danger" variant="ghost" icon={<Trash2 size={16} />} />
           )}
@@ -551,7 +563,9 @@ export const DataDemo = () => {
         <p className="demo-doc">
           Modo cliente: <code>pagination</code> con <code>mode: "client"</code> recibe las {big.length} filas
           y la tabla filtra, ordena y después corta la página. Un filtro nuevo vuelve a la página 1 y, si las
-          filas se achican, la página se acota sola.
+          filas se achican, la página se acota sola. Con <code>variant: "numbered"</code> el pie muestra los
+          números de página, y <code>filterColumnSelect={"{false}"}</code> deja el buscador sin el selector de
+          columna.
         </p>
         <KapiTable
           card
@@ -559,7 +573,13 @@ export const DataDemo = () => {
           rows={big}
           maxHeight={420}
           filterable
-          pagination={{ mode: "client", defaultPageSize: 10, pageSizeOptions: [10, 25, 50] }}
+          filterColumnSelect={false}
+          pagination={{
+            mode: "client",
+            defaultPageSize: 10,
+            pageSizeOptions: [10, 25, 50],
+            variant: "numbered"
+          }}
         />
       </>
     ),

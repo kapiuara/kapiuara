@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.46.0 — 2026-12-20
+
+### Agregado
+
+- **Paginación con números en `KapiTable`.** `pagination` (servidor y cliente) suma `variant: "numbered"`, que dibuja la tira de números de página en vez de «3 / 20», y `siblings` (páginas vecinas; 0 en pantalla angosta, como `KapiPagination`).
+- **Buscador sin selector de columna.** `KapiTableFilter` suma `columnSelect={false}` (y `columns` pasa a ser opcional), y `KapiTable` suma `filterColumnSelect={false}`: queda sólo el campo de texto, para una API que busca con un único parámetro (`q`).
+- **Grosor del texto de las celdas.** `cellWeight` en `KapiTable` y `KapiDataTable`, y `weight` en cada columna (`regular`, `medium`, `semibold`, `bold`; la columna le gana a la tabla). Sin las props quedan en seminegrita, como hasta ahora; no cambian la cabecera ni el pie.
+- **`KapiDataTable` suma `footer` y `stale`.** El pie de totales es el mismo de `KapiTable` (como función recibe las filas en el orden en que se muestran); `stale` atenúa las filas viejas y avisa `aria-busy` sin saltar de alto. La paginación y la selección siguen siendo de `KapiTable`.
+- **Ítems largos del panel.** `KapiPanelItem` con ícono pone el nombre completo como `title` del texto recortado, y suma `wrap` para pasarlo a dos líneas; `KapiNavPanel` suma `wrapLabels` para todos sus ítems.
+
 ## 2.45.0 — 2026-12-19
 
 ### Cambiado

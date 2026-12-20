@@ -13,6 +13,7 @@ import {
 import { RefreshCw } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
@@ -198,6 +199,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   onExpandedIdsChange,
   density = "default",
   rowHover = false,
+  cellWeight,
   columnToggle = false,
   columnVisibility,
   defaultColumnVisibility,
@@ -217,6 +219,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   onFilterChange,
   manualFilter = false,
   filterDebounce = 300,
+  filterColumnSelect = true,
   exportCsv,
   toolbar,
   toolbarActions,
@@ -399,6 +402,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   /** Filas que dibuja el cuerpo: la página en modo cliente; `rows` filtradas y ordenadas si no. */
   const bodyRows = clientView ? clientView.rows : sortedRows;
   /** Paginación normalizada para el pie, el contexto y la posición de cada fila. */
+  /** Como en `KapiPagination`: sin vecinos en pantalla angosta, así la tira de números no salta de línea. */
+  const narrowPager = useMediaQuery("(max-width: 767px)");
   const paging: KapiTablePagination | null = clientPaging
     ? {
         page: clientView?.info.page ?? 1,
@@ -412,7 +417,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             if (clientPageValue !== 1) setClientPage(1);
           }
         }),
-        showEdges: clientPaging.showEdges
+        showEdges: clientPaging.showEdges,
+        variant: clientPaging.variant,
+        siblings: clientPaging.siblings
       }
     : (serverPaging ?? null);
   // Página acotada (filas que se achicaron) o filtro nuevo: confirmar la página efectiva. Mientras
@@ -845,6 +852,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         visibleColumns={visibleColumns}
         manualFilter={manualFilter}
         filterDebounce={filterDebounce}
+        filterColumnSelect={filterColumnSelect}
         shownCount={sortedRows.length}
         totalCount={rows.length}
         content={toolbarContent}
@@ -898,7 +906,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             TABLE_SLOTS,
             "table",
             classNames,
-            `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}${fitColumns ? " kapi-table2--fit" : ""}`
+            `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}${fitColumns ? " kapi-table2--fit" : ""}${cellWeight ? ` kapi-table2--weight-${cellWeight}` : ""}`
           )}
         >
           <thead>
@@ -1062,6 +1070,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           pageSizeOptions={paging.pageSizeOptions}
           onPageSizeChange={paging.onPageSizeChange}
           showEdges={paging.showEdges ?? true}
+          variant={paging.variant ?? "range"}
+          siblings={paging.siblings ?? (narrowPager ? 0 : 1)}
           labels={text}
         />
       )}

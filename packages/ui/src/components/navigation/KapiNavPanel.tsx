@@ -35,6 +35,11 @@ export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlot
    * tocar el activo (botón o enlace: un enlace activo cierra sin llamar a `onSelect`). @default true
    */
   closeOnSelect?: boolean | undefined;
+  /**
+   * Los ítems con ícono pasan un texto largo a dos líneas en vez de recortarlo (ver `wrap` de
+   * `KapiPanelItem`). Sin esto, el texto recortado muestra el nombre completo al pasar el mouse.
+   */
+  wrapLabels?: boolean | undefined;
   /** Contenido extra debajo de la lista (filtros, ayudas). */
   children?: ReactNode;
 };
@@ -98,6 +103,7 @@ export const KapiNavPanel = <Id extends string = string>({
   title,
   listLabel,
   closeOnSelect = true,
+  wrapLabels = false,
   resolveToLeaf = true,
   children,
   open,
@@ -172,6 +178,7 @@ export const KapiNavPanel = <Id extends string = string>({
                   badgeTone={node.badgeTone}
                   badgeLabel={node.badgeLabel}
                   disabled={node.disabled}
+                  wrap={wrapLabels}
                   {...(node.render !== undefined
                     ? { render: node.render }
                     : node.href !== undefined
