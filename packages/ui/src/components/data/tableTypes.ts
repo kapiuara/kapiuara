@@ -3,7 +3,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
-import type { KapiMenuItemTone } from "../tone";
+import type { KapiMenuItemTone, KapiTone } from "../tone";
 import type { KapiTextWeight } from "../display/textLogic";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
@@ -55,6 +55,11 @@ type KapiTableColumnBase<T> = {
    * donde la sangría normal ocupa más que el contenido.
    */
   tight?: boolean | undefined;
+  /**
+   * Nivel de sangría de la celda en cada fila (0 = sin sangría; se acota a un entero ≥ 0): para un plan
+   * de cuentas o un estado contable en árbol. Cada nivel suma un paso de sangría al inicio.
+   */
+  indent?: ((row: T) => number) | undefined;
   /** Grosor del texto de las celdas de esta columna (no de su cabecera). Le gana a `cellWeight` de la tabla. */
   weight?: KapiTextWeight | undefined;
   /**
@@ -709,6 +714,12 @@ export type KapiTableRowHooks<T> = {
    * suyo (por ejemplo, no llama a `onRowClick`). `index` es la posición entre las filas que se ven.
    */
   getRowProps?: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
+  /**
+   * Tono de cada fila: `primary` (resaltada), `info`, `success`, `warning` y `danger` pintan el fondo
+   * suave del tono; `total` va en negrita con una línea arriba (subtotales y totales dentro del cuerpo).
+   * `undefined` deja la fila como siempre. La fila seleccionada conserva el color de selección.
+   */
+  rowTone?: ((row: T) => Exclude<KapiTone, "neutral"> | "total" | undefined) | undefined;
   /**
    * Dirección del detalle de cada fila. La celda principal (la primera columna visible, o
    * `linkColumn`) lleva un `<a href>` de verdad: Ctrl/Cmd o el botón del medio abren otra pestaña, y

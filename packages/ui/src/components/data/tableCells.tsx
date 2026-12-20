@@ -273,6 +273,15 @@ export const skeletonBar = <T,>(c: KapiTableColumn<T>, i: number, row: number) =
 };
 
 /** Celda de datos de una fila: clases y caja de la columna, offset fijo, etiqueta para tarjetas y copiar. */
+/** Nivel de sangría de la celda (`indent` de la columna), acotado a un entero ≥ 0. */
+const indentLevel = <T,>(c: KapiTableColumn<T>, row: T): number => {
+  const level = c.indent?.(row) ?? 0;
+  return Number.isFinite(level) ? Math.max(0, Math.floor(level)) : 0;
+};
+
+/** Clase del tono de la fila (`rowTone`). */
+export const rowToneClass = (tone: string | undefined) => (tone ? `kapi-row--${tone}` : undefined);
+
 export const bodyCell = <T,>(
   c: KapiTableColumn<T>,
   i: number,
@@ -297,9 +306,15 @@ export const bodyCell = <T,>(
     className={joinClasses(
       cellClass(c, i, layout),
       isBoundedColumn(c, widths) && "is-bounded",
-      cardHead && "kapi-cardhead"
+      cardHead && "kapi-cardhead",
+      indentLevel(c, row) > 0 && "is-indented"
     )}
-    style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+    style={{
+      ...stickyInset(i, layout),
+      ...columnBoxStyle(c, "td", widths),
+      textAlign: c.align,
+      ...(indentLevel(c, row) > 0 && ({ "--kapi-cell-indent": indentLevel(c, row) } as CSSProperties))
+    }}
     data-label={columnText(c)}
   >
     {renderCell(c, row, text, onCopy, slots, link)}

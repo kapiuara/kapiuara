@@ -29,6 +29,7 @@ import {
   followRowLink,
   headerContent,
   rememberRowPointer,
+  rowToneClass,
   rowClickFires,
   skeletonBar,
   stateRow,
@@ -200,6 +201,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   actions,
   onRowClick,
   getRowProps,
+  rowTone,
   getRowHref,
   linkColumn,
   onRowNavigate,
@@ -447,7 +449,10 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
                 return (
                   <tr
                     key={claveDe(r) as Key}
-                    {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r, href))}
+                    {...mergeRowProps(getRowProps?.(r, index), {
+                      ...rowOwnProps(r, href),
+                      className: joinClasses(rowOwnProps(r, href).className, rowToneClass(rowTone?.(r)))
+                    })}
                   >
                     {columns.map((c, i) =>
                       bodyCell(

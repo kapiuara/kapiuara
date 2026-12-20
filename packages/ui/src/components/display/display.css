@@ -20,6 +20,14 @@
     line-height: 1;
     white-space: nowrap;
   }
+  /* `wrap`: un estado largo parte en líneas dentro de su ancho; la pastilla pasa a esquinas suaves. */
+  .kapi-badge.kapi-badge--wrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    text-align: start;
+    border-radius: var(--kapi-radius-sm);
+  }
   .kapi-badge--sm {
     gap: 5px;
     padding: 3px var(--kapi-space-4);

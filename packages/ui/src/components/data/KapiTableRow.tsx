@@ -7,14 +7,16 @@ import {
   cellLinkOf,
   followRowLink,
   rememberRowPointer,
+  rowToneClass,
   rowClickFires,
   type KapiCellSlots,
   type StickyLayout
 } from "./tableCells";
+import { joinClasses } from "../rootProps";
 import type { KapiSlotAttrs } from "../slotsLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
-import type { KapiTableColumn } from "./tableTypes";
+import type { KapiTableColumn, KapiTableRowHooks } from "./tableTypes";
 import { isRowActivationKey, mergeRowProps, type KapiTableRowAttributes } from "./rowClickLogic";
 import { rowColSpans } from "./tableSpanLogic";
 
@@ -64,6 +66,8 @@ type TableRowProps<T, Id> = {
   /** Hay `onRowClick`: la fila se abre con clic o Enter y manda sobre `clickSelect`. */
   clickable: boolean;
   getRowProps: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
+  /** Tono de la fila (`rowTone` de la tabla). */
+  rowTone: KapiTableRowHooks<T>["rowTone"];
   rangeSelect: boolean;
   selectable: boolean;
   expandable: boolean;
@@ -105,6 +109,7 @@ function TableRowImpl<T, Id>({
   clickSelect: clickSelectProp,
   clickable,
   getRowProps,
+  rowTone,
   rangeSelect,
   selectable,
   expandable,
@@ -164,7 +169,13 @@ function TableRowImpl<T, Id>({
       : undefined;
   const rowProps = mergeRowProps(getRowProps?.(r, index), {
     className:
-      `${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}${clickable ? " is-clickable" : ""}${linked ? " is-linked" : ""}`.trim(),
+      joinClasses(
+        selected && "is-selected",
+        clickSelect && "is-rowsel",
+        clickable && "is-clickable",
+        linked && "is-linked",
+        rowToneClass(rowTone?.(r))
+      ) || undefined,
     style: rowHeight !== undefined ? { height: rowHeight } : undefined,
     tabIndex: clickable ? 0 : undefined,
     onClick: onRowClick,

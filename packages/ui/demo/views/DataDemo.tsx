@@ -235,6 +235,54 @@ const UNIDAD_COLS: KapiTableColumn<Unidad>[] = [
   { key: "correo", label: "Correo" }
 ];
 
+/* Plan de cuentas: `indent` sangra la cuenta según su nivel y `rowTone` marca la fila de advertencia
+   y la de total; el badge largo usa `wrap` para partir en líneas en pantallas angostas. */
+type PlanRow = {
+  id: string;
+  cuenta: string;
+  nivel: number;
+  saldo: string;
+  estado: string;
+  tono?: "warning" | "total";
+};
+
+const PLAN_ROWS: PlanRow[] = [
+  { id: "1", cuenta: "Activo", nivel: 0, saldo: "1.250.000", estado: "Conciliada" },
+  { id: "1.1", cuenta: "Caja y bancos", nivel: 1, saldo: "320.000", estado: "Conciliada" },
+  {
+    id: "1.1.1",
+    cuenta: "Banco cuenta corriente",
+    nivel: 2,
+    saldo: "-12.500",
+    estado: "Pendiente de conciliación bancaria",
+    tono: "warning"
+  },
+  { id: "1.2", cuenta: "Créditos", nivel: 1, saldo: "942.500", estado: "Conciliada" },
+  { id: "t", cuenta: "Total activo", nivel: 0, saldo: "1.250.000", estado: "—", tono: "total" }
+];
+
+const PLAN_COLS: KapiTableColumn<PlanRow>[] = [
+  { key: "cuenta", label: "PlanRow", indent: (r) => r.nivel },
+  { key: "saldo", label: "Saldo", align: "end" },
+  {
+    key: "estado",
+    label: "Estado",
+    wrap: true,
+    render: (r) =>
+      r.estado === "—" ? (
+        r.estado
+      ) : (
+        <KapiBadge wrap tone={r.tono === "warning" ? "warning" : "success"}>
+          {r.estado}
+        </KapiBadge>
+      )
+  }
+];
+
+const PlanDeCuentas = () => (
+  <KapiDataTable columns={PLAN_COLS} rows={PLAN_ROWS} cellWeight="regular" rowTone={(r) => r.tono} />
+);
+
 const FitDataTable = () => (
   <div className="demo-fit">
     <KapiDataTable
@@ -466,6 +514,12 @@ export const DataDemo = () => {
             <KapiIconButton aria-label="Borrar" tone="danger" variant="ghost" icon={<Trash2 size={16} />} />
           )}
         />
+        <p className="demo-doc">
+          Plan de cuentas: <code>indent</code> en la columna sangra cada cuenta según su nivel,{" "}
+          <code>rowTone</code> marca la fila de advertencia y la de total, y el badge largo usa{" "}
+          <code>wrap</code> para partir en líneas cuando no entra.
+        </p>
+        <PlanDeCuentas />
       </>
     ),
     virtual: (

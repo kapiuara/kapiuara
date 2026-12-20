@@ -227,6 +227,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   mobileCards = false,
   onRowClick,
   getRowProps,
+  rowTone,
   getRowHref,
   linkColumn,
   onRowNavigate
@@ -996,6 +997,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     clickSelect={selectable && rowSelect && canSelect}
                     clickable={onRowClick !== undefined}
                     getRowProps={getRowProps}
+                    rowTone={rowTone}
                     rangeSelect={rangeSelect}
                     selectable={selectable}
                     expandable={expandable}

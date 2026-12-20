@@ -47,6 +47,11 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   icon?: ReactNode;
   /** Contenido del badge (texto corto o número). */
   children?: ReactNode;
+  /**
+   * Deja partir el texto en líneas cuando no entra en su ancho (pantallas angostas, estados largos),
+   * en vez de quedar en una sola línea recortada por el contenedor.
+   */
+  wrap?: boolean | undefined;
   /** Clases por parte (`root`, `dot`). Se suman a las propias. */
   classNames?: KapiBadgeClassNames | undefined;
 };
@@ -57,8 +62,9 @@ export const badgeClasses = ({
   variant = "subtle",
   size = "md",
   pulse = false,
+  wrap = false,
   className = ""
-}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "pulse" | "className"> = {}): string => {
+}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "pulse" | "wrap" | "className"> = {}): string => {
   // Una familia propia no es un `KapiTone`: va por `kapi-badge--family` y sus variables locales.
   const family = isFamilyTone(tone);
   const color: KapiTone = family || !isKapiTone(tone) ? "neutral" : tone;
@@ -69,6 +75,7 @@ export const badgeClasses = ({
     variant === "plain" && "kapi-badge--plain",
     `kapi-badge--${size}`,
     pulse && "kapi-badge--pulse",
+    wrap && "kapi-badge--wrap",
     className
   ]
     .filter(Boolean)
@@ -82,6 +89,7 @@ export function KapiBadge({
   size = "md",
   dot = false,
   pulse = false,
+  wrap = false,
   icon,
   className,
   classNames,
@@ -97,7 +105,7 @@ export function KapiBadge({
         BADGE_SLOTS,
         "root",
         classNames,
-        badgeClasses({ tone: family.tone, variant, size, pulse: pulse && dot, className })
+        badgeClasses({ tone: family.tone, variant, size, pulse: pulse && dot, wrap, className })
       )}
       style={family.style ? { ...family.style, ...style } : style}
       /*
