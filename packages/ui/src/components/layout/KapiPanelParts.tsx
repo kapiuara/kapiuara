@@ -145,6 +145,11 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /** Texto del ítem. */
   children: ReactNode;
   /**
+   * Con ícono, un texto largo pasa a dos líneas en vez de recortarse con puntos suspensivos. Sin `wrap`,
+   * el texto recortado lleva el nombre completo como `title` (si es un texto y el ítem no trae otro).
+   */
+  wrap?: boolean | undefined;
+  /**
    * Clases por parte (`root`, `lead`, `icon`, `label`): `classNames={{ label: "mi-texto" }}`. Se
    * suman a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="panelItem-<parte>"`.
    * Con el panel plegado en modo mini el ítem lo dibuja `KapiMiniNavItem`, que tiene sus propias
@@ -167,6 +172,7 @@ export const KapiPanelItem = ({
   children,
   render,
   disabled,
+  wrap = false,
   ref,
   ...rest
 }: KapiPanelItemProps) => {
@@ -199,7 +205,12 @@ export const KapiPanelItem = ({
           <span {...slot(PANEL_ITEM_SLOTS, "icon", classNames)} aria-hidden="true">
             {icon}
           </span>
-          <span {...slot(PANEL_ITEM_SLOTS, "label", classNames)}>{children}</span>
+          <span
+            {...slot(PANEL_ITEM_SLOTS, "label", classNames, wrap && "kapi-ctxitem__label--wrap")}
+            title={!wrap && rest.title === undefined && typeof children === "string" ? children : undefined}
+          >
+            {children}
+          </span>
         </span>
       )}
       <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />

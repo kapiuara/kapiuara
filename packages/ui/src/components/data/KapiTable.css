@@ -1288,3 +1288,30 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Grosor de las celdas del cuerpo: `cellWeight` en la tabla (0,2,3) y `weight` en la columna (0,3,3), que
+   le gana. Los dos le ganan al seminegrita base (`.kapi .kapi-table2 td`, 0,2,1) y no tocan el pie. */
+.kapi .kapi-table2--weight-regular > tbody > tr > td {
+  font-weight: 400;
+}
+.kapi .kapi-table2--weight-medium > tbody > tr > td {
+  font-weight: 500;
+}
+.kapi .kapi-table2--weight-semibold > tbody > tr > td {
+  font-weight: 600;
+}
+.kapi .kapi-table2--weight-bold > tbody > tr > td {
+  font-weight: 700;
+}
+.kapi .kapi-table2 > tbody > tr > td.is-weight-regular {
+  font-weight: 400;
+}
+.kapi .kapi-table2 > tbody > tr > td.is-weight-medium {
+  font-weight: 500;
+}
+.kapi .kapi-table2 > tbody > tr > td.is-weight-semibold {
+  font-weight: 600;
+}
+.kapi .kapi-table2 > tbody > tr > td.is-weight-bold {
+  font-weight: 700;
+}

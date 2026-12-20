@@ -4,6 +4,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react"
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiMenuItemTone } from "../tone";
+import type { KapiTextWeight } from "../display/textLogic";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
 import type { KapiTableLabels } from "./tableLabels";
@@ -54,6 +55,8 @@ type KapiTableColumnBase<T> = {
    * donde la sangría normal ocupa más que el contenido.
    */
   tight?: boolean | undefined;
+  /** Grosor del texto de las celdas de esta columna (no de su cabecera). Le gana a `cellWeight` de la tabla. */
+  weight?: KapiTextWeight | undefined;
   /**
    * Segunda línea de la celda, apagada, debajo del valor: el documento bajo el nombre, la sede bajo
    * la carrera. Devuelve `null`, `undefined`, `false` o `""` para una fila que no la tiene: esa
@@ -328,6 +331,16 @@ export type KapiTablePagination = {
    * @default true
    */
   showEdges?: boolean | undefined;
+  /**
+   * `range` dibuja "3 / 20"; `numbered`, la tira de números de página.
+   * @default "range"
+   */
+  variant?: "range" | "numbered" | undefined;
+  /**
+   * Páginas vecinas a cada lado de la actual (sólo `numbered`).
+   * @default 1 (0 en pantalla angosta, ≤767px)
+   */
+  siblings?: number | undefined;
 };
 
 /**
@@ -358,6 +371,16 @@ export type KapiTableClientPagination = {
    * @default true
    */
   showEdges?: boolean | undefined;
+  /**
+   * `range` dibuja "3 / 20"; `numbered`, la tira de números de página.
+   * @default "range"
+   */
+  variant?: "range" | "numbered" | undefined;
+  /**
+   * Páginas vecinas a cada lado de la actual (sólo `numbered`).
+   * @default 1 (0 en pantalla angosta, ≤767px)
+   */
+  siblings?: number | undefined;
 };
 
 /** Partes de `KapiTable` que acepta `classNames`: `root`, `toolbar`, `scrollArea`, `table` y `pagination`. */
@@ -592,6 +615,11 @@ export type KapiTableProps<
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse (fondo tenue). Opt-in: apagado por defecto. */
   rowHover?: boolean | undefined;
+  /**
+   * Grosor del texto de las celdas del cuerpo. Sin la prop quedan en seminegrita. No cambia la cabecera
+   * ni el pie; una columna con `weight` le gana.
+   */
+  cellWeight?: KapiTextWeight | undefined;
   /** Muestra el botón "Columnas" (menú para mostrar/ocultar columnas `hideable`). */
   columnToggle?: boolean | undefined;
   /** Visibilidad controlada (`key → mostrada`; ausente = visible). Sin esta prop la tabla maneja su estado. */
@@ -632,6 +660,12 @@ export type KapiTableProps<
    * de esas columnas, sin distinguir mayúsculas ni acentos. Con filtro activo muestra "N de M".
    */
   filterable?: boolean | undefined;
+  /**
+   * Con `filterable`, muestra el selector de columna junto al buscador. Con `false` queda sólo el campo
+   * (una API que busca con un único parámetro de texto, junto con `manualFilter`).
+   * @default true
+   */
+  filterColumnSelect?: boolean | undefined;
   /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
   filter?: KapiTableFilterState | undefined;
   /** Filtro inicial sin control. */

@@ -58,8 +58,14 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   value: KapiTableFilterState;
   /** Se llama al tipear (con `loadDelay`, si hay) y al elegir columna (al instante). */
   onChange: (filter: KapiTableFilterState) => void;
-  /** Columnas para el selector: entran las que no tienen `filterable: false`. */
-  columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean | undefined }>;
+  /** Columnas para el selector: entran las que no tienen `filterable: false`. Sin selector no hacen falta. */
+  columns?: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean | undefined }> | undefined;
+  /**
+   * Muestra el selector de columna. Con `false` queda sólo el campo de texto y `column` sigue en `null`:
+   * para una API que busca con un único parámetro de texto (`q`).
+   * @default true
+   */
+  columnSelect?: boolean | undefined;
   /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
   count?: { shown: number; total: number } | undefined;
   /** Espera (ms) tras la última tecla antes de emitir el texto; `0` emite en cada tecla. @default 0 */
@@ -76,6 +82,7 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
 
 /** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
 const ALL_COLUMNS = "\u0000all";
+const NO_COLUMNS: NonNullable<KapiTableFilterProps["columns"]> = [];
 const sameFilter = (a: KapiTableFilterState, b: KapiTableFilterState) =>
   a.text === b.text && a.column === b.column;
 
@@ -88,7 +95,8 @@ const sameFilter = (a: KapiTableFilterState, b: KapiTableFilterState) =>
 export function KapiTableFilter({
   value,
   onChange,
-  columns,
+  columns = NO_COLUMNS,
+  columnSelect = true,
   count,
   loadDelay,
   loading,
@@ -131,17 +139,19 @@ export function KapiTableFilter({
   const inputId = useId();
   const group = (
     <KapiInputGroup size={size} className="kapi-tablefilter__group">
-      <KapiSelect
-        id={`${inputId}-col`}
-        searchable={false}
-        aria-label={text.filterColumn}
-        className="kapi-tablefilter__col"
-        options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
-        value={draft.column ?? ALL_COLUMNS}
-        onChange={(v) => {
-          if (v !== null) change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
-        }}
-      />
+      {columnSelect && (
+        <KapiSelect
+          id={`${inputId}-col`}
+          searchable={false}
+          aria-label={text.filterColumn}
+          className="kapi-tablefilter__col"
+          options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
+          value={draft.column ?? ALL_COLUMNS}
+          onChange={(v) => {
+            if (v !== null) change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
+          }}
+        />
+      )}
       <KapiInput
         id={inputId}
         type="search"
@@ -152,7 +162,8 @@ export function KapiTableFilter({
         loading={loading}
         clearable
         value={draft.text}
-        onChange={(e) => change({ ...draft, text: e.target.value }, false)}
+        // Sin selector no hay forma de volver a "Todas": una columna que venía en `value` no se arrastra.
+        onChange={(e) => change({ text: e.target.value, column: columnSelect ? draft.column : null }, false)}
       />
     </KapiInputGroup>
   );

@@ -113,6 +113,7 @@ export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLa
     c.shrink && "is-shrink",
     c.wrap && "is-wrap",
     c.tight && "is-tight",
+    c.weight && `is-weight-${c.weight}`,
     alignClasses(c.align)
   );
 };
