@@ -250,7 +250,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   );
 
   const hasActions = Boolean(actions);
-  const footerRows = typeof footer === "function" ? footer(shownRows) : footer;
+  const footerRows = loading ? undefined : typeof footer === "function" ? footer(shownRows) : footer;
   const staleBar = useDelayedBusy(stale);
   const hasRightPins = columns.some((c) => stickySideOf(c.sticky) === "right");
   /* Las fijas a la derecha se apilan después de Acciones, cuyo ancho depende de su contenido. */

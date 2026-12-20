@@ -162,7 +162,8 @@ export function KapiTableFilter({
         loading={loading}
         clearable
         value={draft.text}
-        onChange={(e) => change({ ...draft, text: e.target.value }, false)}
+        // Sin selector no hay forma de volver a "Todas": una columna que venía en `value` no se arrastra.
+        onChange={(e) => change({ text: e.target.value, column: columnSelect ? draft.column : null }, false)}
       />
     </KapiInputGroup>
   );

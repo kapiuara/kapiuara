@@ -20,6 +20,15 @@ describe("KapiTableFilter sin selector de columnas (búsqueda de un solo paráme
     expect(onChange).toHaveBeenLastCalledWith({ text: "a", column: null });
   });
 
+  it("sin selector, una columna que venía en `value` no se arrastra al tipear", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTableFilter value={{ text: "", column: "city" }} onChange={onChange} columnSelect={false} />
+    );
+    await user.type(screen.getByRole("searchbox", { name: "Filtrar tabla" }), "b");
+    expect(onChange).toHaveBeenLastCalledWith({ text: "b", column: null });
+  });
+
   it("por defecto sigue mostrando el selector de columnas", () => {
     renderKapi(<KapiTableFilter value={{ text: "", column: null }} onChange={vi.fn()} columns={columns} />);
     expect(screen.getByRole("combobox", { name: "Columna del filtro" })).toBeInTheDocument();

@@ -401,9 +401,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   );
   /** Filas que dibuja el cuerpo: la página en modo cliente; `rows` filtradas y ordenadas si no. */
   const bodyRows = clientView ? clientView.rows : sortedRows;
-  /** Paginación normalizada para el pie, el contexto y la posición de cada fila. */
   /** Como en `KapiPagination`: sin vecinos en pantalla angosta, así la tira de números no salta de línea. */
   const narrowPager = useMediaQuery("(max-width: 767px)");
+  /** Paginación normalizada para el pie, el contexto y la posición de cada fila. */
   const paging: KapiTablePagination | null = clientPaging
     ? {
         page: clientView?.info.page ?? 1,
