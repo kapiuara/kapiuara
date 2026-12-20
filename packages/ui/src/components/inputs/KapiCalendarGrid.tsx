@@ -3,6 +3,8 @@ import {
   buildDays,
   calendarDayLabel,
   calendarRows,
+  clampDayToBounds,
+  dayInBounds,
   monthTitle,
   moveCalendarFocus,
   sameDay,
@@ -57,6 +59,10 @@ export type KapiCalendarGridProps = {
   onDayHover?: ((date: Date | null) => void) | undefined;
   /** Primer día de la semana (0 = domingo … 6 = sábado); sin valor, el del provider o lunes. */
   weekStartsOn?: KapiWeekday | undefined;
+  /** Primer día elegible (por día); los anteriores se dibujan deshabilitados. */
+  min?: Date | undefined;
+  /** Último día elegible (por día); los posteriores se dibujan deshabilitados. */
+  max?: Date | undefined;
   /** Partes del componente público dueño de la grilla, ya resueltas. */
   slots: KapiCalendarGridSlots;
 };
@@ -68,6 +74,8 @@ export type KapiCalendarGridProps = {
  * Roving tabindex + flechas, Home/End, PageUp/PageDown (Shift: año); Enter/Espacio eligen (botón nativo).
  * La semana arranca en `weekStartsOn` (encabezados, filas y Home/End); en RTL las flechas
  * horizontales se espejan (ArrowLeft avanza un día).
+ * Con `min`/`max`, los días fuera de rango llevan `aria-disabled="true"` (siguen siendo enfocables,
+ * como pide el patrón, pero el click, Enter y Espacio no los eligen) y el teclado frena en las puntas.
  */
 export const KapiCalendarGrid = ({
   view,
@@ -80,6 +88,8 @@ export const KapiCalendarGrid = ({
   onPick,
   onDayHover,
   weekStartsOn: weekStartsOnProp,
+  min,
+  max,
   slots
 }: KapiCalendarGridProps) => {
   const weekStartsOn = useKapiWeekStart(weekStartsOnProp);
@@ -90,10 +100,15 @@ export const KapiCalendarGrid = ({
   const [active, setActive] = useState<Date | null>(null);
   const focusPending = useRef(false);
 
-  // Día tabulable: el activo si está en el mes visible; si no, el elegido, hoy o el 1° del mes.
+  const enabled = (d: Date) => dayInBounds(d, min, max);
+  // Día tabulable: el activo si está en el mes visible; si no, el elegido u hoy (si son elegibles),
+  // o el 1° del mes recortado al rango (si sigue en el mes), o el 1°.
+  const first = new Date(view.getFullYear(), view.getMonth(), 1);
+  const firstEnabled = clampDayToBounds(first, min, max);
   const tabbable =
-    [active, focusTarget, today].find((d): d is Date => !!d && sameMonth(d, view)) ??
-    new Date(view.getFullYear(), view.getMonth(), 1);
+    [active, focusTarget, today].find(
+      (d, i): d is Date => !!d && sameMonth(d, view) && (i === 0 || enabled(d))
+    ) ?? (sameMonth(firstEnabled, view) ? firstEnabled : first);
 
   useEffect(() => {
     if (focusRequest > 0) focusPending.current = true;
@@ -106,8 +121,10 @@ export const KapiCalendarGrid = ({
   });
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next = moveCalendarFocus(tabbable, { key: logicalKeyOf(e), shiftKey: e.shiftKey }, weekStartsOn);
-    if (!next) return;
+    const moved = moveCalendarFocus(tabbable, { key: logicalKeyOf(e), shiftKey: e.shiftKey }, weekStartsOn);
+    if (!moved) return;
+    // Con `min`/`max` el teclado no sale del rango: frena en la punta.
+    const next = clampDayToBounds(moved, min, max);
     e.preventDefault();
     setActive(next);
     if (!sameMonth(next, view)) onViewChange(new Date(next.getFullYear(), next.getMonth(), 1));
@@ -136,32 +153,36 @@ export const KapiCalendarGrid = ({
       </div>
       {rows.map((week) => (
         <div key={week[0]!.date.getTime()} role="row" className="kapi-dp__row">
-          {week.map((c) => (
-            <button
-              key={c.date.getTime()}
-              type="button"
-              role="gridcell"
-              tabIndex={sameDay(c.date, tabbable) ? 0 : -1}
-              aria-label={calendarDayLabel(c.date, labels, locale)}
-              aria-selected={isSelected(c.date)}
-              aria-current={sameDay(c.date, today) ? "date" : undefined}
-              {...slots.day}
-              className={mergeClasses(
-                slots.day.className,
-                c.out && "kapi-dp__day--out",
-                sameDay(c.date, today) && "kapi-dp__day--today",
-                dayClassName?.(c.date)
-              )}
-              onMouseEnter={onDayHover ? () => onDayHover(c.date) : undefined}
-              onFocus={() => {
-                setActive(c.date);
-                onDayHover?.(c.date);
-              }}
-              onClick={() => onPick(c.date)}
-            >
-              {c.day}
-            </button>
-          ))}
+          {week.map((c) => {
+            const off = !enabled(c.date);
+            return (
+              <button
+                key={c.date.getTime()}
+                type="button"
+                role="gridcell"
+                tabIndex={sameDay(c.date, tabbable) ? 0 : -1}
+                aria-label={calendarDayLabel(c.date, labels, locale)}
+                aria-selected={isSelected(c.date)}
+                aria-current={sameDay(c.date, today) ? "date" : undefined}
+                aria-disabled={off ? "true" : undefined}
+                {...slots.day}
+                className={mergeClasses(
+                  slots.day.className,
+                  c.out && "kapi-dp__day--out",
+                  sameDay(c.date, today) && "kapi-dp__day--today",
+                  dayClassName?.(c.date)
+                )}
+                onMouseEnter={onDayHover && !off ? () => onDayHover(c.date) : undefined}
+                onFocus={() => {
+                  setActive(c.date);
+                  if (!off) onDayHover?.(c.date);
+                }}
+                onClick={off ? undefined : () => onPick(c.date)}
+              >
+                {c.day}
+              </button>
+            );
+          })}
         </div>
       ))}
     </div>

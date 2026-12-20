@@ -1,5 +1,6 @@
 import {
   DEFAULT_DATE_PATTERN,
+  dayInBounds,
   formatValue,
   maskInput,
   parseText,
@@ -138,6 +139,10 @@ export const validRange = (range: KapiDateRange): KapiDateRange => {
   const to = validDateOrNull(range.to);
   return from === range.from && to === range.to ? range : { from, to };
 };
+
+/** `true` si cada punta presente del rango cae en `[min, max]` (por día); una punta abierta no cuenta. */
+export const rangeInBounds = (range: KapiDateRange, min?: Date | null, max?: Date | null): boolean =>
+  (!range.from || dayInBounds(range.from, min, max)) && (!range.to || dayInBounds(range.to, min, max));
 
 /**
  * Parsea el texto tipeado. `null`: vacío (borrar). `undefined`: incompleto o inválido (el caller

@@ -29,6 +29,7 @@ import {
   maskRangeInput,
   openEndedDay,
   parseRangeText,
+  rangeInBounds,
   pickRangeDay,
   rangeDayState,
   rangePlaceholder,
@@ -161,6 +162,16 @@ export type KapiDateRangePickerProps = {
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
    */
   weekStartsOn?: KapiWeekday | undefined;
+  /**
+   * Primer día elegible (se compara por día). En el calendario los anteriores se ven deshabilitados y
+   * no se eligen; un rango tipeado con una punta anterior no se acepta (vuelve el último válido).
+   */
+  min?: Date | undefined;
+  /**
+   * Último día elegible (se compara por día). En el calendario los posteriores se ven deshabilitados y
+   * no se eligen; un rango tipeado con una punta posterior no se acepta (vuelve el último válido).
+   */
+  max?: Date | undefined;
 };
 
 const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;
@@ -209,7 +220,9 @@ export const KapiDateRangePicker = ({
   required,
   ref,
   onBlur: onBlurProp,
-  weekStartsOn
+  weekStartsOn,
+  min,
+  max
 }: KapiDateRangePickerProps) => {
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
   // defaults tal cual (objeto estable).
@@ -306,7 +319,8 @@ export const KapiDateRangePicker = ({
       if (sel.from || sel.to) commit(EMPTY_RANGE);
       return;
     }
-    if (parsed === undefined) {
+    // Una punta fuera de `min`/`max` vale como texto inválido: vuelve el último rango válido.
+    if (parsed === undefined || !rangeInBounds(parsed, min, max)) {
       setText(formatRange(sel, pattern));
       return;
     }
@@ -487,6 +501,8 @@ export const KapiDateRangePicker = ({
                   .join(" ");
               }}
               onPick={pickDay}
+              min={min}
+              max={max}
               onDayHover={(d) => {
                 if (d === null) setHover(null);
                 else if (picking) setHover(d);

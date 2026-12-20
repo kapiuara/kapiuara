@@ -427,6 +427,8 @@ describe("El chip no mueve a KapiCalendar (comparte las clases kapi-dp__*)", () 
     ".kapi-dp__day--sel:hover",
     ".kapi-dp__day--today",
     ".kapi-dp__day:hover",
+    '.kapi-dp__day[aria-disabled="true"]',
+    '.kapi-dp__day[aria-disabled="true"]:hover',
     ".kapi-dp__grid",
     ".kapi-dp__head",
     ".kapi-dp__nav",

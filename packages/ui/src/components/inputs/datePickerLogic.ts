@@ -247,6 +247,35 @@ export const calendarRows = <T>(cells: readonly T[]): T[][] => {
   return rows;
 };
 
+/** Medianoche del día de `d` (para comparar por día, sin la hora). */
+const dayStart = (d: Date): number => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** Una punta de `min`/`max` que limita: presente y no `Invalid Date`. */
+const bound = (d: Date | null | undefined): Date | null => (d && !Number.isNaN(d.getTime()) ? d : null);
+
+/**
+ * `true` si el día de `date` cae en `[min, max]`, con las dos puntas incluidas. Compara por día (la
+ * hora de las tres fechas no cuenta). Sin `min`/`max` (o con un `Invalid Date`) ese lado no limita.
+ */
+export const dayInBounds = (date: Date, min?: Date | null, max?: Date | null): boolean => {
+  const lo = bound(min);
+  const hi = bound(max);
+  const t = dayStart(date);
+  return (!lo || t >= dayStart(lo)) && (!hi || t <= dayStart(hi));
+};
+
+/**
+ * El día de la punta más cercana si `date` cae fuera de `[min, max]` (por día, a medianoche); si cae
+ * dentro, el mismo `date` (misma identidad). Es el tope de la navegación con teclado de la grilla.
+ */
+export const clampDayToBounds = (date: Date, min?: Date | null, max?: Date | null): Date => {
+  const lo = bound(min);
+  const hi = bound(max);
+  if (lo && dayStart(date) < dayStart(lo)) return new Date(dayStart(lo));
+  if (hi && dayStart(date) > dayStart(hi)) return new Date(dayStart(hi));
+  return date;
+};
+
 /** Suma meses recortando el día al último del mes destino (31/01 + 1 mes → 28/02). */
 const addMonthsClamped = (d: Date, months: number): Date => {
   const target = new Date(d.getFullYear(), d.getMonth() + months, 1);

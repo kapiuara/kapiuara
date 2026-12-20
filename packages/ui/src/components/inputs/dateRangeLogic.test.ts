@@ -7,6 +7,7 @@ import {
   openEndedDay,
   parseRangeText,
   pickRangeDay,
+  rangeInBounds,
   rangeDayState,
   sameRange
 } from "./dateRangeLogic";
@@ -197,5 +198,22 @@ describe("pickRangeDay", () => {
   });
   it("con el rango completo, el click empieza uno nuevo", () => {
     expect(pickRangeDay({ from: d(5), to: d(10) }, d(20))).toEqual({ from: d(20), to: null });
+  });
+});
+
+describe("rangeInBounds (min/max)", () => {
+  it("sin min ni max cualquier rango vale", () => {
+    expect(rangeInBounds({ from: d(1, 1, 1990), to: d(1, 1, 2990) })).toBe(true);
+  });
+
+  it("cada punta presente tiene que caer en [min, max]; una punta abierta no cuenta", () => {
+    const min = d(10);
+    const max = d(20);
+    expect(rangeInBounds({ from: d(10), to: d(20) }, min, max)).toBe(true);
+    expect(rangeInBounds({ from: d(12), to: null }, min, max)).toBe(true);
+    expect(rangeInBounds({ from: null, to: d(15) }, min, max)).toBe(true);
+    expect(rangeInBounds({ from: d(9), to: d(15) }, min, max)).toBe(false);
+    expect(rangeInBounds({ from: d(12), to: d(21) }, min, max)).toBe(false);
+    expect(rangeInBounds({ from: null, to: d(25) }, min, max)).toBe(false);
   });
 });
