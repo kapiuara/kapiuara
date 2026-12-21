@@ -57,6 +57,12 @@ export type KapiPieChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    */
   center?: ReactNode | undefined;
   /**
+   * Dibuja la leyenda con el nombre y el porcentaje de cada porción. Con `false` no se dibuja: para una
+   * pantalla que ya lista las partes con sus importes. La vista de tabla sigue nombrando cada porción.
+   * @default true
+   */
+  legend?: boolean | undefined;
+  /**
    * Título visible. Sin título hay que pasar `aria-label`: un gráfico sin nombre no se puede
    * anunciar ni encontrar.
    */
@@ -99,6 +105,7 @@ export function KapiPieChart({
   slices,
   variant = "pie",
   center,
+  legend = true,
   title,
   decimals = 1,
   unit,
@@ -155,6 +162,7 @@ export function KapiPieChart({
         valueAt={() => 0}
         tableRows={tableRows}
         legendDetail={(n) => fmtShare(percents[n] as number)}
+        legend={legend}
         view={current}
         onViewChange={setView}
         // La primera columna de la tabla nombra porciones, no series.

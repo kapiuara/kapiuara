@@ -236,18 +236,18 @@ const UNIDAD_COLS: KapiTableColumn<Unidad>[] = [
 ];
 
 /* Plan de cuentas: `indent` sangra la cuenta según su nivel y `rowTone` marca la fila de advertencia
-   y la de total; el badge largo usa `wrap` para partir en líneas en pantallas angostas. */
+   (y `neutral` la de grupo) y la de total; el badge largo usa `wrap` para partir en líneas en pantallas angostas. */
 type PlanRow = {
   id: string;
   cuenta: string;
   nivel: number;
   saldo: string;
   estado: string;
-  tono?: "warning" | "total";
+  tono?: "neutral" | "warning" | "total";
 };
 
 const PLAN_ROWS: PlanRow[] = [
-  { id: "1", cuenta: "Activo", nivel: 0, saldo: "1.250.000", estado: "Conciliada" },
+  { id: "1", cuenta: "Activo", nivel: 0, saldo: "1.250.000", estado: "Conciliada", tono: "neutral" },
   { id: "1.1", cuenta: "Caja y bancos", nivel: 1, saldo: "320.000", estado: "Conciliada" },
   {
     id: "1.1.1",
@@ -516,8 +516,8 @@ export const DataDemo = () => {
         />
         <p className="demo-doc">
           Plan de cuentas: <code>indent</code> en la columna sangra cada cuenta según su nivel,{" "}
-          <code>rowTone</code> marca la fila de advertencia y la de total, y el badge largo usa{" "}
-          <code>wrap</code> para partir en líneas cuando no entra.
+          <code>rowTone</code> marca la fila de grupo (<code>neutral</code>), la de advertencia y la de total,
+          y el badge largo usa <code>wrap</code> para partir en líneas cuando no entra.
         </p>
         <PlanDeCuentas />
       </>

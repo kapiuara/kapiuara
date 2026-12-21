@@ -15,6 +15,7 @@ const find = (selector: string) => rules.find((r) => r.selector === selector);
 
 it("each tone paints the row cells with its soft background", () => {
   for (const [tone, token] of [
+    ["neutral", "var(--kapi-neutral-bg)"],
     ["primary", "var(--kapi-primary-soft)"],
     ["info", "var(--kapi-info-bg)"],
     ["success", "var(--kapi-success-bg)"],

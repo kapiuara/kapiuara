@@ -1318,6 +1318,9 @@
 
 /* `rowTone`: fondo suave del tono en las celdas de la fila (0,4,2: le gana a la cebra, y a la cebra
    `plain` por orden). La fila seleccionada conserva el color de selección. */
+.kapi .kapi-table2 > tbody > tr.kapi-row--neutral:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-neutral-bg);
+}
 .kapi .kapi-table2 > tbody > tr.kapi-row--primary:not(.is-selected) > :is(td, th) {
   background: var(--kapi-primary-soft);
 }

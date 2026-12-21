@@ -671,7 +671,11 @@ export type KapiTableProps<
    * @default true
    */
   filterColumnSelect?: boolean | undefined;
-  /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
+  /**
+   * Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. Filtra aunque
+   * no haya `filterable`: así el campo de búsqueda puede ser el `search` de un `KapiFilterBar` vecino,
+   * con las acciones y los filtros, y las herramientas de la tabla se suman a esa fila (`dockTools`).
+   */
   filter?: KapiTableFilterState | undefined;
   /** Filtro inicial sin control. */
   defaultFilter?: KapiTableFilterState | undefined;
@@ -715,11 +719,12 @@ export type KapiTableRowHooks<T> = {
    */
   getRowProps?: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
   /**
-   * Tono de cada fila: `primary` (resaltada), `info`, `success`, `warning` y `danger` pintan el fondo
-   * suave del tono; `total` va en negrita con una línea arriba (subtotales y totales dentro del cuerpo).
+   * Tono de cada fila: `neutral` (gris suave, para filas de grupo o subtítulo), `primary` (resaltada),
+   * `info`, `success`, `warning` y `danger` pintan el fondo suave del tono; `total` va en negrita con
+   * una línea arriba (subtotales y totales dentro del cuerpo).
    * `undefined` deja la fila como siempre. La fila seleccionada conserva el color de selección.
    */
-  rowTone?: ((row: T) => Exclude<KapiTone, "neutral"> | "total" | undefined) | undefined;
+  rowTone?: ((row: T) => KapiTone | "total" | undefined) | undefined;
   /**
    * Dirección del detalle de cada fila. La celda principal (la primera columna visible, o
    * `linkColumn`) lleva un `<a href>` de verdad: Ctrl/Cmd o el botón del medio abren otra pestaña, y

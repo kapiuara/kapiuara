@@ -168,6 +168,12 @@ export type KapiDateRangePickerProps = {
    */
   min?: Date | undefined;
   /**
+   * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
+   * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
+   * persona el motivo (un `error` del campo, un toast).
+   */
+  onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
+  /**
    * Último día elegible (se compara por día). En el calendario los posteriores se ven deshabilitados y
    * no se eligen; un rango tipeado con una punta posterior no se acepta (vuelve el último válido).
    */
@@ -222,6 +228,7 @@ export const KapiDateRangePicker = ({
   onBlur: onBlurProp,
   weekStartsOn,
   min,
+  onInputReject,
   max
 }: KapiDateRangePickerProps) => {
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
@@ -322,6 +329,7 @@ export const KapiDateRangePicker = ({
     // Una punta fuera de `min`/`max` vale como texto inválido: vuelve el último rango válido.
     if (parsed === undefined || !rangeInBounds(parsed, min, max)) {
       setText(formatRange(sel, pattern));
+      onInputReject?.(text, parsed === undefined ? "invalid" : "out-of-range");
       return;
     }
     if (sameRange(parsed, sel)) setText(formatRange(parsed, pattern));

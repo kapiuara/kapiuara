@@ -63,8 +63,11 @@ export const PieChartDemo = () => (
     <DemoCard title="Muestra de color suelta">
       <p className="kapi-muted chd-note">
         <code className="kapi-code">KapiSeriesSwatch</code> dibuja el color de la serie N fuera de un gráfico,
-        para una leyenda propia.
+        para una leyenda propia. Si la pantalla ya lista las partes,{" "}
+        <code className="kapi-code">legend={"{false}"}</code> saca la leyenda del gráfico para no repetir los
+        nombres.
       </p>
+      <KapiPieChart title="Gastos del mes" slices={GASTOS} variant="donut" unit={pesos} legend={false} />
       <ul className="chd-swatches" aria-label="Leyenda propia">
         {GASTOS.map((g, i) => (
           <li key={g.id}>

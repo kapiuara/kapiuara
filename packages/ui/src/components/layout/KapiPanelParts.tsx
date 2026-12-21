@@ -1,13 +1,20 @@
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 import type { KapiTone } from "../tone";
-import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from "react";
+import {
+  useContext,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { searchChipName } from "../inputs/searchChipLogic";
 import { DEFAULT_SEARCH_CHIP_LABELS } from "../inputs/KapiSearchChip";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
-import { useKapiPanelMini } from "../navigation/panelMini";
+import { PanelLabelWrapContext, useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
@@ -147,6 +154,7 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /**
    * Con ícono, un texto largo pasa a dos líneas en vez de recortarse con puntos suspensivos. Sin `wrap`,
    * el texto recortado lleva el nombre completo como `title` (si es un texto y el ítem no trae otro).
+   * @default el `wrapLabels` del panel que lo contiene (`KapiContextSlot`), o `false`
    */
   wrap?: boolean | undefined;
   /**
@@ -172,10 +180,12 @@ export const KapiPanelItem = ({
   children,
   render,
   disabled,
-  wrap = false,
+  wrap: wrapProp,
   ref,
   ...rest
 }: KapiPanelItemProps) => {
+  const panelWrap = useContext(PanelLabelWrapContext);
+  const wrap = wrapProp ?? panelWrap;
   // Panel plegado en modo mini: sólo el ícono, el aviso en la esquina y un tooltip (sin `trailing`).
   const { mini } = useKapiPanelMini();
   if (mini)

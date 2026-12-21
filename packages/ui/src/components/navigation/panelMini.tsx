@@ -20,6 +20,9 @@ const NOT_MINI: KapiPanelMiniState = { mini: false, expand: () => {}, tooltipSid
 
 export const KapiPanelMiniContext = createContext<KapiPanelMiniState>(NOT_MINI);
 
+/** `wrapLabels` del panel: el `wrap` por defecto de sus `KapiPanelItem`. Interno. */
+export const PanelLabelWrapContext = createContext(false);
+
 /**
  * Si el panel que contiene al componente está en modo mini: la app dibuja SU propia tira de 60px.
  *
