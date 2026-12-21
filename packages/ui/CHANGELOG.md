@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 2.48.0 — 2026-12-21
+
+### Agregado
+
+- **`rowTone` acepta `neutral`:** fondo gris suave para las filas de grupo o subtítulo (antes sólo se podía usar `total`).
+- **`KapiPieChart legend={false}`:** saca la leyenda cuando la pantalla ya lista las partes con sus importes. La vista de tabla sigue nombrando cada porción.
+- **`onInputReject` en `KapiDatePicker` y `KapiDateRangePicker`:** avisa cuando un texto tipeado no se acepta y el campo vuelve al último valor válido, con el texto y el motivo (`invalid` o `out-of-range`), para mostrarle a la persona por qué.
+- **`KapiContextSlot wrapLabels`:** todos sus `KapiPanelItem` pasan un texto largo a dos líneas sin poner `wrap` ítem por ítem; un ítem puede seguir apagándolo con `wrap={false}`.
+
+### Documentado
+
+- **El buscador de una `KapiTable` puede ser el `search` de un `KapiFilterBar` vecino:** `filter={{ text, column: null }}` filtra las filas aunque la tabla no tenga `filterable`, y sus herramientas se suman a la fila de la barra (`dockTools`). Lo fija un test.
+
 ## 2.47.0 — 2026-12-21
 
 ### Agregado
