@@ -12,6 +12,7 @@ import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot, type SlotParts, type SlotTable } from "../slotsLogic";
+import { seriesColor } from "./pieChartLogic";
 
 /** Textos que comparten los gráficos. */
 export type KapiChartLabels = {
@@ -31,6 +32,20 @@ export type KapiChartLabels = {
   kindBars: string;
   kindStackedBars: string;
   kindLine: string;
+  kindPie: string;
+  kindDonut: string;
+  /** Resumen de una torta o un anillo; `{slices}` se reemplaza por la cantidad de porciones. */
+  pieSummary: string;
+  /** Encabezado de la primera columna de la tabla de una torta. */
+  slice: string;
+  /** Encabezado de la columna del valor en la tabla de una torta. */
+  value: string;
+  /** Encabezado de la columna del porcentaje en la tabla de una torta. */
+  share: string;
+  /** Nombre de la porción que junta todo lo que no entra en los ocho colores de la paleta. */
+  other: string;
+  /** Rótulo del total en el centro de un anillo. */
+  total: string;
 };
 
 export const DEFAULT_CHART_LABELS: KapiChartLabels = {
@@ -39,10 +54,18 @@ export const DEFAULT_CHART_LABELS: KapiChartLabels = {
   view: "Vista de los datos",
   series: "Serie",
   empty: "Sin datos para mostrar",
-  summary: "{series} series en {categories} categorías. Cambiá a la vista de tabla para leer los valores.",
+  summary: "{series} series en {categories} categorías. Cambia a la vista de tabla para leer los valores.",
   kindBars: "Gráfico de barras",
   kindStackedBars: "Gráfico de barras apiladas",
-  kindLine: "Gráfico de líneas"
+  kindLine: "Gráfico de líneas",
+  kindPie: "Gráfico de torta",
+  kindDonut: "Gráfico de anillo",
+  pieSummary: "{slices} porciones. Cambia a la vista de tabla para leer los valores y los porcentajes.",
+  slice: "Porción",
+  value: "Valor",
+  share: "Porcentaje",
+  other: "Otros",
+  total: "Total"
 };
 
 /**
@@ -142,6 +165,11 @@ export type KapiChartFrameProps = {
   slots: KapiChartFrameSlots;
   /** `classNames` del consumidor para las partes de la cáscara. */
   classNames?: KapiChartFrameClassNames | undefined;
+  /**
+   * Un dato que acompaña al nombre de cada serie en la leyenda, por índice: la torta escribe ahí
+   * el porcentaje de cada porción, para que se lea sin pasar a la tabla.
+   */
+  legendDetail?: ((seriesIndex: number) => ReactNode) | undefined;
   /** El plot. Sólo se dibuja en la vista de gráfico. */
   children: ReactNode;
 };
@@ -174,7 +202,7 @@ export const chartVars = ({
   x,
   y
 }: {
-  /** Índice de la serie, 0-based: elige el slot de la paleta. */
+  /** Índice de la serie, 0-based: elige el slot de la paleta; del 8 en adelante, el de «Otros». */
   slot?: number | undefined;
   /** Posición horizontal, en porcentaje del lienzo. */
   x?: number | undefined;
@@ -182,7 +210,8 @@ export const chartVars = ({
   y?: number | undefined;
 }): CSSProperties =>
   ({
-    ...(slot === undefined ? {} : { "--kapi-chart-slot": `var(--kapi-series-${slot + 1})` }),
+    // Fuera de los ocho slots es el neutro de «Otros» (ver `seriesColor`), nunca un color inventado.
+    ...(slot === undefined ? {} : { "--kapi-chart-slot": seriesColor(slot) }),
     ...(x === undefined ? {} : { "--kapi-chart-x": `${x}%` }),
     ...(y === undefined ? {} : { "--kapi-chart-y": `${y}%` })
   }) as CSSProperties;
@@ -212,6 +241,7 @@ export const KapiChartFrame = ({
   text,
   slots,
   classNames,
+  legendDetail,
   children
 }: KapiChartFrameProps) => {
   const formatLocale = useKapiFormatLocale();
@@ -293,6 +323,7 @@ export const KapiChartFrame = ({
                 <li key={s.id} {...slot(slots, "legenditem", classNames)}>
                   <ChartSwatch slots={slots} classNames={classNames} index={n} />
                   {s.label}
+                  {legendDetail ? <span className="kapi-muted">{legendDetail(n)}</span> : null}
                 </li>
               ))}
             </ul>

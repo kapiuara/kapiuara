@@ -107,6 +107,8 @@ import { KapiTypingIndicator } from "./chat/KapiTypingIndicator";
 import { KapiBarChart } from "./data/KapiBarChart";
 import { KapiLineChart } from "./data/KapiLineChart";
 import { KapiScatterChart } from "./data/KapiScatterChart";
+import { KapiPieChart } from "./data/KapiPieChart";
+import { KapiSeriesSwatch } from "./data/KapiSeriesSwatch";
 import { KapiSparkline } from "./data/KapiSparkline";
 import { KapiHeatmap } from "./data/KapiHeatmap";
 import { KapiPivot } from "./data/KapiPivot";
@@ -213,6 +215,10 @@ const BELL_ITEMS = [
 ];
 
 const BAR_CATS = ["Ene", "Feb", "Mar"];
+const PIE_SLICES = [
+  { id: "a", label: "Activo", value: 60 },
+  { id: "p", label: "Pasivo", value: 40 }
+];
 const BAR_SERIES = [
   { id: "a", label: "Norte", values: [3, 5, 4] },
   { id: "b", label: "Sur", values: [2, 4, 6] }
@@ -448,6 +454,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       },
       { ui: <KapiScatterChart title="Dispersión" series={[]} classNames={m} /> }
     ]
+  }),
+  pieChart: (m) => ({
+    // El centro sólo existe en el anillo; más la tabla y el vacío, como en las barras.
+    renders: [
+      { ui: <KapiPieChart title="Composición" slices={PIE_SLICES} variant="donut" classNames={m} /> },
+      { ui: <KapiPieChart title="Composición" slices={PIE_SLICES} defaultView="table" classNames={m} /> },
+      { ui: <KapiPieChart title="Composición" slices={[]} classNames={m} /> }
+    ]
+  }),
+  seriesSwatch: (m) => ({
+    renders: [{ ui: <KapiSeriesSwatch series={2} label="Gastos" classNames={m} /> }]
   }),
   sparkline: (m) => ({
     // `area` dibuja el relleno; `last` (por defecto) el punto final.

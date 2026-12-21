@@ -43,7 +43,7 @@ export const DEFAULT_HEATMAP_LABELS: KapiHeatmapLabels = {
   noData: "sin dato",
   legend: "Intensidad",
   summary:
-    "Mapa de calor de {rows} filas por {columns} columnas. Cambiá a la vista de tabla para leer los valores."
+    "Mapa de calor de {rows} filas por {columns} columnas. Cambia a la vista de tabla para leer los valores."
 };
 
 export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {

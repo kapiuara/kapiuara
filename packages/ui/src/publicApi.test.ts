@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (203)
+  // Componentes, contextos y constantes con prefijo Kapi (205)
   "KapiAccessCard",
   "KapiActionList",
   "KapiAccordion",
@@ -105,6 +105,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiEventCalendar",
   "KapiHeatmap",
   "KapiPivot",
+  "KapiPieChart",
   "KapiColumnPicker",
   "KapiHighlight",
   "KapiIconButton",
@@ -171,6 +172,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiSearchTrigger",
   "KapiSegmented",
   "KapiSelect",
+  "KapiSeriesSwatch",
   "KapiShapeSheet",
   "KapiSheet",
   "KapiSheetBody",
@@ -403,7 +405,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (104)
+  // Helpers y lógica pura (109)
   "pivotData",
   "cleanPivotValue",
   "applyColumnFilters",
@@ -489,6 +491,11 @@ const PUBLIC_RUNTIME_API = [
   "scatterInside",
   "scatterPosition",
   "scatterTickLabel",
+  "groupPieSlices",
+  "pieAngles",
+  "pieArcPath",
+  "piePercentages",
+  "seriesColor",
   "splitByQuery",
   "tabId",
   "kapiThemeScript",
@@ -565,7 +572,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (838)
+  // Tipos y componentes con prefijo Kapi (846)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -1090,6 +1097,14 @@ const PUBLIC_TYPE_NAMES = [
   "KapiScatterChartProps",
   "KapiScatterPoint",
   "KapiScatterSeries",
+  "KapiPieAngle",
+  "KapiPieChartClassNames",
+  "KapiPieChartProps",
+  "KapiPieChartSlice",
+  "KapiPieChartVariant",
+  "KapiPieSlot",
+  "KapiSeriesSwatchClassNames",
+  "KapiSeriesSwatchProps",
   "KapiSegmentedTone",
   "KapiSegmentedItem",
   "KapiSegmentedProps",
