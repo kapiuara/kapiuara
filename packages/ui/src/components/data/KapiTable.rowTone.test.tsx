@@ -28,6 +28,14 @@ describe("Tono por fila y sangría por nivel", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("`neutral` marca una fila de grupo o subtítulo con su propia clase", () => {
+    renderKapi(
+      <KapiTable columns={columns} rows={rows} rowTone={(r) => (r.level === 0 ? "neutral" : undefined)} />
+    );
+    expect(rowOf("Activo")).toHaveClass("kapi-row--neutral");
+    expect(rowOf("Caja")!.className).not.toMatch(/kapi-row--/);
+  });
+
   it("KapiDataTable acepta el mismo `rowTone`", () => {
     renderKapi(<KapiDataTable columns={columns} rows={rows} rowTone={tone} />);
     expect(rowOf("Caja")).toHaveClass("kapi-row--warning");

@@ -170,6 +170,8 @@ export type KapiChartFrameProps = {
    * el porcentaje de cada porción, para que se lea sin pasar a la tabla.
    */
   legendDetail?: ((seriesIndex: number) => ReactNode) | undefined;
+  /** Dibuja la leyenda (con más de una serie). @default true */
+  legend?: boolean | undefined;
   /** El plot. Sólo se dibuja en la vista de gráfico. */
   children: ReactNode;
 };
@@ -242,6 +244,7 @@ export const KapiChartFrame = ({
   slots,
   classNames,
   legendDetail,
+  legend = true,
   children
 }: KapiChartFrameProps) => {
   const formatLocale = useKapiFormatLocale();
@@ -317,7 +320,7 @@ export const KapiChartFrame = ({
         </div>
       ) : (
         <>
-          {series.length > 1 ? (
+          {legend && series.length > 1 ? (
             <ul {...slot(slots, "legend", classNames)}>
               {series.map((s, n) => (
                 <li key={s.id} {...slot(slots, "legenditem", classNames)}>

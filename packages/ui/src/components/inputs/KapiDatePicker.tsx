@@ -150,6 +150,12 @@ export type KapiDatePickerProps = {
    */
   min?: Date | undefined;
   /**
+   * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
+   * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
+   * persona el motivo (un `error` del campo, un toast).
+   */
+  onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
+  /**
    * Último día elegible (se compara por día, también en `datetime`). En el calendario los posteriores
    * se ven deshabilitados y no se eligen; una fecha posterior tipeada no se acepta (vuelve la última válida).
    */
@@ -202,6 +208,7 @@ export const KapiDatePicker = ({
   onBlur: onBlurProp,
   weekStartsOn,
   min,
+  onInputReject,
   max
 }: KapiDatePickerProps) => {
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
@@ -293,9 +300,11 @@ export const KapiDatePicker = ({
     }
     const parsed = parseText(text, mode, sel, new Date(), pattern);
     // Fuera de `min`/`max` vale como inválida: vuelve la última fecha válida. En "time" no hay día que comparar.
-    const d = parsed && showCal && !dayInBounds(parsed, min, max) ? undefined : parsed;
+    const outOfRange = parsed != null && showCal && !dayInBounds(parsed, min, max);
+    const d = outOfRange ? undefined : parsed;
     if (d === undefined) {
       setText(formatValue(sel, mode, pattern));
+      onInputReject?.(text, outOfRange ? "out-of-range" : "invalid");
     } else {
       if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode, pattern));
       else commit(d);

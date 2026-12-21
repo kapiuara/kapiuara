@@ -32,7 +32,11 @@ import {
   ctxPanelWidthFromDrag,
   stepCtxPanelWidth
 } from "../navigation/contextPanelLogic";
-import { KapiPanelMiniContext, type KapiPanelMiniState } from "../navigation/panelMini";
+import {
+  KapiPanelMiniContext,
+  PanelLabelWrapContext,
+  type KapiPanelMiniState
+} from "../navigation/panelMini";
 import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../navigation/panelMiniLogic";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
@@ -73,6 +77,11 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
    * cabecera pegada arriba, como siempre.
    */
   footer?: ReactNode;
+  /**
+   * Los `KapiPanelItem` del panel pasan un texto largo a dos líneas en vez de recortarlo (el `wrap` de
+   * cada ítem, que un ítem puede seguir apagando con `wrap={false}`). @default false
+   */
+  wrapLabels?: boolean | undefined;
   /** Estado controlado. Si se omite, el slot maneja su propio estado. */
   open?: boolean | undefined;
   /** Estado inicial no controlado. Por defecto: abierto en desktop, cerrado en móvil. */
@@ -183,6 +192,7 @@ export const KapiContextSlot = ({
   actions,
   children,
   footer,
+  wrapLabels = false,
   open,
   defaultOpen,
   onOpenChange,
@@ -429,21 +439,25 @@ export const KapiContextSlot = ({
               </div>
             </div>
             <KapiPanelMiniContext.Provider value={miniState}>
-              {split ? (
-                <>
-                  <div
-                    ref={bodyRef}
-                    {...slot(CONTEXT_SLOT_SLOTS, "body", classNames, "kapi-fade-y")}
-                    data-edge-start={edges.start ? "" : undefined}
-                    data-edge-end={edges.end ? "" : undefined}
-                  >
-                    {children}
-                  </div>
-                  {footer !== null && <div {...slot(CONTEXT_SLOT_SLOTS, "footer", classNames)}>{footer}</div>}
-                </>
-              ) : (
-                children
-              )}
+              <PanelLabelWrapContext.Provider value={wrapLabels}>
+                {split ? (
+                  <>
+                    <div
+                      ref={bodyRef}
+                      {...slot(CONTEXT_SLOT_SLOTS, "body", classNames, "kapi-fade-y")}
+                      data-edge-start={edges.start ? "" : undefined}
+                      data-edge-end={edges.end ? "" : undefined}
+                    >
+                      {children}
+                    </div>
+                    {footer !== null && (
+                      <div {...slot(CONTEXT_SLOT_SLOTS, "footer", classNames)}>{footer}</div>
+                    )}
+                  </>
+                ) : (
+                  children
+                )}
+              </PanelLabelWrapContext.Provider>
             </KapiPanelMiniContext.Provider>
           </aside>
         </div>
