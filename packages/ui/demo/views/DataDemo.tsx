@@ -262,7 +262,7 @@ const PLAN_ROWS: PlanRow[] = [
 ];
 
 const PLAN_COLS: KapiTableColumn<PlanRow>[] = [
-  { key: "cuenta", label: "PlanRow", indent: (r) => r.nivel },
+  { key: "cuenta", label: "Cuenta", indent: (r) => r.nivel },
   { key: "saldo", label: "Saldo", align: "end" },
   {
     key: "estado",

@@ -18,6 +18,20 @@ const open = (user: ReturnType<typeof renderKapi>["user"]) =>
   user.click(screen.getByRole("button", { name: "Abrir selector" }));
 
 describe("KapiDatePicker min/max", () => {
+  it("the «Hoy» shortcut is disabled when today is outside the range, and works inside it", async () => {
+    // Today is 2026-10-21: outside [MIN, MAX].
+    const onChange = vi.fn();
+    const { user, unmount } = renderKapi(
+      <KapiDatePicker aria-label="Fecha" min={MIN} max={MAX} onChange={onChange} />
+    );
+    await open(user);
+    expect(screen.getByRole("button", { name: "Hoy" })).toBeDisabled();
+    unmount();
+    renderKapi(<KapiDatePicker aria-label="Fecha" min={MIN} onChange={onChange} />);
+    await open(user);
+    expect(screen.getByRole("button", { name: "Hoy" })).toBeEnabled();
+  });
+
   it("the calendar disables out-of-range days and a click on one does nothing", async () => {
     const onChange = vi.fn();
     const { user } = renderKapi(

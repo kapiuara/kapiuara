@@ -272,7 +272,6 @@ export const skeletonBar = <T,>(c: KapiTableColumn<T>, i: number, row: number) =
   return <KapiSkeleton width={width} height={14} radius={6} />;
 };
 
-/** Celda de datos de una fila: clases y caja de la columna, offset fijo, etiqueta para tarjetas y copiar. */
 /** Nivel de sangría de la celda (`indent` de la columna), acotado a un entero ≥ 0. */
 const indentLevel = <T,>(c: KapiTableColumn<T>, row: T): number => {
   const level = c.indent?.(row) ?? 0;
@@ -282,6 +281,7 @@ const indentLevel = <T,>(c: KapiTableColumn<T>, row: T): number => {
 /** Clase del tono de la fila (`rowTone`). */
 export const rowToneClass = (tone: string | undefined) => (tone ? `kapi-row--${tone}` : undefined);
 
+/** Celda de datos de una fila: clases y caja de la columna, offset fijo, etiqueta para tarjetas y copiar. */
 export const bodyCell = <T,>(
   c: KapiTableColumn<T>,
   i: number,
@@ -298,28 +298,31 @@ export const bodyCell = <T,>(
   link?: CellLink,
   /** Primera celda de datos de una fila con expansor: en tarjeta comparte renglón con el chevron. */
   cardHead = false
-) => (
-  <td
-    key={c.key}
-    data-col={c.key}
-    colSpan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
-    className={joinClasses(
-      cellClass(c, i, layout),
-      isBoundedColumn(c, widths) && "is-bounded",
-      cardHead && "kapi-cardhead",
-      indentLevel(c, row) > 0 && "is-indented"
-    )}
-    style={{
-      ...stickyInset(i, layout),
-      ...columnBoxStyle(c, "td", widths),
-      textAlign: c.align,
-      ...(indentLevel(c, row) > 0 && ({ "--kapi-cell-indent": indentLevel(c, row) } as CSSProperties))
-    }}
-    data-label={columnText(c)}
-  >
-    {renderCell(c, row, text, onCopy, slots, link)}
-  </td>
-);
+) => {
+  const indent = indentLevel(c, row);
+  return (
+    <td
+      key={c.key}
+      data-col={c.key}
+      colSpan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
+      className={joinClasses(
+        cellClass(c, i, layout),
+        isBoundedColumn(c, widths) && "is-bounded",
+        cardHead && "kapi-cardhead",
+        indent > 0 && "is-indented"
+      )}
+      style={{
+        ...stickyInset(i, layout),
+        ...columnBoxStyle(c, "td", widths),
+        textAlign: c.align,
+        ...(indent > 0 && ({ "--kapi-cell-indent": indent } as CSSProperties))
+      }}
+      data-label={columnText(c)}
+    >
+      {renderCell(c, row, text, onCopy, slots, link)}
+    </td>
+  );
+};
 
 /* ---- Fila con enlace (`getRowHref`) y clic que no es arrastre: compartido por KapiTable y KapiDataTable ---- */
 
