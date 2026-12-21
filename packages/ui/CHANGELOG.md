@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.47.0 — 2026-12-21
+
+### Agregado
+
+- **`KapiPieChart`: torta y anillo** (`variant: "pie" | "donut"`). Cada porción toma `--kapi-series-N` en orden; de la novena en adelante se suman en «Otros». Los porcentajes suman siempre 100 (resto mayor) y la vista de tabla accesible es la misma del resto de los gráficos. El anillo muestra el total en el centro (`center` lo cambia; `null` lo saca). Lógica pura pública: `piePercentages`, `pieAngles`, `pieArcPath`, `groupPieSlices` y `seriesColor`, también desde `@kapiuara/ui/logic`.
+- **`KapiSeriesSwatch`:** la muestra de color de una serie (`series`, desde 1), para armar leyendas propias fuera de los gráficos.
+- **`min` y `max` en `KapiDatePicker`, `KapiCalendar` y `KapiDateRangePicker`.** Los días fuera de rango quedan deshabilitados (no se eligen con el mouse ni con el teclado, que se acota a las puntas) y una fecha tipeada fuera de rango se rechaza como una inválida. En `datetime` se compara por día.
+- **Tono por fila en `KapiTable` y `KapiDataTable`:** `rowTone` devuelve `primary`, `info`, `success`, `warning` o `danger` (fondo suave) o `total` (negrita con una línea arriba). La fila seleccionada conserva su color.
+- **Sangría por nivel:** `indent` en una columna devuelve el nivel de cada fila (plan de cuentas, estados contables en árbol).
+- **`KapiBadge wrap`:** un estado largo parte en líneas dentro de su ancho en vez de quedar en una sola.
+
+### Corregido
+
+- El resumen accesible de los gráficos y del mapa de calor decía «Cambiá»; ahora dice «Cambia», con tuteo como el resto de la librería.
+
 ## 2.46.0 — 2026-12-20
 
 ### Agregado
