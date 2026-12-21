@@ -51,4 +51,11 @@ describe("aviso al rechazar una fecha tipeada (`onInputReject`)", () => {
     typeAndLeave(screen.getByRole("textbox", { name: "Período" }), "12/10/2026 – 25/10/2026");
     expect(onInputReject).toHaveBeenCalledWith("12/10/2026 – 25/10/2026", "out-of-range");
   });
+
+  it("KapiDateRangePicker avisa `invalid` con un texto que no es un rango", () => {
+    const onInputReject = vi.fn();
+    renderKapi(<KapiDateRangePicker aria-label="Período" onInputReject={onInputReject} />);
+    typeAndLeave(screen.getByRole("textbox", { name: "Período" }), "45/13");
+    expect(onInputReject).toHaveBeenCalledWith("45/13", "invalid");
+  });
 });
