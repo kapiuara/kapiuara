@@ -11,11 +11,11 @@ Rama: `feat/faltantes-contable-2` (desde `main` con la 2.46.0). Entrega: un PR, 
 
 ## Tasks
 
-- T1 · S1 · delegated (parallel writer, disjoint surface: inputs/calendar) · pending
-- T2 · S2 · delegated (parallel writer, disjoint surface: new chart + barrels) · pending
-- T3 · S3, S4 · inline · pending
-- T4 · S5 · inline · pending
-- T5 · all · inline: CHANGELOG, versión, capturas, PR, release · pending
+- T1 · S1 · delegated (parallel writer, disjoint surface: inputs/calendar) · done 202a77ee
+- T2 · S2 · delegated (parallel writer, disjoint surface: new chart + barrels) · done e5b10077
+- T3 · S3, S4 · inline · done 26f5744b
+- T4 · S5 · inline · done 26f5744b
+- T5 · all · inline: CHANGELOG, versión, capturas, PR, release · done c9f93eb7 + capturas; revisión nativa aprobada (legibilidad y confiabilidad)
 
 ## Log
 
