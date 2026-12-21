@@ -133,3 +133,15 @@ export type {
 } from "./KapiScatterChart";
 export { scatterAxis, scatterInside, scatterPosition, scatterTickLabel } from "./scatterLogic";
 export type { KapiScatterAxis } from "./scatterLogic";
+
+export { KapiPieChart } from "./KapiPieChart";
+export type {
+  KapiPieChartClassNames,
+  KapiPieChartProps,
+  KapiPieChartSlice,
+  KapiPieChartVariant
+} from "./KapiPieChart";
+export { groupPieSlices, pieAngles, pieArcPath, piePercentages, seriesColor } from "./pieChartLogic";
+export type { KapiPieAngle, KapiPieSlot } from "./pieChartLogic";
+export { KapiSeriesSwatch } from "./KapiSeriesSwatch";
+export type { KapiSeriesSwatchClassNames, KapiSeriesSwatchProps } from "./KapiSeriesSwatch";

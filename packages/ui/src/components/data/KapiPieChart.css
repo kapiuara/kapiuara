@@ -1,0 +1,147 @@
+/* Gráfico de torta y de anillo. Las porciones van en un SVG de 0 a 100 que CONSERVA su proporción
+   (un círculo estirado es una elipse y miente sobre la parte de cada porción); el total del centro
+   del anillo es HTML encima, para que la tipografía no escale con el dibujo. */
+.kapi {
+  .kapi-piechart {
+    --kapi-piechart-size: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+  }
+  .kapi-piechart__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    flex-wrap: wrap;
+  }
+  .kapi-piechart__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-piechart__empty {
+    margin: 0;
+    padding: var(--kapi-space-9) 0;
+    text-align: center;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+  /* Leyenda con el porcentaje al lado del nombre: en una torta la parte ES el dato. */
+  .kapi-piechart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3) var(--kapi-space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-piechart__legenditem {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-piechart__swatch {
+    background: var(--kapi-chart-slot);
+    /* Un glifo: no escala con la densidad. Cuadrado por proporción, no por un alto fijo. */
+    width: 10px;
+    aspect-ratio: 1;
+    border-radius: var(--kapi-radius-pill);
+    flex: none;
+  }
+
+  .kapi-piechart__plot {
+    position: relative;
+    align-self: center;
+    width: var(--kapi-piechart-size);
+    max-width: 100%;
+    aspect-ratio: 1;
+  }
+  .kapi-piechart__svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* El borde con el color de la superficie separa dos porciones vecinas: dos colores que se tocan
+     se leen como uno bajo daltonismo. */
+  .kapi-piechart__slice {
+    fill: var(--kapi-chart-slot);
+    stroke: var(--kapi-chart-surface);
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+  /* El hueco del anillo es 60% del diámetro (radio interno 30 de 50, `PIE_DONUT_INNER`). */
+  .kapi-piechart__center {
+    position: absolute;
+    inset: 20%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapi-space-1);
+    text-align: center;
+    min-width: 0;
+  }
+  .kapi-piechart__total {
+    font-weight: 800;
+    font-size: var(--kapi-fs-lg);
+    color: var(--kapi-ink);
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .kapi-piechart__totallabel {
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .kapi-piechart__tablewrap {
+    overflow-x: auto;
+  }
+  .kapi-piechart__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-piechart__table th,
+  .kapi-piechart__table td {
+    padding: var(--kapi-space-4) var(--kapi-space-5);
+    text-align: end;
+    border-bottom: 1px solid var(--kapi-divider);
+    white-space: nowrap;
+  }
+  .kapi-piechart__table thead th {
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kapi-piechart__table tbody th {
+    font-weight: 700;
+    color: var(--kapi-ink);
+    text-align: start;
+  }
+  .kapi-piechart__serie {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-piechart__table tbody td {
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-piechart__table tbody tr:last-child th,
+  .kapi-piechart__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}

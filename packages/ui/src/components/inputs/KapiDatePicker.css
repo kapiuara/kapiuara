@@ -92,6 +92,15 @@
   .kapi-dp__day--sel:hover {
     background: var(--kapi-primary);
   }
+  /* Fuera de `min`/`max`: siguen enfocables (aria-disabled) pero no se eligen. */
+  .kapi-dp__day[aria-disabled="true"] {
+    color: var(--kapi-muted-2);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-dp__day[aria-disabled="true"]:hover {
+    background: transparent;
+  }
   .kapi-dp__foot {
     display: flex;
     justify-content: space-between;
@@ -104,6 +113,10 @@
     font-size: var(--kapi-fs-xs);
     color: var(--kapi-primary-ink);
     cursor: pointer;
+  }
+  .kapi-dp__link:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
   .kapi-dp__time {
     width: 118px;

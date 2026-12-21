@@ -31,6 +31,8 @@ const {
   KapiAvatarGroup,
   KapiBadge,
   KapiBarChart,
+  KapiPieChart,
+  KapiSeriesSwatch,
   KapiBottomNav,
   KapiBox,
   KapiBreadcrumb,
@@ -529,6 +531,11 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  KapiPieChart: {
+    render: (r) => <KapiPieChart {...P} ref={r} slices={[{ id: "a", label: "A", value: 1 }]} />,
+    tag: "DIV"
+  },
+  KapiSeriesSwatch: { render: (r) => <KapiSeriesSwatch {...P} ref={r} series={1} />, tag: "SPAN" },
   KapiTable: {
     render: (r) => (
       <KapiTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />

@@ -48,6 +48,7 @@ const PartsDemo = view(() => import("./views/PartsDemo"), "PartsDemo");
 const EventCalendarDemo = view(() => import("./views/EventCalendarDemo"), "EventCalendarDemo");
 const LineChartDemo = view(() => import("./views/LineChartDemo"), "LineChartDemo");
 const ScatterChartDemo = view(() => import("./views/ScatterChartDemo"), "ScatterChartDemo");
+const PieChartDemo = view(() => import("./views/PieChartDemo"), "PieChartDemo");
 const DataDemo = view(() => import("./views/DataDemo"), "DataDemo");
 const PersonasCardDemo = view(() => import("./views/PersonasCardDemo"), "PersonasCardDemo");
 const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationDemo");
@@ -183,6 +184,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "graficos", label: "Gráficos: barras", render: () => <ChartsDemo /> },
       { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> },
       { id: "graficos-dispersion", label: "Gráficos: dispersión", render: () => <ScatterChartDemo /> },
+      { id: "graficos-torta", label: "Gráficos: torta", render: () => <PieChartDemo /> },
       { id: "graficos-mapa", label: "Gráficos: mapa de calor", render: () => <HeatmapDemo /> },
       { id: "tabla-dinamica", label: "Tabla dinámica", render: () => <PivotDemo /> },
       { id: "elegir-columnas", label: "Elegir columnas", render: () => <ColumnPickerDemo /> },

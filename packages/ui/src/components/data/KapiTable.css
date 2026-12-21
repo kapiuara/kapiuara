@@ -1315,3 +1315,30 @@
 .kapi .kapi-table2 > tbody > tr > td.is-weight-bold {
   font-weight: 700;
 }
+
+/* `rowTone`: fondo suave del tono en las celdas de la fila (0,4,2: le gana a la cebra, y a la cebra
+   `plain` por orden). La fila seleccionada conserva el color de selección. */
+.kapi .kapi-table2 > tbody > tr.kapi-row--primary:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-primary-soft);
+}
+.kapi .kapi-table2 > tbody > tr.kapi-row--info:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-info-bg);
+}
+.kapi .kapi-table2 > tbody > tr.kapi-row--success:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-success-bg);
+}
+.kapi .kapi-table2 > tbody > tr.kapi-row--warning:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-warning-bg);
+}
+.kapi .kapi-table2 > tbody > tr.kapi-row--danger:not(.is-selected) > :is(td, th) {
+  background: var(--kapi-danger-bg);
+}
+/* `total`: negrita por encima de `cellWeight`/`weight` (0,4,2 contra 0,3,3) y una línea que lo separa. */
+.kapi .kapi-table2 > tbody > tr.kapi-row--total:not(.kapi-subrow) > :is(td, th) {
+  font-weight: 700;
+  border-top: 1.5px solid var(--kapi-divider);
+}
+/* `indent` de la columna: un paso de sangría por nivel, sumado a la sangría propia de la celda. */
+.kapi .kapi-table2 > tbody > tr > td.is-indented {
+  padding-inline-start: calc(var(--kapi-space-9) + var(--kapi-cell-indent, 0) * var(--kapi-space-8));
+}

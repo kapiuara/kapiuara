@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   chipFieldSize,
+  clampDayToBounds,
+  dayInBounds,
   minuteOptions,
   buildDays,
   calendarDayLabel,
@@ -321,5 +323,38 @@ describe("primer día de la semana (weekStartsOn)", () => {
     const sun = new Date(2026, 9, 18);
     expect(moveCalendarFocus(sun, { key: "Home" }, 0)!.getDate()).toBe(18);
     expect(moveCalendarFocus(sun, { key: "Home" })!.getDate()).toBe(12);
+  });
+});
+
+describe("dayInBounds / clampDayToBounds (min/max)", () => {
+  const MIN = new Date(2026, 9, 10);
+  const MAX = new Date(2026, 9, 20);
+
+  it("sin min ni max todo día vale y nada se recorta", () => {
+    expect(dayInBounds(new Date(1990, 0, 1))).toBe(true);
+    expect(dayInBounds(new Date(2990, 0, 1), undefined, undefined)).toBe(true);
+    const d = new Date(2026, 0, 1);
+    expect(clampDayToBounds(d)).toBe(d);
+  });
+
+  it("compara por día, con los bordes incluidos y sin mirar la hora", () => {
+    expect(dayInBounds(new Date(2026, 9, 10, 23, 59), MIN, MAX)).toBe(true);
+    expect(dayInBounds(new Date(2026, 9, 20, 18, 0), new Date(2026, 9, 10, 12, 0), MAX)).toBe(true);
+    expect(dayInBounds(new Date(2026, 9, 10), new Date(2026, 9, 10, 15, 0), MAX)).toBe(true);
+    expect(dayInBounds(new Date(2026, 9, 9, 23, 59), MIN, MAX)).toBe(false);
+    expect(dayInBounds(new Date(2026, 9, 21), MIN, MAX)).toBe(false);
+    expect(dayInBounds(new Date(2026, 9, 1), MIN)).toBe(false);
+    expect(dayInBounds(new Date(2026, 9, 30), undefined, MAX)).toBe(false);
+  });
+
+  it("recorta al día de la punta más cercana; dentro, devuelve el mismo día", () => {
+    expect(clampDayToBounds(new Date(2026, 9, 3), MIN, MAX)).toEqual(new Date(2026, 9, 10));
+    expect(clampDayToBounds(new Date(2026, 10, 3), MIN, MAX)).toEqual(new Date(2026, 9, 20));
+    const inside = new Date(2026, 9, 15);
+    expect(clampDayToBounds(inside, MIN, MAX)).toBe(inside);
+  });
+
+  it("un Invalid Date en min o max no limita", () => {
+    expect(dayInBounds(new Date(2026, 0, 1), new Date(""), new Date(""))).toBe(true);
   });
 });

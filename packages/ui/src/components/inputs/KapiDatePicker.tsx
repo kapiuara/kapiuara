@@ -21,6 +21,7 @@ import {
   maskInput,
   pad,
   parseText,
+  dayInBounds,
   sameDay,
   validDateOrNull,
   type KapiDatePickerMode,
@@ -143,6 +144,16 @@ export type KapiDatePickerProps = {
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
    */
   weekStartsOn?: KapiWeekday | undefined;
+  /**
+   * Primer día elegible (se compara por día, también en `datetime`). En el calendario los anteriores
+   * se ven deshabilitados y no se eligen; una fecha anterior tipeada no se acepta (vuelve la última válida).
+   */
+  min?: Date | undefined;
+  /**
+   * Último día elegible (se compara por día, también en `datetime`). En el calendario los posteriores
+   * se ven deshabilitados y no se eligen; una fecha posterior tipeada no se acepta (vuelve la última válida).
+   */
+  max?: Date | undefined;
 };
 
 /** Placeholder por modo: el molde de la fecha del locale (`dd/mm/aaaa`), la hora o las dos. */
@@ -189,7 +200,9 @@ export const KapiDatePicker = ({
   required,
   ref,
   onBlur: onBlurProp,
-  weekStartsOn
+  weekStartsOn,
+  min,
+  max
 }: KapiDatePickerProps) => {
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
   const locale = useKapiLocale();
@@ -278,7 +291,9 @@ export const KapiDatePicker = ({
       if (sel) commit(null);
       return;
     }
-    const d = parseText(text, mode, sel, new Date(), pattern);
+    const parsed = parseText(text, mode, sel, new Date(), pattern);
+    // Fuera de `min`/`max` vale como inválida: vuelve la última fecha válida. En "time" no hay día que comparar.
+    const d = parsed && showCal && !dayInBounds(parsed, min, max) ? undefined : parsed;
     if (d === undefined) {
       setText(formatValue(sel, mode, pattern));
     } else {
@@ -289,6 +304,7 @@ export const KapiDatePicker = ({
   };
 
   const pickDay = (date: Date) => {
+    if (!dayInBounds(date, min, max)) return;
     const base = sel ?? new Date();
     const d = new Date(date);
     if (showTime) d.setHours(base.getHours(), base.getMinutes());
@@ -428,6 +444,8 @@ export const KapiDatePicker = ({
                 isSelected={(d) => sameDay(d, sel)}
                 dayClassName={(d) => sameDay(d, sel) && "kapi-dp__day--sel"}
                 onPick={pickDay}
+                min={min}
+                max={max}
               />
               <div {...slot(DATE_PICKER_SLOTS, "footer", classNames)}>
                 <button
@@ -443,6 +461,7 @@ export const KapiDatePicker = ({
                 <button
                   type="button"
                   {...slot(DATE_PICKER_SLOTS, "link", classNames)}
+                  disabled={!dayInBounds(new Date(), min, max)}
                   onClick={() => {
                     // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
                     const d = new Date();

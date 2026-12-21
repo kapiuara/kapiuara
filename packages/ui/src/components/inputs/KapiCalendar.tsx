@@ -34,6 +34,10 @@ type OwnProps = {
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
    */
   weekStartsOn?: KapiWeekday | undefined;
+  /** Primer día elegible (se compara por día). Los anteriores se ven deshabilitados y no se eligen. */
+  min?: Date | undefined;
+  /** Último día elegible (se compara por día). Los posteriores se ven deshabilitados y no se eligen. */
+  max?: Date | undefined;
   /** Ref al contenedor del calendario. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Clases por parte: `classNames={{ day: "mi-dia" }}`. Se suman a las propias, no las reemplazan. */
@@ -62,6 +66,8 @@ export const KapiCalendar = ({
   onMonthChange,
   labels,
   weekStartsOn,
+  min,
+  max,
   className,
   classNames,
   ref,
@@ -114,6 +120,8 @@ export const KapiCalendar = ({
         dayClassName={(d) => sameDay(d, selected) && "kapi-dp__day--sel"}
         onPick={pick}
         weekStartsOn={weekStartsOn}
+        min={min}
+        max={max}
       />
     </div>
   );

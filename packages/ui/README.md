@@ -454,7 +454,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSearchTrigger`** — El botón que abre una búsqueda («Buscar en la wiki») con el atajo de teclado a la vista, con forma de campo.
 - **`KapiUnstyledButton`** — Un `<button>` sin aspecto propio para hacer clickeable un contenido rico (un ítem de una lista para elegir), con foco visible y `fullWidth`.
 
-### Datos (19)
+### Datos (21)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
 - **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta… `striped={false}` saca la cebra; `loading` avisa `aria-busy` y anuncia la carga aunque las filas de esqueleto no se lean; para una tabla que es la página, `maxHeight="none"` (el default `"58vh"` la hace una caja con scroll propio). En la columna de acciones un `KapiButton`/`KapiIconButton` conserva su `tone` y `variant`. Igual que `KapiTable` (2.24.0), si la tabla desborda su área sus celdas de datos y sus encabezados parten líneas para entrar (`kapi-table2--fit`), así la columna de acciones no sale de cuadro; en tarjeta, la misma cabecera que `KapiTable`.
@@ -464,6 +464,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiColumnPicker`** — Elegir las columnas de un listado, ordenarlas y filtrarlas en el mismo lugar, con un chip por columna. `applyColumnFilters` aplica el resultado a las filas.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
 - **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página). En `variant="numbered"`, sin `siblings` la tira suelta sola los vecinos de la página actual en una pantalla angosta (≤767px).
+- **`KapiPieChart`** — Gráfico de torta o anillo (`variant="donut"`, con el total al centro): cómo se reparte un total entre pocas partes. Cada porción toma `--kapi-series-N` en orden y de la novena en adelante se suman en «Otros»; los porcentajes suman 100 y la vista de tabla es la misma de los otros gráficos.
+- **`KapiSeriesSwatch`** — Muestra de color de una serie de gráficos (`series`, desde 1), para armar una leyenda propia fuera de un gráfico.
 - **`KapiScatterChart`** — Gráfico de dispersión: dos ejes numéricos, una nube de puntos. Su eje no arranca en cero a propósito.
 - **`KapiSheet`** — Tabla semántica de marcado propio: `<KapiSheet>` envuelve a `KapiSheetHead`, `KapiSheetBody` y `KapiSheetFoot`, con `colSpan` y `rowSpan` nativos.
 - **`KapiSheetBody`** — Cuerpo de la tabla (`<tbody>`).

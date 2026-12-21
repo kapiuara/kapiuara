@@ -947,6 +947,29 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     dot: "kapi-scatterchart__dot",
     axisx: "kapi-scatterchart__axisx"
   },
+  pieChart: {
+    root: "kapi-piechart",
+    head: "kapi-piechart__head",
+    title: "kapi-piechart__title",
+    empty: "kapi-piechart__empty",
+    tablewrap: "kapi-piechart__tablewrap",
+    table: "kapi-piechart__table",
+    serie: "kapi-piechart__serie",
+    swatch: "kapi-piechart__swatch",
+    legend: "kapi-piechart__legend",
+    legenditem: "kapi-piechart__legenditem",
+    plot: "kapi-piechart__plot",
+    svg: "kapi-piechart__svg",
+    slice: "kapi-piechart__slice",
+    center: "kapi-piechart__center",
+    total: "kapi-piechart__total",
+    totallabel: "kapi-piechart__totallabel"
+  },
+  seriesSwatch: {
+    root: "kapi-seriesswatch",
+    mark: "kapi-seriesswatch__mark",
+    label: "kapi-seriesswatch__label"
+  },
   sparkline: {
     root: "kapi-sparkline",
     svg: "kapi-sparkline__svg",

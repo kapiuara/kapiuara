@@ -120,6 +120,8 @@ import { TYPING_INDICATOR_SLOTS } from "./chat/typingIndicatorSlots";
 import { BAR_CHART_SLOTS } from "./data/barChartSlots";
 import { LINE_CHART_SLOTS } from "./data/lineChartSlots";
 import { SCATTER_CHART_SLOTS } from "./data/scatterChartSlots";
+import { PIE_CHART_SLOTS } from "./data/pieChartSlots";
+import { SERIES_SWATCH_SLOTS } from "./data/seriesSwatchSlots";
 import { SPARKLINE_SLOTS } from "./data/sparklineSlots";
 import { HEATMAP_SLOTS } from "./data/heatmapSlots";
 import { PIVOT_SLOTS } from "./data/pivotSlots";
@@ -248,6 +250,8 @@ export const KAPI_SLOTS = {
   barChart: BAR_CHART_SLOTS.parts,
   lineChart: LINE_CHART_SLOTS.parts,
   scatterChart: SCATTER_CHART_SLOTS.parts,
+  pieChart: PIE_CHART_SLOTS.parts,
+  seriesSwatch: SERIES_SWATCH_SLOTS.parts,
   sparkline: SPARKLINE_SLOTS.parts,
   heatmap: HEATMAP_SLOTS.parts,
   pivot: PIVOT_SLOTS.parts,

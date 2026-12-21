@@ -557,6 +557,14 @@ export const InputsDemo = () => {
               <KapiField label="Fecha y hora">
                 <KapiDatePicker mode="datetime" value={dt} onChange={setDt} />
               </KapiField>
+              <KapiField label="Fecha del asiento" help="Sólo octubre de 2026 (min y max)">
+                <KapiDatePicker
+                  mode="date"
+                  defaultValue={new Date(2026, 9, 15)}
+                  min={new Date(2026, 9, 1)}
+                  max={new Date(2026, 9, 31)}
+                />
+              </KapiField>
             </div>
             <div className="kapi-gal__sub">
               Rango de fechas: las dos puntas son independientes. Click inicio y fin, o una sola punta (elegís

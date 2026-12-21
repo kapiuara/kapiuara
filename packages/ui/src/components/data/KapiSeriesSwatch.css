@@ -1,0 +1,25 @@
+/* Muestra de color de una serie, suelta. Mismo cuadrito que la leyenda de los gráficos: el color
+   sale de --kapi-chart-slot, que el componente apunta a --kapi-series-N. */
+.kapi {
+  .kapi-seriesswatch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+    vertical-align: middle;
+  }
+  .kapi-seriesswatch__mark {
+    background: var(--kapi-chart-slot);
+    /* Un glifo: no escala con la densidad. Cuadrado por proporción, no por un alto fijo. */
+    width: 10px;
+    aspect-ratio: 1;
+    border-radius: var(--kapi-radius-pill);
+    flex: none;
+  }
+  /* El texto puede partir en una leyenda angosta; la muestra no se achica (`flex: none`). */
+  .kapi-seriesswatch__label {
+    min-width: 0;
+  }
+}

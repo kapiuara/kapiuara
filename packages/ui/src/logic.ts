@@ -18,6 +18,13 @@ export { groupChatMessages } from "./components/chat/chatLogic";
 export { DIRECT_LABEL_MAX_BARS } from "./components/data/barChartLogic";
 export { applyColumnFilters } from "./components/data/columnFilterLogic";
 export { SEQ_STEPS } from "./components/data/heatmapLogic";
+export {
+  groupPieSlices,
+  pieAngles,
+  pieArcPath,
+  piePercentages,
+  seriesColor
+} from "./components/data/pieChartLogic";
 export { cleanPivotValue, pivotData } from "./components/data/pivotLogic";
 export {
   scatterAxis,
