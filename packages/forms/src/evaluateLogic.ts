@@ -5,6 +5,7 @@
 // que valide los mismos cuestionarios. Cambiar algo acá es cambiar primero un caso.
 import { checkFormAnswer } from "./answerLogic";
 import { readOwn, writeOwn } from "./own";
+import { lowerFormText, trimFormSpace } from "./unicodeLogic";
 import type {
   KapiFormAnswers,
   KapiFormCondition,
@@ -77,8 +78,9 @@ const holds = (
   else if (v.option !== undefined) order = compareText(v.option, value);
   else if (v.text !== undefined) {
     // El texto guardado ya está sin espacios a los costados; el valor de la regla se recorta acá.
-    const answer = v.text.toLowerCase();
-    const wanted = value.trim().toLowerCase();
+    // Los dos, con las reglas de Go y no con `trim()` ni `toLowerCase()` (ver `unicodeLogic`).
+    const answer = lowerFormText(v.text);
+    const wanted = lowerFormText(trimFormSpace(value));
     if (condition.operator === "contains") return answer.includes(wanted);
     order = compareText(answer, wanted);
   } else return false;

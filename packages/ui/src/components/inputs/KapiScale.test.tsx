@@ -203,6 +203,29 @@ describe("KapiScale (DOM)", () => {
     expect(group).not.toHaveClass("kapi-scale--stack");
   });
 
+  it("stack wrap marks the compact scale so its boxes wrap into rows in a narrow container", async () => {
+    const { container } = renderKapi(
+      <KapiScale
+        label="NPS"
+        min={0}
+        max={10}
+        stack="wrap"
+        startLabel="Nada probable"
+        endLabel="Muy probable"
+      />
+    );
+    const group = screen.getByRole("radiogroup", { name: "NPS" });
+    expect(group).toHaveClass("kapi-scale--compact", "kapi-scale--wrap");
+    expect(group).not.toHaveClass("kapi-scale--stack");
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("stack wrap adds nothing to a scale with a label per point", () => {
+    renderKapi(<KapiScale aria-label="Acuerdo" points={LIKERT} stack="wrap" />);
+    expect(screen.getByRole("radiogroup", { name: "Acuerdo" })).not.toHaveClass("kapi-scale--wrap");
+  });
+
   it("the stacked compact form is a container with a definite width and a narrow-width list", () => {
     // jsdom does not apply CSS, so the source is checked.
     const css = readFileSync(join(import.meta.dirname, "KapiScale.css"), "utf8");

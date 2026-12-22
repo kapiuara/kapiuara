@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  AUTO_AMOUNT_MAX_DECIMALS,
   clampAmount,
   editableAmount,
   formatAmount,
@@ -124,5 +125,24 @@ describe("roundAmount / clampAmount", () => {
     expect(clampAmount(500, { max: 100 })).toBe(100);
     expect(clampAmount(50, { min: 10, max: 100 })).toBe(50);
     expect(clampAmount(50)).toBe(50);
+  });
+});
+
+describe('decimals "auto"', () => {
+  it("reads every decimal typed, up to the cap, and a lone separator as the decimal one", () => {
+    expect(parseTypedAmount("3,14159", { decimals: "auto" })).toBe(3.14159);
+    expect(parseTypedAmount("1.234", { decimals: "auto" })).toBe(1.234);
+    expect(parseTypedAmount("1.234,5", { decimals: "auto" })).toBe(1234.5);
+    expect(parseTypedAmount("0,12345678901234", { decimals: "auto" })).toBe(0.123456789);
+    expect(AUTO_AMOUNT_MAX_DECIMALS).toBe(10);
+  });
+
+  it("writes only the decimals the amount has, at rest and while editing", () => {
+    expect(formatAmount(30, { decimals: "auto" })).toBe("30");
+    expect(formatAmount(1234.5, { decimals: "auto" })).toBe("1.234,5");
+    expect(formatAmount(3.14159, { decimals: "auto" })).toBe("3,14159");
+    expect(formatAmount(3.14159, { decimals: "auto", locale: "en" })).toBe("3.14159");
+    expect(editableAmount(3.14159, { decimals: "auto" })).toBe("3,14159");
+    expect(editableAmount(1234, { decimals: "auto" })).toBe("1234");
   });
 });

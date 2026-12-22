@@ -12,6 +12,7 @@ import {
   KAPI_FORM_SCHEMA_VERSION
 } from "./model";
 import type {
+  KapiFormOperator,
   KapiFormOption,
   KapiFormQuestion,
   KapiFormRule,
@@ -19,10 +20,12 @@ import type {
   KapiFormScalePreset,
   KapiFormSchemaIssue,
   KapiFormSchemaIssueCode,
+  KapiFormSection,
   KapiFormText,
   KapiQuestionnaire
 } from "./model";
 import { KAPI_FORM_ELEMENT_TOKEN, listPipeTokens } from "./textLogic";
+import { trimFormSpace } from "./unicodeLogic";
 
 /** Por qué `migrateQuestionnaire` no pudo leer un cuestionario. */
 export type KapiFormSchemaErrorCode = "not_a_questionnaire" | "unsupported_version";
@@ -42,7 +45,7 @@ export class KapiFormSchemaError extends Error {
   constructor(code: KapiFormSchemaErrorCode, found: unknown) {
     super(
       code === "not_a_questionnaire"
-        ? "El valor no es un cuestionario: falta el objeto o su schemaVersion."
+        ? "El valor no es un cuestionario: falta el objeto, su schemaVersion o su lista de secciones."
         : `El cuestionario usa schemaVersion ${String(found)} y este paquete entiende hasta la ${KAPI_FORM_SCHEMA_VERSION}.`
     );
     this.name = "KapiFormSchemaError";
@@ -55,7 +58,9 @@ export class KapiFormSchemaError extends Error {
 /**
  * Lleva un cuestionario guardado a la versión actual del esquema. Hoy existe una sola versión, así
  * que devuelve el mismo objeto; es el lugar donde van a vivir las migraciones cuando haya otra.
- * Lanza `KapiFormSchemaError` si el valor no es un cuestionario o si su versión es desconocida.
+ * Lanza `KapiFormSchemaError` si el valor no es un cuestionario (no es un objeto, no trae
+ * `schemaVersion` o no trae una lista `sections`) o si su versión es desconocida. La versión se
+ * mira primero: un documento de una versión más nueva puede tener otra forma.
  * No revisa la estructura: para eso está `validateQuestionnaire`.
  */
 export const migrateQuestionnaire = (input: unknown): KapiQuestionnaire => {
@@ -65,6 +70,9 @@ export const migrateQuestionnaire = (input: unknown): KapiQuestionnaire => {
   const version: unknown = (input as { schemaVersion?: unknown }).schemaVersion;
   if (typeof version !== "number") throw new KapiFormSchemaError("not_a_questionnaire", version);
   if (version !== KAPI_FORM_SCHEMA_VERSION) throw new KapiFormSchemaError("unsupported_version", version);
+  if (!Array.isArray((input as { sections?: unknown }).sections)) {
+    throw new KapiFormSchemaError("not_a_questionnaire", version);
+  }
   return input as KapiQuestionnaire;
 };
 
@@ -80,11 +88,20 @@ export type KapiFormValidateOptions = {
 
 const ID = /^[a-z0-9][a-z0-9_]{0,39}$/;
 
+/** Un objeto de JSON: ni `null`, ni una lista, ni un valor suelto. */
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** Vacío como lo decide el backend: los espacios son los de `strings.TrimSpace` de Go. */
+const isBlankString = (text: unknown): boolean => typeof text !== "string" || trimFormSpace(text) === "";
+
 const isBlankText = (text: KapiFormText | undefined | null): boolean => {
   if (text === undefined || text === null) return true;
-  if (typeof text === "string") return text.trim() === "";
+  if (typeof text === "string") return isBlankString(text);
   const values = Object.values(text);
-  return values.length === 0 || values.some((value) => typeof value !== "string" || value.trim() === "");
+  return values.length === 0 || values.some(isBlankString);
 };
 
 const textsOf = (text: KapiFormText | undefined | null): string[] => {
@@ -104,12 +121,17 @@ const validScale = (scale: KapiFormScale | undefined | null, preset?: KapiFormSc
   return fixed !== undefined && fixed.from === scale.from && fixed.to === scale.to;
 };
 
+/** Las opciones tal como vinieron: puede haber cualquier cosa adentro. */
+const rawOptionsOf = (question: KapiFormQuestion): unknown[] =>
+  "options" in question ? listOf(question.options) : [];
+
+/** Las opciones que son un objeto. Lo demás lo reclama `checkOptions` con su lugar en la lista. */
 const optionsOf = (question: KapiFormQuestion): KapiFormOption[] =>
-  "options" in question && Array.isArray(question.options) ? question.options : [];
+  rawOptionsOf(question).filter(isRecord) as KapiFormOption[];
 
 /** Si un valor de condición es una respuesta posible de esa pregunta. */
-const valueFits = (question: KapiFormQuestion, value: string | undefined): boolean => {
-  const text = value ?? "";
+const valueFits = (question: KapiFormQuestion, value: unknown): boolean => {
+  const text = typeof value === "string" ? value : "";
   switch (question.type) {
     case "number":
     case "scale":
@@ -125,7 +147,7 @@ const valueFits = (question: KapiFormQuestion, value: string | undefined): boole
         (question.other === true && text === KAPI_FORM_OTHER_ID)
       );
     default:
-      return text.trim() !== "";
+      return trimFormSpace(text) !== "";
   }
 };
 
@@ -142,8 +164,13 @@ type Earlier = { question: KapiFormQuestion; repeated: string | null; sectionInd
  * - lo que pide cada tipo: opciones, filas, una escala entre 0 y 10, un total, límites coherentes;
  * - reglas que miran una pregunta ANTERIOR, con una comparación que sirve para su tipo y un valor
  *   posible; una pregunta de una sección repetida sólo se puede mirar desde esa misma sección;
- * - plantillas `{{id}}` que nombran una pregunta anterior;
- * - una sección que mezcla sus preguntas no puede tener reglas ni plantillas entre ellas.
+ * - plantillas `{{id}}` que nombran una pregunta anterior, y `{{element.label}}` sólo dentro de
+ *   una sección repetida;
+ * - una sección que mezcla sus preguntas no puede tener reglas ni plantillas entre ellas; las
+ *   secciones no se mezclan.
+ *
+ * No lanza nunca: lo que no tiene forma de cuestionario (una sección `null`, una opción que es un
+ * número) sale en la lista como cualquier otro problema, con el código `not_an_object`.
  */
 export const validateQuestionnaire = (
   questionnaire: KapiQuestionnaire,
@@ -161,17 +188,18 @@ export const validateQuestionnaire = (
     if (used !== null && typeof id === "string") used.add(id);
   };
 
-  const checkOptions = (path: string, list: KapiFormOption[] | undefined, reserved: boolean): void => {
+  const checkOptions = (path: string, list: unknown, reserved: boolean): void => {
     const used = new Set<string>();
-    (list ?? []).forEach((option, i) => {
+    listOf(list).forEach((entry, i) => {
       const at = `${path}[${i}]`;
+      if (!isRecord(entry)) return add(at, "not_an_object");
+      const option = entry as KapiFormOption;
       checkId(`${at}.id`, option.id, used);
       if (reserved && option.id === KAPI_FORM_OTHER_ID) add(`${at}.id`, "reserved_id");
       if (!strict) return;
       if (isBlankText(option.label)) add(`${at}.label`, "missing_label");
       if (option.image !== undefined && option.image !== null) {
-        if (typeof option.image.src !== "string" || option.image.src.trim() === "")
-          add(`${at}.image.src`, "missing_image_src");
+        if (isBlankString(option.image.src)) add(`${at}.image.src`, "missing_image_src");
         if (isBlankText(option.image.alt)) add(`${at}.image.alt`, "missing_image_alt");
       }
     });
@@ -179,8 +207,13 @@ export const validateQuestionnaire = (
 
   const earlier = new Map<string, Earlier>();
   const everyId = new Set<string>();
-  const sections = Array.isArray(questionnaire?.sections) ? questionnaire.sections : [];
-  for (const section of sections) for (const question of section.questions ?? []) everyId.add(question.id);
+  const sections = listOf(questionnaire?.sections);
+  for (const section of sections) {
+    if (!isRecord(section)) continue;
+    for (const question of listOf(section["questions"])) {
+      if (isRecord(question) && typeof question["id"] === "string") everyId.add(question["id"]);
+    }
+  }
 
   /** Devuelve los índices de sección de las preguntas que la regla mira bien. */
   const checkRule = (
@@ -193,17 +226,19 @@ export const validateQuestionnaire = (
     if (rule.combine !== "all" && rule.combine !== "any") add(`${path}.combine`, "invalid_combine");
     const conditions = Array.isArray(rule.conditions) ? rule.conditions : [];
     if (conditions.length === 0) add(`${path}.conditions`, "no_conditions");
-    conditions.forEach((condition, i) => {
+    conditions.forEach((condition: unknown, i) => {
       const at = `${path}.conditions[${i}]`;
-      const target = earlier.get(condition.question);
+      if (!isRecord(condition)) return add(at, "not_an_object");
+      const target = earlier.get(condition["question"] as string);
       if (target === undefined) return add(`${at}.question`, "unknown_question");
       if (target.repeated !== null && target.repeated !== repeated)
         return add(`${at}.question`, "other_repeated_section");
       seen.push(target.sectionIndex);
-      if (!(KAPI_FORM_OPERATORS_BY_TYPE[target.question.type] ?? []).includes(condition.operator)) {
+      const operator = condition["operator"] as KapiFormOperator;
+      if (!(KAPI_FORM_OPERATORS_BY_TYPE[target.question.type] ?? []).includes(operator)) {
         return add(`${at}.operator`, "invalid_operator");
       }
-      if (condition.operator !== "answered" && !valueFits(target.question, condition.value))
+      if (operator !== "answered" && !valueFits(target.question, condition["value"]))
         add(`${at}.value`, "invalid_value");
     });
     return seen;
@@ -217,8 +252,16 @@ export const validateQuestionnaire = (
   ): number[] => {
     const seen: number[] = [];
     for (const name of textsOf(text).flatMap(listPipeTokens)) {
-      // Lo que no nombra una pregunta queda como texto: no es un error.
-      if (name === KAPI_FORM_ELEMENT_TOKEN || !everyId.has(name)) continue;
+      if (name === KAPI_FORM_ELEMENT_TOKEN) {
+        // Fuera de una sección repetida no hay elemento: la plantilla quedaría escrita tal cual.
+        if (repeated === null) add(path, "element_outside_repeated");
+        continue;
+      }
+      if (!everyId.has(name)) {
+        // No nombra ninguna pregunta: casi siempre un id mal escrito, y también quedaría tal cual.
+        add(path, "unknown_pipe");
+        continue;
+      }
       const target = earlier.get(name);
       if (target === undefined || (target.repeated !== null && target.repeated !== repeated))
         add(path, "pipe_forward");
@@ -256,7 +299,7 @@ export const validateQuestionnaire = (
         else if (!validScale(q, q.preset)) add(`${path}.preset`, "invalid_scale");
         break;
       case "matrix": {
-        if ((q.rows ?? []).length === 0) add(`${path}.rows`, "no_rows");
+        if (listOf(q.rows).length === 0) add(`${path}.rows`, "no_rows");
         const hasScale = q.scale !== undefined && q.scale !== null;
         if (hasScale && optionsOf(q).length > 0) add(`${path}.scale`, "scale_and_options");
         else if (hasScale) {
@@ -291,19 +334,24 @@ export const validateQuestionnaire = (
 
   if (questionnaire?.schemaVersion !== KAPI_FORM_SCHEMA_VERSION) add("schemaVersion", "unsupported_version");
   if (strict && isBlankText(questionnaire?.title)) add("title", "missing_title");
+  // El tipo ya lo prohíbe (`shuffleSections?: never`); esto es para el JSON que no pasó por el tipo.
+  if (strict && (questionnaire as { shuffleSections?: unknown } | null)?.shuffleSections === true)
+    add("shuffleSections", "shuffle_sections");
 
   const sectionIds = new Set<string>();
   const questionIds = new Set<string>();
   let total = 0;
   let answerable = 0;
 
-  sections.forEach((section, i) => {
+  sections.forEach((entry, i) => {
     const path = `sections[${i}]`;
+    if (!isRecord(entry)) return add(path, "not_an_object");
+    const section = entry as KapiFormSection;
     checkId(`${path}.id`, section.id, sectionIds);
     const repeated = section.repeatFor !== undefined && section.repeatFor !== null ? section.id : null;
     if (repeated !== null && !ID.test(String(section.repeatFor?.list ?? "")))
       add(`${path}.repeatFor.list`, "invalid_list_name");
-    const questions = Array.isArray(section.questions) ? section.questions : [];
+    const questions = listOf(section.questions);
     if (strict) {
       if (isBlankText(section.title)) add(`${path}.title`, "missing_title");
       if (questions.length === 0) add(`${path}.questions`, "no_questions");
@@ -311,16 +359,18 @@ export const validateQuestionnaire = (
       checkRule(`${path}.visibleIf`, section.visibleIf, null);
     }
     let dependsOnOwnSection = false;
-    questions.forEach((question, j) => {
+    questions.forEach((asked, j) => {
       const at = `${path}.questions[${j}]`;
       total++;
+      if (!isRecord(asked)) return add(at, "not_an_object");
+      const question = asked as KapiFormQuestion;
       if (questionIds.has(question.id)) add(`${at}.id`, "duplicate_id");
       else checkId(`${at}.id`, question.id, null);
       questionIds.add(question.id);
       const known = Object.prototype.hasOwnProperty.call(KAPI_FORM_OPERATORS_BY_TYPE, question.type);
       if (!known) add(`${at}.type`, "unknown_type");
       const reserved = question.type === "single_choice" || question.type === "multiple_choice";
-      checkOptions(`${at}.options`, optionsOf(question), reserved);
+      checkOptions(`${at}.options`, rawOptionsOf(question), reserved);
       if (question.type === "matrix") checkOptions(`${at}.rows`, question.rows, false);
       if (strict) {
         checkQuestion(at, question);

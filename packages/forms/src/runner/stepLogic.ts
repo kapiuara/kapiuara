@@ -20,7 +20,8 @@ export const sameFormItem = (
 /**
  * Los pasos con las preguntas de las secciones `shuffleQuestions` en el orden que le toca a esta
  * persona. Sin semilla no se mezcla nada: el orden es el del cuestionario. La semilla de cada
- * sección es `semilla:idDeSección`, la misma para todos sus elementos.
+ * sección es `semilla:idDeSección`, la misma para todos sus elementos. Los bloques informativos no
+ * se mueven: sólo las preguntas se reparten entre los lugares que quedan.
  */
 export const orderFormSteps = (
   steps: readonly KapiFormStep[],
@@ -33,7 +34,8 @@ export const orderFormSteps = (
   for (const section of questionnaire.sections ?? []) {
     if (section.shuffleQuestions !== true) continue;
     const order = shuffleItems(
-      section.questions.map((question) => ({ id: question.id })),
+      // Un bloque informativo conserva su lugar: suele presentar lo que sigue o cerrar lo anterior.
+      section.questions.map((question) => ({ id: question.id, fixed: question.type === "info" })),
       `${seed}:${section.id}`
     );
     shuffled.set(

@@ -321,17 +321,54 @@ describe("validateQuestionnaire", () => {
   });
 
   describe("plantillas y mezcla", () => {
-    it("una plantilla nombra una pregunta anterior; lo que no es una pregunta queda como texto", () => {
+    it("una plantilla nombra una pregunta anterior", () => {
       const q = form(
         section("s1", [
-          { ...text("p1"), title: "{{p2}} y {{cualquiera}}", help: "{{p1}}" },
-          { ...text("p2"), title: "{{p1}} en {{element.label}}" }
+          { ...text("p1"), title: "{{p2}}", help: "{{p1}}" },
+          { ...text("p2"), title: "{{p1}} y {{ p1 }}" }
         ])
       );
       expect(issues(q)).toEqual([
         "sections[0].questions[0].title: pipe_forward",
         "sections[0].questions[0].help: pipe_forward"
       ]);
+    });
+
+    it("flags a template that names no question", () => {
+      const q = form(
+        section("s1", [
+          text("p1"),
+          { ...text("p2"), title: "{{p1}} y {{cualquiera}}", help: { es: "{{element.name}}", en: "ok" } },
+          { id: "p3", type: "consent", title: "p3", statement: "{{nadie}} {{nadie}}" }
+        ])
+      );
+      expect(issues(q)).toEqual([
+        "sections[0].questions[1].title: unknown_pipe",
+        "sections[0].questions[1].help: unknown_pipe",
+        "sections[0].questions[2].statement: unknown_pipe"
+      ]);
+    });
+
+    it("leaves alone braces that are not a template", () => {
+      const q = form(section("s1", [{ ...text("p1"), title: "{{ dos palabras }} {{}} {uno} {{a-b}}" }]));
+      expect(issues(q)).toEqual([]);
+    });
+
+    it("flags {{element.label}} outside a repeated section and accepts it inside one", () => {
+      const q = form(
+        section("s1", [{ ...text("p1"), title: "{{element.label}}", help: "{{element.label}}" }]),
+        section("s2", [{ ...text("p2"), title: "{{element.label}}" }], { repeatFor: { list: "items" } })
+      );
+      expect(issues(q)).toEqual([
+        "sections[0].questions[0].title: element_outside_repeated",
+        "sections[0].questions[0].help: element_outside_repeated"
+      ]);
+    });
+
+    it("flags shuffleSections, which the model forbids", () => {
+      const q = loose({ ...form(section("s1", [text("p1")])), shuffleSections: true });
+      expect(issues(q)).toEqual(["shuffleSections: shuffle_sections"]);
+      expect(issues(loose({ ...form(section("s1", [text("p1")])), shuffleSections: false }))).toEqual([]);
     });
 
     it("una plantilla no puede leer una sección repetida desde afuera", () => {
@@ -367,6 +404,126 @@ describe("validateQuestionnaire", () => {
         section("s1", [{ ...text("p2"), visibleIf: rule }, text("p3")], { shuffleQuestions: true })
       );
       expect(issues(q)).toEqual([]);
+    });
+  });
+
+  describe("un JSON que no tiene forma de cuestionario", () => {
+    it("returns a problem for a null section or question instead of throwing", () => {
+      const q = loose({
+        schemaVersion: 1,
+        title: "t",
+        sections: [null, { id: "s1", title: "s1", questions: [null, text("p1"), "x"] }, 7]
+      });
+      expect(issues(q)).toEqual([
+        "sections[0]: not_an_object",
+        "sections[1].questions[0]: not_an_object",
+        "sections[1].questions[2]: not_an_object",
+        "sections[2]: not_an_object"
+      ]);
+      expect(validateQuestionnaire(q, { draft: true }).map((issue) => issue.code)).toEqual([
+        "not_an_object",
+        "not_an_object",
+        "not_an_object",
+        "not_an_object"
+      ]);
+    });
+
+    it("returns a problem for a null option, row or condition", () => {
+      const q = loose({
+        schemaVersion: 1,
+        title: "t",
+        sections: [
+          {
+            id: "s1",
+            title: "s1",
+            questions: [
+              text("p1"),
+              { id: "p2", type: "single_choice", title: "p2", options: [null, ...abc] },
+              {
+                id: "p3",
+                type: "matrix",
+                title: "p3",
+                rows: [{ id: "f1", label: "F1" }, null],
+                options: abc
+              },
+              { ...text("p4"), visibleIf: { combine: "all", conditions: [null] } }
+            ]
+          }
+        ]
+      });
+      expect(issues(q)).toEqual([
+        "sections[0].questions[1].options[0]: not_an_object",
+        "sections[0].questions[2].rows[1]: not_an_object",
+        "sections[0].questions[3].visibleIf.conditions[0]: not_an_object"
+      ]);
+    });
+
+    it("never throws, whatever sits where the model expects something else", () => {
+      const garbage: unknown[] = [null, undefined, 0, 7, "x", true, [], [null], {}, { a: null }, [[]], [{}]];
+      const question = (extra: object) => ({ id: "p1", type: "short_text", title: "p1", ...extra });
+      const inSection = (questions: unknown) => ({
+        schemaVersion: 1,
+        title: "t",
+        sections: [{ id: "s1", title: "s1", questions }]
+      });
+      const types = [
+        "single_choice",
+        "multiple_choice",
+        "matrix",
+        "ranking",
+        "constant_sum",
+        "scale",
+        "date"
+      ];
+      const documents: unknown[] = [];
+      for (const g of garbage) {
+        documents.push(g, { schemaVersion: 1, title: g, sections: g }, { schemaVersion: 1, sections: [g] });
+        documents.push(inSection(g), inSection([g]), inSection([question({ id: g, type: g, title: g })]));
+        documents.push({
+          ...inSection([question({})]),
+          sections: [{ id: g, title: g, repeatFor: g, visibleIf: g }]
+        });
+        documents.push(inSection([question({}), question({ id: "p2", visibleIf: g, help: g })]));
+        documents.push(
+          inSection([question({}), question({ id: "p2", visibleIf: { combine: g, conditions: g } })]),
+          inSection([question({}), question({ id: "p2", visibleIf: { combine: "all", conditions: [g] } })]),
+          inSection([
+            question({}),
+            question({
+              id: "p2",
+              visibleIf: { combine: "all", conditions: [{ question: "p1", operator: "is", value: g }] }
+            }),
+            question({
+              id: "p3",
+              visibleIf: { combine: "all", conditions: [{ question: g, operator: g, value: g }] }
+            })
+          ])
+        );
+        for (const type of types) {
+          documents.push(
+            inSection([
+              question({ type, options: g, rows: g, scale: g, min: g, max: g, total: g, preset: g })
+            ]),
+            inSection([question({ type, options: [g], rows: [g], from: g, to: g })]),
+            inSection([
+              question({ type, options: [{ id: g, label: g, image: g }], rows: [{ id: g, label: g }] })
+            ]),
+            inSection([question({ type, options: [{ id: "a", label: "A", image: { src: g, alt: g } }] })])
+          );
+        }
+        documents.push(inSection([question({ type: "consent", statement: g })]));
+        documents.push(inSection([question({ type: "file", maxFiles: g, maxSizeMb: g, accept: g })]));
+      }
+      for (const document of documents) {
+        for (const draft of [false, true]) {
+          const found = validateQuestionnaire(loose(document), { draft });
+          expect(Array.isArray(found)).toBe(true);
+          for (const issue of found) {
+            expect(typeof issue.path).toBe("string");
+            expect(typeof issue.code).toBe("string");
+          }
+        }
+      }
     });
   });
 
@@ -423,5 +580,27 @@ describe("migrateQuestionnaire", () => {
       expect(() => migrateQuestionnaire(input)).toThrow(KapiFormSchemaError);
     }
     expect(() => migrateQuestionnaire({})).toThrow(expect.objectContaining({ code: "not_a_questionnaire" }));
+  });
+
+  it("rejects a document of the current version that has no sections array", () => {
+    for (const input of [
+      { schemaVersion: 1 },
+      { schemaVersion: 1, title: "t" },
+      { schemaVersion: 1, sections: null },
+      { schemaVersion: 1, sections: {} },
+      { schemaVersion: 1, sections: "x" }
+    ]) {
+      expect(() => migrateQuestionnaire(input)).toThrow(
+        expect.objectContaining({ name: "KapiFormSchemaError", code: "not_a_questionnaire", found: 1 })
+      );
+    }
+    const empty = { schemaVersion: 1, sections: [] };
+    expect(migrateQuestionnaire(empty)).toBe(empty);
+  });
+
+  it("still reports the version first when a newer document has another shape", () => {
+    expect(() => migrateQuestionnaire({ schemaVersion: 2, pages: [] })).toThrow(
+      expect.objectContaining({ code: "unsupported_version", found: 2 })
+    );
   });
 });

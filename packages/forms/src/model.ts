@@ -572,4 +572,8 @@ export type KapiFormSchemaIssueCode =
   | "invalid_operator"
   | "invalid_value"
   | "pipe_forward"
-  | "shuffle_breaks_order";
+  | "shuffle_breaks_order"
+  | "not_an_object"
+  | "unknown_pipe"
+  | "element_outside_repeated"
+  | "shuffle_sections";

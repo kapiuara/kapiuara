@@ -12,6 +12,10 @@ import { defineSlots } from "../slotsLogic";
  *
  * La barra de progreso (`kapi-upload__progress`) NO es una parte: la dibuja un `KapiProgress`, que ya
  * lleva su propio `data-slot`.
+ *
+ * `status` es el texto visible del estado de una fila (el mensaje del fallo, o «Subiendo…» sin
+ * barra) y `retry` el botón de reintentar de una fila fallida. La región viva que anuncia el cambio
+ * de estado NO es una parte: es un `kapi-sr-only`, no hay nada que pintarle.
  */
 export const FILE_UPLOAD_SLOTS = defineSlots("fileUpload", {
   root: "kapi-upload-wrap",
@@ -25,5 +29,7 @@ export const FILE_UPLOAD_SLOTS = defineSlots("fileUpload", {
   file: "kapi-upload__file",
   fileIcon: "kapi-upload__fileico",
   name: "kapi-upload__name",
-  size: "kapi-upload__size"
+  size: "kapi-upload__size",
+  status: "kapi-upload__status",
+  retry: "kapi-upload__retry"
 } as const);

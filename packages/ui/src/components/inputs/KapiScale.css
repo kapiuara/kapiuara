@@ -17,6 +17,9 @@
  *   poder consultar su ancho la raíz vuelve a ser contenedor, así que toma un ancho definido (el de
  *   su contenedor) en vez de `fit-content`, y una grilla de una columna ajusta la fila y los
  *   extremos al ancho de las cajas.
+ * - `--compact.--wrap` (`stack="wrap"`): la compacta que, angosta, reparte sus cajas en filas en vez
+ *   de achicarlas o de apilarlas: cada caja conserva el tamaño de un objetivo táctil, así un 0–10
+ *   entra en dos filas en un teléfono. Es contenedor con ancho definido, igual que `--stack`.
  *
  * El radio nativo queda invisible ENCIMA del punto: recibe el clic, el foco y las flechas.
  */
@@ -93,6 +96,7 @@
      cero, así que el ancho es definido (100%). Lo que sí se mide por contenido es la columna de la
      grilla, que es interna: llega hasta el ancho de la fila de cajas y no más, así los extremos
      siguen alineados con la fila y no con el campo. */
+  .kapi-scale--compact.kapi-scale--wrap,
   .kapi-scale--compact.kapi-scale--stack {
     container-type: inline-size;
     inline-size: 100%;
@@ -196,15 +200,37 @@
       aspect-ratio: auto;
       min-height: var(--kapi-ctl-h);
     }
-    .kapi-scale--stack > .kapi-scale__ends {
+    .kapi-scale--stack > .kapi-scale__ends,
+    .kapi-scale--wrap > .kapi-scale__ends {
       display: contents;
     }
-    .kapi-scale--stack .kapi-scale__start {
+    .kapi-scale--stack .kapi-scale__start,
+    .kapi-scale--wrap .kapi-scale__start {
       order: -1;
     }
     .kapi-scale--stack .kapi-scale__end {
       margin-inline-start: 0;
       text-align: start;
+    }
+
+    /* Angosta y compacta con `stack="wrap"`: filas de cajas. Entran las columnas de --kapi-tap que
+       quepan y se reparten el ancho, así cada caja es un objetivo táctil entero y ninguna fila
+       desborda; la última fila queda alineada al inicio, con cajas del mismo ancho que las demás
+       (`auto-fill` conserva las columnas vacías). Los rótulos van como en la lista: el inicial
+       arriba, junto al primer valor, y el final abajo, al final, junto al último. */
+    .kapi-scale--wrap > .kapi-scale__list {
+      /* La raíz no puede consultarse a sí misma, así que su columna sigue midiendo por contenido:
+         el ancho lo fija la lista, con la unidad del contenedor (la raíz), y la columna lo sigue. */
+      inline-size: 100cqi;
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fill, minmax(var(--kapi-tap), 1fr));
+    }
+    .kapi-scale--wrap .kapi-scale__point {
+      align-items: stretch;
+    }
+    .kapi-scale--wrap .kapi-scale__mark {
+      aspect-ratio: auto;
+      min-height: var(--kapi-tap);
     }
   }
 

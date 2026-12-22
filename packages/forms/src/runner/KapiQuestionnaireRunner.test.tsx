@@ -507,3 +507,73 @@ describe("KapiQuestionnaireRunner · one announcement per step", () => {
     expect(age).toHaveValue("3,25");
   });
 });
+
+describe("KapiQuestionnaireRunner · the «Otro» text limit", () => {
+  const withOther = (presentation: "list" | "dropdown"): KapiQuestionnaire => ({
+    schemaVersion: 1,
+    id: "otro",
+    title: "Otro",
+    sections: [
+      {
+        id: "s1",
+        title: "S1",
+        questions: [
+          {
+            id: "color",
+            type: presentation === "dropdown" ? "single_choice" : "multiple_choice",
+            title: "Color",
+            other: true,
+            ...(presentation === "dropdown" && { presentation }),
+            options: [
+              { id: "rojo", label: "Rojo" },
+              { id: "azul", label: "Azul" }
+            ]
+          }
+        ]
+      }
+    ]
+  });
+  const otherOf = (answers: KapiFormAnswers): string => answers.answers?.["color"]?.other ?? "";
+
+  it("counts code points like the evaluator: 300 emoji fit, and the 501st character is cut", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner
+        questionnaire={withOther("list")}
+        cover={false}
+        onChange={onChange}
+        onSubmit={() => {}}
+      />
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Otro" }));
+    const field = screen.getByRole("textbox");
+    await user.click(field);
+    await user.paste("😀".repeat(300));
+    expect([...otherOf(lastCall<KapiFormAnswers>(onChange))]).toHaveLength(300);
+    await user.paste("😀".repeat(201));
+    const kept = otherOf(lastCall<KapiFormAnswers>(onChange));
+    expect([...kept]).toHaveLength(500);
+    expect(kept).toBe("😀".repeat(500));
+    expect(field).toHaveValue(kept);
+  });
+
+  it("does the same in the dropdown presentation", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner
+        questionnaire={withOther("dropdown")}
+        cover={false}
+        value={{ answers: { color: { option: "other", other: "" } } }}
+        onChange={onChange}
+        onSubmit={() => {}}
+      />
+    );
+    const field = screen.getByRole("textbox");
+    await user.click(field);
+    await user.paste("😀".repeat(300));
+    expect([...otherOf(lastCall<KapiFormAnswers>(onChange))]).toHaveLength(300);
+    onChange.mockClear();
+    await user.paste("a".repeat(600));
+    expect([...otherOf(lastCall<KapiFormAnswers>(onChange))]).toHaveLength(500);
+  });
+});

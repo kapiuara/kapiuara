@@ -247,6 +247,72 @@ describe("ids que también son palabras del lenguaje", () => {
   });
 });
 
+describe("volver a evaluar lo guardado", () => {
+  const matrix: KapiQuestionnaire = {
+    schemaVersion: 1,
+    title: "Cuestionario",
+    sections: [
+      {
+        id: "s1",
+        title: "S1",
+        questions: [
+          {
+            id: "m",
+            type: "matrix",
+            title: "m",
+            required: true,
+            rows: [
+              { id: "f1", label: "F1" },
+              { id: "f2", label: "F2" }
+            ],
+            options: [
+              { id: "a", label: "A" },
+              { id: "b", label: "B" }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+
+  it("a half-filled required matrix is not kept, so its cleaned re-evaluates to required", () => {
+    // Igual que el evaluador de origen: una respuesta inválida no se guarda, así que `cleaned` no
+    // puede decir que la matriz quedó a medias. El código `incomplete` vive sólo en la primera pasada.
+    const first = evaluateQuestionnaire(matrix, { answers: { m: { rows: { f1: { option: "a" } } } } });
+    expect(first.errors.map((e) => e.code)).toEqual(["incomplete"]);
+    expect(first.cleaned).toEqual({ answers: {} });
+    const again = evaluateQuestionnaire(matrix, first.cleaned);
+    expect(again.errors.map((e) => e.code)).toEqual(["required"]);
+    expect(again.cleaned).toEqual(first.cleaned);
+  });
+});
+
+describe("textos como los compara y recorta Go", () => {
+  const other: KapiFormQuestion = {
+    id: "p",
+    type: "single_choice",
+    title: "p",
+    other: true,
+    options: [{ id: "a", label: "A" }]
+  };
+
+  it("an «Otro» text made only of U+0085 is missing; one made of U+FEFF is kept", () => {
+    expect(checkFormAnswer(other, { option: "other", other: "\u0085" })).toEqual({
+      status: "invalid",
+      code: "other"
+    });
+    expect(checkFormAnswer(other, { option: "other", other: "\ufeff" })).toEqual({
+      status: "valid",
+      value: { option: "other", other: "\ufeff" }
+    });
+  });
+
+  it("cleanFormText trims U+0085 and keeps U+FEFF", () => {
+    expect(cleanFormText("\u0085 a \u0085")).toBe("a");
+    expect(cleanFormText("\ufeffa\ufeff")).toBe("\ufeffa\ufeff");
+  });
+});
+
 describe("ayudantes", () => {
   it("cleanFormText quita los caracteres de control y conserva saltos de línea y tabulaciones", () => {
     expect(cleanFormText("  a\u0000b\r\n\tc\u007f  ")).toBe("ab\n\tc");

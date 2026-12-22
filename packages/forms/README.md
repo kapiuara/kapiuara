@@ -237,13 +237,36 @@ Las reglas:
   texto: `"yes"`/`"no"`, `"7.5"`, `"2026-03-01"`, el id de una opción.
 - Los textos se guardan sin espacios a los costados ni caracteres de control, y su largo se cuenta
   en puntos de código Unicode (un emoji cuenta uno).
+- «Espacio» y «minúscula» son los de Go, que es donde corre el evaluador de origen, y no los de
+  `trim()` y `toLowerCase()` de JavaScript (ver [Unicode](#unicode-igual-que-go)).
 - Lo que no está en el cuestionario se descarta: preguntas, filas, opciones de un reparto,
   elementos que no están en la lista.
 - Una opción múltiple se guarda en el orden de la pregunta, con «Otro» al final.
-- Una matriz obligatoria pide todas las filas; una opcional puede quedar a medias.
+- Una matriz obligatoria pide todas las filas; una opcional puede quedar a medias. Una obligatoria
+  a medias da `incomplete` y, como toda respuesta inválida, no se guarda: `cleaned` no la trae, así
+  que **volver a evaluar `cleaned` da `required`**, no `incomplete`. El evaluador de origen hace lo
+  mismo, y guardar las filas sueltas sería guardar una respuesta inválida. Quien necesite el código
+  original evalúa las respuestas tal como llegaron, no las limpias.
 - Una sección repetida sin su lista, o con la lista vacía, no se muestra. Dentro de ella, una
   condición lee las respuestas del mismo elemento o las de una sección que no se repite.
 - El resultado sale en el orden del cuestionario y no depende de ninguna mezcla.
+
+### Unicode, igual que Go
+
+Un backend en Go recorta con `strings.TrimSpace` y pasa a minúsculas con `strings.ToLower`. El
+evaluador hace exactamente lo mismo, en los mismos lugares (al limpiar un texto y al comparar una
+respuesta de texto con el `value` de una regla), porque JavaScript difiere en cuatro casos:
+
+| Caso                             | Go, y este evaluador                 | `trim()` / `toLowerCase()`   |
+| -------------------------------- | ------------------------------------ | ---------------------------- |
+| U+0085 (salto de línea de C1)    | Es un espacio: se recorta.           | No lo recorta.               |
+| U+FEFF (marca de orden de bytes) | No es un espacio: se conserva.       | Lo recorta.                  |
+| `Σ` al final de una palabra      | `σ`: cada letra se pasa por separado | `ς`, la sigma final.         |
+| `İ` (U+0130, I con punto)        | `i`                                  | `i` más un punto combinable. |
+
+Los espacios son los de `unicode.IsSpace`: U+0009 a U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 a
+U+200A, U+2028, U+2029, U+202F, U+205F y U+3000. Un backend en otro lenguaje tiene que usar esa
+misma lista; los casos de `testdata/logic/unicode.json` lo fijan.
 
 ### Operadores
 
@@ -309,19 +332,72 @@ y el de la pregunta.
 
 `shuffleOptions` y `shuffleQuestions` son de presentación: el evaluador no los mira. Una sección con
 `shuffleQuestions` no puede tener reglas ni plantillas entre sus propias preguntas, porque mezcladas
-una podría salir antes que aquella de la que depende.
+una podría salir antes que aquella de la que depende. Los bloques `info` de una sección mezclada
+conservan su lugar: sólo las preguntas se reparten entre los lugares que quedan.
 
 ## Estructura y versiones
 
 - `validateQuestionnaire(cuestionario, { draft? })` devuelve las reglas rotas como
   `{ path, code }` (`sections[0].questions[1].title`, `missing_title`). Una lista vacía quiere decir
-  que se puede publicar. Con `draft: true` revisa sólo versión, ids, tipos y nombres de lista.
+  que se puede publicar. Con `draft: true` revisa sólo versión, ids, tipos, nombres de lista y que
+  cada cosa sea un objeto. **No lanza nunca**: se le puede pasar un JSON recién leído, tenga la
+  forma que tenga.
 - `migrateQuestionnaire(valor)` recibe un cuestionario guardado y lo devuelve en la versión actual
-  del esquema. Hoy hay una sola (`schemaVersion: 1`); con una versión que no entiende lanza
-  `KapiFormSchemaError`, que dice cuál encontró y cuál soporta.
+  del esquema. Hoy hay una sola (`schemaVersion: 1`). Lanza `KapiFormSchemaError` con
+  `unsupported_version` ante una versión que no entiende (dice cuál encontró y cuál soporta) y con
+  `not_a_questionnaire` si el valor no es un objeto, no trae `schemaVersion` o no trae una lista
+  `sections`.
 
 Los ids llevan minúsculas, números y guion bajo, hasta 40 caracteres, y son permanentes: son la
 clave de las respuestas.
+
+### Códigos de problema
+
+Lo que devuelve `validateQuestionnaire` en `code` (`KapiFormSchemaIssueCode`). Los marcados con
+**B** también se revisan en un borrador.
+
+| Código                     | Cuándo                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| `unsupported_version` B    | `schemaVersion` no es la que entiende este paquete.                            |
+| `not_an_object` B          | Una sección, pregunta, opción, fila o condición no es un objeto (`null`, `7`). |
+| `invalid_id` B             | Un id con algo más que minúsculas, números y guion bajo, o de más de 40.       |
+| `duplicate_id` B           | Un id repetido: de sección, de pregunta, o de opción dentro de su pregunta.    |
+| `reserved_id` B            | Una opción propia que se llama `other`.                                        |
+| `invalid_list_name` B      | El nombre de la lista de `repeatFor` no tiene forma de id.                     |
+| `unknown_type` B           | Un `type` de pregunta que no existe.                                           |
+| `too_many_questions` B     | Más preguntas que `KAPI_FORM_MAX_QUESTIONS`.                                   |
+| `missing_title`            | Falta el título del cuestionario, de una sección o de una pregunta.            |
+| `missing_label`            | Una opción o fila sin texto, o sin texto en alguno de sus idiomas.             |
+| `missing_statement`        | Un consentimiento sin lo que se acepta.                                        |
+| `missing_image_src`        | Una imagen de opción sin dirección.                                            |
+| `missing_image_alt`        | Una imagen de opción sin texto alternativo.                                    |
+| `no_questions`             | Una sección sin preguntas.                                                     |
+| `no_answerable_question`   | Ninguna pregunta para responder en todo el cuestionario.                       |
+| `min_above_max`            | `min` mayor que `max`.                                                         |
+| `too_few_options`          | Menos opciones de las que el tipo necesita.                                    |
+| `invalid_count`            | Un `min`, `max` o `maxFiles` que no es una cantidad posible.                   |
+| `invalid_scale`            | Una escala que no va de menor a mayor entre 0 y 10, o no es la de su `preset`. |
+| `invalid_date`             | Un límite de fecha que no es `AAAA-MM-DD`.                                     |
+| `invalid_total`            | El `total` de un reparto no es un número mayor que cero.                       |
+| `invalid_limit`            | `maxSizeMb` no es un número mayor que cero.                                    |
+| `no_rows`                  | Una matriz sin filas.                                                          |
+| `scale_and_options`        | Una matriz con `scale` y con `options`.                                        |
+| `multiple_needs_options`   | Una matriz `multiple` con `scale`.                                             |
+| `invalid_combine`          | Una regla cuyo `combine` no es `all` ni `any`.                                 |
+| `no_conditions`            | Una regla sin condiciones.                                                     |
+| `unknown_question`         | Una condición que mira una pregunta que no existe o que viene después.         |
+| `other_repeated_section`   | Una condición que mira dentro de una sección repetida desde afuera.            |
+| `invalid_operator`         | Un operador que no sirve para el tipo de la pregunta que mira.                 |
+| `invalid_value`            | Un `value` que no es una respuesta posible de esa pregunta.                    |
+| `pipe_forward`             | Una plantilla `{{id}}` que nombra una pregunta que todavía no se respondió.    |
+| `unknown_pipe`             | Una plantilla `{{algo}}` que no nombra ninguna pregunta.                       |
+| `element_outside_repeated` | `{{element.label}}` en una sección que no se repite.                           |
+| `shuffle_breaks_order`     | Una sección mezclada con reglas o plantillas entre sus propias preguntas.      |
+| `shuffle_sections`         | `shuffleSections: true`: las secciones no se mezclan.                          |
+
+Las plantillas se revisan en el título y la ayuda de cada pregunta y en lo que se acepta de un
+consentimiento. Lo que no tiene forma de plantilla (`{{ dos palabras }}`, `{uno}`) es texto y no se
+revisa.
 
 ## El recorrido
 
@@ -405,7 +481,8 @@ que no se deduce de leerlas:
   `KapiLocaleProvider`, o `es`) y después por `pipeText` con las respuestas limpias.
 - **Mezclas.** `shuffleOptions` y `shuffleQuestions` se aplican con `seed`, que tiene que ser algo
   estable de la persona para que vea lo mismo cada vez que vuelve. **Sin `seed` no se mezcla nada.**
-  En una sección con las preguntas mezcladas, los números se reparten en el orden en que se ven.
+  En una sección con las preguntas mezcladas, los números se reparten en el orden en que se ven,
+  y los bloques informativos no cambian de lugar.
 - **La revisión.** Con `review` (activada de entrada) hay un paso más antes de enviar: cada sección
   con sus respuestas escritas para leer, «Sin respuesta» en las opcionales que quedaron vacías y un
   «Editar» por sección que vuelve a ella. Con `review={false}` el último paso envía.
@@ -498,8 +575,9 @@ todos los tipos de pregunta, una sección condicional, una repetida y textos arm
 
 ## Casos de contrato
 
-`testdata/logic/*.json` es la tabla de casos que fija todo lo de arriba: 144 casos con un
-cuestionario, unas respuestas y el resultado esperado. Viajan en el paquete para que un backend en
+`testdata/logic/*.json` es la tabla de casos que fija todo lo de arriba: 155 casos con un
+cuestionario, unas respuestas y el resultado esperado. Los 144 de la 0.1.0 no cambian nunca (el
+test fija sus archivos byte por byte); la 0.1.1 sumó `unicode.json` (9) y `matrix.json` (2). Viajan en el paquete para que un backend en
 cualquier lenguaje los corra contra su propio validador y no diverja del front. La forma de un caso
 y las reglas que fijan están en [`testdata/logic/README.md`](./testdata/logic/README.md).
 

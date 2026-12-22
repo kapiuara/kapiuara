@@ -120,4 +120,34 @@
     flex: 0 0 100%;
     margin-top: var(--kapi-space-2);
   }
+
+  /* Estado por archivo. La fila envuelve para que el mensaje (y la barra) tengan su propio renglón:
+     sin estado ni barra nada llega al 100%, así que la fila de siempre no cambia. */
+  .kapi-upload__file {
+    flex-wrap: wrap;
+  }
+  .kapi-upload__status {
+    flex: 0 0 100%;
+    font-weight: 600;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-ink-3);
+  }
+  .kapi-upload__file.is-done .kapi-upload__fileico {
+    color: var(--kapi-success);
+  }
+  /* Fallida: borde, ícono y mensaje en rojo sobre la tarjeta (nunca `--kapi-danger-fg`, que es el
+     texto sobre un relleno sólido). */
+  .kapi-upload__file.is-error {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-upload__file.is-error .kapi-upload__fileico,
+  .kapi-upload__file.is-error .kapi-upload__status {
+    color: var(--kapi-danger);
+  }
+  .kapi-upload__file .kapi-upload__retry:hover {
+    color: var(--kapi-primary-ink);
+  }
+  a.kapi-upload__name {
+    text-decoration: underline;
+  }
 }

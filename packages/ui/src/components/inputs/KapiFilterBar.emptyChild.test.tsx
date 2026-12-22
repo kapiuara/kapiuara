@@ -30,6 +30,9 @@ describe("KapiFilterBar · children React does not paint", () => {
       <KapiFilterBar search={<input aria-label="Buscar" />}>{EMPTY}</KapiFilterBar>
     );
     expect(container.querySelectorAll(".kapi-filterbar__item")).toHaveLength(0);
+    // Ni la zona: un grupo vacío seguiría ocupando su hueco en la fila.
+    expect(container.querySelector(".kapi-filterbar__group")).toBeNull();
+    expect(container.querySelector(".kapi-filterbar__toggle")).toBeNull();
   });
 
   it("keeps a real text child as a filter", () => {

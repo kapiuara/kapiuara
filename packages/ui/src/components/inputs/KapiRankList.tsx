@@ -1,5 +1,5 @@
 import type { KapiClassNames } from "../slotCatalog";
-import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   useId,
   useLayoutEffect,
@@ -18,11 +18,17 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
 import { FIELD_SLOTS } from "./fieldSlots";
-import { assignRef, focusLeaves, joinIds, resolveFieldMessage } from "./fieldLogic";
+import {
+  assignRef,
+  focusLeaves,
+  joinIds,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { present } from "./inputLogic";
 import { KapiButton } from "./KapiButton";
 import { KapiDragHandle } from "./KapiDragHandle";
-import { helpClasses } from "./KapiField";
+import { fieldMessages } from "./KapiField";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiIconButton } from "./KapiIconButton";
 import { moveItem, moveTarget, orderedIds, rankDropIndex, rankPosition, rankedIds } from "./rankListLogic";
@@ -115,6 +121,12 @@ export type KapiRankListProps<Id extends string = string> = Omit<
   /** Ayuda bajo la lista. */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo el control, `above` entre la leyenda y el control. El mensaje de
+   * `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -161,6 +173,7 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
     required = false,
     label,
     help,
+    helpPosition,
     error,
     errorAnnounce = true,
     onBlur,
@@ -294,6 +307,16 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
   } = resolveFieldMessage(error, help, invalid, undefined);
   const helpId = present(message) ? `${baseId}-help` : undefined;
   const descriptionId = present(description) ? `${baseId}-desc` : undefined;
+  const { above, below } = fieldMessages({
+    message,
+    description,
+    status,
+    helpId,
+    descriptionId,
+    hasError: present(error),
+    helpPosition,
+    errorAnnounce
+  });
   const hintId = `${baseId}-hint`;
   const dividerId = `${baseId}-divider`;
 
@@ -407,6 +430,7 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
         )
       }
     >
+      {above}
       <div ref={listsRef} {...slot(RANK_LIST_SLOTS, "lists", classNames)}>
         <ol {...slot(RANK_LIST_SLOTS, "list", classNames)}>
           {order.slice(0, counted).map((id, index) => renderItem(id, index))}
@@ -439,21 +463,7 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
         order
           .filter((id) => value.includes(id))
           .map((id) => <input key={id} type="hidden" name={name} value={id} />)}
-      {descriptionId !== undefined && (
-        <span id={descriptionId} className={helpClasses(undefined)}>
-          {description}
-        </span>
-      )}
-      {helpId !== undefined && (
-        <span
-          id={helpId}
-          className={helpClasses(status)}
-          role={status === "err" && errorAnnounce ? "alert" : undefined}
-        >
-          {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-          {message}
-        </span>
-      )}
+      {below}
     </KapiFieldset>
   );
 };

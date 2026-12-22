@@ -20,6 +20,7 @@ import { KapiDateRangePicker, type KapiDateRange } from "../../src/components/in
 import { KapiCuitInput, KapiCurrencyInput, KapiDniInput } from "../../src/components/inputs/KapiMaskedInput";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiFileUpload } from "../../src/components/inputs/KapiFileUpload";
+import type { KapiFileUploadItem } from "../../src/components/inputs/KapiFileUpload";
 import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
 import { KapiInput } from "../../src/components/inputs/KapiInput";
 import { KapiNumberStepper } from "../../src/components/inputs/KapiNumberStepper";
@@ -222,6 +223,11 @@ export const InputsDemo = () => {
   const [vista, setVista] = useState<Vista>("lista");
   const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
   const [archivos, setArchivos] = useState<File[]>([]);
+  const [subidas, setSubidas] = useState<KapiFileUploadItem[]>([
+    { id: "a", name: "constancia.pdf", size: 184_320, status: "done", href: "#" },
+    { id: "b", name: "foto-carnet.jpg", size: 2_411_520, status: "uploading", progress: 60 },
+    { id: "c", name: "recibo.png", size: 96_000, status: "error", error: "Se cortó la conexión." }
+  ]);
   const [, setPegados] = useState<File[]>([]);
   const [rica, setRica] = useState<string | null>(CARRERAS_RICAS[0]?.value ?? null);
   const [ciudad, setCiudad] = useState<string | null>(null);
@@ -837,6 +843,11 @@ export const InputsDemo = () => {
             <div className="kapi-gal__sub">Carga de archivos</div>
             <KapiFileUpload onChange={setArchivos} />
             <span className="kapi-muted">onChange emitió {archivos.length} archivo(s).</span>
+          </DemoCard>
+
+          <DemoCard title="Archivos · lista controlada y estado por archivo">
+            <div className="kapi-gal__sub">La app sube cada archivo y marca cómo le fue</div>
+            <KapiFileUpload files={subidas} onFilesChange={setSubidas} onRetry={() => {}} required />
           </DemoCard>
 
           <DemoCard title="Archivos · pegar del portapapeles y progreso">

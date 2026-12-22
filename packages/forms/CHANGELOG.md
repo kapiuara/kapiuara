@@ -1,5 +1,49 @@
 # Changelog — @kapiuara/forms
 
+## 0.1.1 — 2026-12-22
+
+Cierra las observaciones que quedaron abiertas de la 0.1.0. Los 144 casos de contrato de la 0.1.0
+siguen iguales, byte por byte; hay 11 nuevos.
+
+### Cambiado
+
+- **Los textos se recortan y se comparan igual que en Go.** `cleanFormText` y la comparación de una
+  respuesta de texto con el `value` de una regla usaban `trim()` y `toLowerCase()`, que difieren de
+  `strings.TrimSpace` y `strings.ToLower` en cuatro casos: U+0085 ahora se recorta, U+FEFF ya no se
+  recorta, una `Σ` al final da `σ` (no `ς`) y `İ` da `i` (sin punto combinable). Un backend en Go
+  ya decidía así; ahora el front decide lo mismo. Lo mismo vale para lo que
+  `validateQuestionnaire` considera un texto vacío.
+- **`validateQuestionnaire` marca las plantillas que no resuelven**: `unknown_pipe` para un
+  `{{algo}}` que no nombra ninguna pregunta y `element_outside_repeated` para `{{element.label}}`
+  fuera de una sección repetida. Antes pasaban y la persona veía la plantilla escrita tal cual. Un
+  cuestionario que las tenga deja de ser publicable hasta corregirlas.
+- **`validateQuestionnaire` marca `shuffleSections: true`** con `shuffle_sections`. El tipo ya lo
+  prohibía; faltaba para el JSON que no pasó por el tipo.
+- **`migrateQuestionnaire` rechaza un objeto sin lista `sections`** con `not_a_questionnaire`. Antes
+  alcanzaba con que trajera `schemaVersion`.
+- **Con `shuffleQuestions`, los bloques `info` conservan su lugar** y sólo las preguntas se mezclan
+  entre los lugares que quedan. En una sección mezclada **que tiene bloques informativos**, el orden
+  que le toca a cada semilla cambia; en las demás queda igual que en la 0.1.0.
+
+### Arreglado
+
+- `validateQuestionnaire` lanzaba un `TypeError` ante una sección, pregunta, opción, fila o
+  condición que no fuera un objeto (`null`, un número), y ante un `value` de condición que no fuera
+  texto. Ahora no lanza nunca: devuelve `not_an_object` con la ruta, también en modo borrador.
+- El campo de «Otro» del recorrido cortaba el texto a 500 unidades UTF-16 y no a 500 puntos de
+  código, que es lo que admite el evaluador: 300 emoji no entraban. Ya no usa el `maxLength` nativo.
+
+### Agregado
+
+- Casos de contrato: `unicode.json` (9) y `matrix.json` (2). Son 155 en total.
+- El README trae la tabla de los códigos de `validateQuestionnaire`.
+
+### Sin cambios, y documentado
+
+- Una matriz obligatoria a medias da `incomplete` y no se guarda, así que volver a evaluar `cleaned`
+  da `required`. Es lo que hace el evaluador de origen, y cambiarlo rompería el contrato: queda
+  escrito en el README y fijado por `matrix.json`.
+
 ## 0.1.0 — 2026-12-22
 
 **Sin publicar todavía.** La versión tiene dos mitades: la lógica (`@kapiuara/forms/logic`) y el

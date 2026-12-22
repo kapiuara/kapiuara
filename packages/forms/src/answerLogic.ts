@@ -4,6 +4,7 @@
 // recorrido la necesita sola (revisar un campo al salir de él) y porque así cada tipo de pregunta
 // tiene sus reglas en un solo lugar.
 import { readOwn, writeOwn } from "./own";
+import { trimFormSpace } from "./unicodeLogic";
 import { KAPI_FORM_MAX_LONG_TEXT, KAPI_FORM_MAX_SHORT_TEXT, KAPI_FORM_OTHER_ID } from "./model";
 import type {
   KapiFormAnswerCheck,
@@ -34,11 +35,14 @@ const invalid = (code: KapiFormErrorCode, params?: KapiFormErrorParams): KapiFor
 
 /**
  * Deja un texto como se guarda: sin caracteres de control (salvo salto de línea y tabulación) y
- * sin espacios a los costados.
+ * sin espacios a los costados. Qué es un espacio lo decide `unicode.IsSpace` de Go, no `trim()`:
+ * U+0085 se recorta y U+FEFF se conserva.
  */
 export const cleanFormText = (text: string | undefined | null): string =>
-  // eslint-disable-next-line no-control-regex
-  (typeof text === "string" ? text : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim();
+  trimFormSpace(
+    // eslint-disable-next-line no-control-regex
+    (typeof text === "string" ? text : "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
+  );
 
 /** El largo en puntos de código Unicode: un emoji cuenta uno, no dos. */
 const codePoints = (text: string): number => [...text].length;

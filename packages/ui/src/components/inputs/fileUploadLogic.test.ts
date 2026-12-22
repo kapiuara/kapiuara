@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
+import {
+  filesOf,
+  formatFileSize,
+  isActivationKey,
+  itemFromFile,
+  itemProgress,
+  matchesAccept,
+  mergeFiles,
+  removeFileAt,
+  statusAnnouncement
+} from "./fileUploadLogic";
 
 const f = (name: string, size = 1024) => new File([new Uint8Array(size)], name);
 
@@ -62,5 +72,41 @@ describe("matchesAccept", () => {
     expect(matchesAccept(f("a", "image/png"), "image/*")).toBe(true);
     expect(matchesAccept(f("a", "text/plain"), "image/*")).toBe(false);
     expect(matchesAccept(f("a", "application/pdf"), "application/pdf")).toBe(true);
+  });
+});
+
+describe("upload items", () => {
+  const labels = { done: "Subido", failed: "No se pudo subir" };
+  it("itemFromFile keeps the File and copies name and size", () => {
+    const file = f("a.pdf", 2048);
+    expect(itemFromFile(file, "x1")).toEqual({ id: "x1", name: "a.pdf", size: 2048, file });
+  });
+  it("filesOf returns only the real Files, in order", () => {
+    const a = f("a"),
+      b = f("b");
+    expect(filesOf([itemFromFile(a, "1"), { id: "r", name: "restored.pdf" }, itemFromFile(b, "2")])).toEqual([
+      a,
+      b
+    ]);
+  });
+  it("itemProgress: the item wins, the legacy function never draws on a finished or failed item", () => {
+    expect(itemProgress({ id: "1", name: "a" }, 40)).toBe(40);
+    expect(itemProgress({ id: "1", name: "a" }, undefined)).toBeUndefined();
+    expect(itemProgress({ id: "1", name: "a", status: "uploading", progress: 10 }, 40)).toBe(10);
+    expect(itemProgress({ id: "1", name: "a", status: "uploading", progress: 0 }, 40)).toBe(0);
+    expect(itemProgress({ id: "1", name: "a", status: "uploading" }, 40)).toBe(40);
+    expect(itemProgress({ id: "1", name: "a", status: "done", progress: 10 }, 40)).toBeUndefined();
+    expect(itemProgress({ id: "1", name: "a", status: "error" }, 40)).toBeUndefined();
+  });
+  it("statusAnnouncement speaks only for done and error", () => {
+    expect(statusAnnouncement({ id: "1", name: "a.pdf" }, labels)).toBe("");
+    expect(statusAnnouncement({ id: "1", name: "a.pdf", status: "uploading" }, labels)).toBe("");
+    expect(statusAnnouncement({ id: "1", name: "a.pdf", status: "done" }, labels)).toBe("Subido: a.pdf");
+    expect(statusAnnouncement({ id: "1", name: "a.pdf", status: "error" }, labels)).toBe(
+      "No se pudo subir a.pdf"
+    );
+    expect(
+      statusAnnouncement({ id: "1", name: "a.pdf", status: "error", error: "Sin conexión" }, labels)
+    ).toBe("No se pudo subir a.pdf: Sin conexión");
   });
 });
