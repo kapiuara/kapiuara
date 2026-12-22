@@ -141,6 +141,12 @@ export type KapiMatrixBaseProps<RowId extends string = string, ColId extends str
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"`: sigue atado al grupo por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Se llama cuando el foco sale de la matriz entera (moverse entre celdas no cuenta). */
   onBlur?: ((event: FocusEvent<HTMLFieldSetElement>) => void) | undefined;
   /** Textos propios (`invalidRow`); se suman a los del `KapiLocaleProvider`. */
@@ -188,6 +194,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
     label,
     help,
     error,
+    errorAnnounce = true,
     onBlur,
     labels,
     className,
@@ -349,7 +356,11 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
         </span>
       )}
       {helpId !== undefined && (
-        <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
+        <span
+          id={helpId}
+          className={helpClasses(status)}
+          role={status === "err" && errorAnnounce ? "alert" : undefined}
+        >
           {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
           {message}
         </span>

@@ -4,6 +4,7 @@
 
 ### Agregado
 
+- **`errorAnnounce` en `KapiMatrix`, `KapiRankList` y `KapiConstantSum`**: con `false` el error no lleva `role="alert"`, para un formulario cuyo `KapiErrorSummary` ya anuncia una vez.
 - **`KapiMatrix narrowLayout="inline"`**: en un contenedor angosto, las opciones de cada fila quedan en una línea con su texto debajo, en vez de una por renglón. Para columnas de texto corto (una escala de 1 a 5), donde la lista triplicaba el alto.
 
 ### Arreglado
