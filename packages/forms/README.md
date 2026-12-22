@@ -1,0 +1,512 @@
+# @kapiuara/forms
+
+Motor de cuestionarios: un **modelo** que se guarda como JSON, un **evaluador puro** que decide qué se
+muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier backend puede correr
+para validar igual, y un **recorrido en React** que dibuja el cuestionario con los controles de
+`@kapiuara/ui`. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
+
+> **Estado: 0.1.0, sin publicar todavía.**
+
+## Entradas
+
+| Entrada                 | Qué trae                                            | Necesita                             |
+| ----------------------- | --------------------------------------------------- | ------------------------------------ |
+| `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React. | Nada.                                |
+| `@kapiuara/forms`       | Lo mismo y el recorrido en React.                   | `react`, `react-dom`, `@kapiuara/ui` |
+
+Los tres peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
+un backend en Node o un Server Component la importan sin instalar React. El paquete no tiene
+dependencias de runtime.
+
+```ts
+import { evaluateQuestionnaire, validateQuestionnaire } from "@kapiuara/forms/logic";
+
+const problemas = validateQuestionnaire(cuestionario); // [] si se puede publicar
+const { visible, errors, cleaned, numbering } = evaluateQuestionnaire(cuestionario, respuestas, listas);
+```
+
+## El modelo
+
+Un cuestionario (`KapiQuestionnaire`) tiene secciones, cada sección tiene preguntas, y las preguntas
+de opciones tienen opciones. Las reglas (`visibleIf`) deciden cuándo se muestra una sección o una
+pregunta. Todo es JSON: no hay funciones ni fechas adentro.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "satisfaccion-2026",
+  "title": { "es": "Encuesta de satisfacción", "en": "Satisfaction survey" },
+  "description": "Te lleva unos cinco minutos.",
+  "sections": [
+    {
+      "id": "general",
+      "title": "Sobre ti",
+      "questions": [
+        { "id": "intro", "type": "info", "title": "Tus respuestas son anónimas." },
+        { "id": "nombre", "type": "short_text", "title": "¿Cómo quieres que te llamemos?" },
+        {
+          "id": "acepta",
+          "type": "consent",
+          "title": "Consentimiento",
+          "statement": "Acepto participar.",
+          "required": true
+        },
+        {
+          "id": "uso",
+          "type": "single_choice",
+          "title": "{{nombre}}, ¿con qué frecuencia usas el servicio?",
+          "required": true,
+          "presentation": "buttons",
+          "shuffleOptions": true,
+          "other": true,
+          "otherLabel": "Otra",
+          "options": [
+            { "id": "diario", "label": "Todos los días" },
+            { "id": "semanal", "label": "Todas las semanas" },
+            { "id": "nunca", "label": "Nunca", "fixed": true }
+          ]
+        },
+        {
+          "id": "motivos",
+          "type": "multiple_choice",
+          "title": "¿Para qué lo usas?",
+          "min": 1,
+          "max": 2,
+          "options": [
+            { "id": "trabajo", "label": "Trabajo" },
+            { "id": "estudio", "label": "Estudio" },
+            { "id": "ocio", "label": "Ocio" }
+          ],
+          "visibleIf": {
+            "combine": "all",
+            "conditions": [{ "question": "uso", "operator": "is_not", "value": "nunca" }]
+          }
+        },
+        {
+          "id": "recomienda",
+          "type": "scale",
+          "title": "¿Lo recomendarías?",
+          "preset": "nps",
+          "from": 0,
+          "to": 10
+        }
+      ]
+    },
+    {
+      "id": "por_area",
+      "title": "{{element.label}}",
+      "repeatFor": { "list": "areas", "allowNotApplicable": true, "notApplicableLabel": "No la usé" },
+      "questions": [
+        {
+          "id": "atencion",
+          "type": "matrix",
+          "title": "¿Cómo fue la atención?",
+          "rows": [
+            { "id": "rapidez", "label": "Rapidez" },
+            { "id": "trato", "label": "Trato" }
+          ],
+          "scale": { "from": 1, "to": 5, "fromLabel": "Mala", "toLabel": "Muy buena" }
+        },
+        {
+          "id": "mejora",
+          "type": "long_text",
+          "title": "¿Qué mejorarías?",
+          "visibleIf": {
+            "combine": "any",
+            "conditions": [{ "question": "recomienda", "operator": "lte", "value": "6" }]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "title": "Para terminar",
+      "visibleIf": { "combine": "all", "conditions": [{ "question": "recomienda", "operator": "answered" }] },
+      "questions": [
+        {
+          "id": "prioridades",
+          "type": "ranking",
+          "title": "Ordena las dos más importantes",
+          "max": 2,
+          "options": [
+            { "id": "precio", "label": "Precio" },
+            { "id": "calidad", "label": "Calidad" },
+            { "id": "soporte", "label": "Soporte" }
+          ]
+        },
+        {
+          "id": "reparto",
+          "type": "constant_sum",
+          "title": "Reparte 100 puntos",
+          "total": 100,
+          "options": [
+            { "id": "precio", "label": "Precio" },
+            { "id": "calidad", "label": "Calidad" }
+          ]
+        },
+        { "id": "desde", "type": "date", "title": "¿Desde cuándo lo usas?", "max": "2026-12-31" },
+        { "id": "cuantos", "type": "number", "title": "¿Cuántas personas lo usan contigo?", "min": 0 },
+        { "id": "volveria", "type": "yes_no", "title": "¿Volverías a elegirlo?" },
+        {
+          "id": "adjunto",
+          "type": "file",
+          "title": "Adjunta una captura",
+          "maxFiles": 2,
+          "maxSizeMb": 5,
+          "accept": ["image/*"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Tipos de pregunta
+
+Es una unión discriminada por `type` (`KapiFormQuestion`): cada tipo trae sólo sus campos. Todas
+comparten `id`, `title`, `help`, `required` y `visibleIf`.
+
+| `type`            | Campos propios                                                     | Responde con                   |
+| ----------------- | ------------------------------------------------------------------ | ------------------------------ |
+| `short_text`      | —                                                                  | `text` (hasta 500)             |
+| `long_text`       | —                                                                  | `text` (hasta 5000)            |
+| `number`          | `min`, `max`                                                       | `number`                       |
+| `date`            | `min`, `max` (`AAAA-MM-DD`)                                        | `date`                         |
+| `yes_no`          | —                                                                  | `yesNo`                        |
+| `single_choice`   | `options`, `other`, `otherLabel`, `presentation`, `shuffleOptions` | `option` (+ `other`)           |
+| `multiple_choice` | `options`, `other`, `otherLabel`, `min`, `max`, `shuffleOptions`   | `options` (+ `other`)          |
+| `scale`           | `from`, `to`, `fromLabel`, `toLabel`, `preset`                     | `number` (entero)              |
+| `matrix`          | `rows`, y `options` o `scale`; `multiple`                          | `rows`                         |
+| `ranking`         | `options`, `max`                                                   | `order`                        |
+| `constant_sum`    | `options`, `total`                                                 | `amounts`                      |
+| `file`            | `maxFiles`, `accept`, `maxSizeMb`                                  | `files` (`{ id, name, size }`) |
+| `consent`         | `statement`                                                        | `accepted`                     |
+| `info`            | —                                                                  | nada: se lee, no se responde   |
+
+- **«Otro»** es la opción que escribe la persona. Su id es siempre `other` (`KAPI_FORM_OTHER_ID`) y
+  ninguna opción propia puede llamarse así.
+- **Escalas con nombre** (`preset`): `nps` es 0 a 10, `likert5` es 1 a 5, `likert7` es 1 a 7
+  (`KAPI_FORM_SCALE_PRESETS`); `semantic` (diferencial semántico) deja el rango a quien la arma. El
+  `preset` dice cómo se dibuja; lo que se valida es `from` y `to`, siempre enteros entre 0 y 10.
+- **Matriz**: las columnas son `options` o una `scale`, nunca las dos. Con `multiple: true` cada
+  fila admite varias opciones (la celda responde con `options`).
+- **Archivo**: la subida la hace la app. La respuesta guarda sólo `id`, `name` y `size` de cada
+  archivo ya subido; `accept` es una pista para el selector y el evaluador no lo revisa.
+- **Consentimiento**: `required` quiere decir «hay que aceptarlo». No aceptar es no responder.
+- **Las secciones no se mezclan nunca**: una regla lee respuestas de secciones anteriores. El tipo
+  declara `shuffleSections?: never` para que escribirlo sea un error.
+
+### Secciones repetidas
+
+`repeatFor: { list }` hace que una sección se responda una vez por cada elemento de una lista que da
+la app (`KapiFormLists`: `{ areas: [{ id, label }] }`). El paquete no sabe qué son esos elementos.
+Con `allowNotApplicable`, la persona puede saltear un elemento.
+
+### Respuestas
+
+```ts
+const respuestas: KapiFormAnswers = {
+  answers: { nombre: { text: "Ana" }, uso: { option: "other", other: "Cada tanto" } },
+  repeated: {
+    por_area: {
+      ventas: { answers: { atencion: { rows: { rapidez: { number: 4 } } } } },
+      soporte: { notApplicable: true }
+    }
+  }
+};
+```
+
+## El evaluador
+
+`evaluateQuestionnaire(cuestionario, respuestas, listas?)` recorre el cuestionario en orden y
+devuelve:
+
+- `visible`: cada sección que se muestra (una vez, o una por elemento) con sus preguntas visibles.
+- `errors`: lo que hay que corregir, con un código estable y sus números (`params`).
+- `cleaned`: sólo lo visible y válido, normalizado. Es lo que se guarda.
+- `numbering`: el número de cada pregunta visible, por `formItemKey(id, elemento)`. Los bloques
+  informativos no llevan número y lo oculto no deja huecos.
+
+Las reglas:
+
+- Una pregunta oculta no se exige, y lo respondido en algo oculto se descarta.
+- Una respuesta inválida da un error, no se guarda y **no cuenta** para las reglas que siguen.
+- Una condición mira sólo respuestas válidas y visibles de preguntas anteriores. Sin respuesta,
+  todo operador es falso, `is_not` incluido.
+- Los textos se comparan sin espacios a los costados y sin distinguir mayúsculas. `value` siempre es
+  texto: `"yes"`/`"no"`, `"7.5"`, `"2026-03-01"`, el id de una opción.
+- Los textos se guardan sin espacios a los costados ni caracteres de control, y su largo se cuenta
+  en puntos de código Unicode (un emoji cuenta uno).
+- Lo que no está en el cuestionario se descarta: preguntas, filas, opciones de un reparto,
+  elementos que no están en la lista.
+- Una opción múltiple se guarda en el orden de la pregunta, con «Otro» al final.
+- Una matriz obligatoria pide todas las filas; una opcional puede quedar a medias.
+- Una sección repetida sin su lista, o con la lista vacía, no se muestra. Dentro de ella, una
+  condición lee las respuestas del mismo elemento o las de una sección que no se repite.
+- El resultado sale en el orden del cuestionario y no depende de ninguna mezcla.
+
+### Operadores
+
+| Operador   | Sirve para                                  |
+| ---------- | ------------------------------------------- |
+| `is`       | texto, número, escala, fecha, sí/no, opción |
+| `is_not`   | los mismos que `is`                         |
+| `contains` | texto (una parte) y opción múltiple (un id) |
+| `gte`      | número, escala y fecha                      |
+| `lte`      | número, escala y fecha                      |
+| `answered` | cualquier pregunta que se responde          |
+
+La tabla exacta por tipo es `KAPI_FORM_OPERATORS_BY_TYPE`.
+
+### Códigos de error
+
+Los errores no traen texto: traen un código y, cuando hace falta, los números para completarlo. El
+texto lo pone quien dibuja. La columna de la derecha es el código del evaluador de origen en el que
+se basó este contrato, para quien tenga que adaptar un backend.
+
+| Código       | Cuándo                                                                     | `params`     | Origen        |
+| ------------ | -------------------------------------------------------------------------- | ------------ | ------------- |
+| `required`   | Una pregunta obligatoria y visible quedó sin responder.                    | —            | `obligatoria` |
+| `format`     | La respuesta no tiene la forma de su tipo.                                 | —            | `formato`     |
+| `too_long`   | El texto supera el largo.                                                  | `max`        | `largo`       |
+| `range`      | Número, escala o fecha fuera de sus límites; un monto negativo.            | `min`, `max` | `rango`       |
+| `option`     | Una opción que no existe o está repetida.                                  | —            | `opcion`      |
+| `other`      | Se eligió «Otro» sin escribir el texto.                                    | —            | `otro`        |
+| `count`      | Cantidad de opciones, de ítems ordenados o de archivos fuera de lo pedido. | `min`, `max` | `cantidad`    |
+| `incomplete` | Faltan filas de una matriz obligatoria o ítems por ordenar.                | —            | `incompleta`  |
+| `sum`        | Los montos no suman el total.                                              | `total`      | (nuevo)       |
+| `size`       | Un archivo supera el tamaño.                                               | `maxSizeMb`  | (nuevo)       |
+
+`checkFormAnswer(pregunta, valor)` revisa una sola respuesta, sin mirar visibilidad ni
+obligatoriedad: es lo que usa un campo para validarse al salir de él.
+
+### Avance y pasos
+
+- `getFormProgress(evaluacion)`: respondidas sobre las que se pueden responder, en total y por
+  sección.
+- `listFormSteps(evaluacion, "section" | "question")`: los pasos del recorrido. Una sección repetida
+  da un paso por elemento; un elemento salteado conserva su paso, sin preguntas.
+
+## Textos por idioma y plantillas
+
+Todo texto que ve la persona es un `KapiFormText`: una cadena, o un mapa por idioma.
+`resolveText(texto, locale, respaldo?)` elige: el locale exacto, su idioma, el de respaldo, y si no
+hay ninguno, el primero.
+
+Un texto puede nombrar una respuesta anterior con `{{id}}`. `pipeText(texto, respuestas,
+cuestionario, opciones)` la reemplaza por lo que se lee: el texto de la opción, el número, la fecha
+tal como vino, «Sí»/«No» con los textos que se le pasen. Si no hay respuesta queda vacío. Dentro de
+una sección repetida se lee primero la respuesta del mismo elemento, y `{{element.label}}` es el
+elemento actual. Lo que no nombra una pregunta queda escrito como estaba. No hay expresiones ni
+HTML: el resultado es texto plano.
+
+## Mezcla
+
+`shuffleItems(items, semilla)` devuelve los ítems en otro orden, siempre el mismo para la misma
+semilla: quien vuelve a un cuestionario a medias lo encuentra igual. «Otro» y las opciones con
+`fixed: true` conservan su lugar. La semilla la arma la app, por ejemplo con el id de quien responde
+y el de la pregunta.
+
+`shuffleOptions` y `shuffleQuestions` son de presentación: el evaluador no los mira. Una sección con
+`shuffleQuestions` no puede tener reglas ni plantillas entre sus propias preguntas, porque mezcladas
+una podría salir antes que aquella de la que depende.
+
+## Estructura y versiones
+
+- `validateQuestionnaire(cuestionario, { draft? })` devuelve las reglas rotas como
+  `{ path, code }` (`sections[0].questions[1].title`, `missing_title`). Una lista vacía quiere decir
+  que se puede publicar. Con `draft: true` revisa sólo versión, ids, tipos y nombres de lista.
+- `migrateQuestionnaire(valor)` recibe un cuestionario guardado y lo devuelve en la versión actual
+  del esquema. Hoy hay una sola (`schemaVersion: 1`); con una versión que no entiende lanza
+  `KapiFormSchemaError`, que dice cuál encontró y cuál soporta.
+
+Los ids llevan minúsculas, números y guion bajo, hasta 40 caracteres, y son permanentes: son la
+clave de las respuestas.
+
+## El recorrido
+
+`KapiQuestionnaireRunner` recorre y dibuja un cuestionario. Va dentro de la raíz `.kapi` de la app
+(`KapiRoot` o `KapiShell`): no dibuja una propia. El paquete no trae hoja de estilos; todo lo que se
+ve son controles y primitivas de `@kapiuara/ui`, así que alcanza con el CSS de esa librería.
+
+```tsx
+import { useState } from "react";
+import { KapiRoot } from "@kapiuara/ui";
+import "@kapiuara/ui/styles.css";
+import { KapiQuestionnaireRunner, KapiQuestionnaireStatus, useQuestionnaireDraft } from "@kapiuara/forms";
+import type { KapiFormAnswers, KapiFormLists, KapiQuestionnaire } from "@kapiuara/forms";
+
+type Props = { cuestionario: KapiQuestionnaire; listas: KapiFormLists; personaId: string; version: string };
+
+export const Encuesta = ({ cuestionario, listas, personaId, version }: Props) => {
+  const [enviada, setEnviada] = useState(false);
+  // El borrador vive en localStorage. Uno de otra versión del cuestionario se descarta solo.
+  const [respuestas, setRespuestas, borrador] = useQuestionnaireDraft({
+    key: `encuesta:${cuestionario.id}:${personaId}`,
+    questionnaire: cuestionario,
+    version,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+
+  const enviar = async (limpias: KapiFormAnswers) => {
+    await guardarRespuestas(cuestionario.id, limpias); // la app decide a dónde van
+    borrador.clear();
+    setEnviada(true);
+  };
+
+  return (
+    <KapiRoot>
+      <h1>Encuestas</h1>
+      {enviada ? (
+        <KapiQuestionnaireStatus status="submitted" />
+      ) : (
+        <KapiQuestionnaireRunner
+          questionnaire={cuestionario}
+          lists={listas}
+          value={respuestas}
+          onChange={setRespuestas}
+          onSubmit={enviar}
+          seed={personaId}
+          cover={{ anonymous: true, estimatedMinutes: 5 }}
+          saveStatus="saved"
+          onUpload={(archivo, donde) => subirArchivo(archivo, donde)}
+        />
+      )}
+    </KapiRoot>
+  );
+};
+```
+
+Las props están documentadas en sus tipos (`KapiQuestionnaireRunnerProps`), una línea por prop. Lo
+que no se deduce de leerlas:
+
+- **Quién decide.** El recorrido no decide nada: en cada cambio llama a `evaluateQuestionnaire` y
+  dibuja lo que devuelve. Sólo se ven las preguntas visibles, la numeración es la del evaluador (un
+  bloque informativo no lleva número y lo oculto no deja huecos) y `onSubmit` recibe `cleaned`, lo
+  mismo que un backend obtiene al validar. `onChange`, en cambio, recibe las respuestas tal como las
+  escribió la persona: son las que conviene guardar en el borrador, para no perder lo respondido en
+  una sección que después se ocultó y vuelve a mostrarse.
+- **Los dos modos.** `mode="section"` (el de siempre) da un paso por sección visible y
+  `mode="question"` uno por pregunta; los pasos salen de `listFormSteps`. Una sección repetida da un
+  paso por cada elemento de su lista, con el nombre del elemento en el encabezado; si la sección lo
+  permite, una casilla deja saltearlo («No corresponde», o el `notApplicableLabel` de la sección) y
+  el paso queda, sin preguntas, para poder arrepentirse.
+- **Avanzar y volver.** «Siguiente» valida sólo el paso actual. Si hay algo mal, no avanza: muestra
+  el error en cada campo y, arriba, un resumen que toma el foco, con un enlace por error que lleva
+  al campo. El resumen es el único que lo anuncia: los campos muestran su error sin repetirlo en voz
+  alta. «Anterior» está desde el segundo paso y nunca valida. Enter en un campo de texto avanza.
+- **El foco.** Al cambiar de paso el foco va al encabezado del paso (un `<h2>`; el `<h1>` es de la
+  página) y la página se desplaza hasta él, sin animación si la persona pidió movimiento reducido.
+- **Si un paso desaparece** porque cambió una respuesta (o porque `value` cambió desde afuera), el
+  recorrido queda en el paso anterior más cercano que siga existiendo.
+- **El avance.** Una barra con «Paso N de M» o «Pregunta N de M», y para lectores de pantalla
+  cuántas preguntas se respondieron sobre cuántas se pueden responder (`getFormProgress`).
+- **Textos.** Cada texto del cuestionario pasa por `resolveText` (con `locale`, o el idioma del
+  `KapiLocaleProvider`, o `es`) y después por `pipeText` con las respuestas limpias.
+- **Mezclas.** `shuffleOptions` y `shuffleQuestions` se aplican con `seed`, que tiene que ser algo
+  estable de la persona para que vea lo mismo cada vez que vuelve. **Sin `seed` no se mezcla nada.**
+  En una sección con las preguntas mezcladas, los números se reparten en el orden en que se ven.
+- **La revisión.** Con `review` (activada de entrada) hay un paso más antes de enviar: cada sección
+  con sus respuestas escritas para leer, «Sin respuesta» en las opcionales que quedaron vacías y un
+  «Editar» por sección que vuelve a ella. Con `review={false}` el último paso envía.
+- **Enviar.** Si `onSubmit` devuelve una promesa, los botones quedan deshabilitados y «Enviar»
+  ocupado hasta que termine. Si la promesa falla, aparece un aviso y las respuestas quedan como
+  estaban. `submitting` hace lo mismo desde afuera. Un `onSubmit` que NO devuelve una promesa (un
+  `mutate()` que vuelve enseguida) no bloquea nada: en ese caso pasa `submitting`, o un segundo
+  clic lo llama otra vez.
+- **Archivos.** La subida es de la app: `onUpload(file, { questionId, sectionId, elementId })`
+  devuelve los datos del archivo (`KapiFormFile`), que es lo único que se guarda en la respuesta.
+  Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
+- **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
+  `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
+  de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.
+
+### Qué control dibuja cada tipo
+
+| `type`            | Control de `@kapiuara/ui`                                             |
+| ----------------- | --------------------------------------------------------------------- |
+| `short_text`      | `KapiInput`                                                           |
+| `long_text`       | `KapiTextarea`, que crece con el texto                                |
+| `number`          | `KapiNumberInput`                                                     |
+| `date`            | `KapiDatePicker`, con los días fuera de `min` y `max` apagados        |
+| `yes_no`          | `KapiSegmented`, sin ninguno elegido de entrada                       |
+| `single_choice`   | `KapiChoiceList`; con `presentation: "dropdown"`, `KapiSelect`        |
+| `multiple_choice` | `KapiChoiceList` múltiple: al llegar a `max`, las demás se apagan     |
+| `scale`           | `KapiScale`, con los textos del preset si la pregunta no trae propios |
+| `matrix`          | `KapiMatrix`                                                          |
+| `ranking`         | `KapiRankList`                                                        |
+| `constant_sum`    | `KapiConstantSum`                                                     |
+| `file`            | `KapiFileUpload`                                                      |
+| `consent`         | `KapiCallout` con lo que se acepta y un `KapiCheckbox`                |
+| `info`            | `KapiCallout`                                                         |
+
+### La portada y los estados terminales
+
+El recorrido muestra primero una portada: título, presentación, cuántas preguntas tiene (las que se
+ven sin haber respondido nada) y «Comenzar», o «Continuar» si ya hay respuestas. Lo que el
+cuestionario no sabe de sí mismo va en `cover`: `anonymous` (`true` y `false` muestran cada uno su
+aviso; sin valor no se dice nada) y `estimatedMinutes`. Con `cover={false}` se saltea.
+`KapiQuestionnaireCover` es la misma portada suelta, para una app que la tiene en su propia ruta.
+
+`KapiQuestionnaireStatus` es lo que se muestra cuando no hay nada que responder. Es un `KapiEmpty`
+con los textos de cada caso y una `action` opcional:
+
+| `status`           | Cuándo                                   |
+| ------------------ | ---------------------------------------- |
+| `submitted`        | Las respuestas se enviaron.              |
+| `closed`           | El plazo terminó.                        |
+| `not_open`         | El plazo todavía no empezó.              |
+| `already_answered` | Esta persona ya respondió.               |
+| `not_found`        | El cuestionario no existe.               |
+| `expired`          | El enlace con el que se entró ya venció. |
+
+### El borrador
+
+El recorrido no guarda nada por su cuenta. `useQuestionnaireDraft({ key, questionnaire, version?,
+maxAge?, namespace? })` guarda las respuestas en `localStorage` (sobre `usePersistentState` de
+`@kapiuara/ui`) y devuelve `[respuestas, setRespuestas, { clear, discarded }]`, listo para `value` y
+`onChange`. Lo guardado se descarta si es de otra `version`, si venció (`maxAge`) o si no tiene forma
+de respuestas, y `discarded` dice por qué (`"version"`, `"expired"`, `"invalid"`, `"parse"`) para
+avisarle a la persona que empieza de cero. Sin `version` se usa el `id` del cuestionario, que no
+cambia cuando se edita una pregunta: conviene pasar la versión publicada.
+
+`saveStatus` dibuja un `KapiSaveStatus` junto a los botones con el estado que le pasa la app
+(`"saving"`, `"saved"`, `"error"`, `"offline"`, o un objeto con `savedAt` y `onRetry`). Guardar en un
+servidor, y saber si hay conexión, es de la app.
+
+### Textos
+
+Todos los textos del recorrido, la portada, la revisión, los estados y los errores están en
+`DEFAULT_QUESTIONNAIRE_LABELS` (`KapiQuestionnaireLabels`), en español neutro. Los tres componentes
+aceptan `labels` con las claves que se quieran cambiar; los que llevan números son funciones:
+
+```tsx
+<KapiQuestionnaireRunner
+  labels={{ submit: "Enviar encuesta", errorTooLong: (max) => `Máximo ${max} caracteres.` }}
+  {...resto}
+/>
+```
+
+Los textos propios de cada control (`KapiRankList`, `KapiFileUpload`…) se cambian con el
+`KapiLocaleProvider` de `@kapiuara/ui`, como en cualquier otra pantalla.
+
+### Verlo andar
+
+`pnpm --filter @kapiuara/forms dev` abre un demo en `localhost:5176` con un cuestionario que usa
+todos los tipos de pregunta, una sección condicional, una repetida y textos armados. La URL acepta
+`?theme=dark`, `?mode=question`, `?status=closed` y `?fail=1` (el envío falla).
+
+## Casos de contrato
+
+`testdata/logic/*.json` es la tabla de casos que fija todo lo de arriba: 144 casos con un
+cuestionario, unas respuestas y el resultado esperado. Viajan en el paquete para que un backend en
+cualquier lenguaje los corra contra su propio validador y no diverja del front. La forma de un caso
+y las reglas que fijan están en [`testdata/logic/README.md`](./testdata/logic/README.md).
+
+## Fuera de alcance
+
+- Matriz de doble escala, campos calculados y cuotas.
+- Un lenguaje de expresiones en las reglas o en las plantillas.
+- Subir archivos, guardar respuestas, autenticar a quien responde: lo hace la app.
+- Estadísticas y resultados.
+- Revisar `accept` contra el archivo: el evaluador no recibe el tipo del archivo.

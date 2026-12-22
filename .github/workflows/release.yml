@@ -20,6 +20,7 @@ on:
       - "ui-v*"
       - "tokens-v*"
       - "access-v*"
+      - "forms-v*"
 
   # Segundo disparador, y no es comodidad: el tag es de UN SOLO USO. Si la corrida que dispara
   # muere sin llegar a publicar —pasó: con las Actions sin cuota los jobs mueren en 3 segundos sin
