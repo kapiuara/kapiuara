@@ -62,6 +62,11 @@ export type QuestionProps<Q extends KapiFormQuestion = KapiFormQuestion> = Omit<
   "question"
 > & {
   question: Q;
+  /**
+   * El título como se dibuja en la etiqueta del control: el mismo texto de `label`, con el tamaño
+   * de un título de pregunta. `label` sigue siendo el texto, para lo que necesita un `string`.
+   */
+  title: ReactNode;
   /** La semilla de la mezcla de esta persona, si la hay. */
   seed: string | undefined;
   /** Los textos del recorrido. */

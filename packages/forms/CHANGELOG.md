@@ -1,5 +1,59 @@
 # Changelog — @kapiuara/forms
 
+## 0.3.0 — 2026-12-22
+
+Lo que encontró una app al integrar el recorrido de la 0.2.0 en una encuesta real. Sin las opciones
+nuevas el recorrido se comporta igual, salvo tres cosas: el `id` de los controles de una sección
+repetida cambia de forma, el título de cada pregunta es más grande y el cambio de paso ya no falla
+donde no hay `scrollIntoView`. El evaluador y los casos de contrato no cambian.
+
+### Agregado
+
+- **«Borrar mi respuesta»**: una pregunta opcional ya respondida de sí o no, opción única (tarjetas
+  o desplegable), escala, matriz de una opción por fila u orden muestra un botón que la deja sin
+  responder. Esos controles no volvían a «sin responder» por su cuenta, así que un toque por error
+  quedaba como respuesta. `onChange` recibe las respuestas sin esa clave y el foco pasa al control.
+  El texto es `labels.clearAnswer` («Borrar mi respuesta») y el nombre accesible le suma el título
+  de la pregunta. Una obligatoria no lo ofrece; los demás tipos se vacían desde su propio control
+  (borrando, desmarcando o quitando el archivo). El desplegable opcional además pasa `clearable` a
+  `KapiSelect`.
+- **`questionSurface`** (`"plain"` de entrada, o `"card"`): con `"card"` cada pregunta del paso va
+  en su propia `KapiCard`, para ver dónde termina una cuando hay varias por paso. El encabezado, el
+  resumen de errores, los bloques informativos y los botones quedan fuera. Exporta el tipo
+  `KapiQuestionSurface`.
+- **Los textos de error reciben la pregunta** como último argumento, para decir «Escribe un número»
+  o «Escribe una fecha válida» según el tipo. `errorRequired`, `errorFormat`, `errorOption`,
+  `errorOther` y `errorIncomplete` aceptan un texto o una función de la pregunta (tipo
+  `KapiQuestionnaireErrorText`, exportado); `errorTooLong`, `errorRange`, `errorCount`, `errorSum` y
+  `errorSize` la reciben después de sus números. Los textos y las funciones escritos para la 0.2.0
+  compilan y dicen lo mismo.
+- El demo dibuja las preguntas sueltas o en tarjetas (`?surface=card`).
+
+### Cambiado
+
+- **El título de cada pregunta es más grande** que sus opciones y que su ayuda (`KapiText` `xl`,
+  seminegrita, dentro de la etiqueta o la leyenda del control). Es el aspecto de siempre del
+  recorrido, sin prop: en un cuestionario la pregunta es lo principal. El nombre accesible de cada
+  control no cambia.
+- **El `id` de los controles en una sección repetida** pasa de `prefijo-pregunta@elemento` a
+  `prefijo-pregunta-elemento`, con el elemento codificado (cada carácter que no es letra sin acento
+  ni número va como `_` + su código hexadecimal + `_`). Fuera de una sección repetida es el mismo.
+  Quien buscaba un control por ese `id` armado a mano tiene que usar el que recibe `renderQuestion`.
+- Para un tipo distinto en TypeScript: `KapiQuestionnaireLabels["errorFormat"]` (y los otros cuatro
+  textos de error sin números) ya no es `string` sino `string | (pregunta) => string`. Pasar un
+  texto sigue compilando; leerlo de un `KapiQuestionnaireLabels` propio como `string` pide
+  distinguirlo. En `DEFAULT_QUESTIONNAIRE_LABELS` siguen tipados como `string`.
+
+### Corregido
+
+- **Ids con espacios en una sección repetida.** Con un elemento `C 1`, el control llevaba
+  `id="…-puntaje@C 1"` y `aria-labelledby="…-puntaje@C 1-label"`, que el navegador parte en dos ids:
+  la escala y el sí o no quedaban sin nombre y sin descripción, y el enlace del resumen de errores
+  no llegaba al campo. Valía para cualquier carácter que un `id` no admite y para todos los tipos de
+  pregunta. La clave de la respuesta no cambia (`formItemKey` sigue igual).
+- **El cambio de paso ya no falla donde no hay `scrollIntoView`** (jsdom): el recorrido llamaba a
+  `heading.scrollIntoView(...)` sin comprobar que existiera y rompía las pruebas de quien lo usa.
+
 ## 0.2.0 — 2026-12-22
 
 El recorrido se deja llevar desde afuera (el paso, los errores de una API, el texto del envío

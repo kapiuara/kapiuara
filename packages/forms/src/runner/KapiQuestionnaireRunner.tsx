@@ -50,7 +50,8 @@ import {
 import { formErrorMessage, formatFormAnswer } from "./displayLogic";
 import { KapiQuestionnaireCover, type KapiQuestionnaireCoverOptions } from "./KapiQuestionnaireCover";
 import { DEFAULT_QUESTIONNAIRE_LABELS, type KapiQuestionnaireLabels } from "./labels";
-import { QuestionField } from "./questions/QuestionField";
+import { formFieldId } from "./fieldIdLogic";
+import { QuestionField, type KapiQuestionSurface } from "./questions/QuestionField";
 import type { KapiQuestionRender, KapiQuestionnaireUpload } from "./questions/types";
 import { QuestionnaireReview, type ReviewSection } from "./QuestionnaireReview";
 import {
@@ -201,6 +202,15 @@ export type KapiQuestionnaireRunnerProps = {
   onUpload?: KapiQuestionnaireUpload | undefined;
   /** Dibuja una pregunta a medida. Si devuelve `undefined`, la pregunta se dibuja como siempre. */
   renderQuestion?: KapiQuestionRender | undefined;
+  /**
+   * Dónde se apoya cada pregunta de un paso: `plain` las deja sueltas, una debajo de la otra, y
+   * `card` dibuja cada una en su tarjeta, para ver dónde termina una y empieza la siguiente cuando
+   * hay varias por paso. El encabezado del paso, el resumen de errores, los bloques informativos
+   * (que ya son un recuadro) y los botones quedan fuera de las tarjetas. Con `card`, el recorrido
+   * va sobre el fondo de la página, no dentro de otra tarjeta.
+   * @default "plain"
+   */
+  questionSurface?: KapiQuestionSurface | undefined;
   /** Textos propios: cualquier clave de `DEFAULT_QUESTIONNAIRE_LABELS`. */
   labels?: KapiLabelsOverride<KapiQuestionnaireLabels> | undefined;
   /** Ref al `<div>` raíz. */
@@ -263,6 +273,7 @@ export const KapiQuestionnaireRunner = ({
   saveStatus,
   onUpload,
   renderQuestion,
+  questionSurface = "plain",
   labels,
   ref,
   className,
@@ -437,6 +448,8 @@ export const KapiQuestionnaireRunner = ({
     const heading = headingRef.current;
     if (heading === null) return;
     heading.focus({ preventScroll: true });
+    // Donde el elemento no sabe desplazarse (jsdom, en las pruebas de quien usa el recorrido) alcanza con el foco.
+    if (typeof heading.scrollIntoView !== "function") return;
     heading.scrollIntoView({ behavior: prefersReducedMotion(heading) ? "auto" : "smooth", block: "start" });
   }, [shownAt, requested, shownKey, steps, mode]);
 
@@ -669,7 +682,8 @@ export const KapiQuestionnaireRunner = ({
   const element = elementOf(section, step.elementId);
   const at = { sectionId: step.sectionId, element };
   const numbers = numbersOf(step, steps);
-  const fieldId = (questionId: string) => `${baseId}-${formItemKey(questionId, step.elementId)}`;
+  // El `id` del DOM no es la clave de la respuesta: el id de un elemento puede traer espacios.
+  const fieldId = (questionId: string) => formFieldId(baseId, questionId, step.elementId);
   const isLast = index === steps.length - 1;
   const sendsNow = isLast && !review;
 
@@ -685,7 +699,10 @@ export const KapiQuestionnaireRunner = ({
     const external = externalErrorMessage(externalErrors, dismissed, placeOf(questionId));
     if (external !== undefined) return external;
     const error = stepErrors.find((e) => e.questionId === questionId);
-    return error === undefined ? undefined : formErrorMessage(tx, error, locale);
+    const question = section?.questions.find((q) => q.id === questionId);
+    return error === undefined || question === undefined
+      ? undefined
+      : formErrorMessage(tx, error, locale, question);
   };
   const questions = step.questionIds.flatMap((questionId) => {
     const question = section?.questions.find((q) => q.id === questionId);
@@ -766,6 +783,7 @@ export const KapiQuestionnaireRunner = ({
             <QuestionField
               key={fieldId(question.id)}
               renderQuestion={renderQuestion}
+              surface={questionSurface}
               question={question}
               id={fieldId(question.id)}
               label={questionLabel(question, numbers.get(question.id), at)}

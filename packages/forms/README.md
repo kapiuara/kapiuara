@@ -5,7 +5,7 @@ muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier b
 para validar igual, y un **recorrido en React** que dibuja el cuestionario con los controles de
 `@kapiuara/ui`. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.2.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
+> **Estado: 0.3.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
 > repositorio (el archivo no viaja en el paquete publicado).
 
 ## Entradas
@@ -516,6 +516,64 @@ que no se deduce de leerlas:
 - **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
   `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
   de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.
+- **El título de la pregunta** va más grande que sus opciones y que su ayuda (`KapiText` `xl`,
+  seminegrita, dentro de la etiqueta del control): en un cuestionario la pregunta es lo principal.
+  El encabezado del paso sigue siendo el más grande.
+- **Borrar una respuesta.** Una pregunta opcional ya respondida de sí o no, opción única (también
+  en desplegable), escala, matriz de una opción por fila u orden muestra «Borrar mi respuesta»
+  (`labels.clearAnswer`), que la deja sin responder: `onChange` recibe las respuestas sin esa clave
+  y el foco pasa al control. Ver [Borrar una respuesta](#borrar-una-respuesta).
+- **Cada pregunta en su tarjeta.** `questionSurface="card"` dibuja cada pregunta del paso en una
+  `KapiCard`, para ver dónde termina una cuando hay varias. Ver
+  [Preguntas en tarjetas](#preguntas-en-tarjetas).
+- **El `id` de cada control** es el prefijo del recorrido y el id de la pregunta; en una sección
+  repetida suma el id del elemento **codificado**: las letras sin acento y los números quedan, y
+  cada otro carácter va como `_` + su punto de código en hexadecimal + `_` (el elemento `C 1` da
+  `…-puntaje-C_20_1`). Así un id de elemento que viene de otro sistema, con espacios, barras o
+  comillas, no parte un `aria-labelledby` en dos ni rompe el enlace del resumen de errores, y dos
+  elementos que sólo difieren en esos caracteres (`C 1`, `C_1`, `C-1`) no comparten `id`. La clave
+  de la respuesta no cambia: sigue siendo el id del elemento tal como vino (`formItemKey`).
+- **Donde no hay `scrollIntoView`** (jsdom, en las pruebas de la app) el cambio de paso mueve el
+  foco y no intenta desplazar la página: no hace falta ningún polyfill para probar el recorrido.
+
+### Borrar una respuesta
+
+Hay controles que, una vez tocados, no vuelven solos a «sin responder»: un toque por error en un sí
+o no quedaría como respuesta. En las preguntas **opcionales** y **ya respondidas** de esos tipos, el
+recorrido agrega debajo del control un botón con el texto de `labels.clearAnswer` («Borrar mi
+respuesta»). Su nombre accesible suma el título de la pregunta («Borrar mi respuesta: 4. ¿Eres
+socio?»), así en una lista de botones se sabe cuál es cuál.
+
+| `type`                                      | Cómo se deja sin responder                                                 |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| `yes_no`, `scale`, `ranking`                | «Borrar mi respuesta»                                                      |
+| `single_choice`                             | «Borrar mi respuesta»; en desplegable, además la X del campo               |
+| `matrix`                                    | «Borrar mi respuesta» (borra todas las filas); con `multiple`, desmarcando |
+| `short_text`, `long_text`, `number`, `date` | Borrando lo escrito                                                        |
+| `multiple_choice`, `consent`                | Desmarcando                                                                |
+| `constant_sum`                              | Dejando los campos en blanco                                               |
+| `file`                                      | Quitando cada archivo de la lista                                          |
+
+Al borrar, `onChange` recibe las respuestas sin la clave de esa pregunta (en una sección repetida,
+sin la de ese elemento), el botón desaparece y el foco pasa al control de la pregunta. Una pregunta
+obligatoria no lo ofrece, una sin responder tampoco, y mientras el recorrido envía queda
+deshabilitado. En una pregunta dibujada con `renderQuestion` no aparece: ahí lo hace la app, con
+`onChange(undefined)`.
+
+### Preguntas en tarjetas
+
+```tsx
+<KapiQuestionnaireRunner questionSurface="card" {...resto} />
+```
+
+Con `"card"`, cada pregunta del paso va en su propia `KapiCard`, con su ayuda, su error y su «Borrar
+mi respuesta» adentro; también las que dibuja la app con `renderQuestion`. Quedan fuera el
+encabezado del paso, el resumen de errores, la casilla «No corresponde», los botones y los bloques
+informativos (`info`), que ya son un recuadro. La tarjeta es un `<div>` sin rol ni encabezado: no
+suma regiones ni niveles de título. Sin la prop (`"plain"`) las preguntas van sueltas, como siempre.
+
+Con tarjetas, el recorrido va sobre el fondo de la página: dentro de otra `KapiCard` quedarían dos
+sombras encimadas.
 
 ### El paso en la URL
 
@@ -743,6 +801,30 @@ aceptan `labels` con las claves que se quieran cambiar; los que llevan números 
   {...resto}
 />
 ```
+
+Los textos de los errores reciben **la pregunta como último argumento**, para decir algo distinto
+según su tipo. Los que no llevan números (`errorRequired`, `errorFormat`, `errorOption`,
+`errorOther`, `errorIncomplete`) aceptan un texto fijo o una función de la pregunta
+(`KapiQuestionnaireErrorText`); los que llevan números (`errorTooLong`, `errorRange`, `errorCount`,
+`errorSum`, `errorSize`) la reciben después de sus números. Un texto o una función escritos sin ese
+argumento siguen andando igual:
+
+```tsx
+<KapiQuestionnaireRunner
+  labels={{
+    errorFormat: (question) => (question.type === "date" ? "Escribe una fecha válida" : "Escribe un número"),
+    errorIncomplete: (question) =>
+      question.type === "ranking" ? "Ordena todas las opciones" : "Responde todas las filas",
+    errorRange: (min, max, question) =>
+      question.type === "date"
+        ? `Elige una fecha entre ${min} y ${max}.`
+        : `Escribe un número entre ${min} y ${max}.`
+  }}
+  {...resto}
+/>
+```
+
+En `DEFAULT_QUESTIONNAIRE_LABELS` esos cinco siguen siendo textos (`string`).
 
 Los textos propios de cada control (`KapiRankList`, `KapiFileUpload`…) se cambian con el
 `KapiLocaleProvider` de `@kapiuara/ui`, como en cualquier otra pantalla.

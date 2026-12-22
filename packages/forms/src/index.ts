@@ -9,6 +9,7 @@ export type {
   KapiQuestionnaireStepChange,
   KapiQuestionnaireStepReason
 } from "./runner/KapiQuestionnaireRunner";
+export type { KapiQuestionSurface } from "./runner/questions/QuestionField";
 export { KAPI_QUESTIONNAIRE_COVER_STEP } from "./runner/stepLogic";
 export type { KapiQuestionnaireError } from "./runner/externalErrorsLogic";
 export { KapiQuestionnaireSubmitError } from "./runner/submitLogic";
@@ -38,4 +39,8 @@ export type {
 } from "./runner/useQuestionnaireDraft";
 
 export { DEFAULT_QUESTIONNAIRE_LABELS } from "./runner/labels";
-export type { KapiQuestionnaireLabels, KapiQuestionnaireLimit } from "./runner/labels";
+export type {
+  KapiQuestionnaireErrorText,
+  KapiQuestionnaireLabels,
+  KapiQuestionnaireLimit
+} from "./runner/labels";

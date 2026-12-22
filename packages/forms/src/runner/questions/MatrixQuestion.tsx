@@ -14,7 +14,7 @@ import type { QuestionProps } from "./types";
 export const MatrixQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -40,7 +40,7 @@ export const MatrixQuestion = ({
           .join(" · ");
   const shared = {
     id,
-    label,
+    label: title,
     help: [help, scaleHelp].filter((part) => part !== undefined && part !== "").join(" ") || undefined,
     helpPosition: "above" as const,
     error,

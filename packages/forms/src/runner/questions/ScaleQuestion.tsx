@@ -8,7 +8,7 @@ import type { QuestionProps } from "./types";
 export const ScaleQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -26,7 +26,7 @@ export const ScaleQuestion = ({
   return (
     <KapiScale
       id={id}
-      label={label}
+      label={title}
       help={help}
       helpPosition="above"
       error={error}
