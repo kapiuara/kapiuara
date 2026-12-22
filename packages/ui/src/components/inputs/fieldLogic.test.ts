@@ -3,6 +3,8 @@ import {
   assignRef,
   fieldControlProps,
   fieldIds,
+  fieldMessagePlacement,
+  fieldMessageRole,
   resolveFieldMessage,
   focusLeaves,
   joinIds,
@@ -244,5 +246,31 @@ describe("resolveFieldMessage", () => {
       invalid: true,
       status: "err"
     });
+  });
+});
+
+describe("fieldMessagePlacement", () => {
+  it("keeps both lines below by default", () => {
+    expect(fieldMessagePlacement(false, undefined)).toEqual({ description: "below", message: "below" });
+    expect(fieldMessagePlacement(true, "below")).toEqual({ description: "below", message: "below" });
+  });
+
+  it("above moves the help; the error message stays below", () => {
+    expect(fieldMessagePlacement(false, "above")).toEqual({ description: "above", message: "above" });
+    expect(fieldMessagePlacement(true, "above")).toEqual({ description: "above", message: "below" });
+  });
+});
+
+describe("fieldMessageRole", () => {
+  it("an error is an alert unless the announcement is turned off", () => {
+    expect(fieldMessageRole("err", undefined)).toBe("alert");
+    expect(fieldMessageRole("err", true)).toBe("alert");
+    expect(fieldMessageRole("err", false)).toBeUndefined();
+  });
+
+  it("anything else is never an alert", () => {
+    expect(fieldMessageRole("ok", true)).toBeUndefined();
+    expect(fieldMessageRole("pending", true)).toBeUndefined();
+    expect(fieldMessageRole(undefined, true)).toBeUndefined();
   });
 });

@@ -471,6 +471,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     pinned: "kapi-filterbar__pinned",
     primary: "kapi-filterbar__primary",
     item: "kapi-filterbar__item",
+    group: "kapi-filterbar__group",
     toggle: "kapi-filterbar__toggle",
     label: "kapi-filterbar__label",
     labelShort: "kapi-filterbar__label-short",

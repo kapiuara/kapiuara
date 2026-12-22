@@ -3,6 +3,7 @@ import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiChoiceList } from "../../src/components/inputs/KapiChoiceList";
 import { validateChoice, type KapiChoiceOtherId } from "../../src/components/inputs/choiceListLogic";
 import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiNumberInput } from "../../src/components/inputs/KapiNumberInput";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiRating } from "../../src/components/inputs/KapiRating";
 import { KapiScale } from "../../src/components/inputs/KapiScale";
@@ -47,6 +48,7 @@ export const SurveyDemo = () => {
   const [medios, setMedios] = useState<Medio[]>([]);
   const [otro, setOtro] = useState("");
   const [nombre, setNombre] = useState("");
+  const [monto, setMonto] = useState<number | null>(12500);
   // Starts with errors on screen so the contrast gate and the captures see the summary; it only takes
   // the focus after a real submit.
   const [errores, setErrores] = useState<KapiErrorSummaryItem[]>(ERRORES_INICIALES);
@@ -119,7 +121,9 @@ export const SurveyDemo = () => {
             multiple
             max={2}
             options={MEDIOS}
-            other
+            other={{ fieldLabel: "¿Cuál?", maxLength: 60 }}
+            help="Puedes elegir hasta dos."
+            helpPosition="above"
             value={medios}
             onChange={setMedios}
             otherText={otro}
@@ -128,7 +132,21 @@ export const SurveyDemo = () => {
             required
             error={errorDe("enc-medios")}
           />
-          <KapiField label="Nombre" htmlFor="enc-nombre" required error={errorDe("enc-nombre")}>
+          <KapiNumberInput
+            label="¿Cuánto pagaste por el trámite?"
+            help="Con coma o punto; los miles se ponen solos al salir del campo."
+            prefix="$"
+            value={monto}
+            onChange={setMonto}
+          />
+          <KapiField
+            label="Nombre"
+            htmlFor="enc-nombre"
+            required
+            error={errorDe("enc-nombre")}
+            // The summary already announces the errors once.
+            errorAnnounce={false}
+          >
             <KapiInput value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </KapiField>
           <div>

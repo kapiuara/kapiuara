@@ -13,6 +13,10 @@
  * - `--points` (rótulo por punto): columnas con marca y rótulo; cuando la propia escala es angosta
  *   (container query sobre la raíz, no la ventana: una encuesta en un modal o en una columna también
  *   lo es) pasa a lista vertical, una fila por punto con el alto de un control.
+ * - `--compact.--stack` (`stack="narrow"`): la compacta que, angosta, también pasa a lista. Para
+ *   poder consultar su ancho la raíz vuelve a ser contenedor, así que toma un ancho definido (el de
+ *   su contenedor) en vez de `fit-content`, y una grilla de una columna ajusta la fila y los
+ *   extremos al ancho de las cajas.
  *
  * El radio nativo queda invisible ENCIMA del punto: recibe el clic, el foco y las flechas.
  */
@@ -82,6 +86,18 @@
   .kapi-scale--compact .kapi-scale__mark {
     inline-size: 100%;
     border-radius: var(--kapi-radius-sm);
+  }
+
+  /* Compacta que puede pasar a lista (`stack="narrow"`). La raíz vuelve a ser contenedor de la
+     consulta, y con `inline-size` su contenido no cuenta para su ancho: `fit-content` la colapsaría a
+     cero, así que el ancho es definido (100%). Lo que sí se mide por contenido es la columna de la
+     grilla, que es interna: llega hasta el ancho de la fila de cajas y no más, así los extremos
+     siguen alineados con la fila y no con el campo. */
+  .kapi-scale--compact.kapi-scale--stack {
+    container-type: inline-size;
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
   }
 
   /* Rótulo por punto: columnas con la marca redonda arriba y el rótulo abajo. */
@@ -158,6 +174,36 @@
       flex-direction: row;
       gap: var(--kapi-space-5);
       min-height: var(--kapi-ctl-h);
+      text-align: start;
+    }
+  }
+
+  /* Angosta y compacta con `stack="narrow"`: una barra por punto, del ancho de la escala y con el
+     alto de un control. El rótulo inicial sube arriba de la lista y el final queda abajo, cada uno
+     al lado de su extremo (en una lista vertical, «izquierda y derecha» ya no dicen nada). */
+  @container kapi-scale (max-width: 479px) {
+    .kapi-scale--stack > .kapi-scale__list {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kapi-scale--compact.kapi-scale--stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kapi-scale--stack .kapi-scale__point {
+      align-items: stretch;
+    }
+    .kapi-scale--stack .kapi-scale__mark {
+      aspect-ratio: auto;
+      min-height: var(--kapi-ctl-h);
+    }
+    .kapi-scale--stack > .kapi-scale__ends {
+      display: contents;
+    }
+    .kapi-scale--stack .kapi-scale__start {
+      order: -1;
+    }
+    .kapi-scale--stack .kapi-scale__end {
+      margin-inline-start: 0;
       text-align: start;
     }
   }

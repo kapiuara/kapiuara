@@ -5,6 +5,8 @@
  * el botón de limpiar y las acciones (siempre en la fila, las acciones al final); después los filtros
  * a la vista, en orden, mientras entren. Los que no entran pasan a «Más filtros» en vez de bajar
  * de renglón, y cuando alguno pasa el botón de «Más filtros» también ocupa su lugar en la fila.
+ * «Más filtros» nunca guarda menos de `minOverflow` filtros (`filterBarPlan`): con menos, la fila se
+ * parte en un segundo renglón y quedan todos a la vista.
  */
 
 export type FilterBarFitInput = {
@@ -52,6 +54,129 @@ export function filterBarVisibleCount(input: FilterBarFitInput): number {
     if (filterBarRowWidth(input, k, true) <= input.available) return k;
   }
   return 0;
+}
+
+/** Lo que decide la fila: además de qué entra, cuántos filtros puede guardar «Más filtros». */
+export type FilterBarPlanInput = FilterBarFitInput & {
+  /**
+   * Cuántos filtros lleva cada caja de `items` (un grupo con las dos fechas de un rango lleva 2).
+   * Sin él, uno por caja. Un grupo es UNA caja: entra entero o pasa entero al panel.
+   */
+  sizes?: readonly number[] | undefined;
+  /** Mínimo de filtros que puede guardar «Más filtros»: con menos, se quedan a la vista. */
+  minOverflow: number;
+  /** Filtros que el panel ya guarda (`more`): cuentan, porque es el mismo panel. */
+  extra?: number | undefined;
+  /** Cuántos de los primeros filtros no se esconden nunca (el primero, si tiene valor). */
+  keep?: number | undefined;
+  /**
+   * Cuánto puede ceder la búsqueda (px): su mínimo de siempre, que es el que va en `reserved`, menos
+   * el de la fila justa. Sin búsqueda, 0.
+   */
+  searchYield?: number | undefined;
+};
+
+/**
+ * Cómo queda la fila: cuántos filtros a la vista (de los primeros de `items`), si la fila se parte en
+ * renglones para mostrarlos todos (`wrap`) y si la búsqueda cede su mínimo (`tight`).
+ */
+export type FilterBarPlan = { visible: number; wrap: boolean; tight: boolean };
+
+const filtersIn = (sizes: readonly number[] | undefined, from: number, to: number): number => {
+  let total = 0;
+  for (let i = from; i < to; i++) total += sizes?.[i] ?? 1;
+  return total;
+};
+
+/**
+ * La decisión entera de la fila. Los filtros que no entran pasan a «Más filtros» sólo si el panel
+ * queda con `minOverflow` filtros o más (los suyos y los de `more`): «nunca esconder 1 o 2 cosas».
+ * Con menos, quedan todos a la vista, sin botón propio: primero cede la búsqueda (`tight`, si con su
+ * mínimo de fila justa entran todos en UN renglón, contando las herramientas acopladas y las acciones
+ * de `reserved`), y sólo si ni así entran la fila se parte en un segundo renglón (`wrap`), con la
+ * búsqueda en su mínimo de siempre. El primero con valor (`keep`) no se esconde: si no entra y hay qué
+ * guardar, la fila queda justa (`tight`), como antes.
+ */
+export function filterBarPlan(input: FilterBarPlanInput): FilterBarPlan {
+  const n = input.items.length;
+  const fit = filterBarVisibleCount(input);
+  if (fit >= n) return { visible: n, wrap: false, tight: false };
+  const keep = Math.min(input.keep ?? 0, n);
+  const visible = Math.max(fit, keep);
+  const tight = fit < keep;
+  // El único que no entra es el que no se esconde: nada va al panel, la búsqueda cede.
+  if (visible >= n) return { visible: n, wrap: false, tight };
+  const hidden = filtersIn(input.sizes, visible, n) + (input.extra ?? 0);
+  if (hidden < input.minOverflow) {
+    const yielded = Math.max(0, input.searchYield ?? 0);
+    const fitsTight =
+      yielded > 0 && filterBarRowWidth(input, n, input.toggleAlways) - yielded <= input.available;
+    return fitsTight ? { visible: n, wrap: false, tight: true } : { visible: n, wrap: true, tight: false };
+  }
+  return { visible, wrap: false, tight };
+}
+
+/* ---- `layout="grid"`: «Más filtros» sólo cuando los filtros pasan de dos renglones ---- */
+
+/**
+ * Renglones que ocupan las celdas en una grilla de `columns` columnas, cada una con las columnas que
+ * abarca (`spans`), colocadas en orden como lo hace CSS grid: una celda que no entra en lo que queda
+ * del renglón empieza el siguiente, y una más ancha que la grilla ocupa el renglón entero.
+ */
+export function filterBarGridRows(columns: number, spans: readonly number[]): number {
+  if (columns <= 0 || spans.length === 0) return 0;
+  let rows = 1;
+  let used = 0;
+  for (const raw of spans) {
+    const span = Math.min(Math.max(1, raw), columns);
+    if (used + span > columns) {
+      rows += 1;
+      used = 0;
+    }
+    used += span;
+  }
+  return rows;
+}
+
+export type FilterBarGridInput = {
+  /** Columnas de la grilla, medidas. 0 = sin medida. */
+  columns: number;
+  /** Columnas que abarca cada filtro fijo (`pinned`): ocupan su celda y no se esconden. */
+  pinned: readonly number[];
+  /** Columnas que abarca cada filtro, en el orden dado. */
+  items: readonly number[];
+  /** Orden de prioridad de los filtros (índices): los primeros conservan su celda. Sin él, el dado. */
+  priority?: readonly number[] | undefined;
+  /** Cuántos filtros lleva cada caja de `items` (un grupo lleva los suyos). */
+  sizes?: readonly number[] | undefined;
+  /** Renglones de filtros a la vista antes de guardar el resto. */
+  maxRows: number;
+  /** Mínimo de filtros que puede guardar «Más filtros». */
+  minOverflow: number;
+  /** Filtros que el panel ya guarda (`more`). */
+  extra?: number | undefined;
+};
+
+/**
+ * Cuántos filtros de la grilla quedan a la vista (los primeros en prioridad): todos mientras entren
+ * en `maxRows` renglones con los fijos, y si no los que entran; lo que sobra pasa a «Más filtros»
+ * sólo si el panel queda con `minOverflow` o más. Sin medida quedan todos.
+ */
+export function filterBarGridVisible(input: FilterBarGridInput): number {
+  const n = input.items.length;
+  if (input.columns <= 0) return n;
+  const priority = input.priority ?? input.items.map((_, i) => i);
+  const rowsWith = (count: number) => {
+    const shown = new Set(priority.slice(0, count));
+    const cells = input.items.filter((_, i) => shown.has(i));
+    return filterBarGridRows(input.columns, [...input.pinned, ...cells]);
+  };
+  let fit = n;
+  while (fit > 0 && rowsWith(fit) > input.maxRows) fit -= 1;
+  if (fit >= n) return n;
+  let hidden = input.extra ?? 0;
+  for (const at of priority.slice(fit)) hidden += input.sizes?.[at] ?? 1;
+  return hidden < input.minOverflow ? n : fit;
 }
 
 /**

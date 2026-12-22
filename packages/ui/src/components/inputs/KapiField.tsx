@@ -19,8 +19,11 @@ import "./KapiField.css";
 import {
   fieldContextValue,
   fieldIds,
+  fieldMessagePlacement,
+  fieldMessageRole,
   resolveFieldMessage,
   type KapiFieldContextValue,
+  type KapiFieldHelpPosition,
   type KapiFieldStatus,
   type KapiFieldVisualStatus
 } from "./fieldLogic";
@@ -31,7 +34,7 @@ import { lengthValue } from "../layout/layoutPrimitives";
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
  * inválido, porque pintarlo en rojo antes de saber el resultado le miente a quien lo está usando.
  */
-export type { KapiFieldContextValue, KapiFieldStatus, KapiFieldVisualStatus };
+export type { KapiFieldContextValue, KapiFieldHelpPosition, KapiFieldStatus, KapiFieldVisualStatus };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
 export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -48,6 +51,12 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Texto de ayuda / error bajo el control. */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo el control, `above` entre la etiqueta y el control. El mensaje de
+   * `error` queda siempre abajo. En los dos casos el control la toma por `aria-describedby`.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y marca el campo inválido: se pinta en
    * rojo, con ícono y `role="alert"`. Es lo que entregan las librerías de formularios (un mensaje, no
    * un booleano), así que evita escribir `invalid={Boolean(e)} help={e ?? "pista"}` en cada campo y
@@ -55,6 +64,12 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"` ni región viva: sigue atado al control
+   * por `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
   helpId?: string | undefined;
   /**
@@ -145,6 +160,63 @@ export const helpClasses = (status?: KapiFieldVisualStatus): string =>
   ["kapi-help", status && `kapi-help--${status}`].filter(Boolean).join(" ");
 
 /**
+ * Interno (no sale por el barrel): las líneas de ayuda y de mensaje de un campo, repartidas según
+ * `helpPosition`. Única forma de dibujarlas: la usan `KapiField`, `KapiFieldset` y `KapiChoiceList`,
+ * así la posición, el ícono y el `role="alert"` no divergen entre los tres.
+ */
+export const fieldMessages = ({
+  message,
+  description,
+  status,
+  helpId,
+  descriptionId,
+  hasError,
+  helpPosition,
+  errorAnnounce
+}: {
+  message: ReactNode;
+  description: ReactNode;
+  status: KapiFieldVisualStatus | undefined;
+  /** `id` de la línea de mensaje; sin él no se dibuja. */
+  helpId: string | undefined;
+  /** `id` de la ayuda que sobrevive al error; sin él no se dibuja. */
+  descriptionId: string | undefined;
+  hasError: boolean;
+  helpPosition: KapiFieldHelpPosition | undefined;
+  errorAnnounce: boolean | undefined;
+}): { above: ReactNode; below: ReactNode } => {
+  /* La ayuda que sobrevive al error va ANTES del mensaje rojo, para que se lea primero la
+     instrucción y después el motivo del rechazo. Sin error no existe. */
+  const descriptionLine =
+    descriptionId === undefined ? null : (
+      <span key="description" id={descriptionId} className={helpClasses(undefined)}>
+        {description}
+      </span>
+    );
+  const messageLine =
+    helpId === undefined ? null : (
+      <span
+        key="message"
+        id={helpId}
+        className={helpClasses(status)}
+        role={fieldMessageRole(status, errorAnnounce)}
+        aria-live={status === "pending" ? "polite" : undefined}
+      >
+        {status === "ok" && <CheckCircle2 size={13} strokeWidth={2.2} />}
+        {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
+        {status === "pending" && <LoaderCircle size={13} strokeWidth={2.2} className="kapi-spinner" />}
+        {message}
+      </span>
+    );
+  const placement = fieldMessagePlacement(hasError, helpPosition);
+  const at = (position: KapiFieldHelpPosition): ReactNode => [
+    placement.description === position ? descriptionLine : null,
+    placement.message === position ? messageLine : null
+  ];
+  return { above: at("above"), below: at("below") };
+};
+
+/**
  * Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
  * Los controles del design system que van adentro toman del contexto su id, la ayuda (`aria-describedby`),
  * `aria-invalid` y `aria-required`; no hace falta cablear ids a mano.
@@ -155,7 +227,9 @@ export const KapiField = ({
   htmlFor,
   required = false,
   help: helpProp,
+  helpPosition,
   error,
+  errorAnnounce,
   helpId: helpIdProp,
   invalid: invalidProp,
   status: statusProp,
@@ -194,6 +268,16 @@ export const KapiField = ({
       }),
     [controlId, labelId, hasLabel, describedBy, required, status, readOnly]
   );
+  const { above, below } = fieldMessages({
+    message: help,
+    description,
+    status,
+    helpId: hasHelp ? helpId : undefined,
+    descriptionId,
+    hasError: present(error),
+    helpPosition,
+    errorAnnounce
+  });
 
   return (
     <FieldContext.Provider value={ctx}>
@@ -211,27 +295,9 @@ export const KapiField = ({
             )}
           </label>
         )}
+        {above}
         {children}
-        {/* La ayuda que sobrevive al error: va ANTES del mensaje rojo, para que se lea primero la
-            instrucción y después el motivo del rechazo. Sin error no existe. */}
-        {hasDescription ? (
-          <span id={descriptionId} className={helpClasses(undefined)}>
-            {description}
-          </span>
-        ) : null}
-        {hasHelp ? (
-          <span
-            id={helpId}
-            className={helpClasses(status)}
-            role={status === "err" ? "alert" : undefined}
-            aria-live={status === "pending" ? "polite" : undefined}
-          >
-            {status === "ok" && <CheckCircle2 size={13} strokeWidth={2.2} />}
-            {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-            {status === "pending" && <LoaderCircle size={13} strokeWidth={2.2} className="kapi-spinner" />}
-            {help}
-          </span>
-        ) : null}
+        {below}
       </div>
     </FieldContext.Provider>
   );

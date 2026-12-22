@@ -151,4 +151,97 @@ describe("KapiSegmented (DOM)", () => {
     );
     expect(new FormData(container.querySelector("form")!).get("estado")).toBe("activos");
   });
+
+  // S5: a question that has not been answered yet. `null` is "nothing selected", not "the first one".
+  describe("with no option selected (value null)", () => {
+    const indicator = (container: HTMLElement) => container.querySelector(".kapi-seg__indicator");
+    const tabbable = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("tabindex") === "0");
+
+    it("value={null}: no radio is checked, the indicator is hidden and only the first enabled one is tabbable", async () => {
+      const onChange = vi.fn();
+      const { container, user } = renderKapi(
+        <form>
+          <KapiSegmented
+            name="estado"
+            aria-label="Estado"
+            value={null}
+            onChange={onChange}
+            items={[{ id: "todos", label: "Todos", disabled: true }, ...items.slice(1)]}
+          />
+        </form>
+      );
+      for (const radio of screen.getAllByRole("radio"))
+        expect(radio).toHaveAttribute("aria-checked", "false");
+      expect(container.querySelector(".is-on")).toBeNull();
+      expect(indicator(container)).not.toHaveClass("is-visible");
+      expect(tabbable()).toEqual([screen.getByRole("radio", { name: "Activos" })]);
+      expect(new FormData(container.querySelector("form")!).get("estado")).toBe("");
+      expect(onChange).not.toHaveBeenCalled();
+      await user.tab();
+      expect(screen.getByRole("radio", { name: "Activos" })).toHaveFocus();
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("from nothing selected, the arrows and the click emit a real id, never null", async () => {
+      const onChange = vi.fn();
+      const Unanswered = () => {
+        const [value, setValue] = useState<string | null>(null);
+        return (
+          <KapiSegmented
+            aria-label="Estado"
+            items={items}
+            value={value}
+            onChange={(id) => {
+              onChange(id);
+              setValue(id);
+            }}
+          />
+        );
+      };
+      const { container, user } = renderKapi(<Unanswered />);
+      await user.tab();
+      expect(screen.getByRole("radio", { name: "Todos" })).toHaveFocus();
+      await user.keyboard("{ArrowRight}");
+      expect(onChange).toHaveBeenLastCalledWith("todos");
+      expect(screen.getByRole("radio", { name: "Todos" })).toHaveAttribute("aria-checked", "true");
+      expect(indicator(container)).toHaveClass("is-visible");
+      expect(tabbable()).toEqual([screen.getByRole("radio", { name: "Todos" })]);
+      await user.click(screen.getByRole("radio", { name: "Bajas" }));
+      expect(onChange).toHaveBeenLastCalledWith("bajas");
+      // Clicking the selected option again does not unselect it.
+      await user.click(screen.getByRole("radio", { name: "Bajas" }));
+      expect(screen.getByRole("radio", { name: "Bajas" })).toHaveAttribute("aria-checked", "true");
+      expect(onChange.mock.calls.flat()).not.toContain(null);
+    });
+
+    it("defaultValue={null} starts with nothing selected and keeps the choice afterwards", async () => {
+      const onChange = vi.fn();
+      const { container, user } = renderKapi(
+        <KapiSegmented aria-label="Estado" items={items} defaultValue={null} onChange={onChange} />
+      );
+      expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+      expect(indicator(container)).not.toHaveClass("is-visible");
+      expect(tabbable()).toEqual([screen.getByRole("radio", { name: "Todos" })]);
+      await user.click(screen.getByRole("radio", { name: "Activos" }));
+      expect(onChange).toHaveBeenCalledWith("activos");
+      expect(screen.getByRole("radio", { name: "Activos" })).toHaveAttribute("aria-checked", "true");
+      expect(indicator(container)).toHaveClass("is-visible");
+    });
+
+    it("previous behavior: with a value, and with neither prop, one option is checked, shown and tabbable", () => {
+      const { container, unmount } = renderKapi(
+        <KapiSegmented aria-label="Estado" items={items} value="activos" onChange={() => {}} />
+      );
+      expect(screen.getAllByRole("radio", { checked: true })).toEqual([
+        screen.getByRole("radio", { name: "Activos" })
+      ]);
+      expect(screen.getByRole("radio", { name: "Activos" })).toHaveClass("is-on");
+      expect(indicator(container)).toHaveClass("is-visible");
+      expect(tabbable()).toEqual([screen.getByRole("radio", { name: "Activos" })]);
+      unmount();
+      // Neither `value` nor `defaultValue`: it still starts on the first option.
+      renderKapi(<KapiSegmented aria-label="Estado" items={items} />);
+      expect(screen.getByRole("radio", { name: "Todos" })).toHaveAttribute("aria-checked", "true");
+    });
+  });
 });

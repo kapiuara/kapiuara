@@ -296,8 +296,14 @@ describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () =
     HTMLElement.prototype.getBoundingClientRect = original;
   });
 
+  // `minOverflow={1}`: these pin how the row shares its room when ANYTHING that does not fit hides.
+  // With the default (3) fewer than three left over stay in view: see `KapiFilterBar.overflow.test.tsx`.
   const bar = () => (
-    <KapiFilterBar search={<input aria-label="Buscar" />} actions={<button type="button">Agregar</button>}>
+    <KapiFilterBar
+      minOverflow={1}
+      search={<input aria-label="Buscar" />}
+      actions={<button type="button">Agregar</button>}
+    >
       <button type="button">Sede</button>
       <button type="button">Estado</button>
       <button type="button">Año</button>
@@ -328,7 +334,11 @@ describe("KapiFilterBar · filters that do not fit go to «Más filtros»", () =
       <button type="button">{label}</button>
     );
     const { container } = render(
-      <KapiFilterBar search={<input aria-label="Buscar" />} actions={<button type="button">Agregar</button>}>
+      <KapiFilterBar
+        minOverflow={1}
+        search={<input aria-label="Buscar" />}
+        actions={<button type="button">Agregar</button>}
+      >
         <Filter label="Estado" value={null} />
         <Filter label="Año" value="" />
         <Filter label="Sede" value="Norte" />
@@ -391,8 +401,14 @@ describe("KapiFilterBar · a filter active on mount (a restored sede)", () => {
     HTMLElement.prototype.getBoundingClientRect = original;
   });
 
+  // `minOverflow={1}`: the tight row exists when something hides; two filters left over no longer do.
   const bar = (sede: string) => (
-    <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={sede ? 1 : 0} onClear={() => {}}>
+    <KapiFilterBar
+      minOverflow={1}
+      search={<input aria-label="Buscar" />}
+      activeCount={sede ? 1 : 0}
+      onClear={() => {}}
+    >
       <Chip label="Sede" value={sede} />
       <Chip label="Buscar por" value="nombre" />
       <Chip label="Carrera" value="" />
@@ -487,8 +503,9 @@ describe("KapiFilterBar · a long active filter in a tight row with table tools"
       {label}
     </button>
   );
+  // `minOverflow={1}`: with the default the one filter left over would stay in view on a second line.
   const bar = (sedeWidth: number) => (
-    <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+    <KapiFilterBar minOverflow={1} search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
       <Chip label="Sede" w={sedeWidth} value="2" />
       <Chip label="Carrera" w={145} />
     </KapiFilterBar>
@@ -586,7 +603,12 @@ describe("KapiFilterBar · a long active filter in a tight row with table tools"
       );
     };
     const { container } = render(
-      <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+      <KapiFilterBar
+        minOverflow={1}
+        search={<input aria-label="Buscar" />}
+        activeCount={1}
+        onClear={() => {}}
+      >
         <Late value="1" />
         <Chip label="Carrera" w={145} />
       </KapiFilterBar>
@@ -713,7 +735,12 @@ describe("KapiFilterBar · measurements that alternate do not loop", () => {
   it("settles on the row that fits instead of flipping on every render", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const { container } = render(
-      <KapiFilterBar search={<input aria-label="Buscar" />} activeCount={1} onClear={() => {}}>
+      <KapiFilterBar
+        minOverflow={1}
+        search={<input aria-label="Buscar" />}
+        activeCount={1}
+        onClear={() => {}}
+      >
         <button type="button" value="11">
           Carrera
         </button>

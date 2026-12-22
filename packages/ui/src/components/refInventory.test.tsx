@@ -147,6 +147,8 @@ const {
   KapiMatrix,
   KapiRankList,
   KapiConstantSum,
+  KapiNumberInput,
+  KapiFilterBarGroup,
   KapiRoot,
   KapiScrollArea,
   KapiSearchChip,
@@ -324,6 +326,12 @@ const entries: Record<string, Entry> = {
     ),
     tag: "FIELDSET"
   },
+  KapiNumberInput: {
+    render: (r) => <KapiNumberInput {...P} ref={r} aria-label="N" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiFilterBarGroup: { render: (r) => <KapiFilterBarGroup {...P} ref={r} />, tag: "DIV" },
   KapiErrorSummary: {
     render: (r) => (
       <KapiErrorSummary {...P} ref={r} focusOnMount={false} errors={[{ id: "x", message: "M" }]} />

@@ -59,7 +59,13 @@ export type {
   KapiErrorSummaryLabels,
   KapiErrorSummaryProps
 } from "./KapiErrorSummary";
-export type { KapiEmptyClassNames, KapiEmptyLabels, KapiEmptyProps, KapiEmptyTone } from "./KapiEmpty";
+export type {
+  KapiEmptyClassNames,
+  KapiEmptyLabels,
+  KapiEmptyProps,
+  KapiEmptyTitleElement,
+  KapiEmptyTone
+} from "./KapiEmpty";
 export { KapiCountdown } from "./KapiCountdown";
 export type { KapiCountdownClassNames, KapiCountdownProps } from "./KapiCountdown";
 export { KapiUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./KapiUnsavedBar";

@@ -130,6 +130,8 @@ const RestoredSedeBar = () => {
         search={<KapiSearchChip placeholder="Buscar por nombre o apellido…" />}
         activeCount={sede ? 1 : 0}
         onClear={() => setSede("")}
+        // The tight row this card shows: by default one or two leftover filters would wrap instead.
+        minOverflow={1}
       >
         <KapiSelect
           variant="chip"

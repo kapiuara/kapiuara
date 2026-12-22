@@ -12,3 +12,15 @@
   margin-bottom: var(--kapi-space-3);
   font-weight: 700;
 }
+/* La ayuda y el error del grupo: una línea propia cada una (la receta `kapi-help` es `inline-flex`,
+   pensada para la columna con `gap` de `KapiField`), separada de los controles. La que va arriba
+   queda pegada a la leyenda, que ya trae su espacio de abajo, y se separa de los controles. Sólo
+   con el modificador, que la raíz lleva cuando la ayuda es SUYA: un grupo que dibuja sus propias
+   líneas (`KapiChoiceList`, con su columna y su `gap`) no recibe este margen. */
+.kapi .kapi-fieldset--help > .kapi-help {
+  display: flex;
+  margin-block-start: var(--kapi-space-3);
+}
+.kapi .kapi-fieldset--help > .kapi-fieldset__legend + .kapi-help {
+  margin-block: 0 var(--kapi-space-3);
+}

@@ -21,14 +21,15 @@ Branch `feat/campos-y-layout`, delivery `single-pr`, runner `pnpm exec vitest ru
 
 ## Tasks
 
-- [ ] G1 S1–S3 field group pieces — delegated (parallel)
-- [ ] G2 S4 KapiNumberInput — delegated (parallel)
-- [ ] G3 S5–S6 segmented and empty — delegated (parallel)
-- [ ] G4 S7–S11, S13 layout — delegated (parallel)
-- [ ] G5 S12 filter bar — delegated (parallel)
-- [ ] G6 integration, demo, baselines, release 2.51.0 — inline
+- [x] G1 S1–S3 field group pieces — delegated (parallel)
+- [x] G2 S4 KapiNumberInput — delegated (parallel)
+- [x] G3 S5–S6 segmented and empty — delegated (parallel)
+- [x] G4 S7–S11, S13 layout — delegated (parallel)
+- [x] G5 S12 filter bar — delegated (parallel)
+- [x] G6 integration, demo, baselines, release 2.51.0 — inline
 
 ## Log
 
 - L1 (2026-12-22, user): «hace todo vos dale con todo», after the list: group fields and forms, layout batch, `@kapiuara/forms` 0.1. Specs quote the reports of session ucu-9f (encuesta-controles.md L5, L6, L10; encuesta-controles-2.md L3; its message of 2026-12-22 on card heights).
 - L2: route: five parallel writers with disjoint edit surfaces (Writer trigger a). Left for the next batch: unsaved-changes guard on modal close, repeatable rows with totals, remote select with a saved value, `usePersistentState` expiry, `KapiWizard`, horizontal bar chart labels, heatmap labels, then `@kapiuara/forms` 0.1.
+- L3 (2026-12-22, closure): G1–G5 by five parallel writers, G6 inline. Reviewed every moved baseline (58): asterisk color, card header floor, filter bar. Two adjustments after looking: the card header floor applies only from 769 px (on a phone cards stack and the touch target added 24 px to each card without actions); the filter bar tries the tight row (search at 8rem) before wrapping, because with docked tools the actions fell to a second line. Decisions by the writers: `KapiTable minHeight` instead of `minRows`; `KapiCol` stretches its only child only when it is a card or a stat; `KapiEmpty` got `titleAs` and no new action prop (`action` already takes a button). Not done: `errorAnnounce` does not reach controls that wrap themselves through `ownField.tsx` (KapiInput `error=`); `captionVisible`; `KapiCard fill` directly under `kapi-frame__content`. Checks: focused vitest 2635 passed, tsc clean, eslint/prettier clean, visual 542 passed, check:package green on 2.51.0.

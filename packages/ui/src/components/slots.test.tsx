@@ -18,7 +18,7 @@ import { KapiEdgeTab } from "./navigation/KapiEdgeTab";
 import { KapiTree } from "./navigation/KapiTree";
 import { KapiAccordion } from "./navigation/KapiAccordion";
 import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
-import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./inputs/KapiFilterBar";
+import { FILTER_BAR_PHONE_QUERY, KapiFilterBar, KapiFilterBarGroup } from "./inputs/KapiFilterBar";
 import { KapiTurnstile } from "./inputs/KapiTurnstile";
 import { KapiFilterChips } from "./navigation/KapiFilterChips";
 import { KapiSteps } from "./navigation/KapiSteps";
@@ -1282,6 +1282,10 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             defaultExpanded
           >
             <span>filtro</span>
+            <KapiFilterBarGroup>
+              <span>desde</span>
+              <span>hasta</span>
+            </KapiFilterBarGroup>
           </KapiFilterBar>
         )
       },

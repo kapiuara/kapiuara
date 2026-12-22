@@ -138,8 +138,13 @@ export type {
   KapiTurnstileTheme,
   KapiTurnstileWidgetSize
 } from "./KapiTurnstile";
-export { KapiFilterBar, DEFAULT_FILTER_BAR_LABELS } from "./KapiFilterBar";
-export type { KapiFilterBarClassNames, KapiFilterBarLabels, KapiFilterBarProps } from "./KapiFilterBar";
+export { KapiFilterBar, KapiFilterBarGroup, DEFAULT_FILTER_BAR_LABELS } from "./KapiFilterBar";
+export type {
+  KapiFilterBarClassNames,
+  KapiFilterBarGroupProps,
+  KapiFilterBarLabels,
+  KapiFilterBarProps
+} from "./KapiFilterBar";
 export type {
   KapiAccentPickerClassNames,
   KapiAccentPickerLabels,
@@ -280,3 +285,6 @@ export type {
   KapiConstantSumValue
 } from "./KapiConstantSum";
 export { sumOf as constantSumOf, validateConstantSum } from "./constantSumLogic";
+export { KapiNumberInput } from "./KapiNumberInput";
+export type { KapiNumberInputProps } from "./KapiNumberInput";
+export type { KapiFieldHelpPosition } from "./fieldLogic";

@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import {
+  clampAmount,
+  editableAmount,
+  formatAmount,
+  parseTypedAmount,
+  roundAmount,
+  sanitizeAmountText
+} from "./numberInputLogic";
+
+describe("parseTypedAmount", () => {
+  it("reads a decimal comma and a decimal point alike", () => {
+    expect(parseTypedAmount("1234,56")).toBe(1234.56);
+    expect(parseTypedAmount("1234.56")).toBe(1234.56);
+    expect(parseTypedAmount("12,5")).toBe(12.5);
+    expect(parseTypedAmount(",5")).toBe(0.5);
+    expect(parseTypedAmount("5,")).toBe(5);
+  });
+
+  it("ignores thousands separators, whichever convention was pasted", () => {
+    expect(parseTypedAmount("1.234,56")).toBe(1234.56);
+    expect(parseTypedAmount("1,234.56")).toBe(1234.56);
+    expect(parseTypedAmount("1.234.567")).toBe(1234567);
+    expect(parseTypedAmount("1,234,567.8")).toBe(1234567.8);
+    expect(parseTypedAmount("$ 1.234,50")).toBe(1234.5);
+    expect(parseTypedAmount("1 234,5")).toBe(1234.5);
+  });
+
+  it("reads a single separator before exactly three digits as thousands when fewer than three decimals are kept", () => {
+    expect(parseTypedAmount("1.234")).toBe(1234);
+    expect(parseTypedAmount("1,234", { decimals: 0 })).toBe(1234);
+    expect(parseTypedAmount("0,234")).toBe(0.23);
+    expect(parseTypedAmount("1,234", { decimals: 3 })).toBe(1.234);
+  });
+
+  it("rounds to the decimals kept", () => {
+    expect(parseTypedAmount("1,0051")).toBe(1.01);
+    expect(parseTypedAmount("0,005")).toBe(0.01);
+    expect(parseTypedAmount("12,7", { decimals: 0 })).toBe(13);
+    expect(parseTypedAmount("0,12345", { decimals: 4 })).toBe(0.1235);
+  });
+
+  it("returns null for an empty text and undefined for what is not a number yet", () => {
+    expect(parseTypedAmount("")).toBeNull();
+    expect(parseTypedAmount("   ")).toBeNull();
+    expect(parseTypedAmount("-", { allowNegative: true })).toBeUndefined();
+    expect(parseTypedAmount(",")).toBeUndefined();
+    expect(parseTypedAmount("abc")).toBeUndefined();
+    expect(parseTypedAmount("1.234,56,7")).toBeUndefined();
+  });
+
+  it("keeps the sign only when negatives are allowed", () => {
+    expect(parseTypedAmount("-12,5")).toBe(12.5);
+    expect(parseTypedAmount("-12,5", { allowNegative: true })).toBe(-12.5);
+    expect(parseTypedAmount("\u221212,5", { allowNegative: true })).toBe(-12.5);
+    expect(Object.is(parseTypedAmount("-0", { allowNegative: true }), 0)).toBe(true);
+  });
+});
+
+describe("sanitizeAmountText", () => {
+  it("keeps digits and separators, and the leading minus only when allowed", () => {
+    expect(sanitizeAmountText("$ 1.234,5a")).toBe("1.234,5");
+    expect(sanitizeAmountText("-12")).toBe("12");
+    expect(sanitizeAmountText("-1-2", { allowNegative: true })).toBe("-12");
+    expect(sanitizeAmountText("1-2", { allowNegative: true })).toBe("12");
+  });
+});
+
+describe("formatAmount", () => {
+  it("groups thousands and fixes the decimals with Spanish separators by default", () => {
+    expect(formatAmount(1234.56)).toBe("1.234,56");
+    expect(formatAmount(1000)).toBe("1.000,00");
+    expect(formatAmount(1234567.5)).toBe("1.234.567,50");
+    expect(formatAmount(-1234.5)).toBe("-1.234,50");
+  });
+
+  it("honors decimals, 0 included", () => {
+    expect(formatAmount(1234.56, { decimals: 0 })).toBe("1.235");
+    expect(formatAmount(1.5, { decimals: 3 })).toBe("1,500");
+    expect(formatAmount(1.005)).toBe("1,01");
+  });
+
+  it("takes the separators from the locale and survives an invalid one", () => {
+    expect(formatAmount(1234.56, { locale: "en-US" })).toBe("1,234.56");
+    expect(formatAmount(1234.56, { locale: "es-AR" })).toBe("1.234,56");
+    expect(formatAmount(1234.56, { locale: "no_valido" })).toBe("1.234,56");
+  });
+
+  it("is empty without a finite number", () => {
+    expect(formatAmount(null)).toBe("");
+    expect(formatAmount(undefined)).toBe("");
+    expect(formatAmount(Number.NaN)).toBe("");
+  });
+});
+
+describe("editableAmount", () => {
+  it("writes no thousands separators and only the decimals the amount has", () => {
+    expect(editableAmount(1000)).toBe("1000");
+    expect(editableAmount(1234.5)).toBe("1234,5");
+    expect(editableAmount(-1234.56)).toBe("-1234,56");
+    expect(editableAmount(1234.5, { locale: "en-US" })).toBe("1234.5");
+    expect(editableAmount(null)).toBe("");
+  });
+
+  it("is read back by parseTypedAmount", () => {
+    for (const n of [0, 0.5, 1000, 1234.56, 999999.99]) {
+      expect(parseTypedAmount(editableAmount(n))).toBe(n);
+    }
+    expect(parseTypedAmount(editableAmount(1.234, { decimals: 3 }), { decimals: 3 })).toBe(1.234);
+  });
+});
+
+describe("roundAmount / clampAmount", () => {
+  it("rounds without binary noise and never yields -0", () => {
+    expect(roundAmount(1.005)).toBe(1.01);
+    expect(roundAmount(2.675)).toBe(2.68);
+    expect(roundAmount(-1.005)).toBe(-1.01);
+    expect(Object.is(roundAmount(-0.001), 0)).toBe(true);
+    expect(roundAmount(1e21)).toBe(1e21);
+  });
+
+  it("clamps to the optional bounds", () => {
+    expect(clampAmount(5, { min: 10 })).toBe(10);
+    expect(clampAmount(500, { max: 100 })).toBe(100);
+    expect(clampAmount(50, { min: 10, max: 100 })).toBe(50);
+    expect(clampAmount(50)).toBe(50);
+  });
+});
