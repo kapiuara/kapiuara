@@ -36,7 +36,8 @@ export const ScaleQuestion = ({
       points={display.points}
       startLabel={display.startLabel}
       endLabel={display.endLabel}
-      stack={display.narrow ? "narrow" : "auto"}
+      // Una escala larga (0–10) envuelve en renglones en un teléfono, en vez de apilar once cajas.
+      stack={display.narrow ? "wrap" : "auto"}
       value={value?.number ?? null}
       onChange={(number) => onChange(numberToValue(number))}
     />

@@ -20,6 +20,7 @@ export const ConstantSumQuestion = ({
     id={id}
     label={label}
     help={help}
+    helpPosition="above"
     error={error}
     errorAnnounce={false}
     required={required}

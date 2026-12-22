@@ -452,6 +452,7 @@ describe("KapiQuestionnaireRunner · one announcement per step", () => {
             id: "m",
             type: "matrix",
             title: "Matriz",
+            help: "Ayuda de la matriz",
             required: true,
             rows: [{ id: "r1", label: "Fila" }],
             options: [
@@ -463,6 +464,7 @@ describe("KapiQuestionnaireRunner · one announcement per step", () => {
             id: "r",
             type: "ranking",
             title: "Orden",
+            help: "Ayuda del orden",
             required: true,
             options: [
               { id: "a", label: "A" },
@@ -473,6 +475,7 @@ describe("KapiQuestionnaireRunner · one announcement per step", () => {
             id: "c",
             type: "constant_sum",
             title: "Reparto",
+            help: "Ayuda del reparto",
             required: true,
             total: 100,
             options: [
@@ -491,6 +494,43 @@ describe("KapiQuestionnaireRunner · one announcement per step", () => {
     );
     await user.click(screen.getByRole("button", { name: /Revisar|Siguiente|Enviar/ }));
     expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
+  it("matrix, ranking and constant sum put their help above the control, like the other questions", () => {
+    renderKapi(<KapiQuestionnaireRunner questionnaire={GROUPS} cover={false} onSubmit={() => {}} />);
+    const isBefore = (first: Element, second: Element) =>
+      (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(isBefore(screen.getByText("Ayuda de la matriz"), screen.getByRole("radio", { name: /Uno/ }))).toBe(
+      true
+    );
+    expect(isBefore(screen.getByText("Ayuda del orden"), screen.getAllByText("A")[0] as Element)).toBe(true);
+    expect(isBefore(screen.getByText("Ayuda del reparto"), screen.getByRole("textbox", { name: "A" }))).toBe(
+      true
+    );
+  });
+
+  it("a number outside the range stays as typed: the range is an error, not a silent change", async () => {
+    const RANGE: KapiQuestionnaire = {
+      ...GROUPS,
+      sections: [
+        {
+          id: "s1",
+          title: "Rango",
+          questions: [{ id: "edad", type: "number", title: "Edad", min: 18, max: 99 }]
+        }
+      ]
+    };
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner questionnaire={RANGE} cover={false} onSubmit={() => {}} />
+    );
+    const age = screen.getByRole("textbox", { name: /Edad/ });
+    await user.type(age, "7");
+    await user.tab();
+    expect(age).toHaveValue("7");
+    await user.clear(age);
+    await user.type(age, "3,14159");
+    await user.tab();
+    expect(age).toHaveValue("3,14159");
   });
 
   it("a whole number reads back without decimals and a decimal one keeps them", async () => {

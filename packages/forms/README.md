@@ -498,7 +498,11 @@ que no se deduce de leerlas:
   clic lo llama otra vez.
 - **Archivos.** La subida es de la app: `onUpload(file, { questionId, sectionId, elementId })`
   devuelve los datos del archivo (`KapiFormFile`), que es lo único que se guarda en la respuesta.
-  Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
+  La lista es una sola, debajo de la zona de carga: los archivos que ya estaban en la respuesta
+  (un borrador), los que están subiendo y los que fallaron. Si `onUpload` rechaza, la fila queda
+  marcada con el mensaje y un «Reintentar»; un archivo que falló, o que se quitó mientras subía, no
+  llega a la respuesta. En una pregunta de un solo archivo, elegir otro reemplaza al anterior en el
+  momento. Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
 - **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
   `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
   de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.

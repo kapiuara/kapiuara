@@ -9,6 +9,7 @@ por byte; hay 11 nuevos.
 
 ### Agregado
 
+- Una escala de más de siete puntos (NPS 0–10) usa `KapiScale stack="wrap"`: en un teléfono envuelve en renglones en vez de apilar una caja por punto.
 - **El paso controlado**: `step` / `defaultStep` / `onStepChange` en `KapiQuestionnaireRunner`. El
   paso es un número que se puede escribir en una URL (`-1` la portada, `0` el primer paso, el que
   sigue al último la revisión), así el botón Atrás vuelve al paso anterior y un borrador se retoma
@@ -49,6 +50,34 @@ message }`) y `onErrorsChange`. Cuando llegan, por ejemplo de una API que respon
 - **Con `shuffleQuestions`, los bloques `info` conservan su lugar** y sólo las preguntas se mezclan
   entre los lugares que quedan. En una sección mezclada **que tiene bloques informativos**, el orden
   que le toca a cada semilla cambia; en las demás queda igual que en la 0.1.0.
+
+- **Requiere `@kapiuara/ui >= 2.53.0`** (antes `>= 2.52.1`): el recorrido usa las props nuevas de
+  esa versión y deja sus arreglos propios.
+- **La pregunta de archivo tiene una sola lista, dentro del control** (`KapiFileUpload` controlado).
+  Muestra los archivos que ya estaban en la respuesta, con su tamaño si se conoce, los que están
+  subiendo y los que fallaron. Antes eran un texto «Subiendo…» suelto y una lista aparte para los
+  de un borrador. Lo que recibe y devuelve `onUpload` y lo que guarda la respuesta no cambian.
+- **Una subida que falla queda en la lista como fallida**, con el mensaje (`labels.fileUploadError`)
+  y un botón «Reintentar» que vuelve a llamar a `onUpload` con el mismo archivo. Antes el mensaje
+  salía como error del campo y el archivo quedaba en la lista como si estuviera bien. La falla la
+  anuncia su fila, una vez; el error de validación lo sigue anunciando sólo el resumen del paso.
+- En una pregunta de un solo archivo, elegir otro saca al anterior de la respuesta en el momento,
+  no cuando termina la subida del nuevo.
+- Mientras el recorrido envía, la lista de archivos no admite quitar ni reintentar.
+- `labels.fileRemove` y `labels.fileUploading` se pasan al control, que arma el texto: de
+  `fileRemove` se usa lo que va antes del nombre («Quitar») y de `fileUploading` el texto sin los
+  puntos suspensivos. Los textos nuevos de la lista («Subido», «Reintentar», «No se pudo subir»)
+  son los de `KapiFileUpload` y se cambian con `KapiLocaleProvider` (clave `fileUpload`).
+- **La pregunta de número** usa `decimals="auto"` y `clamp={false}` de `KapiNumberInput`. Se ve
+  igual que antes (30 se lee «30», el rango es un error del evaluador y no un ajuste), y ahora
+  conserva hasta diez decimales en vez de seis.
+- **Matriz, ordenar y repartir muestran la ayuda arriba del control**, entre el título y las
+  opciones, como el resto de las preguntas. Antes quedaba abajo.
+
+### Quitado (rompe)
+
+- `labels.fileAttached`: nombraba la lista aparte de archivos de un borrador, que ya no existe.
+  Quien la pasaba en `labels` la borra.
 
 ### Arreglado
 

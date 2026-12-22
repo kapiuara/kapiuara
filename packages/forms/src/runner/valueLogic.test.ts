@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  numberDecimals,
   acceptAttribute,
   amountsToValue,
   consentToValue,
@@ -200,16 +199,5 @@ describe("reparto y archivos", () => {
     expect(acceptAttribute([".pdf", "image/*"])).toBe(".pdf,image/*");
     expect(acceptAttribute([])).toBeUndefined();
     expect(acceptAttribute(undefined)).toBeUndefined();
-  });
-});
-
-describe("numberDecimals", () => {
-  it("keeps the decimals the person typed, up to six, and none for an integer or an empty field", () => {
-    expect(numberDecimals(30)).toBe(0);
-    expect(numberDecimals(3.25)).toBe(2);
-    expect(numberDecimals(0.1 + 0.2)).toBe(1);
-    expect(numberDecimals(1.23456789)).toBe(6);
-    expect(numberDecimals(null)).toBe(0);
-    expect(numberDecimals(undefined)).toBe(0);
   });
 });
