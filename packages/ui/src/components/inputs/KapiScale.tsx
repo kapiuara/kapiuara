@@ -84,10 +84,12 @@ export type KapiScaleProps<V extends string | number = number> = Omit<
   /**
    * Cuándo la escala pasa a lista vertical en un ancho angosto: `auto` sólo con rótulo por punto (sin
    * él queda siempre en una fila); `narrow` también sin rótulos, para que un 0–10 no quede en cajas
-   * mínimas en un contenedor angosto. Con `narrow` la escala ocupa el ancho de su contenedor.
+   * mínimas en un contenedor angosto; `wrap` deja las cajas pero, en angosto, las reparte en filas de
+   * cajas del tamaño de un objetivo táctil (un 0–10 entra en dos filas en un teléfono, en vez de once
+   * barras). Con `narrow` y `wrap` la escala ocupa el ancho de su contenedor.
    * @default "auto"
    */
-  stack?: "auto" | "narrow" | undefined;
+  stack?: "auto" | "narrow" | "wrap" | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
   fieldClassName?: string | undefined;
   /** Clases por parte: `classNames={{ mark: "mi-caja" }}`. Se suman a las propias, no las reemplazan. */
@@ -104,7 +106,8 @@ export type KapiScaleProps<V extends string | number = number> = Omit<
  * radios. Todos los puntos se ven iguales y sólo el elegido se pinta con el primario: los tramos de un
  * NPS son un dato de quien analiza, nunca un color que sesgue a quien responde.
  * Con rótulo por punto, cuando la escala no entra a lo ancho pasa a lista vertical (por el ancho de la
- * propia escala, no de la ventana); sin rótulos lo hace sólo con `stack="narrow"`. Dentro de un `KapiField` toma id, nombre, ayuda, `aria-invalid` y
+ * propia escala, no de la ventana); sin rótulos lo hace sólo con `stack="narrow"`, o reparte sus cajas en
+ * filas con `stack="wrap"`. Dentro de un `KapiField` toma id, nombre, ayuda, `aria-invalid` y
  * `aria-required`.
  */
 export const KapiScale = <V extends string | number = number>({
@@ -177,6 +180,7 @@ export const KapiScale = <V extends string | number = number>({
         classNames,
         labelled ? "kapi-scale--points" : "kapi-scale--compact",
         !labelled && stack === "narrow" && "kapi-scale--stack",
+        !labelled && stack === "wrap" && "kapi-scale--wrap",
         className
       )}
       role="radiogroup"

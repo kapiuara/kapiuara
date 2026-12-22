@@ -23,9 +23,15 @@ import {
 } from "./constantSumLogic";
 import { CONSTANT_SUM_SLOTS } from "./constantSumSlots";
 import { FIELD_SLOTS } from "./fieldSlots";
-import { assignRef, focusLeaves, joinIds, resolveFieldMessage } from "./fieldLogic";
+import {
+  assignRef,
+  focusLeaves,
+  joinIds,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { present } from "./inputLogic";
-import { helpClasses } from "./KapiField";
+import { fieldMessages } from "./KapiField";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiInput } from "./KapiInput";
 import "./KapiConstantSum.css";
@@ -100,6 +106,12 @@ export type KapiConstantSumProps<Id extends string = string> = Omit<
   /** Ayuda bajo la suma. */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo el control, `above` entre la leyenda y el control. El mensaje de
+   * `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -145,6 +157,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
     required = false,
     label,
     help,
+    helpPosition,
     error,
     errorAnnounce = true,
     onBlur,
@@ -193,6 +206,16 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
   } = resolveFieldMessage(error, help, invalid, undefined);
   const helpId = present(message) ? `${baseId}-help` : undefined;
   const descriptionId = present(description) ? `${baseId}-desc` : undefined;
+  const { above, below } = fieldMessages({
+    message,
+    description,
+    status,
+    helpId,
+    descriptionId,
+    hasError: present(error),
+    helpPosition,
+    errorAnnounce
+  });
 
   const handleBlur = (event: FocusEvent<HTMLFieldSetElement>) => {
     if (focusLeaves(event.relatedTarget, event.currentTarget)) onBlur?.(event);
@@ -222,6 +245,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
         )
       }
     >
+      {above}
       <div {...slot(CONSTANT_SUM_SLOTS, "rows", classNames)}>
         {options.map((option, index) => {
           const inputId = `${baseId}-input-${index}`;
@@ -262,21 +286,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
         )}
         <span>{`${tx.sum(sum, total)} · ${detail}`}</span>
       </div>
-      {descriptionId !== undefined && (
-        <span id={descriptionId} className={helpClasses(undefined)}>
-          {description}
-        </span>
-      )}
-      {helpId !== undefined && (
-        <span
-          id={helpId}
-          className={helpClasses(status)}
-          role={status === "err" && errorAnnounce ? "alert" : undefined}
-        >
-          {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-          {message}
-        </span>
-      )}
+      {below}
     </KapiFieldset>
   );
 };

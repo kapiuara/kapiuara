@@ -142,6 +142,50 @@ describe("KapiNumberInput (DOM)", () => {
     expect(input).toHaveValue("12.500");
   });
 
+  it('decimals "auto" keeps the decimals as typed: no padding zeros and no rounding', async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(
+      <form>
+        <KapiNumberInput label="Valor" name="value" decimals="auto" defaultValue={30} onChange={onChange} />
+      </form>
+    );
+    const input = field("Valor");
+    expect(input).toHaveValue("30");
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    await user.clear(input);
+    await user.type(input, "3,14159");
+    expect(onChange).toHaveBeenLastCalledWith(3.14159);
+    await user.tab();
+    expect(input).toHaveValue("3,14159");
+    expect(new FormData(container.querySelector("form")!).get("value")).toBe("3.14159");
+    await user.clear(input);
+    await user.type(input, "1234,50");
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(1234.5);
+    expect(input).toHaveValue("1.234,5");
+  });
+
+  it("clamp false leaves an out-of-range number as typed on blur and on Enter", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <KapiNumberInput label="Monto" name="amount" min={10} max={100} clamp={false} onChange={onChange} />
+      </form>
+    );
+    const input = field();
+    await user.type(input, "500");
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(500);
+    expect(input).toHaveValue("500,00");
+    expect(new FormData(container.querySelector("form")!).get("amount")).toBe("500");
+    await user.clear(input);
+    await user.type(input, "3{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    expect(input).toHaveValue("3");
+    await user.tab();
+    expect(input).toHaveValue("3,00");
+  });
+
   it("is a text field without spinner, and the wheel never changes the value", async () => {
     const onChange = vi.fn();
     const { user } = renderKapi(<KapiNumberInput label="Monto" defaultValue={10} onChange={onChange} />);

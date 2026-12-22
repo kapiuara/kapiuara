@@ -21,7 +21,8 @@ import {
   editableAmount,
   formatAmount,
   parseTypedAmount,
-  sanitizeAmountText
+  sanitizeAmountText,
+  type AmountDecimals
 } from "./numberInputLogic";
 import "./KapiNumberInput.css";
 
@@ -54,12 +55,22 @@ export type KapiNumberInputProps = Omit<
   defaultValue?: number | null | undefined;
   /** Se llama con el número mientras se escribe, o con `null` al vaciar el campo. Un texto que todavía no es un número (un `-` o una coma sola) no avisa. */
   onChange?: ((value: number | null) => void) | undefined;
-  /** Decimales que se guardan y se muestran al salir del campo; `0` = enteros. @default 2 */
-  decimals?: number | undefined;
-  /** Mínimo permitido: lo escrito se ajusta al salir del campo (o con Enter). */
+  /**
+   * Decimales que se guardan y se muestran al salir del campo; `0` = enteros. Con `"auto"` se
+   * conservan los que se escribieron (hasta 10), sin ceros de relleno ni redondeo: `30` se ve «30» y
+   * `3,14159` queda tal cual. @default 2
+   */
+  decimals?: number | "auto" | undefined;
+  /** Mínimo permitido: lo escrito se ajusta al salir del campo (o con Enter), salvo con `clamp={false}`. */
   min?: number | undefined;
-  /** Máximo permitido: lo escrito se ajusta al salir del campo (o con Enter). */
+  /** Máximo permitido: lo escrito se ajusta al salir del campo (o con Enter), salvo con `clamp={false}`. */
   max?: number | undefined;
+  /**
+   * Con `false` un número fuera de `min` / `max` no se ajusta al salir del campo ni con Enter: queda
+   * como se escribió, para que el formulario muestre el rango como un error en vez de cambiar el
+   * valor en silencio. @default true
+   */
+  clamp?: boolean | undefined;
   /** Admite números negativos (un `-` al inicio). Sin esto el signo se descarta. @default false */
   allowNegative?: boolean | undefined;
   /**
@@ -87,6 +98,7 @@ export const KapiNumberInput = ({
   decimals = DEFAULT_AMOUNT_DECIMALS,
   min,
   max,
+  clamp = true,
   allowNegative = false,
   name,
   disabled,
@@ -137,10 +149,11 @@ export const KapiNumberInput = ({
     if (editing) inputRef.current?.select();
   }, [editing]);
 
-  /** Reads the draft, clamps it and stores it. Returns what the field holds afterwards. */
+  /** Reads the draft, clamps it (unless `clamp` is off) and stores it. Returns what the field holds afterwards. */
   const commit = (text: string): number | null => {
     const parsed = parseTypedAmount(text, parse);
-    const next = parsed === undefined ? value : parsed === null ? null : clampAmount(parsed, { min, max });
+    const next =
+      parsed === undefined ? value : parsed === null || !clamp ? parsed : clampAmount(parsed, { min, max });
     if (next !== value) setValue(next);
     dirty.current = false;
     return next;
@@ -220,5 +233,5 @@ export const KapiNumberInput = ({
  * Keyboard hint. The numeric and decimal keypads of a phone have no minus key, so a field that
  * admits negatives asks for the full keyboard.
  */
-const amountInputMode = (decimals: number, allowNegative: boolean): "text" | "numeric" | "decimal" =>
+const amountInputMode = (decimals: AmountDecimals, allowNegative: boolean): "text" | "numeric" | "decimal" =>
   allowNegative ? "text" : decimals === 0 ? "numeric" : "decimal";

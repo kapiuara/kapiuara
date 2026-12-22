@@ -4,18 +4,27 @@ import { clampNumber, parseTypedNumber } from "./numberStepLogic";
 /** Decimals of a typed amount when the component does not say otherwise. */
 export const DEFAULT_AMOUNT_DECIMALS = 2;
 
+/**
+ * Decimals cap of `decimals: "auto"`. Past it a typed text is rounded: a double holds 15–17
+ * significant digits, so more decimals than this would only show binary noise.
+ */
+export const AUTO_AMOUNT_MAX_DECIMALS = 10;
+
+/** A fixed count of decimals, or `"auto"`: the ones the amount has, up to `AUTO_AMOUNT_MAX_DECIMALS`. */
+export type AmountDecimals = number | "auto";
+
 /** How a typed text is read. */
 export type AmountParseOptions = {
-  /** Decimals kept (the rest is rounded). `0` reads integers. Default 2. */
-  decimals?: number | undefined;
+  /** Decimals kept (the rest is rounded). `0` reads integers; `"auto"` keeps what was typed. Default 2. */
+  decimals?: AmountDecimals | undefined;
   /** Whether a leading `-` makes the amount negative. Off, the sign is ignored. */
   allowNegative?: boolean | undefined;
 };
 
 /** How an amount is written. */
 export type AmountFormatOptions = {
-  /** Fixed decimals shown. Default 2. */
-  decimals?: number | undefined;
+  /** Fixed decimals shown; `"auto"` shows only the ones the amount has, without padding zeros. Default 2. */
+  decimals?: AmountDecimals | undefined;
   /** Locale for the separators; undefined or invalid falls back to the library default (`es`). */
   locale?: string | undefined;
 };
@@ -24,10 +33,17 @@ export type AmountFormatOptions = {
 export type AmountBounds = { min?: number | undefined; max?: number | undefined };
 
 // `Intl` accepts up to 20 fraction digits everywhere; anything else falls back to the default.
-const safeDecimals = (decimals: number | undefined): number =>
-  decimals === undefined || !Number.isFinite(decimals)
-    ? DEFAULT_AMOUNT_DECIMALS
-    : Math.min(20, Math.max(0, Math.trunc(decimals)));
+// With `"auto"` this is the cap; `minDecimals` says how many of them are always written.
+const safeDecimals = (decimals: AmountDecimals | undefined): number =>
+  decimals === "auto"
+    ? AUTO_AMOUNT_MAX_DECIMALS
+    : decimals === undefined || !Number.isFinite(decimals)
+      ? DEFAULT_AMOUNT_DECIMALS
+      : Math.min(20, Math.max(0, Math.trunc(decimals)));
+
+/** Decimals written even when they are zeros: all of them for a fixed count, none for `"auto"`. */
+const minDecimals = (decimals: AmountDecimals | undefined): number =>
+  decimals === "auto" ? 0 : safeDecimals(decimals);
 
 // Some locales write the sign as U+2212; a pasted amount may bring it.
 const MINUS_SIGN = /\u2212/g;
@@ -37,7 +53,7 @@ const MINUS_SIGN = /\u2212/g;
  * 100.49999999999999): the shift is done on the decimal text, like `formatCurrency` in `maskLogic`.
  * A number too large to shift (exponent notation) is returned as is.
  */
-export const roundAmount = (value: number, decimals: number = DEFAULT_AMOUNT_DECIMALS): number => {
+export const roundAmount = (value: number, decimals: AmountDecimals = DEFAULT_AMOUNT_DECIMALS): number => {
   const d = safeDecimals(decimals);
   const shifted = Number(`${Math.abs(value)}e${d}`);
   const rounded = Number(`${Math.round(shifted)}e-${d}`);
@@ -111,15 +127,15 @@ export const parseTypedAmount = (
 };
 
 const formatters = new Map<string, Intl.NumberFormat>();
-const formatterFor = (locale: string | undefined, decimals: number, grouped: boolean) => {
+const formatterFor = (locale: string | undefined, decimals: number, fixed: number, grouped: boolean) => {
   const resolved = resolveFormatLocale(locale);
-  const key = `${resolved}|${decimals}|${grouped}`;
+  const key = `${resolved}|${decimals}|${fixed}|${grouped}`;
   let f = formatters.get(key);
   if (!f) {
     f = new Intl.NumberFormat(resolved, {
       // Latin digits always: the field has to read back what it wrote.
       numberingSystem: "latn",
-      minimumFractionDigits: grouped ? decimals : 0,
+      minimumFractionDigits: grouped ? fixed : 0,
       maximumFractionDigits: decimals,
       // "always": Spanish does not group four digits by default (`1234,56`), and an amount does.
       useGrouping: grouped ? "always" : false
@@ -131,7 +147,8 @@ const formatterFor = (locale: string | undefined, decimals: number, grouped: boo
 
 /**
  * The amount as it is shown at rest: thousands separators and `decimals` fixed decimals with the
- * locale's separators (`1234.5` → `1.234,50` in Spanish). `null`, `NaN` or infinite → "".
+ * locale's separators (`1234.5` → `1.234,50` in Spanish; `1.234,5` with `decimals: "auto"`). `null`,
+ * `NaN` or infinite → "".
  */
 export const formatAmount = (
   value: number | null | undefined,
@@ -139,7 +156,7 @@ export const formatAmount = (
 ): string => {
   if (value == null || !Number.isFinite(value)) return "";
   const d = safeDecimals(decimals);
-  return formatterFor(locale, d, true).format(roundAmount(value, d));
+  return formatterFor(locale, d, minDecimals(decimals), true).format(roundAmount(value, d));
 };
 
 /**
@@ -152,7 +169,7 @@ export const editableAmount = (
 ): string => {
   if (value == null || !Number.isFinite(value)) return "";
   const d = safeDecimals(decimals);
-  return sanitizeAmountText(formatterFor(locale, d, false).format(roundAmount(value, d)), {
+  return sanitizeAmountText(formatterFor(locale, d, 0, false).format(roundAmount(value, d)), {
     allowNegative: true
   });
 };

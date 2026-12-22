@@ -7,11 +7,17 @@ import { useFormReset } from "../../hooks/useFormReset";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
-import { assignRef, focusLeaves, joinIds, resolveFieldMessage } from "./fieldLogic";
+import {
+  assignRef,
+  focusLeaves,
+  joinIds,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { FIELD_SLOTS } from "./fieldSlots";
 import { present } from "./inputLogic";
 import { KapiCheckbox } from "./KapiCheckbox";
-import { helpClasses } from "./KapiField";
+import { fieldMessages } from "./KapiField";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiRadio } from "./KapiRadio";
 import {
@@ -137,6 +143,12 @@ export type KapiMatrixBaseProps<RowId extends string = string, ColId extends str
   /** Ayuda bajo la tabla. */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo el control, `above` entre la leyenda y el control. El mensaje de
+   * `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -193,6 +205,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
     required = false,
     label,
     help,
+    helpPosition,
     error,
     errorAnnounce = true,
     onBlur,
@@ -238,6 +251,16 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
   } = resolveFieldMessage(error, help, invalid, undefined);
   const helpId = present(message) ? `${baseId}-help` : undefined;
   const descriptionId = present(description) ? `${baseId}-desc` : undefined;
+  const { above, below } = fieldMessages({
+    message,
+    description,
+    status,
+    helpId,
+    descriptionId,
+    hasError: present(error),
+    helpPosition,
+    errorAnnounce
+  });
   const invalidSet = new Set<string>(invalidRows);
 
   const handleBlur = (event: FocusEvent<HTMLFieldSetElement>) => {
@@ -275,6 +298,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
         )
       }
     >
+      {above}
       {/* The roles repeat what the elements already are on purpose: the narrow layout turns the
           table into blocks with CSS, and a browser drops the implicit table roles from an element
           whose `display` is no longer a table one. Explicit roles keep one structure for both. */}
@@ -350,21 +374,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
           })}
         </tbody>
       </table>
-      {descriptionId !== undefined && (
-        <span id={descriptionId} className={helpClasses(undefined)}>
-          {description}
-        </span>
-      )}
-      {helpId !== undefined && (
-        <span
-          id={helpId}
-          className={helpClasses(status)}
-          role={status === "err" && errorAnnounce ? "alert" : undefined}
-        >
-          {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-          {message}
-        </span>
-      )}
+      {below}
     </KapiFieldset>
   );
 };

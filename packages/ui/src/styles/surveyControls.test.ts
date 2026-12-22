@@ -57,3 +57,23 @@ it('a matrix with narrowLayout="inline" lays the options of a row on one line on
   // Each option keeps a touch target wide; past that the row wraps instead of overflowing.
   expect(cell?.props.get("min-width")?.value).toBe("var(--kapi-tap)");
 });
+
+it('a compact scale with stack="wrap" wraps into rows of touch-sized boxes only when narrow', () => {
+  const rules = read("components/inputs/KapiScale.css");
+  // Like `--stack`: a container with a definite width, or the query could not read it.
+  const root = rules.find((r) => r.selector === ".kapi .kapi-scale--compact.kapi-scale--wrap");
+  expect(root?.props.get("container-type")?.value).toBe("inline-size");
+  expect(root?.props.get("inline-size")?.value).toBe("100%");
+  const list = rules.find((r) => r.selector.endsWith(".kapi-scale--wrap > .kapi-scale__list"));
+  // Inside the container query: a scale that fits stays one row.
+  expect(list?.context).toContain("max-width: 479px");
+  expect(list?.props.get("grid-auto-flow")?.value).toBe("row");
+  // The root cannot query itself: the list takes the container width and the root's column follows.
+  expect(list?.props.get("inline-size")?.value).toBe("100cqi");
+  expect(list?.props.get("grid-template-columns")?.value).toBe(
+    "repeat(auto-fill, minmax(var(--kapi-tap), 1fr))"
+  );
+  const mark = rules.find((r) => r.selector.endsWith(".kapi-scale--wrap .kapi-scale__mark"));
+  expect(mark?.context).toContain("max-width: 479px");
+  expect(mark?.props.get("min-height")?.value).toBe("var(--kapi-tap)");
+});
