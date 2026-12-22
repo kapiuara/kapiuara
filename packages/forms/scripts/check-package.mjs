@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { exit, stderr, stdout } from "node:process";
 
 const PKG = join(import.meta.dirname, "..");
@@ -37,6 +37,58 @@ if (!licencia.includes(name)) {
   exit(1);
 }
 
+const USE_CLIENT = '"use client";';
+
+/** Todo lo que importa un módulo ESM ya compilado: `from "x"`, `import "x"` e `import("x")`. */
+const importsOf = (code) =>
+  [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)].map((match) => match[1]);
+
+/**
+ * Recorre `dist` desde una entrada siguiendo los imports relativos. Devuelve los archivos a los que
+ * llega y los paquetes que importa por el camino. Entre el fuente y `dist` está el bundler: un chunk
+ * compartido o un `external` mal puesto no se ven mirando `src`.
+ */
+const alcance = (entrada) => {
+  const archivos = new Set();
+  const paquetes = new Set();
+  const pendientes = [entrada];
+  while (pendientes.length > 0) {
+    const archivo = pendientes.pop();
+    if (archivos.has(archivo)) continue;
+    archivos.add(archivo);
+    for (const spec of importsOf(readFileSync(archivo, "utf8"))) {
+      if (spec.startsWith(".")) pendientes.push(join(dirname(archivo), spec));
+      else paquetes.add(spec);
+    }
+  }
+  return { archivos, paquetes };
+};
+
+/**
+ * Las dos entradas sobre el tarball ya extraído:
+ * - `.` es el recorrido en React: abre con "use client" (React Server Components).
+ * - `./logic` es lógica pura: ni ella ni ningún chunk al que llegue lleva la directiva, y no importa
+ *   ningún paquete (ni `react` ni `@kapiuara/ui`): la usa un backend en Node sin instalar nada.
+ */
+const verificaEntradas = (dist) => {
+  const problemas = [];
+  if (!readFileSync(join(dist, "index.js"), "utf8").startsWith(USE_CLIENT))
+    problemas.push('dist/index.js no abre con "use client"');
+  const logic = alcance(join(dist, "logic.js"));
+  for (const archivo of logic.archivos) {
+    if (readFileSync(archivo, "utf8").includes(USE_CLIENT))
+      problemas.push(`${archivo.slice(dist.length + 1)} lleva "use client" y ./logic llega a él`);
+  }
+  if (logic.paquetes.size > 0)
+    problemas.push(`./logic importa paquetes: ${[...logic.paquetes].sort().join(", ")}`);
+  const raiz = alcance(join(dist, "index.js"));
+  for (const paquete of ["react", "@kapiuara/ui"]) {
+    if (![...raiz.paquetes].some((spec) => spec === paquete || spec.startsWith(`${paquete}/`)))
+      problemas.push(`la raíz no importa ${paquete}: el recorrido no está en dist/index.js`);
+  }
+  return problemas;
+};
+
 const tmp = mkdtempSync(join(tmpdir(), "kapi-forms-"));
 const corre = (cmd, args) =>
   execFileSync(cmd, args, { cwd: PKG, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -50,6 +102,12 @@ try {
 
   stdout.write(corre("pnpm", ["exec", "publint", ruta, "--strict"]));
   stdout.write(corre("pnpm", ["exec", "attw", ruta, "--ignore-rules", ...REGLAS_IGNORADAS]));
+
+  corre("tar", ["-xzf", ruta, "-C", tmp]);
+  const problemas = verificaEntradas(join(tmp, "package", "dist"));
+  if (problemas.length > 0) throw new Error(problemas.join("; "));
+  stdout.write('Entradas: "use client" sólo en la raíz; ./logic sin React ni @kapiuara/ui.\n');
+
   stdout.write(`Paquete verificado sobre el tarball (${tarball}).\n`);
 } catch (error) {
   // Las dos herramientas escriben su diagnóstico en stdout y salen distinto de cero; sin esto el
