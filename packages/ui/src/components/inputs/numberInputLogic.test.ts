@@ -131,7 +131,7 @@ describe("roundAmount / clampAmount", () => {
 describe('decimals "auto"', () => {
   it("reads every decimal typed, up to the cap, and a lone separator as the decimal one", () => {
     expect(parseTypedAmount("3,14159", { decimals: "auto" })).toBe(3.14159);
-    expect(parseTypedAmount("1.234", { decimals: "auto" })).toBe(1.234);
+    expect(parseTypedAmount("1,234", { decimals: "auto" })).toBe(1.234);
     expect(parseTypedAmount("1.234,5", { decimals: "auto" })).toBe(1234.5);
     expect(parseTypedAmount("0,12345678901234", { decimals: "auto" })).toBe(0.123456789);
     expect(AUTO_AMOUNT_MAX_DECIMALS).toBe(10);
@@ -172,5 +172,44 @@ describe("parseTypedAmount · separators that are not thousands groups", () => {
     expect(parseTypedAmount("1234,50")).toBe(1234.5);
     expect(parseTypedAmount(".5")).toBe(0.5);
     expect(parseTypedAmount("1.234,")).toBe(1234);
+  });
+});
+
+describe('decimals "auto" · the group separator of the locale followed by three digits is thousands', () => {
+  it("reads 15.000 as fifteen thousand in a locale that groups with a point", () => {
+    expect(parseTypedAmount("15.000", { decimals: "auto", locale: "es-AR" })).toBe(15000);
+    expect(parseTypedAmount("1.500", { decimals: "auto", locale: "es-AR" })).toBe(1500);
+    expect(parseTypedAmount("1.234", { decimals: "auto" })).toBe(1234);
+    expect(parseTypedAmount("1.500.000", { decimals: "auto", locale: "es-AR" })).toBe(1500000);
+  });
+
+  it("keeps the other forms as decimals", () => {
+    expect(parseTypedAmount("1.5", { decimals: "auto", locale: "es-AR" })).toBe(1.5);
+    expect(parseTypedAmount("1.50", { decimals: "auto", locale: "es-AR" })).toBe(1.5);
+    expect(parseTypedAmount("1.2345", { decimals: "auto", locale: "es-AR" })).toBe(1.2345);
+    expect(parseTypedAmount("3,14159", { decimals: "auto", locale: "es-AR" })).toBe(3.14159);
+    expect(parseTypedAmount("1,234", { decimals: "auto", locale: "es-AR" })).toBe(1.234);
+    expect(parseTypedAmount("0.500", { decimals: "auto", locale: "es-AR" })).toBe(0.5);
+  });
+
+  it("follows the separator of the locale", () => {
+    expect(parseTypedAmount("1,234", { decimals: "auto", locale: "en" })).toBe(1234);
+    expect(parseTypedAmount("1.234", { decimals: "auto", locale: "en" })).toBe(1.234);
+  });
+
+  it("reads back what the field writes while editing", () => {
+    for (const locale of ["es-AR", "en"]) {
+      for (const value of [1.234, 15000, 1234.5, 0.125]) {
+        expect(
+          parseTypedAmount(editableAmount(value, { decimals: "auto", locale }), { decimals: "auto", locale })
+        ).toBe(value);
+      }
+    }
+  });
+
+  it("leaves fixed decimals as they were", () => {
+    expect(parseTypedAmount("1.234", { decimals: 2, locale: "en" })).toBe(1234);
+    expect(parseTypedAmount("1,234", { decimals: 2, locale: "es-AR" })).toBe(1234);
+    expect(parseTypedAmount("1.234", { decimals: 3, locale: "en" })).toBe(1.234);
   });
 });

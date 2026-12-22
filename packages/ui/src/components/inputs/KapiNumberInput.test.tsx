@@ -368,3 +368,18 @@ describe("KapiNumberInput · a bouncing separator key", () => {
     expect(input).toHaveValue("1.234,00");
   });
 });
+
+describe('KapiNumberInput · decimals "auto" and thousands', () => {
+  it("keeps 15.000 as fifteen thousand, typed key by key", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiNumberInput label="Monto" decimals="auto" clamp={false} onChange={onChange} />
+    );
+    const input = field();
+    await user.click(input);
+    await user.keyboard("15.000");
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(15000);
+    expect(input).toHaveValue("15.000");
+  });
+});

@@ -129,7 +129,7 @@ export const KapiNumberInput = ({
     [ref, formReset]
   );
   const format = { decimals, locale };
-  const parse = { decimals, allowNegative };
+  const parse = { decimals, allowNegative, locale };
 
   // The value changed under the text being edited (the owner set another one, or a form reset):
   // the draft follows it. What the person is typing already parses to the value, so it stays.
