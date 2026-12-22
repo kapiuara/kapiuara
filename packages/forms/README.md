@@ -1,20 +1,18 @@
 # @kapiuara/forms
 
 Motor de cuestionarios: un **modelo** que se guarda como JSON, un **evaluador puro** que decide qué se
-muestra, qué está mal y qué se guarda, y una **tabla de casos** que cualquier backend puede correr
-para validar igual. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las
-respuestas.
+muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier backend puede correr
+para validar igual, y un **recorrido en React** que dibuja el cuestionario con los controles de
+`@kapiuara/ui`. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.1.0, sin publicar todavía.** Esta versión trae la lógica (`@kapiuara/forms/logic`).
-> El recorrido en React que dibuja un cuestionario con los controles de `@kapiuara/ui` entra por la
-> raíz del paquete y todavía no está; hasta entonces la raíz reexporta la lógica.
+> **Estado: 0.1.0, sin publicar todavía.**
 
 ## Entradas
 
 | Entrada                 | Qué trae                                            | Necesita                             |
 | ----------------------- | --------------------------------------------------- | ------------------------------------ |
 | `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React. | Nada.                                |
-| `@kapiuara/forms`       | Lo mismo y, cuando llegue, el recorrido en React.   | `react`, `react-dom`, `@kapiuara/ui` |
+| `@kapiuara/forms`       | Lo mismo y el recorrido en React.                   | `react`, `react-dom`, `@kapiuara/ui` |
 
 Los tres peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
 un backend en Node o un Server Component la importan sin instalar React. El paquete no tiene
@@ -324,6 +322,177 @@ una podría salir antes que aquella de la que depende.
 
 Los ids llevan minúsculas, números y guion bajo, hasta 40 caracteres, y son permanentes: son la
 clave de las respuestas.
+
+## El recorrido
+
+`KapiQuestionnaireRunner` recorre y dibuja un cuestionario. Va dentro de la raíz `.kapi` de la app
+(`KapiRoot` o `KapiShell`): no dibuja una propia. El paquete no trae hoja de estilos; todo lo que se
+ve son controles y primitivas de `@kapiuara/ui`, así que alcanza con el CSS de esa librería.
+
+```tsx
+import { useState } from "react";
+import { KapiRoot } from "@kapiuara/ui";
+import "@kapiuara/ui/styles.css";
+import { KapiQuestionnaireRunner, KapiQuestionnaireStatus, useQuestionnaireDraft } from "@kapiuara/forms";
+import type { KapiFormAnswers, KapiFormLists, KapiQuestionnaire } from "@kapiuara/forms";
+
+type Props = { cuestionario: KapiQuestionnaire; listas: KapiFormLists; personaId: string; version: string };
+
+export const Encuesta = ({ cuestionario, listas, personaId, version }: Props) => {
+  const [enviada, setEnviada] = useState(false);
+  // El borrador vive en localStorage. Uno de otra versión del cuestionario se descarta solo.
+  const [respuestas, setRespuestas, borrador] = useQuestionnaireDraft({
+    key: `encuesta:${cuestionario.id}:${personaId}`,
+    questionnaire: cuestionario,
+    version,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+
+  const enviar = async (limpias: KapiFormAnswers) => {
+    await guardarRespuestas(cuestionario.id, limpias); // la app decide a dónde van
+    borrador.clear();
+    setEnviada(true);
+  };
+
+  return (
+    <KapiRoot>
+      <h1>Encuestas</h1>
+      {enviada ? (
+        <KapiQuestionnaireStatus status="submitted" />
+      ) : (
+        <KapiQuestionnaireRunner
+          questionnaire={cuestionario}
+          lists={listas}
+          value={respuestas}
+          onChange={setRespuestas}
+          onSubmit={enviar}
+          seed={personaId}
+          cover={{ anonymous: true, estimatedMinutes: 5 }}
+          saveStatus="saved"
+          onUpload={(archivo, donde) => subirArchivo(archivo, donde)}
+        />
+      )}
+    </KapiRoot>
+  );
+};
+```
+
+Las props están documentadas en sus tipos (`KapiQuestionnaireRunnerProps`), una línea por prop. Lo
+que no se deduce de leerlas:
+
+- **Quién decide.** El recorrido no decide nada: en cada cambio llama a `evaluateQuestionnaire` y
+  dibuja lo que devuelve. Sólo se ven las preguntas visibles, la numeración es la del evaluador (un
+  bloque informativo no lleva número y lo oculto no deja huecos) y `onSubmit` recibe `cleaned`, lo
+  mismo que un backend obtiene al validar. `onChange`, en cambio, recibe las respuestas tal como las
+  escribió la persona: son las que conviene guardar en el borrador, para no perder lo respondido en
+  una sección que después se ocultó y vuelve a mostrarse.
+- **Los dos modos.** `mode="section"` (el de siempre) da un paso por sección visible y
+  `mode="question"` uno por pregunta; los pasos salen de `listFormSteps`. Una sección repetida da un
+  paso por cada elemento de su lista, con el nombre del elemento en el encabezado; si la sección lo
+  permite, una casilla deja saltearlo («No corresponde», o el `notApplicableLabel` de la sección) y
+  el paso queda, sin preguntas, para poder arrepentirse.
+- **Avanzar y volver.** «Siguiente» valida sólo el paso actual. Si hay algo mal, no avanza: muestra
+  el error en cada campo y, arriba, un resumen que toma el foco, con un enlace por error que lleva
+  al campo. El resumen es el único que lo anuncia: los campos muestran su error sin repetirlo en voz
+  alta. «Anterior» está desde el segundo paso y nunca valida. Enter en un campo de texto avanza.
+- **El foco.** Al cambiar de paso el foco va al encabezado del paso (un `<h2>`; el `<h1>` es de la
+  página) y la página se desplaza hasta él, sin animación si la persona pidió movimiento reducido.
+- **Si un paso desaparece** porque cambió una respuesta (o porque `value` cambió desde afuera), el
+  recorrido queda en el paso anterior más cercano que siga existiendo.
+- **El avance.** Una barra con «Paso N de M» o «Pregunta N de M», y para lectores de pantalla
+  cuántas preguntas se respondieron sobre cuántas se pueden responder (`getFormProgress`).
+- **Textos.** Cada texto del cuestionario pasa por `resolveText` (con `locale`, o el idioma del
+  `KapiLocaleProvider`, o `es`) y después por `pipeText` con las respuestas limpias.
+- **Mezclas.** `shuffleOptions` y `shuffleQuestions` se aplican con `seed`, que tiene que ser algo
+  estable de la persona para que vea lo mismo cada vez que vuelve. **Sin `seed` no se mezcla nada.**
+  En una sección con las preguntas mezcladas, los números se reparten en el orden en que se ven.
+- **La revisión.** Con `review` (activada de entrada) hay un paso más antes de enviar: cada sección
+  con sus respuestas escritas para leer, «Sin respuesta» en las opcionales que quedaron vacías y un
+  «Editar» por sección que vuelve a ella. Con `review={false}` el último paso envía.
+- **Enviar.** Si `onSubmit` devuelve una promesa, los botones quedan deshabilitados y «Enviar»
+  ocupado hasta que termine. Si la promesa falla, aparece un aviso y las respuestas quedan como
+  estaban. `submitting` hace lo mismo desde afuera.
+- **Archivos.** La subida es de la app: `onUpload(file, { questionId, sectionId, elementId })`
+  devuelve los datos del archivo (`KapiFormFile`), que es lo único que se guarda en la respuesta.
+  Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
+- **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
+  `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
+  de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.
+
+### Qué control dibuja cada tipo
+
+| `type`            | Control de `@kapiuara/ui`                                             |
+| ----------------- | --------------------------------------------------------------------- |
+| `short_text`      | `KapiInput`                                                           |
+| `long_text`       | `KapiTextarea`, que crece con el texto                                |
+| `number`          | `KapiNumberInput`                                                     |
+| `date`            | `KapiDatePicker`, con los días fuera de `min` y `max` apagados        |
+| `yes_no`          | `KapiSegmented`, sin ninguno elegido de entrada                       |
+| `single_choice`   | `KapiChoiceList`; con `presentation: "dropdown"`, `KapiSelect`        |
+| `multiple_choice` | `KapiChoiceList` múltiple: al llegar a `max`, las demás se apagan     |
+| `scale`           | `KapiScale`, con los textos del preset si la pregunta no trae propios |
+| `matrix`          | `KapiMatrix`                                                          |
+| `ranking`         | `KapiRankList`                                                        |
+| `constant_sum`    | `KapiConstantSum`                                                     |
+| `file`            | `KapiFileUpload`                                                      |
+| `consent`         | `KapiCallout` con lo que se acepta y un `KapiCheckbox`                |
+| `info`            | `KapiCallout`                                                         |
+
+### La portada y los estados terminales
+
+El recorrido muestra primero una portada: título, presentación, cuántas preguntas tiene (las que se
+ven sin haber respondido nada) y «Comenzar», o «Continuar» si ya hay respuestas. Lo que el
+cuestionario no sabe de sí mismo va en `cover`: `anonymous` (`true` y `false` muestran cada uno su
+aviso; sin valor no se dice nada) y `estimatedMinutes`. Con `cover={false}` se saltea.
+`KapiQuestionnaireCover` es la misma portada suelta, para una app que la tiene en su propia ruta.
+
+`KapiQuestionnaireStatus` es lo que se muestra cuando no hay nada que responder. Es un `KapiEmpty`
+con los textos de cada caso y una `action` opcional:
+
+| `status`           | Cuándo                                   |
+| ------------------ | ---------------------------------------- |
+| `submitted`        | Las respuestas se enviaron.              |
+| `closed`           | El plazo terminó.                        |
+| `not_open`         | El plazo todavía no empezó.              |
+| `already_answered` | Esta persona ya respondió.               |
+| `not_found`        | El cuestionario no existe.               |
+| `expired`          | El enlace con el que se entró ya venció. |
+
+### El borrador
+
+El recorrido no guarda nada por su cuenta. `useQuestionnaireDraft({ key, questionnaire, version?,
+maxAge?, namespace? })` guarda las respuestas en `localStorage` (sobre `usePersistentState` de
+`@kapiuara/ui`) y devuelve `[respuestas, setRespuestas, { clear, discarded }]`, listo para `value` y
+`onChange`. Lo guardado se descarta si es de otra `version`, si venció (`maxAge`) o si no tiene forma
+de respuestas, y `discarded` dice por qué (`"version"`, `"expired"`, `"invalid"`, `"parse"`) para
+avisarle a la persona que empieza de cero. Sin `version` se usa el `id` del cuestionario, que no
+cambia cuando se edita una pregunta: conviene pasar la versión publicada.
+
+`saveStatus` dibuja un `KapiSaveStatus` junto a los botones con el estado que le pasa la app
+(`"saving"`, `"saved"`, `"error"`, `"offline"`, o un objeto con `savedAt` y `onRetry`). Guardar en un
+servidor, y saber si hay conexión, es de la app.
+
+### Textos
+
+Todos los textos del recorrido, la portada, la revisión, los estados y los errores están en
+`DEFAULT_QUESTIONNAIRE_LABELS` (`KapiQuestionnaireLabels`), en español neutro. Los tres componentes
+aceptan `labels` con las claves que se quieran cambiar; los que llevan números son funciones:
+
+```tsx
+<KapiQuestionnaireRunner
+  labels={{ submit: "Enviar encuesta", errorTooLong: (max) => `Máximo ${max} caracteres.` }}
+  {...resto}
+/>
+```
+
+Los textos propios de cada control (`KapiRankList`, `KapiFileUpload`…) se cambian con el
+`KapiLocaleProvider` de `@kapiuara/ui`, como en cualquier otra pantalla.
+
+### Verlo andar
+
+`pnpm --filter @kapiuara/forms dev` abre un demo en `localhost:5176` con un cuestionario que usa
+todos los tipos de pregunta, una sección condicional, una repetida y textos armados. La URL acepta
+`?theme=dark`, `?mode=question`, `?status=closed` y `?fail=1` (el envío falla).
 
 ## Casos de contrato
 

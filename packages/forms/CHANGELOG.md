@@ -2,8 +2,8 @@
 
 ## 0.1.0 — 2026-12-22
 
-**Sin publicar todavía.** Esta entrada describe la lógica del paquete; la `0.1.0` sale al registro
-cuando entre el recorrido en React, que es la otra mitad de la versión.
+**Sin publicar todavía.** La versión tiene dos mitades: la lógica (`@kapiuara/forms/logic`) y el
+recorrido en React (la raíz del paquete).
 
 ### Agregado
 
@@ -24,5 +24,22 @@ cuando entre el recorrido en React, que es la otra mitad de la versión.
   lugar.
 - **Casos de contrato** en `testdata/logic`: 144 casos que viajan en el paquete para que un backend
   valide igual que el front.
-- La entrada `@kapiuara/forms/logic` no importa React ni `@kapiuara/ui`. La raíz, por ahora,
-  reexporta lo mismo.
+- La entrada `@kapiuara/forms/logic` no importa React ni `@kapiuara/ui`, y `check:package` lo
+  verifica sobre el tarball: ningún paquete importado y ningún chunk con `"use client"`.
+- **El recorrido** (`KapiQuestionnaireRunner`), en la raíz del paquete: dibuja un cuestionario con
+  los controles de `@kapiuara/ui`, un paso por sección o por pregunta (`mode`), con «Anterior»,
+  avance, numeración del evaluador, textos con plantillas, mezclas por semilla (`seed`), secciones
+  repetidas con «No corresponde», validación por paso con resumen de errores que toma el foco,
+  revisión antes de enviar con «Editar» por sección, y envío de las respuestas limpias. Las
+  preguntas de archivo suben con `onUpload`, que pone la app, y `renderQuestion` deja dibujar un
+  tipo a medida.
+- **La portada** (`KapiQuestionnaireCover`): título, presentación, cantidad de preguntas, tiempo
+  estimado y si es anónimo. El recorrido la muestra primero; `cover={false}` la saltea.
+- **Los estados terminales** (`KapiQuestionnaireStatus`, `KAPI_QUESTIONNAIRE_STATUSES`):
+  `submitted`, `closed`, `not_open`, `already_answered`, `not_found` y `expired`, sobre `KapiEmpty`.
+- **El borrador** (`useQuestionnaireDraft`): las respuestas en `localStorage`, con descarte por
+  versión, por vencimiento y por forma, y el motivo del descarte.
+- **Los textos** (`DEFAULT_QUESTIONNAIRE_LABELS`): todo lo que dice el recorrido, la portada, la
+  revisión, los estados y los errores, en español neutro, reemplazable con `labels`.
+- La raíz abre con `"use client"`; `/logic` no. El paquete no trae hoja de estilos.
+- Un demo (`pnpm --filter @kapiuara/forms dev`) con todos los tipos de pregunta.
