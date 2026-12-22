@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { KapiSize } from "@kapiuara/ui";
 import type {
   KapiFormFile,
   KapiFormListElement,
@@ -63,10 +64,10 @@ export type QuestionProps<Q extends KapiFormQuestion = KapiFormQuestion> = Omit<
 > & {
   question: Q;
   /**
-   * El título como se dibuja en la etiqueta del control: el mismo texto de `label`, con el tamaño
-   * de un título de pregunta. `label` sigue siendo el texto, para lo que necesita un `string`.
+   * El tamaño del título de la pregunta: va a `labelSize` del control, que escala con él el espacio
+   * hasta el control y la letra de la ayuda.
    */
-  title: ReactNode;
+  labelSize: KapiSize;
   /** La semilla de la mezcla de esta persona, si la hay. */
   seed: string | undefined;
   /** Los textos del recorrido. */

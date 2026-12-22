@@ -40,7 +40,7 @@ import { slot } from "../slotsLogic";
 import { TAG_INPUT_SLOTS } from "./tagInputSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import { joinClasses } from "../rootProps";
-import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
+import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize } from "../scaleLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -123,6 +123,13 @@ export type KapiTagInputProps = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
    * @default true
@@ -201,6 +208,7 @@ export function KapiTagInput({
   error: errorProp,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   readOnly: readOnlyProp,
   "aria-label": ariaLabel,
@@ -225,6 +233,7 @@ export function KapiTagInput({
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const field = own.field;

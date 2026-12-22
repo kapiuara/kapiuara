@@ -1,4 +1,5 @@
 import type { AriaAttributes, ReactNode, Ref } from "react";
+import type { KapiSize } from "../scaleLogic";
 import { present } from "./inputLogic";
 
 /**
@@ -237,3 +238,11 @@ export const fieldMessageRole = (
   status: KapiFieldVisualStatus | undefined,
   errorAnnounce: boolean | undefined
 ): "alert" | undefined => (status === "err" && errorAnnounce !== false ? "alert" : undefined);
+
+/**
+ * Clase de `labelSize` en la raíz del campo: `<raíz>--label-<paso>`. Única fuente para el campo y
+ * para el grupo, que pasan cada uno la clase de su raíz. Sin `labelSize` no hay clase, y el campo
+ * se dibuja como siempre; `md` lleva la suya, que ninguna hoja pinta (es el aspecto base).
+ */
+export const fieldLabelSizeClass = (root: string, labelSize: KapiSize | undefined): string | undefined =>
+  labelSize === undefined ? undefined : `${root}--label-${labelSize}`;

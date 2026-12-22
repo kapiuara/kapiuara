@@ -57,6 +57,14 @@
     overflow-wrap: anywhere;
     hyphens: auto;
   }
+  /* La aclaración de una columna (el extremo de una escala): un renglón propio bajo el rótulo, más
+     liviana que él. En el ancho angosto va junto al rótulo de cada opción (ver abajo). */
+  .kapi-matrix__coldesc {
+    display: block;
+    font-weight: 400;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-muted);
+  }
   .kapi-matrix__body {
     font-size: var(--kapi-fs-base);
     color: var(--kapi-ink);
@@ -168,6 +176,10 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    /* En lista la aclaración sigue al rótulo en el mismo renglón. */
+    .kapi-matrix__optlabel > .kapi-matrix__coldesc {
+      display: inline;
+    }
     /* `narrowLayout="inline"`: the options of a row share one line (they wrap if they must), each
        with its text below, like the points of a scale. Short column texts only: the list above is
        the default because a long text does not fit under a radio. */
@@ -192,6 +204,10 @@
     }
     .kapi-matrix--narrow-inline .kapi-matrix__optlabel {
       font-size: var(--kapi-fs-caption);
+    }
+    /* En línea vuelve a su renglón, bajo el rótulo de la opción. */
+    .kapi-matrix--narrow-inline .kapi-matrix__optlabel > .kapi-matrix__coldesc {
+      display: block;
     }
   }
 }

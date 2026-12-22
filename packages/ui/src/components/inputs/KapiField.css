@@ -51,3 +51,51 @@
   margin-inline-start: 0.25em;
   color: var(--kapi-danger);
 }
+
+/* `labelSize`: la etiqueta, el espacio hasta el control y la ayuda escalan juntos. Cada paso fija
+   tres variables locales en la raíz del campo y las reglas de abajo las leen; `md` no está: es el
+   aspecto base y ninguna regla de este bloque alcanza a un campo sin `labelSize`. Las reglas van
+   con hijo directo, así un campo anidado (el «Otro» de una lista, la celda de un repetidor) no
+   hereda el tamaño del que lo contiene. La ayuda nunca baja de la de siempre (`caption`). */
+.kapi .kapi-field--label-xs {
+  --kapi-field-label-fs: var(--kapi-fs-2xs);
+  --kapi-field-label-gap: var(--kapi-space-2);
+  --kapi-field-help-fs: var(--kapi-fs-caption);
+}
+.kapi .kapi-field--label-sm {
+  --kapi-field-label-fs: var(--kapi-fs-xs);
+  --kapi-field-label-gap: var(--kapi-space-3);
+  --kapi-field-help-fs: var(--kapi-fs-caption);
+}
+.kapi .kapi-field--label-lg {
+  --kapi-field-label-fs: var(--kapi-fs-lg);
+  --kapi-field-label-gap: var(--kapi-space-4);
+  --kapi-field-help-fs: var(--kapi-fs-sm);
+}
+.kapi .kapi-field--label-xl {
+  --kapi-field-label-fs: var(--kapi-fs-xl);
+  --kapi-field-label-gap: var(--kapi-space-6);
+  --kapi-field-help-fs: var(--kapi-fs-body);
+}
+/* El campo ya separa sus líneas con `gap` (`--kapi-space-3`): la etiqueta sólo suma la diferencia.
+   Con la ayuda arriba, la ayuda queda pegada a la etiqueta que explica y es ella la que se separa
+   del control. Reglas sueltas y no anidadas: cada una nombra la raíz del campo en su primer tramo. */
+.kapi
+  .kapi-field:is(.kapi-field--label-xs, .kapi-field--label-sm, .kapi-field--label-lg, .kapi-field--label-xl)
+  > label {
+  font-size: var(--kapi-field-label-fs);
+}
+.kapi
+  .kapi-field:is(.kapi-field--label-xs, .kapi-field--label-sm, .kapi-field--label-lg, .kapi-field--label-xl)
+  > .kapi-help {
+  font-size: var(--kapi-field-help-fs);
+}
+.kapi
+  .kapi-field:is(.kapi-field--label-xs, .kapi-field--label-sm, .kapi-field--label-lg, .kapi-field--label-xl)
+  > label:not(:has(+ .kapi-help)),
+.kapi
+  .kapi-field:is(.kapi-field--label-xs, .kapi-field--label-sm, .kapi-field--label-lg, .kapi-field--label-xl)
+  > label
+  + .kapi-help {
+  margin-block-end: calc(var(--kapi-field-label-gap) - var(--kapi-space-3));
+}

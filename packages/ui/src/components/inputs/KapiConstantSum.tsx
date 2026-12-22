@@ -35,6 +35,7 @@ import { fieldMessages } from "./KapiField";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiInput } from "./KapiInput";
 import "./KapiConstantSum.css";
+import type { KapiSize } from "../scaleLogic";
 
 export { sumOf, validateConstantSum };
 export type { KapiConstantSumError, KapiConstantSumValue };
@@ -112,6 +113,13 @@ export type KapiConstantSumProps<Id extends string = string> = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la leyenda (la pregunta), en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -158,6 +166,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
     label,
     help,
     helpPosition,
+    labelSize,
     error,
     errorAnnounce = true,
     onBlur,
@@ -224,6 +233,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
   return (
     <KapiFieldset
       {...rest}
+      labelSize={labelSize}
       {...slot(CONSTANT_SUM_SLOTS, "root", classNames, className)}
       ref={(node: HTMLFieldSetElement | null) => {
         formResetRef(node);

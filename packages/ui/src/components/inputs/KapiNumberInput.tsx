@@ -13,6 +13,8 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
 import { activeElementOf } from "../../hooks/ownerDocument";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
+import { joinClasses } from "../rootProps";
+import { fieldWidthValue, type KapiFieldWidth } from "./KapiField";
 import { KapiInput, type KapiInputProps } from "./KapiInput";
 import { assignRef } from "./fieldLogic";
 import {
@@ -46,6 +48,7 @@ export type KapiNumberInputProps = Omit<
   | "clearable"
   | "onClear"
   | "name"
+  | "width"
 > & {
   /** Ref al `<input>` visible (el enfocable del contrato de campo). */
   ref?: Ref<HTMLInputElement> | undefined;
@@ -78,6 +81,18 @@ export type KapiNumberInputProps = Omit<
    * (`1234.5`; vacío = cadena vacía). El campo de texto no lleva `name`.
    */
   name?: string | undefined;
+  /**
+   * Hacia dónde se alinea el número dentro del campo: `end` para una columna de importes, que se
+   * comparan dígito a dígito; `start` para un número suelto en un formulario o una encuesta, que se
+   * lee donde empieza el campo. @default "end"
+   */
+  align?: "start" | "end" | undefined;
+  /**
+   * Ancho del control, con los nombres de `KapiField`: `"xs"` 120px, `"sm"` 160px, `"md"` 240px,
+   * `"lg"` 360px, `"full"` todo el ancho. Angosta sólo la caja: la etiqueta y la ayuda siguen
+   * ocupando el renglón (para angostar el campo entero va `width` de `KapiField`). @default "full"
+   */
+  width?: KapiFieldWidth | undefined;
 };
 
 /**
@@ -101,9 +116,12 @@ export const KapiNumberInput = ({
   clamp = true,
   allowNegative = false,
   name,
+  align = "end",
+  width,
   disabled,
   readOnly,
   className,
+  style,
   inputMode,
   onFocus,
   onBlur,
@@ -212,7 +230,8 @@ export const KapiNumberInput = ({
         ref={setRefs}
         type="text"
         inputMode={inputMode ?? amountInputMode(decimals, allowNegative)}
-        className={["kapi-numberinput", className].filter(Boolean).join(" ")}
+        className={joinClasses("kapi-numberinput", align === "start" && "kapi-numberinput--start", className)}
+        style={width === undefined ? style : { width: fieldWidthValue(width), ...style }}
         disabled={disabled}
         readOnly={readOnly}
         value={draft ?? formatAmount(value, format)}

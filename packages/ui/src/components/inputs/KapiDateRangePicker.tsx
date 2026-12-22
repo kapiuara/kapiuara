@@ -53,7 +53,7 @@ import {
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { DATE_RANGE_PICKER_SLOTS } from "./dateRangePickerSlots";
 import type { KapiClassNames } from "../slotCatalog";
-import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
+import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize } from "../scaleLogic";
 import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -137,6 +137,13 @@ export type KapiDateRangePickerProps = {
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -232,6 +239,7 @@ export const KapiDateRangePicker = ({
   error,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   readOnly: readOnlyProp,
   disabled = false,
@@ -280,6 +288,7 @@ export const KapiDateRangePicker = ({
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const field = own.field;

@@ -108,6 +108,13 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
    * @default true
@@ -153,6 +160,7 @@ export const KapiSegmented = <Id extends string | number = string>({
   error,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   disabled = false,
   readOnly: readOnlyProp,
@@ -173,6 +181,7 @@ export const KapiSegmented = <Id extends string | number = string>({
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);

@@ -69,7 +69,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SELECT_SLOTS } from "./selectSlots";
 import { filterChipClasses } from "./filterChipLogic";
-import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
+import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize } from "../scaleLogic";
 
 /** El valor entero como `title`, para cuando la elipsis lo corta (sólo si es texto o número). */
 const textTitle = (node: ReactNode): string | undefined =>
@@ -224,6 +224,13 @@ export interface KapiSelectBaseProps<T = unknown> {
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -406,6 +413,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     error,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce,
     clearable = false,
     allowDeselect = false,
@@ -464,6 +472,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const field = own.field;

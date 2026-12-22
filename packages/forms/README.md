@@ -516,9 +516,12 @@ que no se deduce de leerlas:
 - **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
   `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
   de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.
-- **El título de la pregunta** va más grande que sus opciones y que su ayuda (`KapiText` `xl`,
-  seminegrita, dentro de la etiqueta del control): en un cuestionario la pregunta es lo principal.
-  El encabezado del paso sigue siendo el más grande.
+- **El título de la pregunta** va más grande que sus opciones y que su ayuda: es la etiqueta del
+  control con `labelSize="xl"`, así el espacio hasta el control y la ayuda acompañan el tamaño. El
+  encabezado del paso sigue siendo el más grande.
+- **La pregunta numérica** va a la izquierda en un campo angosto (`align="start"`, `width="sm"`).
+- **Matriz con escala.** Los textos de los extremos van en el encabezado de la primera y la última
+  columna, y se leen con cada opción; la ayuda queda con lo que escribió quien armó la encuesta.
 - **Borrar una respuesta.** Una pregunta opcional ya respondida de sí o no, opción única (también
   en desplegable), escala, matriz de una opción por fila u orden muestra «Borrar mi respuesta»
   (`labels.clearAnswer`), que la deja sin responder: `onChange` recibe las respuestas sin esa clave
@@ -540,7 +543,7 @@ que no se deduce de leerlas:
 
 Hay controles que, una vez tocados, no vuelven solos a «sin responder»: un toque por error en un sí
 o no quedaría como respuesta. En las preguntas **opcionales** y **ya respondidas** de esos tipos, el
-recorrido agrega debajo del control un botón con el texto de `labels.clearAnswer` («Borrar mi
+recorrido agrega debajo del control un enlace (`KapiButton variant="link"`) con el texto de `labels.clearAnswer` («Borrar mi
 respuesta»). Su nombre accesible suma el título de la pregunta («Borrar mi respuesta: 4. ¿Eres
 socio?»), así en una lista de botones se sabe cuál es cuál.
 

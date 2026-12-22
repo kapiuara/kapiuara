@@ -43,7 +43,9 @@ const MODIFIERS: Record<string, string> = {
   KapiRating: "kapi-rating--",
   KapiSteps: "kapi-steps--",
   KapiNav: "kapi-nav--",
-  KapiFilterChips: "kapi-filterpill--"
+  KapiFilterChips: "kapi-filterpill--",
+  "KapiField (labelSize)": "kapi-field--label-",
+  "KapiFieldset (labelSize)": "kapi-fieldset--label-"
 };
 
 const STEPS = ["xs", "sm", "lg", "xl"] as const;

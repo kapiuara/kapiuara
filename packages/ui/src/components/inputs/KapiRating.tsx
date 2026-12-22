@@ -116,6 +116,13 @@ export type KapiRatingProps = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
    * @default true
@@ -192,6 +199,7 @@ export const KapiRating = ({
   error,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   readOnly: readOnlyProp,
   id,
@@ -213,6 +221,7 @@ export const KapiRating = ({
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const field = own.field;

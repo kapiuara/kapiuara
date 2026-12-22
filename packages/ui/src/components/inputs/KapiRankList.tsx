@@ -34,6 +34,7 @@ import { KapiIconButton } from "./KapiIconButton";
 import { moveItem, moveTarget, orderedIds, rankDropIndex, rankPosition, rankedIds } from "./rankListLogic";
 import { RANK_LIST_SLOTS } from "./rankListSlots";
 import "./KapiRankList.css";
+import type { KapiSize } from "../scaleLogic";
 
 export { rankedIds };
 
@@ -127,6 +128,13 @@ export type KapiRankListProps<Id extends string = string> = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la leyenda (la pregunta), en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -174,6 +182,7 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
     label,
     help,
     helpPosition,
+    labelSize,
     error,
     errorAnnounce = true,
     onBlur,
@@ -407,6 +416,7 @@ export const KapiRankList = <Id extends string = string>(props: KapiRankListProp
   return (
     <KapiFieldset
       {...rest}
+      labelSize={labelSize}
       {...slot(RANK_LIST_SLOTS, "root", classNames, dragView !== null && "is-dragging", className)}
       ref={(node: HTMLFieldSetElement | null) => {
         formResetRef(node);

@@ -7,7 +7,8 @@ import type { QuestionProps } from "./types";
 export const ConsentQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -20,7 +21,8 @@ export const ConsentQuestion = ({
   const statementId = `${id}-statement`;
   return (
     <KapiFieldset
-      legend={title}
+      legend={label}
+      labelSize={labelSize}
       help={help}
       helpPosition="above"
       error={error}

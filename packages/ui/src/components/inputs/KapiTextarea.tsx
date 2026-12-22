@@ -17,6 +17,7 @@ import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
 import { rafThrottle } from "../../hooks/rafThrottle";
+import type { KapiSize } from "../scaleLogic";
 
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
@@ -43,6 +44,13 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -90,6 +98,7 @@ export const KapiTextarea = ({
   error,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   autosize,
   mono,
@@ -112,6 +121,7 @@ export const KapiTextarea = ({
     status: statusProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const { controlId, helpId } = own;

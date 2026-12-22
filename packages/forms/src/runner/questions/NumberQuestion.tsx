@@ -10,11 +10,15 @@ import type { QuestionProps } from "./types";
  * El control no ajusta lo escrito al rango (`clamp={false}`): cambiarle la respuesta a alguien sin
  * decírselo es peor que mostrarle el rango como error, y ese error lo da el evaluador. El mínimo y
  * el máximo tampoco se le pasan, porque sin el ajuste el control no hace nada con ellos.
+ *
+ * El número se lee desde el inicio y en una caja angosta: alineado al final de un campo a todo el
+ * ancho quedaba lejos del título de la pregunta.
  */
 export const NumberQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -24,7 +28,8 @@ export const NumberQuestion = ({
 }: QuestionProps<KapiFormNumberQuestion>) => (
   <KapiNumberInput
     id={id}
-    label={title}
+    label={label}
+    labelSize={labelSize}
     help={help}
     helpPosition="above"
     error={error}
@@ -34,6 +39,8 @@ export const NumberQuestion = ({
     allowNegative={question.min === undefined || question.min < 0}
     decimals="auto"
     clamp={false}
+    align="start"
+    width="sm"
     value={value?.number ?? null}
     onChange={(number) => onChange(numberToValue(number))}
   />

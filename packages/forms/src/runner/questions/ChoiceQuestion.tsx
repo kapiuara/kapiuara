@@ -36,7 +36,8 @@ const toCards = (
 export const SingleChoiceQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -52,7 +53,8 @@ export const SingleChoiceQuestion = ({
   return (
     <KapiChoiceList
       id={id}
-      label={title}
+      label={label}
+      labelSize={labelSize}
       help={help}
       helpPosition="above"
       error={error}
@@ -80,7 +82,8 @@ export const SingleChoiceQuestion = ({
 export const DropdownQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -106,7 +109,8 @@ export const DropdownQuestion = ({
       <KapiSelect
         id={id}
         variant="field"
-        label={title}
+        label={label}
+        labelSize={labelSize}
         help={help}
         helpPosition="above"
         error={error}
@@ -141,7 +145,8 @@ export const DropdownQuestion = ({
 export const MultipleChoiceQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -159,7 +164,8 @@ export const MultipleChoiceQuestion = ({
     <KapiChoiceList
       multiple
       id={id}
-      label={title}
+      label={label}
+      labelSize={labelSize}
       help={help}
       helpPosition="above"
       error={error}
