@@ -100,11 +100,13 @@ const QuestionFrame = ({ surface, clear, children }: QuestionFrameProps) => {
   const cleared = useRef(false);
   const answered = clear?.answered === true;
   // El botón desaparece con la respuesta: el foco, que estaba en él, pasa al control de la pregunta.
+  // La marca vale sólo para el render que sigue al clic: si la app no aplicó el borrado, se descarta,
+  // así un vaciado posterior que no vino del botón (un borrador recargado) no mueve el foco.
   useEffect(() => {
-    if (answered || !cleared.current) return;
+    if (!cleared.current) return;
     cleared.current = false;
-    focusControl(blockRef.current);
-  }, [answered]);
+    if (!answered) focusControl(blockRef.current);
+  });
 
   const body =
     clear === undefined ? (
