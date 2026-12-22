@@ -165,9 +165,12 @@ const overflowOf = (el: Element): number => {
  * Los filtros, con los fragmentos abiertos: `<>{sede}{estado}</>` son dos filtros, no uno. Un fragmento
  * contado como un solo filtro se medía como una caja con dos chips y la fila justa entraba y salía.
  * Cada hijo de un fragmento lleva la clave del fragmento delante, así dos fragmentos no repiten claves.
+ * Una cadena vacía no es un filtro: React no la pinta, pero `Children.toArray` la conserva (sólo saca
+ * `null`, `undefined` y booleanos), y `{(a || b) && <Boton />}` con textos vacíos dejaba una celda vacía.
  */
 const filterItems = (nodes: ReactNode, prefix = ""): ReactNode[] =>
   Children.toArray(nodes).flatMap((child) => {
+    if (child === "") return [];
     if (!isValidElement(child)) return [child];
     const key = `${prefix}${String(child.key)}`;
     if (child.type === Fragment) {

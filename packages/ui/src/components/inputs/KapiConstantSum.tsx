@@ -104,6 +104,12 @@ export type KapiConstantSumProps<Id extends string = string> = Omit<
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"`: sigue atado al grupo por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Se llama cuando el foco sale del grupo entero (moverse entre campos no cuenta). */
   onBlur?: ((event: FocusEvent<HTMLFieldSetElement>) => void) | undefined;
   /** Textos propios (`sum`, `under`, `over`, `exact`); se suman a los del `KapiLocaleProvider`. */
@@ -140,6 +146,7 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
     label,
     help,
     error,
+    errorAnnounce = true,
     onBlur,
     labels,
     className,
@@ -261,7 +268,11 @@ export const KapiConstantSum = <Id extends string = string>(props: KapiConstantS
         </span>
       )}
       {helpId !== undefined && (
-        <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
+        <span
+          id={helpId}
+          className={helpClasses(status)}
+          role={status === "err" && errorAnnounce ? "alert" : undefined}
+        >
           {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
           {message}
         </span>

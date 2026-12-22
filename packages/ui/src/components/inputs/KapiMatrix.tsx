@@ -1,4 +1,5 @@
 import type { KapiClassNames } from "../slotCatalog";
+import { joinClasses } from "../rootProps";
 import { AlertTriangle } from "lucide-react";
 import { useId, useRef, type FieldsetHTMLAttributes, type FocusEvent, type ReactNode, type Ref } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -117,6 +118,12 @@ export type KapiMatrixBaseProps<RowId extends string = string, ColId extends str
    * la fila y en sus opciones, y una marca con ícono junto al enunciado.
    */
   invalidRows?: readonly NoInfer<RowId>[] | undefined;
+  /**
+   * Cómo se ve cada fila cuando la matriz no entra a lo ancho. `"list"`: una opción por renglón, con su
+   * texto al lado. `"inline"`: las opciones en una línea, con el texto debajo de cada una; para
+   * columnas de texto corto (una escala de 1 a 5), donde la lista triplica el alto. @default "list"
+   */
+  narrowLayout?: "list" | "inline" | undefined;
   /** Nombre para formularios nativos: cada fila envía sus columnas elegidas como `<name>[<rowId>]`. */
   name?: string | undefined;
   /** Deshabilita la matriz entera (cada fila también acepta `disabled`). */
@@ -134,6 +141,12 @@ export type KapiMatrixBaseProps<RowId extends string = string, ColId extends str
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"`: sigue atado al grupo por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Se llama cuando el foco sale de la matriz entera (moverse entre celdas no cuenta). */
   onBlur?: ((event: FocusEvent<HTMLFieldSetElement>) => void) | undefined;
   /** Textos propios (`invalidRow`); se suman a los del `KapiLocaleProvider`. */
@@ -173,6 +186,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
     defaultValue,
     onChange,
     invalidRows,
+    narrowLayout = "list",
     name,
     disabled = false,
     invalid,
@@ -180,6 +194,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
     label,
     help,
     error,
+    errorAnnounce = true,
     onBlur,
     labels,
     className,
@@ -234,7 +249,12 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
   return (
     <KapiFieldset
       {...rest}
-      {...slot(MATRIX_SLOTS, "root", classNames, className)}
+      {...slot(
+        MATRIX_SLOTS,
+        "root",
+        classNames,
+        joinClasses(narrowLayout === "inline" && "kapi-matrix--narrow-inline", className)
+      )}
       ref={(node: HTMLFieldSetElement | null) => {
         formResetRef(node);
         assignRef(ref, node);
@@ -336,7 +356,11 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
         </span>
       )}
       {helpId !== undefined && (
-        <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
+        <span
+          id={helpId}
+          className={helpClasses(status)}
+          role={status === "err" && errorAnnounce ? "alert" : undefined}
+        >
           {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
           {message}
         </span>

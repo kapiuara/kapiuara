@@ -67,6 +67,7 @@ export const SurveyGridsDemo = () => {
           <KapiMatrix
             label="¿Qué tan de acuerdo estás con cada afirmación?"
             help="Una respuesta por fila."
+            narrowLayout="inline"
             rows={SERVICIOS}
             columns={ACUERDO}
             value={matriz}

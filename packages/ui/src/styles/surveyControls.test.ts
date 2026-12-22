@@ -45,3 +45,15 @@ it("survey controls never paint text with an on-solid foreground over a soft or 
   );
   expect(offenders).toEqual([]);
 });
+
+it('a matrix with narrowLayout="inline" lays the options of a row on one line only when narrow', () => {
+  const rules = read("components/inputs/KapiMatrix.css");
+  const row = rules.find((r) => r.selector.endsWith(".kapi-matrix--narrow-inline .kapi-matrix__row"));
+  // Inside the container query: at full width the matrix stays a table.
+  expect(row?.context).toContain("max-width: 599px");
+  expect(row?.props.get("display")?.value).toBe("flex");
+  expect(row?.props.get("flex-wrap")?.value).toBe("wrap");
+  const cell = rules.find((r) => r.selector.endsWith(".kapi-matrix--narrow-inline .kapi-matrix__cell"));
+  // Each option keeps a touch target wide; past that the row wraps instead of overflowing.
+  expect(cell?.props.get("min-width")?.value).toBe("var(--kapi-tap)");
+});
