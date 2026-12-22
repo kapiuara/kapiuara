@@ -36,6 +36,11 @@ mismo. Un elemento de una sección repetida que no dejó ninguna respuesta váli
 | `file.json`         |    14 | Archivos adjuntos: cantidad, tamaño y qué datos se guardan.               |
 | `consent.json`      |     7 | Consentimiento.                                                           |
 | `extras.json`       |    16 | Ordenar con máximo, fechas con límites, matriz múltiple, mezcla y textos. |
+| `unicode.json`      |     9 | Recortar y comparar textos como Go: espacios de Unicode y minúsculas.     |
+| `matrix.json`       |     2 | Una matriz obligatoria a medias, y qué da volver a evaluar lo limpio.     |
+
+Son 155 casos. Los 144 de los primeros siete archivos son los de la 0.1.0 y no cambian nunca;
+`unicode.json` y `matrix.json` llegaron en la 0.2.0.
 
 El test `src/contract.test.ts` fija esas cantidades: un caso que desaparece lo pone en rojo.
 
@@ -45,6 +50,15 @@ El test `src/contract.test.ts` fija esas cantidades: un caso que desaparece lo p
   `is_not` incluido.
 - Los textos se comparan sin espacios a los costados y sin distinguir mayúsculas. `value` siempre es
   texto: `"yes"`/`"no"`, `"8"`, `"2026-03-01"`, el id de una opción.
+- **«Espacio» y «minúscula» son los de Go** (`strings.TrimSpace` y `strings.ToLower`), al limpiar un
+  texto y al compararlo con el `value` de una regla. Los espacios son los de `unicode.IsSpace`:
+  U+0009 a U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 a U+200A, U+2028, U+2029, U+202F, U+205F y
+  U+3000. U+FEFF **no** es un espacio y se conserva. Las minúsculas se sacan letra por letra: una
+  `Σ` al final de una palabra da `σ` (no `ς`) y `İ` (U+0130) da `i`, sin punto combinable. Un backend
+  en otro lenguaje tiene que usar esa misma lista y no el recorte ni las minúsculas de su biblioteca
+  estándar (`trim()` y `toLowerCase()` de JavaScript difieren en esos cuatro casos).
+- Una matriz obligatoria con filas sin responder da `incomplete` y no se guarda, así que volver a
+  evaluar `cleaned` da `required`.
 - Un valor numérico de condición es un decimal con punto (`-2`, `7.5`, `1e3`). Con cualquier otra
   cosa la condición es falsa.
 - Los largos se cuentan en puntos de código Unicode, no en unidades UTF-16: 500 para `short_text` y

@@ -51,6 +51,9 @@ const ROOT_ONLY_RUNTIME_API: string[] = [
   "KapiQuestionnaireRunner",
   "KapiQuestionnaireCover",
   "KapiQuestionnaireStatus",
+  // El paso controlado y el envío que falla con texto propio
+  "KAPI_QUESTIONNAIRE_COVER_STEP",
+  "KapiQuestionnaireSubmitError",
   // Borrador
   "useQuestionnaireDraft",
   // Textos y estados

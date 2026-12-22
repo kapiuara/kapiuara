@@ -1,9 +1,34 @@
 # Changelog — @kapiuara/forms
 
-## 0.1.1 — 2026-12-22
+## 0.2.0 — 2026-12-22
 
-Cierra las observaciones que quedaron abiertas de la 0.1.0. Los 144 casos de contrato de la 0.1.0
-siguen iguales, byte por byte; hay 11 nuevos.
+El recorrido se deja llevar desde afuera (el paso, los errores de una API, el texto del envío
+fallido) y se cierran las observaciones que quedaron abiertas de la 0.1.0. Sin las props nuevas, el
+recorrido se comporta como en la 0.1.0. Los 144 casos de contrato de la 0.1.0 siguen iguales, byte
+por byte; hay 11 nuevos.
+
+### Agregado
+
+- **El paso controlado**: `step` / `defaultStep` / `onStepChange` en `KapiQuestionnaireRunner`. El
+  paso es un número que se puede escribir en una URL (`-1` la portada, `0` el primer paso, el que
+  sigue al último la revisión), así el botón Atrás vuelve al paso anterior y un borrador se retoma
+  donde quedó. Un paso pedido más allá del primero incompleto se recorta a ese, y el recorte se
+  avisa. `onStepChange` recibe además la clave estable del paso (`seccion`, `seccion.pregunta`,
+  `@elemento`) y el motivo del cambio (`navigation`, `clamp`, `shift`, `errors`). Exporta
+  `KAPI_QUESTIONNAIRE_COVER_STEP` y los tipos `KapiQuestionnaireStepChange` y
+  `KapiQuestionnaireStepReason`.
+- **Errores de afuera**: `errors` (`KapiQuestionnaireError`: `{ sectionId, elementId?, questionId,
+message }`) y `onErrorsChange`. Cuando llegan, por ejemplo de una API que respondió 422, el
+  recorrido va al paso del primero, muestra cada mensaje en su campo y en el resumen, que toma el
+  foco, y lo quita cuando la persona cambia esa respuesta. Los de una pregunta oculta o que no
+  existe se ignoran.
+- **El texto del envío fallido**: `onSubmit` puede rechazar con un `KapiQuestionnaireSubmitError`,
+  cuyo mensaje reemplaza el texto del aviso, y la prop `submitError` deja que lo ponga la app.
+  Cualquier otro rechazo muestra el texto de siempre.
+- Al volver a la portada (con `step`), el foco va a su encabezado.
+- Casos de contrato: `unicode.json` (9) y `matrix.json` (2). Son 155 en total.
+- El README trae la tabla de los códigos de `validateQuestionnaire`, y el demo lleva el paso en la
+  URL y simula un 422.
 
 ### Cambiado
 
@@ -33,11 +58,6 @@ siguen iguales, byte por byte; hay 11 nuevos.
 - El campo de «Otro» del recorrido cortaba el texto a 500 unidades UTF-16 y no a 500 puntos de
   código, que es lo que admite el evaluador: 300 emoji no entraban. Ya no usa el `maxLength` nativo.
 
-### Agregado
-
-- Casos de contrato: `unicode.json` (9) y `matrix.json` (2). Son 155 en total.
-- El README trae la tabla de los códigos de `validateQuestionnaire`.
-
 ### Sin cambios, y documentado
 
 - Una matriz obligatoria a medias da `incomplete` y no se guarda, así que volver a evaluar `cleaned`
@@ -46,7 +66,7 @@ siguen iguales, byte por byte; hay 11 nuevos.
 
 ## 0.1.0 — 2026-12-22
 
-**Sin publicar todavía.** La versión tiene dos mitades: la lógica (`@kapiuara/forms/logic`) y el
+La versión tiene dos mitades: la lógica (`@kapiuara/forms/logic`) y el
 recorrido en React (la raíz del paquete).
 
 ### Agregado

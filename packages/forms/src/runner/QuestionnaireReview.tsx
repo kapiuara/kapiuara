@@ -34,8 +34,8 @@ type QuestionnaireReviewProps = {
   tx: KapiQuestionnaireLabels;
   /** Se está enviando: nada se puede tocar. */
   busy: boolean;
-  /** El último envío falló. */
-  failed: boolean;
+  /** El texto del aviso de envío fallido, o `null` si no hay nada que avisar. */
+  failure: ReactNode;
   /** Ref al encabezado, que recibe el foco al llegar. */
   headingRef: Ref<HTMLElement>;
   /** Vuelve al último paso. */
@@ -75,7 +75,7 @@ export const QuestionnaireReview = ({
   sections,
   tx,
   busy,
-  failed,
+  failure,
   headingRef,
   onPrevious,
   onSubmit,
@@ -113,9 +113,9 @@ export const QuestionnaireReview = ({
         )}
       </KapiCard>
     ))}
-    {failed && (
+    {failure !== undefined && failure !== null && failure !== false && (
       <KapiAlert tone="danger" title={tx.submitErrorTitle}>
-        {tx.submitErrorDescription}
+        {failure}
       </KapiAlert>
     )}
     <KapiCluster justify="between">

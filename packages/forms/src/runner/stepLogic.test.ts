@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampFormStep,
   displayNumbers,
   firstStepWithErrors,
   formStepErrors,
   formStepKey,
   locateFormStep,
   orderFormSteps,
+  publicStepKey,
   stepPercent
 } from "./stepLogic";
 import type { KapiFormError, KapiFormStep, KapiQuestionnaire } from "../model";
@@ -216,5 +218,60 @@ describe("stepPercent", () => {
     expect(stepPercent(4, 4)).toBe(100);
     expect(stepPercent(9, 4)).toBe(100);
     expect(stepPercent(0, 0)).toBe(0);
+  });
+});
+
+describe("publicStepKey", () => {
+  const step = (questionIds: string[], elementId: string | null = null): KapiFormStep => ({
+    sectionId: "datos",
+    elementId,
+    notApplicable: false,
+    questionIds
+  });
+
+  it("names a section step by its section, and adds the element when the section repeats", () => {
+    expect(publicStepKey(step(["a", "b"]), "section")).toBe("datos");
+    expect(publicStepKey(step(["a", "b"], "ventas"), "section")).toBe("datos@ventas");
+  });
+
+  it("adds the question in question mode, before the element", () => {
+    expect(publicStepKey(step(["a"]), "question")).toBe("datos.a");
+    expect(publicStepKey(step(["a"], "v@1.2"), "question")).toBe("datos.a@v@1.2");
+    // A skipped element keeps a step without questions.
+    expect(publicStepKey(step([], "ventas"), "question")).toBe("datos@ventas");
+  });
+});
+
+describe("clampFormStep", () => {
+  const bounds = { count: 3, firstIncomplete: -1, cover: true, review: true };
+
+  it("leaves a step it can show as it is", () => {
+    expect([-1, 0, 2, 3].map((n) => clampFormStep(n, bounds))).toEqual([-1, 0, 2, 3]);
+  });
+
+  it("never goes past the first incomplete step", () => {
+    expect(clampFormStep(3, { ...bounds, firstIncomplete: 1 })).toBe(1);
+    expect(clampFormStep(1, { ...bounds, firstIncomplete: 1 })).toBe(1);
+    expect(clampFormStep(0, { ...bounds, firstIncomplete: 1 })).toBe(0);
+  });
+
+  it("stops at the review, or at the last step without one", () => {
+    expect(clampFormStep(Infinity, bounds)).toBe(3);
+    expect(clampFormStep(9, { ...bounds, review: false })).toBe(2);
+  });
+
+  it("stops at the cover, or at the first step without one", () => {
+    expect(clampFormStep(-5, bounds)).toBe(-1);
+    expect(clampFormStep(-1, { ...bounds, cover: false })).toBe(0);
+  });
+
+  it("reads a fraction down and anything that is not a number as the start", () => {
+    expect(clampFormStep(1.9, bounds)).toBe(1);
+    expect(clampFormStep(Number.NaN, bounds)).toBe(-1);
+    expect(clampFormStep(Number.NaN, { ...bounds, cover: false })).toBe(0);
+  });
+
+  it("with no steps there is nothing after the first", () => {
+    expect(clampFormStep(4, { ...bounds, count: 0 })).toBe(0);
   });
 });
