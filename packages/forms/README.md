@@ -411,7 +411,9 @@ que no se deduce de leerlas:
   «Editar» por sección que vuelve a ella. Con `review={false}` el último paso envía.
 - **Enviar.** Si `onSubmit` devuelve una promesa, los botones quedan deshabilitados y «Enviar»
   ocupado hasta que termine. Si la promesa falla, aparece un aviso y las respuestas quedan como
-  estaban. `submitting` hace lo mismo desde afuera.
+  estaban. `submitting` hace lo mismo desde afuera. Un `onSubmit` que NO devuelve una promesa (un
+  `mutate()` que vuelve enseguida) no bloquea nada: en ese caso pasa `submitting`, o un segundo
+  clic lo llama otra vez.
 - **Archivos.** La subida es de la app: `onUpload(file, { questionId, sectionId, elementId })`
   devuelve los datos del archivo (`KapiFormFile`), que es lo único que se guarda en la respuesta.
   Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.

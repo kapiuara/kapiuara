@@ -21,6 +21,7 @@ export const ConstantSumQuestion = ({
     label={label}
     help={help}
     error={error}
+    errorAnnounce={false}
     required={required}
     disabled={disabled}
     options={question.options.map((option) => ({ id: option.id, label: text(option.label) }))}

@@ -43,6 +43,7 @@ export const MatrixQuestion = ({
     label,
     help: [help, scaleHelp].filter((part) => part !== undefined && part !== "").join(" ") || undefined,
     error,
+    errorAnnounce: false,
     required,
     disabled,
     rows,

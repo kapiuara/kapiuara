@@ -16,6 +16,7 @@ marca qué ya está hecho.
 - [`../packages/ui/docs/personalizar.md`](../packages/ui/docs/personalizar.md) — cómo personalizar la librería sin pelear su CSS.
 - [`../packages/tokens/README.md`](../packages/tokens/README.md) — `@kapiuara/tokens`, la fuente única de los design tokens.
 - [`../packages/access/README.md`](../packages/access/README.md) — `@kapiuara/access`, el motor de permisos headless.
+- [`../packages/forms/README.md`](../packages/forms/README.md) — `@kapiuara/forms`, el motor de cuestionarios y su recorrido.
 - [`../packages/ui/RELEASE.md`](../packages/ui/RELEASE.md) — cómo se publica una versión.
 - [`identidad.md`](./identidad.md) — qué hace que una pantalla se reconozca como kapiuara, medido sobre consumidores reales.
 - [`ux-guidelines/`](./ux-guidelines/README.md) — catálogo de pautas de UX (MIT, de UI UX Pro Max) y la auditoría de la librería contra ellas.

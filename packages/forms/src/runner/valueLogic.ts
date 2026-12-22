@@ -204,3 +204,16 @@ export const consentToValue = (accepted: boolean): KapiFormValue | undefined =>
 /** Lo que acepta una pregunta de archivo, como el atributo `accept`. */
 export const acceptAttribute = (accept: readonly string[] | undefined): string | undefined =>
   accept === undefined || accept.length === 0 ? undefined : accept.join(",");
+
+/** Tope de decimales que el campo de número conserva: más allá el número ya no es de una persona. */
+export const MAX_NUMBER_DECIMALS = 6;
+
+/**
+ * Decimales con los que se muestra un número: los que la persona escribió, hasta el tope. Así 30 se
+ * lee «30» y no «30,00», y 3,25 no se redondea a un entero.
+ */
+export const numberDecimals = (number: number | null | undefined): number => {
+  if (number == null || !Number.isFinite(number)) return 0;
+  const fixed = number.toFixed(MAX_NUMBER_DECIMALS).replace(/0+$/, "");
+  return fixed.length - fixed.indexOf(".") - 1;
+};

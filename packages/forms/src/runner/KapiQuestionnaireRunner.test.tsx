@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { KapiQuestionnaireRunner } from "../index";
-import type { KapiFormAnswers, KapiFormFile } from "../index";
+import type { KapiFormAnswers, KapiFormFile, KapiQuestionnaire } from "../index";
 import { axe } from "../test/axe";
 import { renderKapi } from "../test/renderKapi";
 import { AREAS, REPEATED, SHUFFLED, WALK, WITH_FILE } from "./runner.fixtures";
@@ -434,5 +434,76 @@ describe("KapiQuestionnaireRunner · archivos y tipos propios", () => {
     await user.click(screen.getByRole("button", { name: "Propio: 1. ¿Cómo te llamas?" }));
     expect(lastCall<KapiFormAnswers>(onChange)).toEqual({ answers: { nombre: { text: "Bea" } } });
     expect(screen.getByRole("radio", { name: "Sí" })).toBeInTheDocument();
+  });
+});
+
+describe("KapiQuestionnaireRunner · one announcement per step", () => {
+  const GROUPS: KapiQuestionnaire = {
+    schemaVersion: 1,
+    id: "groups",
+    title: "Grupos",
+    sections: [
+      {
+        id: "s1",
+        title: "Grupos",
+        questions: [
+          { id: "edad", type: "number", title: "Edad" },
+          {
+            id: "m",
+            type: "matrix",
+            title: "Matriz",
+            required: true,
+            rows: [{ id: "r1", label: "Fila" }],
+            options: [
+              { id: "c1", label: "Uno" },
+              { id: "c2", label: "Dos" }
+            ]
+          },
+          {
+            id: "r",
+            type: "ranking",
+            title: "Orden",
+            required: true,
+            options: [
+              { id: "a", label: "A" },
+              { id: "b", label: "B" }
+            ]
+          },
+          {
+            id: "c",
+            type: "constant_sum",
+            title: "Reparto",
+            required: true,
+            total: 100,
+            options: [
+              { id: "a", label: "A" },
+              { id: "b", label: "B" }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+
+  it("matrix, ranking and constant sum show their error without a second alert", async () => {
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner questionnaire={GROUPS} cover={false} onSubmit={() => {}} />
+    );
+    await user.click(screen.getByRole("button", { name: /Revisar|Siguiente|Enviar/ }));
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
+  it("a whole number reads back without decimals and a decimal one keeps them", async () => {
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner questionnaire={GROUPS} cover={false} onSubmit={() => {}} />
+    );
+    const age = screen.getByRole("textbox", { name: /Edad/ });
+    await user.type(age, "30");
+    await user.tab();
+    expect(age).toHaveValue("30");
+    await user.clear(age);
+    await user.type(age, "3,25");
+    await user.tab();
+    expect(age).toHaveValue("3,25");
   });
 });
