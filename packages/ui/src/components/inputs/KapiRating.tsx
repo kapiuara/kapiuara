@@ -6,9 +6,17 @@ import {
   type ReactNode,
   type Ref
 } from "react";
-import { Star } from "lucide-react";
+import { Annoyed, Frown, Laugh, Meh, Smile, Star, type LucideIcon } from "lucide-react";
 import "./inputsExtra.css";
-import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
+import {
+  faceFills,
+  faceIndex,
+  normalizeRating,
+  ratingFromKey,
+  ratingFromPointer,
+  ratingValueLabel,
+  starFills
+} from "./ratingLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -24,6 +32,9 @@ import type { KapiSize } from "../scaleLogic";
 
 /** Un paso de la escala compartida (estrellas de 12 · 16 · 22 · 30 · 40 px). */
 export type KapiRatingSize = KapiSize;
+
+/** Ícono de cada valor: estrellas que se llenan hasta el valor, o caritas de la más triste a la más feliz. */
+export type KapiRatingIcon = "star" | "face";
 
 export type KapiRatingLabels = {
   /** Accessible name when there is no `aria-label`. */
@@ -57,8 +68,23 @@ export type KapiRatingProps = Omit<
   size?: KapiRatingSize | undefined;
   /** Deshabilita la interacción (se ve atenuado). */
   disabled?: boolean | undefined;
-  /** Allow half stars. */
+  /** Allow half stars. No se aplica con `icon="face"`: una carita se elige entera. */
   allowHalf?: boolean | undefined;
+  /**
+   * Ícono de cada valor. `"star"` llena las estrellas hasta el valor; `"face"` dibuja caritas
+   * repartidas sobre la escala (la más triste para el peor valor) y resalta sólo la elegida, todas
+   * del mismo color: pintarlas según el sentimiento sesgaría la respuesta. Con `"face"` se ignora
+   * `allowHalf`.
+   * @default "star"
+   */
+  icon?: KapiRatingIcon | undefined;
+  /**
+   * Rótulo de cada valor, del 1 al `max` (`["Muy insatisfecho", …, "Muy satisfecho"]`). Es el nombre
+   * accesible del valor (`aria-valuetext`, en lugar de «3 de 5») y se muestra junto al control el
+   * del valor elegido o el que está bajo el puntero. Son textos (no nodos) porque
+   * `aria-valuetext` sólo acepta texto. Un valor sin rótulo (0 o una media estrella) usa «N de M».
+   */
+  valueLabels?: readonly string[] | undefined;
   /** Accessible name; wins over `labels.rating` ("Calificación"). */
   "aria-label"?: string | undefined;
   /** Fixed copy (key `rating`). */
@@ -96,6 +122,9 @@ export type KapiRatingProps = Omit<
 
 const ICON_PX: Record<KapiRatingSize, number> = { xs: 12, sm: 16, md: 22, lg: 30, xl: 40 };
 
+/** Faces from the saddest to the happiest; `faceIndex` spreads them over the scale. */
+const FACES: readonly LucideIcon[] = [Frown, Annoyed, Meh, Smile, Laugh];
+
 /** Wrapper classes. Pure and exported. */
 export const ratingClasses = ({
   size = "md",
@@ -122,7 +151,7 @@ export const ratingClasses = ({
     .join(" ");
 
 /**
- * Star rating. Controlled with `value` or uncontrolled with `defaultValue`. With `onChange` (or
+ * Star (or face, with `icon="face"`) rating. Controlled with `value` or uncontrolled with `defaultValue`. With `onChange` (or
  * uncontrolled with `defaultValue`) it is a keyboard-operable slider
  * (arrows, Home, End; click or hover-preview with the mouse; clicking the current
  * value clears it). Otherwise it is a read-only image.
@@ -136,7 +165,9 @@ export const KapiRating = ({
   max = 5,
   size = "md",
   disabled = false,
-  allowHalf = false,
+  allowHalf: allowHalfProp = false,
+  icon = "star",
+  valueLabels,
   className,
   classNames,
   labels,
@@ -155,6 +186,9 @@ export const KapiRating = ({
   ...rest
 }: KapiRatingProps) => {
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
+  const faces = icon === "face";
+  // A face is chosen whole: halves only make sense for stars.
+  const allowHalf = allowHalfProp && !faces;
   const own = useOwnField({
     id,
     label,
@@ -188,8 +222,15 @@ export const KapiRating = ({
   const current = normalizeRating(value, max, allowHalf);
   const hidden = name ? <input type="hidden" name={name} value={current} disabled={disabled} /> : null;
   const shown = editable && hover !== null ? hover : current;
-  const fills = starFills(shown, max, allowHalf);
+  const fills = faces ? faceFills(shown, max) : starFills(shown, max, allowHalf);
   const px = ICON_PX[size];
+  const valueText = ratingValueLabel(valueLabels, current) ?? `${current} ${tx.of} ${max}`;
+  // Visible hint: the label under the pointer, else the chosen one. The slider already announces it.
+  const hint = valueLabels ? (
+    <span {...slot(RATING_SLOTS, "hint", classNames)} aria-hidden="true">
+      {ratingValueLabel(valueLabels, shown)}
+    </span>
+  ) : null;
 
   const pointerValue = (e: MouseEvent<HTMLSpanElement>, index: number) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -207,6 +248,15 @@ export const KapiRating = ({
     if (next !== current) setValue(next);
   };
 
+  const glyph = (i: number) => {
+    if (!faces)
+      return (
+        <Star size={px} strokeWidth={2} {...slot(RATING_SLOTS, "base", classNames)} aria-hidden="true" />
+      );
+    const Face = FACES[faceIndex(i, max, FACES.length)] ?? Meh;
+    return <Face size={px} strokeWidth={2} {...slot(RATING_SLOTS, "base", classNames)} aria-hidden="true" />;
+  };
+
   const stars = fills.map((fill, i) => (
     <span
       key={i}
@@ -222,8 +272,8 @@ export const KapiRating = ({
           : undefined
       }
     >
-      <Star size={px} strokeWidth={2} {...slot(RATING_SLOTS, "base", classNames)} aria-hidden="true" />
-      {fill !== "empty" && (
+      {glyph(i)}
+      {!faces && fill !== "empty" && (
         <span {...slot(RATING_SLOTS, "fill", classNames)} style={{ width: fill === "half" ? "50%" : "100%" }}>
           <Star size={px} strokeWidth={2} fill="currentColor" aria-hidden="true" />
         </span>
@@ -242,9 +292,10 @@ export const KapiRating = ({
         aria-describedby={describedBy}
         className={cls}
         role="img"
-        aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}
+        aria-label={`${ariaLabel}: ${valueText}`}
       >
         {stars}
+        {hint}
         {hidden}
       </div>
     );
@@ -261,12 +312,13 @@ export const KapiRating = ({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={current}
-      aria-valuetext={`${current} ${tx.of} ${max}`}
+      aria-valuetext={valueText}
       aria-readonly={readOnly || undefined}
       onKeyDown={onKeyDown}
       onMouseLeave={() => setHover(null)}
     >
       {stars}
+      {hint}
       {hidden}
     </div>
   );

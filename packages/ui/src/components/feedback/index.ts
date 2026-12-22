@@ -52,6 +52,13 @@ export type { KapiProgressClassNames, KapiProgressProps, KapiProgressSize } from
 export { formatPercent } from "./progressLogic";
 export type { KapiProgressTone } from "./progressLogic";
 export { DEFAULT_EMPTY_LABELS, KapiEmpty } from "./KapiEmpty";
+export { DEFAULT_ERROR_SUMMARY_LABELS, KapiErrorSummary } from "./KapiErrorSummary";
+export type {
+  KapiErrorSummaryClassNames,
+  KapiErrorSummaryItem,
+  KapiErrorSummaryLabels,
+  KapiErrorSummaryProps
+} from "./KapiErrorSummary";
 export type { KapiEmptyClassNames, KapiEmptyLabels, KapiEmptyProps, KapiEmptyTone } from "./KapiEmpty";
 export { KapiCountdown } from "./KapiCountdown";
 export type { KapiCountdownClassNames, KapiCountdownProps } from "./KapiCountdown";

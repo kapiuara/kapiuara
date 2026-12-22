@@ -1358,7 +1358,37 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   rating: {
     star: "kapi-rating__star",
     base: "kapi-rating__base",
-    fill: "kapi-rating__fill"
+    fill: "kapi-rating__fill",
+    hint: "kapi-rating__hint"
+  },
+  scale: {
+    root: "kapi-scale",
+    list: "kapi-scale__list",
+    point: "kapi-scale__point",
+    input: "kapi-scale__input",
+    mark: "kapi-scale__mark",
+    text: "kapi-scale__text",
+    ends: "kapi-scale__ends",
+    start: "kapi-scale__start",
+    end: "kapi-scale__end"
+  },
+  choiceList: {
+    root: "kapi-choicelist",
+    options: "kapi-choicelist__options",
+    option: "kapi-choicelist__option",
+    media: "kapi-choicelist__media",
+    other: "kapi-choicelist__other",
+    hint: "kapi-choicelist__hint"
+  },
+  errorSummary: {
+    root: "kapi-error-summary",
+    title: "kapi-error-summary__title",
+    count: "kapi-error-summary__count",
+    list: "kapi-error-summary__list",
+    item: "kapi-error-summary__item",
+    link: "kapi-error-summary__link",
+    label: "kapi-error-summary__label",
+    message: "kapi-error-summary__msg"
   },
   searchChip: {
     icon: "kapi-searchchip__icon",
@@ -1375,7 +1405,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
   slider: {
     head: "kapi-slider__head",
     value: "kapi-slider__value",
-    input: "kapi-slider__input"
+    input: "kapi-slider__input",
+    ends: "kapi-slider__ends",
+    end: "kapi-slider__end"
   },
   switch: {
     track: "kapi-switch__track",

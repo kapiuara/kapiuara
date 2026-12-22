@@ -73,6 +73,10 @@ import { KapiPinInput } from "./inputs/KapiPinInput";
 import { KapiPasswordRequirements } from "./inputs/KapiPasswordRequirements";
 import { passwordDigitRule, passwordMinLengthRule } from "./inputs/passwordRulesLogic";
 import { KapiRating } from "./inputs/KapiRating";
+import { KapiScale } from "./inputs/KapiScale";
+import { KapiChoiceList } from "./inputs/KapiChoiceList";
+import { KAPI_CHOICE_OTHER } from "./inputs/choiceListLogic";
+import { KapiErrorSummary } from "./feedback/KapiErrorSummary";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
 import { KapiSegmented } from "./inputs/KapiSegmented";
 import { KapiAccentPicker } from "./inputs/KapiAccentPicker";
@@ -2119,9 +2123,80 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   pinInput: (m) => ({
     renders: [{ ui: <KapiPinInput label="Código" length={4} classNames={m} /> }]
   }),
+  scale: (m) => ({
+    // Los rótulos por punto dibujan `text`; los extremos, `ends`/`start`/`end`.
+    renders: [
+      {
+        ui: (
+          <KapiScale
+            aria-label="Acuerdo"
+            points={[
+              { value: 1, label: "Nada" },
+              { value: 2, label: "Mucho" }
+            ]}
+            startLabel="Nada"
+            endLabel="Mucho"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  choiceList: (m) => ({
+    // La imagen dibuja `media`; «Otro» elegido, su campo (`other`); `max`, la ayuda (`hint`).
+    renders: [
+      {
+        ui: (
+          <KapiChoiceList
+            label="Medios"
+            multiple
+            max={2}
+            other
+            defaultValue={[KAPI_CHOICE_OTHER]}
+            options={[
+              {
+                id: "a",
+                label: "Radio",
+                image: { src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", alt: "Radio" }
+              }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  errorSummary: (m) => ({
+    // `label` es opcional por error: con él se dibuja esa parte.
+    renders: [
+      {
+        ui: (
+          <>
+            <KapiErrorSummary
+              errors={[{ id: "nombre", label: "Nombre", message: "Completa el nombre" }]}
+              classNames={m}
+            />
+            <input id="nombre" aria-label="Nombre" />
+          </>
+        )
+      }
+    ]
+  }),
   rating: (m) => ({
     // `fill` sólo existe en las estrellas llenas: con 0 no hay ninguna.
-    renders: [{ ui: <KapiRating aria-label="Calificación" value={3} classNames={m} /> }]
+    // `hint` sólo con `valueLabels`.
+    renders: [
+      {
+        ui: (
+          <KapiRating
+            aria-label="Calificación"
+            value={3}
+            valueLabels={["Mal", "Regular", "Bien", "Muy bien", "Excelente"]}
+            classNames={m}
+          />
+        )
+      }
+    ]
   }),
   searchChip: (m) => ({
     // El botón de limpiar aparece sólo con valor.
@@ -2149,7 +2224,21 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
   }),
   slider: (m) => ({
     // La fila de arriba existe con `label` o con `showValue`; el `<output>` sólo con `showValue`.
-    renders: [{ ui: <KapiSlider label="Zoom" showValue defaultValue={40} classNames={m} /> }]
+    // Los extremos (`ends`/`end`) sólo con `startLabel` o `endLabel`.
+    renders: [
+      {
+        ui: (
+          <KapiSlider
+            label="Zoom"
+            showValue
+            defaultValue={40}
+            startLabel="Poco"
+            endLabel="Mucho"
+            classNames={m}
+          />
+        )
+      }
+    ]
   }),
   switch: (m) => ({
     // Con `help`: `text` y `help` sólo existen cuando hay descripción, igual que en la casilla.

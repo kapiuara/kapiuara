@@ -156,8 +156,8 @@ export type {
 } from "./KapiSegmented";
 export { KapiTextarea } from "./KapiTextarea";
 export type { KapiTextareaFieldProps } from "./KapiTextarea";
-export { KapiSlider } from "./KapiSlider";
-export type { KapiSliderClassNames, KapiSliderProps, KapiSliderTone } from "./KapiSlider";
+export { KapiSlider, DEFAULT_SLIDER_LABELS } from "./KapiSlider";
+export type { KapiSliderClassNames, KapiSliderLabels, KapiSliderProps, KapiSliderTone } from "./KapiSlider";
 export { KapiNumberStepper, DEFAULT_NUMBER_STEPPER_LABELS } from "./KapiNumberStepper";
 export type {
   KapiNumberStepperBaseProps,
@@ -175,7 +175,30 @@ export type {
   KapiTagInputSize
 } from "./KapiTagInput";
 export { KapiRating, DEFAULT_RATING_LABELS } from "./KapiRating";
-export type { KapiRatingClassNames, KapiRatingLabels, KapiRatingProps, KapiRatingSize } from "./KapiRating";
+export type {
+  KapiRatingClassNames,
+  KapiRatingIcon,
+  KapiRatingLabels,
+  KapiRatingProps,
+  KapiRatingSize
+} from "./KapiRating";
+export { KapiScale } from "./KapiScale";
+export type { KapiScaleClassNames, KapiScalePoint, KapiScaleProps } from "./KapiScale";
+export { KapiChoiceList, DEFAULT_CHOICE_LIST_LABELS } from "./KapiChoiceList";
+export type {
+  KapiChoiceListBaseProps,
+  KapiChoiceListClassNames,
+  KapiChoiceListImage,
+  KapiChoiceListLabels,
+  KapiChoiceListMultiProps,
+  KapiChoiceListOption,
+  KapiChoiceListOther,
+  KapiChoiceListProps,
+  KapiChoiceListSingleProps,
+  KapiChoiceListValue
+} from "./KapiChoiceList";
+export { KAPI_CHOICE_OTHER, validateChoice } from "./choiceListLogic";
+export type { KapiChoiceInvalidReason, KapiChoiceOtherId, KapiChoiceValidation } from "./choiceListLogic";
 export { KapiAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./KapiAutocomplete";
 export type {
   KapiAutocompleteClassNames,

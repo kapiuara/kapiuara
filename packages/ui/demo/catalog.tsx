@@ -32,6 +32,7 @@ const MarcoInstitucionalDemo = view(() => import("./views/MarcoInstitucionalDemo
 const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
 const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
+const SurveyDemo = view(() => import("./views/SurveyDemo"), "SurveyDemo");
 const DialogsDemo = view(() => import("./views/DialogsDemo"), "DialogsDemo");
 const SplitModalDemo = view(() => import("./views/SplitModalDemo"), "SplitModalDemo");
 const PopoversDemo = view(() => import("./views/PopoversDemo"), "PopoversDemo");
@@ -159,6 +160,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "campos", label: "Inputs", render: () => <InputsDemo /> },
       { id: "validacion", label: "Errores de campo", render: () => <FieldErrorDemo /> },
       { id: "grupo", label: "Grupo de inputs", render: () => <InputGroupDemo /> },
+      { id: "encuesta", label: "Encuesta", render: () => <SurveyDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },
       { id: "busqueda-facetada", label: "Búsqueda facetada", render: () => <FacetedSearchDemo /> },

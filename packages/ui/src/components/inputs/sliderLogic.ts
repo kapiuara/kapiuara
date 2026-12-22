@@ -25,3 +25,24 @@ export const percentOf = (value: number, min: number, max: number): number => {
   const pct = ((value - min) / (max - min)) * 100;
   return Math.min(100, Math.max(0, pct));
 };
+
+/**
+ * Keyboard step from `value` (the resting position of an unanswered slider), in logical LTR keys.
+ * Returns the snapped value, or null when the key is not handled.
+ */
+export const sliderKeyValue = (key: string, value: number, range: SliderRange): number | null => {
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowUp":
+      return clampToStep(value + range.step, range);
+    case "ArrowLeft":
+    case "ArrowDown":
+      return clampToStep(value - range.step, range);
+    case "Home":
+      return range.min;
+    case "End":
+      return clampToStep(range.max, range);
+    default:
+      return null;
+  }
+};

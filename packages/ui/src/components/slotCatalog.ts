@@ -169,6 +169,9 @@ import { NUMBER_STEPPER_SLOTS } from "./inputs/numberStepperSlots";
 import { PIN_INPUT_SLOTS } from "./inputs/pinInputSlots";
 import { PASSWORD_REQUIREMENTS_SLOTS } from "./inputs/passwordRulesSlots";
 import { RATING_SLOTS } from "./inputs/ratingSlots";
+import { SURVEY_SCALE_SLOTS } from "./inputs/surveyScaleSlots";
+import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
+import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
 import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 import { ACCENT_PICKER_SLOTS } from "./inputs/accentPickerSlots";
@@ -302,6 +305,9 @@ export const KAPI_SLOTS = {
   pinInput: PIN_INPUT_SLOTS.parts,
   passwordRequirements: PASSWORD_REQUIREMENTS_SLOTS.parts,
   rating: RATING_SLOTS.parts,
+  scale: SURVEY_SCALE_SLOTS.parts,
+  choiceList: CHOICE_LIST_SLOTS.parts,
+  errorSummary: ERROR_SUMMARY_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,
   segmented: SEGMENTED_SLOTS.parts,
   slider: SLIDER_SLOTS.parts,

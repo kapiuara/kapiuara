@@ -1,0 +1,61 @@
+/* KapiErrorSummary: the look of `KapiAlert tone="danger"` plus a danger rail, with its own list of links. */
+.kapi-error-summary {
+  border-radius: var(--kapi-radius-lg);
+  border: 1px solid var(--kapi-danger-border);
+  border-inline-start: 4px solid var(--kapi-danger);
+  background: var(--kapi-danger-bg);
+  padding: 13px 15px;
+  color: var(--kapi-ink);
+}
+.kapi-error-summary:focus {
+  outline: none;
+  box-shadow: var(--kapi-ring-danger);
+}
+.kapi-error-summary__title {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--kapi-fs-md);
+  line-height: 1.3;
+  color: var(--kapi-ink);
+}
+.kapi-error-summary__count {
+  margin: var(--kapi-space-1) 0 0;
+  font-weight: 600;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink-3);
+}
+.kapi-error-summary__list {
+  margin: var(--kapi-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--kapi-space-2);
+}
+.kapi-error-summary__link {
+  font-size: var(--kapi-fs-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--kapi-danger-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: var(--kapi-radius-xs);
+}
+.kapi-error-summary__link:hover {
+  text-decoration-thickness: 2px;
+}
+.kapi-error-summary__link:focus-visible {
+  outline: 2px solid var(--kapi-danger);
+  outline-offset: 2px;
+}
+.kapi-error-summary__label {
+  font-weight: 800;
+}
+.kapi-error-summary__label::after {
+  content: ": ";
+}
+.kapi-error-summary__item {
+  overflow-wrap: anywhere;
+}
+.kapi-error-summary__msg {
+  color: var(--kapi-ink);
+}

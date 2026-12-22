@@ -1,0 +1,173 @@
+/*
+ * KapiScale: NPS, escala de acuerdo y diferencial semántico.
+ *
+ * Todos los puntos se ven iguales y sólo el elegido lleva el primario: no hay color por valor ni por
+ * tramo (los tramos de un NPS son un dato del análisis, no algo que vea quien responde).
+ *
+ * Dos formas, por la clase de la raíz:
+ * - `--compact` (sin rótulo por punto): cajas con el valor, todas del mismo lado, en UNA fila (grilla
+ *   de columnas implícitas). Cada caja mide el alto de un control y, si la fila no alcanza, todas
+ *   achican por igual hasta 24px (`minmax(--kapi-space-12, …)`): nunca baja una sola caja a otra línea ni una queda más grande que las
+ *   demás. 0–10 entra en 304px; el área táctil invisible completa el objetivo.
+ * - `--points` (rótulo por punto): columnas con marca y rótulo; cuando la propia escala es angosta
+ *   (container query sobre la raíz, no la ventana: una encuesta en un modal o en una columna también
+ *   lo es) pasa a lista vertical, una fila por punto con el alto de un control.
+ *
+ * El radio nativo queda invisible ENCIMA del punto: recibe el clic, el foco y las flechas.
+ */
+.kapi {
+  .kapi-scale {
+    container: kapi-scale / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-inline-size: 0;
+  }
+  .kapi-scale__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-2);
+    margin: 0;
+    padding: 0;
+  }
+  .kapi-scale__point {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-inline-size: 0;
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+  }
+  .kapi-scale__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .kapi-scale__mark {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--kapi-border-control);
+    background: var(--kapi-card);
+    color: var(--kapi-ink-2);
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease,
+      color var(--kapi-dur-fast) ease;
+  }
+
+  /* Compacta: una fila de cajas iguales; los extremos se alinean con la fila, no con el campo. */
+  .kapi-scale--compact {
+    /* Sin contención: con `inline-size` el contenido no cuenta para el ancho y la raíz colapsaba. La
+       consulta de contenedor sólo la usa la forma con rótulo por punto. */
+    container-type: normal;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+  .kapi-scale--compact .kapi-scale__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(var(--kapi-space-12), var(--kapi-ctl-h));
+  }
+  .kapi-scale--compact .kapi-scale__mark {
+    inline-size: 100%;
+    border-radius: var(--kapi-radius-sm);
+  }
+
+  /* Rótulo por punto: columnas con la marca redonda arriba y el rótulo abajo. */
+  .kapi-scale--points .kapi-scale__point {
+    flex: 1 1 0;
+    text-align: center;
+  }
+  .kapi-scale--points .kapi-scale__mark {
+    inline-size: var(--kapi-space-10);
+    border-radius: var(--kapi-radius-pill);
+  }
+  .kapi-scale__text {
+    font-size: var(--kapi-fs-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* Estados: iguales para todos los puntos. */
+  .kapi-scale__point:hover > .kapi-scale__input:not(:disabled) + .kapi-scale__mark {
+    border-color: var(--kapi-primary);
+  }
+  .kapi-scale__input:checked + .kapi-scale__mark {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-scale--points .kapi-scale__input:checked + .kapi-scale__mark {
+    box-shadow: inset 0 0 0 3px var(--kapi-card);
+  }
+  .kapi-scale__input:checked ~ .kapi-scale__text {
+    color: var(--kapi-ink);
+    font-weight: 700;
+  }
+  .kapi-scale__input:focus-visible + .kapi-scale__mark {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-scale[aria-invalid="true"] .kapi-scale__input:not(:checked) + .kapi-scale__mark {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-scale__point:has(> .kapi-scale__input:disabled) {
+    color: var(--kapi-muted);
+    cursor: not-allowed;
+  }
+  .kapi-scale__input:disabled + .kapi-scale__mark {
+    opacity: 0.4;
+  }
+
+  /* Extremos: bajo la fila, el inicial al principio y el final al final. */
+  .kapi-scale__ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-scale__start {
+    min-width: 0;
+    text-align: start;
+  }
+  .kapi-scale__end {
+    min-width: 0;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  /* Angosta con rótulo por punto: lista vertical, una fila por punto. */
+  @container kapi-scale (max-width: 559px) {
+    .kapi-scale--points > .kapi-scale__list {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+    .kapi-scale--points .kapi-scale__point {
+      flex: none;
+      flex-direction: row;
+      gap: var(--kapi-space-5);
+      min-height: var(--kapi-ctl-h);
+      text-align: start;
+    }
+  }
+
+  /* Táctil: el punto compacto conserva su tamaño y suma un área invisible de --kapi-tap. */
+  @media (pointer: coarse), (max-width: 768px) {
+    .kapi-scale__point::before {
+      content: "";
+      position: absolute;
+      /* Centrada sin lados físicos: cada lado se corre lo que falta para llegar a --kapi-tap. */
+      inset: min(0px, calc((100% - var(--kapi-tap)) / 2));
+    }
+  }
+}

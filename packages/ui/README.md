@@ -413,7 +413,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (34)
+### Campos (36)
 
 - **`KapiAccentPicker`** — La persona elige el color del sistema: el del sistema, uno de los doce presets o uno propio. En una raíz ocupa el lugar del `accent`: tiñe el fondo y se ajusta a AA; se guarda por `storageNamespace`.
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
@@ -440,11 +440,13 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiPinInput`** — Un código en cajas (segundo factor, SMS, PIN). Nombra cada caja («Dígito 3 de 6») y el grupo; pegar funciona desde cualquier caja y Backspace retrocede.
 - **`KapiPropsForm`** — Formulario generado desde un esquema que puede cambiar en vivo (el diálogo de «insertar bloque», la configuración de un plugin). Los valores se acomodan solos al esquema nuevo. `required` **marca, no valida**.
 - **`KapiRadio`** — Radio (`.kapi-check`).
-- **`KapiRating`** — Star rating.
+- **`KapiRating`** — Calificación con estrellas o, con `icon="face"`, con caritas del mismo color (no se tiñen por valor, para no sesgar la respuesta). `valueLabels` nombra cada valor («Muy insatisfecho»…) y muestra el del valor elegido o señalado.
+- **`KapiScale`** — Escala de encuesta: NPS (0–10), Likert o diferencial semántico. Un grupo de radios nativos: rótulo por punto o sólo en los extremos (`startLabel`/`endLabel`), sin color por valor ni por rango. Con rótulo por punto pasa a lista vertical en un ancho angosto (consulta de contenedor).
+- **`KapiChoiceList`** — Elección simple o múltiple en tarjetas (`KapiCheckCard`), con imagen opcional (alt obligatorio), opción «Otro» con su campo de texto, `min`/`max` en la múltiple (al llegar al máximo se bloquea el resto) y `columns`. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`).
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
 - **`KapiSegmented`** — Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex, flechas con vuelta, Home/End; l…
 - **`KapiSelect`** — Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA.
-- **`KapiSlider`** — Range slider of the design system.
+- **`KapiSlider`** — Deslizador. `startLabel`/`endLabel` rotulan los extremos; con `value`/`defaultValue` en `null` queda **sin responder** (sin valor marcado, `aria-valuetext` «Sin responder») hasta la primera interacción.
 - **`KapiSwitch`** — Interruptor (`.kapi-switch`).
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
 - **`KapiTurnstile`** — CAPTCHA de Cloudflare Turnstile (modo Managed). Carga `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` una sola vez por página, dibuja el widget y entrega el token con `onToken(token)`; `onExpire()` avisa que el token ya no vale y `onError(code?)` que falló. `theme="auto"` (default) sigue al tema de kapi; `language` es `"es"` por defecto. El widget ocupa todo el ancho del contenedor (`widgetSize="flexible"` por defecto, mínimo 300px; también `normal` y `compact`). Reserva el alto del widget (65px) para que la página no salte, y muestra un mensaje con «Reintentar» si el script no carga y otro si la verificación venció (`labels`: `region`, `loadError`, `retry`, `expired`). Para empezar otro desafío (un token se usa una sola vez): `handleRef.current.reset()` o cambiar `resetKey`; ambos limpian el mensaje de vencida o error. **La página necesita una CSP que permita `script-src` y `frame-src` para `https://challenges.cloudflare.com`**, y el token sólo prueba algo cuando tu servidor lo valida con Cloudflare (`siteverify`). Para probar sin red usa las claves de prueba de Cloudflare (`1x00000000000000000000AA` siempre pasa, `2x00000000000000000000AB` siempre falla, `3x00000000000000000000FF` fuerza el desafío interactivo).
@@ -616,9 +618,10 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiPdfPage`** — Una página de un visor de PDF: el `<canvas>` donde dibuja pdf.js y su capa de texto seleccionable.
 - **`KapiPerson`** — Una persona en una celda o una lista: avatar con iniciales (propias con `initials`), nombre y un detalle en gris.
 
-### Avisos (13)
+### Avisos (14)
 
 - **`KapiAlert`** — Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas. `neutral` es una nota que no es una novedad. `action` va en su caja (`.kapi-alert__action`) al lado del texto, y baja bajo el texto en un aviso de menos de 480px de ancho.
+- **`KapiErrorSummary`** — Resumen de errores al intentar avanzar en un formulario o un paso: un `alert` con un enlace por error que lleva el foco al campo (o al primer control de su grupo). Toma el foco al aparecer, así el lector de pantalla lo lee; sin errores no dibuja nada.
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.

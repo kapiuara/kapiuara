@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToStep, percentOf } from "./sliderLogic";
+import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
 
 const R = { min: 0, max: 100, step: 10 };
 
@@ -39,4 +39,18 @@ describe("percentOf", () => {
   it("degenerate range is 0", () => {
     expect(percentOf(5, 5, 5)).toBe(0);
   });
+});
+
+describe("sliderKeyValue", () => {
+  it("moves one step from the resting value, clamped", () => {
+    expect(sliderKeyValue("ArrowRight", 0, R)).toBe(10);
+    expect(sliderKeyValue("ArrowUp", 0, R)).toBe(10);
+    expect(sliderKeyValue("ArrowLeft", 0, R)).toBe(0);
+    expect(sliderKeyValue("ArrowDown", 50, R)).toBe(40);
+  });
+  it("Home and End go to the ends", () => {
+    expect(sliderKeyValue("Home", 50, R)).toBe(0);
+    expect(sliderKeyValue("End", 50, R)).toBe(100);
+  });
+  it("ignores other keys", () => expect(sliderKeyValue("a", 0, R)).toBeNull());
 });

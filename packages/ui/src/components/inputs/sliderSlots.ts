@@ -7,10 +7,12 @@ import { defineSlots } from "../slotsLogic";
  * `className` del consumidor va al `<input type="range">` (el contenedor toma `fieldClassName`).
  *
  * `input` es el rango nativo: la pista y el pulgar son pseudo-elementos suyos, así que se retocan
- * desde ahí.
+ * desde ahí. `ends` es la fila de rótulos de los extremos y `end` cada rótulo (`--start` / `--end`).
  */
 export const SLIDER_SLOTS = defineSlots("slider", {
   head: "kapi-slider__head",
   value: "kapi-slider__value",
-  input: "kapi-slider__input"
+  input: "kapi-slider__input",
+  ends: "kapi-slider__ends",
+  end: "kapi-slider__end"
 } as const);

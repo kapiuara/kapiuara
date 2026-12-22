@@ -26,6 +26,7 @@ import type { KapiFacetedSearchLabels } from "../inputs/KapiFacetedSearch";
 import type { KapiSearchChipLabels } from "../inputs/KapiSearchChip";
 import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
+import type { KapiChoiceListLabels } from "../inputs/KapiChoiceList";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiPinInputLabels } from "../inputs/KapiPinInput";
 import type { KapiPasswordRequirementsLabels } from "../inputs/KapiPasswordRequirements";
@@ -112,6 +113,7 @@ export interface KapiLabelRegistry {
   appLauncher: KapiAppLauncherLabels;
   alert: KapiAlertLabels;
   empty: KapiEmptyLabels;
+  errorSummary: import("../feedback/KapiErrorSummary").KapiErrorSummaryLabels;
   spinner: KapiSpinnerLabels;
   shortcutsHelp: KapiShortcutsHelpLabels;
   viewport: KapiViewportLabels;
@@ -128,6 +130,7 @@ export interface KapiLabelRegistry {
   chatList: KapiChatListLabels;
   chatThread: KapiChatThreadLabels;
   checklist: KapiChecklistLabels;
+  choiceList: KapiChoiceListLabels;
   collapsiblePanel: KapiCollapsiblePanelLabels;
   commandPalette: KapiCommandPaletteLabels;
   commentComposer: KapiCommentComposerLabels;
@@ -174,6 +177,7 @@ export interface KapiLabelRegistry {
   productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
+  slider: import("../inputs/KapiSlider").KapiSliderLabels;
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;
   select: KapiSelectLabels;

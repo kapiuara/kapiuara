@@ -40,3 +40,20 @@ export const ratingFromKey = (key: string, value: number, max: number, allowHalf
       return null;
   }
 };
+
+/**
+ * Which of `count` faces (saddest first) draws value `index + 1` of a `max`-step scale: the faces
+ * are spread over the scale so the worst value gets the saddest face and the best the happiest.
+ */
+export const faceIndex = (index: number, max: number, count: number): number =>
+  max <= 1 ? Math.floor(count / 2) : Math.round((index * (count - 1)) / (max - 1));
+
+/** Faces are a single choice, not an amount: only the face of `value` is lit. */
+export const faceFills = (value: number, max: number): StarFill[] => {
+  const v = normalizeRating(value, max);
+  return Array.from({ length: max }, (_, i) => (v === i + 1 ? "full" : "empty"));
+};
+
+/** Label of a whole `value` (1-based) in `labels`, or undefined for 0, halves or a missing label. */
+export const ratingValueLabel = (labels: readonly string[] | undefined, value: number): string | undefined =>
+  labels && Number.isInteger(value) && value >= 1 ? labels[value - 1] : undefined;

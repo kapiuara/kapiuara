@@ -58,6 +58,7 @@ export {
   toastStore
 } from "./components/feedback/toastStore";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./components/feedback/tourLogic";
+export { KAPI_CHOICE_OTHER, validateChoice } from "./components/inputs/choiceListLogic";
 export { DEFAULT_CALENDAR_LABELS, DEFAULT_DATE_PATTERN } from "./components/inputs/datePickerLogic";
 export { parseDateRangeValue } from "./components/inputs/facetedSearchLogic";
 export {
