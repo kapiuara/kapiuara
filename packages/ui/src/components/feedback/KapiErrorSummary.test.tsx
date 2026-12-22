@@ -67,6 +67,20 @@ describe("KapiErrorSummary (DOM)", () => {
     expect(screen.getByRole("alert")).toHaveFocus();
   });
 
+  it("takes focus again on a new submit that still has errors", () => {
+    const { rerender } = renderKapi(<Form errors={ERRORS} />);
+    screen.getByRole("alert").blur();
+    rerender(<Form errors={[...ERRORS]} />);
+    expect(screen.getByRole("alert")).toHaveFocus();
+  });
+
+  it("keeps the focus where it is on a re-render with the same list", () => {
+    const { rerender } = renderKapi(<Form errors={ERRORS} />);
+    screen.getByRole("alert").blur();
+    rerender(<Form errors={ERRORS} />);
+    expect(screen.getByRole("alert")).not.toHaveFocus();
+  });
+
   it("does not take focus with focusOnMount={false}", () => {
     renderKapi(<KapiErrorSummary errors={ERRORS} focusOnMount={false} />);
     expect(screen.getByRole("alert")).not.toHaveFocus();

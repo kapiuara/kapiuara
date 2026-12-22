@@ -57,8 +57,9 @@ export type KapiErrorSummaryProps = Omit<
   /** Título del resumen. Sin la prop, el de `labels` («Revisa estos datos antes de seguir»). */
   title?: ReactNode;
   /**
-   * Al aparecer (o al pasar de cero errores a alguno), el resumen toma el foco para que el lector de
-   * pantalla lo lea.
+   * El resumen toma el foco para que el lector de pantalla lo lea: al aparecer y cada vez que llega
+   * una lista NUEVA con errores (un envío más que sigue fallando). Re-dibujar con la misma lista no
+   * mueve el foco.
    * @default true
    */
   focusOnMount?: boolean | undefined;
@@ -97,7 +98,7 @@ export const KapiErrorSummary = ({
 
   useEffect(() => {
     if (hasErrors && focusOnMount) rootRef.current?.focus();
-  }, [hasErrors, focusOnMount]);
+  }, [errors, hasErrors, focusOnMount]);
 
   if (!hasErrors) return null;
 

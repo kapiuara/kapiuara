@@ -132,7 +132,7 @@ export type KapiChoiceListBaseProps<Id extends string = string> = Omit<
   defaultOtherText?: string | undefined;
   /** Recibe el texto de «Otro» en cada cambio. */
   onOtherTextChange?: ((text: string) => void) | undefined;
-  /** Nombre para formularios nativos: cada opción envía su `id` con este nombre. */
+  /** Nombre para formularios nativos: cada opción envía su `id` con este nombre y el texto de «Otro» va como `<name>-other`. */
   name?: string | undefined;
   /** Deshabilita el grupo entero (cada opción también acepta `disabled`). */
   disabled?: boolean | undefined;
@@ -337,6 +337,7 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
                   <KapiInput
                     ref={otherInputRef}
                     aria-label={otherName}
+                    {...(name === undefined ? {} : { name: `${name}-other` })}
                     value={otherText}
                     onChange={(event) => setOtherText(event.target.value)}
                     disabled={disabled}

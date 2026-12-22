@@ -218,3 +218,18 @@ describe("KapiChoiceList · field contract and images", () => {
     expect(screen.getByRole("group").className).toContain("kapi-choicelist--cols-2");
   });
 });
+
+describe("KapiChoiceList · native form", () => {
+  it("submits the «Otro» text under `<name>-other`", async () => {
+    const { user, container } = renderKapi(
+      <form>
+        <KapiChoiceList label="Fruta" name="fruta" options={FRUITS} other />
+      </form>
+    );
+    await user.click(screen.getByRole("radio", { name: "Otro" }));
+    await user.keyboard("Kiwi");
+    const data = new FormData(container.querySelector("form")!);
+    expect(data.get("fruta")).toBe(KAPI_CHOICE_OTHER);
+    expect(data.get("fruta-other")).toBe("Kiwi");
+  });
+});
