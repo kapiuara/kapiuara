@@ -1,5 +1,57 @@
-/* Menú contextual (`.kapi-ctxmenu`): estilos nuevos. Las bases viven en styles/kapi.css. Lo importa
+/* Menú contextual (`.kapi-ctxmenu`): la base y sus extras. Lo importa
    todo el que dibuja el bloque: KapiContextMenu, KapiMenuButton, KapiAccountMenu y `menuList`. */
+.kapi {
+  /* ---------- Menú contextual custom ---------- */
+  .kapi-ctxmenu {
+    position: fixed;
+    z-index: calc(var(--kapi-z-dropdown) + 1);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    box-shadow: var(--kapi-shadow-ctxmenu);
+    padding: var(--kapi-space-3);
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-ctxmenu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: var(--kapi-space-4) 11px;
+    border-radius: var(--kapi-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-ctxmenu__item:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-ctxmenu__item:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-ctxmenu__item.is-danger {
+    color: var(--kapi-danger);
+  }
+  /* Ítem actual (aria-current): color del sistema y una marca a la izquierda; sin fondo, así el hover y el
+     foco de teclado se siguen viendo encima. */
+  .kapi-ctxmenu__item.is-current {
+    color: var(--kapi-primary-ink);
+    box-shadow: inset 2px 0 0 var(--kapi-primary);
+  }
+  .kapi-ctxmenu__item svg {
+    flex: none;
+  }
+  .kapi-ctxmenu__sep {
+    height: 1px;
+    background: var(--kapi-divider);
+    margin: var(--kapi-space-2) var(--kapi-space-3);
+  }
+}
 
 /* Caja del menú de KapiMenuButton. Vive acá y no en KapiMenuButton.css porque el elemento lleva
    también `.kapi-ctxmenu`, con la que empata en especificidad: tiene que quedar ANTES de esa regla

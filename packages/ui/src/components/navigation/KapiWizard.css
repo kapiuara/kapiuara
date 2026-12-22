@@ -1,5 +1,5 @@
 /*
- * Cabecera compacta de `KapiWizard` (la base del asistente vive en `styles/kapi.css`).
+ * Cabecera compacta de `KapiWizard` (la base del asistente va primero, en esta misma hoja).
  *
  * Seis títulos en 390px se pegaban entre sí («AcadémicaDocumentación…») y el último quedaba cortado.
  * En angosto la lista se cambia por «Paso 2 de 6 · Título» y una barra de avance. En horizontal decide
@@ -8,6 +8,186 @@
  * corte con el que la base ya apila el riel.
  */
 .kapi {
+  /* ---------- Wizard (pasos) ---------- */
+  .kapi-step__dot {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--kapi-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-xs);
+    background: var(--kapi-tab);
+    color: var(--kapi-muted);
+    flex: none;
+  }
+  .kapi-step__dot--on {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-step__dot--done {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+
+  .kapi-wz {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-8);
+  }
+  .kapi-wz__nav {
+    display: flex;
+    > :last-child {
+      margin-inline-start: auto;
+    }
+    border-top: 1px solid var(--kapi-divider);
+    padding-top: var(--kapi-space-7);
+  }
+  .kapi-wz--v {
+    flex-direction: row;
+    gap: var(--kapi-space-12);
+    align-items: flex-start;
+  }
+  .kapi-wz__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 200px;
+    flex: none;
+  }
+  .kapi-wz__vstep {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: var(--kapi-space-5) 11px;
+    border: none;
+    background: transparent;
+    border-radius: var(--kapi-radius-md);
+    cursor: pointer;
+    text-align: start;
+  }
+  .kapi-wz__vstep.is-on {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-wz__vlabel {
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-wz__vlabel b {
+    font-weight: 800;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink);
+  }
+  .kapi-wz__vlabel span {
+    font-weight: 600;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-ink-3);
+  }
+  .kapi-wz__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-8);
+  }
+  /* Angosto: el wizard vertical se apila; los pasos pasan a una fila con scroll horizontal. */
+  @media (max-width: 768px) {
+    .kapi-wz--v {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--kapi-space-8);
+    }
+    .kapi-wz--v .kapi-wz__rail {
+      flex-direction: row;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .kapi-wz--v .kapi-wz__vstep {
+      flex: none;
+    }
+  }
+
+  /* Stepper moderno (horizontal): círculos con anillo + líneas que se llenan */
+  .kapi-wz__steps {
+    display: flex;
+  }
+  .kapi-wz__step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    position: relative;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .kapi-wz__step::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 50%;
+    inset-inline-start: -50%;
+    height: 2.5px;
+    background: var(--kapi-divider);
+    border-radius: 2px;
+  }
+  .kapi-wz__step:first-child::before {
+    display: none;
+  }
+  .kapi-wz__step.is-on::before,
+  .kapi-wz__step.is-done::before {
+    background: var(--kapi-primary);
+  }
+  .kapi-wz__num {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    border: 2px solid var(--kapi-border);
+    color: var(--kapi-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    position: relative;
+    z-index: 1;
+    transition: all var(--kapi-dur-fast) ease;
+  }
+  .kapi-wz__step.is-on .kapi-wz__num {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    box-shadow: 0 0 0 4px var(--kapi-primary-soft);
+  }
+  .kapi-wz__step.is-done .kapi-wz__num {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-wz__st {
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+    text-align: center;
+  }
+  .kapi-wz__ss {
+    font-weight: 600;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-muted-2);
+    text-align: center;
+  }
+  .kapi-wz__step.is-on .kapi-wz__st,
+  .kapi-wz__step.is-done .kapi-wz__st {
+    color: var(--kapi-ink);
+  }
+  .kapi-wz__pane {
+    animation: kapi-fade-up var(--kapi-dur-base) ease;
+  }
+
   .kapi-wz__head {
     container: kapi-wz / inline-size;
   }

@@ -1,5 +1,20 @@
 .kapi {
-  /* ---------- KapiTimeline (puntos y conector: .kapi-tl-dot / .kapi-tl-line de kapi.css) ---------- */
+  /* ---------- Timeline (historial) ---------- */
+  .kapi-tl-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: var(--kapi-radius-pill);
+    margin-top: var(--kapi-space-2);
+    flex: none;
+  }
+  .kapi-tl-line {
+    flex: 1;
+    width: 2px;
+    background: var(--kapi-line);
+    margin: 3px auto 0;
+  }
+
+  /* ---------- KapiTimeline (puntos y conector: .kapi-tl-dot / .kapi-tl-line, arriba) ---------- */
   .kapi-timeline {
     display: flex;
     flex-direction: column;

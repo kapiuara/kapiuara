@@ -1,4 +1,66 @@
-/* Toasts: estilos nuevos (los base viven en styles/kapi.css). */
+/* Toasts: la caja, sus partes y los estilos por variante. */
+.kapi {
+  /* ---------- Toast (sistema 100% custom) ---------- */
+  .kapi-toast {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--kapi-card);
+    border: 1.5px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-surface);
+    box-shadow: var(--kapi-shadow-menu-lg);
+    padding: 11px 13px;
+    min-width: 260px;
+    max-width: 380px;
+    font-family: var(--kapi-font);
+  }
+  .kapi-toast__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--kapi-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .kapi-toast__msg {
+    flex: 1;
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
+    line-height: 1.35;
+  }
+  .kapi-toast__x {
+    border: none;
+    background: transparent;
+    color: var(--kapi-muted-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex: none;
+  }
+  .kapi-toast--in {
+    animation: kapi-toast-in var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-toast--out {
+    animation: kapi-toast-out var(--kapi-dur-fast) ease forwards;
+  }
+  .kapi-toasts {
+    position: fixed;
+    top: 16px;
+    inset-inline-end: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    z-index: var(--kapi-z-toast);
+    pointer-events: none;
+    max-width: 92vw;
+  }
+  .kapi-toasts > * {
+    pointer-events: auto;
+  }
+}
+
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }

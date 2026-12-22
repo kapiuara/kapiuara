@@ -1,5 +1,216 @@
-/* KapiTable: estilos nuevos (sorting, relleno de virtualización). Las bases viven en styles/kapi.css; los estados
-   indeterminado y deshabilitado del checkbox, en inputs/checkControl.css. */
+/* KapiTable: la base de la tabla (`.kapi-table2`, celdas, columnas fijas) y lo que va encima (sorting, relleno
+   de virtualización). Los estados indeterminado y deshabilitado del checkbox, en inputs/checkControl.css. */
+.kapi {
+  /* ---------- Tabla custom (columnas fijas + drag scroll) ---------- */
+  .kapi-tablewrap {
+    overflow: auto;
+    border-radius: var(--kapi-radius-lg);
+  }
+
+  /* Ancho de contenido, SIN estirar: las columnas se pegan prolijas (el stretch */
+  /* era lo que dejaba el hueco gigante en Persona). Las fijas quedan clavadas a */
+  /* su ancho (ver width/maxWidth en JS). Si hay más ancho que contenido, sobra a */
+  /* la derecha (prolijo), no gaps raros entre columnas. */
+  /* width:100% → la tabla llena el ancho. Todas las celdas nowrap (hugs al */
+  /* contenido); la columna marcada .is-flex lleva width:100% y absorbe TODO el */
+  /* sobrante, así se estira parejo sin dejar huecos entre columnas. */
+  .kapi-table2 {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    table-layout: auto;
+  }
+  .kapi-table2 th,
+  .kapi-table2 td {
+    /* La sangría sale del token: así `density` llega a las filas (ver tokens.css). */
+    padding: var(--kapi-row-y) var(--kapi-space-9);
+    text-align: start;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .kapi-table2 th.is-flex,
+  .kapi-table2 td.is-flex {
+    white-space: normal;
+  }
+  .kapi-table2 thead th {
+    position: sticky;
+    top: 0;
+    background: var(--kapi-card);
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kapi-muted-2);
+    z-index: 2;
+    border-bottom: 1px solid var(--kapi-divider);
+  }
+  .kapi-table2 td {
+    font-weight: 600;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+    background: var(--kapi-card);
+  }
+  /* Cebra, hover y selección de las filas: en `KapiTable.css`. */
+  .kapi-table2 .is-sticky {
+    position: sticky;
+    z-index: 1;
+  }
+  .kapi-table2 thead th.is-sticky {
+    z-index: 4;
+  }
+  /* Una sola sombra por borde fijo↔scroll: la dibuja la ÚLTIMA fija de la izquierda y la PRIMERA
+     de la derecha (o Acciones si no hay fijas a la derecha). Las del medio (y la col de checkbox) no,
+     así no se apilan degradados. Se prenden solo con contenido escondido debajo: el contenedor marca
+     `is-shaded-start` al scrollear desde la izquierda e `is-shaded-end` mientras queda contenido a la
+     derecha (`tableWrapClass`). */
+  .kapi-table2 td.is-sticky-last::after,
+  .kapi-table2 th.is-sticky-last::after,
+  .kapi-table2 td.is-sticky-first-right::after,
+  .kapi-table2 th.is-sticky-first-right::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-table2 td.is-sticky-last::after,
+  .kapi-table2 th.is-sticky-last::after {
+    inset-inline-end: 0;
+    background: linear-gradient(90deg, var(--kapi-edge-shade), transparent);
+  }
+  .kapi-table2 td.is-sticky-first-right::after,
+  .kapi-table2 th.is-sticky-first-right::after {
+    inset-inline-start: 0;
+    transform: translateX(calc(-100% * var(--kapi-inline-sign, 1)));
+    background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
+  }
+  .kapi-tablewrap.is-shaded-start .is-sticky-last::after,
+  .kapi-tablewrap.is-shaded-end .is-sticky-first-right::after,
+  .kapi-tablewrap.is-shaded-end .kapi-actcol:not(.is-joined)::after {
+    opacity: 1;
+  }
+
+  /* Virtualización: filas de altura fija */
+  .kapi-table2.is-virtual td {
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+  }
+
+  /* Copiar por celda (hover sobre la celda, estilo consulta) */
+  .kapi-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    max-width: 100%;
+  }
+  .kapi-cell__v {
+    min-width: 0;
+  }
+  .kapi-cell__copy {
+    opacity: 0;
+    border: none;
+    background: transparent;
+    color: var(--kapi-muted-2);
+    cursor: pointer;
+    display: flex;
+    padding: 3px;
+    border-radius: var(--kapi-radius-xs);
+    transition: opacity var(--kapi-dur-fast);
+    flex: none;
+  }
+  /* Se revela al pasar el mouse, al llegar con teclado y siempre en táctil (sin hover). */
+  .kapi-table2 td:hover .kapi-cell__copy,
+  .kapi-table2 td:focus-within .kapi-cell__copy,
+  .kapi-cell__copy:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .kapi-cell__copy {
+      opacity: 1;
+    }
+  }
+  .kapi-cell__copy:hover {
+    background: var(--kapi-surface);
+    color: var(--kapi-primary-ink);
+  }
+
+  /* Columna de acciones fija a la derecha (siempre visible) */
+  .kapi-actcol {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+  /* El `text-align` va con el elemento en el selector y NO suelto en `.kapi-actcol`, donde estaba
+     y no hacía nada: la regla base `.kapi-table2 th, .kapi-table2 td` lleva elemento + clase y le
+     gana a una clase sola. Las columnas normales se salvan porque el componente les escribe
+     `textAlign` INLINE desde su prop `align`; la de acciones es sintetizada y no tiene inline, así
+     que su cabecera quedaba a la izquierda mientras los botones iban a la derecha por el
+     `justify-content: flex-end` de `__in`. Medido en `data/personas-card`: la columna va de 1141 a
+     1236 y el botón «Ver» caía en 1186-1218 —a 18px del borde derecho— contra una cabecera que
+     arrancaba en 1159. Dos mecanismos distintos tirando para lados opuestos. */
+  .kapi-table2 th.kapi-actcol,
+  .kapi-table2 td.kapi-actcol {
+    text-align: end;
+  }
+  thead .kapi-actcol {
+    z-index: 4;
+  }
+  .kapi-actcol__in {
+    display: flex;
+    gap: var(--kapi-space-1);
+    justify-content: flex-end;
+  }
+  /* padding general = 18px lateral; en una col de 44px ahogaba al checkbox. */
+  .kapi-cbcol {
+    width: 46px;
+    min-width: 46px;
+    padding-inline: 0;
+    text-align: center;
+  }
+  .kapi-cbcol label {
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    width: 100%;
+  }
+  /* Cabecera con el menú de condiciones. Ancho = CHECKBOX_PRESETS_COL_WIDTH. El checkbox sigue centrado en
+     la columna (alineado con los de las filas) y el disparador se ancla al borde derecho de la celda. */
+  .kapi-cbcol--presets {
+    width: 80px;
+    min-width: 80px;
+  }
+  .kapi-cbcol--presets .kapi-menubtn {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: var(--kapi-space-2);
+    transform: translateY(-50%);
+  }
+  .kapi-cbcol--presets .kapi-btn {
+    min-width: 0;
+    padding: 0 var(--kapi-space-1);
+    gap: 0;
+  }
+  .kapi-table2 tbody tr.is-rowsel {
+    cursor: pointer;
+  }
+  .kapi-actcol::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: 14px;
+    transform: translateX(calc(-100% * var(--kapi-inline-sign, 1)));
+    pointer-events: none;
+    background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+}
 
 .kapi-table2 .kapi-table-pad {
   padding: 0;

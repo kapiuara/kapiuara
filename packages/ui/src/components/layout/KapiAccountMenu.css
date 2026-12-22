@@ -1,13 +1,174 @@
 /* KapiAccountMenu: los `items` propios usan el ítem de menú compartido (`.kapi-ctxmenu__item`); acá se
    le da la medida de las filas del menú de cuenta (`.kapi-acct__item`) para que no se note la diferencia.
-   La base de los dos vive en styles/kapi.css. */
+   La base de `.kapi-acct` va acá abajo; la de `.kapi-ctxmenu`, en overlays/KapiContextMenu.css. */
+.kapi {
+  /* ---------- Menú de cuenta ---------- */
+  .kapi-acct {
+    position: fixed;
+    inset-inline-start: 100px;
+    bottom: 16px;
+    width: 290px;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xl);
+    box-shadow: var(--kapi-shadow-acct);
+    overflow: hidden;
+    z-index: calc(var(--kapi-z-dropdown) + 1);
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+  }
+  /* Salida: useExitPresence mantiene montado el menú hasta el animationend de esta animación. */
+  .kapi-acct[data-closing] {
+    animation: kapi-fade-out var(--kapi-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
+  .kapi-acct__backdrop[data-closing] {
+    pointer-events: none;
+  }
+  /* Móvil (≤ 768px, mismo breakpoint que el shell): el rail es barra inferior, así que el menú
+     ocupa el ancho con márgenes laterales y se apoya encima de la barra (respeta el safe area). */
+  @media (max-width: 768px) {
+    .kapi-acct {
+      inset-inline-start: 8px;
+      inset-inline-end: 8px;
+      width: auto;
+      bottom: calc(var(--kapi-rail-bar-h) + 8px + env(safe-area-inset-bottom));
+      max-height: calc(100dvh - var(--kapi-rail-bar-h) - 16px - env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+  }
+  .kapi-acct__head {
+    padding: var(--kapi-space-7) var(--kapi-space-8);
+    border-bottom: 1px solid var(--kapi-divider);
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-acct__av {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    flex: none;
+  }
+  .kapi-acct__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    border: 0;
+    background: transparent;
+    border-radius: var(--kapi-radius-md);
+    font-weight: 700;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink-2);
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-acct__item:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-acct__item:focus-visible,
+  .kapi-acct__seg button:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-acct__item svg {
+    flex: none;
+  }
+  .kapi-acct__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--kapi-space-4) var(--kapi-space-6);
+  }
+  .kapi-acct__seg {
+    display: flex;
+    gap: 3px;
+    background: var(--kapi-tab);
+    padding: 3px;
+    border-radius: var(--kapi-radius-ctl-sm);
+  }
+  .kapi-acct__seg button {
+    font-weight: 700;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+    background: transparent;
+    border: 0;
+    padding: var(--kapi-space-2) 11px;
+    border-radius: var(--kapi-radius-inner);
+    cursor: pointer;
+  }
+  .kapi-acct__seg button.on {
+    color: var(--kapi-primary-ink);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-seg-acct);
+  }
+  .kapi-acct__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--kapi-z-dropdown);
+  }
+  .kapi-acct__who {
+    min-width: 0;
+  }
+  .kapi-acct__name {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-acct__mail {
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-acct__body {
+    padding: var(--kapi-space-3);
+  }
+  .kapi-acct__label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .kapi-acct__badge {
+    font-weight: 800;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-danger-fg);
+    background: var(--kapi-danger);
+    border-radius: var(--kapi-radius-pill);
+    padding: 1px 7px;
+  }
+  .kapi-acct__rowlabel {
+    font-weight: 700;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-acct__sep {
+    height: 1px;
+    background: var(--kapi-divider);
+    margin: var(--kapi-space-2) var(--kapi-space-4);
+  }
+  .kapi-acct__item--danger {
+    color: var(--kapi-danger);
+  }
+}
+
 .kapi .kapi-acct .kapi-ctxmenu__item {
   padding: var(--kapi-space-5) var(--kapi-space-6);
   gap: 11px;
   border-radius: var(--kapi-radius-md);
   font-size: var(--kapi-fs-md);
 }
-/* Un ítem con `href` o `render={<Link />}` es un `<a>`. El reset de `overlays.css` cuelga de
+/* Un ítem con `href` o `render={<Link />}` es un `<a>`. El reset de `overlays/KapiContextMenu.css` cuelga de
    `.kapi-ctxmenu`, y el menú de cuenta es `.kapi-acct`: sin esto quedaba subrayado. */
 .kapi .kapi-acct a.kapi-ctxmenu__item {
   text-decoration: none;

@@ -1,6 +1,36 @@
-/* KapiCheckCard radio — only what is not in kapi.css. */
+/* KapiCheckCard: the card and its radio box. The checkbox box is shared with KapiCheckbox and lives
+   in checkControl.css, which KapiCheckCard.tsx imports before this sheet. */
 .kapi {
-  /* ---------- CheckCard radio (la caja y el checkbox están en kapi.css) ---------- */
+  /* Checkbox / radio tipo caja (selectable card) */
+  .kapi-checkcard {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: var(--kapi-space-6) var(--kapi-space-7);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    cursor: pointer;
+    background: var(--kapi-card);
+    transition:
+      border-color var(--kapi-dur-fast),
+      background var(--kapi-dur-fast);
+  }
+  .kapi-checkcard--on {
+    border-color: var(--kapi-primary-ink);
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-checkcard__t {
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink);
+  }
+  .kapi-checkcard__s {
+    font-weight: 600;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-ink-3);
+  }
+
+  /* ---------- CheckCard radio (la caja está arriba; el checkbox, en checkControl.css) ---------- */
   .kapi-checkcard input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;
@@ -17,7 +47,7 @@
       background var(--kapi-dur-fast),
       border-color var(--kapi-dur-fast);
   }
-  /* Va acá y no sólo en kapi.css: la regla de arriba tiene la misma especificidad que
+  /* Va acá y no sólo en checkControl.css: la regla de arriba tiene la misma especificidad que
      `.kapi-checkcard input:checked` y esta hoja va después, así que le pisaba el fondo y el punto
      claro quedaba sobre la tarjeta. */
   .kapi-checkcard input[type="radio"]:checked {

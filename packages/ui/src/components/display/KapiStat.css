@@ -1,5 +1,19 @@
-/* ---------- KapiStat (sobre .kapi-statcard de kapi.css) ---------- */
+/* ---------- KapiStat (.kapi-statcard y sus partes) ---------- */
 .kapi {
+  .kapi-statcard {
+    padding: 15px var(--kapi-space-9);
+  }
+  .kapi-statcard__v {
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--kapi-ink);
+    margin-top: var(--kapi-space-2);
+  }
+  .kapi-statcard__n {
+    font-size: var(--kapi-fs-xs);
+    margin-top: var(--kapi-space-1);
+  }
+
   .kapi-statcard--icon {
     display: flex;
     align-items: center;

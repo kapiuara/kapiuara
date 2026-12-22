@@ -1,4 +1,73 @@
-/* KapiTour: estilos nuevos (los base viven en styles/kapi.css). */
+/* KapiTour: resaltado, burbuja y pie. */
+.kapi {
+  /* ---------- Tour (custom, sin librería) ---------- */
+  .kapi-tour {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--kapi-z-modal) + 10);
+    pointer-events: none;
+  }
+  .kapi-tour__hl {
+    position: fixed;
+    border-radius: var(--kapi-radius-lg);
+    box-shadow: 0 0 0 9999px var(--kapi-scrim-tour);
+    transition:
+      top var(--kapi-dur-fast) ease,
+      left var(--kapi-dur-fast) ease,
+      width var(--kapi-dur-fast) ease,
+      height var(--kapi-dur-fast) ease;
+  }
+  .kapi-tour__pop {
+    position: fixed;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xl);
+    box-shadow: var(--kapi-shadow-tour);
+    padding: var(--kapi-space-8) var(--kapi-space-9);
+    pointer-events: auto;
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-tour__title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--kapi-ink);
+    padding-inline-end: var(--kapi-space-11);
+  }
+  .kapi-tour__desc {
+    font-weight: 600;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-3);
+    line-height: 1.5;
+    margin: var(--kapi-space-3) 0 var(--kapi-space-6);
+  }
+  .kapi-tour__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kapi-tour__prog {
+    font-weight: 700;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-muted-2);
+  }
+  .kapi-tour__x {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    border: none;
+    background: transparent;
+    color: var(--kapi-muted-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .kapi-tour__x:focus-visible,
+  .kapi-tour__foot .kapi-btn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+}
+
 .kapi-tour__pop {
   max-width: calc(100vw - 24px);
   box-sizing: border-box;

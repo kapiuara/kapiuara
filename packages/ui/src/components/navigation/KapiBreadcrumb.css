@@ -1,4 +1,13 @@
 .kapi {
+  .kapi-breadcrumb {
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted-2);
+  }
+  .kapi-breadcrumb b {
+    color: var(--kapi-primary-ink);
+  }
+
   .kapi-breadcrumb .kapi-link {
     font-size: inherit;
     cursor: pointer;

@@ -1,4 +1,76 @@
 /* ---------- KapiShapeSheet ---------- */
+.kapi {
+  /* ---------- Shape sheet (container transform: el botón se transforma en panel) ---------- */
+  .kapi-shape {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary);
+    box-shadow: var(--kapi-shadow-shape);
+    overflow: hidden;
+    transition:
+      width var(--kapi-dur-slow) var(--kapi-ease),
+      height var(--kapi-dur-slow) var(--kapi-ease),
+      border-radius var(--kapi-dur-slow) var(--kapi-ease),
+      background var(--kapi-dur-base) ease,
+      box-shadow var(--kapi-dur-base) ease;
+  }
+  .kapi-shape--open {
+    border-radius: var(--kapi-radius);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-shape-open);
+    border: 1.5px solid var(--kapi-line);
+  }
+  .kapi-shape__fab {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--kapi-primary-fg);
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-shape__sheet {
+    position: absolute;
+    inset: 0;
+    padding: 15px var(--kapi-space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    transition: opacity var(--kapi-dur-base) ease 0.1s;
+  }
+  .kapi-shape__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kapi-shape__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-lg);
+    color: var(--kapi-ink);
+  }
+  .kapi-shape__close {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--kapi-radius-sm);
+    border: 1.5px solid var(--kapi-line);
+    background: var(--kapi-card);
+    color: var(--kapi-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .kapi-shape__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
 /* El panel recibe el foco al abrir si su contenido no tiene enfocables; sin anillo sobre el contenedor. */
 .kapi-shape__sheet:focus {
   outline: none;

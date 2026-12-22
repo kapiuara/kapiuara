@@ -2,6 +2,78 @@
    `kapi-ctxsearch--input`): la comparten `KapiContextPanel`, `KapiPanelGroup`, `MiniNavItem` y las
    piezas de `layout/KapiPanelParts`. La importa cada módulo que dibuja esas clases. */
 .kapi {
+  .kapi-ctxsearch {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    background: var(--kapi-soft);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-ctl-sm);
+    padding: var(--kapi-space-4) 11px;
+    color: var(--kapi-muted-2);
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-ctxitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px var(--kapi-space-6);
+    border-radius: var(--kapi-radius-ctl-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink-2);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: start;
+  }
+  /* El fondo del activo lo provee el indicador deslizante (.kapi-ctxlist__indicator);
+     el ítem sólo cambia color/peso. Unifica rail y panel con el mismo pill lavanda. */
+  .kapi-ctxitem--on {
+    background: transparent;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-ctxrec {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px var(--kapi-space-5);
+    border-radius: var(--kapi-radius-ctl-sm);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: start;
+  }
+  /* Recientes activo: mismo tratamiento que el ítem normal; el pill deslizante da el fondo. */
+  .kapi-ctxrec--on {
+    background: transparent;
+  }
+  .kapi-ctxrec__av {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--kapi-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10px;
+    flex: none;
+  }
+  .kapi-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-4);
+    background: var(--kapi-surface);
+    border-radius: var(--kapi-radius-md);
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    font-weight: 600;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+    line-height: 1.45;
+    margin-top: auto;
+  }
+
   /* Título de grupo entre los ítems de UNA lista: todos menos el primero llevan aire arriba. El
      primer hijo de la lista es la píldora del indicador, y el selector la salta. */
   .kapi-ctxlist > :not(.kapi-ctxlist__indicator) ~ .kapi-ct {

@@ -3,6 +3,49 @@
    así además se puede pegar, alejar o mover sin tocar el marcado. Propiedad lógica y no
    `margin-left`, para que en RTL caiga del lado correcto. No se tiñe: hereda el tono de la etiqueta,
    y quien lo quiera en rojo lo pide por `.kapi-field__req`, que es para lo que existe la parte. */
+.kapi {
+  .kapi-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-field > label {
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+
+  /* La ayuda de un campo es información SECUNDARIA, así que va apagada y menos pesada que la
+     etiqueta que acompaña. Antes no declaraba color —heredaba la tinta del contenedor— y pesaba
+     700, de modo que en la misma tarjeta salía más oscura Y más gruesa que el `label` que explica,
+     con la jerarquía dada vuelta. Medido en `config/apariencia`: la ayuda daba (52,47,74) contra
+     (74,71,102) de su propia etiqueta. */
+  .kapi-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    font-size: var(--kapi-fs-caption);
+    color: var(--kapi-muted);
+  }
+  /* Un resultado de validación sí compite por la atención: recupera el peso. `pending` no, que
+     por el comentario de abajo es justamente lo que todavía no es un resultado. */
+  .kapi-help--ok,
+  .kapi-help--err {
+    font-weight: 700;
+  }
+  .kapi-help--ok {
+    color: var(--kapi-success);
+  }
+  .kapi-help--err {
+    color: var(--kapi-danger);
+  }
+  /* Pendiente: apagado a propósito. No es un resultado todavía, así que no compite con `ok`/`err`. */
+  .kapi-help--pending {
+    color: var(--kapi-muted);
+  }
+}
+
 .kapi .kapi-field__req {
   margin-inline-start: 0.25em;
 }

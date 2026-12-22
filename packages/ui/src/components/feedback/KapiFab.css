@@ -1,4 +1,121 @@
-/* KapiFab: estilos nuevos (los base viven en styles/kapi.css). */
+/* KapiFab: el botón flotante, su speed dial y el panel. */
+.kapi {
+  .kapi-fab {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--kapi-radius-md);
+    border: none;
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--kapi-shadow-fab);
+  }
+
+  /* ---------- FAB (botón flotante + speed dial) ---------- */
+  .kapi-fab-wrap {
+    position: fixed;
+    z-index: var(--kapi-z-sticky);
+    display: flex;
+    gap: var(--kapi-space-6);
+  }
+  /* `--kapi-viewport-inset-bottom` lo publica el rail como barra inferior (celular): el FAB queda encima. */
+  /* Rincón lógico (b/t, e/s = fin/inicio); el físico (`br`…) lo traduce KapiFab según `dir`. */
+  .kapi-fab-wrap--be {
+    inset-inline-end: 26px;
+    bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .kapi-fab-wrap--bs {
+    inset-inline-start: 26px;
+    bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .kapi-fab-wrap--te {
+    inset-inline-end: 26px;
+    top: 26px;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .kapi-fab-wrap--ts {
+    inset-inline-start: 26px;
+    top: 26px;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .kapi-fab-wrap.is-draggable .kapi-fab-main {
+    cursor: grab;
+  }
+  .kapi-fab-main {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--kapi-radius-squircle);
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--kapi-shadow-fab-main);
+    cursor: pointer;
+    transition: transform var(--kapi-dur-fast);
+  }
+  .kapi-fab-main:active {
+    transform: scale(0.93);
+  }
+  .kapi-fab-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--kapi-space-5);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity var(--kapi-dur-fast) ease,
+      transform var(--kapi-dur-fast) ease;
+  }
+  .kapi-fab-actions.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .kapi-fab-act {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .kapi-fab-act__label {
+    background: var(--kapi-ink);
+    color: var(--kapi-card);
+    font-weight: 700;
+    font-size: var(--kapi-fs-xs);
+    padding: 5px var(--kapi-space-5);
+    border-radius: var(--kapi-radius-sm);
+    box-shadow: var(--kapi-shadow-fab-label);
+  }
+  .kapi-fab-act__btn {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--kapi-radius-squircle);
+    background: var(--kapi-card);
+    border: 1.5px solid var(--kapi-border);
+    color: var(--kapi-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--kapi-shadow-fab-act);
+    flex: none;
+  }
+}
+
 .kapi-fab-main__ico {
   display: flex;
   transition: transform var(--kapi-dur-fast);

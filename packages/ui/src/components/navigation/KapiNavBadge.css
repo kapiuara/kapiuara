@@ -1,4 +1,4 @@
-/* KapiNavBadge · geometría del badge de navegación; color y tono salen de .kapi-badge (display.css). */
+/* KapiNavBadge · geometría del badge de navegación; color y tono salen de .kapi-badge (display/KapiBadge.css). */
 .kapi {
   .kapi-badge.kapi-navbadge {
     flex: none;

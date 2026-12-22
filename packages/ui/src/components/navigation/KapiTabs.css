@@ -1,5 +1,47 @@
-/* KapiTabs / KapiBreadcrumb · extras sobre .kapi-tab y .kapi-breadcrumb (base en kapi.css). */
+/* KapiTabs · la tira y la pestaña (base y extras). El indicador comparte la regla de styles/kapi.css. */
 .kapi {
+  /* ---------- Tabs segmentadas ---------- */
+  .kapi-tabs {
+    position: relative;
+    display: flex;
+    gap: var(--kapi-space-2);
+    background: var(--kapi-tab);
+    padding: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-group);
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    /* Con `overflow` no visible, un ítem flex tiene `min-height: 0`: en una columna corta de alto la
+       tira se aplastaba a su propia sangría (8px) y las pestañas no se podían tocar. */
+    flex-shrink: 0;
+  }
+  .kapi-tab {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    padding: 7px 15px;
+    white-space: nowrap;
+    /* A list that does not fit scrolls; a tab never shrinks under its text (the touch floor would
+       let it, and the labels ran over each other). */
+    flex-shrink: 0;
+  }
+  /* Hover: el mismo fondo que usa el resto de los controles (lo estrena el acordeón). Excluye la
+     activa, cuyo fondo lo pinta el indicador deslizante: pisarlo la haría parpadear al pasar. */
+  .kapi-tab:hover:not(.kapi-tab--on, :disabled) {
+    background: var(--kapi-surface);
+  }
+  /* El fondo activo lo provee el indicador deslizante (.kapi-tabs__indicator);
+     la tab activa sólo cambia peso y color. */
+  .kapi-tab--on {
+    font-weight: 800;
+    color: var(--kapi-primary-ink);
+  }
+
   .kapi-tabs .kapi-tab {
     display: inline-flex;
     align-items: center;

@@ -110,14 +110,6 @@ const findModifierTies = (base: Sheet[], colocated: Sheet[]): Tie[] => {
  * ancestros, y estos los tienen excluyentes. Cada uno con su motivo.
  */
 const NOT_THE_SAME_ELEMENT: Record<string, string> = {
-  "components/inputs/KapiInputGroup.css .kapi .kapi-inputgroup > .kapi-btn ~ .kapi .kapi-cbcol--presets .kapi-btn":
-    "`.kapi-cbcol--presets` es la celda de cabecera de la columna de selección de KapiTable: adentro va el menú de condiciones, nunca un KapiInputGroup.",
-  "components/inputs/KapiInputGroup.css .kapi .kapi-inputgroup > .kapi-btn--iconbtn ~ .kapi .kapi-cbcol--presets .kapi-btn":
-    "Ídem: la cabecera de selección de KapiTable no aloja un KapiInputGroup.",
-  "components/layout/KapiRail.css .kapi .kapi-rail__more > .kapi-btn ~ .kapi .kapi-cbcol--presets .kapi-btn":
-    "El «Más» del rail vive en la barra de navegación, nunca dentro de la cabecera de una tabla.",
-  "components/inputs/KapiButton.css .kapi .kapi-btn.kapi-btn--link ~ .kapi .kapi-cbcol--presets .kapi-btn":
-    'La cabecera de selección de KapiTable dibuja sus botones de condición, nunca un `variant="link"`.',
   "components/chat/chat.css .kapi .kapi-chatcomposer__side .kapi-btn--icon ~ .kapi .kapi-btn--xs.kapi-btn--iconbtn":
     "`--icon` lo dibuja `KapiIconButton` y `--iconbtn` el `iconOnly` de `KapiButton`: ningún componente pone los dos en el mismo botón.",
   "components/chat/chat.css .kapi .kapi-chatcomposer__side .kapi-btn--icon ~ .kapi .kapi-btn--xl.kapi-btn--iconbtn":

@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const tokensCss = readFileSync(join(here, "../../../tokens/tokens.css"), "utf8");
-const kapiCss = readFileSync(join(here, "kapi.css"), "utf8");
+const tableCss = readFileSync(join(here, "../components/data/KapiTable.css"), "utf8");
 
 const ROW_Y = "--kapi-row-y";
 
@@ -33,7 +33,7 @@ const px = (value: string | undefined) => Number(/^(\d+)px$/.exec(value ?? "")?.
 
 describe("la densidad llega a las filas de tabla", () => {
   it("la celda lee el token en vez de un valor clavado", () => {
-    const regla = /\.kapi-table2 th,\s*\n\s*\.kapi-table2 td \{([^}]*)\}/m.exec(kapiCss);
+    const regla = /\.kapi-table2 th,\s*\n\s*\.kapi-table2 td \{([^}]*)\}/m.exec(tableCss);
     expect(regla, "no encuentro la regla de celda de .kapi-table2").not.toBeNull();
     const padding = /padding:\s*([^;]+);/.exec(regla![1]!)?.[1]?.trim();
     /* Se afirma el token y no «algo distinto de 13px»: con eso, cambiar el literal por otro literal
