@@ -45,8 +45,18 @@ const LOGIC_RUNTIME_API = [
   "parseFormNumber"
 ];
 
-/* La raíz reexporta `./logic`. Lo que sume el recorrido en React se agrega a esta segunda lista. */
-const ROOT_ONLY_RUNTIME_API: string[] = [];
+/* La raíz reexporta `./logic` y suma el recorrido en React, que necesita `react` y `@kapiuara/ui`. */
+const ROOT_ONLY_RUNTIME_API: string[] = [
+  // Componentes
+  "KapiQuestionnaireRunner",
+  "KapiQuestionnaireCover",
+  "KapiQuestionnaireStatus",
+  // Borrador
+  "useQuestionnaireDraft",
+  // Textos y estados
+  "DEFAULT_QUESTIONNAIRE_LABELS",
+  "KAPI_QUESTIONNAIRE_STATUSES"
+];
 
 describe("superficie pública", () => {
   it("@kapiuara/forms/logic exporta exactamente estos nombres", () => {
