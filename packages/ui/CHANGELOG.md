@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.49.0 — 2026-12-22
+
+### Agregado
+
+- **`KapiScale`: escala de encuesta** para NPS (0–10), Likert y diferencial semántico. Es un grupo de radios nativos: las flechas mueven y eligen. Los puntos salen de `points` (con rótulo por punto) o de `min`/`max`, con rótulos sólo en los extremos (`startLabel`/`endLabel`). Ningún punto ni rango lleva color propio: sólo el elegido se marca, para no sesgar la respuesta. Con rótulo por punto pasa a lista vertical en un ancho angosto (consulta de contenedor); 0–10 entra en una fila a 400 px. `null` es «sin responder».
+- **`KapiChoiceList`: elección simple o múltiple en tarjetas** (`KapiCheckCard`). Cada opción puede llevar descripción e imagen, y el `alt` de la imagen es obligatorio. `other` agrega «Otro» con un campo de texto que aparece y toma el foco al elegirlo (`otherText`/`onOtherTextChange`; su id es `KAPI_CHOICE_OTHER`). En la múltiple, `max` bloquea el resto al llegar al tope y lo anuncia («Elige hasta N»), y `columns` (1–3) baja a una columna en un ancho angosto. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`), también desde `@kapiuara/ui/logic`.
+- **`KapiErrorSummary`: resumen de errores al enviar** un formulario o un paso. Es un `alert` con un enlace por error: el enlace lleva el foco al campo, o al primer control si el id es de un grupo, y lo trae a la vista. Toma el foco al aparecer, y otra vez si la lista vuelve a tener errores (`focusOnMount`). Sin errores no dibuja nada.
+- **`KapiRating`: `icon="face"` y `valueLabels`.** Las caritas van de la más triste a la más contenta, todas del mismo color. `valueLabels` nombra cada valor para el lector de pantalla y muestra el rótulo del valor elegido o señalado. Sin estas props el componente no cambia.
+- **`KapiSlider`: rótulos en los extremos y estado «sin responder».** `startLabel`/`endLabel` van bajo la pista y parten en líneas. Con `value` o `defaultValue` en `null`, el deslizador no marca ningún valor y `aria-valuetext` dice «Sin responder» (clave nueva de textos `slider.unanswered`) hasta la primera interacción; `onChange` sigue recibiendo un número.
+- Demo: Inputs · Encuesta.
+
+### Corregido
+
+- **`KapiCheckCard` como radio:** el punto del radio marcado quedaba claro sobre la tarjeta, porque la regla de la caja del radio pisaba el fondo de `:checked`. Ahora se rellena con el color primario, igual que el checkbox.
+
 ## 2.48.0 — 2026-12-21
 
 ### Agregado
