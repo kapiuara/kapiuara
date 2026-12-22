@@ -4,7 +4,7 @@ import { nativeFieldProps } from "./fieldLogic";
 import { slot } from "../slotsLogic";
 import { CHECK_CARD_SLOTS } from "./checkCardSlots";
 import type { KapiClassNames } from "../slotCatalog";
-import "./inputsExtra.css";
+import "./KapiCheckCard.css";
 
 export type KapiCheckCardType = "checkbox" | "radio";
 

@@ -9,7 +9,7 @@ import {
   timelineDotClass,
   type KapiTimelineToneName
 } from "./timelineLogic";
-import "./display.css";
+import "./KapiTimeline.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { TIMELINE_SLOTS } from "./timelineSlots";

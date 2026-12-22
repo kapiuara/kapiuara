@@ -1,0 +1,48 @@
+/* KapiCheckCard radio — only what is not in kapi.css. */
+.kapi {
+  /* ---------- CheckCard radio (la caja y el checkbox están en kapi.css) ---------- */
+  .kapi-checkcard input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    cursor: pointer;
+    position: relative;
+    transition:
+      background var(--kapi-dur-fast),
+      border-color var(--kapi-dur-fast);
+  }
+  /* Va acá y no sólo en kapi.css: la regla de arriba tiene la misma especificidad que
+     `.kapi-checkcard input:checked` y esta hoja va después, así que le pisaba el fondo y el punto
+     claro quedaba sobre la tarjeta. */
+  .kapi-checkcard input[type="radio"]:checked {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+  }
+  .kapi-checkcard input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-fg);
+  }
+  /* Todas las CheckCard (checkbox y radio): anillo de foco e invalid. */
+  .kapi-checkcard input:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-checkcard:has(input[aria-invalid="true"]) {
+    border-color: var(--kapi-danger);
+  }
+  /* Ícono (`icon`): texto de la tarjeta, así sigue su color también en oscuro; no se achica. */
+  .kapi-checkcard__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-ink);
+  }
+}

@@ -169,7 +169,7 @@ describe('KapiTabs · scroll buttons on the edge with more tabs (overflow="scrol
 
 describe("KapiTabs · overflow affordance (CSS)", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  const nav = parseRules(readFileSync(join(here, "navigation.css"), "utf8"));
+  const nav = parseRules(readFileSync(join(here, "KapiTabs.css"), "utf8"));
   const base = parseRules(readFileSync(join(here, "../../styles/kapi.css"), "utf8"));
 
   it.each([

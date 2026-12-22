@@ -1,0 +1,50 @@
+/* ---------- KapiEmpty ---------- */
+.kapi {
+  .kapi-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    padding: 40px var(--kapi-space-8);
+    text-align: center;
+    /* Dentro de una celda de tabla heredaba `nowrap`: el texto no partía y se corría a un costado. */
+    white-space: normal;
+    color: var(--kapi-muted);
+  }
+  .kapi-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--kapi-space-4);
+    border-radius: 50%;
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-empty__title {
+    font-size: var(--kapi-fs-lg);
+    font-weight: 700;
+    color: var(--kapi-ink);
+  }
+  .kapi-empty__desc {
+    max-width: 42ch;
+    font-size: var(--kapi-fs-base);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--kapi-muted);
+  }
+  .kapi-empty__action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--kapi-space-3);
+    margin-top: var(--kapi-space-6);
+  }
+  /* `tone="danger"`: el error que reemplaza a lo que no cargó. Sólo cambia el círculo del ícono; el
+     título y el texto siguen en la tinta de siempre, que es lo que se lee. */
+  .kapi-empty--danger .kapi-empty__icon {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+}

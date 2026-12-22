@@ -1,0 +1,25 @@
+/* ---------- KapiMenuButton ---------- */
+.kapi-menubtn {
+  display: inline-flex;
+}
+/* La caja del menú (`.kapi-menubtn__menu`) vive en KapiContextMenu.css: va en el mismo elemento que
+   `.kapi-ctxmenu`, empata con ella en especificidad y el orden entre las dos decide el tope de alto. */
+.kapi-menubtn__menu--top {
+  transform-origin: bottom left;
+}
+.kapi-menubtn__menu--bottom {
+  transform-origin: top left;
+}
+.kapi-menubtn__menu--right.kapi-menubtn__menu--top {
+  transform-origin: bottom right;
+}
+.kapi-menubtn__menu--right.kapi-menubtn__menu--bottom {
+  transform-origin: top right;
+}
+/* El `:not(.is-disabled)` no es sólo semántico: sube la regla a (0,4,0) para que no empate con
+   `.kapi .kapi-ctxmenu__item:focus-visible` de la base, que con CSS por componente puede cargar
+   después de esta hoja y devolvería el anillo (ver styles/cssOrder.test.ts). */
+.kapi-menubtn__menu .kapi-ctxmenu__item:focus-visible:not(.is-disabled) {
+  outline: none;
+  background: var(--kapi-surface);
+}

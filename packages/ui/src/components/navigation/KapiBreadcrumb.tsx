@@ -1,4 +1,4 @@
-import "./navigation.css";
+import "./KapiBreadcrumb.css";
 import { Fragment, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import { breadcrumbKinds } from "./breadcrumbLogic";
 import { renderNavLink } from "./navLink";

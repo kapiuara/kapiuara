@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
-import "./display.css";
+import "./KapiDescriptionList.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { DESCRIPTION_LIST_SLOTS } from "./descriptionListSlots";

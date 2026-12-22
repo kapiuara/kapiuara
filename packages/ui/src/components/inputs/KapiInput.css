@@ -1,0 +1,30 @@
+/* KapiInput shortcut — only what is not in kapi.css. */
+.kapi {
+  /* ---------- KapiInput · atajo (`shortcut`) ---------- */
+  .kapi-inputbox__kbd {
+    flex: none;
+    min-width: 20px;
+    padding: 0 var(--kapi-space-2);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-bg);
+    font: 700 var(--kapi-fs-2xs) / 18px var(--kapi-font);
+    color: var(--kapi-muted);
+    text-align: center;
+  }
+}
+
+/* Campo como hijo directo del contenido de la cáscara: conserva su alto cuando la página desborda
+   (la columna flex lo encogía hasta el alto de una línea).
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-input) {
+  flex-shrink: 0;
+}
+
+/* `mono`: valores que se leen carácter por carácter. La monoespaciada se ve más grande que la de
+   texto a la misma medida (más altura de x), por eso baja un poco, como el código en línea. */
+.kapi .kapi-input.kapi-input--mono {
+  font-family: var(--kapi-font-mono);
+  font-size: 0.95em;
+}

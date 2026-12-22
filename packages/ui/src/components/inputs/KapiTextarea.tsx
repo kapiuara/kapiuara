@@ -8,7 +8,7 @@ import {
   type Ref,
   type TextareaHTMLAttributes
 } from "react";
-import "./inputsExtra.css";
+import "./KapiTextarea.css";
 import "./inputAutofill.css";
 import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";

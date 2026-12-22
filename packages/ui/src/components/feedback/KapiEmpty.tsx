@@ -8,7 +8,7 @@ import { slot } from "../slotsLogic";
 import type { KapiTone } from "../tone";
 import { STATUS_TONE_ICONS } from "../toneIcons";
 import { EMPTY_SLOTS } from "./emptySlots";
-import "./feedback.css";
+import "./KapiEmpty.css";
 
 /** Partes de `KapiEmpty` que acepta `classNames` (`root`, `icon`, `title`, `description`, `action`). */
 export type KapiEmptyClassNames = KapiClassNames<"empty">;

@@ -1,0 +1,72 @@
+/* ---------- KapiIconTile (solid tone fill; dark mode follows the tokens) ---------- */
+.kapi {
+  .kapi-icontile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .kapi-icontile > svg {
+    width: var(--kapi-icontile-icon, 24px);
+    height: var(--kapi-icontile-icon, 24px);
+  }
+  .kapi-icontile--neutral {
+    background: var(--kapi-neutral);
+    color: var(--kapi-neutral-fg);
+  }
+  /* Mosaico con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge).
+     Es el componente que más se usa para mostrar la identidad de cada sistema. */
+  .kapi-icontile--family {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-icontile--soft.kapi-icontile--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
+
+  .kapi-icontile--primary {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-icontile--success {
+    background: var(--kapi-success);
+    color: var(--kapi-success-fg);
+  }
+  .kapi-icontile--info {
+    background: var(--kapi-info);
+    color: var(--kapi-info-fg);
+  }
+  .kapi-icontile--warning {
+    background: var(--kapi-warning);
+    color: var(--kapi-warning-fg);
+  }
+  .kapi-icontile--danger {
+    background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
+  }
+  .kapi-icontile--soft.kapi-icontile--neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+  }
+  .kapi-icontile--soft.kapi-icontile--primary {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-icontile--soft.kapi-icontile--success {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+  }
+  .kapi-icontile--soft.kapi-icontile--info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+  }
+  .kapi-icontile--soft.kapi-icontile--warning {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+  }
+  .kapi-icontile--soft.kapi-icontile--danger {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+}

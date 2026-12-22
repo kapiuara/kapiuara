@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KapiCloseReason } from "../closeReason";
 import { createPortal } from "react-dom";
-import "./feedback.css";
+import "./KapiTour.css";
 import { useKapiRoot } from "../../hooks/kapiRoot";
 import {
   filterAvailableSteps,

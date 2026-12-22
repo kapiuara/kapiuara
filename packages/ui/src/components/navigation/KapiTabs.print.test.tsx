@@ -7,7 +7,7 @@ import { renderKapi } from "../../test/renderKapi";
 import { KapiVisible } from "../layout/KapiVisible";
 import { KapiTabPanel, KapiTabs } from "./KapiTabs";
 
-const NAV_CSS = readFileSync(join(import.meta.dirname, "navigation.css"), "utf8");
+const NAV_CSS = readFileSync(join(import.meta.dirname, "KapiTabs.css"), "utf8");
 const VISIBLE_CSS = readFileSync(join(import.meta.dirname, "../layout/KapiVisible.css"), "utf8");
 const ROOT_CSS = readFileSync(join(import.meta.dirname, "../layout/KapiRoot.css"), "utf8");
 

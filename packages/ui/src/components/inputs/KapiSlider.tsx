@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
-import "./inputsExtra.css";
+import "./KapiSlider.css";
 import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";

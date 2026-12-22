@@ -37,8 +37,13 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
   "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
   // `kapi-ctxitem__label` es el selector con que la fila de reabrir lee la etiqueta del ítem activo
-  // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja.
-  "components/layout/KapiContextSlot.tsx": ["components/layout/KapiPanelParts.css"],
+  // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja. Lo mismo
+  // `kapi-ctxitem__main`, del mismo selector: es de los ítems de `KapiContextPanel`/`KapiPanelGroup`,
+  // que traen `ctxList.css`.
+  "components/layout/KapiContextSlot.tsx": [
+    "components/layout/KapiPanelParts.css",
+    "components/navigation/ctxList.css"
+  ],
   // `kapi-filterbar` y `kapi-filterbar__tools` son el selector con que KapiTable busca la barra de
   // filtros que tiene justo antes para acoplar sus herramientas; la barra la dibuja `KapiFilterBar`,
   // que trae su hoja.

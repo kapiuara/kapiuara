@@ -51,7 +51,7 @@ describe("brand mark", () => {
     expect(sheet("navigation/KapiToc.css")).toMatch(
       /is-on \{[^}]*border-inline-start-color: var\(--kapi-indicator\)/
     );
-    expect(sheet("navigation/navigation.css")).toMatch(
+    expect(sheet("navigation/KapiTree.css")).toMatch(
       /kapi-tree__row::after \{[^}]*background: var\(--kapi-indicator\)/
     );
     expect(sheet("layout/KapiAppLauncher.css")).toMatch(

@@ -20,7 +20,7 @@ import type { KapiMenuItemTone } from "../tone";
 import type { KapiRender } from "../renderSlot";
 
 export { menuItemClass } from "./menuList";
-import "./overlays.css";
+import "./KapiContextMenu.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
 import { useFocusReturn } from "../../hooks/useFocusReturn";

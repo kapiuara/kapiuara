@@ -1,0 +1,66 @@
+.kapi {
+  /* ---------- KapiTimeline (puntos y conector: .kapi-tl-dot / .kapi-tl-line de kapi.css) ---------- */
+  .kapi-timeline {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Punto con ícono adentro: el `.kapi-tl-dot` de la base mide 11px y no centra nada. Va con el
+     riel en el selector (0,3,0) para ganarle a `.kapi .kapi-tl-dot` (0,2,0) sin depender de que
+     esta hoja quede después de la base. */
+  .kapi-timeline__rail .kapi-tl-dot:not(:empty) {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-timeline__item {
+    display: flex;
+    gap: var(--kapi-space-7);
+  }
+  .kapi-timeline__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .kapi-timeline__body {
+    padding-bottom: var(--kapi-space-9);
+    min-width: 0;
+  }
+  .kapi-timeline__item:last-child .kapi-timeline__body {
+    padding-bottom: 0;
+  }
+  .kapi-timeline__dot--primary {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-timeline__dot--success {
+    background: var(--kapi-success);
+    color: var(--kapi-success-fg);
+  }
+  .kapi-timeline__dot--info {
+    background: var(--kapi-info);
+    color: var(--kapi-info-fg);
+  }
+  .kapi-timeline__dot--warning {
+    background: var(--kapi-warning);
+    color: var(--kapi-warning-fg);
+  }
+  .kapi-timeline__dot--danger {
+    background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
+  }
+  .kapi-timeline__dot--muted {
+    background: var(--kapi-muted-2);
+    color: var(--kapi-neutral-fg);
+  }
+  /* Una familia propia de la app: el punto lee el slot local que el componente puso inline. */
+  .kapi-timeline__dot--family {
+    background: var(--kapi-tone);
+  }
+}

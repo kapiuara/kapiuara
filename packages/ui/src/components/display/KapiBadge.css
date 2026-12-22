@@ -1,0 +1,193 @@
+/* Display: badges y avatares. Los colores salen de los tokens semánticos
+   --kapi-{rol}, -fg, -bg y -border (styles/kapi.css), que ya cubren claro y oscuro. */
+.kapi {
+  /* ---------- KapiBadge ---------- */
+  /* `width: fit-content`: como hijo de una columna flex (un `KapiStack` en una celda) un badge con
+     ancho `auto` se estiraba a todo el ancho de la celda. Con un ancho propio no hay estiramiento, y
+     en una fila es el mismo ancho de siempre. */
+  .kapi-badge {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    padding: var(--kapi-space-2) var(--kapi-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--kapi-radius-pill);
+    font-family: inherit;
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  /* Base de KapiCountdown, que es un KapiBadge con esta clase. Vive acá y no en KapiCountdown.css
+     porque empata en especificidad con los tamaños de abajo (`--sm`, `--xs`, `--xl`), que hoy le
+     ganan el `gap`: tiene que quedar ANTES que ellos, y en hojas separadas el orden lo decidiría el
+     grafo de imports. */
+  .kapi-countdown {
+    gap: var(--kapi-space-3);
+    white-space: nowrap;
+  }
+  /* `wrap`: un estado largo parte en líneas dentro de su ancho; la pastilla pasa a esquinas suaves. */
+  .kapi-badge.kapi-badge--wrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    text-align: start;
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-badge--sm {
+    gap: 5px;
+    padding: 3px var(--kapi-space-4);
+    font-size: var(--kapi-fs-2xs);
+  }
+  /* Los otros pasos de la escala (md es la base). */
+  .kapi-badge--xs {
+    gap: 3px;
+    padding: 2px var(--kapi-space-3);
+    font-size: var(--kapi-fs-3xs);
+  }
+  .kapi-badge--lg {
+    gap: var(--kapi-space-3);
+    padding: 5px var(--kapi-space-6);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-badge--xl {
+    gap: var(--kapi-space-4);
+    padding: 7px var(--kapi-space-7);
+    font-size: var(--kapi-fs-md);
+  }
+  .kapi-badge__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  /* `pulse`: el punto late mientras algo está en curso. No es un loop de "cargando": con movimiento
+     reducido queda quieto, que es lo que hace el gate general de kapi.css. */
+  .kapi-badge--pulse > .kapi-badge__dot {
+    animation: kapi-pulse 1.6s ease-in-out infinite;
+  }
+
+  .kapi-badge--neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+    border-color: var(--kapi-neutral-border);
+  }
+  .kapi-badge--primary {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-border);
+  }
+  .kapi-badge--success {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+    border-color: var(--kapi-success-border);
+  }
+  .kapi-badge--info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+    border-color: var(--kapi-info-border);
+  }
+  .kapi-badge--warning {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+    border-color: var(--kapi-warning-border);
+  }
+  .kapi-badge--danger {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+    border-color: var(--kapi-danger-border);
+  }
+
+  /* Familia propia de la app: los cuatro slots llegan por `--kapi-tone*`, que el componente fija en
+     `style`. Una regla dibuja todas las familias, así que ningún nombre aparece en una hoja. */
+  .kapi-badge--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: var(--kapi-tone-border);
+  }
+
+  .kapi-badge--solid {
+    border-color: transparent;
+  }
+  .kapi-badge--solid.kapi-badge--family {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-badge--solid.kapi-badge--neutral {
+    background: var(--kapi-neutral);
+    color: var(--kapi-neutral-fg);
+  }
+  .kapi-badge--solid.kapi-badge--primary {
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+  .kapi-badge--solid.kapi-badge--success {
+    background: var(--kapi-success);
+    color: var(--kapi-success-fg);
+  }
+  .kapi-badge--solid.kapi-badge--info {
+    background: var(--kapi-info);
+    color: var(--kapi-info-fg);
+  }
+  .kapi-badge--solid.kapi-badge--warning {
+    background: var(--kapi-warning);
+    color: var(--kapi-warning-fg);
+  }
+  .kapi-badge--solid.kapi-badge--danger {
+    background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
+  }
+
+  .kapi-badge__icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .kapi-badge__icon > svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  /* `plain`: sin pastilla. La etiqueta en la tinta del texto que la rodea y el color del tono sólo
+     en el punto o el ícono, que no son la única señal: el texto dice el estado. */
+  .kapi-badge.kapi-badge--plain {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+  /* El color del tono viaja en `--kapi-badge-plain`: el gris por defecto con especificidad de
+     `.kapi` sola (`:where`), así cualquier tono le gana sin depender del orden. */
+  :where(.kapi-badge--plain) {
+    --kapi-badge-plain: var(--kapi-muted-2);
+  }
+  .kapi-badge--plain > .kapi-badge__dot {
+    background: var(--kapi-badge-plain);
+  }
+  .kapi-badge--plain > .kapi-badge__icon {
+    color: var(--kapi-badge-plain);
+  }
+  .kapi-badge--plain.kapi-badge--primary {
+    --kapi-badge-plain: var(--kapi-primary);
+  }
+  .kapi-badge--plain.kapi-badge--success {
+    --kapi-badge-plain: var(--kapi-success);
+  }
+  .kapi-badge--plain.kapi-badge--info {
+    --kapi-badge-plain: var(--kapi-info);
+  }
+  .kapi-badge--plain.kapi-badge--warning {
+    --kapi-badge-plain: var(--kapi-warning);
+  }
+  .kapi-badge--plain.kapi-badge--danger {
+    --kapi-badge-plain: var(--kapi-danger);
+  }
+  .kapi-badge--plain.kapi-badge--family {
+    --kapi-badge-plain: var(--kapi-tone);
+  }
+}

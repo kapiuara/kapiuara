@@ -19,12 +19,28 @@ const CELULAR = "@media (max-width: 768px)";
 
 type Regla = { selector: string; context: string; props: Map<string, { value: string }> };
 const reglas = (ruta: string) => parseRules(leer(ruta)) as Regla[];
-const nav = reglas("components/navigation/navigation.css");
+/** Las hojas en que se repartió `navigation.css`: la fila vive en `ctxSlot.css`, y lo que se prohíbe, en ninguna. */
+const HOJAS_NAV = [
+  "KapiAccordion",
+  "KapiBreadcrumb",
+  "KapiCollapsiblePanel",
+  "KapiContextPanel",
+  "KapiPanelGroup",
+  "KapiTabs",
+  "KapiTree",
+  "MiniNavItem",
+  "contentShrink",
+  "ctxList",
+  "ctxSlot",
+  "navMini",
+  "paneltoggle"
+].map((hoja) => `components/navigation/${hoja}.css`);
+const nav = HOJAS_NAV.flatMap(reglas);
 /** Las reglas cuyo sujeto es la fila misma (no sus partes de adentro), salvo la de imprimir. */
 const fila = nav.filter((r) => /\.kapi-ctxslot__bar\)?$/.test(r.selector) && !r.context.includes("print"));
 const valor = (prop: string) => fila.find((r) => r.props.has(prop))?.props.get(prop)?.value;
 
-describe("fila de reabrir en celular (navigation.css)", () => {
+describe("fila de reabrir en celular (ctxSlot.css)", () => {
   it("existe, y sólo en el bloque de celular (fuera de él, sólo se apaga al imprimir)", () => {
     expect(fila.length, "falta la regla de .kapi-ctxslot__bar").toBeGreaterThan(0);
     for (const r of fila) expect(r.context).toContain(CELULAR);
@@ -48,7 +64,7 @@ describe("fila de reabrir en celular (navigation.css)", () => {
   });
 
   it("no se esconde al scrollear: ya no hay `is-scroll-hidden` ni flotante en celular", () => {
-    const css = leer("components/navigation/navigation.css");
+    const css = HOJAS_NAV.map(leer).join("\n");
     expect(css).not.toContain("is-scroll-hidden");
     const flotan = nav.filter(
       (r) =>
@@ -62,17 +78,13 @@ describe("fila de reabrir en celular (navigation.css)", () => {
 
 describe("el contenido ya no reserva lugar para un flotante", () => {
   it("nadie escribe ni lee --kapi-reopen-space", () => {
-    for (const ruta of [
-      "styles/shell.css",
-      "components/layout/KapiAppFrame.css",
-      "components/navigation/navigation.css"
-    ]) {
+    for (const ruta of ["styles/shell.css", "components/layout/KapiAppFrame.css", ...HOJAS_NAV]) {
       expect(leer(ruta), ruta).not.toContain("--kapi-reopen-space");
     }
   });
 
   it("ni las variables del flotante", () => {
-    for (const ruta of ["components/navigation/navigation.css", "components/layout/KapiAppFrame.css"]) {
+    for (const ruta of [...HOJAS_NAV, "components/layout/KapiAppFrame.css"]) {
       expect(leer(ruta), ruta).not.toContain("--kapi-ctxslot-fab");
     }
   });

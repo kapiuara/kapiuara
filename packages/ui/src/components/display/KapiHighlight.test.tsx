@@ -59,7 +59,7 @@ describe("KapiHighlight", () => {
 
 describe("un <mark> suelto de la app", () => {
   it("se ve como el tramo de KapiHighlight, con fondo de aviso y tinta plena", () => {
-    const css = readFileSync(join(import.meta.dirname, "display.css"), "utf8");
+    const css = readFileSync(join(import.meta.dirname, "KapiHighlight.css"), "utf8");
     const regla = css.slice(css.indexOf(":is(mark, .kapi-highlight__hit) {"));
     expect(regla).toMatch(
       /^:is\(mark, \.kapi-highlight__hit\) \{\s*background: var\(--kapi-warning-bg\);\s*color: var\(--kapi-ink\);/

@@ -1,0 +1,31 @@
+/* ---------- KapiShapeSheet ---------- */
+/* El panel recibe el foco al abrir si su contenido no tiene enfocables; sin anillo sobre el contenedor. */
+.kapi-shape__sheet:focus {
+  outline: none;
+}
+.kapi-shape {
+  max-width: 100%;
+}
+.kapi-shape__fab {
+  opacity: 1;
+  pointer-events: auto;
+}
+.kapi-shape--open .kapi-shape__fab {
+  opacity: 0;
+  pointer-events: none;
+}
+.kapi-shape__sheet {
+  opacity: 0;
+  pointer-events: none;
+}
+.kapi-shape--open .kapi-shape__sheet {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi-shape,
+  .kapi-shape__fab,
+  .kapi-shape__sheet {
+    transition: none;
+  }
+}

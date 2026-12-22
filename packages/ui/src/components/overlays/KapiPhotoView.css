@@ -1,0 +1,27 @@
+/* ---------- KapiPhotoView ---------- */
+.kapi-photo-thumb {
+  cursor: zoom-in;
+  display: inline-flex;
+  /* Es un <button>: sin estilos de botón, se ve como su contenido (y no se estira en un flex). */
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border-radius: var(--kapi-radius-pill);
+}
+.kapi-photo-thumb:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi-photo-overlay:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi-photo-overlay,
+  .kapi-photo-fly {
+    transition: none;
+  }
+}

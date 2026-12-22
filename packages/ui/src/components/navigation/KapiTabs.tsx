@@ -1,7 +1,8 @@
 import { Fragment, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import "./navigation.css";
+import "./contentShrink.css";
+import "./KapiTabs.css";
 import "../layout/KapiVisible.css";
 import {
   useCallback,

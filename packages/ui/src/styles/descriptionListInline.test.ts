@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
  * so the rules are checked in the source.
  */
 const css = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", "components", "display", "display.css"),
+  join(dirname(fileURLToPath(import.meta.url)), "..", "components", "display", "KapiDescriptionList.css"),
   "utf8"
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 

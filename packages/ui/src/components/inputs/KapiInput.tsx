@@ -26,7 +26,7 @@ import { controlSizeName, withControlSize, type KapiControlSize } from "../scale
 import { slot } from "../slotsLogic";
 import { INPUT_SLOTS } from "./inputSlots";
 import type { KapiClassNames } from "../slotCatalog";
-import "./inputsExtra.css";
+import "./KapiInput.css";
 import "./inputAutofill.css";
 
 /** Un paso de la escala compartida (`xs` … `xl`) o el alto en px. */

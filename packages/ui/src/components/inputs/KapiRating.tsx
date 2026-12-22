@@ -7,7 +7,7 @@ import {
   type Ref
 } from "react";
 import { Annoyed, Frown, Laugh, Meh, Smile, Star, type LucideIcon } from "lucide-react";
-import "./inputsExtra.css";
+import "./KapiRating.css";
 import {
   faceFills,
   faceIndex,

@@ -20,6 +20,7 @@ import { joinClasses } from "../rootProps";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { CONTEXT_MENU_SLOTS } from "./contextMenuSlots";
+import "./KapiContextMenu.css";
 import "./scrollShade.css";
 import { renderSlot, type SlotProps } from "../renderSlot";
 import type { KapiMenuItemTone } from "../tone";

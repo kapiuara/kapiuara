@@ -24,7 +24,7 @@ const body = (css: string, selector: string) => {
 };
 
 describe("KapiAccordion focus ring follows the rounded container", () => {
-  const css = read("navigation", "navigation.css");
+  const css = read("navigation", "KapiAccordion.css");
 
   it("the container radius is a component variable", () => {
     expect(body(css, ".kapi-accordion")).toContain(

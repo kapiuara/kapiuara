@@ -1,0 +1,154 @@
+/* KapiContextSlot (`layout/KapiContextSlot.tsx`): reabrir, fila de celular, separador de resize y
+   tira mini del slot. Sólo la importa ese componente. */
+.kapi {
+  /* El botón de reabrir conserva su posicionamiento (kapi.css), pero hereda el aspecto. Sólo existe
+     en escritorio, donde vive dentro del riel de 44px: en celular reabre la fila de abajo. */
+  @media (min-width: 769px) {
+    .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen {
+      width: var(--kapi-paneltoggle-size);
+      height: var(--kapi-paneltoggle-size);
+      border-radius: var(--kapi-radius-sm);
+      border: 1.5px solid var(--kapi-border);
+      color: var(--kapi-muted);
+      top: 15px;
+      inset-inline-start: 7px;
+    }
+    .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
+      inset-inline-start: auto;
+      inset-inline-end: 7px;
+    }
+  }
+  @media (max-width: 768px) {
+    /* Reabrir el panel plegado en celular: una FILA en el flujo, arriba del contenido, con el título
+       del panel y la sección actual. Es hermana del drawer (no vive adentro), y en la columna de
+       `KapiShell` y de `KapiAppFrame` sube arriba con `order: -1`: queda entre la cabecera y el
+       `<main>`, y el rail-barra inferior (`order: 99`) sigue abajo. Reemplaza a los flotantes: el
+       de arriba tapaba el título, y el de abajo al inicio, el comienzo de las etiquetas de las
+       tarjetas que pasaban por debajo. Una fila en el flujo no puede tapar nada, así que tampoco
+       hace falta esconderla al scrollear ni reservarle lugar al final del contenido. */
+    .kapi-ctxslot__bar {
+      order: -1;
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: var(--kapi-space-4);
+      width: 100%;
+      min-height: var(--kapi-tap);
+      padding-inline: var(--kapi-space-6);
+      border: 0;
+      border-block-end: 1px solid var(--kapi-line);
+      background: var(--kapi-card);
+      color: var(--kapi-muted);
+      font: inherit;
+      font-size: var(--kapi-fs-body);
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+    }
+    .kapi-ctxslot__bar--right {
+      flex-direction: row-reverse;
+    }
+    .kapi-ctxslot__bartext {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kapi-ctxslot__bar:hover {
+      color: var(--kapi-primary-ink);
+    }
+    .kapi-ctxslot__bar:focus-visible {
+      outline: 2px solid var(--kapi-primary);
+      outline-offset: -2px;
+    }
+  }
+  /* En papel la fila no hace nada. */
+  @media print {
+    .kapi-ctxslot__bar {
+      display: none;
+    }
+  }
+  .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen:hover {
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary);
+  }
+  /* KapiContextSlot resizable: el slot recorta (overflow), así que el separador va DENTRO del borde interno. */
+  .kapi-ctxslot__resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: 10px;
+    z-index: 3;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .kapi-ctxslot--right > .kapi-ctxslot__resize {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+  }
+  .kapi-ctxslot__resize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 3px;
+    width: 4px;
+    height: 40px;
+    margin-top: -20px;
+    border-radius: 2px;
+    background: var(--kapi-divider);
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-ctxslot__resize:hover::after,
+  .kapi-ctxslot__resize:focus-visible::after,
+  .kapi-ctxslot.is-resizing > .kapi-ctxslot__resize::after {
+    opacity: 1;
+  }
+  .kapi-ctxslot__resize:focus-visible::after {
+    background: currentColor;
+  }
+  /* Arrastrando, el ancho sigue al puntero 1:1: sin la animación de width del slot. */
+  .kapi-ctxslot.is-resizing {
+    transition: none;
+    user-select: none;
+  }
+}
+
+/*
+ * El panel plegado al lado del riel: los dos son tiras angostas del color de la tarjeta, así que pegados
+ * se leen como una sola columna. Los separa un poco de fondo de página; otro relleno no puede (en claro,
+ * `surface` queda a 2/255 de la página). Sólo en escritorio (en el celular el panel es un cajón) y en
+ * los marcos donde el panel está en el flujo: con `surface="inset"` el marco es una sola pieza a
+ * propósito, y con `layout="fixed"` el contenido reserva el ancho exacto del panel.
+ */
+@media (min-width: 769px) {
+  .kapi
+    .kapi-ctxslot.is-collapsed:not(.is-gone):not(.kapi-ctxslot--right):is(
+      .kapi:not(.kapi-shell--inset) > .kapi-rail ~ *,
+      .kapi-frame:not(.kapi-frame--fijo):not(.kapi-frame--inset) > .kapi-frame__body > .kapi-rail ~ *
+    ) {
+    margin-inline-start: var(--kapi-space-2);
+    border-inline-start: 1px solid var(--kapi-line);
+  }
+}
+
+.kapi {
+  /* `.is-collapsed.is-mini` y no `.is-mini` solo: la base fija `.kapi-ctxslot.is-collapsed` en
+     44px con la misma especificidad, y con el CSS por componente la base puede cargar DESPUÉS de
+     esta hoja. Pasó en el Portal: la tira quedaba en 44px y los ítems de 44px, corridos 8px, se
+     cortaban. Con una clase más gana siempre, en cualquier orden (`miniStrip.test.ts`). */
+  .kapi-ctxslot.is-collapsed.is-mini {
+    width: var(--kapi-mini-w);
+  }
+  /* Sin `opacity`: la base sólo apaga el interior plegado que NO es mini. */
+  .kapi-ctxslot.is-collapsed.is-mini .kapi-ctxslot__inner {
+    width: var(--kapi-mini-w);
+  }
+  /* El botón de desplegar queda arriba de la tira (el que ya muestra el slot plegado), centrado. */
+  .kapi-ctxslot.is-collapsed.is-mini .kapi-ctxslot__reopen {
+    inset-inline-start: calc((var(--kapi-mini-w) - 32px) / 2);
+  }
+}

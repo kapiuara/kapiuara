@@ -1,0 +1,19 @@
+/* KapiTour: estilos nuevos (los base viven en styles/kapi.css). */
+.kapi-tour__pop {
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+/* El diálogo recibe el foco en cada paso (para anunciarlo); el anillo queda para sus botones. */
+.kapi-tour__pop:focus {
+  outline: none;
+}
+.kapi-tour__foot-actions {
+  display: flex;
+  gap: var(--kapi-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi-tour__hl {
+    transition: none;
+  }
+}

@@ -1,0 +1,98 @@
+/* ---------- KapiAccordion ---------- */
+.kapi {
+  .kapi-accordion {
+    display: flex;
+    flex-direction: column;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-accordion-radius, var(--kapi-radius-xl));
+    overflow: hidden;
+  }
+  /* The container clips with a rounded corner; a square trigger made the inset focus ring lose its
+     corners. The outer triggers take the container radius minus its 1px border. */
+  .kapi-accordion__item:first-child > .kapi-accordion__heading .kapi-accordion__trigger {
+    border-start-start-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+    border-start-end-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+  }
+  .kapi-accordion__item:last-child:not(.kapi-accordion__item--open)
+    > .kapi-accordion__heading
+    .kapi-accordion__trigger {
+    border-end-start-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+    border-end-end-radius: calc(var(--kapi-accordion-radius, var(--kapi-radius-xl)) - 1px);
+  }
+  .kapi-accordion__item + .kapi-accordion__item {
+    border-top: 1px solid var(--kapi-divider);
+  }
+  .kapi-accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+  .kapi-accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    width: 100%;
+    padding: var(--kapi-space-7) var(--kapi-space-9);
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--kapi-fs-md);
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-accordion__trigger:hover:not(:disabled) {
+    background: var(--kapi-surface);
+  }
+  .kapi-accordion__trigger:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-accordion__trigger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-accordion__item--open > .kapi-accordion__heading .kapi-accordion__trigger {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-accordion__chevron {
+    flex: none;
+    color: var(--kapi-muted);
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-accordion__item--open .kapi-accordion__chevron {
+    transform: rotate(180deg);
+  }
+  /* Animación de alto sin medir: grid 0fr -> 1fr. */
+  .kapi-accordion__region {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--kapi-dur-base) ease,
+      visibility 0s linear var(--kapi-dur-base);
+  }
+  .kapi-accordion__item--open > .kapi-accordion__region {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .kapi-accordion__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .kapi-accordion__content {
+    padding: var(--kapi-space-1) var(--kapi-space-9) var(--kapi-space-8);
+    font-size: var(--kapi-fs-body);
+    line-height: 1.55;
+    color: var(--kapi-ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-accordion__chevron,
+    .kapi-accordion__region {
+      transition: none;
+    }
+  }
+}

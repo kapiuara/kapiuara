@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
  * Por qué el criterio NO es "dos archivos declaran la misma clase". En esta librería eso es el
  * patrón normal y DOCUMENTADO: `styles/kapi.css` tiene la base de todos los componentes y cada CSS
  * de componente agrega encima. Lo dicen sus propios encabezados: «los base viven en styles/kapi.css»
- * (`feedback.css:1`), «sólo lo que no está en kapi.css» (`navigation.css:1`). Medido sobre `src` +
+ * (`KapiAlert.css:1`), «sólo lo que no está en kapi.css» (`navigation.css:1`). Medido sobre `src` +
  * `demo`: 890 clases `kapi-*`, de las cuales 131 aparecen en más de un archivo. Un gate así reporta
  * 131, nadie lo lee, y el único real se esconde entre los 130 legítimos.
  *
@@ -35,7 +35,7 @@ import { describe, expect, it } from "vitest";
  *
  * Lo que deja pasar A PROPÓSITO, porque es el patrón de la casa y no un defecto:
  *
- * 1. Agregar encima sin tocar la identidad. `feedback.css:19` declara `.kapi-toast` con
+ * 1. Agregar encima sin tocar la identidad. `KapiToastContainer.css:20` declara `.kapi-toast` con
  *    `min-width: min(260px, 100%)` sobre el `min-width: 260px` de `kapi.css:2083`: conserva los
  *    260px y los acota al contenedor para que en pantalla angosta no desborde. Es un refinamiento
  *    deliberado, no una segunda opinión sobre el aspecto. Con "toda propiedad" en vez de las de

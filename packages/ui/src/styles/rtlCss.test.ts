@@ -31,7 +31,7 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
       "left: var(--kapi-tip-x, 0)"
     ]
   },
-  "components/overlays/overlays.css": {
+  "components/overlays/KapiTooltip.css": {
     reason:
       "Flecha de KapiTooltip: sale del borde de la burbuja que mira al disparador, y ese lado es " +
       "`data-side`, que ya es físico (`start`/`end` se resuelven en JS).",
@@ -97,7 +97,7 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
     reason: "Centrado horizontal (`left: 50%` + `translateX(-50%)`): no depende del lado.",
     decls: ["left: 50%"]
   },
-  "components/feedback/feedback.css": {
+  "components/feedback/KapiFab.css": {
     reason:
       "Panel del FAB: su lado sale del rincón físico (o de dónde quedó el botón arrastrado, medido con " +
       "rects), así que `up-end` es la derecha de la pantalla en las dos direcciones.",

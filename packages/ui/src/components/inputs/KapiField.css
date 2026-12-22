@@ -1,0 +1,8 @@
+/* Asterisco de obligatorio del `KapiField`. El separador vive acá y no como espacio literal en el
+   texto: un blanco al principio de un elemento inline depende del colapso de blancos del contexto, y
+   así además se puede pegar, alejar o mover sin tocar el marcado. Propiedad lógica y no
+   `margin-left`, para que en RTL caiga del lado correcto. No se tiñe: hereda el tono de la etiqueta,
+   y quien lo quiera en rojo lo pide por `.kapi-field__req`, que es para lo que existe la parte. */
+.kapi .kapi-field__req {
+  margin-inline-start: 0.25em;
+}

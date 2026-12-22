@@ -1,0 +1,70 @@
+/* KapiNumberStepper — only what is not in kapi.css. */
+.kapi {
+  /* ---------- Number stepper ---------- */
+  .kapi-stepper {
+    --kapi-stepper-h: var(--kapi-ctl-h);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-stepper--sm {
+    --kapi-stepper-h: var(--kapi-ctl-h-sm);
+  }
+  .kapi-stepper--lg {
+    --kapi-stepper-h: var(--kapi-ctl-h-lg);
+  }
+  .kapi-stepper--xs {
+    --kapi-stepper-h: var(--kapi-ctl-h-xs);
+  }
+  .kapi-stepper--xl {
+    --kapi-stepper-h: var(--kapi-ctl-h-xl);
+  }
+  .kapi-stepper__input.kapi-input--num {
+    width: 64px;
+  }
+  .kapi-stepper__btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapi-stepper-h);
+    height: var(--kapi-stepper-h);
+    padding: 0;
+    background: var(--kapi-card);
+    color: var(--kapi-ink-2);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    cursor: pointer;
+    transition:
+      transform 0.08s ease,
+      background var(--kapi-dur-fast) ease,
+      color var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-stepper--sm .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-stepper--xs .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-stepper--xl .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-lg);
+  }
+  .kapi-stepper__btn:hover:not(:disabled) {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-border);
+  }
+  .kapi-stepper__btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .kapi-stepper__btn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-stepper__btn:disabled {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted-2);
+    cursor: not-allowed;
+  }
+}

@@ -1,0 +1,122 @@
+.kapi {
+  /* ---------- KapiTag ---------- */
+  .kapi-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    max-width: 100%;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    border-radius: var(--kapi-radius-sm);
+    font-family: inherit;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .kapi-tag--sm {
+    gap: 5px;
+    padding: 3px var(--kapi-space-4);
+    font-size: var(--kapi-fs-caption);
+  }
+  .kapi-tag--xs {
+    gap: 3px;
+    padding: 1px var(--kapi-space-3);
+    font-size: var(--kapi-fs-2xs);
+  }
+  .kapi-tag--lg {
+    gap: var(--kapi-space-4);
+    padding: 7px 13px;
+    font-size: var(--kapi-fs-md);
+  }
+  .kapi-tag--xl {
+    gap: var(--kapi-space-4);
+    padding: 9px 15px;
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi-tag--removable {
+    padding-inline-end: 5px;
+  }
+  .kapi-tag--sm.kapi-tag--removable,
+  .kapi-tag--xs.kapi-tag--removable {
+    padding-inline-end: var(--kapi-space-2);
+  }
+  .kapi-tag__icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .kapi-tag__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-tag__remove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: var(--kapi-radius-xs);
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+  }
+  .kapi-tag--sm .kapi-tag__remove {
+    width: 17px;
+    height: 17px;
+  }
+  .kapi-tag--xs .kapi-tag__remove {
+    width: 14px;
+    height: 14px;
+  }
+  .kapi-tag__remove:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .kapi-tag__remove:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 1px;
+    opacity: 1;
+  }
+  /* Etiqueta con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge). */
+  .kapi-tag--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: var(--kapi-tone-border);
+  }
+
+  .kapi-tag--neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+    border-color: var(--kapi-neutral-border);
+  }
+  .kapi-tag--primary {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-border);
+  }
+  .kapi-tag--success {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+    border-color: var(--kapi-success-border);
+  }
+  .kapi-tag--info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+    border-color: var(--kapi-info-border);
+  }
+  .kapi-tag--warning {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+    border-color: var(--kapi-warning-border);
+  }
+  .kapi-tag--danger {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+    border-color: var(--kapi-danger-border);
+  }
+}

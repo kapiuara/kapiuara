@@ -8,7 +8,7 @@ import { parseRules } from "../../scripts/cssOrder.mjs";
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 it("`wrap` lets the badge text break into lines", () => {
-  const rules = parseRules(readFileSync(join(SRC, "components/display/display.css"), "utf8"));
+  const rules = parseRules(readFileSync(join(SRC, "components/display/KapiBadge.css"), "utf8"));
   const wrap = rules.find((r) => r.selector.endsWith(".kapi-badge--wrap"));
   expect(wrap?.props.get("white-space")?.value).toBe("normal");
 });

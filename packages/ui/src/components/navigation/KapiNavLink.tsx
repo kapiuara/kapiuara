@@ -10,7 +10,6 @@ import type { KapiNavBadgeValue } from "./navBadgeLogic";
 import { useNavContext } from "./navContext";
 import { renderNavLink } from "./navLink";
 import { NAV_SLOTS } from "./navSlots";
-import "./navigation.css";
 import "./KapiNav.css";
 
 /** Atributos nativos (`id`, `onClick`, `aria-*`, `data-*`…) van al elemento que se dibuja. */

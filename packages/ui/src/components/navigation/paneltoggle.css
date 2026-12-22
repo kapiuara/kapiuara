@@ -1,0 +1,37 @@
+/* Botón plegar/desplegar de paneles contextuales (KapiContextSlot y KapiContextPanel).
+   Una sola clase para ambos; el tamaño sale de --kapi-paneltoggle-size. */
+.kapi {
+  .kapi-paneltoggle {
+    --kapi-paneltoggle-size: 30px;
+    width: var(--kapi-paneltoggle-size);
+    height: var(--kapi-paneltoggle-size);
+    padding: 0;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--kapi-radius-sm);
+    border: 1.5px solid var(--kapi-border);
+    background: var(--kapi-card);
+    color: var(--kapi-muted);
+    cursor: pointer;
+    transition:
+      background var(--kapi-dur-fast) ease,
+      color var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-paneltoggle:hover {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-ink);
+  }
+  .kapi-paneltoggle:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-paneltoggle {
+      transition: none;
+    }
+  }
+}

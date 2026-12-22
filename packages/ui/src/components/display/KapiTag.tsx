@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { tagClasses, type KapiTagSize, type KapiTagTone } from "./tagLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import type { KapiFamilyTone } from "../tone";
-import "./display.css";
+import "./KapiTag.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";

@@ -7,7 +7,7 @@ import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiTooltip } from "./KapiTooltip";
 
-const overlaysCss = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "overlays.css"), "utf8");
+const overlaysCss = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTooltip.css"), "utf8");
 
 const rect = (left: number, top: number, width: number, height: number) =>
   ({

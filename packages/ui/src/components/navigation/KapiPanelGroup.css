@@ -1,0 +1,96 @@
+/* ---------- KapiPanelGroup ---------- */
+.kapi {
+  .kapi-panelgroup {
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-panelgroup__head {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    width: 100%;
+    padding: 9px var(--kapi-space-6);
+    border: 0;
+    border-radius: var(--kapi-radius-ctl-sm);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--kapi-fs-body);
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-panelgroup__head:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-panelgroup__head:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-panelgroup--open > .kapi-panelgroup__head {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-panelgroup__label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+  }
+  .kapi-panelgroup__count {
+    flex: none;
+    margin-inline-start: auto;
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-border);
+    color: var(--kapi-ink-3);
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  /* En el cabezal el contador va pegado al chevron; en subítems, al borde derecho. */
+  .kapi-panelgroup__head .kapi-panelgroup__count {
+    margin-inline-start: 0;
+  }
+  .kapi-panelgroup__chevron {
+    flex: none;
+    color: var(--kapi-muted);
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-panelgroup--open .kapi-panelgroup__chevron {
+    transform: rotate(90deg);
+  }
+  /* Animación de alto sin medir: grid 0fr -> 1fr. */
+  .kapi-panelgroup__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--kapi-dur-base) ease,
+      visibility 0s linear var(--kapi-dur-base);
+  }
+  .kapi-panelgroup--open > .kapi-panelgroup__body {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .kapi-panelgroup__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .kapi-panelgroup__body .kapi-ctxlist {
+    padding: var(--kapi-space-1) 0 var(--kapi-space-2) var(--kapi-space-7);
+  }
+  .kapi-panelgroup__body .kapi-ctxitem {
+    font-size: var(--kapi-fs-base);
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-panelgroup__chevron,
+    .kapi-panelgroup__body {
+      transition: none;
+    }
+  }
+}

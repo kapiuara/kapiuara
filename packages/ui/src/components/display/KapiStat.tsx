@@ -4,7 +4,7 @@ import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
-import "./display.css";
+import "./KapiStat.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { STAT_SLOTS } from "./statSlots";

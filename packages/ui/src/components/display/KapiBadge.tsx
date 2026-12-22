@@ -7,7 +7,7 @@ import {
   type KapiTone,
   type KapiToneName
 } from "../tone";
-import "./display.css";
+import "./KapiBadge.css";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { BADGE_SLOTS } from "./badgeSlots";

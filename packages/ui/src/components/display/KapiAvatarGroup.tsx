@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { KapiAvatar, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
 import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupLogic";
-import "./display.css";
+import "./KapiAvatarGroup.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";

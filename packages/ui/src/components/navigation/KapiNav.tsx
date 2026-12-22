@@ -38,7 +38,6 @@ import {
   type KapiNavVariant
 } from "./navLogic";
 import { NAV_SLOTS } from "./navSlots";
-import "./navigation.css";
 import "./KapiNav.css";
 
 export type { KapiNavJustify, KapiNavOrientation, KapiNavSize, KapiNavVariant } from "./navLogic";

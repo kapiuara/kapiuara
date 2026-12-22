@@ -195,7 +195,7 @@ describe("KapiAlert · acción", () => {
   });
 
   it("en un aviso angosto la acción baja bajo el texto (container query de 480px)", () => {
-    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "feedback.css"), "utf8");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiAlert.css"), "utf8");
     expect(css).toMatch(
       /@container kapi-alert \(max-width: 479px\)\s*\{\s*\.kapi \.kapi-alert__action\s*\{[^}]*flex: 1 1 100%/
     );

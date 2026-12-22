@@ -1,0 +1,93 @@
+/* Menú contextual (`.kapi-ctxmenu`): estilos nuevos. Las bases viven en styles/kapi.css. Lo importa
+   todo el que dibuja el bloque: KapiContextMenu, KapiMenuButton, KapiAccountMenu y `menuList`. */
+
+/* Caja del menú de KapiMenuButton. Vive acá y no en KapiMenuButton.css porque el elemento lleva
+   también `.kapi-ctxmenu`, con la que empata en especificidad: tiene que quedar ANTES de esa regla
+   (más abajo), y en hojas separadas el orden lo decidiría el grafo de imports. */
+.kapi-menubtn__menu {
+  min-width: 220px;
+  max-height: min(70vh, 480px);
+  max-height: min(70dvh, 480px);
+  overflow-y: auto;
+}
+.kapi-ctxmenu__header {
+  padding: var(--kapi-space-4) var(--kapi-space-6) var(--kapi-space-2);
+  font-size: var(--kapi-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kapi-muted);
+  cursor: default;
+  user-select: none;
+}
+/* Ítem disabled: más específico que las bases (anidadas en .kapi), también sobre is-danger. */
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-disabled,
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-disabled:hover {
+  background: transparent;
+  color: var(--kapi-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- Ítems ricos de KapiMenuItem (enlace, marca, atajo, descripción, submenú) ----------
+   Solo aplican cuando el ítem usa esos campos: un ítem de texto se ve igual que antes. */
+.kapi .kapi-ctxmenu a.kapi-ctxmenu__item {
+  text-decoration: none;
+}
+/* El lugar del ícono en un ítem sin `icon` cuando otro del menú lo trae: el ancho de un ícono del
+   menú (16px, el de la marca de `checked`), así los textos quedan en columna. */
+.kapi-ctxmenu__icongap {
+  flex: none;
+  width: 16px;
+}
+.kapi-ctxmenu__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: var(--kapi-primary);
+}
+.kapi-ctxmenu__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-1);
+  min-width: 0;
+}
+.kapi-ctxmenu__desc {
+  font-size: var(--kapi-fs-xs);
+  font-weight: 500;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd {
+  margin-inline-start: auto;
+  padding-inline-start: var(--kapi-space-6);
+  font: inherit;
+  font-size: var(--kapi-fs-2xs);
+  font-weight: 600;
+  color: var(--kapi-muted);
+  white-space: nowrap;
+}
+.kapi-ctxmenu__chev {
+  margin-inline-start: auto;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd + .kapi-ctxmenu__chev {
+  margin-inline-start: 0;
+}
+/* Ítem con su submenú abierto: queda marcado como el hover. */
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-open {
+  background: var(--kapi-surface);
+}
+/* El menú raíz tampoco puede ser más alto que la ventana: con muchos ítems los últimos quedaban afuera,
+   sin forma de llegar. Va antes de `--sub`, que fija un tope propio con la misma especificidad. */
+.kapi-ctxmenu {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+.kapi-ctxmenu--sub {
+  min-width: 200px;
+  max-height: min(70vh, 480px);
+  max-height: min(70dvh, 480px);
+  overflow-y: auto;
+}

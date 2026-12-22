@@ -31,7 +31,8 @@ import {
   type KapiTreeNode,
   type KapiTreeReorderDetail
 } from "./treeLogic";
-import "./navigation.css";
+import "./contentShrink.css";
+import "./KapiTree.css";
 import { slot } from "../slotsLogic";
 import { TREE_SLOTS } from "./treeSlots";
 import type { KapiClassNames } from "../slotCatalog";

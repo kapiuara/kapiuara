@@ -49,7 +49,7 @@ describe("CSS variables", () => {
   });
 
   it("a timeline dot with an icon paints the glyph with its tone's -fg ink", () => {
-    const css = strip(readFileSync(join(SRC, "components", "display", "display.css"), "utf8"));
+    const css = strip(readFileSync(join(SRC, "components", "display", "KapiTimeline.css"), "utf8"));
     for (const tone of ["primary", "success", "info", "warning", "danger"]) {
       const rule = css.match(new RegExp(`\\.kapi-timeline__dot--${tone}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
       expect(rule, tone).toContain(`color: var(--kapi-${tone}-fg)`);

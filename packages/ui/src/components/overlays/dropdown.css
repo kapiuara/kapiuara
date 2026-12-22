@@ -1,0 +1,23 @@
+/* ---------- KapiDropdown / menú de columnas de KapiTable ---------- */
+/* KapiDropdown es hoy un envoltorio de `<KapiSelect variant="chip">` (el chip y su estado apagado
+   viven en inputs/KapiSelect.css). Lo de abajo lo sigue usando el panel de columnas de
+   KapiTableToolbar, que dibuja `.kapi-dropdown` + `.kapi-menu` a mano. */
+.kapi-dropdown {
+  position: relative;
+}
+.kapi-dropdown__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--kapi-z-dropdown);
+}
+.kapi-dropdown__menu {
+  max-width: calc(100vw - 16px);
+}
+.kapi-dropdown__menu--down {
+  top: 100%;
+  margin-top: var(--kapi-space-3);
+}
+.kapi-dropdown__menu--up {
+  bottom: 100%;
+  margin-bottom: var(--kapi-space-3);
+}

@@ -11,7 +11,7 @@ import {
 import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiTooltip, type KapiTooltipSide } from "../overlays/KapiTooltip";
-import "./navigation.css";
+import "./KapiCollapsiblePanel.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";

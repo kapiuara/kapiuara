@@ -1,0 +1,58 @@
+/* ---------- KapiDescriptionList ---------- */
+.kapi {
+  .kapi-dl {
+    display: grid;
+    grid-template-columns: repeat(var(--kapi-dl-cols, 1), minmax(0, 1fr));
+    gap: var(--kapi-space-7) var(--kapi-space-12);
+    margin: 0;
+  }
+  .kapi-dl__item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .kapi-dl__label {
+    font-size: var(--kapi-fs-caption);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--kapi-muted);
+  }
+  .kapi-dl__value {
+    margin: 0;
+    font-size: var(--kapi-fs-md);
+    font-weight: 600;
+    color: var(--kapi-ink);
+    overflow-wrap: anywhere;
+  }
+  /* Inline reads its container's width. Narrow (a side panel): label at the start, value at the
+     end, like an order summary. From 32rem: a label column and the value right next to it, so a
+     wide card has no blank half and no pair ends up at opposite edges. */
+  .kapi-dl--inline {
+    gap: 0 var(--kapi-space-12);
+    container-type: inline-size;
+  }
+  .kapi-dl--inline .kapi-dl__item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-7);
+    padding: 11px var(--kapi-space-1);
+    border-top: 1px solid var(--kapi-divider);
+  }
+  .kapi-dl--inline .kapi-dl__item:first-child {
+    border-top: none;
+  }
+  .kapi-dl--inline .kapi-dl__value {
+    text-align: end;
+  }
+  @container (min-width: 32rem) {
+    .kapi-dl--inline .kapi-dl__item {
+      display: grid;
+      grid-template-columns: var(--kapi-dl-label-w, minmax(8rem, 30%)) minmax(0, 1fr);
+    }
+    .kapi-dl--inline .kapi-dl__value {
+      text-align: start;
+    }
+  }
+}

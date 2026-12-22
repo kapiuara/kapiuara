@@ -14,7 +14,7 @@ import { joinIds } from "../inputs/fieldLogic";
 import { placePopover } from "./popoverLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
-import "./overlays.css";
+import "./KapiTooltip.css";
 import type { KapiRootProps } from "../rootProps";
 import { slot } from "../slotsLogic";
 import { TOOLTIP_SLOTS } from "./tooltipSlots";

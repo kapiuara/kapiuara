@@ -101,7 +101,7 @@ describe("KapiPanelList con títulos de grupo", () => {
 
   it("el título que no es el primero lleva margen superior de un token; el primero no", () => {
     const css = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../navigation/navigation.css"),
+      join(dirname(fileURLToPath(import.meta.url)), "../navigation/ctxList.css"),
       "utf8"
     );
     expect(css).toMatch(
