@@ -82,6 +82,7 @@ export const SurveyGridsDemo = () => {
           <KapiRankList
             label="Ordena las mejoras según tu prioridad"
             help="Cuentan las tres primeras."
+            helpPosition="above"
             options={PRIORIDADES}
             max={3}
             value={orden}

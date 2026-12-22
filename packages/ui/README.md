@@ -431,7 +431,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiDniInput`** — DNI argentino con máscara `12.345.678` (7 u 8 dígitos).
 - **`KapiFacetedSearch`** — Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige una faceta y su valor; cada…
 - **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado). En una fila de filtros, `width` y `minWidth` toman el ancho del dato con nombre: `xs` 120 (un número), `sm` 160 (una fecha, un rol), `md` 240 (un nombre), `lg` 360px (una búsqueda), `full`; nunca pasan el ancho disponible.
-- **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
+- **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar. Con `files`/`onFilesChange` la lista es de la app: cada ítem (`KapiFileUploadItem`) puede no tener `File` (restaurado de un borrador, con `href`) y llevar `status` (`uploading` con `progress`, `done`, `error` con su mensaje); `onRetry` agrega «Reintentar» a los que fallaron.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
 - **`KapiDragHandle`** — El asa para arrastrar y reordenar (dnd-kit o cualquier librería de orden): un botón de ícono grip sin fondo, con nombre accesible («Reordenar», `labels.label` o `aria-label`), cursor de agarrar y `touch-action: none` para que un dedo reordene en vez de scrollear. Los `attributes` y `listeners` de la librería se esparcen tal cual: `<KapiDragHandle ref={setActivatorNodeRef} {...attributes} {...listeners} />`.
 - **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`. `mono` pone letra monoespaciada (una clave, un JSON), también en `KapiTextarea`.
@@ -441,9 +441,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiPropsForm`** — Formulario generado desde un esquema que puede cambiar en vivo (el diálogo de «insertar bloque», la configuración de un plugin). Los valores se acomodan solos al esquema nuevo. `required` **marca, no valida**.
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Calificación con estrellas o, con `icon="face"`, con caritas del mismo color (no se tiñen por valor, para no sesgar la respuesta). `valueLabels` nombra cada valor («Muy insatisfecho»…) y muestra el del valor elegido o señalado.
-- **`KapiScale`** — Escala de encuesta: NPS (0–10), Likert o diferencial semántico. Un grupo de radios nativos: rótulo por punto o sólo en los extremos (`startLabel`/`endLabel`), sin color por valor ni por rango. Con rótulo por punto pasa a lista vertical en un ancho angosto (consulta de contenedor).
+- **`KapiScale`** — Escala de encuesta: NPS (0–10), Likert o diferencial semántico. Un grupo de radios nativos: rótulo por punto o sólo en los extremos (`startLabel`/`endLabel`), sin color por valor ni por rango. Con rótulo por punto pasa a lista vertical en un ancho angosto (consulta de contenedor). `stack="wrap"` es para una escala larga (0–10) en un teléfono: las cajas envuelven en renglones en vez de apilarse.
 - **`KapiChoiceList`** — Elección simple o múltiple en tarjetas (`KapiCheckCard`), con imagen opcional (alt obligatorio), opción «Otro» con su campo de texto, `min`/`max` en la múltiple (al llegar al máximo se bloquea el resto) y `columns`. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`).
-- **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`.
+- **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`. `decimals="auto"` conserva los decimales como se escribieron (sin ceros de relleno ni redondeo) y `clamp={false}` deja un número fuera de `min`/`max` como está, para mostrar el rango como error en vez de cambiar lo escrito.
 - **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan.
 - **`KapiRepeater`** — Filas repetibles con totales: agregar y quitar filas con los mismos campos, foco y anuncios resueltos, y un pie alineado con su columna. Es la cáscara; los campos los dibuja `renderRow`.
 - **`KapiRepeaterCell`** — Celda de una fila de `KapiRepeater`: un campo cuyo rótulo es el de la columna.
@@ -3965,7 +3965,8 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   `KapiRadio`, `KapiCheckCard`, `KapiSlider`, `KapiSegmented`, `KapiRating`, `KapiFileUpload`). Precedencia:
   `aria-*` propios > prop > `KapiField`. `invalid` pone `aria-invalid` en el enfocable y, en los que tienen
   borde de error (inputs de texto, stepper, `KapiTagInput`, `KapiInputGroup`), lo pinta en rojo.
-  `KapiFileUpload` no lleva `required`: `aria-required` no es válido en su zona `role="button"`.
+  `KapiFileUpload` lleva `required` por otro camino: `aria-required` no es válido en su zona
+  `role="button"`, así que lo dice en su descripción accesible.
 - **`error` es el motivo, `help` es la pista.** Un error reemplaza a la pista y marca el campo inválido
   (rojo, ícono y `role="alert"`), en `KapiField` y en los doce controles que se envuelven solos. Existe
   porque toda librería de formularios entrega un **mensaje**, no un booleano: sin `error` había que

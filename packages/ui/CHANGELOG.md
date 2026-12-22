@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.53.0 — 2026-12-22
+
+### Agregado
+
+- **`KapiFileUpload` controlado**: `files` / `defaultFiles` / `onFilesChange` con ítems `KapiFileUploadItem` (`id`, `name`, `size?`, `file?`, `href?`, `status?`, `progress?`, `error?`). Un ítem puede no tener `File` (restaurado de un borrador) y llevar estado: `uploading`, `done` o `error` con su mensaje, que la fila muestra y anuncia. `onRetry` agrega «Reintentar» a las filas con error. `required` (prop o `KapiField`) llega a la zona por su descripción accesible: `aria-required` no es válido en un `role="button"`. Tipos nuevos `KapiFileUploadItem` y `KapiFileUploadStatus`; `KapiFileUploadLabels` suma `done`, `failed`, `retry` y `required`.
+- **`KapiNumberInput decimals="auto"`**: conserva los decimales como se escribieron, hasta diez, sin ceros de relleno ni redondeo (30 se lee «30», no «30,00»). Ojo: con `"auto"` un `1.234` se lee como decimal, no como miles.
+- **`KapiNumberInput clamp={false}`**: no ajusta a `min`/`max` al salir del campo; el formulario muestra el rango como error.
+- **`helpPosition` en `KapiMatrix`, `KapiRankList` y `KapiConstantSum`**: `"above"` pone la ayuda entre el rótulo y el control; el error queda abajo.
+- **`KapiScale stack="wrap"`**: en un contenedor angosto las cajas envuelven en renglones con el rótulo inicial arriba y el final abajo. Una escala 0–10 a 390 px pasa de unos 560 px de alto a 134.
+
+### Cambiado
+
+- Las filas de `KapiFileUpload` envuelven (`flex-wrap`): la barra de `progress` ahora sí ocupa su propio renglón, como decía el comentario del CSS, y no se dibuja sobre un ítem `done` o `error`.
+
 ## 2.52.1 — 2026-12-22
 
 ### Agregado

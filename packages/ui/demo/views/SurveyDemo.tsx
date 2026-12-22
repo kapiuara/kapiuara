@@ -78,6 +78,7 @@ export const SurveyDemo = () => {
             min={0}
             max={10}
             {...NPS_ENDS}
+            stack="wrap"
             value={nps}
             onChange={setNps}
           />
@@ -134,8 +135,10 @@ export const SurveyDemo = () => {
           />
           <KapiNumberInput
             label="¿Cuánto pagaste por el trámite?"
-            help="Con coma o punto; los miles se ponen solos al salir del campo."
+            help="Con coma o punto; los miles se ponen solos al salir del campo y los decimales quedan como los escribas."
             prefix="$"
+            decimals="auto"
+            clamp={false}
             value={monto}
             onChange={setMonto}
           />
