@@ -16,7 +16,7 @@ import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { useDelayedBusy } from "./useDelayedBusy";
 import { KapiSpinner } from "../feedback/KapiSpinner";
-import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveFieldMessage, type KapiFieldHelpPosition } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
@@ -75,6 +75,18 @@ type KapiInputOwnProps = {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` contenedor (si lo hay). `className` va al control. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
 };
 
 /** Textos fijos del input (prop `labels`). */
@@ -217,6 +229,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     help,
     error,
     fieldClassName,
+    helpPosition,
+    errorAnnounce,
     className,
     multiline,
     id,
@@ -279,7 +293,9 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     required,
     invalid: invalidProp,
     status: statusProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const { controlId, helpId } = own;
   const affixId = useId();

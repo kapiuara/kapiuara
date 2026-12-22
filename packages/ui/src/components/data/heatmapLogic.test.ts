@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SEQ_STEPS, heatLegendRanges, heatMax, heatStep } from "./heatmapLogic";
+import { SEQ_STEPS, heatLegendRanges, heatMax, heatRowStats, heatStep } from "./heatmapLogic";
 
 describe("heatStep", () => {
   it("parte el rango en tramos iguales, 1-based", () => {
@@ -72,5 +72,22 @@ describe("heatLegendRanges", () => {
 
   it("sin máximo no hay leyenda que dibujar", () => {
     expect(heatLegendRanges(0)).toEqual([]);
+  });
+});
+
+describe("heatRowStats", () => {
+  it("adds and averages the values of a row", () => {
+    expect(heatRowStats([10, 50, 90], 3)).toEqual({ total: 150, count: 3, average: 50 });
+  });
+
+  it("does not count a missing or non finite cell as a zero", () => {
+    expect(heatRowStats([10, Number.NaN], 3)).toEqual({ total: 10, count: 1, average: 10 });
+    // A real zero is data: it counts.
+    expect(heatRowStats([0, 20], 2)).toEqual({ total: 20, count: 2, average: 10 });
+  });
+
+  it("gives an empty row no average, and ignores cells past the columns", () => {
+    expect(heatRowStats(undefined, 3)).toEqual({ total: 0, count: 0, average: null });
+    expect(heatRowStats([1, 2, 3], 2)).toEqual({ total: 3, count: 2, average: 1.5 });
   });
 });

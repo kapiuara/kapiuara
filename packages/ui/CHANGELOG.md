@@ -1,5 +1,26 @@
 # Changelog — @kapiuara/ui
 
+## 2.52.0 — 2026-12-22
+
+### Agregado
+
+- **`KapiRepeater`** (con `KapiRepeaterCell` y `KapiRepeaterTotal`): filas repetibles con los mismos campos, agregar y quitar con el foco y los anuncios resueltos, y un pie de totales alineado con su columna. Con ancho es una grilla con encabezado; en un contenedor angosto cada fila se apila con sus etiquetas a la vista.
+- **`useDiscardGuard`**: aviso de cambios sin guardar al cerrar un modal o un panel lateral. Devuelve un `onClose` que pregunta «¿Descartar los cambios?» cuando hay cambios (`dirty`) y el diálogo para dibujar; cubre Escape, fondo, X y el «Cancelar» de la app.
+- **`KapiSelect selectedOption`**: el nombre de un valor ya guardado que no está entre las opciones cargadas (un buscador remoto paginado), sin reemplazar la lista. Texto nuevo `labels.searchPrompt` («Escribe para buscar»).
+- **`KapiWizard`**: `asForm` (Enter avanza), `loading`, pasos con `id` que pueden aparecer y desaparecer (`stepId`, `defaultStepId`, `onStepIdChange`), `titleAs` y `focusOnStepChange`.
+- **`usePersistentState`**: `maxAge`, `version` también como texto, `validate` y `onDiscard(motivo)`; un valor vencido, de otra versión o con otra forma se descarta y se borra.
+- **`KapiBarChart`**: `labelWidth`, `formatValue` (dos valores por barra, también en el tooltip y la tabla), `axisLabel` y `view="both"` (la tabla debajo del gráfico).
+- **`KapiHeatmap`**: `labelWidth`, `rowValue` (un total o promedio por fila) y `view="both"`.
+- **`helpPosition` y `errorAnnounce`** en los controles que traen su propio campo (`KapiInput`, `KapiTextarea`, `KapiSelect`, `KapiDatePicker` y el resto).
+
+### Cambiado
+
+- `KapiWizard` mueve el foco al paso al cambiar de paso (se apaga con `focusOnStepChange={false}`) y su panel es un grupo con nombre.
+- Barras horizontales: los rótulos largos de categoría bajan de línea en vez de cortarse, las etiquetas de valor quedan dentro del gráfico y la primera y la última marca del eje se alinean a los bordes.
+- `KapiHeatmap`: un rótulo de fila largo baja de línea.
+- Un `KapiSelect` con `loadOptions` y sin resultados para la búsqueda vacía dice «Escribe para buscar».
+- `KapiSelectLabels` suma la clave `searchPrompt` y `KapiChartView` el valor `"both"`.
+
 ## 2.51.0 — 2026-12-22
 
 ### Agregado

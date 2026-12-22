@@ -142,6 +142,7 @@ export interface KapiLabelRegistry {
   countdown: KapiCountdownLabels;
   cuitInput: KapiCuitInputLabels;
   dialog: KapiDialogLabels;
+  discardGuard: import("../../hooks/useDiscardGuard").KapiDiscardGuardLabels;
   fab: KapiFabLabels;
   facetedSearch: KapiFacetedSearchLabels;
   fileUpload: KapiFileUploadLabels;
@@ -180,6 +181,7 @@ export interface KapiLabelRegistry {
   productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
+  repeater: import("../inputs/KapiRepeater").KapiRepeaterLabels;
   saveStatus: import("../feedback/KapiSaveStatus").KapiSaveStatusLabels;
   slider: import("../inputs/KapiSlider").KapiSliderLabels;
   scrollArea: KapiScrollAreaLabels;

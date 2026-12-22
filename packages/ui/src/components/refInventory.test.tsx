@@ -146,6 +146,9 @@ const {
   KapiSaveStatus,
   KapiMatrix,
   KapiRankList,
+  KapiRepeater,
+  KapiRepeaterCell,
+  KapiRepeaterTotal,
   KapiConstantSum,
   KapiNumberInput,
   KapiFilterBarGroup,
@@ -315,6 +318,35 @@ const entries: Record<string, Entry> = {
       />
     ),
     tag: "FIELDSET"
+  },
+  KapiRepeater: {
+    render: (r) => (
+      <KapiRepeater
+        {...P}
+        ref={r}
+        label="L"
+        defaultValue={[{ a: 1 }]}
+        createRow={() => ({ a: 0 })}
+        renderRow={() => null}
+      />
+    ),
+    tag: "FIELDSET"
+  },
+  KapiRepeaterCell: {
+    render: (r) => (
+      <KapiRepeaterCell {...P} ref={r} column="a">
+        <input />
+      </KapiRepeaterCell>
+    ),
+    tag: "DIV"
+  },
+  KapiRepeaterTotal: {
+    render: (r) => (
+      <KapiRepeaterTotal {...P} ref={r}>
+        1
+      </KapiRepeaterTotal>
+    ),
+    tag: "DIV"
   },
   KapiRankList: {
     render: (r) => <KapiRankList {...P} ref={r} label="L" options={[{ id: "a", label: "A" }]} />,

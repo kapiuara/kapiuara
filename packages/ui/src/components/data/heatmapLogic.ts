@@ -35,3 +35,29 @@ export const heatLegendRanges = (max: number, steps = SEQ_STEPS): Array<[number,
   const size = max / n;
   return Array.from({ length: n }, (_, i) => [i * size, (i + 1) * size] as [number, number]);
 };
+
+/** What a row adds up to, for the value written at its end. */
+export type KapiHeatRowStats = {
+  /** Sum of the finite values of the row. */
+  total: number;
+  /** How many cells of the row have a value. */
+  count: number;
+  /** `total / count`, or `null` for a row without a single value: an empty row has no average. */
+  average: number | null;
+};
+
+/**
+ * Total, count and average of one row over its first `columns` cells. A missing or non finite cell
+ * is **no data**, so it neither adds nor counts: averaging it as a zero would lie about the rest.
+ */
+export const heatRowStats = (row: readonly number[] | undefined, columns: number): KapiHeatRowStats => {
+  let total = 0;
+  let count = 0;
+  for (let c = 0; c < Math.max(0, Math.floor(columns)); c += 1) {
+    const v = row?.[c];
+    if (v === undefined || !Number.isFinite(v)) continue;
+    total += v;
+    count += 1;
+  }
+  return { total, count, average: count > 0 ? total / count : null };
+};

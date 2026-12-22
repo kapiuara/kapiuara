@@ -5,11 +5,12 @@ import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useChartTitleId, useChartView, type KapiChartView } from "./chartFrame";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
-import { heatLegendRanges, heatMax, heatStep } from "./heatmapLogic";
+import { heatLegendRanges, heatMax, heatRowStats, heatStep } from "./heatmapLogic";
 import "./KapiHeatmap.css";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { HEATMAP_SLOTS } from "./heatmapSlots";
+import { lengthValue } from "../layout/layoutPrimitives";
 
 /** Clases por parte del mapa de calor: `classNames={{ cell: "mi-clase" }}`. Se SUMAN a las propias. */
 export type KapiHeatmapClassNames = KapiClassNames<"heatmap">;
@@ -32,6 +33,10 @@ export type KapiHeatmapLabels = {
   legend: string;
   /** Resumen para quien no lo ve; `{rows}` y `{columns}` se reemplazan. */
   summary: string;
+  /** El mismo resumen cuando la tabla va debajo del mapa (`view="both"`) y no hay vista que cambiar. */
+  summaryInline: string;
+  /** Encabezado de la columna del valor por fila (`rowValue`), en el mapa y en la tabla. */
+  rowValue: string;
 };
 
 export const DEFAULT_HEATMAP_LABELS: KapiHeatmapLabels = {
@@ -43,7 +48,26 @@ export const DEFAULT_HEATMAP_LABELS: KapiHeatmapLabels = {
   noData: "sin dato",
   legend: "Intensidad",
   summary:
-    "Mapa de calor de {rows} filas por {columns} columnas. Cambia a la vista de tabla para leer los valores."
+    "Mapa de calor de {rows} filas por {columns} columnas. Cambia a la vista de tabla para leer los valores.",
+  summaryInline:
+    "Mapa de calor de {rows} filas por {columns} columnas. Los valores están en la tabla que sigue.",
+  rowValue: "Total"
+};
+
+/** Lo que `rowValue` sabe de la fila cuyo valor está escribiendo. */
+export type KapiHeatmapRow = {
+  /** Índice de la fila, en el orden de `rows`. */
+  index: number;
+  /** La etiqueta de la fila. */
+  label: string;
+  /** Los valores que vinieron para la fila, tal cual. */
+  values: readonly number[];
+  /** La suma de sus valores. Una celda sin dato no suma. */
+  total: number;
+  /** Cuántas celdas de la fila tienen dato. */
+  count: number;
+  /** El promedio de las celdas con dato; `null` si la fila no tiene ninguna. */
+  average: number | null;
 };
 
 export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
@@ -63,7 +87,21 @@ export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "c
    * dos mapas entre sí, que con techos distintos no se pueden comparar.
    */
   max?: number | undefined;
-  /** Vista mostrada, si la controla el consumidor. */
+  /**
+   * Un valor al final de cada fila: su total, su promedio, lo que la app decida escribir con lo que
+   * recibe (`(row) => row.total`). Va en una columna propia del mapa y de la tabla, con el
+   * encabezado `labels.rowValue` («Total» por defecto). Sin esto esa columna no existe.
+   */
+  rowValue?: ((row: KapiHeatmapRow) => ReactNode) | undefined;
+  /**
+   * Ancho de la columna de etiquetas de fila; un número son px. La etiqueta que no entra en ese
+   * ancho sigue en otra línea y la fila crece con ella. @default 112
+   */
+  labelWidth?: number | string | undefined;
+  /**
+   * Vista mostrada, si la controla el consumidor. `both` dibuja el mapa con su tabla debajo y sin
+   * selector de vista.
+   */
   view?: KapiChartView | undefined;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
   defaultView?: KapiChartView | undefined;
@@ -95,12 +133,15 @@ export function KapiHeatmap({
   values,
   title,
   max,
+  rowValue,
+  labelWidth,
   view,
   defaultView = "chart",
   onViewChange,
   labels,
   classNames,
   className,
+  style,
   ref,
   ...rest
 }: KapiHeatmapProps) {
@@ -113,9 +154,55 @@ export function KapiHeatmap({
   const empty = rows.length === 0 || columns.length === 0;
   const valueAt = (r: number, c: number): number | undefined => values[r]?.[c];
 
-  const summary = text.summary
+  const summary = (current === "both" ? text.summaryInline : text.summary)
     .replace("{rows}", String(rows.length))
     .replace("{columns}", String(columns.length));
+  // The value at the end of a row, the same node for the map and for the table.
+  const rowValueAt = (r: number): ReactNode =>
+    rowValue?.({
+      index: r,
+      label: rows[r] as string,
+      values: values[r] ?? [],
+      ...heatRowStats(values[r], columns.length)
+    });
+
+  const table = () => (
+    <div {...slot(HEATMAP_SLOTS, "tablewrap", classNames)}>
+      <table {...slot(HEATMAP_SLOTS, "table", classNames)}>
+        <thead>
+          <tr>
+            <th scope="col">{text.rowHeader}</th>
+            {columns.map((column, c) => (
+              <th key={`${column}-${c}`} scope="col">
+                {column}
+              </th>
+            ))}
+            {rowValue ? <th scope="col">{text.rowValue}</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, r) => (
+            <tr key={`${row}-${r}`}>
+              <th scope="row">{row}</th>
+              {columns.map((column, c) => {
+                const v = valueAt(r, c);
+                return (
+                  <td key={`${column}-${c}`}>
+                    {v === undefined || !Number.isFinite(v) ? (
+                      <span className="kapi-muted">{text.noData}</span>
+                    ) : (
+                      formatDataValue(v, formatLocale)
+                    )}
+                  </td>
+                );
+              })}
+              {rowValue ? <td>{rowValueAt(r)}</td> : null}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <div
@@ -124,67 +211,49 @@ export function KapiHeatmap({
       {...slot(HEATMAP_SLOTS, "root", classNames, className)}
       role="group"
       {...(title ? { "aria-labelledby": titleId } : {})}
+      // Data, like the cell variables: the width of the label column is the app's number.
+      {...(labelWidth === undefined && style === undefined
+        ? {}
+        : {
+            style: {
+              ...style,
+              ...(labelWidth === undefined ? {} : { "--kapi-heatmap-rowhead": lengthValue(labelWidth) })
+            } as CSSProperties
+          })}
     >
-      <div {...slot(HEATMAP_SLOTS, "head", classNames)}>
-        {title ? (
-          <div {...slot(HEATMAP_SLOTS, "title", classNames)} id={titleId}>
-            {title}
-          </div>
-        ) : null}
-        <KapiSegmented
-          aria-label={text.view}
-          items={
-            [
-              { id: "chart", label: text.chartView },
-              { id: "table", label: text.tableView }
-            ] satisfies KapiSegmentedItem<KapiChartView>[]
-          }
-          value={current}
-          onChange={setView}
-        />
-      </div>
+      {/* With `both` there is nothing to switch, so the switch goes; the head stays for the title. */}
+      {title || current !== "both" ? (
+        <div {...slot(HEATMAP_SLOTS, "head", classNames)}>
+          {title ? (
+            <div {...slot(HEATMAP_SLOTS, "title", classNames)} id={titleId}>
+              {title}
+            </div>
+          ) : null}
+          {current !== "both" ? (
+            <KapiSegmented
+              aria-label={text.view}
+              items={
+                [
+                  { id: "chart", label: text.chartView },
+                  { id: "table", label: text.tableView }
+                ] satisfies KapiSegmentedItem<Exclude<KapiChartView, "both">>[]
+              }
+              value={current}
+              onChange={setView}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {empty ? (
         <p {...slot(HEATMAP_SLOTS, "empty", classNames, "kapi-muted")}>{text.empty}</p>
       ) : current === "table" ? (
-        <div {...slot(HEATMAP_SLOTS, "tablewrap", classNames)}>
-          <table {...slot(HEATMAP_SLOTS, "table", classNames)}>
-            <thead>
-              <tr>
-                <th scope="col">{text.rowHeader}</th>
-                {columns.map((column, c) => (
-                  <th key={`${column}-${c}`} scope="col">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, r) => (
-                <tr key={`${row}-${r}`}>
-                  <th scope="row">{row}</th>
-                  {columns.map((column, c) => {
-                    const v = valueAt(r, c);
-                    return (
-                      <td key={`${column}-${c}`}>
-                        {v === undefined || !Number.isFinite(v) ? (
-                          <span className="kapi-muted">{text.noData}</span>
-                        ) : (
-                          formatDataValue(v, formatLocale)
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        table()
       ) : (
         <>
           <div {...slot(HEATMAP_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
             <div
-              {...slot(HEATMAP_SLOTS, "grid", classNames)}
+              {...slot(HEATMAP_SLOTS, "grid", classNames, rowValue && "kapi-heatmap__grid--rowvalue")}
               style={{ "--kapi-heatmap-cols": columns.length } as CSSProperties}
             >
               <span {...slot(HEATMAP_SLOTS, "corner", classNames)} />
@@ -193,6 +262,9 @@ export function KapiHeatmap({
                   {column}
                 </span>
               ))}
+              {rowValue ? (
+                <span {...slot(HEATMAP_SLOTS, "rowvaluehead", classNames)}>{text.rowValue}</span>
+              ) : null}
               {rows.map((row, r) => (
                 <Fragment key={`row-${row}-${r}`}>
                   <span {...slot(HEATMAP_SLOTS, "rowhead", classNames)}>{row}</span>
@@ -219,6 +291,9 @@ export function KapiHeatmap({
                       </KapiTooltip>
                     );
                   })}
+                  {rowValue ? (
+                    <span {...slot(HEATMAP_SLOTS, "rowvalue", classNames)}>{rowValueAt(r)}</span>
+                  ) : null}
                 </Fragment>
               ))}
             </div>
@@ -233,6 +308,7 @@ export function KapiHeatmap({
               </li>
             ))}
           </ul>
+          {current === "both" ? table() : null}
         </>
       )}
     </div>

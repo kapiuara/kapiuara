@@ -18,7 +18,14 @@ import { useFormReset } from "../../hooks/useFormReset";
 import "./KapiTagInput.css";
 import "./inputAutofill.css";
 import { useOwnField } from "./ownField";
-import { assignRef, fieldControlProps, focusLeaves, joinIds, resolveReadOnly } from "./fieldLogic";
+import {
+  assignRef,
+  fieldControlProps,
+  focusLeaves,
+  joinIds,
+  resolveReadOnly,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import {
   addTags,
   hasSeparator,
@@ -110,6 +117,18 @@ export type KapiTagInputProps = Omit<
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al contenedor. */
   fieldClassName?: string | undefined;
   /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
+  /**
    * Solo lectura: el texto se enfoca y las etiquetas se ven y se copian, pero no se agregan ni se quitan.
    * Sin la prop, lo toma del `KapiField`.
    */
@@ -181,6 +200,8 @@ export function KapiTagInput({
   help,
   error: errorProp,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   readOnly: readOnlyProp,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -202,7 +223,9 @@ export function KapiTagInput({
     required,
     invalid,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);

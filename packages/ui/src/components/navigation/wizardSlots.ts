@@ -13,11 +13,14 @@ import { defineSlots } from "../slotsLogic";
  * `header` envuelve la lista horizontal y la cabecera compacta (`compact`: el texto `count` y la barra
  * `progress`); es el contenedor de la container query que elige cuál de las dos se ve. En vertical la
  * cabecera compacta va arriba de `main` y no hay `header`.
+ *
+ * `title` es el encabezado del paso actual, dentro de `pane`; sólo se dibuja con `titleAs`.
  */
 export const WIZARD_SLOTS = defineSlots("wizard", {
   root: "kapi-wz",
   nav: "kapi-wz__nav",
   pane: "kapi-wz__pane",
+  title: "kapi-wz__title",
   main: "kapi-wz__main",
   steps: "kapi-wz__steps",
   step: "kapi-wz__step",

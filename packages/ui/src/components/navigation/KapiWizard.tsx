@@ -1,13 +1,25 @@
-import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type SyntheticEvent
+} from "react";
 import "./KapiWizard.css";
 import type { KapiCloseReason } from "../closeReason";
 import { useControllableState } from "../../hooks/useControllableState";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
 import {
   canJumpTo,
   clampStep,
   isThenable,
+  relocateStep,
   resolveAdvance,
   wizardProgress,
   wizardStepCount
@@ -18,7 +30,14 @@ import { slot } from "../slotsLogic";
 import { WIZARD_SLOTS } from "./wizardSlots";
 import type { KapiClassNames } from "../slotCatalog";
 
-export type KapiWizardStep = {
+export type KapiWizardStep<Id extends string = string> = {
+  /**
+   * Identidad estable del paso. Hace falta cuando la lista de pasos cambia entre renders (un paso
+   * aparece o desaparece por una respuesta anterior): con `id` el wizard sigue al paso actual
+   * aunque cambie de posición, y es lo que usan `stepId`/`onStepIdChange`. Sin `id`, el paso es su
+   * índice, como siempre.
+   */
+  id?: Id | undefined;
   title: string;
   desc?: ReactNode | undefined;
   content: ReactNode;
@@ -73,13 +92,13 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
 export type KapiWizardClassNames = KapiClassNames<"wizard">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
-export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+export type KapiWizardProps<Id extends string = string> = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Clases por parte: `classNames={{ root: "mio" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiWizardClassNames | undefined;
   /** Ref al `<div>` raíz del asistente. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
-  steps: readonly KapiWizardStep[];
+  steps: readonly KapiWizardStep<Id>[];
   /** Disposición del indicador de pasos. */
   orientation?: KapiWizardOrientation | undefined;
   /** Se dispara con el botón del último paso (si su `validate` lo permite). */
@@ -127,6 +146,44 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   defaultStep?: number | undefined;
   /** Se llama en cada cambio de paso (controlado o no). */
   onStepChange?: ((step: number) => void) | undefined;
+  /**
+   * Paso actual por `id` (controlado); gana sobre `step`. Para pasos que cambian por lógica: el
+   * índice de un paso se mueve cuando aparece o desaparece otro, el `id` no. Si el `id` deja de
+   * estar en `steps`, se muestra el paso anterior más cercano y se avisa por `onStepIdChange`.
+   */
+  stepId?: NoInfer<Id> | undefined;
+  /** Paso inicial no controlado, por `id`; gana sobre `defaultStep`. */
+  defaultStepId?: NoInfer<Id> | undefined;
+  /** Se llama cuando cambia el paso actual, con su `id` (sólo para pasos que lo tienen). */
+  onStepIdChange?: ((id: Id) => void) | undefined;
+  /**
+   * El contenido del paso se dibuja dentro de un `<form>` y el botón de avanzar es su `submit`: Enter
+   * en un campo avanza (o finaliza en el último paso) pasando por `validate`, igual que el click.
+   * Enter en un `<textarea>` sigue siendo un salto de línea. El form lleva `noValidate`: quien decide
+   * es `validate`. Es opt-in porque un `<form>` propio dentro de un paso quedaría anidado (HTML
+   * inválido): con `asForm`, el contenido del paso no lleva otro `<form>` y sus botones son
+   * `type="button"` (los `KapiButton` ya lo son).
+   * @default false
+   */
+  asForm?: boolean | undefined;
+  /**
+   * Pone el botón de avanzar («Siguiente»/«Finalizar») en estado de carga mientras la app guarda o
+   * envía: no se puede volver a apretar (tampoco con Enter) y «Atrás»/«Cancelar» quedan apagados.
+   * @default false
+   */
+  loading?: boolean | undefined;
+  /**
+   * Dibuja el título del paso actual como encabezado (`"h1"` … `"h6"`) arriba de su contenido, y es
+   * quien recibe el foco al cambiar de paso. Sin esto no se dibuja título: el paso es un grupo con
+   * nombre («Paso 2 de 6 · Título») y el foco va a él.
+   */
+  titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  /**
+   * En cada cambio de paso mueve el foco al título del paso (o al paso, sin `titleAs`) y lo trae a
+   * la vista, para que un lector de pantalla anuncie el paso nuevo. `false` si el foco lo maneja la app.
+   * @default true
+   */
+  focusOnStepChange?: boolean | undefined;
 };
 
 const ICON = { size: 15, strokeWidth: 2.2 } as const;
@@ -139,12 +196,17 @@ const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === unde
  * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar". `hideCancel`,
  * `hideBack` y `nextDisabled` (también por paso) esconden o apagan los botones de la barra.
  *
+ * Los pasos pueden cambiar entre renders: con `id` en cada paso el wizard sigue al actual aunque se
+ * mueva, y si desaparece va al anterior más cercano. `asForm` vuelve el paso un `<form>` (Enter
+ * avanza), `loading` ocupa el botón de avanzar y `titleAs` dibuja el título del paso, que recibe el
+ * foco en cada cambio de paso.
+ *
  * En un contenedor angosto (menos de 560px en horizontal; el celular en vertical) la lista de pasos
  * no entra —seis títulos en 390px se pegan entre sí y el último se corta—, así que se reemplaza por
  * una cabecera compacta: «Paso 2 de 6 · Datos personales» y una barra de avance. En ancho se ve la
  * lista completa, igual que siempre.
  */
-export const KapiWizard = ({
+export const KapiWizard = <Id extends string = string>({
   steps,
   orientation = "horizontal",
   onFinish,
@@ -162,20 +224,79 @@ export const KapiWizard = ({
   step,
   defaultStep = 0,
   onStepChange,
+  stepId,
+  defaultStepId,
+  onStepIdChange,
+  asForm = false,
+  loading = false,
+  titleAs,
+  focusOnStepChange = true,
   className,
   classNames,
   ...rest
-}: KapiWizardProps) => {
+}: KapiWizardProps<Id>) => {
   const tx = useLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
-  const [rawStep, setStep] = useControllableState(step, defaultStep, onStepChange);
+  const ids = steps.map((s) => s.id);
+  // What the last committed render showed: the ids, the index on screen and the raw state behind it.
+  const seen = useRef<{ ids: readonly (Id | undefined)[]; index: number; raw: number } | null>(null);
+  const shownId = useRef<Id | undefined>(undefined);
+  // `stepId` wins over `step`; an id that is not in the list travels as -1 and is resolved below.
+  const idIndex = stepId === undefined ? -1 : ids.indexOf(stepId);
+  const [rawStep, setStep] = useControllableState(
+    stepId === undefined ? step : idIndex,
+    () => {
+      const fromId = defaultStepId === undefined ? -1 : ids.indexOf(defaultStepId);
+      return fromId >= 0 ? fromId : defaultStep;
+    },
+    (next: number) => {
+      onStepChange?.(next);
+      const id = steps[next]?.id;
+      // Same step at another position (an earlier one came or went): the id did not change.
+      if (id !== undefined && id !== shownId.current) onStepIdChange?.(id);
+    }
+  );
   const [pending, setPending] = useState(false);
+  const formId = useId();
+  const titleId = useId();
+  const paneRef = useRef<HTMLElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
   /* El índice en vivo y un contador de corridas: una validación asíncrona puede resolver cuando el
      usuario ya se movió de paso, y ese resultado no tiene que empujar el wizard a ningún lado. */
   const runId = useRef(0);
   const liveStep = useRef(0);
-  const i = clampStep(rawStep, steps.length);
+  const base = clampStep(rawStep, steps.length);
+  /* The step is followed by id, not by index. When nobody moved the wizard but the list changed (or
+     the controlled id left it), the step on screen is looked up again: same step at its new index,
+     or the nearest previous one if it is gone. Steps without id fall back to the index. */
+  const prev = seen.current;
+  const lost = stepId !== undefined && idIndex < 0;
+  const follows = stepId === undefined ? prev?.raw === rawStep : lost;
+  const i = prev && follows ? relocateStep(prev.ids, prev.index, ids, base) : base;
   liveStep.current = i;
   const current = steps[i];
+  const stepKey = current?.id ?? i;
+
+  // The state behind the screen is brought in line (and the consumer told) once per relocation.
+  useLayoutEffect(() => {
+    const before = seen.current;
+    seen.current = { ids, index: i, raw: rawStep };
+    if ((lost || i !== base) && before?.index !== i) setStep(i);
+    shownId.current = steps[i]?.id;
+  });
+
+  /* Focus follows the step: a screen reader announces the new step and a keyboard user starts at
+     its top. Not on mount, and not when the same step only changed position. */
+  const focusedKey = useRef(stepKey);
+  useLayoutEffect(() => {
+    if (focusedKey.current === stepKey) return;
+    focusedKey.current = stepKey;
+    if (!focusOnStepChange) return;
+    const target = titleRef.current ?? paneRef.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion(target) ? "auto" : "smooth" });
+  }, [stepKey, focusOnStepChange]);
+
   if (!current) return null;
   const last = i === steps.length - 1;
 
@@ -207,7 +328,7 @@ export const KapiWizard = ({
   const blocked = nextDisabled || Boolean(current.nextDisabled);
 
   const advance = () => {
-    if (pending || blocked) return; // un segundo click no dispara otra validación
+    if (pending || blocked || loading) return; // un segundo click no dispara otra validación
     const result = current.validate ? current.validate() : true;
     if (!isThenable(result)) {
       apply(i, Boolean(result));
@@ -222,10 +343,20 @@ export const KapiWizard = ({
     );
   };
 
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    // A consumer form portaled out of the step still bubbles here through React: it is not ours.
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    advance();
+  };
+
   const nav = (
     <div {...slot(WIZARD_SLOTS, "nav", classNames)}>
       {showLeft && (
-        <KapiButton onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)} disabled={pending}>
+        <KapiButton
+          onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)}
+          disabled={pending || loading}
+        >
           {i === 0 ? (
             orLabel(cancelLabel, tx.cancel)
           ) : (
@@ -238,7 +369,8 @@ export const KapiWizard = ({
       )}
       <KapiButton
         tone="primary"
-        onClick={advance}
+        {...(asForm ? { type: "submit" as const, form: formId } : { onClick: advance })}
+        loading={loading}
         disabled={pending || blocked}
         aria-busy={pending || undefined}
       >
@@ -258,18 +390,48 @@ export const KapiWizard = ({
 
   // Cabecera compacta: la muestra el CSS sólo en angosto. La barra es decorativa (el texto ya lo dice).
   const progressStyle = { "--kapi-wz-progress": `${wizardProgress(i, steps.length)}%` } as CSSProperties;
+  const stepCount = wizardStepCount(tx.stepOf, i, steps.length);
   const compactHeader = (
     <div {...slot(WIZARD_SLOTS, "compact", classNames)}>
       <p {...slot(WIZARD_SLOTS, "count", classNames)}>
-        {wizardStepCount(tx.stepOf, i, steps.length)} · <b>{current.title}</b>
+        {stepCount} · <b>{current.title}</b>
       </p>
       <span {...slot(WIZARD_SLOTS, "progress", classNames)} style={progressStyle} aria-hidden="true" />
     </div>
   );
 
-  const pane = (
-    <div {...slot(WIZARD_SLOTS, "pane", classNames)} key={i}>
+  const Title = titleAs;
+  const paneContent = (
+    <>
+      {Title && (
+        <Title
+          ref={titleRef}
+          id={titleId}
+          {...slot(WIZARD_SLOTS, "title", classNames)}
+          {...(focusOnStepChange ? { tabIndex: -1 } : {})}
+        >
+          {current.title}
+        </Title>
+      )}
       {current.content}
+    </>
+  );
+  // The step is a named region: its heading if there is one, «Paso 2 de 6 · Título» otherwise.
+  const paneProps = {
+    ...slot(WIZARD_SLOTS, "pane", classNames),
+    ...(Title ? { "aria-labelledby": titleId } : { "aria-label": `${stepCount} · ${current.title}` }),
+    ...(focusOnStepChange && !Title ? { tabIndex: -1 } : {}),
+    ref: (el: HTMLElement | null) => {
+      paneRef.current = el;
+    }
+  };
+  const pane = asForm ? (
+    <form {...paneProps} key={stepKey} id={formId} noValidate onSubmit={submit}>
+      {paneContent}
+    </form>
+  ) : (
+    <div {...paneProps} key={stepKey} role="group">
+      {paneContent}
     </div>
   );
 

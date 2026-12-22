@@ -43,7 +43,13 @@ import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useFormReset } from "../../hooks/useFormReset";
-import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
+import {
+  assignRef,
+  fieldControlProps,
+  focusLeaves,
+  resolveReadOnly,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { DATE_RANGE_PICKER_SLOTS } from "./dateRangePickerSlots";
 import type { KapiClassNames } from "../slotCatalog";
@@ -125,6 +131,18 @@ export type KapiDateRangePickerProps = {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al envoltorio del picker. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /**
    * Solo lectura: el campo se enfoca y su texto se copia, pero no se tipea ni abre el calendario
    * (`readonly` en el campo). Sin la prop, lo toma del `KapiField`.
@@ -213,6 +231,8 @@ export const KapiDateRangePicker = ({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   readOnly: readOnlyProp,
   disabled = false,
   id,
@@ -258,7 +278,9 @@ export const KapiDateRangePicker = ({
     required,
     invalid,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);

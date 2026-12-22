@@ -85,6 +85,8 @@ const PENDING_BLOCKS: readonly string[] = [];
  * motivo. Un wrapper estructural o un texto sólo para lectores de pantalla no es un slot.
  */
 const NOT_A_SLOT: Readonly<Record<string, string>> = {
+  "kapi-barchart__valuebox":
+    "caja de posición de la etiqueta de valor de una barra horizontal (la mantiene dentro del trazado); lo que se retoca es la etiqueta",
   "kapi-launcher__state":
     "contenedor del estado de carga o de error del panel; lo que se ve es un `KapiSpinner` o un `KapiEmpty`, que se retocan con los suyos",
   "kapi-collapse__clip":
@@ -898,6 +900,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     tick: "kapi-barchart__tick",
     ticklabel: "kapi-barchart__ticklabel",
     center: "kapi-barchart__center",
+    axislabel: "kapi-barchart__axislabel",
     groups: "kapi-barchart__groups",
     group: "kapi-barchart__group",
     bars: "kapi-barchart__bars",
@@ -1012,6 +1015,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     colhead: "kapi-heatmap__colhead",
     rowhead: "kapi-heatmap__rowhead",
     cell: "kapi-heatmap__cell",
+    rowvaluehead: "kapi-heatmap__rowvaluehead",
+    rowvalue: "kapi-heatmap__rowvalue",
     legend: "kapi-heatmap__legend",
     legenditem: "kapi-heatmap__legenditem",
     swatch: "kapi-heatmap__swatch"
@@ -1250,6 +1255,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     root: "kapi-wz",
     nav: "kapi-wz__nav",
     pane: "kapi-wz__pane",
+    title: "kapi-wz__title",
     main: "kapi-wz__main",
     steps: "kapi-wz__steps",
     step: "kapi-wz__step",
@@ -1387,6 +1393,23 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     mark: "kapi-matrix__mark",
     cell: "kapi-matrix__cell",
     optionLabel: "kapi-matrix__optlabel"
+  },
+  repeater: {
+    root: "kapi-repeater",
+    body: "kapi-repeater__body",
+    header: "kapi-repeater__header",
+    headerCell: "kapi-repeater__header-cell",
+    rows: "kapi-repeater__rows",
+    row: "kapi-repeater__row",
+    fields: "kapi-repeater__fields",
+    cell: "kapi-repeater__cell",
+    remove: "kapi-repeater__remove",
+    footer: "kapi-repeater__footer",
+    total: "kapi-repeater__total",
+    totalLabel: "kapi-repeater__total-label",
+    totalValue: "kapi-repeater__total-value",
+    actions: "kapi-repeater__actions",
+    add: "kapi-repeater__add"
   },
   rankList: {
     root: "kapi-ranklist",

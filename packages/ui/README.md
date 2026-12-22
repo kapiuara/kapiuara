@@ -413,7 +413,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (41)
+### Campos (44)
 
 - **`KapiAccentPicker`** — La persona elige el color del sistema: el del sistema, uno de los doce presets o uno propio. En una raíz ocupa el lugar del `accent`: tiñe el fondo y se ajusta a AA; se guarda por `storageNamespace`.
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
@@ -445,6 +445,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiChoiceList`** — Elección simple o múltiple en tarjetas (`KapiCheckCard`), con imagen opcional (alt obligatorio), opción «Otro» con su campo de texto, `min`/`max` en la múltiple (al llegar al máximo se bloquea el resto) y `columns`. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`).
 - **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`.
 - **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan.
+- **`KapiRepeater`** — Filas repetibles con totales: agregar y quitar filas con los mismos campos, foco y anuncios resueltos, y un pie alineado con su columna. Es la cáscara; los campos los dibuja `renderRow`.
+- **`KapiRepeaterCell`** — Celda de una fila de `KapiRepeater`: un campo cuyo rótulo es el de la columna.
+- **`KapiRepeaterTotal`** — Un total del pie de `KapiRepeater`, alineado con su columna cuando hay ancho.
 - **`KapiRankList`** — Ordenar opciones por preferencia: arrastre, botones de subir y bajar, y flechas del teclado, con cada movimiento anunciado. `max` cuenta sólo las primeras N. El valor queda vacío hasta el primer movimiento o hasta confirmar el orden dado.
 - **`KapiConstantSum`** — Repartir un total entre opciones: un campo numérico por opción y una línea con la suma y lo que falta o sobra. No bloquea la escritura; la validación sale de `validateConstantSum`.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
@@ -3063,6 +3066,29 @@ const cancel = async () => {
   …
 </KapiModal>
 <KapiConfirm {...guard.dialogProps} />
+```
+
+### Modal con cambios sin guardar: `useDiscardGuard`
+
+Cuando el modal sí se puede cerrar con Escape, el fondo o la X, pero no sin preguntar si hay cambios:
+`useDiscardGuard` devuelve un `onClose` que, con `dirty`, muestra «¿Descartar los cambios?» antes de cerrar.
+El mismo `onClose` va al «Cancelar» de la app. Cerrar después de guardar (`setOpen(false)`) no pasa por la
+pregunta. Vale igual para `KapiOffcanvas`.
+
+```tsx
+const guard = useDiscardGuard({ dirty, onClose: () => setOpen(false) });
+
+<KapiModal
+  open={open}
+  title="Nota del expediente"
+  onClose={guard.onClose}
+  footer={<KapiButton onClick={() => guard.onClose("cancel")}>Cancelar</KapiButton>}
+>
+  …
+</KapiModal>;
+{
+  guard.confirm;
+}
 ```
 
 ### Botón de menú (`KapiMenuButton`)

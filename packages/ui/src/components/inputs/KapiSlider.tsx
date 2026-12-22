@@ -12,7 +12,7 @@ import "./KapiSlider.css";
 import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
-import { nativeFieldProps, resolveReadOnly } from "./fieldLogic";
+import { nativeFieldProps, resolveReadOnly, type KapiFieldHelpPosition } from "./fieldLogic";
 import { slot } from "../slotsLogic";
 import { SLIDER_SLOTS } from "./sliderSlots";
 import type { KapiClassNames } from "../slotCatalog";
@@ -86,6 +86,18 @@ export type KapiSliderProps = Omit<
   invalid?: boolean | undefined;
   /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ input: "mi-rango" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiSliderClassNames | undefined;
   /** Ref to the `<input type="range">`. */
@@ -151,6 +163,8 @@ export const KapiSlider = ({
   onKeyDown,
   onPointerUp,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   className,
   classNames,
   style: styleProp,
@@ -166,7 +180,16 @@ export const KapiSlider = ({
 }: KapiSliderProps) => {
   // `help` lo envuelve en un `KapiField` propio (sin etiqueta: la suya va en la fila del valor).
   const tx = useLabels("slider", DEFAULT_SLIDER_LABELS, labels);
-  const own = useOwnField({ id, help, error, required, invalid, readOnly: readOnlyProp });
+  const own = useOwnField({
+    id,
+    help,
+    error,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    helpPosition,
+    errorAnnounce
+  });
   const autoId = own.autoId;
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const [value, setValue] = useControllableState<number | null, number>(

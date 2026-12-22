@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  toOptionList,
+  withSelectedOptions,
   displayLabel,
   filterOptions,
   findTypeaheadIndex,
@@ -245,5 +247,42 @@ describe("indexEntries", () => {
     expect(group.kind === "group" && group.items.map((i) => i.index)).toEqual([1, 2, 3]);
     const last = rows[2]!;
     expect(last.kind === "option" && last.item.index).toBe(4);
+  });
+});
+
+describe("withSelectedOptions", () => {
+  const ana = { value: "42", label: "Ana Pérez" };
+  const bruno = { value: "1", label: "Bruno Díaz" };
+
+  it("fills the values without a known option from the supplied ones, in value order", () => {
+    expect(withSelectedOptions([bruno], ["42", "1"], [ana])).toEqual([ana, bruno]);
+    expect(withSelectedOptions([], "42", [ana])).toEqual([ana]);
+  });
+
+  it("a known option wins over the supplied one for the same value", () => {
+    const fresh = { value: "42", label: "Ana Pérez Ríos" };
+    expect(withSelectedOptions([fresh], "42", [ana])).toEqual([fresh]);
+  });
+
+  it("returns the same list when nothing is missing or nothing was supplied", () => {
+    const known = [bruno];
+    expect(withSelectedOptions(known, "1", [ana])).toBe(known);
+    expect(withSelectedOptions(known, ["1", "42"], [])).toBe(known);
+    expect(withSelectedOptions(known, ["1", "9"], [ana])).toBe(known);
+  });
+
+  it("ignores supplied options that are not part of the value", () => {
+    expect(withSelectedOptions([], null, [ana])).toEqual([]);
+    expect(withSelectedOptions([], "1", [ana])).toEqual([]);
+  });
+});
+
+describe("toOptionList", () => {
+  it("accepts one option, a list, or nothing", () => {
+    const ana = { value: "42", label: "Ana Pérez" };
+    expect(toOptionList(ana)).toEqual([ana]);
+    expect(toOptionList([ana])).toEqual([ana]);
+    expect(toOptionList(null)).toEqual([]);
+    expect(toOptionList(undefined)).toEqual([]);
   });
 });

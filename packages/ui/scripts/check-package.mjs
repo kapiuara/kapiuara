@@ -175,8 +175,13 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * 2.49.0 (2026-12-22): `kapi.css` mide 57.459 (159 de más) e `index.js` 9.692 (92 de más). Entran
  * los controles de encuesta (`KapiScale`, `KapiChoiceList`, `KapiErrorSummary`) y las caritas y
  * extremos de `KapiRating`/`KapiSlider`. Techos a 59.200 y 10.000 (~3% sobre cada medición).
+ *
+ * 2.52.0 (2026-12-22): `kapi.css` mide 59.254 (54 de más) e `index.js` 10.070 (70 de más). Entran
+ * `KapiRepeater` con sus dos partes y `useDiscardGuard`, más los rótulos largos de las barras y el
+ * mapa de calor, después de los controles de la 2.50 y la 2.51. Techos a 61.000 y 10.400 (~3% sobre
+ * cada medición).
  */
-const TECHOS_GZIP = { "dist/kapi.css": 59_200, "dist/index.js": 10_000 };
+const TECHOS_GZIP = { "dist/kapi.css": 61_000, "dist/index.js": 10_400 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;

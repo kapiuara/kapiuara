@@ -176,3 +176,10 @@ export { EMPTY_ELEMENT_SIZE, sameSize } from "./elementSizeLogic";
 export type { KapiElementSize } from "./elementSizeLogic";
 export { hotkeyRegistry, groupHotkeys, hotkeyKeys } from "./hotkeyRegistry";
 export type { KapiHotkeyInfo } from "./hotkeyRegistry";
+export { useDiscardGuard, DEFAULT_DISCARD_GUARD_LABELS } from "./useDiscardGuard";
+export type {
+  KapiDiscardGuardLabels,
+  UseDiscardGuardOptions,
+  UseDiscardGuardResult
+} from "./useDiscardGuard";
+export type { PersistentDiscardReason as KapiPersistentDiscardReason } from "./persistentStateLogic";

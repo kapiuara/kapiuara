@@ -79,6 +79,9 @@ export type UnsavedGuardOptions = {
  *   <KapiConfirm {...guard.dialogProps} />
  * </>);
  * ```
+ *
+ * Si lo único que hay que cuidar es el cierre de un overlay (Escape, fondo, X, «Cancelar»), es más
+ * corto `useDiscardGuard`, que trae la pregunta «¿Descartar los cambios?» ya armada.
  */
 export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {}): UnsavedGuard => {
   const [open, setOpen] = useState(false);

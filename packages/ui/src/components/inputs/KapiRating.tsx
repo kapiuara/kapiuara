@@ -22,7 +22,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useFormReset } from "../../hooks/useFormReset";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
+import { fieldControlProps, resolveReadOnly, type KapiFieldHelpPosition } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
 import { slot } from "../slotsLogic";
@@ -109,6 +109,18 @@ export type KapiRatingProps = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va a la raíz. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ star: "mi-estrella" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiRatingClassNames | undefined;
   /**
@@ -179,6 +191,8 @@ export const KapiRating = ({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   readOnly: readOnlyProp,
   id,
   "aria-describedby": describedBy,
@@ -197,7 +211,9 @@ export const KapiRating = ({
     required,
     invalid,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
