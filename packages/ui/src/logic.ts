@@ -59,6 +59,7 @@ export {
 } from "./components/feedback/toastStore";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./components/feedback/tourLogic";
 export { KAPI_CHOICE_OTHER, validateChoice } from "./components/inputs/choiceListLogic";
+export { sumOf as constantSumOf, validateConstantSum } from "./components/inputs/constantSumLogic";
 export { DEFAULT_CALENDAR_LABELS, DEFAULT_DATE_PATTERN } from "./components/inputs/datePickerLogic";
 export { parseDateRangeValue } from "./components/inputs/facetedSearchLogic";
 export {
@@ -69,6 +70,7 @@ export {
   isValidCuit,
   parseCurrency
 } from "./components/inputs/maskLogic";
+export { unansweredRows as matrixUnansweredRows } from "./components/inputs/matrixLogic";
 export {
   DEFAULT_PASSWORD_REQUIREMENTS_LABELS,
   evaluatePasswordRules,
@@ -84,6 +86,7 @@ export {
   missingPropsFormFields,
   reconcilePropsFormValues
 } from "./components/inputs/propsFormLogic";
+export { rankedIds } from "./components/inputs/rankListLogic";
 export { withLabels } from "./components/labelsLogic";
 export { NOTIFICATION_BELL_PLACEMENT } from "./components/layout/notificationBellLogic";
 export { DEFAULT_LINK_LABELS } from "./components/locale/linkLabels";

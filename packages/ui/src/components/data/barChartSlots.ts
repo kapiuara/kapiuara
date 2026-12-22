@@ -23,6 +23,7 @@ export const BAR_CHART_SLOTS = defineSlots("barChart", {
   axis: "kapi-barchart__axis",
   tick: "kapi-barchart__tick",
   ticklabel: "kapi-barchart__ticklabel",
+  center: "kapi-barchart__center",
   groups: "kapi-barchart__groups",
   group: "kapi-barchart__group",
   bars: "kapi-barchart__bars",

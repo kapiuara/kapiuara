@@ -25,3 +25,23 @@ it("the compact scale row has no floor, so eleven boxes never overflow a narrow 
   // Size containment would make the content not count for the width and collapse the root.
   expect(root?.props.get("container-type")?.value).toBe("normal");
 });
+
+it("survey controls never paint text with an on-solid foreground over a soft or card background", () => {
+  // `--kapi-<state>-fg` is the text ON a solid fill (white in light). Three survey sheets used it on a
+  // soft background and the text was unreadable; jsdom cannot see contrast, so the source is checked.
+  const sheets = [
+    "components/feedback/KapiErrorSummary.css",
+    "components/feedback/KapiSaveStatus.css",
+    "components/inputs/KapiConstantSum.css",
+    "components/inputs/KapiMatrix.css",
+    "components/inputs/KapiRankList.css"
+  ];
+  const offenders = sheets.flatMap((sheet) =>
+    read(sheet)
+      .filter((r) =>
+        /var\(--kapi-(primary|danger|success|warning|info)-fg\)/.test(r.props.get("color")?.value ?? "")
+      )
+      .map((r) => `${sheet}: ${r.selector}`)
+  );
+  expect(offenders).toEqual([]);
+});

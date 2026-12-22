@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/ui
 
+## 2.50.0 — 2026-12-22
+
+### Agregado
+
+- **`KapiMatrix`: grilla de preguntas.** Una fila por enunciado y una columna por opción, con una respuesta por fila o varias con `multiple`. Es una tabla real con radios o casillas nativos, y el nombre de cada celda combina fila y columna. En ancho angosto cada fila pasa a ser un bloque con sus opciones y rótulos a la vista, con el mismo DOM. `invalidRows` marca las filas que faltan con ícono y texto, no sólo con color. Con `name`, cada fila se envía como `nombre[fila]`. `matrixUnansweredRows(rows, value)` devuelve las filas sin responder.
+- **`KapiRankList`: ordenar opciones por preferencia.** Se ordena arrastrando, con los botones de subir y bajar o con las flechas, Inicio y Fin sobre el asa; cada movimiento se anuncia con la posición nueva. `max` cuenta sólo las primeras N y separa el resto («Sin ordenar»); `rankedIds(value, max)` devuelve las que cuentan. El valor queda en `[]` hasta el primer movimiento o hasta que la persona confirma el orden dado.
+- **`KapiConstantSum`: repartir un total entre opciones.** Un campo numérico por opción y una línea con la suma y lo que falta o sobra, que es una región `status` y no depende sólo del color. No bloquea la escritura: la validación sale de `validateConstantSum({ value, total, required })`, que devuelve `required`, `under`, `over` o `null`.
+- **`KapiSaveStatus`: estado del guardado automático** de un borrador. Estados `idle`, `saving`, `saved` (con el tiempo relativo desde `savedAt`), `error` (con «Reintentar» si se pasa `onRetry`) y `offline`. Es una región `status` con ícono y texto, y no toma el foco.
+- **`KapiBarChart diverging`: barras divergentes** para resultados de escalas de acuerdo. Las series negativas crecen del centro hacia el inicio y las positivas hacia el fin, con la misma línea central y la misma escala en todas las filas. Con `true` el corte sale del orden de las series (la del medio es neutral si son impares); `{ neutral: [ids] }` nombra las neutrales. Implica `stacked` y `horizontal`. Parte nueva: `center`.
+- Demo: Inputs · Encuesta · grillas.
+
+### Cambiado
+
+- **Una hoja de CSS por componente.** Las cinco hojas compartidas (`navigation.css`, `display.css`, `feedback.css`, `inputsExtra.css` y `overlays.css`) se partieron en hojas co-locadas, y lo que era de un solo componente salió de la base. Con `styles.css` no cambia nada: son las mismas reglas. Con CSS por componente cada módulo trae sólo lo suyo, y `KapiShell`, `KapiPageHeader`, `KapiNav` y `KapiNavLink` ya no arrastran los estilos de navegación que no dibujan.
+
+### Corregido
+
+- **`KapiErrorSummary`: los enlaces no se leían en tema claro.** Usaban el color de texto sobre fondo sólido (blanco) encima del fondo suave. Ahora usan `--kapi-danger`.
+- **`KapiScale` de 0 a 10 desbordaba en ancho angosto.** Las casillas tenían un piso de ancho y la fila se salía de una tarjeta en un teléfono de 360 px. Ahora achican todas por igual.
+
 ## 2.49.0 — 2026-12-22
 
 ### Agregado

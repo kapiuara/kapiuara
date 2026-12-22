@@ -157,3 +157,158 @@ export const barCategoryOrder = (
     return a - b;
   });
 };
+
+// ---- Diverging stacked bars (Likert results) ----
+//
+// The plain chart anchors at zero on the start edge. A diverging chart anchors at a CENTER line
+// instead: some series grow from it towards the start, the others towards the end, and a neutral
+// one sits astride. The direction comes from the SERIES, never from the sign of a value: a count
+// of «Muy en desacuerdo» is a positive number that belongs on the start side.
+
+/** How a diverging chart is asked for: `true` splits the series by position, the object names the neutral ones. */
+export type KapiBarDiverging = boolean | { neutral?: readonly string[] | undefined };
+
+/** Which series (by index) go to each side of the center, each list in series order. */
+export type KapiBarDivergingSplit = {
+  /** Series that grow from the center towards the start. The last one touches the center. */
+  negative: readonly number[];
+  /** Series astride the center: half of their sum on each side. */
+  neutral: readonly number[];
+  /** Series that grow from the center towards the end. The first one touches the center. */
+  positive: readonly number[];
+};
+
+/**
+ * Decides the side of each series from its position in the scale.
+ *
+ * Without named neutrals the series are read as an ordered scale: the first half is negative, the
+ * second half positive, and with an odd count the middle one is neutral, which is what a Likert
+ * scale is. With `neutral` ids, those series are neutral wherever they are («No sabe» at the end)
+ * and the REST is split in halves; an odd rest gives its extra series to the positive side.
+ */
+export const barDivergingSplit = (
+  ids: readonly string[],
+  diverging: Exclude<KapiBarDiverging, false>
+): KapiBarDivergingSplit => {
+  const indexes = ids.map((_, i) => i);
+  const named = typeof diverging === "object" ? diverging.neutral : undefined;
+  if (named === undefined) {
+    const half = Math.floor(ids.length / 2);
+    return {
+      negative: indexes.slice(0, half),
+      neutral: ids.length % 2 === 1 ? [half] : [],
+      positive: indexes.slice(ids.length - half)
+    };
+  }
+  const neutralIds = new Set(named);
+  const rest = indexes.filter((i) => !neutralIds.has(ids[i] as string));
+  const half = Math.floor(rest.length / 2);
+  return {
+    negative: rest.slice(0, half),
+    neutral: indexes.filter((i) => neutralIds.has(ids[i] as string)),
+    positive: rest.slice(half)
+  };
+};
+
+/** One segment of a diverging row, in data units measured from the center. */
+export type KapiBarDivergingSegment = {
+  /** Index of the series it draws. */
+  series: number;
+  /** Where its start edge is: negative on the start side of the center, positive on the end side. */
+  start: number;
+  /** Its length. Zero for an empty, negative or non finite value. */
+  size: number;
+};
+
+const magnitude = (value: number | undefined): number =>
+  value !== undefined && Number.isFinite(value) && value > 0 ? value : 0;
+
+const sumOf = (values: readonly number[], indexes: readonly number[]): number =>
+  indexes.reduce((sum, i) => sum + magnitude(values[i]), 0);
+
+/**
+ * The segments of ONE category, in drawing order from the start edge to the end edge: negatives,
+ * neutrals, positives. `values` has one value per series. Segments are contiguous: each one starts
+ * where the previous one ends, and the neutral block is centered on zero.
+ */
+export const barDivergingSegments = (
+  values: readonly number[],
+  split: KapiBarDivergingSplit
+): KapiBarDivergingSegment[] => {
+  const order = [...split.negative, ...split.neutral, ...split.positive];
+  let cursor = -(sumOf(values, split.negative) + sumOf(values, split.neutral) / 2);
+  return order.map((series) => {
+    const size = magnitude(values[series]);
+    // `|| 0`: a row without negatives starts at `-0`, which reads as `0` everywhere but `Object.is`.
+    const segment = { series, start: cursor || 0, size };
+    cursor += size;
+    return segment;
+  });
+};
+
+/**
+ * How far the widest row reaches on each side of the center, over ALL categories. Each side takes
+ * its own maximum, so the two can come from different rows: that is what lets every row share one
+ * center line and one scale. `rows` is series by series, like `barStackTotals`.
+ */
+export const barDivergingExtent = (
+  rows: readonly (readonly number[])[],
+  categories: number,
+  split: KapiBarDivergingSplit
+): { negative: number; positive: number } => {
+  let negative = 0;
+  let positive = 0;
+  for (let i = 0; i < Math.max(0, Math.floor(categories)); i += 1) {
+    const values = rows.map((row) => row[i] as number);
+    const half = sumOf(values, split.neutral) / 2;
+    negative = Math.max(negative, sumOf(values, split.negative) + half);
+    positive = Math.max(positive, sumOf(values, split.positive) + half);
+  }
+  return { negative, positive };
+};
+
+/** The axis of a diverging chart: one step for both sides, so a length means the same on each. */
+export type KapiBarDivergingScale = {
+  /** What the start edge of the plot stands for, as a magnitude (no sign). */
+  negativeMax: number;
+  /** What the end edge of the plot stands for. */
+  positiveMax: number;
+  /** Tick values from `-negativeMax` to `positiveMax`, zero included. The sign is the side, not the label. */
+  ticks: readonly number[];
+  /** Where the center line is, as a percentage of the plot from its start edge (0-100). */
+  center: number;
+};
+
+/**
+ * A rounded axis around the center. The step is the one `barScale` picks for the LARGER side with
+ * `tickCount` steps, and each side is rounded up to it on its own: the sides are not forced to be
+ * symmetric, because a mostly positive result would waste half the plot.
+ */
+export const barDivergingScale = (
+  extent: { negative: number; positive: number },
+  tickCount = 4
+): KapiBarDivergingScale => {
+  const negative = magnitude(extent.negative);
+  const positive = magnitude(extent.positive);
+  const base = barScale([Math.max(negative, positive)], tickCount);
+  const step = base.ticks[1] as number;
+  const round = (value: number): number => Number((Math.ceil(value / step - 1e-9) * step).toPrecision(12));
+  const negativeMax = round(negative);
+  // Without data the end side keeps one step, so the grid has somewhere to be.
+  const positiveMax = negative === 0 && positive === 0 ? step : round(positive);
+  const before = Math.round(negativeMax / step);
+  const after = Math.round(positiveMax / step);
+  const ticks: number[] = [];
+  for (let i = -before; i <= after; i += 1) ticks.push(Number((i * step).toPrecision(12)) || 0);
+  return { negativeMax, positiveMax, ticks, center: (negativeMax / (negativeMax + positiveMax)) * 100 };
+};
+
+const percent = (value: number): number => Math.min(100, Math.max(0, value));
+
+/** Where a point at `offset` from the center falls, as a percentage of the plot from its start edge. */
+export const barDivergingPosition = (offset: number, scale: KapiBarDivergingScale): number =>
+  percent(((scale.negativeMax + finite(offset)) / (scale.negativeMax + scale.positiveMax)) * 100);
+
+/** How long a segment of `size` is, as a percentage of the plot. */
+export const barDivergingSize = (size: number, scale: KapiBarDivergingScale): number =>
+  percent((finite(size) / (scale.negativeMax + scale.positiveMax)) * 100);

@@ -1,0 +1,76 @@
+/* KapiConstantSum · repartir un total. Cada fila es el rótulo de una opción y su campo numérico (un
+   `KapiInput`, que trae su propio alto); al pie va la suma. La raíz es el contenedor de la consulta
+   de ancho: en un ancho angosto el campo baja debajo de su rótulo en vez de apretarlo. */
+.kapi {
+  .kapi-constantsum {
+    container: kapi-constantsum / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  /* La pregunta se lee como el rótulo de cualquier campo, no como el título de una sección. */
+  .kapi-constantsum > .kapi-fieldset__legend {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-constantsum__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  .kapi-constantsum__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--kapi-ctl-h) * 3.5));
+    align-items: center;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+  }
+  .kapi-constantsum__label {
+    min-width: 0;
+    color: var(--kapi-ink);
+    overflow-wrap: anywhere;
+  }
+  .kapi-constantsum__control {
+    min-width: 0;
+  }
+  .kapi-constantsum__control input {
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .kapi-constantsum__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--kapi-space-2);
+    padding-top: var(--kapi-space-3);
+    border-top: 1px solid var(--kapi-border);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--kapi-ink-2);
+    overflow-wrap: anywhere;
+  }
+  .kapi-constantsum__footer[data-state="exact"] {
+    color: var(--kapi-success);
+  }
+  .kapi-constantsum__footer[data-state="over"] {
+    color: var(--kapi-warning);
+  }
+  .kapi-constantsum__icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  @container kapi-constantsum (max-width: 359px) {
+    .kapi-constantsum__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-space-2);
+    }
+    .kapi-constantsum__footer {
+      justify-content: flex-start;
+    }
+  }
+}

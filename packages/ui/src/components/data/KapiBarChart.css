@@ -386,4 +386,36 @@
     border-start-start-radius: 4px;
     border-end-start-radius: 4px;
   }
+
+  /* Divergente: la barra segmentada acostada, anclada en una línea central en vez de en el borde
+     del inicio. Cada segmento trae su arranque (`--kapi-chart-x`) y su largo (`--kapi-chart-y`)
+     como porcentajes del MISMO eje, así que todas las filas comparten centro y escala. Va
+     posicionado y no en flujo: en flujo el arranque de la fila dependería de un espaciador, y un
+     margen en porcentaje más los anchos en porcentaje acumulan el redondeo de cada segmento. */
+  .kapi-barchart--diverging .kapi-barchart__bars--stacked {
+    position: relative;
+  }
+  .kapi-barchart--diverging .kapi-barchart__bars--stacked > .kapi-barchart__slot {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--kapi-chart-x);
+    height: auto;
+  }
+  /* Un segmento mide lo que dice el dato: el piso de 2px de la barra suelta lo haría pisar al
+     vecino. Los vacíos no se dibujan. */
+  .kapi-barchart--diverging .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    min-width: 0;
+  }
+  /* La línea del centro: la misma geometría que una línea del eje, pero con tinta y por ENCIMA de
+     las barras, porque la neutra queda a caballo y la taparía. No recibe el puntero: el tooltip es
+     del segmento que tiene abajo. */
+  .kapi-barchart__center {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--kapi-chart-y);
+    z-index: 1;
+    width: 1px;
+    background: var(--kapi-ink-3);
+    pointer-events: none;
+  }
 }

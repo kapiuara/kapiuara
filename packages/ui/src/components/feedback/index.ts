@@ -83,3 +83,10 @@ export type {
   KapiCountdownUnitForms,
   KapiCountdownTone
 } from "./countdownLogic";
+export { DEFAULT_SAVE_STATUS_LABELS, KapiSaveStatus } from "./KapiSaveStatus";
+export type {
+  KapiSaveStatusClassNames,
+  KapiSaveStatusLabels,
+  KapiSaveStatusProps,
+  KapiSaveStatusValue
+} from "./KapiSaveStatus";

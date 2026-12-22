@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (208)
+  // Componentes, contextos y constantes con prefijo Kapi (212)
   "KapiAccessCard",
   "KapiActionList",
   "KapiAccordion",
@@ -54,6 +54,10 @@ const PUBLIC_RUNTIME_API = [
   "KapiChatThread",
   "KapiCheckCard",
   "KapiChoiceList",
+  "KapiConstantSum",
+  "KapiMatrix",
+  "KapiRankList",
+  "KapiSaveStatus",
   "KapiErrorSummary",
   "KapiScale",
   "KapiChecklist",
@@ -273,8 +277,12 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (103)
+  // Textos y valores por defecto (107)
   "DEFAULT_CHOICE_LIST_LABELS",
+  "DEFAULT_CONSTANT_SUM_LABELS",
+  "DEFAULT_MATRIX_LABELS",
+  "DEFAULT_RANK_LIST_LABELS",
+  "DEFAULT_SAVE_STATUS_LABELS",
   "DEFAULT_ERROR_SUMMARY_LABELS",
   "DEFAULT_SLIDER_LABELS",
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
@@ -412,8 +420,12 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (110)
+  // Helpers y lógica pura (114)
   "validateChoice",
+  "constantSumOf",
+  "matrixUnansweredRows",
+  "rankedIds",
+  "validateConstantSum",
   "pivotData",
   "cleanPivotValue",
   "applyColumnFilters",
@@ -580,7 +592,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (868)
+  // Tipos y componentes con prefijo Kapi (894)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -597,6 +609,32 @@ const PUBLIC_TYPE_NAMES = [
   "KapiChoiceListValue",
   "KapiChoiceOtherId",
   "KapiChoiceValidation",
+  "KapiBarDiverging",
+  "KapiConstantSumClassNames",
+  "KapiConstantSumError",
+  "KapiConstantSumLabels",
+  "KapiConstantSumOption",
+  "KapiConstantSumProps",
+  "KapiConstantSumValue",
+  "KapiMatrixBaseProps",
+  "KapiMatrixChange",
+  "KapiMatrixClassNames",
+  "KapiMatrixColumn",
+  "KapiMatrixLabels",
+  "KapiMatrixMultiProps",
+  "KapiMatrixMultiValue",
+  "KapiMatrixProps",
+  "KapiMatrixRow",
+  "KapiMatrixSingleProps",
+  "KapiMatrixSingleValue",
+  "KapiRankListClassNames",
+  "KapiRankListLabels",
+  "KapiRankListOption",
+  "KapiRankListProps",
+  "KapiSaveStatusClassNames",
+  "KapiSaveStatusLabels",
+  "KapiSaveStatusProps",
+  "KapiSaveStatusValue",
   "KapiCompact",
   "KapiAccountButtonClassNames",
   "KapiAccountButtonLabels",

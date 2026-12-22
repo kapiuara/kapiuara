@@ -896,6 +896,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     axis: "kapi-barchart__axis",
     tick: "kapi-barchart__tick",
     ticklabel: "kapi-barchart__ticklabel",
+    center: "kapi-barchart__center",
     groups: "kapi-barchart__groups",
     group: "kapi-barchart__group",
     bars: "kapi-barchart__bars",
@@ -1371,6 +1372,50 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     ends: "kapi-scale__ends",
     start: "kapi-scale__start",
     end: "kapi-scale__end"
+  },
+  matrix: {
+    root: "kapi-matrix",
+    table: "kapi-matrix__table",
+    head: "kapi-matrix__head",
+    corner: "kapi-matrix__corner",
+    columnHeader: "kapi-matrix__colhead",
+    body: "kapi-matrix__body",
+    row: "kapi-matrix__row",
+    rowHeader: "kapi-matrix__rowhead",
+    rowLabel: "kapi-matrix__rowlabel",
+    mark: "kapi-matrix__mark",
+    cell: "kapi-matrix__cell",
+    optionLabel: "kapi-matrix__optlabel"
+  },
+  rankList: {
+    root: "kapi-ranklist",
+    lists: "kapi-ranklist__lists",
+    list: "kapi-ranklist__list",
+    item: "kapi-ranklist__item",
+    handle: "kapi-ranklist__handle",
+    position: "kapi-ranklist__position",
+    text: "kapi-ranklist__text",
+    label: "kapi-ranklist__label",
+    description: "kapi-ranklist__description",
+    actions: "kapi-ranklist__actions",
+    divider: "kapi-ranklist__divider",
+    confirm: "kapi-ranklist__confirm"
+  },
+  constantSum: {
+    root: "kapi-constantsum",
+    rows: "kapi-constantsum__rows",
+    row: "kapi-constantsum__row",
+    label: "kapi-constantsum__label",
+    control: "kapi-constantsum__control",
+    footer: "kapi-constantsum__footer",
+    icon: "kapi-constantsum__icon"
+  },
+  saveStatus: {
+    root: "kapi-save-status",
+    icon: "kapi-save-status__icon",
+    text: "kapi-save-status__text",
+    time: "kapi-save-status__time",
+    retry: "kapi-save-status__retry"
   },
   choiceList: {
     root: "kapi-choicelist",

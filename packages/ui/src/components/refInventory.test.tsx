@@ -143,6 +143,10 @@ const {
   KapiScale,
   KapiChoiceList,
   KapiErrorSummary,
+  KapiSaveStatus,
+  KapiMatrix,
+  KapiRankList,
+  KapiConstantSum,
   KapiRoot,
   KapiScrollArea,
   KapiSearchChip,
@@ -295,6 +299,29 @@ const entries: Record<string, Entry> = {
   KapiScale: { render: (r) => <KapiScale {...P} ref={r} aria-label="E" />, tag: "DIV" },
   KapiChoiceList: {
     render: (r) => <KapiChoiceList {...P} ref={r} label="L" options={[{ id: "a", label: "A" }]} />,
+    tag: "FIELDSET"
+  },
+  KapiSaveStatus: { render: (r) => <KapiSaveStatus {...P} ref={r} status="saving" />, tag: "DIV" },
+  KapiMatrix: {
+    render: (r) => (
+      <KapiMatrix
+        {...P}
+        ref={r}
+        label="L"
+        rows={[{ id: "a", label: "A" }]}
+        columns={[{ id: "x", label: "X" }]}
+      />
+    ),
+    tag: "FIELDSET"
+  },
+  KapiRankList: {
+    render: (r) => <KapiRankList {...P} ref={r} label="L" options={[{ id: "a", label: "A" }]} />,
+    tag: "FIELDSET"
+  },
+  KapiConstantSum: {
+    render: (r) => (
+      <KapiConstantSum {...P} ref={r} label="L" total={10} options={[{ id: "a", label: "A" }]} />
+    ),
     tag: "FIELDSET"
   },
   KapiErrorSummary: {

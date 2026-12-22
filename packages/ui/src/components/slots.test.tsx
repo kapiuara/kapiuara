@@ -77,6 +77,10 @@ import { KapiScale } from "./inputs/KapiScale";
 import { KapiChoiceList } from "./inputs/KapiChoiceList";
 import { KAPI_CHOICE_OTHER } from "./inputs/choiceListLogic";
 import { KapiErrorSummary } from "./feedback/KapiErrorSummary";
+import { KapiSaveStatus } from "./feedback/KapiSaveStatus";
+import { KapiMatrix } from "./inputs/KapiMatrix";
+import { KapiRankList } from "./inputs/KapiRankList";
+import { KapiConstantSum } from "./inputs/KapiConstantSum";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
 import { KapiSegmented } from "./inputs/KapiSegmented";
 import { KapiAccentPicker } from "./inputs/KapiAccentPicker";
@@ -417,7 +421,11 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           />
         )
       },
-      { ui: <KapiBarChart title="Ventas" categories={[]} series={[]} classNames={m} /> }
+      { ui: <KapiBarChart title="Ventas" categories={[]} series={[]} classNames={m} /> },
+      // `center` only exists in the diverging form.
+      {
+        ui: <KapiBarChart title="Ventas" categories={BAR_CATS} series={BAR_SERIES} diverging classNames={m} />
+      }
     ]
   }),
   lineChart: (m) => ({
@@ -2164,6 +2172,76 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           />
         )
       }
+    ]
+  }),
+  matrix: (m) => ({
+    // `mark` only exists on a row listed in `invalidRows`.
+    renders: [
+      {
+        ui: (
+          <KapiMatrix
+            label="Servicios"
+            rows={[{ id: "a", label: "Atención" }]}
+            columns={[{ id: "si", label: "Sí" }]}
+            invalidRows={["a"]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  rankList: (m) => ({
+    // Unranked start draws `confirm`; a value with `max` draws `divider` and the second list.
+    renders: [
+      {
+        ui: (
+          <KapiRankList
+            label="Prioridades"
+            options={[
+              { id: "a", label: "A", description: "Detalle" },
+              { id: "b", label: "B" }
+            ]}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: (
+          <KapiRankList
+            label="Prioridades"
+            max={1}
+            defaultValue={["a", "b"]}
+            options={[
+              { id: "a", label: "A" },
+              { id: "b", label: "B" }
+            ]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  constantSum: (m) => ({
+    // `icon` only exists when the sum matches or exceeds the total.
+    renders: [
+      {
+        ui: (
+          <KapiConstantSum
+            label="Reparto"
+            total={10}
+            defaultValue={{ a: 10 }}
+            options={[{ id: "a", label: "A" }]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  saveStatus: (m) => ({
+    // `time` lives in `saved` and `retry` in `error`.
+    renders: [
+      { ui: <KapiSaveStatus status="saved" savedAt={0} now={new Date(60_000)} classNames={m} /> },
+      { ui: <KapiSaveStatus status="error" onRetry={() => {}} classNames={m} /> }
     ]
   }),
   errorSummary: (m) => ({

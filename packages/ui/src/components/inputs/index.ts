@@ -247,3 +247,36 @@ export type {
 } from "./formBridgeLogic";
 export { KapiDragHandle, DEFAULT_DRAG_HANDLE_LABELS } from "./KapiDragHandle";
 export type { KapiDragHandleLabels, KapiDragHandleProps } from "./KapiDragHandle";
+export { KapiMatrix, DEFAULT_MATRIX_LABELS } from "./KapiMatrix";
+export type {
+  KapiMatrixBaseProps,
+  KapiMatrixChange,
+  KapiMatrixClassNames,
+  KapiMatrixColumn,
+  KapiMatrixLabels,
+  KapiMatrixMultiProps,
+  KapiMatrixMultiValue,
+  KapiMatrixProps,
+  KapiMatrixRow,
+  KapiMatrixSingleProps,
+  KapiMatrixSingleValue
+} from "./KapiMatrix";
+export { unansweredRows as matrixUnansweredRows } from "./matrixLogic";
+export { KapiRankList, DEFAULT_RANK_LIST_LABELS } from "./KapiRankList";
+export type {
+  KapiRankListClassNames,
+  KapiRankListLabels,
+  KapiRankListOption,
+  KapiRankListProps
+} from "./KapiRankList";
+export { rankedIds } from "./rankListLogic";
+export { KapiConstantSum, DEFAULT_CONSTANT_SUM_LABELS } from "./KapiConstantSum";
+export type {
+  KapiConstantSumClassNames,
+  KapiConstantSumError,
+  KapiConstantSumLabels,
+  KapiConstantSumOption,
+  KapiConstantSumProps,
+  KapiConstantSumValue
+} from "./KapiConstantSum";
+export { sumOf as constantSumOf, validateConstantSum } from "./constantSumLogic";

@@ -1,0 +1,147 @@
+/* KapiRankList · ordenar por preferencia. Cada fila es una tarjeta con su asa (`KapiDragHandle`), su
+   número, el texto y los botones de subir y bajar. La raíz es el contenedor de la consulta de ancho,
+   así una fila angosta achica sus rellenos sin depender del viewport. */
+.kapi {
+  .kapi-ranklist {
+    container: kapi-ranklist / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  /* La pregunta se lee como el rótulo de cualquier campo, no como el título de una sección. */
+  .kapi-ranklist > .kapi-fieldset__legend {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-ranklist__lists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  .kapi-ranklist__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-ranklist__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+    min-height: calc(var(--kapi-ctl-h) + var(--kapi-space-4));
+    padding: var(--kapi-space-2) var(--kapi-space-3);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-card);
+    transition:
+      border-color var(--kapi-dur-fast) var(--kapi-ease),
+      opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-ranklist[data-invalid="true"] .kapi-ranklist__item {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-ranklist__handle {
+    flex: none;
+  }
+  .kapi-ranklist__position {
+    flex: none;
+    min-width: 1.75em;
+    padding: var(--kapi-space-1) var(--kapi-space-2);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-bg);
+    /* `--kapi-primary`, not `--kapi-primary-fg`: that one is the text ON a solid primary fill. */
+    color: var(--kapi-primary);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* Sin responder todavía, y lo que quedó debajo del top-N: el número no cuenta, así que se apaga. */
+  .kapi-ranklist[data-unranked] .kapi-ranklist__position,
+  .kapi-ranklist__divider ~ .kapi-ranklist__list .kapi-ranklist__position {
+    background: var(--kapi-bg);
+    color: var(--kapi-muted);
+  }
+  .kapi-ranklist__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kapi-ranklist__label {
+    color: var(--kapi-ink);
+  }
+  .kapi-ranklist__description {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+  }
+  .kapi-ranklist__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .kapi-ranklist__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+    overflow-wrap: anywhere;
+  }
+  .kapi-ranklist__divider::before,
+  .kapi-ranklist__divider::after {
+    content: "";
+    flex: 1;
+    min-width: var(--kapi-space-4);
+    border-top: 1px solid var(--kapi-border);
+  }
+  .kapi-ranklist__confirm {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  /* Arrastre: la fila tomada se apaga y una línea marca dónde va a caer. */
+  .kapi-ranklist.is-dragging {
+    user-select: none;
+  }
+  .kapi-ranklist__item.is-dragged {
+    opacity: 0.5;
+    border-style: dashed;
+  }
+  .kapi-ranklist__item.is-drop-before::before,
+  .kapi-ranklist__item.is-drop-after::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-primary);
+    pointer-events: none;
+  }
+  .kapi-ranklist__item.is-drop-before::before {
+    top: calc(var(--kapi-space-3) / -2 - 2px);
+  }
+  .kapi-ranklist__item.is-drop-after::after {
+    bottom: calc(var(--kapi-space-3) / -2 - 2px);
+  }
+  .kapi-ranklist:disabled .kapi-ranklist__item {
+    opacity: 0.55;
+  }
+
+  @container kapi-ranklist (max-width: 419px) {
+    .kapi-ranklist__item {
+      gap: var(--kapi-space-1);
+      padding-inline: var(--kapi-space-1);
+    }
+  }
+}
