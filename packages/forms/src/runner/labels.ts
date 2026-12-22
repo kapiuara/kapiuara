@@ -64,15 +64,18 @@ export type KapiQuestionnaireLabels = {
   likert7: readonly [string, string, string, string, string, string, string];
   /** Pista de una pregunta de archivo con tamaño máximo. */
   fileMaxSize: (maxSizeMb: number) => string;
-  /** Mientras la app sube un archivo. */
+  /** Mientras la app sube un archivo. El control lo completa: «Subiendo…» en la fila, «Subiendo informe.pdf» en su barra. */
   fileUploading: string;
-  /** La subida falló. */
+  /** La subida falló: el mensaje de la fila de ese archivo. */
   fileUploadError: string;
   /** La app no pasó `onUpload`: la pregunta de archivo no se puede responder. */
   fileUnavailable: string;
-  /** El nombre de la lista de archivos ya adjuntos. */
-  fileAttached: string;
-  /** Botón que quita un archivo adjunto; se lee seguido del nombre. */
+  /**
+   * Botón que quita un archivo de la lista. El control arma el nombre como «prefijo + nombre» y no
+   * acepta una función por archivo: de este texto se usa lo que va antes del nombre («Quitar»), así
+   * que el nombre tiene que ir al final. Si va en otro lugar («Quitar X de la lista»), el texto no
+   * se puede respetar y el botón lleva el del control (`fileUpload.remove` del `KapiLocaleProvider`).
+   */
   fileRemove: (name: string) => string;
 
   /** Título del resumen de errores de un paso. */
@@ -192,7 +195,6 @@ export const DEFAULT_QUESTIONNAIRE_LABELS: KapiQuestionnaireLabels = {
   fileUploading: "Subiendo…",
   fileUploadError: "No se pudo subir el archivo. Vuelve a intentarlo.",
   fileUnavailable: "En este momento no se pueden adjuntar archivos.",
-  fileAttached: "Archivos adjuntos",
   fileRemove: (name) => `Quitar ${name}`,
 
   errorSummaryTitle: "Revisa estas respuestas antes de seguir",

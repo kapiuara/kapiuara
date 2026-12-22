@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   KapiBox,
   KapiButton,
@@ -13,6 +13,7 @@ import {
   KAPI_QUESTIONNAIRE_STATUSES,
   KapiQuestionnaireRunner,
   KapiQuestionnaireStatus,
+  KapiQuestionnaireSubmitError,
   useQuestionnaireDraft,
   validateQuestionnaire
 } from "@kapiuara/forms";
@@ -20,18 +21,49 @@ import type {
   KapiFormAnswers,
   KapiFormFile,
   KapiFormMode,
-  KapiQuestionnaireStatusValue
+  KapiQuestionnaireError,
+  KapiQuestionnaireStatusValue,
+  KapiQuestionnaireStepChange
 } from "@kapiuara/forms";
 import { DEMO_LISTS, DEMO_QUESTIONNAIRE } from "./questionnaire";
 
 // Lo que se puede fijar desde la URL, para mirar un estado sin recorrer todo:
-// `?theme=dark`, `?mode=question`, `?status=closed`, `?fail=1` (el envío falla).
+// `?theme=dark`, `?mode=question`, `?status=closed`, `?paso=2` (el paso: 0 o nada es la portada),
+// `?fail=1` (el envío falla), `?fail=red` (falla con un texto propio) y `?fail=422` (la «API»
+// rechaza dos respuestas).
 const params = new URLSearchParams(window.location.search);
 const initialTheme = params.get("theme") === "dark" ? "dark" : "light";
 const initialMode: KapiFormMode = params.get("mode") === "question" ? "question" : "section";
 const statusParam = params.get("status");
 const initialStatus = KAPI_QUESTIONNAIRE_STATUSES.find((status) => status === statusParam) ?? null;
-const failSubmit = params.get("fail") === "1";
+const failParam = params.get("fail");
+
+/** El paso que dice la URL: `?paso=1` es el primero, y sin `paso` es la portada. */
+const readStep = (): number => Number(new URLSearchParams(window.location.search).get("paso") ?? 0) - 1;
+
+/** Escribe el paso en la URL. Un paso nuevo suma una entrada al historial; una corrección la reemplaza. */
+const writeStep = (step: number, replace: boolean) => {
+  const url = new URL(window.location.href);
+  if (step < 0) url.searchParams.delete("paso");
+  else url.searchParams.set("paso", String(step + 1));
+  if (replace) window.history.replaceState(null, "", url);
+  else window.history.pushState(null, "", url);
+};
+
+/** Lo que respondería una API con un 422: dos respuestas rechazadas, una en una sección repetida. */
+const REJECTED: KapiQuestionnaireError[] = [
+  {
+    sectionId: "sobre_ti",
+    questionId: "visitas",
+    message: "Según el registro de la biblioteca no viniste tantas veces: revisa el número."
+  },
+  {
+    sectionId: "por_sala",
+    elementId: "silenciosa",
+    questionId: "mejora",
+    message: "Este texto tiene un enlace, y no se aceptan enlaces."
+  }
+];
 
 const problems = validateQuestionnaire(DEMO_QUESTIONNAIRE);
 
@@ -46,15 +78,40 @@ export const App = () => {
   const [mode, setMode] = useState<KapiFormMode>(initialMode);
   const [status, setStatus] = useState<KapiQuestionnaireStatusValue | null>(initialStatus);
   const [sent, setSent] = useState<KapiFormAnswers | null>(null);
+  const [step, setStep] = useState(readStep);
+  const [rejected, setRejected] = useState<KapiQuestionnaireError[]>([]);
   const [answers, setAnswers, draft] = useQuestionnaireDraft({
     key: "forms-demo:borrador",
     questionnaire: DEMO_QUESTIONNAIRE,
     version: "demo-1"
   });
 
+  // El botón Atrás del navegador (o del teléfono) vuelve al paso anterior.
+  useEffect(() => {
+    const onPop = () => setStep(readStep());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const changeStep = (next: number, change: KapiQuestionnaireStepChange) => {
+    setStep(next);
+    writeStep(next, change.reason !== "navigation");
+  };
+
   const submit = async (cleaned: KapiFormAnswers) => {
+    setRejected([]);
     await new Promise((resolve) => window.setTimeout(resolve, 600));
-    if (failSubmit) throw new Error("El demo se pidió con ?fail=1");
+    if (failParam === "1") throw new Error("El demo se pidió con ?fail=1");
+    if (failParam === "red") {
+      throw new KapiQuestionnaireSubmitError(
+        "No hay conexión. No se envió nada: puedes reintentar sin que tus respuestas se dupliquen."
+      );
+    }
+    if (failParam === "422") {
+      // Un 422 no es un envío caído: la promesa termina bien y los errores van por `errors`.
+      setRejected(REJECTED);
+      return;
+    }
     setSent(cleaned);
     draft.clear();
     setStatus("submitted");
@@ -104,6 +161,17 @@ export const App = () => {
               </KapiCallout>
             )}
 
+            {status === null && (
+              <KapiCluster justify="between">
+                <KapiCallout>
+                  El paso está en la URL (<code>?paso=</code>): prueba el botón Atrás del navegador.
+                </KapiCallout>
+                <KapiButton size="sm" variant="outline" onClick={() => setRejected([...REJECTED])}>
+                  Simular un 422
+                </KapiButton>
+              </KapiCluster>
+            )}
+
             {status !== null ? (
               <KapiStack>
                 <KapiQuestionnaireStatus
@@ -136,6 +204,10 @@ export const App = () => {
                 onChange={setAnswers}
                 onSubmit={submit}
                 onUpload={fakeUpload}
+                step={step}
+                onStepChange={changeStep}
+                errors={rejected}
+                onErrorsChange={setRejected}
                 cover={{ anonymous: true, estimatedMinutes: 5 }}
                 saveStatus="saved"
               />

@@ -123,3 +123,47 @@ export const firstStepWithErrors = (
 /** El avance del recorrido como porcentaje: los pasos que quedaron atrás sobre el total. */
 export const stepPercent = (index: number, total: number): number =>
   total <= 0 ? 0 : Math.round((Math.min(Math.max(index, 0), total) / total) * 100);
+
+/** El valor de `step` que es la portada. Los pasos van desde 0 y la revisión es el que sigue al último. */
+export const KAPI_QUESTIONNAIRE_COVER_STEP = -1;
+
+/** Las claves públicas de la portada y de la revisión. Ningún id de sección puede empezar con `@`. */
+export const COVER_STEP_KEY = "@cover";
+export const REVIEW_STEP_KEY = "@review";
+
+/**
+ * La clave pública de un paso, que se puede guardar o escribir en una URL: `seccion`, o
+ * `seccion.pregunta` en modo `question`, y `@elemento` al final dentro de una sección repetida. Los
+ * ids del cuestionario no llevan `.` ni `@`, así que se lee sin ambigüedad aunque el id del
+ * elemento, que es de la app, traiga cualquier cosa.
+ */
+export const publicStepKey = (step: KapiFormStep, mode: KapiFormMode): string => {
+  const questionId = mode === "question" ? step.questionIds[0] : undefined;
+  return (
+    step.sectionId +
+    (questionId === undefined ? "" : `.${questionId}`) +
+    (step.elementId === null ? "" : `@${step.elementId}`)
+  );
+};
+
+/**
+ * El paso que se muestra cuando se pide `requested`: nunca antes del primero (la portada, si la
+ * hay), nunca más allá del primer paso incompleto, y nunca más allá de la revisión (o del último
+ * paso, sin revisión). Lo que no es un número es el primero (la portada, si la hay).
+ */
+export const clampFormStep = (
+  requested: number,
+  bounds: { count: number; firstIncomplete: number; cover: boolean; review: boolean }
+): number => {
+  const lowest = bounds.cover ? KAPI_QUESTIONNAIRE_COVER_STEP : 0;
+  if (Number.isNaN(requested)) return lowest;
+  const highest =
+    bounds.count <= 0
+      ? 0
+      : bounds.firstIncomplete >= 0
+        ? bounds.firstIncomplete
+        : bounds.review
+          ? bounds.count
+          : bounds.count - 1;
+  return Math.min(Math.max(Math.trunc(requested), lowest), highest);
+};

@@ -15,9 +15,9 @@ Branch `feat/forms-0.1`, delivery `ask-on-risk` (0.1 ships as two PRs: F1 engine
 
 ## Tasks
 
-- [ ] F1 S1–S6 package scaffold, model, pure logic, contract cases — delegated (context backstop)
-- [ ] F2 S7 runner components — delegated after F1 (depends on its types)
-- [ ] F3 integration: CI, release trigger, docs, CLAUDE.md, demo, publish 0.1.0 — inline
+- [x] F1 S1–S6 package scaffold, model, pure logic, contract cases — delegated (context backstop)
+- [x] F2 S7 runner components — delegated after F1 (depends on its types)
+- [x] F3 integration: CI, release trigger, docs, CLAUDE.md, demo, publish 0.1.0 — inline
 
 ## Log
 

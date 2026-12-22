@@ -1,6 +1,6 @@
 {
   "name": "@kapiuara/forms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -46,7 +46,7 @@
     "build:demo": "vite build"
   },
   "peerDependencies": {
-    "@kapiuara/ui": ">=2.52.1",
+    "@kapiuara/ui": ">=2.53.0",
     "react": ">=18",
     "react-dom": ">=18"
   },

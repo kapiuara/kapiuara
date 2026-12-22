@@ -5,8 +5,13 @@ export * from "./logic";
 export { KapiQuestionnaireRunner } from "./runner/KapiQuestionnaireRunner";
 export type {
   KapiQuestionnaireRunnerProps,
-  KapiQuestionnaireSaveStatus
+  KapiQuestionnaireSaveStatus,
+  KapiQuestionnaireStepChange,
+  KapiQuestionnaireStepReason
 } from "./runner/KapiQuestionnaireRunner";
+export { KAPI_QUESTIONNAIRE_COVER_STEP } from "./runner/stepLogic";
+export type { KapiQuestionnaireError } from "./runner/externalErrorsLogic";
+export { KapiQuestionnaireSubmitError } from "./runner/submitLogic";
 export type {
   KapiQuestionRender,
   KapiQuestionRenderContext,

@@ -42,6 +42,7 @@ export const MatrixQuestion = ({
     id,
     label,
     help: [help, scaleHelp].filter((part) => part !== undefined && part !== "").join(" ") || undefined,
+    helpPosition: "above" as const,
     error,
     errorAnnounce: false,
     required,
