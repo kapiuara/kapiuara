@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { parseRules, splitTopLevel } from "../../../scripts/cssOrder.mjs";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiTable, type KapiTableColumn } from "./KapiTable";
 
@@ -16,10 +17,8 @@ import { KapiTable, type KapiTableColumn } from "./KapiTable";
  * from the stylesheet and asked about every cell of a real render: the rows that get the stripe are
  * the table's own even DATA rows, and the nested table's own even rows, nothing else.
  */
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiTable.css"), "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  ""
-);
+const here = dirname(fileURLToPath(import.meta.url));
+const css = readFileSync(join(here, "KapiTable.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Every selector of KapiTable.css whose rule paints `background: var(--kapi-surface)` on row cells. */
 const zebraSelectors = (): string[] =>
@@ -90,9 +89,44 @@ describe("KapiTable: the open row's panel does not depend on its parent's parity
     expect(card).toMatch(/border:\s*1px solid var\(--kapi-border\)/);
   });
 
-  it("the base sheet no longer stripes with a descendant selector that reaches nested tables", () => {
-    const base = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../styles/kapi.css"), "utf8");
-    expect(base).not.toMatch(/\.kapi-table2 tbody tr:nth-child\(even\) td/);
-    expect(base).not.toMatch(/\.kapi-table2--hover tbody tr:hover td/);
+  it("no sheet stripes or hovers with a descendant selector that reaches nested tables", () => {
+    // Every sheet of `src/`, nesting resolved: the table rules left `styles/kapi.css` for this
+    // co-located sheet, and reading only the base passed with the old rule back in `KapiTable.css`.
+    const src = join(here, "../..");
+    const sheets = (dir: string): string[] =>
+      readdirSync(dir).flatMap((n) => {
+        const p = join(dir, n);
+        if (statSync(p).isDirectory()) return sheets(p);
+        return n.endsWith(".css") ? [p] : [];
+      });
+    const paintsRows = sheets(src)
+      .flatMap((p) =>
+        parseRules(readFileSync(p, "utf8")).map((r) => ({ ...r, file: p.slice(src.length + 1) }))
+      )
+      .filter(
+        (r) =>
+          /\.kapi-table2(?![\w])/.test(r.selector) &&
+          /tr:nth-child\(even|tr:hover/.test(r.selector) &&
+          (r.props.has("background") || r.props.has("background-color")) &&
+          // Card density and the phone card mode are other layouts with their own rules.
+          !r.selector.includes("--card")
+      );
+    // The zebra and the hover, each also for `plain`: the rules this test is about do exist.
+    expect(paintsRows.map((r) => r.file)).toEqual(Array(4).fill("components/data/KapiTable.css"));
+    // From the table on, the path to the cell is `> tbody > tr… > cell`, with no descendant step.
+    const childPath = (selector: string) => {
+      const steps = splitTopLevel(selector, (ch) => ch === " ");
+      const [, ...path] = steps.slice(steps.findIndex((step) => step.startsWith(".kapi-table2")));
+      return (
+        path.length === 6 &&
+        [0, 2, 4].every((k) => path[k] === ">") &&
+        path[1] === "tbody" &&
+        /^tr[:.]/.test(path[3] ?? "")
+      );
+    };
+    const descendant = paintsRows
+      .filter((r) => !childPath(r.selector))
+      .map((r) => `${r.file} · ${r.selector}`);
+    expect(descendant).toEqual([]);
   });
 });

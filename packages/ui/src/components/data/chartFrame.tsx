@@ -38,6 +38,8 @@ export type KapiChartLabels = {
   kindDonut: string;
   /** Resumen de una torta o un anillo; `{slices}` se reemplaza por la cantidad de porciones. */
   pieSummary: string;
+  /** El mismo resumen cuando la tabla va debajo de la torta (`view="both"`) y no hay vista que cambiar. */
+  pieSummaryInline: string;
   /** Encabezado de la primera columna de la tabla de una torta. */
   slice: string;
   /** Encabezado de la columna del valor en la tabla de una torta. */
@@ -64,6 +66,7 @@ export const DEFAULT_CHART_LABELS: KapiChartLabels = {
   kindPie: "Gráfico de torta",
   kindDonut: "Gráfico de anillo",
   pieSummary: "{slices} porciones. Cambia a la vista de tabla para leer los valores y los porcentajes.",
+  pieSummaryInline: "{slices} porciones. Los valores y los porcentajes están en la tabla que sigue.",
   slice: "Porción",
   value: "Valor",
   share: "Porcentaje",
