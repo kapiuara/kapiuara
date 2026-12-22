@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
+import {
+  faceFills,
+  faceIndex,
+  normalizeRating,
+  ratingFromKey,
+  ratingFromPointer,
+  ratingValueLabel,
+  starFills
+} from "./ratingLogic";
 
 describe("normalizeRating", () => {
   it("rounds to whole stars", () => expect(normalizeRating(3.6, 5)).toBe(4));
@@ -45,4 +53,34 @@ describe("ratingFromKey", () => {
     expect(ratingFromKey("End", 3, 5)).toBe(5);
   });
   it("ignores other keys", () => expect(ratingFromKey("a", 3, 5)).toBeNull());
+});
+
+describe("faceIndex", () => {
+  it("spreads the faces over the scale: the worst value gets the saddest face", () => {
+    expect(Array.from({ length: 5 }, (_, i) => faceIndex(i, 5, 5))).toEqual([0, 1, 2, 3, 4]);
+    expect(Array.from({ length: 3 }, (_, i) => faceIndex(i, 3, 5))).toEqual([0, 2, 4]);
+    expect(Array.from({ length: 7 }, (_, i) => faceIndex(i, 7, 5))).toEqual([0, 1, 1, 2, 3, 3, 4]);
+  });
+  it("a one-step scale gets the neutral face", () => expect(faceIndex(0, 1, 5)).toBe(2));
+});
+
+describe("faceFills", () => {
+  it("lights only the chosen face", () => {
+    expect(faceFills(2, 5)).toEqual(["empty", "full", "empty", "empty", "empty"]);
+    expect(faceFills(0, 3)).toEqual(["empty", "empty", "empty"]);
+  });
+});
+
+describe("ratingValueLabel", () => {
+  const labels = ["Malo", "Regular", "Bueno"];
+  it("returns the label of a whole value from 1", () => {
+    expect(ratingValueLabel(labels, 1)).toBe("Malo");
+    expect(ratingValueLabel(labels, 3)).toBe("Bueno");
+  });
+  it("returns undefined for 0, halves, out of range or no labels", () => {
+    expect(ratingValueLabel(labels, 0)).toBeUndefined();
+    expect(ratingValueLabel(labels, 1.5)).toBeUndefined();
+    expect(ratingValueLabel(labels, 4)).toBeUndefined();
+    expect(ratingValueLabel(undefined, 2)).toBeUndefined();
+  });
 });

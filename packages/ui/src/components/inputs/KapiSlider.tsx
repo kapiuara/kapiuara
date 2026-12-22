@@ -1,26 +1,50 @@
-import { type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./inputsExtra.css";
-import { clampToStep, percentOf } from "./sliderLogic";
+import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { nativeFieldProps, resolveReadOnly } from "./fieldLogic";
 import { slot } from "../slotsLogic";
 import { SLIDER_SLOTS } from "./sliderSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
+
+export type KapiSliderLabels = {
+  /** Lo que anuncia (y muestra `showValue`) el slider con `value={null}`: todavía no se eligió nada. */
+  unanswered: string;
+};
+
+export const DEFAULT_SLIDER_LABELS: KapiSliderLabels = { unanswered: "Sin responder" };
 
 export type KapiSliderProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
-  /** Valor actual; con él, el control es controlado. */
-  value?: number | undefined;
-  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en `min`. */
-  defaultValue?: number | undefined;
-  /** Se llama con el número nuevo al mover el control. */
+  /**
+   * Valor actual; con él, el control es controlado. `null` es «sin responder»: el pulgar se ve
+   * apagado, la pista sin relleno, se anuncia `labels.unanswered` y un form nativo no envía `name`.
+   * El primer toque (clic, arrastre o tecla) elige un valor.
+   */
+  value?: number | null | undefined;
+  /**
+   * Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos
+   * arranca en `min`. `null` arranca «sin responder» (ver `value`).
+   */
+  defaultValue?: number | null | undefined;
+  /** Se llama con el número nuevo al mover el control (nunca con `null`). */
   onChange?: ((value: number) => void) | undefined;
   /** Mínimo del rango. */
   min?: number | undefined;
@@ -50,6 +74,12 @@ export type KapiSliderProps = Omit<
   readOnly?: boolean | undefined;
   /** Show the current value at the right of the label row. */
   showValue?: boolean | undefined;
+  /** Texto bajo el inicio de la pista («Nada probable»). Se parte en líneas si no entra. */
+  startLabel?: ReactNode | undefined;
+  /** Texto bajo el fin de la pista («Muy probable»). Se parte en líneas si no entra. */
+  endLabel?: ReactNode | undefined;
+  /** Textos fijos (clave `unanswered`). */
+  labels?: KapiLabelsOverride<KapiSliderLabels> | undefined;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
   formatValue?: ((value: number) => string) | undefined;
   /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
@@ -70,11 +100,13 @@ export const sliderClasses = ({
   tone = "primary",
   disabled = false,
   readOnly = false,
+  unanswered = false,
   className = ""
 }: {
   tone?: KapiSliderTone | KapiFamilyTone | undefined;
   disabled?: boolean | undefined;
   readOnly?: boolean | undefined;
+  unanswered?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
@@ -84,6 +116,7 @@ export const sliderClasses = ({
     isFamilyTone(tone) ? "kapi-slider--family" : tone !== "primary" && `kapi-slider--${tone}`,
     disabled && "kapi-slider--disabled",
     readOnly && "kapi-slider--readonly",
+    unanswered && "kapi-slider--unanswered",
     className
   ]
     .filter(Boolean)
@@ -91,7 +124,8 @@ export const sliderClasses = ({
 
 /**
  * Range slider of the design system. Controlled with `value`, or uncontrolled with `defaultValue`;
- * emits a number already snapped to `step`.
+ * emits a number already snapped to `step`. `value={null}` (or `defaultValue={null}`) is "unanswered"
+ * until the first click, drag or key, so the resting position never counts as an answer.
  * The filled track is driven by the `--kapi-slider-pct` custom property.
  * `name` goes to the native range, so a native `<form>` submits the number. Inside a `KapiField`
  * (and without its own `label`) it takes the field id, help, `aria-invalid` and `aria-required`.
@@ -110,6 +144,12 @@ export const KapiSlider = ({
   readOnly: readOnlyProp,
   showValue,
   formatValue,
+  startLabel,
+  endLabel,
+  labels,
+  name,
+  onKeyDown,
+  onPointerUp,
   fieldClassName,
   className,
   classNames,
@@ -125,10 +165,16 @@ export const KapiSlider = ({
   ...rest
 }: KapiSliderProps) => {
   // `help` lo envuelve en un `KapiField` propio (sin etiqueta: la suya va en la fila del valor).
+  const tx = useLabels("slider", DEFAULT_SLIDER_LABELS, labels);
   const own = useOwnField({ id, help, error, required, invalid, readOnly: readOnlyProp });
   const autoId = own.autoId;
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
-  const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onChange);
+  const [value, setValue] = useControllableState<number | null, number>(
+    valueProp,
+    defaultValue === undefined ? min : defaultValue,
+    onChange
+  );
+  const unanswered = value === null;
   // With its own `label`, the slider is its own field; otherwise the wrapping `KapiField` names it.
   const a11y = nativeFieldProps(own.wraps ? own.field : label != null ? null : own.field, {
     id,
@@ -139,11 +185,34 @@ export const KapiSlider = ({
     ariaRequired
   });
   const inputId = a11y.id ?? autoId;
-  const current = clampToStep(value, { min, max, step });
+  const range = { min, max, step };
+  // Unanswered rests at `min` (empty fill) until the first interaction picks a value.
+  const current = value === null ? min : clampToStep(value, range);
   const family = useToneLook("KapiSlider", tone);
   const style = { "--kapi-slider-pct": `${percentOf(current, min, max)}%` } as CSSProperties;
   const hasHead = label != null || showValue;
-  const valueText = formatValue ? formatValue(current) : undefined;
+  const valueText = unanswered ? tx.unanswered : formatValue ? formatValue(current) : undefined;
+  const hasEnds = startLabel != null || endLabel != null;
+  const startId = startLabel != null ? `${inputId}-start` : undefined;
+  const endId = endLabel != null ? `${inputId}-end` : undefined;
+  const describedByIds = [a11y["aria-describedby"], startId, endId].filter(Boolean).join(" ") || undefined;
+  const answerable = unanswered && !readOnly && !disabled;
+
+  // Unanswered: the native range fires no `change` when the key or the click lands on the resting
+  // position (Home, ArrowLeft, a click on the thumb), so the first interaction is committed here.
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented || !answerable) return;
+    const next = sliderKeyValue(logicalKeyOf(e), current, range);
+    if (next === null) return;
+    e.preventDefault();
+    setValue(next);
+  };
+  const handlePointerUp = (e: PointerEvent<HTMLInputElement>) => {
+    onPointerUp?.(e);
+    if (e.defaultPrevented || !answerable) return;
+    setValue(clampToStep(Number(e.currentTarget.value), range));
+  };
 
   return own.wrap(
     <div
@@ -151,6 +220,7 @@ export const KapiSlider = ({
         tone: family.tone,
         disabled,
         readOnly,
+        unanswered,
         className: fieldClassName
       })}
     >
@@ -167,6 +237,8 @@ export const KapiSlider = ({
       <input
         {...rest}
         {...a11y}
+        aria-describedby={describedByIds}
+        name={unanswered ? undefined : name}
         ref={ref}
         id={inputId}
         required={required}
@@ -184,9 +256,25 @@ export const KapiSlider = ({
         style={{ ...family.style, ...styleProp, ...style }}
         // Solo lectura: el rango nativo no tiene `readonly`; el valor controlado vuelve a su lugar.
         onChange={(e) => {
-          if (!readOnly) setValue(clampToStep(Number(e.target.value), { min, max, step }));
+          if (!readOnly) setValue(clampToStep(Number(e.target.value), range));
         }}
+        onKeyDown={handleKeyDown}
+        onPointerUp={handlePointerUp}
       />
+      {hasEnds && (
+        <div {...slot(SLIDER_SLOTS, "ends", classNames)}>
+          {startLabel != null && (
+            <span id={startId} {...slot(SLIDER_SLOTS, "end", classNames, "kapi-slider__end--start")}>
+              {startLabel}
+            </span>
+          )}
+          {endLabel != null && (
+            <span id={endId} {...slot(SLIDER_SLOTS, "end", classNames, "kapi-slider__end--end")}>
+              {endLabel}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

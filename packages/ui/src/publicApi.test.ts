@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (205)
+  // Componentes, contextos y constantes con prefijo Kapi (208)
   "KapiAccessCard",
   "KapiActionList",
   "KapiAccordion",
@@ -53,6 +53,9 @@ const PUBLIC_RUNTIME_API = [
   "KapiChatList",
   "KapiChatThread",
   "KapiCheckCard",
+  "KapiChoiceList",
+  "KapiErrorSummary",
+  "KapiScale",
   "KapiChecklist",
   "KapiCheckbox",
   "KapiCluster",
@@ -270,7 +273,10 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (100)
+  // Textos y valores por defecto (103)
+  "DEFAULT_CHOICE_LIST_LABELS",
+  "DEFAULT_ERROR_SUMMARY_LABELS",
+  "DEFAULT_SLIDER_LABELS",
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -372,7 +378,8 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (24)
+  // Constantes (25)
+  "KAPI_CHOICE_OTHER",
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
@@ -405,7 +412,8 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (109)
+  // Helpers y lógica pura (110)
+  "validateChoice",
   "pivotData",
   "cleanPivotValue",
   "applyColumnFilters",
@@ -572,10 +580,23 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (846)
+  // Tipos y componentes con prefijo Kapi (868)
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
+  "KapiChoiceInvalidReason",
+  "KapiChoiceListBaseProps",
+  "KapiChoiceListClassNames",
+  "KapiChoiceListImage",
+  "KapiChoiceListLabels",
+  "KapiChoiceListMultiProps",
+  "KapiChoiceListOption",
+  "KapiChoiceListOther",
+  "KapiChoiceListProps",
+  "KapiChoiceListSingleProps",
+  "KapiChoiceListValue",
+  "KapiChoiceOtherId",
+  "KapiChoiceValidation",
   "KapiCompact",
   "KapiAccountButtonClassNames",
   "KapiAccountButtonLabels",
@@ -715,6 +736,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDiffProps",
   "KapiDiffRow",
   "KapiDiffView",
+  "KapiErrorSummaryClassNames",
+  "KapiErrorSummaryItem",
+  "KapiErrorSummaryLabels",
+  "KapiErrorSummaryProps",
   "KapiFabPanelApi",
   "KapiHighlightOptions",
   "KapiHighlightProps",
@@ -727,7 +752,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPropsFormProps",
   "KapiPropsFormValue",
   "KapiPropsFormValues",
+  "KapiRatingIcon",
+  "KapiScaleClassNames",
+  "KapiScalePoint",
+  "KapiScaleProps",
   "KapiShapeSheetClassNames",
+  "KapiSliderLabels",
   "KapiSplitModalClassNames",
   "KapiTableAction",
   "KapiTableActionHandler",

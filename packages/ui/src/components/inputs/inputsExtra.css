@@ -112,6 +112,33 @@
     cursor: not-allowed;
     opacity: 0.5;
   }
+  /* Sin responder: el pulgar descansa en el inicio sin el color del tono, así no parece elegido. */
+  .kapi-slider--unanswered .kapi-slider__input::-webkit-slider-thumb {
+    border-color: var(--kapi-muted-2);
+  }
+  .kapi-slider--unanswered .kapi-slider__input::-moz-range-thumb {
+    border-color: var(--kapi-muted-2);
+  }
+  .kapi-slider--unanswered .kapi-slider__input::-moz-range-progress {
+    background: transparent;
+  }
+  /* Rótulos de los extremos: cada uno ocupa a lo sumo su mitad y se parte en líneas (400 px). */
+  .kapi-slider__ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-slider__end {
+    min-width: 0;
+    max-width: 50%;
+    overflow-wrap: anywhere;
+  }
+  .kapi-slider__end--end {
+    margin-inline-start: auto;
+    text-align: end;
+  }
 
   /* ---------- Number stepper ---------- */
   .kapi-stepper {
@@ -238,6 +265,13 @@
   .kapi-rating--xl {
     gap: var(--kapi-space-2);
   }
+  /* Rótulo del valor elegido o bajo el puntero (`valueLabels`). */
+  .kapi-rating__hint {
+    margin-inline-start: var(--kapi-space-4);
+    font-size: var(--kapi-fs-sm);
+    line-height: normal;
+    color: var(--kapi-ink-2);
+  }
 
   /* ---------- CheckCard radio (la caja y el checkbox están en kapi.css) ---------- */
   .kapi-checkcard input[type="radio"] {
@@ -255,6 +289,13 @@
     transition:
       background var(--kapi-dur-fast),
       border-color var(--kapi-dur-fast);
+  }
+  /* Va acá y no sólo en kapi.css: la regla de arriba tiene la misma especificidad que
+     `.kapi-checkcard input:checked` y esta hoja va después, así que le pisaba el fondo y el punto
+     claro quedaba sobre la tarjeta. */
+  .kapi-checkcard input[type="radio"]:checked {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
   }
   .kapi-checkcard input[type="radio"]:checked::after {
     content: "";

@@ -140,6 +140,9 @@ const {
   KapiRail,
   KapiRailAccount,
   KapiRating,
+  KapiScale,
+  KapiChoiceList,
+  KapiErrorSummary,
   KapiRoot,
   KapiScrollArea,
   KapiSearchChip,
@@ -287,6 +290,17 @@ const entries: Record<string, Entry> = {
   KapiSwitch: { render: (r) => <KapiSwitch {...P} ref={r} aria-label="Activo" />, tag: "INPUT", lands: "id" },
   KapiChecklist: {
     render: (r) => <KapiChecklist {...P} ref={r} items={[{ id: "a", label: "A" }]} aria-label="L" />,
+    tag: "DIV"
+  },
+  KapiScale: { render: (r) => <KapiScale {...P} ref={r} aria-label="E" />, tag: "DIV" },
+  KapiChoiceList: {
+    render: (r) => <KapiChoiceList {...P} ref={r} label="L" options={[{ id: "a", label: "A" }]} />,
+    tag: "FIELDSET"
+  },
+  KapiErrorSummary: {
+    render: (r) => (
+      <KapiErrorSummary {...P} ref={r} focusOnMount={false} errors={[{ id: "x", message: "M" }]} />
+    ),
     tag: "DIV"
   },
   KapiCheckCard: {

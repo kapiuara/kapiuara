@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiChoiceList } from "../../src/components/inputs/KapiChoiceList";
+import { validateChoice, type KapiChoiceOtherId } from "../../src/components/inputs/choiceListLogic";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiField } from "../../src/components/inputs/KapiField";
+import { KapiRating } from "../../src/components/inputs/KapiRating";
+import { KapiScale } from "../../src/components/inputs/KapiScale";
+import { KapiSlider } from "../../src/components/inputs/KapiSlider";
+import { KapiErrorSummary, type KapiErrorSummaryItem } from "../../src/components/feedback/KapiErrorSummary";
+import { KapiStack } from "../../src/components/layout/KapiStack";
+import { DemoCard } from "./DemoCard";
+import { DemoPage } from "./DemoPage";
+
+const NPS_ENDS = { startLabel: "Nada probable", endLabel: "Muy probable" } as const;
+const LIKERT = [
+  { value: 1, label: "Muy en desacuerdo" },
+  { value: 2, label: "En desacuerdo" },
+  { value: 3, label: "Ni de acuerdo ni en desacuerdo" },
+  { value: 4, label: "De acuerdo" },
+  { value: 5, label: "Muy de acuerdo" }
+];
+const SATISFACCION = ["Muy insatisfecho", "Insatisfecho", "Neutral", "Satisfecho", "Muy satisfecho"];
+const MEDIOS = [
+  { id: "web", label: "Desde la web", description: "Computadora o notebook" },
+  { id: "app", label: "Desde el celular" },
+  { id: "presencial", label: "En persona" }
+] as const;
+type Medio = (typeof MEDIOS)[number]["id"] | KapiChoiceOtherId;
+
+const MOTIVO_LABEL = {
+  required: "Elige al menos una opción.",
+  "too-few": "Elige al menos dos opciones.",
+  "too-many": "Elige hasta dos opciones.",
+  "other-empty": "Escribe cuál es el otro medio."
+} as const;
+
+/** Survey controls: scale, choice cards, faces, slider with ends and the error summary. */
+export const SurveyDemo = () => {
+  const [nps, setNps] = useState<number | null>(null);
+  const [acuerdo, setAcuerdo] = useState<number | null>(4);
+  const [medios, setMedios] = useState<Medio[]>([]);
+  const [otro, setOtro] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [errores, setErrores] = useState<KapiErrorSummaryItem[]>([]);
+
+  const enviar = () => {
+    const next: KapiErrorSummaryItem[] = [];
+    if (nps === null)
+      next.push({ id: "enc-nps", label: "Recomendación", message: "Elige un valor del 0 al 10." });
+    const motivo = validateChoice({ value: medios, max: 2, otherText: otro, required: true });
+    if (motivo) next.push({ id: "enc-medios", label: "Medios", message: MOTIVO_LABEL[motivo] });
+    if (!nombre.trim()) next.push({ id: "enc-nombre", label: "Nombre", message: "Completa tu nombre." });
+    setErrores(next);
+  };
+  const errorDe = (id: string) => errores.find((e) => e.id === id)?.message;
+
+  return (
+    <DemoPage
+      title="Encuesta"
+      subtitle="Controles para cuestionarios: escalas sin color por valor, elección en tarjetas con «Otro», caritas, deslizador sin responder y el resumen de errores al enviar."
+    >
+      <DemoCard title="Escalas">
+        <KapiStack gap="lg">
+          <KapiScale
+            label="¿Qué tan probable es que nos recomiendes?"
+            min={0}
+            max={10}
+            {...NPS_ENDS}
+            value={nps}
+            onChange={setNps}
+          />
+          <KapiScale label="La atención fue clara" points={LIKERT} value={acuerdo} onChange={setAcuerdo} />
+          <KapiScale label="El trámite te resultó…" min={1} max={7} startLabel="Difícil" endLabel="Fácil" />
+        </KapiStack>
+      </DemoCard>
+
+      <DemoCard title="Caritas y deslizador">
+        <KapiStack gap="lg">
+          <KapiField label="¿Cómo calificas la atención?">
+            <KapiRating icon="face" defaultValue={4} valueLabels={SATISFACCION} onChange={() => {}} />
+          </KapiField>
+          <KapiSlider
+            label="¿Cuánto tiempo esperaste? (minutos)"
+            showValue
+            defaultValue={null}
+            startLabel="Nada"
+            endLabel="Más de una hora"
+          />
+        </KapiStack>
+      </DemoCard>
+
+      <DemoCard title="Envío con resumen de errores">
+        <KapiStack gap="lg">
+          <KapiErrorSummary errors={errores} />
+          <KapiScale
+            id="enc-nps"
+            label="Recomendación (0 a 10)"
+            min={0}
+            max={10}
+            {...NPS_ENDS}
+            value={nps}
+            onChange={setNps}
+            required
+            error={errorDe("enc-nps")}
+          />
+          <KapiChoiceList
+            id="enc-medios"
+            label="¿Por dónde hiciste el trámite?"
+            multiple
+            max={2}
+            options={MEDIOS}
+            other
+            value={medios}
+            onChange={setMedios}
+            otherText={otro}
+            onOtherTextChange={setOtro}
+            columns={2}
+            required
+            error={errorDe("enc-medios")}
+          />
+          <KapiField label="Nombre" htmlFor="enc-nombre" required error={errorDe("enc-nombre")}>
+            <KapiInput value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          </KapiField>
+          <div>
+            <KapiButton onClick={enviar}>Enviar</KapiButton>
+          </div>
+        </KapiStack>
+      </DemoCard>
+    </DemoPage>
+  );
+};
