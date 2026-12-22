@@ -15,7 +15,8 @@ import {
 import type { KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
-import "./overlays.css";
+import "./KapiContextMenu.css";
+import "./KapiMenuButton.css";
 import type { KapiRootProps } from "../rootProps";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";

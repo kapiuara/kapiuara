@@ -1,0 +1,196 @@
+.kapi {
+  /* ---------- Segmented: base ----------
+     Vive acá, en la misma hoja que su escala, sus estados y las familias de la app, y no en la base:
+     con CSS por componente la base puede cargar después de esta hoja y a igual especificidad le
+     ganaba al tono `family` (ver styles/cssOrder.test.ts). El indicador deslizante sigue en la
+     regla compartida de la base; acá va sólo su forma. */
+  /* align-self: flex-start → en contenedores flex-column (que estiran por */
+  /* defecto) el segmentado hugs su contenido en vez de ocupar todo el ancho. */
+  /* overflow visible (NO overflow-x:auto: por spec fuerza overflow-y:auto, que */
+  /* recortaba el tooltip de arriba y metía un scroll fantasma). flex-wrap deja */
+  /* que, si hay muchos tabs, bajen de línea en vez de scrollear. */
+  .kapi-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: var(--kapi-space-2);
+    background: var(--kapi-tab);
+    padding: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-group);
+    max-width: 100%;
+    overflow: visible;
+    position: relative;
+  }
+  /* Segmented: pill blanco con sombra suave. */
+  .kapi-seg__indicator {
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-seg);
+  }
+  .kapi-seg__btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    padding: 7px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .kapi-seg__btn:hover:not(.is-on, :disabled) {
+    background: var(--kapi-surface);
+  }
+  .kapi-seg__btn:focus {
+    outline: none;
+  }
+  .kapi-seg__btn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 1px;
+  }
+  .kapi-seg__btn.is-on {
+    font-weight: 800;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-seg__ico {
+    display: flex;
+  }
+  .kapi-seg__n {
+    font-weight: 800;
+    font-size: var(--kapi-fs-2xs);
+    padding: 1px var(--kapi-space-4);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-border);
+    color: var(--kapi-muted);
+  }
+  .kapi-seg__btn.is-on .kapi-seg__n {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  /* Tono permanente (`tone`): tiñe el label y el contador SIN tocar el fondo, así una opción que necesita
+     atención se ve sin elegirla. Va ANTES que las reglas de `data-color`, que llevan `.is-on` y por eso
+     ganan por especificidad cuando la opción además está activa: (0,3,0) contra (0,2,0). Y gana sobre
+     `.is-on` a secas, que empata en (0,2,0) y está más arriba, así que una opción urgente sigue
+     viéndose urgente estando activa. */
+  .kapi-seg__btn[data-tone="success"] {
+    color: var(--kapi-success);
+  }
+  .kapi-seg__btn[data-tone="warning"] {
+    color: var(--kapi-warning);
+  }
+  .kapi-seg__btn[data-tone="danger"] {
+    color: var(--kapi-danger);
+  }
+  .kapi-seg__btn[data-tone="info"] {
+    color: var(--kapi-info);
+  }
+  .kapi-seg__btn[data-tone="success"] .kapi-seg__n {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+  }
+  .kapi-seg__btn[data-tone="warning"] .kapi-seg__n {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+  }
+  .kapi-seg__btn[data-tone="danger"] .kapi-seg__n {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+  .kapi-seg__btn[data-tone="info"] .kapi-seg__n {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+  }
+  /* Color por tab: el texto va con el color del tab (el fondo lo da el indicador) y el badge hace juego. */
+  .kapi-seg__btn.is-on[data-color="success"] {
+    color: var(--kapi-success);
+  }
+  .kapi-seg__indicator[data-color="success"] {
+    background: var(--kapi-success-bg);
+  }
+  .kapi-seg__btn.is-on[data-color="warning"] {
+    color: var(--kapi-warning);
+  }
+  .kapi-seg__indicator[data-color="warning"] {
+    background: var(--kapi-warning-bg);
+  }
+  .kapi-seg__btn.is-on[data-color="danger"] {
+    color: var(--kapi-danger);
+  }
+  .kapi-seg__indicator[data-color="danger"] {
+    background: var(--kapi-danger-bg);
+  }
+  .kapi-seg__btn.is-on[data-color="info"] {
+    color: var(--kapi-info);
+  }
+  .kapi-seg__indicator[data-color="info"] {
+    background: var(--kapi-info-bg);
+  }
+  .kapi-seg__btn.is-on[data-color="success"] .kapi-seg__n {
+    background: var(--kapi-success);
+    color: var(--kapi-success-fg);
+  }
+  .kapi-seg__btn.is-on[data-color="warning"] .kapi-seg__n {
+    background: var(--kapi-warning);
+    color: var(--kapi-warning-fg);
+  }
+  .kapi-seg__btn.is-on[data-color="danger"] .kapi-seg__n {
+    background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
+  }
+  .kapi-seg__btn.is-on[data-color="info"] .kapi-seg__n {
+    background: var(--kapi-info);
+    color: var(--kapi-info-fg);
+  }
+
+  /* ---------- Segmented: escala (xs · sm · lg · xl; md es la base) y estados ---------- */
+  .kapi-seg--sm .kapi-seg__btn {
+    padding: 4px 10px;
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-seg--xs .kapi-seg__btn {
+    gap: var(--kapi-space-2);
+    padding: 2px 8px;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-seg--lg .kapi-seg__btn {
+    padding: 9px 16px;
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi-seg--xl .kapi-seg__btn {
+    padding: 12px 20px;
+    font-size: var(--kapi-fs-xl);
+  }
+  .kapi-seg__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* Familias propias de la app. Van DESPUÉS de los cuatro tonos de la librería (arriba, en esta
+     misma hoja) para ganarle igual que ellos a `.is-on` a secas, con la que empatan en especificidad.
+     El nombre de la familia nunca aparece en el selector: el valor de `data-*` es fijo (`family`)
+     y los colores llegan por los slots locales que `KapiSegmented` pone inline. */
+  .kapi-seg__btn[data-tone="family"] {
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn[data-tone="family"] .kapi-seg__n {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn.is-on[data-color="family"] {
+    color: var(--kapi-tone);
+  }
+  .kapi-seg__btn.is-on[data-color="family"] .kapi-seg__n {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+  }
+  .kapi-seg__indicator[data-color="family"] {
+    background: var(--kapi-tone-bg);
+  }
+  .kapi-seg--readonly .kapi-seg__btn {
+    cursor: default;
+  }
+}

@@ -14,7 +14,10 @@ import {
 import { useControllableState } from "../../hooks/useControllableState";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
-import "../navigation/navigation.css";
+import "../navigation/KapiContextPanel.css";
+import "../navigation/navMini.css";
+import "../navigation/paneltoggle.css";
+import "../navigation/ctxSlot.css";
 import { openOnZoneCross, shellZone } from "../../hooks/breakpointOpenLogic";
 import {
   SHELL_MOBILE_QUERY,

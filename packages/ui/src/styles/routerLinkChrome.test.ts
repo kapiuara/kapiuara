@@ -35,14 +35,15 @@ const cuerpo = (css: string, selector: string): string | undefined => {
 };
 
 describe("enlaces del router sin subrayado", () => {
-  const navigation = leer("navigation", "navigation.css");
+  const lista = leer("navigation", "ctxList.css");
+  const tabs = leer("navigation", "KapiTabs.css");
 
   it("todo `<a>` con la clase de ítem del panel apaga el subrayado, tenga o no la clase de enlace", () => {
-    expect(cuerpo(navigation, "a.kapi-ctxitem")).toMatch(/text-decoration:\s*none/);
+    expect(cuerpo(lista, "a.kapi-ctxitem")).toMatch(/text-decoration:\s*none/);
   });
 
   it("la pestaña de `KapiTabs` dibujada como `<a>` (con `render`) no se subraya", () => {
-    expect(cuerpo(navigation, ".kapi-tabs .kapi-tab")).toMatch(/text-decoration:\s*none/);
+    expect(cuerpo(tabs, ".kapi-tabs .kapi-tab")).toMatch(/text-decoration:\s*none/);
   });
 
   it("los ítems enlace de `KapiAccountMenu` no se subrayan", () => {

@@ -1,4 +1,31 @@
 /* Colores del ícono de KapiConfirm (y de los avisos de KapiDialogHost) por variante (tokens del design system, sin inline). */
+.kapi {
+  /* ---------- Confirm ---------- */
+  .kapi-confirm__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--kapi-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: var(--kapi-space-1) auto var(--kapi-space-5);
+  }
+  .kapi-confirm__title {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--kapi-ink);
+    text-align: center;
+  }
+  .kapi-confirm__msg {
+    font-weight: 600;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-muted);
+    text-align: center;
+    line-height: 1.5;
+    margin-top: var(--kapi-space-3);
+  }
+}
+
 .kapi-confirm__icon--danger,
 .kapi-confirm__icon--error {
   background: var(--kapi-danger-bg);

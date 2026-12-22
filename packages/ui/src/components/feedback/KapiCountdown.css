@@ -1,0 +1,11 @@
+/* ---------- KapiCountdown (colors come from KapiBadge variants) ---------- */
+.kapi {
+  /* La base (`.kapi-countdown`) vive en display/KapiBadge.css: empata con los tamaños del badge y
+     tiene que quedar antes que ellos. */
+  .kapi-countdown__prefix {
+    font-weight: 600;
+  }
+  .kapi-countdown__time {
+    font-variant-numeric: tabular-nums;
+  }
+}

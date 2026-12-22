@@ -8,7 +8,7 @@ import {
   type KapiIconTileSize,
   type KapiIconTileTone
 } from "./iconTileLogic";
-import "./display.css";
+import "./KapiIconTile.css";
 
 export type { KapiIconTileSize, KapiIconTileTone };
 

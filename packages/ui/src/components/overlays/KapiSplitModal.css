@@ -1,5 +1,6 @@
 /* KapiSplitModal · sólo el layout de a pares y la tarjeta del aside.
-   Las tarjetas reutilizan .kapi-modal (kapi.css) y .kapi-modal__head/__title/__x/__body/__foot. */
+   Las tarjetas reutilizan .kapi-modal (KapiModal.css) y .kapi-modal__head/__title/__x/__body/__foot
+   (styles/kapi.css). */
 .kapi {
   /* Wrapper dentro del <dialog>. Sin aside no existe a nivel de layout (display: contents),
      así el modal queda idéntico a KapiModal. */

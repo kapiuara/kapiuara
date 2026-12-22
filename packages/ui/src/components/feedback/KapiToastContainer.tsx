@@ -8,7 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
-import "./feedback.css";
+import "./KapiToastContainer.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { getPortalRoot } from "../overlays/useNativeDialog";
 import { activeElementOf, docOf } from "../../hooks/ownerDocument";

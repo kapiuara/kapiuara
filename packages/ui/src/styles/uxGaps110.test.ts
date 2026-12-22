@@ -78,13 +78,15 @@ const sinMedia = (css: string): string => {
 };
 
 describe("1. el título de un grupo del panel se alinea con el texto de los ítems", () => {
-  const relleno = valor(cuerpo(leer("styles/kapi.css"), ".kapi-ctxitem"), "padding")?.split(/\s+/)[1];
+  const relleno = valor(cuerpo(leer("components/navigation/ctxList.css"), ".kapi-ctxitem"), "padding")?.split(
+    /\s+/
+  )[1];
 
   it("la hoja del panel le da al título el mismo relleno lateral que al ítem", () => {
     expect(relleno).toBe("var(--kapi-space-6)");
-    expect(
-      valor(cuerpo(leer("components/navigation/navigation.css"), ".kapi-ctxlabel"), "padding-inline")
-    ).toBe(relleno);
+    expect(valor(cuerpo(leer("components/navigation/ctxList.css"), ".kapi-ctxlabel"), "padding-inline")).toBe(
+      relleno
+    );
   });
 
   it("no toca `.kapi-ct` en general: lo usan otras piezas fuera del panel (KapiStat)", () => {
@@ -118,7 +120,7 @@ describe("1. el título de un grupo del panel se alinea con el texto de los íte
 
   it("en modo mini el título sigue oculto", () => {
     expect(
-      valor(cuerpo(leer("components/navigation/navigation.css"), ".kapi-navmini .kapi-ct"), "display")
+      valor(cuerpo(leer("components/navigation/navMini.css"), ".kapi-navmini .kapi-ct"), "display")
     ).toBe("none");
   });
 });

@@ -15,7 +15,7 @@ import { FIELD_SLOTS } from "./fieldSlots";
 
 /** Partes de `KapiField` que acepta `classNames`. */
 export type KapiFieldClassNames = KapiClassNames<"field">;
-import "./inputsExtra.css";
+import "./KapiField.css";
 import {
   fieldContextValue,
   fieldIds,

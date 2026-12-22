@@ -40,12 +40,12 @@ const KEEPS_HEIGHT: Record<string, string[]> = {
   "components/display/KapiFileViewer.css": [".kapi-file-viewer"],
   "components/display/KapiTruncate.css": [".kapi-truncate"],
   "components/inputs/KapiInputGroup.css": [".kapi-inputgroup"],
-  "components/inputs/inputsExtra.css": [".kapi-input"],
+  "components/inputs/KapiInput.css": [".kapi-input"],
   "components/layout/KapiCard.css": [".kapi-panelcard"],
   "components/layout/KapiDivider.css": [".kapi-divider"],
   "components/layout/KapiNotificationBell.css": [".kapi-bell"],
   "components/layout/KapiPageHeader.css": [".kapi-pageheader", ".kapi-pageheader__sentinel"],
-  "components/navigation/navigation.css": [".kapi-accordion", ".kapi-tabs", ".kapi-tree--virtual"],
+  "components/navigation/contentShrink.css": [".kapi-accordion", ".kapi-tabs", ".kapi-tree--virtual"],
   "styles/kapi.css": [".kapi-sk"]
 };
 

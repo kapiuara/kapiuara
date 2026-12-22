@@ -28,6 +28,11 @@ const MEDIOS = [
 ] as const;
 type Medio = (typeof MEDIOS)[number]["id"] | KapiChoiceOtherId;
 
+const ERRORES_INICIALES: KapiErrorSummaryItem[] = [
+  { id: "enc-nps", label: "Recomendación", message: "Elige un valor del 0 al 10." },
+  { id: "enc-nombre", label: "Nombre", message: "Completa tu nombre." }
+];
+
 const MOTIVO_LABEL = {
   required: "Elige al menos una opción.",
   "too-few": "Elige al menos dos opciones.",
@@ -42,7 +47,10 @@ export const SurveyDemo = () => {
   const [medios, setMedios] = useState<Medio[]>([]);
   const [otro, setOtro] = useState("");
   const [nombre, setNombre] = useState("");
-  const [errores, setErrores] = useState<KapiErrorSummaryItem[]>([]);
+  // Starts with errors on screen so the contrast gate and the captures see the summary; it only takes
+  // the focus after a real submit.
+  const [errores, setErrores] = useState<KapiErrorSummaryItem[]>(ERRORES_INICIALES);
+  const [enviado, setEnviado] = useState(false);
 
   const enviar = () => {
     const next: KapiErrorSummaryItem[] = [];
@@ -51,6 +59,7 @@ export const SurveyDemo = () => {
     const motivo = validateChoice({ value: medios, max: 2, otherText: otro, required: true });
     if (motivo) next.push({ id: "enc-medios", label: "Medios", message: MOTIVO_LABEL[motivo] });
     if (!nombre.trim()) next.push({ id: "enc-nombre", label: "Nombre", message: "Completa tu nombre." });
+    setEnviado(true);
     setErrores(next);
   };
   const errorDe = (id: string) => errores.find((e) => e.id === id)?.message;
@@ -92,7 +101,7 @@ export const SurveyDemo = () => {
 
       <DemoCard title="Envío con resumen de errores">
         <KapiStack gap="lg">
-          <KapiErrorSummary errors={errores} />
+          <KapiErrorSummary errors={errores} focusOnMount={enviado} />
           <KapiScale
             id="enc-nps"
             label="Recomendación (0 a 10)"

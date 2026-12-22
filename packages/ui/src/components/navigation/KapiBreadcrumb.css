@@ -1,0 +1,27 @@
+.kapi {
+  .kapi-breadcrumb {
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted-2);
+  }
+  .kapi-breadcrumb b {
+    color: var(--kapi-primary-ink);
+  }
+
+  .kapi-breadcrumb .kapi-link {
+    font-size: inherit;
+    cursor: pointer;
+  }
+  /* `muted`: migas de contexto. Dos clases para ganarle a `.kapi-breadcrumb b` (base) y a la del
+     piso táctil sin depender del orden de las hojas. */
+  .kapi-breadcrumb.kapi-breadcrumb--muted .kapi-link {
+    color: var(--kapi-muted);
+    font-weight: 500;
+  }
+  .kapi-breadcrumb.kapi-breadcrumb--muted .kapi-link:hover {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-breadcrumb.kapi-breadcrumb--muted b {
+    color: var(--kapi-ink-2);
+  }
+}

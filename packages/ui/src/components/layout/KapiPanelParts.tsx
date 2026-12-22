@@ -23,7 +23,7 @@ import { PANEL_LIST_SLOTS } from "./panelListSlots";
 import { renderSlot, type KapiRender } from "../renderSlot";
 import "./KapiPanelParts.css";
 // `kapi-ctxsearch--input` vive acá; la caja `kapi-ctxsearch` está en la base, que va siempre.
-import "../navigation/navigation.css";
+import "../navigation/ctxList.css";
 
 type DivProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz. */

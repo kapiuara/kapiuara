@@ -1,0 +1,93 @@
+.kapi {
+  /* ---------- KapiAvatar ---------- */
+  .kapi-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: var(--kapi-fs-body);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+  .kapi-avatar--sm {
+    width: 28px;
+    height: 28px;
+    font-size: var(--kapi-fs-2xs);
+  }
+  .kapi-avatar--lg {
+    width: 48px;
+    height: 48px;
+    font-size: var(--kapi-fs-xl);
+  }
+  .kapi-avatar--xs {
+    width: 20px;
+    height: 20px;
+    font-size: var(--kapi-fs-3xs);
+  }
+  .kapi-avatar--xl {
+    width: 64px;
+    height: 64px;
+    font-size: var(--kapi-fs-3xl);
+  }
+  /* En un teléfono el avatar `xl` baja un paso (64 → 48px), como los títulos: la cabecera de una
+     ficha no se come el ancho del nombre. */
+  @media (max-width: 575px) {
+    .kapi-avatar--xl {
+      width: 48px;
+      height: 48px;
+      font-size: var(--kapi-fs-xl);
+    }
+  }
+  .kapi-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  /* El ícono mide una fracción del avatar, no px: así acompaña a los cinco pasos y a un `size` en px. */
+  .kapi-avatar__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56%;
+    height: 56%;
+  }
+  .kapi-avatar__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+  .kapi-avatar--neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+  }
+  .kapi-avatar--primary {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-avatar--success {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+  }
+  .kapi-avatar--info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+  }
+  .kapi-avatar--warning {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+  }
+  .kapi-avatar--danger {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+  /* Una familia propia de la app: el avatar lee los slots locales que puso el componente. */
+  .kapi-avatar--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+  }
+}

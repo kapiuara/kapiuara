@@ -1,0 +1,97 @@
+.kapi {
+  /* ---------- CollapsiblePanel ---------- */
+  .kapi-cpanel {
+    --cpanel-w: 320px;
+    width: var(--cpanel-w);
+    max-width: 100%;
+    flex: none;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--kapi-card);
+    transition: width var(--kapi-dur-base) var(--kapi-ease);
+    animation: kapi-slide-in var(--kapi-dur-fast) ease-out;
+  }
+  /* Plegado: la tira muestra tooltips hacia afuera; overflow:hidden los recortaría. */
+  .kapi-cpanel.is-collapsed {
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+  }
+  .kapi-cpanel--right {
+    border-inline-start: 1px solid var(--kapi-line);
+  }
+  .kapi-cpanel--left {
+    border-inline-end: 1px solid var(--kapi-line);
+  }
+  .kapi-cpanel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--kapi-space-5);
+    padding: var(--kapi-space-8) 17px var(--kapi-space-7);
+    background: var(--kapi-surface);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-cpanel__header {
+    min-width: 0;
+    flex: 1;
+  }
+  .kapi-cpanel__body {
+    padding: var(--kapi-space-7) 17px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-6);
+    overflow: auto;
+    flex: 1;
+  }
+  .kapi-cpanel__strip {
+    padding: var(--kapi-space-7) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-7);
+  }
+  .kapi-cpanel__stripbtn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--kapi-radius-md);
+    border: 0;
+    background: transparent;
+    color: var(--kapi-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .kapi-cpanel__stripbtn:hover {
+    background: var(--kapi-soft);
+  }
+  .kapi-cpanel__stripbtn.is-on {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-cpanel__stripbtn:focus-visible,
+  .kapi-cpanel__fold:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  /* Botón plegar/desplegar del panel (antes .kapi-carrera__fold). */
+  .kapi-cpanel__fold {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: var(--kapi-radius-inner);
+    border: 1.5px solid var(--kapi-border);
+    background: var(--kapi-card);
+    color: var(--kapi-muted);
+    font-weight: 800;
+    font-size: var(--kapi-fs-base);
+    flex: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

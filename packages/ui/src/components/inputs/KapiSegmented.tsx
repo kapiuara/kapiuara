@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
-import "./inputsExtra.css";
+import "./KapiSegmented.css";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { KapiTooltip } from "../overlays/KapiTooltip";

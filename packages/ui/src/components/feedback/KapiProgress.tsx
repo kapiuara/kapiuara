@@ -10,7 +10,7 @@ import {
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { PROGRESS_SLOTS } from "./progressSlots";
-import "./feedback.css";
+import "./KapiProgress.css";
 import type { KapiSize } from "../scaleLogic";
 
 /** Partes de `KapiProgress` que acepta `classNames` (`root`, `head`, `label`, `value`, `bar`, `fill`, `ring`, `track`, `arc`, `center`). */

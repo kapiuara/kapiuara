@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Minus, Plus } from "lucide-react";
 import { controlSizeName, withControlSize } from "../scaleLogic";
-import "./inputsExtra.css";
+import "./KapiNumberStepper.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveReadOnly, resolveFieldMessage } from "./fieldLogic";

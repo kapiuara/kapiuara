@@ -1,6 +1,105 @@
 /* Diálogos modales sobre <dialog> nativo (KapiModal / KapiConfirm / KapiLoading).
-   El <dialog> ES el overlay (conserva .kapi-modal-overlay / .kapi-loading-overlay de
-   kapi.css); acá sólo se neutraliza el estilo por defecto del navegador. */
+   El <dialog> ES el overlay (lleva .kapi-modal-overlay / .kapi-loading-overlay, las de acá abajo) y
+   se le neutraliza el estilo por defecto del navegador. El marco que el modal comparte con el
+   offcanvas (.kapi-modal__head/__title/__sub/__x/__body/__foot) sigue en styles/kapi.css. */
+.kapi {
+  /* ---------- Modal ---------- */
+  .kapi-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--kapi-scrim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--kapi-z-modal);
+    padding: var(--kapi-space-12);
+  }
+  .kapi-modal {
+    position: relative;
+    width: 760px;
+    max-width: 100%;
+    /* `vh` de respaldo; `dvh` sigue a la barra de URL y al teclado en móviles. */
+    max-height: 86vh;
+    max-height: 86dvh;
+    background: var(--kapi-card);
+    border-radius: var(--kapi-radius-surface);
+    box-shadow: var(--kapi-shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .kapi-modal--sm {
+    width: 460px;
+  }
+  .kapi-modal--lg {
+    width: 980px;
+  }
+  .kapi-modal--full {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    /* Pantalla completa = una vista de la app: el cuerpo lleva el fondo de la app para que las
+       tarjetas de adentro se distingan; cabecera y pie quedan como barras de superficie. */
+    background: var(--kapi-bg);
+  }
+  /* Las barras flotan apenas sobre el lienzo (elevación suave, no color): `z-index` para que el
+     cuerpo, que va después en el DOM, no tape su sombra. */
+  .kapi-modal--full > .kapi-modal__head,
+  .kapi-modal--full > .kapi-modal__foot {
+    position: relative;
+    z-index: 1;
+    background: var(--kapi-card);
+  }
+  .kapi-modal--full > .kapi-modal__head {
+    box-shadow: var(--kapi-shadow-header);
+  }
+  .kapi-modal--full > .kapi-modal__foot {
+    box-shadow: var(--kapi-shadow-footer);
+  }
+
+  .kapi-modal-overlay {
+    animation: kapi-fade var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-modal {
+    animation: kapi-pop var(--kapi-dur-base) var(--kapi-ease);
+  }
+  /* Salida: useExitPresence mantiene montado el overlay hasta el animationend de esta animación. */
+  .kapi-modal-overlay[data-closing] {
+    animation: kapi-fade-out var(--kapi-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
+
+  .kapi-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--kapi-scrim);
+    z-index: calc(var(--kapi-z-modal) + 5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: kapi-fade var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-loading {
+    background: var(--kapi-card);
+    border-radius: var(--kapi-radius-surface);
+    box-shadow: var(--kapi-shadow-dialog);
+    padding: var(--kapi-space-14) var(--kapi-space-18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-loading__msg {
+    font-weight: 700;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+}
 
 .kapi-modal-dialog,
 .kapi-loading-dialog {
@@ -15,7 +114,7 @@
   overflow: visible;
 }
 
-/* kapi.css fija display:flex sobre .kapi-modal-overlay: no debe mostrarse sin showModal(). */
+/* La regla de arriba fija display:flex sobre .kapi-modal-overlay: no debe mostrarse sin showModal(). */
 .kapi .kapi-modal-dialog:not([open]),
 .kapi .kapi-loading-dialog:not([open]) {
   display: none;
@@ -70,7 +169,7 @@
 }
 /* "Crecer desde el botón" (container-transform-lite): el origen lo fija KapiModal
    con --kapi-grow-x/--kapi-grow-y (px, locales a la tarjeta). Aditivo sobre la
-   animación base de kapi.css; mayor especificidad para pisarla. */
+   animación base (arriba); mayor especificidad para pisarla. */
 @keyframes kapi-grow-in {
   from {
     opacity: 0;

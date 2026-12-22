@@ -160,6 +160,9 @@ export interface KapiLabelRegistry {
   diff: KapiDiffLabels;
   link: KapiLinkLabels;
   loading: KapiLoadingLabels;
+  matrix: import("../inputs/KapiMatrix").KapiMatrixLabels;
+  rankList: import("../inputs/KapiRankList").KapiRankListLabels;
+  constantSum: import("../inputs/KapiConstantSum").KapiConstantSumLabels;
   messageBubble: KapiMessageBubbleLabels;
   modal: KapiModalLabels;
   notificationBell: KapiNotificationBellLabels;
@@ -177,6 +180,7 @@ export interface KapiLabelRegistry {
   productCard: KapiProductCardLabels;
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
+  saveStatus: import("../feedback/KapiSaveStatus").KapiSaveStatusLabels;
   slider: import("../inputs/KapiSlider").KapiSliderLabels;
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;

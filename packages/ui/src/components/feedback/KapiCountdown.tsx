@@ -15,7 +15,7 @@ import {
   type KapiCountdownTarget,
   type KapiCountdownToneMap
 } from "./countdownLogic";
-import "./feedback.css";
+import "./KapiCountdown.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";

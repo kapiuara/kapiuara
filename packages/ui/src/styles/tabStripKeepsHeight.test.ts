@@ -12,7 +12,7 @@ import { parseRules } from "../../scripts/cssOrder.mjs";
  * is checked.
  */
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
-const rules = parseRules(readFileSync(join(SRC, "styles/kapi.css"), "utf8"));
+const rules = parseRules(readFileSync(join(SRC, "components/navigation/KapiTabs.css"), "utf8"));
 
 it("the tab strip does not shrink inside a flex column", () => {
   const strip = rules.find((r) => r.selector.endsWith(".kapi-tabs"));

@@ -169,7 +169,7 @@ describe('KapiTabs · scroll buttons on the edge with more tabs (overflow="scrol
 
 describe("KapiTabs · overflow affordance (CSS)", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  const nav = parseRules(readFileSync(join(here, "navigation.css"), "utf8"));
+  const nav = parseRules(readFileSync(join(here, "KapiTabs.css"), "utf8"));
   const base = parseRules(readFileSync(join(here, "../../styles/kapi.css"), "utf8"));
 
   it.each([
@@ -201,7 +201,8 @@ describe("KapiTabs · overflow affordance (CSS)", () => {
   });
 
   it("a tab never truncates its label: it keeps one line and never shrinks", () => {
-    const tab = base.find((r) => /\.kapi-tab$/.test(r.selector));
+    // La identidad de la pestaña vive en KapiTabs.css desde el reparto del CSS (antes, en la base).
+    const tab = nav.find((r) => /^\.kapi \.kapi-tab$/.test(r.selector));
     expect(tab?.props.get("white-space")?.value).toBe("nowrap");
     expect(tab?.props.get("flex-shrink")?.value).toBe("0");
     const truncating = [...base, ...nav].filter(

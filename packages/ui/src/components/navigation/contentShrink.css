@@ -1,0 +1,9 @@
+/* Hijos directos del contenido de la cáscara: conservan su alto cuando la página desborda. Los tres
+   son contenedores con scroll o recorte, así que la columna flex los encogía hasta casi 0.
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-tabs),
+:where(.kapi .kapi-content > .kapi-accordion),
+:where(.kapi .kapi-content > .kapi-tree--virtual) {
+  flex-shrink: 0;
+}

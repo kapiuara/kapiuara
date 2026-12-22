@@ -1,0 +1,233 @@
+/* ---------- KapiTree ---------- */
+.kapi {
+  .kapi-tree,
+  .kapi-tree__group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink-2);
+  }
+  /* Virtual: el árbol scrollea dentro de su `maxHeight` y dibuja sólo los nodos a la vista. */
+  .kapi-tree--virtual {
+    overflow-y: auto;
+    outline: none;
+    /* El motor ancla el scroll al medir; el anclaje del navegador lo compensaría dos veces. */
+    overflow-anchor: none;
+  }
+  .kapi-tree__pad {
+    flex: none;
+  }
+  .kapi-tree__item {
+    outline: none;
+  }
+  .kapi-tree__group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 1px;
+  }
+  /*
+   * Sangría por nivel: --kapi-tree-level la pone el componente en cada fila.
+   *
+   * La sangría es PADDING y no margin a propósito: así la fila entera se puede apretar, incluido el
+   * canal de la sangría. Con margin el visual se arreglaba en una línea, pero el destino se achica
+   * justo donde ya es más chico —un árbol hondo en un panel angosto—, y el gate de WCAG 2.5.8 mide
+   * geometría.
+   */
+  .kapi-tree__row {
+    --kapi-tree-indent: calc((var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9));
+    position: relative;
+    /* Acota el `z-index: -1` del resaltado a la fila: sin esto se iría detrás del fondo del panel. */
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    min-height: var(--kapi-ctl-h-sm);
+    padding: var(--kapi-space-1) var(--kapi-space-4);
+    padding-inline-start: calc(var(--kapi-space-2) + var(--kapi-tree-indent));
+    cursor: pointer;
+    user-select: none;
+  }
+  /*
+   * El resaltado se PINTA en un pseudo-elemento que arranca donde termina la sangría, no en la fila.
+   *
+   * Pintarlo en la fila metía el canal de la sangría ADENTRO del color, y el hueco crecía con la
+   * profundidad: medido en un panel de 258px, el hueco coloreado a la izquierda del contenido iba de
+   * 30px en el nivel 1 a 120px en el 6, o sea la mitad del resaltado. Y se notaba porque la fila
+   * lleva radio y anillo de foco: eso es forma de CHIP, y un chip que no abraza su contenido se lee
+   * como un error. Corrido, el chip queda idéntico en todos los niveles.
+   *
+   * `inset-inline: var(--kapi-tree-indent) 0` y no un `left`: el árbol anda en RTL.
+   */
+  .kapi-tree__row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: var(--kapi-tree-indent) 0;
+    border-radius: var(--kapi-radius-sm);
+    transition: background-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-tree__row:hover::before {
+    background: var(--kapi-surface);
+  }
+  /* El anillo va en el chip, no en la fila: si no, marca un contorno que no es el del resaltado. */
+  .kapi-tree__item:focus-visible > .kapi-tree__row::before {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-tree__item--selected > .kapi-tree__row {
+    color: var(--kapi-primary-ink);
+    font-weight: 700;
+  }
+  .kapi-tree__item--selected > .kapi-tree__row::before {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-tree__item[aria-disabled="true"] > .kapi-tree__row {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-tree__toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapi-space-11);
+    height: var(--kapi-space-11);
+    border-radius: var(--kapi-radius-xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-tree__toggle:not(.kapi-tree__toggle--leaf):hover {
+    background: color-mix(in srgb, var(--kapi-primary) 12%, transparent);
+  }
+  .kapi-tree__chevron {
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-tree__item--open > .kapi-tree__row .kapi-tree__chevron {
+    transform: rotate(90deg);
+  }
+  .kapi-tree__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-tree__spinner {
+    flex: none;
+  }
+  /*
+   * El botón de reintentar no debe crecer la fila.
+   *
+   * `.kapi-tree__row` tiene `min-height: var(--kapi-ctl-h-sm)` y un `KapiButton size="sm"` mide
+   * exactamente eso, así que con su padding vertical la fila pasaría a ser más alta que las demás y
+   * el árbol quedaría con una fila desalineada justo cuando algo falló. Se le baja el alto al hueco
+   * que deja el padding de la fila (`--kapi-space-1` arriba y abajo) y se le saca el mínimo propio.
+   */
+  .kapi-tree__retry {
+    min-height: 0;
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    padding-block: 0;
+    /* No empuja al label: queda pegado al error y la fila sigue leyéndose de izquierda a derecha. */
+    flex: 0 0 auto;
+  }
+  /* El botón de acciones no agranda la fila ni empuja la etiqueta: se queda al final, del alto que
+     deja el padding de la fila. */
+  .kapi-tree__dots {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+    color: var(--kapi-ink-3);
+    background: none;
+    border: 0;
+    border-radius: var(--kapi-radius-ctl-sm);
+    cursor: pointer;
+  }
+  .kapi-tree__dots:hover {
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+  }
+  /* El campo ocupa el lugar de la etiqueta sin cambiar el alto de la fila: hereda la tipografía y
+     se queda con el espacio sobrante, así el nodo no salta al entrar y salir de la edición. */
+  .kapi-tree__rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    color: var(--kapi-ink);
+    background: var(--kapi-surface);
+    border: 1px solid var(--kapi-primary);
+    border-radius: var(--kapi-radius-ctl-sm);
+    padding-block: 0;
+    padding-inline: var(--kapi-space-1);
+    height: calc(var(--kapi-ctl-h-sm) - var(--kapi-space-2));
+  }
+  /* `wrap`: la etiqueta entera, en renglones; el chevron se queda arriba, con el primero. */
+  .kapi-tree--wrap .kapi-tree__row {
+    align-items: flex-start;
+  }
+  .kapi-tree--wrap .kapi-tree__label {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    /* Centra el primer renglón contra el alto del chevron (`--kapi-space-11`). */
+    padding-block: calc((var(--kapi-space-11) - 1.35em) / 2);
+  }
+  /* `guides`: una línea por grupo, bajo el chevron del padre. El grupo hereda `--kapi-tree-level`
+     del `<li>` del padre, así que la cuenta es la misma que la sangría de su fila. */
+  .kapi-tree--guides .kapi-tree__group {
+    position: relative;
+  }
+  .kapi-tree--guides .kapi-tree__group::before {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: calc(
+      var(--kapi-space-2) + var(--kapi-space-11) / 2 + (var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9)
+    );
+    border-inline-start: 1px solid var(--kapi-line);
+    pointer-events: none;
+  }
+  /* Con puntero grueso la fila ya mide `--kapi-tap` (touch.css sube `--kapi-ctl-h-sm`): un renglón
+     solo queda centrado en esa altura en vez de pegado arriba. */
+  @media (pointer: coarse) {
+    .kapi-tree--wrap .kapi-tree__row {
+      align-items: center;
+    }
+  }
+  /* `markSelected`: una barra (`--kapi-indicator`) al inicio del resaltado del seleccionado. */
+  .kapi-tree--mark-selected .kapi-tree__item--selected > .kapi-tree__row::after {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: calc(var(--kapi-tree-indent) + 1px);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--kapi-indicator);
+  }
+  /* `strongRoots`: el primer nivel en seminegrita y tinta plena; el seleccionado conserva lo suyo. */
+  .kapi-tree--strong-roots
+    .kapi-tree__item[aria-level="1"]:not(.kapi-tree__item--selected)
+    > .kapi-tree__row {
+    color: var(--kapi-ink);
+    font-weight: 600;
+  }
+  .kapi-tree__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

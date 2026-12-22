@@ -1,0 +1,96 @@
+/* KapiAlert: la caja, sus partes y sus tonos. */
+.kapi {
+  /* ---------- Alerta / banner (reutilizable) ---------- */
+  .kapi-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    border-radius: var(--kapi-radius-lg);
+    padding: 13px 15px;
+  }
+  .kapi-alert__ico {
+    flex: none;
+    margin-top: 1px;
+  }
+  .kapi-alert__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-alert__msg {
+    font-weight: 600;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-3);
+    margin-top: var(--kapi-space-1);
+    line-height: 1.45;
+  }
+  .kapi-alert--info {
+    background: var(--kapi-info-bg);
+  }
+  .kapi-alert--success {
+    background: var(--kapi-success-bg);
+  }
+  .kapi-alert--warning {
+    background: var(--kapi-warning-bg);
+  }
+  .kapi-alert--danger {
+    background: var(--kapi-danger-bg);
+  }
+}
+
+/* KapiAlert con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge). */
+.kapi-alert--family {
+  background: var(--kapi-tone-bg);
+}
+/* `tone="neutral"`: una nota, no una novedad. El fondo neutro de los botones tonales neutros. */
+.kapi-alert--neutral {
+  background: var(--kapi-neutral-bg);
+}
+.kapi-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+/* Título como encabezado (`titleAs`): el mismo aspecto que el `<div>`, sin el margen ni el alto de
+   línea del navegador ni los de un reset del host. Tamaño y peso los pone `.kapi-alert__title`. */
+.kapi-alert__title:is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  line-height: inherit;
+}
+/* Ícono propio (`icon`): caja del tamaño del de lucide, con el color del tono como `currentColor`. */
+.kapi-alert__ico--custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  min-height: 19px;
+}
+/* Acción del aviso (`action`): al lado del texto mientras hay lugar. En un aviso angosto (menos de
+   480px, un teléfono) baja a su renglón, bajo el texto: al lado lo apretaba en una columna de dos
+   palabras por línea. La X sigue arriba, en la esquina (`order`). El aviso es contenedor sólo con
+   acción: sin ella sigue midiéndose por su contenido. */
+.kapi-alert__action {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+.kapi .kapi-alert:has(> .kapi-alert__action) {
+  container: kapi-alert / inline-size;
+  flex-wrap: wrap;
+}
+@container kapi-alert (max-width: 479px) {
+  .kapi .kapi-alert__action {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .kapi .kapi-alert__ico ~ .kapi-alert__action {
+    padding-inline-start: calc(19px + 11px);
+  }
+}
+/* X de un aviso descartable (`onClose`): pegada a la esquina, sin agrandar el alto del aviso. */
+.kapi-alert__close {
+  flex: none;
+  margin-block: -5px;
+  margin-inline-end: -7px;
+}

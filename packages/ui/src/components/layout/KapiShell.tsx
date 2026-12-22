@@ -14,7 +14,6 @@ import { slot } from "../slotsLogic";
 import { SHELL_SLOTS } from "./shellSlots";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
 import { KapiPanelCollapseProvider } from "./panelCollapse";
-import "../navigation/navigation.css";
 import "./KapiShell.css";
 
 /**

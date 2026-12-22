@@ -1,0 +1,13 @@
+.kapi {
+  /* ---------- KapiAvatarGroup ---------- */
+  .kapi-avatargroup {
+    display: inline-flex;
+    align-items: center;
+  }
+  .kapi-avatargroup__item {
+    box-shadow: 0 0 0 2px var(--kapi-card);
+  }
+  .kapi-avatargroup__item:not(:first-child) {
+    margin-inline-start: calc(var(--kapi-avatargroup-overlap, var(--kapi-space-4)) * -1);
+  }
+}

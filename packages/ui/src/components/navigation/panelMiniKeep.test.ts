@@ -12,10 +12,7 @@ import { describe, expect, it } from "vitest";
  * listas de excepción. Es poco, pero es lo único que falla si alguien reescribe el selector.
  */
 /** Sin comentarios: el comentario de la regla NOMBRA la clase, y contarlo falsearía la medición. */
-const CSS = readFileSync(join(import.meta.dirname, "navigation.css"), "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  ""
-);
+const CSS = readFileSync(join(import.meta.dirname, "navMini.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("modo mini · la salida para contenido propio de la app", () => {
   const reglas = CSS.split("}")

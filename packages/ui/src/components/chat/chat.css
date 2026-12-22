@@ -271,7 +271,7 @@
     color: var(--kapi-ink);
   }
   /* El `resize: none` ya no se repite acá: lo resuelve `textarea.kapi-textarea--auto` en
-     `inputsExtra.css`, que es donde vive el contrato del textarea que crece. */
+     `inputs/KapiTextarea.css`, que es donde vive el contrato del textarea que crece. */
   .kapi-chatcomposer__input {
     flex: 1;
     min-width: 0;

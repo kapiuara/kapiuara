@@ -1,0 +1,67 @@
+/* ---------- KapiDropdown / menú de columnas de KapiTable ---------- */
+/* KapiDropdown es hoy un envoltorio de `<KapiSelect variant="chip">` (el chip y su estado apagado
+   viven en inputs/KapiSelect.css). Lo de abajo lo sigue usando el panel de columnas de
+   KapiTableToolbar, que dibuja `.kapi-dropdown` + `.kapi-menu` a mano. */
+.kapi {
+  /* ---------- Dropdown select (KapiDropdown) ---------- */
+  .kapi-menu {
+    position: absolute;
+    inset-inline-start: 0;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-group);
+    box-shadow: var(--kapi-shadow-menu-lg);
+    z-index: calc(var(--kapi-z-dropdown) + 1);
+    overflow-y: auto;
+    max-height: 260px;
+    padding: var(--kapi-space-3);
+    animation: kapi-pop var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-5);
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: var(--kapi-space-4) 11px;
+    border-radius: var(--kapi-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-menu__item:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-menu__item:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-menu__item--on {
+    color: var(--kapi-primary-ink);
+    background: var(--kapi-primary-soft);
+  }
+}
+
+.kapi-dropdown {
+  position: relative;
+}
+.kapi-dropdown__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--kapi-z-dropdown);
+}
+.kapi-dropdown__menu {
+  max-width: calc(100vw - 16px);
+}
+.kapi-dropdown__menu--down {
+  top: 100%;
+  margin-top: var(--kapi-space-3);
+}
+.kapi-dropdown__menu--up {
+  bottom: 100%;
+  margin-bottom: var(--kapi-space-3);
+}

@@ -1,0 +1,228 @@
+/* KapiTabs · la tira y la pestaña (base y extras). El indicador comparte la regla de styles/kapi.css. */
+.kapi {
+  /* ---------- Tabs segmentadas ---------- */
+  .kapi-tabs {
+    position: relative;
+    display: flex;
+    gap: var(--kapi-space-2);
+    background: var(--kapi-tab);
+    padding: var(--kapi-space-2);
+    border-radius: var(--kapi-radius-group);
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    /* Con `overflow` no visible, un ítem flex tiene `min-height: 0`: en una columna corta de alto la
+       tira se aplastaba a su propia sangría (8px) y las pestañas no se podían tocar. */
+    flex-shrink: 0;
+  }
+  .kapi-tab {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    padding: 7px 15px;
+    white-space: nowrap;
+    /* A list that does not fit scrolls; a tab never shrinks under its text (the touch floor would
+       let it, and the labels ran over each other). */
+    flex-shrink: 0;
+  }
+  /* Hover: el mismo fondo que usa el resto de los controles (lo estrena el acordeón). Excluye la
+     activa, cuyo fondo lo pinta el indicador deslizante: pisarlo la haría parpadear al pasar. */
+  .kapi-tab:hover:not(.kapi-tab--on, :disabled) {
+    background: var(--kapi-surface);
+  }
+  /* El fondo activo lo provee el indicador deslizante (.kapi-tabs__indicator);
+     la tab activa sólo cambia peso y color. */
+  .kapi-tab--on {
+    font-weight: 800;
+    color: var(--kapi-primary-ink);
+  }
+
+  .kapi-tabs .kapi-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    cursor: pointer;
+    /* Con `render={<Link />}` la pestaña es un `<a>`, y el navegador la subraya. */
+    text-decoration: none;
+  }
+  .kapi-tabs .kapi-tab:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 1px;
+  }
+  /* Escala `sm` (mismos valores que `.kapi-seg--sm`) y pestaña deshabilitada. */
+  .kapi-tabs--sm .kapi-tab {
+    padding: 4px 10px;
+    font-size: var(--kapi-fs-sm);
+  }
+  /* Los otros pasos, con los mismos valores que el segmentado. */
+  .kapi-tabs--xs .kapi-tab {
+    gap: var(--kapi-space-2);
+    padding: 2px 8px;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-tabs--lg .kapi-tab {
+    padding: 9px 16px;
+    font-size: var(--kapi-fs-lg);
+  }
+  .kapi-tabs--xl .kapi-tab {
+    padding: 12px 20px;
+    font-size: var(--kapi-fs-xl);
+  }
+  .kapi-tabs .kapi-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* Contador de la pestaña: píldora neutra como KapiBadge sm; en la activa toma el primario. */
+  .kapi-tabs__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6em;
+    padding: 3px var(--kapi-space-3);
+    border: 1px solid var(--kapi-neutral-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-tabs .kapi-tab--on .kapi-tabs__count {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-border);
+  }
+}
+
+/* KapiTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
+.kapi {
+  /* Geometría, visibilidad y transición: regla compartida del indicador en kapi.css. */
+  /* `wrap`: las que no entran bajan de renglón; el indicador sigue a la activa en los dos ejes. */
+  .kapi-tabs.kapi-tabs--wrap {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .kapi-tabs__indicator {
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-xs);
+  }
+}
+
+/* KapiTabs `overflow="menu"`: la tira y el botón «Más» en una fila que ocupa el ancho del contenedor
+   (ese ancho es el que se mide: `width: 100%`, así no depende de cuántas pestañas quedaron en la
+   fila). El gap es el mismo de la tira, así el reparto usa uno solo. Las pestañas que van al menú
+   siguen en el DOM para medirlas, fuera del flujo y sin verse (además son `inert`), a su ancho
+   natural (`max-content`) sea cual sea el ancho de la tira: ni empujan la fila ni se ven detrás de
+   las visibles. La tira no scrollea (el reparto la hace entrar): `overflow: clip` recorta el
+   indicador a mitad de su transición en vez de abrir un desborde. */
+.kapi .kapi-tabsbar {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.kapi .kapi-tabsbar > .kapi-tabs {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: clip;
+}
+.kapi .kapi-tabsmore {
+  flex: none;
+}
+.kapi .kapi-tabs .kapi-tab.kapi-tab--overflow {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* La pestaña sola en la fila y más ancha que el lugar junto a «Más» (`kapi-tab--cut`): se encoge y su
+   texto se corta con «…» (el `title` lleva el nombre entero), en vez de desbordar la tira. Las demás
+   no se encogen, así su caja es siempre su ancho natural, que es lo que se mide. */
+.kapi .kapi-tabs .kapi-tab.kapi-tab--cut {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.kapi .kapi-tabs .kapi-tablabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* KapiTabs · pista de desborde. Sólo la máscara de fade dejaba la última pestaña cortada a la mitad
+   («Vis…»), que se lee como texto truncado y no como una tira que scrollea; y un chevrón dibujado
+   (2.25) avisaba pero no se podía usar: con el mouse no había cómo llegar a las pestañas tapadas. El
+   borde que tiene más (`data-edge-*`, de `useScrollEdges`) lleva un botón de verdad, con nombre, que
+   scrollea una página: un degradé al color de la tira con el chevrón, encima del borde de la tira.
+   La tira y los botones van en `.kapi-tabsscroll`, que mide lo mismo que la tira (los botones son
+   absolutos: aparecer no cambia el desborde que los hizo aparecer). La máscara se apaga en la tira
+   porque borraría el degradé junto con el texto. */
+.kapi .kapi-tabsscroll {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  /* Como la tira (ver `.kapi-tabs`): en una columna corta de alto no se aplasta. */
+  flex-shrink: 0;
+}
+.kapi .kapi-tabs.kapi-fade-x[data-edge-start],
+.kapi .kapi-tabs.kapi-fade-x[data-edge-end] {
+  mask-image: none;
+}
+.kapi .kapi-tabsedge {
+  position: absolute;
+  inset-block: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: var(--kapi-scroll-fade);
+  margin: 0;
+  padding: 0 var(--kapi-space-2);
+  border: 0;
+  color: var(--kapi-ink-3);
+  cursor: pointer;
+}
+.kapi .kapi-tabsedge:hover {
+  color: var(--kapi-ink);
+}
+.kapi .kapi-tabsedge--start {
+  inset-inline-start: 0;
+  justify-content: flex-start;
+  border-start-start-radius: var(--kapi-radius-group);
+  border-end-start-radius: var(--kapi-radius-group);
+  background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), var(--kapi-tab) 55%, transparent);
+}
+.kapi .kapi-tabsedge--end {
+  inset-inline-end: 0;
+  justify-content: flex-end;
+  border-start-end-radius: var(--kapi-radius-group);
+  border-end-end-radius: var(--kapi-radius-group);
+  background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), transparent, var(--kapi-tab) 45%);
+}
+
+/* `KapiTabPanel printTitle`: en papel se imprimen todos los paneles, cada uno con su título (el título
+   es `.kapi-printonly`, así que en pantalla no se ve). Sin `!important`: el `hidden` del panel es una
+   regla del navegador y una del autor le gana. */
+.kapi .kapi-tabpanel__printtitle {
+  margin-bottom: var(--kapi-space-4);
+  font-weight: 700;
+}
+@media print {
+  .kapi .kapi-tabpanel--print[hidden] {
+    display: block;
+  }
+}

@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type HTMLAttributes, type ReactNode, type
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone, type KapiTone } from "../tone";
-import "./display.css";
+import "./KapiAvatar.css";
 import type { KapiSize } from "../scaleLogic";
 
 /** Un paso de la escala compartida (`xs` 20 · `sm` 28 · `md` 36 · `lg` 48 · `xl` 64) o px. */

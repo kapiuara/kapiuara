@@ -1,11 +1,106 @@
-/* Etiqueta y estados del checkbox de KapiCheckbox/KapiRadio; las reglas del cuadro siguen en la base
-   (styles/kapi.css). Los estados vivían en KapiTable.css porque la tabla fue la primera en usarlos
-   (selección parcial, fila no seleccionable); con CSS por componente, un checkbox suelto no los recibía. */
+/* Cuadro, etiqueta y estados de KapiCheckbox/KapiRadio, y KapiSwitch. El cuadro del checkbox lo
+   comparte `.kapi-checkcard`, por eso KapiCheckCard.tsx también importa esta hoja. Los estados vivían
+   en KapiTable.css porque la tabla fue la primera en usarlos (selección parcial, fila no
+   seleccionable); con CSS por componente, un checkbox suelto no los recibía. */
+.kapi {
+  .kapi-check input[type="checkbox"],
+  .kapi-check input[type="radio"],
+  .kapi-checkcard input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid var(--kapi-border-control);
+    background: var(--kapi-card);
+    border-radius: var(--kapi-radius-check);
+    cursor: pointer;
+    position: relative;
+    transition:
+      background var(--kapi-dur-fast),
+      border-color var(--kapi-dur-fast);
+  }
+  .kapi-check input[type="radio"] {
+    border-radius: var(--kapi-radius-pill);
+  }
+  .kapi-check input:checked,
+  .kapi-checkcard input:checked {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+  }
+  .kapi-check input[type="checkbox"]:checked::after,
+  .kapi-checkcard input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2.5px;
+    width: 4px;
+    height: 9px;
+    border: solid var(--kapi-primary-fg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .kapi-check input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-fg);
+  }
+  .kapi-check input:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
+  .kapi-switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex: none;
+  }
+  .kapi-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .kapi-switch__track {
+    position: absolute;
+    inset: 0;
+    background: var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    transition: background var(--kapi-dur-fast);
+    cursor: pointer;
+  }
+  .kapi-switch__track::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    transition: transform var(--kapi-dur-fast);
+    box-shadow: var(--kapi-shadow-knob);
+  }
+  .kapi-switch input:focus-visible + .kapi-switch__track {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-switch input:checked + .kapi-switch__track {
+    background: var(--kapi-primary);
+  }
+  .kapi-switch input:checked + .kapi-switch__track::before {
+    transform: translateX(calc(18px * var(--kapi-inline-sign, 1)));
+  }
+}
 
 /* La etiqueta del control. Su base vive acá, con `--desc` y los estados, y no en la base: con CSS por
    componente la base puede cargar después y a igual especificidad le ganaba al modificador
-   (ver styles/cssOrder.test.ts). Las reglas del cuadro (`.kapi-check input…`) siguen en la base
-   porque las comparte con `.kapi-checkcard`. */
+   (ver styles/cssOrder.test.ts). Las reglas del cuadro (`.kapi-check input…`) van arriba, en esta
+   misma hoja. */
 .kapi .kapi-check {
   display: inline-flex;
   align-items: center;
@@ -69,8 +164,8 @@
  * altura del renglón de abajo) para alinearse con la PRIMERA línea de la etiqueta.
  */
 /*
- * Scopeadas bajo `.kapi` A PROPÓSITO: la base de `.kapi-check` vive en `styles/kapi.css`, que se
- * escribe entera bajo `.kapi` para no tocar el host. Sin ese prefijo esta modificadora pesa
+ * Scopeadas bajo `.kapi` A PROPÓSITO: la base de `.kapi-check` (arriba) se escribe entera bajo
+ * `.kapi` para no tocar el host. Sin ese prefijo esta modificadora pesa
  * (0,1,0) contra una base de (0,2,0) y no hace nada, por más que esté escrita después.
  */
 .kapi .kapi-check--desc {

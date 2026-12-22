@@ -7,7 +7,7 @@ import { groupHotkeys, hotkeyKeys, hotkeyRegistry } from "../../hooks/hotkeyRegi
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { SHORTCUTS_HELP_SLOTS } from "./shortcutsHelpSlots";
-import "./overlays.css";
+import "./KapiShortcutsHelp.css";
 
 /** Partes de `KapiShortcutsHelp` que acepta `classNames` (`group`, `groupTitle`, `list`, `row`, `keys`, `description`). */
 export type KapiShortcutsHelpClassNames = KapiClassNames<"shortcutsHelp">;

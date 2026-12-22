@@ -16,26 +16,24 @@ import { describe, expect, it } from "vitest";
 /** Declaraciones físicas a propósito, por archivo (texto exacto `propiedad: valor`) y por qué. */
 const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }> = {
   "styles/kapi.css": {
+    reason: "Indicador deslizante (`left: 0` + translate medido con rects físicos).",
+    decls: ["left: 0"]
+  },
+  "components/inputs/checkControl.css": {
+    reason: "Tilde del checkbox: un glifo que no se espeja.",
+    decls: ["left: 6px"]
+  },
+  "components/overlays/KapiTooltip.css": {
     reason:
-      "Indicador deslizante (`left: 0` + translate medido con rects físicos), tilde del checkbox (glifo " +
-      "que no se espeja) y burbuja de KapiTooltip (su `data-side` ya es físico: `start`/`end` se " +
-      "resuelven en JS; con popover se ubica en coordenadas de viewport).",
+      "Burbuja de KapiTooltip (su `data-side` ya es físico: `start`/`end` se resuelven en JS; con " +
+      "popover se ubica en coordenadas de viewport) y su flecha, que sale del borde de la burbuja que " +
+      "mira al disparador: ese lado es el mismo `data-side`.",
     decls: [
-      "left: 0",
-      "left: 6px",
       "left: calc(100% + 10px)",
       "left: auto",
       "right: calc(100% + 10px)",
-      "left: 50%",
       "right: auto",
-      "left: var(--kapi-tip-x, 0)"
-    ]
-  },
-  "components/overlays/overlays.css": {
-    reason:
-      "Flecha de KapiTooltip: sale del borde de la burbuja que mira al disparador, y ese lado es " +
-      "`data-side`, que ya es físico (`start`/`end` se resuelven en JS).",
-    decls: [
+      "left: var(--kapi-tip-x, 0)",
       "right: 100%",
       "border-right-color: var(--kapi-tip-bg)",
       "left: 100%",
@@ -97,7 +95,7 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
     reason: "Centrado horizontal (`left: 50%` + `translateX(-50%)`): no depende del lado.",
     decls: ["left: 50%"]
   },
-  "components/feedback/feedback.css": {
+  "components/feedback/KapiFab.css": {
     reason:
       "Panel del FAB: su lado sale del rincón físico (o de dónde quedó el botón arrastrado, medido con " +
       "rects), así que `up-end` es la derecha de la pantalla en las dos direcciones.",

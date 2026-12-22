@@ -1,0 +1,72 @@
+/* KapiRating — only what is not in kapi.css. */
+.kapi {
+  /* ---------- Rating ---------- */
+  .kapi-rating {
+    --kapi-rating-on: var(--kapi-warning);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-1);
+    color: var(--kapi-muted-2);
+    border-radius: var(--kapi-radius-sm);
+    vertical-align: middle;
+  }
+  .kapi-rating__star {
+    position: relative;
+    display: inline-flex;
+    line-height: 0;
+  }
+  .kapi-rating__base {
+    display: block;
+  }
+  /* Overlay clipped by width: 50% gives the half star without a second icon. */
+  .kapi-rating__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    overflow: hidden;
+    color: var(--kapi-rating-on);
+  }
+  .kapi-rating__fill > svg {
+    display: block;
+    max-width: none;
+  }
+  .kapi-rating__star[data-fill="full"] .kapi-rating__base,
+  .kapi-rating__star[data-fill="half"] .kapi-rating__base {
+    color: var(--kapi-rating-on);
+  }
+  .kapi-rating--interactive {
+    cursor: pointer;
+  }
+  .kapi-rating--interactive:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 3px;
+  }
+  .kapi-rating--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-rating--sm {
+    gap: 1px;
+  }
+  .kapi-rating--lg {
+    gap: 3px;
+  }
+  .kapi-rating--xs {
+    gap: 0;
+  }
+  .kapi-rating--xl {
+    gap: var(--kapi-space-2);
+  }
+  /* Rótulo del valor elegido o bajo el puntero (`valueLabels`). */
+  .kapi-rating__hint {
+    margin-inline-start: var(--kapi-space-4);
+    font-size: var(--kapi-fs-sm);
+    line-height: normal;
+    color: var(--kapi-ink-2);
+  }
+
+  /* Solo lectura (Slider, Rating, NumberStepper): se enfoca y muestra el valor, pero no se cambia. */
+  .kapi-rating--readonly .kapi-rating__star {
+    cursor: default;
+  }
+}

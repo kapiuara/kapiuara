@@ -68,7 +68,7 @@ describe("KapiBreadcrumb (DOM)", () => {
     const { readFileSync } = await import("node:fs");
     const { dirname, join } = await import("node:path");
     const { fileURLToPath } = await import("node:url");
-    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "navigation.css"), "utf8");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiBreadcrumb.css"), "utf8");
     expect(css).toMatch(
       /\.kapi-breadcrumb\.kapi-breadcrumb--muted \.kapi-link\s*\{[^}]*color:\s*var\(--kapi-muted\)/
     );

@@ -1,0 +1,167 @@
+/* Lista e ítems del panel contextual (`kapi-ctxlist`, `kapi-ctxitem`, `kapi-ctxlabel`,
+   `kapi-ctxsearch--input`): la comparten `KapiContextPanel`, `KapiPanelGroup`, `MiniNavItem` y las
+   piezas de `layout/KapiPanelParts`. La importa cada módulo que dibuja esas clases. */
+.kapi {
+  .kapi-ctxsearch {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    background: var(--kapi-soft);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-ctl-sm);
+    padding: var(--kapi-space-4) 11px;
+    color: var(--kapi-muted-2);
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-ctxitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px var(--kapi-space-6);
+    border-radius: var(--kapi-radius-ctl-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink-2);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: start;
+  }
+  /* El fondo del activo lo provee el indicador deslizante (.kapi-ctxlist__indicator);
+     el ítem sólo cambia color/peso. Unifica rail y panel con el mismo pill lavanda. */
+  .kapi-ctxitem--on {
+    background: transparent;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-ctxrec {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px var(--kapi-space-5);
+    border-radius: var(--kapi-radius-ctl-sm);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: start;
+  }
+  /* Recientes activo: mismo tratamiento que el ítem normal; el pill deslizante da el fondo. */
+  .kapi-ctxrec--on {
+    background: transparent;
+  }
+  .kapi-ctxrec__av {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--kapi-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10px;
+    flex: none;
+  }
+  .kapi-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-4);
+    background: var(--kapi-surface);
+    border-radius: var(--kapi-radius-md);
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    font-weight: 600;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+    line-height: 1.45;
+    margin-top: auto;
+  }
+
+  /* Título de grupo entre los ítems de UNA lista: todos menos el primero llevan aire arriba. El
+     primer hijo de la lista es la píldora del indicador, y el selector la salta. */
+  .kapi-ctxlist > :not(.kapi-ctxlist__indicator) ~ .kapi-ct {
+    margin-block-start: var(--kapi-space-8);
+  }
+  /* Título de grupo del panel (`KapiPanelLabel`, las etiquetas de `KapiContextSections`): el mismo
+     relleno lateral que `.kapi-ctxitem`, así su texto arranca donde arranca el de los ítems. Sin él
+     el título quedaba 12px a la izquierda del texto (medido en Chrome: x=106 contra x=118). Va en una
+     clase propia y no en `.kapi-ct`, que también es la etiqueta de `KapiStat` fuera del panel. */
+  .kapi-ctxlabel {
+    padding-inline: var(--kapi-space-6);
+  }
+  .kapi-ctxitem__main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .kapi-ctxitem--link {
+    gap: var(--kapi-space-4);
+    text-decoration: none;
+  }
+  /* Cualquier `<a>` con la clase del ítem, no sólo el que lleva `--link`: `KapiPanelItem` con
+     `render={<Link />}` dibuja un `<a>` sin esa clase, y el navegador lo subrayaba. */
+  a.kapi-ctxitem {
+    text-decoration: none;
+  }
+  /* Hover de los ítems y recientes del panel: el encabezado de un grupo lo tenía y los ítems no,
+     así que el panel respondía a medias. El activo lo pinta el indicador deslizante. */
+  .kapi-ctxitem,
+  .kapi-ctxrec {
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-ctxitem:hover:not(.kapi-ctxitem--on, :disabled, [aria-disabled="true"]),
+  .kapi-ctxrec:hover:not(.kapi-ctxrec--on, :disabled, [aria-disabled="true"]) {
+    background: var(--kapi-surface);
+  }
+  .kapi-ctxitem--link .kapi-ctxitem__main {
+    flex: 1;
+  }
+  .kapi-ctxitem__ext {
+    flex: none;
+    color: var(--kapi-muted-2);
+  }
+  .kapi-ctxitem--link[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-ctxitem__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi-ctxitem:disabled,
+  .kapi-ctxrec:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-ctxsearch--input {
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+  .kapi-ctxsearch--input:focus-visible {
+    border-color: var(--kapi-primary);
+  }
+  .kapi-ctxitem--on .kapi-panelgroup__count {
+    background: var(--kapi-surface);
+    color: var(--kapi-primary-ink);
+  }
+}
+
+/* Indicador deslizante de las listas del panel (mismo motor que KapiRail). */
+.kapi {
+  .kapi-ctxlist {
+    position: relative;
+  }
+  .kapi-ctxitem,
+  .kapi-ctxrec {
+    position: relative;
+    z-index: 1;
+  }
+  /* Geometría, visibilidad y transición: regla compartida del indicador en kapi.css. */
+  .kapi-ctxlist__indicator {
+    border-radius: var(--kapi-radius-ctl-sm);
+    background: var(--kapi-primary-soft);
+  }
+}

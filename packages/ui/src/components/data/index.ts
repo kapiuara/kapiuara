@@ -20,7 +20,7 @@ export type { KapiBarChartClassNames, KapiBarChartProps, KapiBarChartSeries } fr
 export { DEFAULT_CHART_LABELS } from "./chartFrame";
 export type { KapiChartLabels, KapiChartUnit, KapiChartView } from "./chartFrame";
 export { DIRECT_LABEL_MAX_BARS } from "./barChartLogic";
-export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
+export type { KapiBarDiverging, KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
 export { KapiPivot, DEFAULT_PIVOT_LABELS } from "./KapiPivot";
 export type { KapiPivotClassNames, KapiPivotLabels, KapiPivotProps } from "./KapiPivot";
 export { cleanPivotValue, pivotData } from "./pivotLogic";

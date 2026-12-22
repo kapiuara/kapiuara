@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Plus, X } from "lucide-react";
-import "./feedback.css";
+import "./KapiFab.css";
 import {
   clampFabPosition,
   fabPanelPlacement,

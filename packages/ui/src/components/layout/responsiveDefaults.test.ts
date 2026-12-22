@@ -34,7 +34,7 @@ describe("2.2: la tarjeta respira menos en un teléfono", () => {
 
 describe("2.2: el avatar xl baja un paso en un teléfono", () => {
   it("64 → 48px, como lg", () => {
-    expect(leer("../display/display.css")).toMatch(
+    expect(leer("../display/KapiAvatar.css")).toMatch(
       /@media \(max-width: 575px\) \{\s*\.kapi-avatar--xl \{\s*width: 48px;\s*height: 48px;\s*font-size: var\(--kapi-fs-xl\);/
     );
   });

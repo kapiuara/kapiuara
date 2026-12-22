@@ -1,0 +1,172 @@
+/*
+ * KapiMatrix: pregunta en grilla (filas = enunciados, columnas = opciones).
+ *
+ * Un solo DOM, una tabla, con dos formas según el ancho de la PROPIA matriz (container query sobre
+ * la raíz, no la ventana: una encuesta en un modal o en una columna también es angosta):
+ * - ancha: la tabla tal cual, con columnas iguales (`table-layout: fixed`, así nunca desborda) y el
+ *   rótulo de cada opción recortado a 1px, porque ya lo dice el encabezado de su columna;
+ * - angosta: cada fila pasa a bloque, con el enunciado arriba y sus opciones listadas debajo con el
+ *   rótulo a la vista; el encabezado de columnas se recorta a 1px (sigue en el árbol de
+ *   accesibilidad: `display: none` lo sacaría).
+ *
+ * El control de cada celda es un `KapiRadio` / `KapiCheckbox`: el cuadro lo dibuja la base y acá
+ * sólo se acomoda su etiqueta dentro de la celda. No hay color por columna ni por valor: sólo el
+ * elegido lleva el primario.
+ */
+.kapi {
+  .kapi-matrix {
+    container: kapi-matrix / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    /* Con contención de ancho el contenido no cuenta para el ancho de la raíz: como ítem de un
+       flex (la propia `.kapi` lo es) o de una pila alineada al inicio colapsaría a cero. Una
+       grilla ocupa siempre el ancho disponible. */
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  /* La pregunta se lee como el rótulo de cualquier campo, no como el título de una sección. */
+  .kapi-matrix > .kapi-fieldset__legend {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-matrix__table {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .kapi-matrix__head {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+  /* Con `table-layout: fixed` la primera fila reparte los anchos: el enunciado toma el suyo acá y
+     las columnas de opciones se reparten el resto por igual. */
+  .kapi-matrix__corner {
+    width: 30%;
+    padding: 0;
+  }
+  .kapi-matrix__colhead {
+    padding: var(--kapi-space-3) var(--kapi-space-1);
+    font-weight: 700;
+    text-align: center;
+    vertical-align: bottom;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .kapi-matrix__body {
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
+  }
+  .kapi-matrix__row {
+    border-top: 1px solid var(--kapi-border);
+  }
+  /* El borde inicial está siempre (transparente) para que la marca de fila inválida no corra el texto. */
+  .kapi-matrix__rowhead {
+    padding-block: var(--kapi-space-4);
+    padding-inline: var(--kapi-space-4) var(--kapi-space-6);
+    border-inline-start: 2px solid transparent;
+    font-weight: 400;
+    text-align: start;
+    vertical-align: middle;
+  }
+  .kapi-matrix__rowlabel {
+    overflow-wrap: anywhere;
+  }
+  .kapi-matrix__cell {
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  /* La etiqueta del control ocupa la celda entera: toda la celda es el objetivo del clic, con el
+     alto de un control (sube al piso táctil con el puntero grueso). */
+  .kapi-matrix__cell > .kapi-check {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--kapi-ctl-h);
+    font-weight: 400;
+  }
+  /* Ancha: el rótulo de la opción sólo para el lector de pantalla (lo muestra el encabezado). */
+  .kapi-matrix__optlabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Fila inválida: borde inicial, ícono junto al enunciado y cuadros sin elegir en rojo. El ícono
+     es la marca que no depende del color. */
+  .kapi-matrix__row[aria-invalid="true"] > .kapi-matrix__rowhead {
+    border-inline-start-color: var(--kapi-danger);
+  }
+  .kapi-matrix__mark {
+    position: relative;
+    display: inline-flex;
+    margin-inline-start: var(--kapi-space-3);
+    color: var(--kapi-danger);
+    vertical-align: middle;
+  }
+  .kapi-matrix__cell > .kapi-check input[aria-invalid="true"]:not(:checked) {
+    border-color: var(--kapi-danger);
+  }
+
+  /* Fila deshabilitada (o la matriz entera): el enunciado y los cuadros se atenúan juntos. */
+  .kapi-matrix__row:has(input:disabled) .kapi-matrix__rowlabel {
+    color: var(--kapi-muted);
+  }
+  .kapi-matrix__cell > .kapi-check input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @container kapi-matrix (max-width: 599px) {
+    .kapi-matrix__table,
+    .kapi-matrix__body,
+    .kapi-matrix__row,
+    .kapi-matrix__rowhead,
+    .kapi-matrix__cell {
+      display: block;
+    }
+    .kapi-matrix__head {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .kapi-matrix__row {
+      padding-block: var(--kapi-space-4);
+    }
+    .kapi-matrix__rowhead {
+      padding-block: 0 var(--kapi-space-2);
+      padding-inline-end: 0;
+      font-weight: 700;
+    }
+    .kapi-matrix__cell > .kapi-check {
+      justify-content: flex-start;
+      gap: var(--kapi-space-4);
+      padding-inline-start: var(--kapi-space-4);
+    }
+    .kapi-matrix__optlabel {
+      position: static;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

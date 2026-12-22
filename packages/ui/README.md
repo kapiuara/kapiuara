@@ -413,7 +413,7 @@ qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe qu
 `scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
 lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 
-### Campos (36)
+### Campos (39)
 
 - **`KapiAccentPicker`** — La persona elige el color del sistema: el del sistema, uno de los doce presets o uno propio. En una raíz ocupa el lugar del `accent`: tiñe el fondo y se ajusta a AA; se guarda por `storageNamespace`.
 - **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
@@ -443,6 +443,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiRating`** — Calificación con estrellas o, con `icon="face"`, con caritas del mismo color (no se tiñen por valor, para no sesgar la respuesta). `valueLabels` nombra cada valor («Muy insatisfecho»…) y muestra el del valor elegido o señalado.
 - **`KapiScale`** — Escala de encuesta: NPS (0–10), Likert o diferencial semántico. Un grupo de radios nativos: rótulo por punto o sólo en los extremos (`startLabel`/`endLabel`), sin color por valor ni por rango. Con rótulo por punto pasa a lista vertical en un ancho angosto (consulta de contenedor).
 - **`KapiChoiceList`** — Elección simple o múltiple en tarjetas (`KapiCheckCard`), con imagen opcional (alt obligatorio), opción «Otro» con su campo de texto, `min`/`max` en la múltiple (al llegar al máximo se bloquea el resto) y `columns`. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`).
+- **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan.
+- **`KapiRankList`** — Ordenar opciones por preferencia: arrastre, botones de subir y bajar, y flechas del teclado, con cada movimiento anunciado. `max` cuenta sólo las primeras N. El valor queda vacío hasta el primer movimiento o hasta confirmar el orden dado.
+- **`KapiConstantSum`** — Repartir un total entre opciones: un campo numérico por opción y una línea con la suma y lo que falta o sobra. No bloquea la escritura; la validación sale de `validateConstantSum`.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
 - **`KapiSegmented`** — Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex, flechas con vuelta, Home/End; l…
 - **`KapiSelect`** — Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA.
@@ -618,10 +621,11 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiPdfPage`** — Una página de un visor de PDF: el `<canvas>` donde dibuja pdf.js y su capa de texto seleccionable.
 - **`KapiPerson`** — Una persona en una celda o una lista: avatar con iniciales (propias con `initials`), nombre y un detalle en gris.
 
-### Avisos (14)
+### Avisos (15)
 
 - **`KapiAlert`** — Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas. `neutral` es una nota que no es una novedad. `action` va en su caja (`.kapi-alert__action`) al lado del texto, y baja bajo el texto en un aviso de menos de 480px de ancho.
 - **`KapiErrorSummary`** — Resumen de errores al intentar avanzar en un formulario o un paso: un `alert` con un enlace por error que lleva el foco al campo (o al primer control de su grupo). Toma el foco al aparecer, así el lector de pantalla lo lee; sin errores no dibuja nada.
+- **`KapiSaveStatus`** — Estado del guardado automático de un borrador: guardando, guardado (con el tiempo relativo), error con «Reintentar» y sin conexión. Es una región `status` con ícono y texto, y no toma el foco.
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
 - **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
@@ -965,7 +969,7 @@ defecto.
 ## Consumo de estilos
 
 Todo el CSS (los tokens de `@kapiuara/tokens`, el shell y el CSS co-locado de cada componente:
-`KapiSelect.css`, `overlays.css`, `KapiOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiTable.css`,
+`KapiSelect.css`, `KapiModal.css`, `KapiOffcanvas.css`, `KapiAlert.css`, `KapiTabs.css`, `KapiTable.css`,
 etc.) se emite en UN solo archivo: `dist/kapi.css`, expuesto como `@kapiuara/ui/styles.css`. El build
 inlinea el `@import` de los tokens, así que la app host **no** instala `@kapiuara/tokens`. Se importa
 una vez en la app host:

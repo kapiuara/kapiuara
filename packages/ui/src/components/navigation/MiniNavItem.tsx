@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
-import "./navigation.css";
+import "./ctxList.css";
+import "./MiniNavItem.css";
 import type { KapiTone } from "../tone";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { KapiNavBadge } from "./KapiNavBadge";

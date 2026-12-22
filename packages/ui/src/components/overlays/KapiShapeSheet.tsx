@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
-import "./overlays.css";
+import "./KapiShapeSheet.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
 import type { KapiRootProps } from "../rootProps";

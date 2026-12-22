@@ -1,0 +1,72 @@
+/* Modo mini del panel plegado (`collapsedMode="mini"`): tira de íconos con tooltip y avisos en la esquina. */
+.kapi {
+  /* Ancho de la tira; el botón de desplegar (32px) se centra a partir de él. */
+  .kapi-ctxslot.is-mini,
+  .kapi-ctxpanel.kapi-navmini {
+    --kapi-mini-w: 60px;
+  }
+  /* KapiContextPanel plegado en mini: el botón de desplegar va primero, en el flujo de la tira. */
+  .kapi-ctxpanel.is-collapsed.kapi-navmini {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /*
+   * Contenido propio de la app dentro del panel: en la tira sólo quedan las piezas de navegación de
+   * kapi, porque un título, un buscador o un árbol entero no entran en 60px.
+   *
+   * `.kapi-mini-keep` es la salida, y existe porque sin ella `useKapiPanelMini` no servía para
+   * nada. Ese hook es público y su razón de ser es que la app dibuje SU propia tira cuando el panel
+   * queda plegado; esta regla la ocultaba igual, con `display: none`, así que el consumidor
+   * escribía la tira, la veía en el DOM y en pantalla no aparecía nada. Medido en un consumidor:
+   * tira de 60px, 2 chips presentes, cada uno de 0×0 px.
+   *
+   * O sea que el que pone la clase ya decidió que su contenido entra en la tira; lo que se oculta
+   * por defecto es lo que NO se declaró para ese ancho.
+   */
+  .kapi-navmini.kapi-ctxslot
+    .kapi-ctxpanel
+    > :not(
+      .kapi-mini-keep,
+      .kapi-ctxlist,
+      .kapi-ctxsection,
+      .kapi-ctxdivider,
+      .kapi-panelgroup,
+      .kapi-ctxpanel__body,
+      .kapi-ctxpanel__footer
+    ),
+  .kapi-ctxpanel.kapi-navmini
+    > :not(
+      .kapi-mini-keep,
+      .kapi-paneltoggle,
+      .kapi-ctxlist,
+      .kapi-ctxsection,
+      .kapi-ctxdivider,
+      .kapi-panelgroup
+    ) {
+    display: none;
+  }
+  /* El cuerpo y el pie de un panel con `footer` son envoltorios: se filtra lo que llevan adentro. */
+  .kapi-navmini.kapi-ctxslot
+    .kapi-ctxpanel
+    :is(.kapi-ctxpanel__body, .kapi-ctxpanel__footer)
+    > :not(.kapi-mini-keep, .kapi-ctxlist, .kapi-ctxsection, .kapi-ctxdivider, .kapi-panelgroup) {
+    display: none;
+  }
+  /* Lo que no cabe en una tira de íconos: título, etiquetas de sección, buscador, ayuda y cuerpo de los grupos. */
+  .kapi-navmini .kapi-ctxpanel__head,
+  .kapi-navmini .kapi-ct,
+  .kapi-navmini .kapi-ctxsearch,
+  .kapi-navmini .kapi-hint,
+  .kapi-navmini .kapi-panelgroup__body {
+    display: none;
+  }
+  .kapi-navmini .kapi-ctxdivider {
+    width: 28px;
+    margin-inline: auto;
+  }
+  .kapi-navmini .kapi-ctxsection,
+  .kapi-navmini .kapi-ctxlist {
+    align-items: center;
+  }
+}

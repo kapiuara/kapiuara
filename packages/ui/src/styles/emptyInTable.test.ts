@@ -13,7 +13,7 @@ import { parseRules } from "../../scripts/cssOrder.mjs";
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 it("an empty state breaks its lines even inside a nowrap table cell", () => {
-  const rules = parseRules(readFileSync(join(SRC, "components/feedback/feedback.css"), "utf8"));
+  const rules = parseRules(readFileSync(join(SRC, "components/feedback/KapiEmpty.css"), "utf8"));
   const empty = rules.find((r) => r.selector.endsWith(".kapi-empty"));
   expect(empty?.props.get("white-space")?.value).toBe("normal");
 });

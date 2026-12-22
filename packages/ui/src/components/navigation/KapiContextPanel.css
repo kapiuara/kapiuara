@@ -1,0 +1,171 @@
+/* KapiContextPanel: el panel (`kapi-ctxpanel`), sus recientes (`kapi-ctxrec`) y sus secciones. La
+   importa también `layout/KapiContextSlot`, que dibuja el panel a mano. */
+.kapi {
+  .kapi-ctxsection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-ctxrec {
+    cursor: pointer;
+  }
+  .kapi-ctxrec__txt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .kapi-ctxrec__name {
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-ctxrec__sub {
+    font-weight: 600;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-muted-2);
+  }
+  .kapi-ctxrec--on .kapi-ctxrec__name {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-ctxrec__av--tone {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+  }
+  .kapi-ctxrec--on .kapi-ctxrec__av--tone {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  /* KapiContextPanel plegado: riel angosto que conserva kapi-ctxpanel--{side} (y su order). */
+  .kapi-ctxpanel.is-collapsed {
+    width: 56px;
+    align-items: center;
+    padding: var(--kapi-space-7) var(--kapi-space-4);
+    /* La transición de width/padding la define el base .kapi-ctxpanel (anima en ambos sentidos). */
+  }
+  /* Resizable KapiContextPanel: handle on the INNER edge (right for left panel, left for right). */
+  .kapi-ctxpanel[data-resizable] {
+    position: relative;
+  }
+  .kapi-ctxpanel__resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: -5px;
+    width: 10px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .kapi-ctxpanel--right > .kapi-ctxpanel__resize {
+    inset-inline-end: auto;
+    inset-inline-start: -5px;
+  }
+  .kapi-ctxpanel__resize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 3px;
+    width: 4px;
+    height: 40px;
+    margin-top: -20px;
+    border-radius: 2px;
+    background: var(--kapi-divider);
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-ctxpanel__resize:hover::after,
+  .kapi-ctxpanel__resize:focus-visible::after,
+  .kapi-ctxpanel.is-resizing > .kapi-ctxpanel__resize::after {
+    opacity: 1;
+  }
+  .kapi-ctxpanel__resize:focus-visible::after {
+    background: currentColor;
+  }
+  /* While dragging the width must follow the pointer 1:1 (no width/padding animation). */
+  .kapi-ctxpanel.is-resizing {
+    transition: none;
+    user-select: none;
+  }
+  .kapi-navmini .kapi-ctxpanel {
+    width: var(--kapi-mini-w);
+    padding: 64px var(--kapi-space-4) var(--kapi-space-7);
+    align-items: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* Panel header (moved from the base: it is drawn only by the panel components). */
+  .kapi-ctxpanel__head {
+    /* Se queda a la vista mientras el contenido scrollea: el botón de plegar vive acá y es el
+       único modo de cerrar el panel, así que con un contenido largo se iba de pantalla.
+
+       NO lleva compensación de layout, y eso costó dos intentos. En un contenedor que scrollea
+       `top: 0` se mide desde el borde interno del padding, no desde el borde de la caja, así que
+       el head ya está donde se va a fijar. Mover el padding del panel al head rompe los paneles
+       SIN head; subirlo con margen negativo es peor, porque sticky también acota por arriba y lo
+       devuelve 18px más abajo. La sombra sin desenfoque tapa la franja de padding que queda sobre
+       el head fijado, sin ocupar lugar. */
+    position: sticky;
+    top: 0;
+    z-index: 2; /* over `.kapi-ctxitem` (z-index 1) */
+    background: var(--kapi-card);
+    box-shadow: 0 calc(-1 * var(--kapi-space-9)) 0 var(--kapi-card);
+    /* Hairline once the list scrolls under it; no line where `animation-timeline` is unsupported. */
+    animation: kapi-ctxpanel-head-line linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 var(--kapi-space-6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kapi-ctxpanel__head > span {
+    font-weight: 800;
+    font-size: var(--kapi-fs-2xl);
+    color: var(--kapi-ink);
+  }
+  /*
+   * Panel con pie (`KapiContextSlot footer`): cabecera fija, cuerpo que scrollea y pie fijo. El
+   * `aside` ya es una columna flex de altura completa; acá deja de scrollear él y scrollea sólo el
+   * cuerpo, así el pie queda siempre a la vista aunque el contenido sea más largo que el panel.
+   * La cabecera sale del modo "pegada": ya no hay nada que pase por debajo, así que ni sombra de
+   * tapa ni hairline por scroll. El fade del borde con más contenido es el `.kapi-fade-y` de
+   * `kapi.css` (máscara, sin animación: no depende de `prefers-reduced-motion`).
+   */
+  .kapi-ctxpanel[data-split] {
+    overflow: hidden;
+  }
+  .kapi-ctxpanel[data-split] > .kapi-ctxpanel__head {
+    position: static;
+    flex: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .kapi-ctxpanel__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* El mismo gap que entre los hijos directos del panel. */
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .kapi-ctxpanel__footer {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+}
+
+/* Hairline of the panel header once the list scrolls under it (see `.kapi-ctxpanel__head`). */
+@keyframes kapi-ctxpanel-head-line {
+  to {
+    box-shadow:
+      0 calc(-1 * var(--kapi-space-9)) 0 var(--kapi-card),
+      0 1px 0 var(--kapi-line);
+  }
+}

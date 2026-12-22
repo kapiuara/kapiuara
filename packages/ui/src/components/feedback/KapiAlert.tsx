@@ -10,7 +10,7 @@ import { KapiButton } from "../inputs/KapiButton";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { ALERT_SLOTS } from "./alertSlots";
-import "./feedback.css";
+import "./KapiAlert.css";
 
 /** Partes de `KapiAlert` que acepta `classNames` (`root`, `icon`, `body`, `title`, `message`, `close`). */
 export type KapiAlertClassNames = KapiClassNames<"alert">;

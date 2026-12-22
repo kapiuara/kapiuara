@@ -30,7 +30,6 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 import { tableWrapClass } from "./tableLogic";
 import { useTableEdges } from "./useTableEdges";
 import "../inputs/checkControl.css";
-import "../overlays/overlays.css";
 import "./KapiTable.css";
 
 /** Alineación del contenido: `start`/`end` siguen la dirección del texto. */

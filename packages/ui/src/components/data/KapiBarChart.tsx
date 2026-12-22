@@ -18,10 +18,17 @@ import {
 import {
   barHeight,
   barCategoryOrder,
+  barDivergingExtent,
+  barDivergingPosition,
+  barDivergingScale,
+  barDivergingSegments,
+  barDivergingSize,
+  barDivergingSplit,
   barScale,
   barStackTotals,
   barTickLabel,
   barValueLabelPredicate,
+  type KapiBarDiverging,
   type KapiBarSort,
   type KapiBarValueLabels
 } from "./barChartLogic";
@@ -88,6 +95,27 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    */
   stacked?: boolean | undefined;
   /**
+   * Barras apiladas acostadas que divergen desde una línea central: unas series crecen del centro
+   * hacia el inicio, las otras hacia el fin, y la neutra queda a caballo, mitad de cada lado. Es
+   * la forma de leer los resultados de una escala Likert: todas las filas comparten el centro y la
+   * escala, así que el acuerdo y el desacuerdo se comparan entre preguntas de un vistazo.
+   *
+   * Implica `stacked` y `horizontal`: divergir sólo tiene sentido en una barra segmentada y
+   * acostada, así que pasarlos aparte no hace falta y pasarlos en `false` no lo apaga.
+   *
+   * El lado lo da la SERIE, no el signo del valor (un conteo de «Muy en desacuerdo» es un número
+   * positivo), y sale del orden de `series`, que ya es el de la escala: con `true` la primera
+   * mitad es negativa, la segunda positiva y, si son impares, la del medio es la neutra. Con
+   * `{ neutral: ["ns"] }` esas series son las neutras estén donde estén («No sabe» al final) y el
+   * resto se reparte en mitades; si el resto es impar, la que sobra va al lado positivo. Se eligió
+   * esta forma y no un índice de corte o tres listas de ids porque el caso típico no necesita
+   * decir nada, y lo único que el orden no puede expresar es una neutra fuera del medio.
+   *
+   * El eje escribe magnitudes, sin signo menos del lado del inicio, y `tickCount` son los pasos
+   * del lado más largo. La leyenda, los colores, el tooltip y la tabla no cambian. @default false
+   */
+  diverging?: KapiBarDiverging | undefined;
+  /**
    * Qué barras llevan su valor escrito encima. `auto` las escribe todas mientras sean pocas y
    * arriba de ahí sólo la más alta; `max` siempre sólo la más alta; `none` ninguna, y el número
    * queda en el eje, el tooltip y la tabla. `all` las escribe todas: úsalo con muy pocas barras,
@@ -135,9 +163,10 @@ export function KapiBarChart({
   series,
   title,
   tickCount = 4,
-  horizontal = false,
+  horizontal: horizontalProp = false,
   sort = "none",
-  stacked = false,
+  stacked: stackedProp = false,
+  diverging = false,
   values,
   unit,
   view,
@@ -153,6 +182,11 @@ export function KapiBarChart({
   const text = useChartLabels(labels);
   const titleId = useChartTitleId();
   const { current, setView } = useChartView(view, defaultView, onViewChange);
+
+  // Diverging is a stacked horizontal bar anchored at a center line: it implies both.
+  const isDiverging = diverging !== false;
+  const horizontal = horizontalProp || isDiverging;
+  const stacked = stackedProp || isDiverging;
 
   const shown = series.slice(0, SERIES_SLOTS);
   // Una novena serie no inventa color ni desaparece en silencio: la paleta tiene ocho slots de
@@ -171,9 +205,42 @@ export function KapiBarChart({
   // saldría del plot.
   const escala = stacked ? barStackTotals(filas, categories.length) : all;
   const { max, ticks } = barScale(escala, tickCount);
+  // Diverging: one split for the whole chart and one axis for every row, so rows compare.
+  const split = isDiverging
+    ? barDivergingSplit(
+        shown.map((s) => s.id),
+        diverging
+      )
+    : null;
+  const divergingScale = split
+    ? barDivergingScale(barDivergingExtent(filas, categories.length, split), tickCount)
+    : null;
   // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
   // Apilado el default es no escribir ninguna: una etiqueta por segmento se pisa con la de arriba.
   const labelled = barValueLabelPredicate(all, values ?? (stacked ? "none" : "auto"));
+
+  // The marks of one category, in DOM order, each with the series it draws and its geometry.
+  // Diverging rows go in drawing order (negatives, neutral, positives) with an explicit start, and
+  // drop their empty segments: an absolutely placed segment of zero width would still paint its
+  // separator over its neighbour, and the rounded ends belong to the first and last one DRAWN.
+  const marks = (i: number): { n: number; vars: Parameters<typeof chartVars>[0] }[] => {
+    if (!split || !divergingScale) {
+      return shown.map((s, n) => ({ n, vars: { slot: n, y: barHeight(seriesValueAt(s, i), max) } }));
+    }
+    return barDivergingSegments(
+      filas.map((fila) => fila[i] as number),
+      split
+    )
+      .filter((segment) => segment.size > 0)
+      .map((segment) => ({
+        n: segment.series,
+        vars: {
+          slot: segment.series,
+          x: barDivergingPosition(segment.start, divergingScale),
+          y: barDivergingSize(segment.size, divergingScale)
+        }
+      }));
+  };
 
   const summary = chartSummary(
     stacked ? text.kindStackedBars : text.kindBars,
@@ -186,7 +253,14 @@ export function KapiBarChart({
     <div
       {...rest}
       ref={ref}
-      {...slot(BAR_CHART_SLOTS, "root", classNames, horizontal && "kapi-barchart--horizontal", className)}
+      {...slot(
+        BAR_CHART_SLOTS,
+        "root",
+        classNames,
+        horizontal && "kapi-barchart--horizontal",
+        isDiverging && "kapi-barchart--diverging",
+        className
+      )}
       // El rol va DESPUÉS del spread a propósito: la convención del repo es que `{...rest}` no
       // pise rol, ARIA ni handlers propios. Que un gráfico sea un `group` es parte de su
       // contrato, no una preferencia del que lo usa.
@@ -210,17 +284,26 @@ export function KapiBarChart({
       >
         <div {...slot(BAR_CHART_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
           <div {...slot(BAR_CHART_SLOTS, "axis", classNames)}>
-            {ticks.map((tick) => (
+            {(divergingScale ? divergingScale.ticks : ticks).map((tick) => (
               <div
                 key={tick}
                 {...slot(BAR_CHART_SLOTS, "tick", classNames)}
-                style={chartVars({ y: barHeight(tick, max) })}
+                style={chartVars({
+                  y: divergingScale ? barDivergingPosition(tick, divergingScale) : barHeight(tick, max)
+                })}
               >
                 <span {...slot(BAR_CHART_SLOTS, "ticklabel", classNames)}>
-                  {withChartUnit(barTickLabel(tick), unit)}
+                  {/* Diverging ticks carry the side in their sign; the label is the magnitude. */}
+                  {withChartUnit(barTickLabel(Math.abs(tick)), unit)}
                 </span>
               </div>
             ))}
+            {divergingScale ? (
+              <div
+                {...slot(BAR_CHART_SLOTS, "center", classNames)}
+                style={chartVars({ y: divergingScale.center })}
+              />
+            ) : null}
           </div>
           <div {...slot(BAR_CHART_SLOTS, "groups", classNames)}>
             {orden.map((i) => {
@@ -230,7 +313,8 @@ export function KapiBarChart({
                   <div
                     {...slot(BAR_CHART_SLOTS, "bars", classNames, stacked && "kapi-barchart__bars--stacked")}
                   >
-                    {shown.map((s, n) => {
+                    {marks(i).map(({ n, vars }) => {
+                      const s = shown[n] as KapiBarChartSeries;
                       const value = seriesValueAt(s, i);
                       return (
                         <KapiTooltip
@@ -241,7 +325,7 @@ export function KapiBarChart({
                           // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
                           // columna entera, y apilado como alto de la columna misma. Un solo
                           // número, dos lecturas, y el `.tsx` no sabe cuál está en juego.
-                          style={chartVars({ slot: n, y: barHeight(value, max) })}
+                          style={chartVars(vars)}
                         >
                           <div {...slot(BAR_CHART_SLOTS, "bar", classNames)}>
                             {labelled(n * categories.length + i) ? (

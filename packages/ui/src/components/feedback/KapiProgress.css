@@ -1,0 +1,112 @@
+/* ---------- KapiProgress ---------- */
+.kapi {
+  .kapi-progress {
+    --kapi-progress-color: var(--kapi-primary);
+    --kapi-progress-h: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  /* Con una familia propia de la app el color llega por `--kapi-tone` (ver KapiBadge). */
+  .kapi-progress--family {
+    --kapi-progress-color: var(--kapi-tone);
+  }
+  .kapi-progress--success {
+    --kapi-progress-color: var(--kapi-success);
+  }
+  .kapi-progress--warning {
+    --kapi-progress-color: var(--kapi-warning);
+  }
+  .kapi-progress--danger {
+    --kapi-progress-color: var(--kapi-danger);
+  }
+  .kapi-progress--sm {
+    --kapi-progress-h: 5px;
+  }
+  .kapi-progress--lg {
+    --kapi-progress-h: 12px;
+  }
+  .kapi-progress--xs {
+    --kapi-progress-h: 3px;
+  }
+  .kapi-progress--xl {
+    --kapi-progress-h: 16px;
+  }
+  .kapi-progress__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-progress__label {
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-progress__value {
+    font-weight: 800;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
+  }
+  .kapi-progress__bar {
+    height: var(--kapi-progress-h);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-soft);
+    overflow: hidden;
+  }
+  .kapi-progress__fill {
+    height: 100%;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-progress-color);
+    transition: width var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-progress--circle {
+    align-items: center;
+    width: fit-content;
+  }
+  .kapi-progress__ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .kapi-progress__track {
+    fill: none;
+    stroke: var(--kapi-primary-soft);
+  }
+  .kapi-progress__arc {
+    fill: none;
+    stroke: var(--kapi-progress-color);
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--kapi-dur-base) ease;
+  }
+  .kapi-progress__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-ink);
+  }
+  .kapi-progress--lg .kapi-progress__center {
+    font-size: 16px;
+  }
+  .kapi-progress--sm .kapi-progress__center {
+    font-size: 9px;
+  }
+  .kapi-progress--xs .kapi-progress__center {
+    font-size: 7px;
+  }
+  .kapi-progress--xl .kapi-progress__center {
+    font-size: 21px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-progress__fill,
+    .kapi-progress__arc {
+      transition: none;
+    }
+  }
+}

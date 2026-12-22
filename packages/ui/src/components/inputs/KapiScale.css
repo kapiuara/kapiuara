@@ -7,8 +7,9 @@
  * Dos formas, por la clase de la raíz:
  * - `--compact` (sin rótulo por punto): cajas con el valor, todas del mismo lado, en UNA fila (grilla
  *   de columnas implícitas). Cada caja mide el alto de un control y, si la fila no alcanza, todas
- *   achican por igual hasta 24px (`minmax(--kapi-space-12, …)`): nunca baja una sola caja a otra línea ni una queda más grande que las
- *   demás. 0–10 entra en 304px; el área táctil invisible completa el objetivo.
+ *   achican por igual y sin piso (`minmax(0, …)`): nunca baja una sola caja a otra línea, ninguna
+ *   queda más grande que las demás y la fila no desborda (un piso de 24px desbordaba 0–10 por debajo
+ *   de 304px útiles: una tarjeta en un teléfono de 360). El área táctil invisible completa el objetivo.
  * - `--points` (rótulo por punto): columnas con marca y rótulo; cuando la propia escala es angosta
  *   (container query sobre la raíz, no la ventana: una encuesta en un modal o en una columna también
  *   lo es) pasa a lista vertical, una fila por punto con el alto de un control.
@@ -70,13 +71,13 @@
     /* Sin contención: con `inline-size` el contenido no cuenta para el ancho y la raíz colapsaba. La
        consulta de contenedor sólo la usa la forma con rótulo por punto. */
     container-type: normal;
-    inline-size: max-content;
+    inline-size: fit-content;
     max-inline-size: 100%;
   }
   .kapi-scale--compact .kapi-scale__list {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(var(--kapi-space-12), var(--kapi-ctl-h));
+    grid-auto-columns: minmax(0, var(--kapi-ctl-h));
   }
   .kapi-scale--compact .kapi-scale__mark {
     inline-size: 100%;

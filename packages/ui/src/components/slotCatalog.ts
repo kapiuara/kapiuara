@@ -172,6 +172,10 @@ import { RATING_SLOTS } from "./inputs/ratingSlots";
 import { SURVEY_SCALE_SLOTS } from "./inputs/surveyScaleSlots";
 import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
 import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
+import { MATRIX_SLOTS } from "./inputs/matrixSlots";
+import { RANK_LIST_SLOTS } from "./inputs/rankListSlots";
+import { CONSTANT_SUM_SLOTS } from "./inputs/constantSumSlots";
+import { SAVE_STATUS_SLOTS } from "./feedback/saveStatusSlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
 import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 import { ACCENT_PICKER_SLOTS } from "./inputs/accentPickerSlots";
@@ -308,6 +312,10 @@ export const KAPI_SLOTS = {
   scale: SURVEY_SCALE_SLOTS.parts,
   choiceList: CHOICE_LIST_SLOTS.parts,
   errorSummary: ERROR_SUMMARY_SLOTS.parts,
+  matrix: MATRIX_SLOTS.parts,
+  rankList: RANK_LIST_SLOTS.parts,
+  constantSum: CONSTANT_SUM_SLOTS.parts,
+  saveStatus: SAVE_STATUS_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,
   segmented: SEGMENTED_SLOTS.parts,
   slider: SLIDER_SLOTS.parts,

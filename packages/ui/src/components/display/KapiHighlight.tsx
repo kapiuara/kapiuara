@@ -3,7 +3,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { HIGHLIGHT_SLOTS } from "./highlightSlots";
 import { splitByQuery } from "./highlightLogic";
-import "./display.css";
+import "./KapiHighlight.css";
 
 export type { KapiHighlightOptions, KapiHighlightSegment } from "./highlightLogic";
 

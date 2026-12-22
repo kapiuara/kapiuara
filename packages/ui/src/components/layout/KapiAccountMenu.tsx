@@ -30,7 +30,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { ACCOUNT_MENU_SLOTS } from "./accountMenuSlots";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import "../overlays/overlays.css";
+import "../overlays/KapiContextMenu.css";
 import "./KapiAccountMenu.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";

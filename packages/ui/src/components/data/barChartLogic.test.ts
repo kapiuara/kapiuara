@@ -5,6 +5,12 @@ import {
   barScale,
   barTickLabel,
   barCategoryOrder,
+  barDivergingExtent,
+  barDivergingPosition,
+  barDivergingScale,
+  barDivergingSegments,
+  barDivergingSize,
+  barDivergingSplit,
   barStackTotals,
   barValueLabelPredicate
 } from "./barChartLogic";
@@ -215,5 +221,121 @@ describe("barCategoryOrder", () => {
 
   it("sin categorías no inventa índices", () => {
     expect(barCategoryOrder([[1]], 0, "desc")).toEqual([]);
+  });
+});
+
+describe("barDivergingSplit", () => {
+  const LIKERT = ["md", "d", "n", "a", "ma"];
+
+  it("splits an odd scale by position: halves to each side and the middle one neutral", () => {
+    expect(barDivergingSplit(LIKERT, true)).toEqual({ negative: [0, 1], neutral: [2], positive: [3, 4] });
+  });
+
+  it("an even scale has no neutral", () => {
+    expect(barDivergingSplit(["d", "pd", "pa", "a"], true)).toEqual({
+      negative: [0, 1],
+      neutral: [],
+      positive: [2, 3]
+    });
+  });
+
+  it("named neutral series leave the rest split in halves, in order", () => {
+    expect(barDivergingSplit(["d", "pd", "pa", "a", "ns"], { neutral: ["ns"] })).toEqual({
+      negative: [0, 1],
+      neutral: [4],
+      positive: [2, 3]
+    });
+    // An odd rest gives the extra series to the positive side.
+    expect(barDivergingSplit(LIKERT, { neutral: [] })).toEqual({
+      negative: [0, 1],
+      neutral: [],
+      positive: [2, 3, 4]
+    });
+  });
+
+  it("an object without `neutral` reads like `true`", () => {
+    expect(barDivergingSplit(LIKERT, {})).toEqual(barDivergingSplit(LIKERT, true));
+  });
+});
+
+describe("barDivergingSegments", () => {
+  const SPLIT = { negative: [0, 1], neutral: [2], positive: [3, 4] };
+
+  it("lays out a Likert row from the center: negatives to the start, positives to the end, neutral half and half", () => {
+    expect(barDivergingSegments([10, 20, 20, 30, 20], SPLIT)).toEqual([
+      { series: 0, start: -40, size: 10 },
+      { series: 1, start: -30, size: 20 },
+      { series: 2, start: -10, size: 20 },
+      { series: 3, start: 10, size: 30 },
+      { series: 4, start: 40, size: 20 }
+    ]);
+  });
+
+  it("without a neutral both sides touch the center", () => {
+    expect(
+      barDivergingSegments([5, 15, 25, 10], { negative: [0, 1], neutral: [], positive: [2, 3] })
+    ).toEqual([
+      { series: 0, start: -20, size: 5 },
+      { series: 1, start: -15, size: 15 },
+      { series: 2, start: 0, size: 25 },
+      { series: 3, start: 25, size: 10 }
+    ]);
+  });
+
+  it("reads a missing, negative or non finite value as zero, like the rest of the chart", () => {
+    expect(barDivergingSegments([-5, NaN, 10], { negative: [0], neutral: [1], positive: [2, 3] })).toEqual([
+      { series: 0, start: 0, size: 0 },
+      { series: 1, start: 0, size: 0 },
+      { series: 2, start: 0, size: 10 },
+      { series: 3, start: 10, size: 0 }
+    ]);
+  });
+});
+
+describe("barDivergingScale", () => {
+  const SPLIT = { negative: [0, 1], neutral: [2], positive: [3, 4] };
+  // Series by series, two categories: [10, 20, 20, 30, 20] and [0, 10, 0, 50, 10].
+  const ROWS = [
+    [10, 0],
+    [20, 10],
+    [20, 0],
+    [30, 50],
+    [20, 10]
+  ];
+
+  it("takes the largest extent of each side over ALL categories", () => {
+    expect(barDivergingExtent(ROWS, 2, SPLIT)).toEqual({ negative: 40, positive: 60 });
+  });
+
+  it("rounds each side to the same step, so one scale serves every row", () => {
+    expect(barDivergingScale({ negative: 40, positive: 60 }, 4)).toEqual({
+      negativeMax: 40,
+      positiveMax: 60,
+      ticks: [-40, -20, 0, 20, 40, 60],
+      center: 40
+    });
+    // 45 does not land on the step of 20: the start side rounds up to it.
+    expect(barDivergingScale({ negative: 45, positive: 55 }, 4)).toMatchObject({
+      negativeMax: 60,
+      positiveMax: 60,
+      center: 50
+    });
+  });
+
+  it("still draws an axis without data, and never a negative zero", () => {
+    const scale = barDivergingScale({ negative: 0, positive: 0 });
+    expect(scale).toEqual({ negativeMax: 0, positiveMax: 1, ticks: [0, 1], center: 0 });
+    expect(Object.is(scale.ticks[0], 0)).toBe(true);
+  });
+
+  it("places a distance from the center as a percentage of the whole axis", () => {
+    const scale = barDivergingScale({ negative: 40, positive: 60 }, 4);
+    expect(barDivergingPosition(-40, scale)).toBe(0);
+    expect(barDivergingPosition(0, scale)).toBe(40);
+    expect(barDivergingPosition(60, scale)).toBe(100);
+    expect(barDivergingSize(30, scale)).toBe(30);
+    // Clamped, like `barHeight`.
+    expect(barDivergingPosition(-999, scale)).toBe(0);
+    expect(barDivergingSize(999, scale)).toBe(100);
   });
 });

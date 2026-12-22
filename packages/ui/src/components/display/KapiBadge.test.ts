@@ -42,7 +42,7 @@ describe("badgeClasses", () => {
 
 describe("KapiBadge · ancho", () => {
   it("se ajusta a su contenido también dentro de una columna flex (no se estira)", () => {
-    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "display.css"), "utf8");
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiBadge.css"), "utf8");
     const rule = css.slice(css.indexOf(".kapi-badge {"), css.indexOf("}", css.indexOf(".kapi-badge {")));
     expect(rule).toMatch(/width: fit-content/);
   });

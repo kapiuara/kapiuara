@@ -11,7 +11,7 @@ import { parseRules } from "../../scripts/cssOrder.mjs";
  * not apply CSS: the source is checked.
  */
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
-const rules = parseRules(readFileSync(join(SRC, "styles/kapi.css"), "utf8"));
+const rules = parseRules(readFileSync(join(SRC, "components/navigation/KapiWizard.css"), "utf8"));
 
 it("the advance button stays at the end of the wizard bar when the left button is hidden", () => {
   const last = rules.find((r) => /\.kapi-wz__nav\s*>\s*:last-child$/.test(r.selector));

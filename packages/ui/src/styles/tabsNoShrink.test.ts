@@ -12,7 +12,7 @@ import { parseRules } from "../../scripts/cssOrder.mjs";
  * CSS: the source is checked.
  */
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
-const rules = parseRules(readFileSync(join(SRC, "styles/kapi.css"), "utf8"));
+const rules = parseRules(readFileSync(join(SRC, "components/navigation/KapiTabs.css"), "utf8"));
 
 it("a tab keeps its width and the list scrolls instead", () => {
   const tab = rules.find((r) => r.selector.endsWith(".kapi-tab") && r.props.has("white-space"));

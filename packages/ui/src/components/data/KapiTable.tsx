@@ -98,7 +98,7 @@ import { useShallowStable } from "../../hooks/shallowStable";
 import { TableRow, type RowHandlers, type TableRowSlots } from "./KapiTableRow";
 import { TableFooter } from "./KapiTableFooter";
 import "../inputs/checkControl.css";
-import "../overlays/overlays.css";
+import "../overlays/dropdown.css";
 import "./KapiTable.css";
 import { TableCardSort } from "./tableCardSort";
 

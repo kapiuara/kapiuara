@@ -37,12 +37,21 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
   // `kapi-rail` es el selector con el que KapiAccountMenu busca si su disparador vive en un rail.
   "components/layout/accountMenuLogic.ts": ["components/layout/KapiRail.css"],
   // `kapi-ctxitem__label` es el selector con que la fila de reabrir lee la etiqueta del ítem activo
-  // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja.
-  "components/layout/KapiContextSlot.tsx": ["components/layout/KapiPanelParts.css"],
+  // para nombrar la sección; el ítem lo dibuja `KapiPanelItem`, que trae su hoja. Lo mismo
+  // `kapi-ctxitem__main`, del mismo selector: es de los ítems de `KapiContextPanel`/`KapiPanelGroup`,
+  // que traen `ctxList.css`.
+  "components/layout/KapiContextSlot.tsx": [
+    "components/layout/KapiPanelParts.css",
+    "components/navigation/ctxList.css"
+  ],
   // `kapi-filterbar` y `kapi-filterbar__tools` son el selector con que KapiTable busca la barra de
   // filtros que tiene justo antes para acoplar sus herramientas; la barra la dibuja `KapiFilterBar`,
   // que trae su hoja.
-  "components/data/KapiTable.tsx": ["components/inputs/KapiFilterBar.css"]
+  "components/data/KapiTable.tsx": ["components/inputs/KapiFilterBar.css"],
+  // `modalClasses` arma `kapi-modal` y su tamaño, y sólo la llaman KapiModal y KapiSplitModal, que
+  // importan la hoja. El resto llega al módulo por sus helpers de medida y de cierre (`toCssWidth`,
+  // `maxTransitionMs`, `resolveDismiss`, `clamp`), que no dibujan nada.
+  "components/overlays/dialogUtils.ts": ["components/overlays/KapiModal.css"]
 };
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -168,8 +177,24 @@ const BASE_DIR = join(SRC, "styles");
  * `useDragScroll` sirve a cualquier área que scrollea y no hay hoja co-locada que las traiga. Son
  * +314 bytes (una de las dos reglas ya existía, 250 de ellos son el comentario que explica las
  * dos clases). Medido después: 94.791.
+ *
+ * Bajado a 51.500 el 2026-12-22 por el reparto del CSS (css-reparto, S2): salieron de `kapi.css`, byte
+ * por byte, las reglas cuyo dueño es UN componente o una familia que ya tenía hoja compartida, cada
+ * bloque al tope de su hoja co-locada (antes de lo que ya había, que es el orden que tenía con la
+ * base cargando primero). Se fueron la tarjeta de `KapiCheckCard`, las migas, las pestañas, la
+ * tarjeta de `KapiStat`, el menú de columnas (`.kapi-menu`, a `overlays/dropdown.css`), el punto y
+ * la línea del timeline, el FAB, los ítems del panel contextual (a `navigation/ctxList.css`), el
+ * modal con su overlay y el de carga, el confirm, `.kapi-field` y `.kapi-help`, el cuadro del
+ * checkbox y el switch (a `inputs/checkControl.css`, que ahora importa también `KapiCheckCard`), el
+ * toast, la alerta, el shape sheet, el menú de cuenta, el tooltip, el tour, la tabla
+ * (`.kapi-table2`, celdas, columnas fijas), el visor de foto, el wizard y el menú contextual.
+ * Se QUEDAN a propósito: `.kapi-btn`, `.kapi-input` y `.kapi-inputbox` (las dibujan módulos que no
+ * importan su hoja), `.kapi-ctxslot` y `.kapi-ctxpanel` (empatan con `shell.css`, que es base), el
+ * marco `.kapi-modal__head/__title/__sub/__x/__body/__foot` (lo comparte el offcanvas, que no importa
+ * `KapiModal.css`), `.kapi-filterchip`, `.kapi-sk`, el spinner, los keyframes, la regla compartida
+ * del indicador y las primitivas sin componente. Medido después: 51.431.
  */
-const BASE_MAX_BYTES = 94_870;
+const BASE_MAX_BYTES = 51_500;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

@@ -1,0 +1,145 @@
+/* ---------- KapiTooltip: envoltorio transparente y flecha ---------- */
+.kapi {
+  /* ---------- Tooltip ---------- */
+  .kapi-tip {
+    position: relative;
+    display: inline-flex;
+  }
+  /* Sin soporte de popover: burbuja `absolute` dentro del disparador (la recorta un overflow del contenedor). */
+  .kapi-tip__bubble {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--kapi-tip-bg);
+    color: var(--kapi-tip-fg);
+    font-weight: 700;
+    font-size: var(--kapi-fs-xs);
+    padding: var(--kapi-space-3) var(--kapi-space-5);
+    border-radius: var(--kapi-radius-sm);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--kapi-dur-fast) ease;
+    z-index: var(--kapi-z-tooltip); /* arriba de todo: la escala lo pone sobre toasts y menús */
+    box-shadow: var(--kapi-shadow-tip);
+  }
+  .kapi-tip[data-side="left"] .kapi-tip__bubble {
+    left: auto;
+    right: calc(100% + 10px);
+  }
+  .kapi-tip[data-side="top"] .kapi-tip__bubble {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+  }
+  .kapi-tip[data-side="bottom"] .kapi-tip__bubble {
+    left: 50%;
+    right: auto;
+    top: calc(100% + 8px);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  /* Con popover: top layer + `fixed` en el punto medido al abrir (--kapi-tip-x/y): ni el overflow ni un
+     `transform` de un ancestro la recortan o la corren. `inset`/`margin`/`border` anulan el estilo del UA. */
+  @supports selector(:popover-open) {
+    .kapi-tip .kapi-tip__bubble {
+      position: fixed;
+      inset: auto;
+      left: var(--kapi-tip-x, 0);
+      top: var(--kapi-tip-y, 0);
+      margin: 0;
+      border: 0;
+      overflow: visible;
+      transform: translateY(-50%);
+    }
+    .kapi-tip[data-side="left"] .kapi-tip__bubble {
+      left: var(--kapi-tip-x, 0);
+      right: auto;
+      top: var(--kapi-tip-y, 0);
+      bottom: auto;
+      transform: translate(-100%, -50%);
+    }
+    .kapi-tip[data-side="top"] .kapi-tip__bubble {
+      left: var(--kapi-tip-x, 0);
+      right: auto;
+      top: var(--kapi-tip-y, 0);
+      bottom: auto;
+      transform: translate(-50%, -100%);
+    }
+    .kapi-tip[data-side="bottom"] .kapi-tip__bubble {
+      left: var(--kapi-tip-x, 0);
+      right: auto;
+      top: var(--kapi-tip-y, 0);
+      bottom: auto;
+      transform: translateX(-50%);
+    }
+  }
+  .kapi-tip:hover,
+  .kapi-tip:has(:focus-visible) {
+    z-index: var(
+      --kapi-z-tooltip
+    ); /* el disparador iguala a la burbuja para que no quede bajo hermanos posteriores */
+  }
+  /* hover o foco de teclado; Escape lo descarta (data-dismissed) hasta salir o perder el foco.
+     `data-open` cubre lo que el CSS no puede ver: con `target` el envoltorio no contiene al
+     disparador, y con `opened` el estado lo decide el consumidor. */
+  .kapi-tip:hover:not([data-dismissed]) .kapi-tip__bubble,
+  .kapi-tip:has(:focus-visible):not([data-dismissed]) .kapi-tip__bubble,
+  .kapi-tip[data-open]:not([data-dismissed]) .kapi-tip__bubble {
+    opacity: 1;
+  }
+  /* Varias líneas: el default es `nowrap` porque un tooltip de ícono es corto. */
+  .kapi-tip__bubble--multiline {
+    white-space: normal;
+    max-width: 280px;
+    text-wrap: pretty;
+  }
+}
+
+/* Envolviendo un único elemento que nadie estila, el envoltorio no tiene caja: el disparador sigue
+   siendo flex/grid item de su contenedor (ver `tooltipWrapperIsTransparent`). Sólo donde la burbuja
+   va a la top layer: sin popover es `absolute` y necesita al envoltorio como bloque contenedor. Dos
+   clases y `.kapi` (0,3,0) para ganarle al `inline-flex` de la base sin depender del orden. */
+@supports selector(:popover-open) {
+  .kapi .kapi-tip.kapi-tip--contents {
+    display: contents;
+  }
+}
+
+/* Flecha (`arrow`): un triángulo de bordes en el borde de la burbuja que mira al disparador, del
+   color de la burbuja (el token ya trae su override oscuro). Entra en la separación que deja
+   `tooltipAnchor` (10px al costado, 8px arriba/abajo). */
+.kapi .kapi-tip__bubble--arrow::after {
+  --kapi-tip-arrow: 5px;
+  content: "";
+  position: absolute;
+  border: var(--kapi-tip-arrow) solid transparent;
+  pointer-events: none;
+}
+.kapi .kapi-tip[data-side="right"] .kapi-tip__bubble--arrow::after {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="left"] .kapi-tip__bubble--arrow::after {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="top"] .kapi-tip__bubble--arrow::after {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top-color: var(--kapi-tip-bg);
+}
+.kapi .kapi-tip[data-side="bottom"] .kapi-tip__bubble--arrow::after {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-color: var(--kapi-tip-bg);
+}

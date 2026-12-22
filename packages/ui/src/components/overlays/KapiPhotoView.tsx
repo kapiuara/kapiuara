@@ -14,7 +14,7 @@ import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiOverlayPortal } from "./overlayPortal";
-import "./overlays.css";
+import "./KapiPhotoView.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";

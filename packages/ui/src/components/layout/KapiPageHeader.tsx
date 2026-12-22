@@ -8,7 +8,6 @@ import { pageHeaderActionsInView, pageHeaderBox } from "./pageHeaderLogic";
 import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
-import "../navigation/navigation.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";

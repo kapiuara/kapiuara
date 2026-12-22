@@ -1,0 +1,70 @@
+/* ---------- KapiStat (.kapi-statcard y sus partes) ---------- */
+.kapi {
+  .kapi-statcard {
+    padding: 15px var(--kapi-space-9);
+  }
+  .kapi-statcard__v {
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--kapi-ink);
+    margin-top: var(--kapi-space-2);
+  }
+  .kapi-statcard__n {
+    font-size: var(--kapi-fs-xs);
+    margin-top: var(--kapi-space-1);
+  }
+
+  .kapi-statcard--icon {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-7);
+  }
+  .kapi-statcard__body {
+    min-width: 0;
+    flex: 1;
+  }
+  /* Tarjeta de métrica como enlace (`href`/`render`): bloque (un `<a>` es inline) que se estira
+     en la celda de una grilla, con el texto de la tarjeta y no el de los links, y responde al
+     puntero como una card interactiva: sombra de hover y el anillo de foco del sistema. */
+  .kapi-statcard:any-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-statcard--icon:any-link {
+    display: flex;
+  }
+  .kapi-statcard:any-link:hover:not(:active) {
+    box-shadow: var(--kapi-shadow-card-hover);
+  }
+  .kapi-statcard:any-link:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  /* Tarjeta de métrica con una familia propia: sólo tiñe el número, igual que los tonos. */
+  .kapi-statcard--family .kapi-statcard__v {
+    color: var(--kapi-tone);
+  }
+
+  .kapi-statcard--primary .kapi-statcard__v {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-statcard--success .kapi-statcard__v,
+  .kapi-statcard--success .kapi-statcard__n {
+    color: var(--kapi-success);
+  }
+  .kapi-statcard--info .kapi-statcard__v,
+  .kapi-statcard--info .kapi-statcard__n {
+    color: var(--kapi-info);
+  }
+  .kapi-statcard--warning .kapi-statcard__v,
+  .kapi-statcard--warning .kapi-statcard__n {
+    color: var(--kapi-warning);
+  }
+  .kapi-statcard--danger .kapi-statcard__v,
+  .kapi-statcard--danger .kapi-statcard__n {
+    color: var(--kapi-danger);
+  }
+}
