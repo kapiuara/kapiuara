@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.52.1 — 2026-12-22
+
+### Agregado
+
+- **`KapiMatrix narrowLayout="inline"`**: en un contenedor angosto, las opciones de cada fila quedan en una línea con su texto debajo, en vez de una por renglón. Para columnas de texto corto (una escala de 1 a 5), donde la lista triplicaba el alto.
+
+### Arreglado
+
+- `KapiFilterBar` ya no cuenta como filtro un hijo `""`: `{(a || b) && <Boton />}` con textos vacíos dejaba una celda vacía con el alto de un control y una fila en blanco.
+
 ## 2.52.0 — 2026-12-22
 
 ### Agregado

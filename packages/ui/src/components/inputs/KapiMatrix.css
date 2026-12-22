@@ -168,5 +168,30 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    /* `narrowLayout="inline"`: the options of a row share one line (they wrap if they must), each
+       with its text below, like the points of a scale. Short column texts only: the list above is
+       the default because a long text does not fit under a radio. */
+    .kapi-matrix--narrow-inline .kapi-matrix__row {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--kapi-space-2);
+    }
+    .kapi-matrix--narrow-inline .kapi-matrix__rowhead {
+      flex: 0 0 100%;
+    }
+    .kapi-matrix--narrow-inline .kapi-matrix__cell {
+      flex: 1 1 0;
+      min-width: var(--kapi-tap);
+    }
+    .kapi-matrix--narrow-inline .kapi-matrix__cell > .kapi-check {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: var(--kapi-space-1);
+      padding-inline: 0;
+      text-align: center;
+    }
+    .kapi-matrix--narrow-inline .kapi-matrix__optlabel {
+      font-size: var(--kapi-fs-caption);
+    }
   }
 }

@@ -356,3 +356,19 @@ describe("KapiMatrix · field contract", () => {
     expect(screen.getAllByRole("row")[1]!.className).toContain("my-row");
   });
 });
+
+describe("KapiMatrix · narrowLayout", () => {
+  it("stacks the options of each row by default and marks nothing on the root", () => {
+    renderKapi(<KapiMatrix label="Tu opinión" rows={ROWS} columns={COLUMNS} />);
+    expect(screen.getByRole("group", { name: "Tu opinión" })).not.toHaveClass("kapi-matrix--narrow-inline");
+  });
+
+  it('marks the root with narrowLayout="inline" and keeps the same structure and names', async () => {
+    const { container } = renderKapi(
+      <KapiMatrix label="Tu opinión" rows={ROWS} columns={COLUMNS} narrowLayout="inline" />
+    );
+    expect(screen.getByRole("group", { name: "Tu opinión" })).toHaveClass("kapi-matrix--narrow-inline");
+    expect(radio("El precio Bueno")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
