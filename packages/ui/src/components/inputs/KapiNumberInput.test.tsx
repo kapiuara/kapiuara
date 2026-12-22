@@ -353,3 +353,18 @@ describe("KapiNumberInput (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiNumberInput · a bouncing separator key", () => {
+  it("never turns 1234,,50 into 123450: the amount stays at what was readable", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<KapiNumberInput label="Monto" min={0} clamp={false} onChange={onChange} />);
+    const input = field();
+    await user.click(input);
+    await user.keyboard("1234,,50");
+    await user.tab();
+    const values = onChange.mock.calls.map(([value]) => value as number | null);
+    expect(values.every((value) => value === null || value <= 1234)).toBe(true);
+    expect(onChange).toHaveBeenLastCalledWith(1234);
+    expect(input).toHaveValue("1.234,00");
+  });
+});

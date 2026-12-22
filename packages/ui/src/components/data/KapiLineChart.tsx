@@ -127,7 +127,7 @@ export function KapiLineChart({
   const fill = area && shown.length === 1;
   const endpointLabels = shown.length > 1 && shown.length <= ENDPOINT_LABEL_MAX_SERIES;
 
-  const summary = chartSummary(text.kindLine, text, shown.length, categories.length);
+  const summary = chartSummary(text.kindLine, text, shown.length, categories.length, current === "both");
 
   return (
     <div

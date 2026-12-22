@@ -187,10 +187,12 @@
      al lado de su extremo (en una lista vertical, «izquierda y derecha» ya no dicen nada). */
   @container kapi-scale (max-width: 479px) {
     .kapi-scale--stack > .kapi-scale__list {
+      /* La raíz no puede consultarse a sí misma (una regla sobre ella acá adentro no aplica nunca),
+         así que su columna sigue midiendo por contenido: el ancho lo fija la lista, con la unidad
+         del contenedor (la raíz), y la columna lo sigue. Sin esto las barras medían lo que el
+         rótulo de extremo más largo. */
+      inline-size: 100cqi;
       grid-auto-flow: row;
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .kapi-scale--compact.kapi-scale--stack {
       grid-template-columns: minmax(0, 1fr);
     }
     .kapi-scale--stack .kapi-scale__point {
@@ -219,8 +221,7 @@
        (`auto-fill` conserva las columnas vacías). Los rótulos van como en la lista: el inicial
        arriba, junto al primer valor, y el final abajo, al final, junto al último. */
     .kapi-scale--wrap > .kapi-scale__list {
-      /* La raíz no puede consultarse a sí misma, así que su columna sigue midiendo por contenido:
-         el ancho lo fija la lista, con la unidad del contenedor (la raíz), y la columna lo sigue. */
+      /* El ancho lo fija la lista, por lo mismo que en `--stack`. */
       inline-size: 100cqi;
       grid-auto-flow: row;
       grid-template-columns: repeat(auto-fill, minmax(var(--kapi-tap), 1fr));

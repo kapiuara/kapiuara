@@ -140,10 +140,10 @@ export function KapiPieChart({
     cells: [fmtValue(s.value), fmtShare(percents[n] as number)]
   }));
 
-  const summary = `${donut ? text.kindDonut : text.kindPie}. ${text.pieSummary.replace(
-    "{slices}",
-    String(shown.length)
-  )}`;
+  const summary = `${donut ? text.kindDonut : text.kindPie}. ${(current === "both"
+    ? text.pieSummaryInline
+    : text.pieSummary
+  ).replace("{slices}", String(shown.length))}`;
 
   return (
     <div

@@ -24,6 +24,18 @@ const ACUERDO = [
 type Servicio = (typeof SERVICIOS)[number]["id"];
 type Acuerdo = (typeof ACUERDO)[number]["id"];
 
+const AVISOS = [
+  { id: "correo", label: "Avisos por correo" },
+  { id: "sms", label: "Avisos por mensaje" }
+] as const;
+const FRECUENCIA = [
+  { id: "nunca", label: "Nunca" },
+  { id: "a-veces", label: "A veces" },
+  { id: "siempre", label: "Siempre" }
+] as const;
+type Aviso = (typeof AVISOS)[number]["id"];
+type Frecuencia = (typeof FRECUENCIA)[number]["id"];
+
 const PRIORIDADES = [
   { id: "horarios", label: "Ampliar horarios", description: "Atención por la tarde" },
   { id: "turnos", label: "Turnos en línea" },
@@ -49,9 +61,10 @@ const SUMA_ERROR = {
 const AHORA = new Date("2026-03-10T12:00:00");
 const GUARDADO = new Date("2026-03-10T11:58:00");
 
-/** Second batch of survey controls: matrix, ranking, constant sum, save status and diverging results. */
+/** Second batch of survey controls: matrix (both narrow layouts), ranking, constant sum, save status and diverging results. */
 export const SurveyGridsDemo = () => {
   const [matriz, setMatriz] = useState<Partial<Record<Servicio, Acuerdo>>>({ atencion: "4" });
+  const [lectura, setLectura] = useState<Partial<Record<Aviso, Frecuencia>>>({ correo: "siempre" });
   const [orden, setOrden] = useState<Prioridad[]>(["turnos", "horarios", "pagos", "avisos"]);
   const [reparto, setReparto] = useState<Partial<Record<Canal, number>>>({ web: 50, telefono: 30 });
   const motivo = validateConstantSum({ value: reparto, total: 100, required: true });
@@ -74,6 +87,14 @@ export const SurveyGridsDemo = () => {
             onChange={setMatriz}
             invalidRows={["tiempos"]}
             required
+          />
+          {/* Sin `narrowLayout`: en un contenedor angosto queda la lista por defecto, una pregunta por fila. */}
+          <KapiMatrix
+            label="¿Con qué frecuencia lees cada aviso?"
+            rows={AVISOS}
+            columns={FRECUENCIA}
+            value={lectura}
+            onChange={setLectura}
           />
         </KapiStack>
       </DemoCard>

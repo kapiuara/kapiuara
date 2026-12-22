@@ -168,3 +168,20 @@ describe("KapiLineChart y RTL", () => {
     expect(cats).toEqual(MESES);
   });
 });
+
+describe("KapiLineChart: the table next to the chart", () => {
+  it('with `view="both"` the summary points at the table below instead of asking to switch', () => {
+    render({ view: "both" });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAccessibleName(
+      "Gráfico de líneas. 2 series en 3 categorías. Los valores están en la tabla que sigue."
+    );
+  });
+
+  it("the default view keeps the summary that sends to the table view", () => {
+    render();
+    expect(screen.getByRole("img")).toHaveAccessibleName(
+      "Gráfico de líneas. 2 series en 3 categorías. Cambia a la vista de tabla para leer los valores."
+    );
+  });
+});

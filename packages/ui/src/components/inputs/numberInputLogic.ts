@@ -75,6 +75,9 @@ export const sanitizeAmountText = (
   return `${negative ? "-" : ""}${kept.replace(/-/g, "")}`;
 };
 
+/** Parte entera con miles bien formados y un solo tipo de separador: `1.234.567` o `1,234,567`. */
+const THOUSANDS_GROUPS = /^\d{1,3}(?:(?:\.\d{3})+|(?:,\d{3})+)$/;
+
 /**
  * Which of `.` / `,` is the decimal separator of `body` (digits and separators only): `null` when
  * every separator is a thousands separator, `undefined` when the text cannot be an amount.
@@ -118,7 +121,12 @@ export const parseTypedAmount = (
   const sep = decimalSeparatorOf(body, d);
   if (sep === undefined) return undefined;
   const cut = sep === null ? body.length : body.lastIndexOf(sep);
-  const int = body.slice(0, cut).replace(/[.,]/g, "");
+  const whole = body.slice(0, cut);
+  // Un separador en la parte entera sólo vale como miles si los grupos SON de miles (`1.234.567`).
+  // `1234,,50` (una coma que rebota) o `1,2,3` no lo son: leerlos como miles multiplicaba el importe
+  // sin aviso. No es un número todavía, y quien llama conserva el valor que tenía.
+  if (/[.,]/.test(whole) && !THOUSANDS_GROUPS.test(whole)) return undefined;
+  const int = whole.replace(/[.,]/g, "");
   const dec = body.slice(cut + 1);
   const parsed = parseTypedNumber(`${int || "0"}.${dec || "0"}`);
   if (parsed === null) return undefined;

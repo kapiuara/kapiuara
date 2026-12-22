@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.53.1 — 2026-12-22
+
+### Arreglado
+
+- **`KapiNumberInput` ya no multiplica un importe por una coma repetida.** Un separador de un solo tipo repetido se leía siempre como miles, así que `1234,,50` (una tecla que rebota) daba 123450 y `1,2,3` daba 123. Ahora un separador en la parte entera sólo vale como miles si los grupos son de miles (`1.234.567`, `1,234,567`); lo demás no es un número y el campo conserva el último valor legible.
+- `KapiScale stack="narrow"`: las barras apiladas ocupan el ancho de la escala. Medían el del rótulo más largo, porque la regla que lo fijaba estaba sobre la raíz dentro de su propia consulta de contenedor y nunca aplicaba.
+- `KapiLineChart`, `KapiPieChart` y `KapiScatterChart` con `view="both"`: el resumen accesible ya no manda a cambiar a la tabla, que está a la vista. `KapiChartLabels` suma `pieSummaryInline`.
+
+### Interno
+
+- El control de especificidad (`scripts/cssEspecificidad.test.mjs`) lee todas las hojas, no sólo `kapi.css`; dos pruebas de `KapiTable` que pasaban sin comprobar nada ahora afirman sus reglas.
+
 ## 2.53.0 — 2026-12-22
 
 ### Agregado

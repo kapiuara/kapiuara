@@ -146,3 +146,31 @@ describe('decimals "auto"', () => {
     expect(editableAmount(1234, { decimals: "auto" })).toBe("1234");
   });
 });
+
+describe("parseTypedAmount · separators that are not thousands groups", () => {
+  it("does not read a repeated separator as thousands unless the groups are thousands groups", () => {
+    // A bouncing comma key: reading it as thousands multiplied the amount by 100 without notice.
+    expect(parseTypedAmount("1234,,50")).toBeUndefined();
+    expect(parseTypedAmount("1,2,3")).toBeUndefined();
+    expect(parseTypedAmount("1,2,")).toBeUndefined();
+    expect(parseTypedAmount("12..5")).toBeUndefined();
+    expect(parseTypedAmount("1.23.456")).toBeUndefined();
+  });
+
+  it("rejects a malformed thousands part before the decimal separator", () => {
+    expect(parseTypedAmount("1.2,5")).toBeUndefined();
+    expect(parseTypedAmount("12,34.5")).toBeUndefined();
+  });
+
+  it("still reads real thousands groups, typed or pasted", () => {
+    expect(parseTypedAmount("1.234.567")).toBe(1234567);
+    expect(parseTypedAmount("1,234,567")).toBe(1234567);
+    expect(parseTypedAmount("12.345.678,90")).toBe(12345678.9);
+    expect(parseTypedAmount("1,234.50")).toBe(1234.5);
+    expect(parseTypedAmount("1.234,50")).toBe(1234.5);
+    expect(parseTypedAmount("1.234")).toBe(1234);
+    expect(parseTypedAmount("1234,50")).toBe(1234.5);
+    expect(parseTypedAmount(".5")).toBe(0.5);
+    expect(parseTypedAmount("1.234,")).toBe(1234);
+  });
+});

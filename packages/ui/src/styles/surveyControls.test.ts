@@ -77,3 +77,17 @@ it('a compact scale with stack="wrap" wraps into rows of touch-sized boxes only 
   expect(mark?.context).toContain("max-width: 479px");
   expect(mark?.props.get("min-height")?.value).toBe("var(--kapi-tap)");
 });
+
+it('a compact scale with stack="narrow" stacks bars as wide as the scale, not as its longest end label', () => {
+  const rules = read("components/inputs/KapiScale.css");
+  const list = rules.find((r) => r.selector.endsWith(".kapi-scale--stack > .kapi-scale__list"));
+  expect(list?.context).toContain("max-width: 479px");
+  expect(list?.props.get("grid-auto-flow")?.value).toBe("row");
+  // The root's column is sized by content: the list takes the container width and the column follows.
+  expect(list?.props.get("inline-size")?.value).toBe("100cqi");
+  // An element cannot query itself: a rule on the root inside its own container query never applies.
+  const selfQueries = rules.filter(
+    (r) => r.context.includes("@container kapi-scale") && /^\.kapi \.kapi-scale[a-z.-]*$/.test(r.selector)
+  );
+  expect(selfQueries.map((r) => r.selector)).toEqual([]);
+});
