@@ -72,6 +72,49 @@ describe("orderFormSteps", () => {
     expect(byQuestion.slice(3).map((s) => s.questionIds[0])).toEqual(bySection[1]?.questionIds);
   });
 
+  it("keeps info blocks in place and moves only the questions around them", () => {
+    const ids = ["intro", "m1", "m2", "nota", "m3", "m4", "m5", "cierre"];
+    const withInfo: KapiQuestionnaire = {
+      schemaVersion: 1,
+      title: "t",
+      sections: [
+        {
+          id: "mezclada",
+          title: "Mezclada",
+          shuffleQuestions: true,
+          questions: ids.map((id) =>
+            id.startsWith("m")
+              ? { id, type: "short_text" as const, title: id }
+              : { id, type: "info" as const, title: id }
+          )
+        }
+      ]
+    };
+    const steps = [step("mezclada", ids)];
+    const orders = new Set<string>();
+    for (const seed of ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]) {
+      const order = orderFormSteps(steps, withInfo, seed, "section")[0]?.questionIds ?? [];
+      expect([order[0], order[3], order[7]]).toEqual(["intro", "nota", "cierre"]);
+      expect([...order].sort()).toEqual([...ids].sort());
+      const byQuestion = orderFormSteps(
+        ids.map((id) => step("mezclada", [id])),
+        withInfo,
+        seed,
+        "question"
+      );
+      expect(byQuestion.map((s) => s.questionIds[0])).toEqual(order);
+      orders.add(order.join(","));
+    }
+    expect(orders.size).toBeGreaterThan(3);
+  });
+
+  it("a section without info blocks keeps the order each seed already had", () => {
+    // Si este valor cambia, quien vuelve a un cuestionario a medias lo encuentra en otro orden.
+    expect(orderFormSteps(SECTION_STEPS, QUESTIONNAIRE, "p1", "section")[1]?.questionIds.join(",")).toBe(
+      "m3,m4,m2,m5,m1,m6"
+    );
+  });
+
   it("no modifica los pasos que recibe", () => {
     const copy = structuredClone(SECTION_STEPS);
     orderFormSteps(SECTION_STEPS, QUESTIONNAIRE, "p1", "section");

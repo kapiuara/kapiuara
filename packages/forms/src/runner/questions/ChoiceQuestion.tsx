@@ -13,8 +13,14 @@ import {
   valueToMultipleChoice,
   valueToSingleChoice
 } from "../valueLogic";
-import { orderOptions } from "./optionsLogic";
+import { limitCodePoints, orderOptions } from "./optionsLogic";
 import type { QuestionProps } from "./types";
+
+/**
+ * El texto de «Otro» con el largo que admite el evaluador. No va como `maxLength` del campo: el
+ * nativo cuenta unidades UTF-16 y el evaluador puntos de código, así que cortaría un texto válido.
+ */
+const limitOther = (text: string): string => limitCodePoints(text, KAPI_FORM_MAX_SHORT_TEXT);
 
 const toCards = (
   options: readonly KapiFormOption[],
@@ -57,12 +63,13 @@ export const SingleChoiceQuestion = ({
       {...(question.other === true && {
         other: {
           label: text(question.otherLabel) || labels.other,
-          fieldLabel: labels.otherField,
-          maxLength: KAPI_FORM_MAX_SHORT_TEXT
+          fieldLabel: labels.otherField
         }
       })}
       otherText={otherText}
-      onOtherTextChange={(next) => onChange(singleChoiceToValue(KAPI_CHOICE_OTHER, next, KAPI_CHOICE_OTHER))}
+      onOtherTextChange={(next) =>
+        onChange(singleChoiceToValue(KAPI_CHOICE_OTHER, limitOther(next), KAPI_CHOICE_OTHER))
+      }
       value={valueToSingleChoice(value, KAPI_CHOICE_OTHER)}
       onChange={(choice) => onChange(singleChoiceToValue(choice, otherText, KAPI_CHOICE_OTHER))}
     />
@@ -116,10 +123,11 @@ export const DropdownQuestion = ({
           label={labels.otherField}
           disabled={disabled}
           invalid={error !== undefined}
-          maxLength={KAPI_FORM_MAX_SHORT_TEXT}
           value={value?.other ?? ""}
           onChange={(event) =>
-            onChange(singleChoiceToValue(KAPI_FORM_OTHER_ID, event.target.value, KAPI_FORM_OTHER_ID))
+            onChange(
+              singleChoiceToValue(KAPI_FORM_OTHER_ID, limitOther(event.target.value), KAPI_FORM_OTHER_ID)
+            )
           }
         />
       )}
@@ -160,14 +168,15 @@ export const MultipleChoiceQuestion = ({
       {...(question.other === true && {
         other: {
           label: text(question.otherLabel) || labels.other,
-          fieldLabel: labels.otherField,
-          maxLength: KAPI_FORM_MAX_SHORT_TEXT
+          fieldLabel: labels.otherField
         }
       })}
       {...(question.min !== undefined && { min: question.min })}
       {...(question.max !== undefined && { max: question.max })}
       otherText={otherText}
-      onOtherTextChange={(next) => onChange(multipleChoiceToValue(chosen, next, KAPI_CHOICE_OTHER))}
+      onOtherTextChange={(next) =>
+        onChange(multipleChoiceToValue(chosen, limitOther(next), KAPI_CHOICE_OTHER))
+      }
       value={chosen}
       onChange={(ids) => onChange(multipleChoiceToValue(ids, otherText, KAPI_CHOICE_OTHER))}
     />
