@@ -130,7 +130,8 @@ export const parseTypedAmount = (
   const clean = sanitizeAmountText(text, { allowNegative: true });
   const body = clean.replace("-", "");
   if (!/\d/.test(body)) return undefined;
-  const sep = decimalSeparatorOf(body, d, groupSeparatorOf(locale));
+  // Sólo `"auto"` consulta el locale: con decimales fijos la regla de siempre no cambia.
+  const sep = decimalSeparatorOf(body, d, decimals === "auto" ? groupSeparatorOf(locale) : "");
   if (sep === undefined) return undefined;
   const cut = sep === null ? body.length : body.lastIndexOf(sep);
   const whole = body.slice(0, cut);

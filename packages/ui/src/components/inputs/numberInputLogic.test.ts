@@ -211,5 +211,8 @@ describe('decimals "auto" · the group separator of the locale followed by three
     expect(parseTypedAmount("1.234", { decimals: 2, locale: "en" })).toBe(1234);
     expect(parseTypedAmount("1,234", { decimals: 2, locale: "es-AR" })).toBe(1234);
     expect(parseTypedAmount("1.234", { decimals: 3, locale: "en" })).toBe(1.234);
+    expect(parseTypedAmount("1.234", { decimals: 3, locale: "es-AR" })).toBe(1.234);
+    expect(parseTypedAmount("1.234", { decimals: 4 })).toBe(1.234);
+    expect(parseTypedAmount("1,234", { decimals: 3, locale: "en" })).toBe(1.234);
   });
 });
