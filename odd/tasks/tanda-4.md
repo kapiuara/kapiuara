@@ -15,11 +15,11 @@ Objective: close the gaps the questionnaire runner found in `@kapiuara/ui`, the 
 
 ## Tasks
 
-- [ ] T1 S1–S3 — delegated (parallel writers, disjoint surfaces)
-- [ ] T2 S4 — delegated (parallel)
-- [ ] T3 S5 — delegated (parallel)
-- [ ] T4 S7 + integration, release ui 2.53.0 — inline
-- [ ] T5 S6 + S8, release forms 0.2.0 — delegated after T3 (same files; context backstop)
+- [x] T1 S1–S3 — delegated (parallel writers, disjoint surfaces)
+- [x] T2 S4 — delegated (parallel)
+- [x] T3 S5 — delegated (parallel)
+- [x] T4 integration and release ui 2.53.0 — inline (S7: only the filter zone assertion; the CSS clean-ups stay open)
+- [x] T5 S6 + S8, release forms 0.2.0 — delegated after T3 (same files; context backstop)
 
 ## Log
 
@@ -28,3 +28,4 @@ Objective: close the gaps the questionnaire runner found in `@kapiuara/ui`, the 
 - L3 (2026-12-22, consumer session): its Go evaluator passes the 93 translated cases; it asks for S8 before replacing its screens. New props make the forms release a minor (0.2.0); the results feature moves to 0.3.
 - L4 (2026-12-22): T1–T3 done and released as ui 2.53.0 (PR 250, commits `598b5c86`, `0d582938`, `290156e3`). S5(b): the Go reference also returns `obligatoria` on re-evaluation, so the behavior stays and the spec was rewritten. S7 only partly done (filter zone assertion); the CSS clean-ups stay open and move to a later batch. RDD: the ui candidate was refused by size; the forms 0.2.0 candidate (28 files) was reviewed and approved with five warnings.
 - L5 (2026-12-22): independent verifier on forms 0.2.0 at `26f67064`: one blocker (dismissed API errors resurface while a resubmit is in flight) plus advisories; one correction batch delegated covering the blocker, the five review warnings and the realistic advisories (late draft with a URL step, buttons moving more than one step, `submitError=""`, two alerts, files over `maxFiles`, null error entries, README scope of the template check and the CHANGELOG link).
+- L6 (2026-12-22): correction batch `7f239af0`; verifier recheck: blocker fixed (nothing moves while a resubmit is in flight; an identical second 422 still shows), advisories fixed or documented, 0.1.0 runner tests 23/23, package suite 621. Known limit, documented in the README: an app that never empties `errors` sees the old ones again after a successful submit if the runner stays mounted.
