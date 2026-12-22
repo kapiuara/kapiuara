@@ -1,5 +1,4 @@
 import type { KapiClassNames } from "../slotCatalog";
-import { AlertTriangle } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -15,16 +14,21 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
 import { CHOICE_LIST_SLOTS } from "./choiceListSlots";
-import { FIELD_SLOTS } from "./fieldSlots";
 import {
   KAPI_CHOICE_OTHER,
   choiceLimitReached,
   toggleChoice,
   type KapiChoiceOtherId
 } from "./choiceListLogic";
-import { assignRef, focusLeaves, joinIds, resolveFieldMessage } from "./fieldLogic";
+import {
+  assignRef,
+  focusLeaves,
+  joinIds,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { present } from "./inputLogic";
-import { helpClasses } from "./KapiField";
+import { fieldMessages, helpClasses } from "./KapiField";
 import { KapiCheckCard } from "./KapiCheckCard";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiInput } from "./KapiInput";
@@ -80,6 +84,10 @@ export type KapiChoiceListOther = {
   label?: ReactNode;
   /** Placeholder del campo de texto. */
   placeholder?: string | undefined;
+  /** Etiqueta visible del campo de texto. Sin ella el campo se nombra con el rótulo de la opción, sin etiqueta a la vista. */
+  fieldLabel?: ReactNode | undefined;
+  /** Máximo de caracteres del campo de texto. */
+  maxLength?: number | undefined;
 };
 
 /** Elección única (`multiple` omitido o `false`). */
@@ -96,6 +104,8 @@ export type KapiChoiceListSingleProps<Id extends string = string> = {
   min?: undefined;
   /** Sólo con `multiple`. */
   max?: undefined;
+  /** Sólo con `multiple`. */
+  maxBehavior?: undefined;
 };
 
 /** Elección múltiple (`multiple`). */
@@ -115,6 +125,13 @@ export type KapiChoiceListMultiProps<Id extends string = string> = {
   min?: number | undefined;
   /** Máximo de elecciones: al llegar, las demás opciones quedan deshabilitadas y una línea lo dice. */
   max?: number | undefined;
+  /**
+   * Qué hace el control con `max`: `block` deshabilita las demás opciones al llegar y agrega la línea
+   * «Elige hasta N»; `allow` no bloquea ni agrega la línea, y la validación queda en la app
+   * (`validateChoice` sigue devolviendo `too-many`).
+   * @default "block"
+   */
+  maxBehavior?: "block" | "allow" | undefined;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<fieldset>`. */
@@ -145,10 +162,22 @@ export type KapiChoiceListBaseProps<Id extends string = string> = Omit<
   /** Ayuda bajo las opciones. */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo las opciones, `above` entre la leyenda y las opciones. El mensaje
+   * de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"` ni región viva: sigue atado al grupo por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Columnas de tarjetas; a ancho angosto bajan a una. @default 1 */
   columns?: 1 | 2 | 3 | undefined;
   /** Se llama cuando el foco sale del grupo entero (moverse entre opciones no cuenta). */
@@ -174,7 +203,8 @@ const asList = (value: Stored): readonly string[] =>
  * Elección única o múltiple en tarjetas tocables (`KapiCheckCard`), dentro de un `<fieldset>` con
  * leyenda. Con `other` suma «Otro» y su campo de texto; con `multiple` acepta `min`/`max`; cada
  * opción puede llevar una imagen con `alt`. La validación (`required`, `min`, «Otro» vacío) la
- * resuelve `validateChoice`: el control no bloquea al elegir, salvo el máximo.
+ * resuelve `validateChoice`: el control no bloquea al elegir, salvo el máximo (y ni eso con
+ * `maxBehavior="allow"`).
  */
 export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceListProps<Id>) => {
   const {
@@ -185,6 +215,7 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
     onChange,
     min: _min,
     max,
+    maxBehavior = "block",
     other,
     otherText: otherTextProp,
     defaultOtherText,
@@ -195,7 +226,9 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
     required = false,
     label,
     help,
+    helpPosition,
     error,
+    errorAnnounce,
     columns = 1,
     onBlur,
     labels,
@@ -223,7 +256,9 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
   });
 
   const chosen = asList(value);
-  const atMax = multiple && choiceLimitReached(chosen.length, max);
+  // With `maxBehavior="allow"` the control ignores the limit: the app validates it.
+  const enforcedMax = maxBehavior === "allow" ? undefined : max;
+  const atMax = multiple && choiceLimitReached(chosen.length, enforcedMax);
   const otherChosen = other !== undefined && other !== false && chosen.includes(KAPI_CHOICE_OTHER);
 
   // Foco al campo de «Otro» sólo cuando lo eligió la persona, no al montar con un valor inicial.
@@ -241,7 +276,7 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
       setValue(id);
       return;
     }
-    const next = toggleChoice(chosen, id, max);
+    const next = toggleChoice(chosen, id, enforcedMax);
     if (next === chosen) return;
     if (id === KAPI_CHOICE_OTHER && next.includes(id)) focusOther.current = true;
     setValue(next as string[]);
@@ -255,9 +290,19 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
   } = resolveFieldMessage(error, help, invalid, undefined);
   const helpId = present(message) ? `${baseId}-help` : undefined;
   const descriptionId = present(description) ? `${baseId}-desc` : undefined;
-  const hintId = multiple && max !== undefined ? `${baseId}-hint` : undefined;
+  const hintId = multiple && enforcedMax !== undefined ? `${baseId}-hint` : undefined;
   // Los radios se agrupan por `name` (flechas, un solo tab stop): sin `name` se usa uno propio.
   const groupName = name ?? (multiple ? undefined : `${baseId}-choice`);
+  const { above, below } = fieldMessages({
+    message,
+    description,
+    status,
+    helpId,
+    descriptionId,
+    hasError: present(error),
+    helpPosition,
+    errorAnnounce
+  });
 
   const otherConfig = typeof other === "object" ? other : {};
   const otherLabel = otherConfig.label === undefined ? tx.other : otherConfig.label;
@@ -290,19 +335,10 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
       disabled={disabled}
       aria-describedby={joinIds(describedBy, hintId, descriptionId, helpId)}
       onBlur={handleBlur}
-      legend={
-        label == null ? undefined : (
-          <>
-            {label}
-            {required && (
-              <span {...slot(FIELD_SLOTS, "required")} aria-hidden="true">
-                {"*"}
-              </span>
-            )}
-          </>
-        )
-      }
+      legend={label}
+      required={required}
     >
+      {above}
       <div {...slot(CHOICE_LIST_SLOTS, "options", classNames)}>
         {entries.map((option) => {
           const on = chosen.includes(option.id);
@@ -336,7 +372,10 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
                 <div {...slot(CHOICE_LIST_SLOTS, "other", classNames)}>
                   <KapiInput
                     ref={otherInputRef}
-                    aria-label={otherName}
+                    {...(present(otherConfig.fieldLabel)
+                      ? { label: otherConfig.fieldLabel }
+                      : { "aria-label": otherName })}
+                    {...(otherConfig.maxLength === undefined ? {} : { maxLength: otherConfig.maxLength })}
                     {...(name === undefined ? {} : { name: `${name}-other` })}
                     value={otherText}
                     onChange={(event) => setOtherText(event.target.value)}
@@ -351,22 +390,12 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
           );
         })}
       </div>
-      {hintId !== undefined && max !== undefined && (
+      {hintId !== undefined && enforcedMax !== undefined && (
         <span id={hintId} {...slot(CHOICE_LIST_SLOTS, "hint", classNames, helpClasses(undefined))}>
-          {tx.max(max)}
+          {tx.max(enforcedMax)}
         </span>
       )}
-      {descriptionId !== undefined && (
-        <span id={descriptionId} className={helpClasses(undefined)}>
-          {description}
-        </span>
-      )}
-      {helpId !== undefined && (
-        <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
-          {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-          {message}
-        </span>
-      )}
+      {below}
     </KapiFieldset>
   );
 };

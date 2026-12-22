@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   filterBarChildActive,
+  filterBarGridRows,
+  filterBarGridVisible,
   filterBarGroupWidth,
   filterBarOverflow,
+  filterBarPlan,
   filterBarLeadRest,
   filterBarPriority,
   filterBarPhoneActions,
@@ -213,5 +216,156 @@ describe("filterBarSettle: una vez por ancho, sin oscilar", () => {
     expect(filterBarSettle(state.latch, 1000, loose).layout).toEqual(loose);
     // Medio píxel no es otro ancho (redondeo del navegador).
     expect(filterBarSettle(state.latch, 700.4, loose).layout).toEqual(tight);
+  });
+});
+
+/*
+ * 2.51.0, «nunca esconder 1 o 2 cosas»: a row that left one filter over drew «Más filtros» for it.
+ * `filterBarPlan` is the whole decision of the row: what fits, what the toggle may hold (`minOverflow`)
+ * and whether the row wraps instead. A group (a date range) is ONE unit that holds several filters.
+ */
+describe("filterBarPlan: overflow never hides fewer than `minOverflow` filters", () => {
+  // Reserved 256 + 140, toggle 120, gaps 8, six filters of 100.
+  const six = { ...base, items: [100, 100, 100, 100, 100, 100], minOverflow: 3 };
+  // k filters and the toggle: 396 + 100k + 8(k-1) + 120 + 3*8 = 532 + 108k. All six, no toggle: 1052.
+  it("everything fits: nothing hidden, no wrap", () => {
+    expect(filterBarPlan({ ...six, available: 1052 })).toEqual({ visible: 6, wrap: false, tight: false });
+  });
+
+  // A last filter wider than the toggle (200): all six need 1152; five and the toggle, 1072.
+  const wideLast = { ...six, items: [100, 100, 100, 100, 100, 200], available: 1100 };
+  it("1 left over: none hidden, the row wraps", () => {
+    expect(filterBarVisibleCount(wideLast)).toBe(5);
+    expect(filterBarPlan(wideLast)).toEqual({ visible: 6, wrap: true, tight: false });
+  });
+
+  it("2 left over: none hidden, the row wraps", () => {
+    const input = { ...six, available: 970 };
+    expect(filterBarVisibleCount(input)).toBe(4);
+    expect(filterBarPlan(input)).toEqual({ visible: 6, wrap: true, tight: false });
+  });
+
+  it("3 left over: the 3 are hidden", () => {
+    const input = { ...six, available: 860 };
+    expect(filterBarVisibleCount(input)).toBe(3);
+    expect(filterBarPlan(input)).toEqual({ visible: 3, wrap: false, tight: false });
+  });
+
+  it("a group at the boundary moves whole, and counts the filters it holds", () => {
+    // Three filters, a date range (one unit of 208 that holds two fields) and one more filter. The
+    // first field of the range alone would fit; the unit does not, so both fields go behind the toggle.
+    const input = { ...six, items: [100, 100, 100, 208, 100], sizes: [1, 1, 1, 2, 1], available: 970 };
+    expect(filterBarVisibleCount(input)).toBe(3);
+    // Range (2) + the last filter (1) = 3 hidden: allowed.
+    expect(filterBarPlan(input)).toEqual({ visible: 3, wrap: false, tight: false });
+    // Only the range left over: 2 filters, so it stays in view and the row wraps.
+    const tail = { ...six, items: [100, 100, 100, 208], sizes: [1, 1, 1, 2], available: 940 };
+    expect(filterBarVisibleCount(tail)).toBe(3);
+    expect(filterBarPlan(tail)).toEqual({ visible: 4, wrap: true, tight: false });
+  });
+
+  it("the filters already behind the toggle (`more`) count: the panel is the same one", () => {
+    // One left over and two in `more`: the panel holds three, so the one may hide.
+    const input = { ...six, available: 1100, toggleAlways: true, extra: 2 };
+    expect(filterBarVisibleCount(input)).toBe(5);
+    expect(filterBarPlan(input)).toEqual({ visible: 5, wrap: false, tight: false });
+    expect(filterBarPlan({ ...input, extra: 1 })).toEqual({ visible: 6, wrap: true, tight: false });
+  });
+
+  it("`minOverflow: 1` is the row of before: one filter left over hides", () => {
+    expect(filterBarPlan({ ...wideLast, minOverflow: 1 })).toEqual({ visible: 5, wrap: false, tight: false });
+  });
+
+  it("a kept (active) lead filter that does not fit makes the row tight, unless too few would hide", () => {
+    // Nothing fits (available 500): four filters, the first one kept → three hidden, tight.
+    const four = { ...six, items: [100, 100, 100, 100], available: 500, keep: 1 };
+    expect(filterBarPlan(four)).toEqual({ visible: 1, wrap: false, tight: true });
+    // Three filters: keeping one would hide two → all stay, wrapped, and the search keeps its minimum.
+    expect(filterBarPlan({ ...four, items: [100, 100, 100] })).toEqual({
+      visible: 3,
+      wrap: true,
+      tight: false
+    });
+    // The only filter is the kept one: nothing hides, the search yields (the row of before).
+    expect(filterBarPlan({ ...four, items: [100] })).toEqual({ visible: 1, wrap: false, tight: true });
+  });
+
+  it("before wrapping, the search yields its minimum: fits tight → one line, no toggle", () => {
+    // One filter of 238, the docked tools (132) and two actions (108 + 150) beside a search of 256:
+    // 256 + 238 + 132 + 108 + 150 + 4 gaps = 916 does not fit in 816, and the toggle (120) in place of
+    // the filter does. With the search at 128 the row needs 788: every filter stays, on ONE line.
+    const docked = { ...six, reserved: [256, 132, 108, 150], items: [238], available: 816, searchYield: 128 };
+    expect(filterBarVisibleCount(docked)).toBe(0);
+    expect(filterBarPlan(docked)).toEqual({ visible: 1, wrap: false, tight: true });
+    // Without a search to yield (or one already at its floor) the row wraps, as before.
+    expect(filterBarPlan({ ...docked, searchYield: 0 })).toEqual({ visible: 1, wrap: true, tight: false });
+  });
+
+  it("does not fit even with the search yielding → the row wraps, the search keeps its minimum", () => {
+    const docked = { ...six, reserved: [256, 132, 108, 150], items: [238], available: 780, searchYield: 128 };
+    expect(filterBarPlan(docked)).toEqual({ visible: 1, wrap: true, tight: false });
+    // Exactly the tight width fits.
+    expect(filterBarPlan({ ...docked, available: 788 })).toEqual({ visible: 1, wrap: false, tight: true });
+  });
+
+  it("the search never yields to hide fewer filters: with enough left over they hide as before", () => {
+    const input = { ...six, available: 860, searchYield: 128 };
+    expect(filterBarPlan(input)).toEqual({ visible: 3, wrap: false, tight: false });
+  });
+
+  it("without a measure every filter stays, unwrapped", () => {
+    expect(filterBarPlan({ ...six, available: 0 })).toEqual({ visible: 6, wrap: false, tight: false });
+  });
+});
+
+describe("filterBarGridRows", () => {
+  it("fills the columns row by row", () => {
+    expect(filterBarGridRows(4, [1, 1, 1, 1])).toBe(1);
+    expect(filterBarGridRows(4, [1, 1, 1, 1, 1])).toBe(2);
+    expect(filterBarGridRows(4, [])).toBe(0);
+  });
+
+  it("a cell of two columns that does not fit at the end of a row starts the next one", () => {
+    // Row 1: three cells and a hole; row 2: the range.
+    expect(filterBarGridRows(4, [1, 1, 1, 2])).toBe(2);
+    // A span wider than the grid is the whole row.
+    expect(filterBarGridRows(1, [2, 1])).toBe(2);
+  });
+});
+
+describe("filterBarGridVisible: «Más filtros» only when the filters pass two rows", () => {
+  const grid = { columns: 4, pinned: [1], items: [1, 1, 1, 1, 1, 1, 1], maxRows: 2, minOverflow: 3 };
+
+  it("two rows or fewer: every filter in view", () => {
+    // One pinned and seven filters are eight cells: two rows of four.
+    expect(filterBarGridVisible(grid)).toBe(7);
+    expect(filterBarGridVisible({ ...grid, items: [1, 1] })).toBe(2);
+  });
+
+  it("1 or 2 past the second row stay in view (a third row)", () => {
+    expect(filterBarGridVisible({ ...grid, items: Array(8).fill(1) })).toBe(8);
+    expect(filterBarGridVisible({ ...grid, items: Array(9).fill(1) })).toBe(9);
+  });
+
+  it("3 past the second row hide", () => {
+    expect(filterBarGridVisible({ ...grid, items: Array(10).fill(1) })).toBe(7);
+  });
+
+  it("a range of two columns at the boundary moves whole", () => {
+    // Pinned + six filters = seven cells; the range needs two and only one is left in row 2.
+    const input = { ...grid, items: [1, 1, 1, 1, 1, 1, 2, 1], sizes: [1, 1, 1, 1, 1, 1, 2, 1] };
+    expect(filterBarGridVisible(input)).toBe(6);
+  });
+
+  it("the active filters keep their cell first, and the hidden ones in `more` count", () => {
+    // Ten filters, the last one active: it stays and the three before it hide.
+    const priority = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+    expect(filterBarGridVisible({ ...grid, items: Array(10).fill(1), priority })).toBe(7);
+    // One past the second row and two already in `more`: three in the panel.
+    expect(filterBarGridVisible({ ...grid, items: Array(8).fill(1), extra: 2 })).toBe(7);
+  });
+
+  it("without a measure (no columns) every filter stays", () => {
+    expect(filterBarGridVisible({ ...grid, columns: 0, items: Array(20).fill(1) })).toBe(20);
   });
 });

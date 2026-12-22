@@ -179,12 +179,18 @@ export const clusterProps = ({
  * Sin ninguno: `undefined` (el CSS aplica un `min` por defecto).
  */
 /**
- * Ancho mínimo con nombre de la tarjeta que se repite en un `KapiGrid`: `sm` 220px (una tarjeta
- * chica, el default), `md` 280px (una tarjeta con texto), `lg` 340px (una tarjeta con contenido).
+ * Ancho mínimo con nombre de la tarjeta que se repite en un `KapiGrid`: `xs` 160px (una cifra con
+ * su rótulo: cinco entran en una fila de 960px), `sm` 220px (una tarjeta chica, el default), `md`
+ * 280px (una tarjeta con texto), `lg` 340px (una tarjeta con contenido). Cada paso suma 60px.
  */
-export type KapiGridMin = "sm" | "md" | "lg";
+export type KapiGridMin = "xs" | "sm" | "md" | "lg";
 
-const GRID_MIN: Readonly<Record<KapiGridMin, string>> = { sm: "220px", md: "280px", lg: "340px" };
+const GRID_MIN: Readonly<Record<KapiGridMin, string>> = {
+  xs: "160px",
+  sm: "220px",
+  md: "280px",
+  lg: "340px"
+};
 
 export const gridColumns = (
   cols?: number,

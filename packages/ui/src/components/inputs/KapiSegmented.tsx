@@ -60,17 +60,27 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
 > & {
   /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
   items: readonly KapiSegmentedItem<Id>[];
-  /** `id` de la opción seleccionada; con él, el control es controlado. */
-  value?: NoInfer<Id> | undefined;
-  /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
-  defaultValue?: NoInfer<Id> | undefined;
-  /** Se llama con el `id` de la opción elegida. */
-  onChange?: ((id: Id) => void) | undefined;
+  /**
+   * `id` de la opción seleccionada; con él, el control es controlado. `null` es «ninguna elegida» (una
+   * pregunta sin responder): ningún radio queda marcado, la pastilla no se ve y la primera opción
+   * elegible entra al orden de tabulación.
+   */
+  value?: NoInfer<Id> | null | undefined;
+  /**
+   * Valor inicial sin controlar (sin `value`): el control guarda la elección. `null` arranca sin ninguna
+   * elegida; sin ninguno de los dos arranca en la primera opción.
+   */
+  defaultValue?: NoInfer<Id> | null | undefined;
+  /**
+   * Se llama con el `id` de la opción elegida. Nunca recibe `null`: una opción elegida no se puede
+   * desmarcar. Acepta el setter de un `useState<Id | null>(null)` sin conversiones.
+   */
+  onChange?: ((id: NoInfer<Id>) => void) | undefined;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: KapiSegmentedVariant | undefined;
   /**
    * Name for native forms: renders an `<input type="hidden">` with the selected `id`. With `disabled` the
-   * value is not submitted (like a disabled native field).
+   * value is not submitted (like a disabled native field). With nothing selected (`null`) it submits `""`.
    */
   name?: string | undefined;
   /** Fires when focus leaves the group as a whole (moving between options does not count). */
@@ -108,7 +118,8 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
 
 /**
  * Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex,
- * flechas con vuelta, Home/End; la flecha marca y enfoca). Un ítem activo con `activeTone` usa ese color (vía `data-color`).
+ * flechas con vuelta, Home/End; la flecha marca y enfoca). Con `value` o `defaultValue` en `null` arranca
+ * sin ninguna opción elegida, y la persona elige pero no puede desmarcar. Un ítem activo con `activeTone` usa ese color (vía `data-color`).
  * En variante `icon` cada tab muestra su label en un tooltip al hover.
  * Dentro de un `KapiField` toma id, nombre (`aria-labelledby`), ayuda, `aria-invalid` y `aria-required`.
  */
@@ -158,10 +169,12 @@ export const KapiSegmented = <Id extends string | number = string>({
     labelable: false,
     ariaLabel
   });
-  const [value, setValue, , resetValue] = useControllableState<Id | undefined>(
+  // `null` is a real state ("nothing selected"), so only `undefined` falls back to the first option.
+  // The write type is `Id`: the person picks an option, never "none".
+  const [value, setValue, , resetValue] = useControllableState<Id | null | undefined, Id>(
     valueProp,
-    () => defaultValue ?? items[0]?.id,
-    onChange as ((id: Id | undefined) => void) | undefined
+    () => (defaultValue === undefined ? items[0]?.id : defaultValue),
+    onChange
   );
   const formResetRef = useFormReset(resetValue);
 
@@ -289,7 +302,7 @@ export const KapiSegmented = <Id extends string | number = string>({
         <input
           type="hidden"
           name={name}
-          value={value === undefined ? "" : String(value)}
+          value={value == null ? "" : String(value)}
           disabled={disabled || undefined}
         />
       )}

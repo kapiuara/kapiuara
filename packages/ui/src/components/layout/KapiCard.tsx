@@ -125,6 +125,13 @@ export type KapiCardProps = DivProps & {
    */
   nested?: boolean | undefined;
   /**
+   * Ocupa el alto que le deja su padre (una `KapiStack fill`, un `KapiTabPanel fill`) y lo pasa a
+   * su contenido: el cuerpo queda como columna con alto acotado, así un hijo con `fill` (una
+   * `KapiTable`) scrollea adentro de la card en vez de estirar la página. El padre tiene que tener
+   * alto. Default `false`.
+   */
+  fill?: boolean | undefined;
+  /**
    * Marca la card con un tono, para una card que dice algo de su estado (una deuda, un trámite
    * rechazado). Cómo se dibuja lo elige `toneMark` (por defecto, un punto de estado). Es sólo el
    * aspecto: el estado también tiene que estar en el contenido (un `KapiBadge`, el texto).
@@ -169,6 +176,7 @@ export function KapiCard({
   selected = false,
   bordered = false,
   nested = false,
+  fill = false,
   tone,
   toneMark,
   className,
@@ -199,7 +207,18 @@ export function KapiCard({
       CARD_SLOTS,
       "root",
       classNames,
-      cardClasses({ flush, responsive, interactive, selected, bordered, nested, tone, toneMark, className })
+      cardClasses({
+        flush,
+        responsive,
+        interactive,
+        selected,
+        bordered,
+        nested,
+        fill,
+        tone,
+        toneMark,
+        className
+      })
     )
   };
   return renderSlot(render, propias, { ref, children: content }, (props) => <div {...props} />);

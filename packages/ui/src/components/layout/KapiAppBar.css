@@ -5,6 +5,7 @@
 .kapi {
   .kapi-appbar {
     --kapi-appbar-h: calc(var(--kapi-ctl-h-lg) + var(--kapi-space-8));
+    --kapi-appbar-yield: 1000000;
     box-sizing: border-box;
     display: flex;
     /* No `height: 100%`: the bar measures its content (at least `--kapi-appbar-h`). Stretched to its
@@ -37,6 +38,27 @@
     align-items: center;
     gap: var(--kapi-space-2);
   }
+  /* El final cede cuando la fila no entra (2.51.0). Con `flex: none` no cedía nunca, así que todo lo
+     que faltaba salía de la búsqueda: a 400px quedaba en 4px y su botón de 44px terminaba tapado por
+     las herramientas. Ahora la búsqueda tiene piso (abajo) y lo que falta lo absorbe este grupo:
+     las herramientas bajan de renglón al final, como las acciones de una card, y la barra crece
+     (mide su contenido, con `--kapi-appbar-h` como mínimo).
+     CEDE ÚLTIMO, y eso lo da `--kapi-appbar-yield`: la navegación y la búsqueda encogen con ese
+     factor y este grupo con 1, así mientras a ellas les quede de dónde ceder a este grupo le toca
+     una fracción que no llega a un píxel. Con el mismo factor para todos, el reparto es
+     proporcional y las herramientas bajaban de renglón con la búsqueda todavía ancha (medido a
+     400px: búsqueda de 98px y herramientas en cuatro renglones). */
+  .kapi-appbar__end,
+  .kapi-appbar__actions,
+  .kapi-appbar__account {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .kapi-appbar__end,
+  .kapi-appbar__actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 
   .kapi-appbar__brand {
     display: flex;
@@ -67,19 +89,20 @@
      adentro: por defecto lo estira (el `KapiNav`); `center` centra unas migas o un texto suelto. */
   .kapi-appbar__nav {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 var(--kapi-appbar-yield) auto;
     align-self: stretch;
     align-items: var(--kapi-appbar-nav-align, stretch);
     min-width: 0;
   }
 
-  /* `search`: antes de las herramientas, con un tope de ancho; encoge si falta lugar. Sin `nav`, la
-     empuja al final el `margin-inline-start: auto`, como a las herramientas. */
+  /* `search`: antes de las herramientas, con un tope de ancho; encoge si falta lugar, pero nunca por
+     debajo de su botón: en un teléfono `KapiSearchTrigger` es un botón de `--kapi-tap` de ancho. Sin
+     `nav`, la empuja al final el `margin-inline-start: auto`, como a las herramientas. */
   .kapi-appbar__search {
     display: flex;
     align-items: center;
-    flex: 0 1 var(--kapi-appbar-search-width, 32rem);
-    min-width: 0;
+    flex: 0 var(--kapi-appbar-yield) var(--kapi-appbar-search-width, 32rem);
+    min-width: var(--kapi-tap);
     margin-inline-start: auto;
   }
   .kapi-appbar__search + .kapi-appbar__end {

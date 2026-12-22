@@ -473,6 +473,22 @@ export type KapiTableProps<
    */
   fill?: boolean | undefined;
   /**
+   * Sólo con `fill`: alto mínimo del área de filas (un número son px; un largo CSS va tal cual), para
+   * que la tabla no quede aplastada cuando el padre es bajo (un teléfono, un panel corto). Por debajo
+   * de ese alto la tabla deja de encogerse y scrollea la página. Sin valor, el piso por defecto: cinco
+   * objetivos táctiles (`--kapi-tap`), el encabezado y unas cuatro filas.
+   */
+  minHeight?: number | string | undefined;
+  /**
+   * Título de la tabla, como `<caption>`: es su nombre accesible y lo anuncia un lector de pantalla
+   * al entrar. No se ve (recortado, no oculto); si el título ya está a la vista, va `aria-labelledby`.
+   */
+  caption?: ReactNode;
+  /** Nombre accesible de la tabla. Va al `<table>`, no a la caja de afuera. */
+  "aria-label"?: string | undefined;
+  /** Id del elemento que nombra la tabla (su título a la vista). Va al `<table>`. */
+  "aria-labelledby"?: string | undefined;
+  /**
    * Pie de la tabla: una o varias filas de totales que quedan fijas abajo del área con scroll. Una
    * función recibe lo que se ve en este momento (`rows` ya filtradas y ordenadas, la página visible con
    * paginación) para calcular el total de lo que la persona tiene delante. No se dibuja mientras carga.

@@ -33,8 +33,9 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    */
   columnGap?: KapiGap | undefined;
   /**
-   * Ancho mínimo de la tarjeta que se repite (`auto-fit` + `minmax`): `"sm"` 220px (el default), `"md"`
-   * 280px, `"lg"` 340px. Número = px o largo CSS siguen andando, en desuso.
+   * Ancho mínimo de la tarjeta que se repite (`auto-fit` + `minmax`): `"xs"` 160px (cifras: cinco en
+   * una fila de 960px), `"sm"` 220px (el default), `"md"` 280px, `"lg"` 340px. Número = px o largo
+   * CSS siguen andando, en desuso.
    */
   min?: KapiGridMin | number | (string & {}) | undefined;
   /** Cantidad fija de columnas. Si se pasan `cols` y `min`, gana `cols`. */

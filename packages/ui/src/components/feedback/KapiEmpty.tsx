@@ -16,6 +16,9 @@ export type KapiEmptyClassNames = KapiClassNames<"empty">;
 /** Tonos de `KapiEmpty`: `neutral` (no hay nada) o `danger` (no se pudo cargar). */
 export type KapiEmptyTone = Extract<KapiTone, "neutral" | "danger">;
 
+/** Elemento del título de `KapiEmpty`: un nivel de encabezado, un párrafo o un `<div>`. */
+export type KapiEmptyTitleElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "div";
+
 /** Textos de `KapiEmpty`; se pisan con `labels` o el `KapiLocaleProvider`. */
 export type KapiEmptyLabels = {
   /** Texto del botón que dibuja `onRetry`. */
@@ -36,9 +39,19 @@ export type KapiEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   icon?: ReactNode;
   /** Título del estado vacío. */
   title: ReactNode;
+  /**
+   * Elemento del título (`"h1"` … `"h6"`, `"p"` o `"div"`), para que entre en el esquema de la página.
+   * El aspecto no cambia con el elemento.
+   * @default "div"
+   */
+  titleAs?: KapiEmptyTitleElement | undefined;
   /** Texto secundario bajo el título (qué pasó o qué hacer). */
   description?: ReactNode;
-  /** Acción principal (típicamente un `KapiButton`). Con `onRetry`, va antes del «Reintentar». */
+  /**
+   * Acción principal: un `KapiButton` con `tone="primary"`
+   * (`action={<KapiButton tone="primary" onClick={crear}>Crear trámite</KapiButton>}`; si navega, con
+   * su `render`). Acepta cualquier nodo, también varios. Con `onRetry`, va antes del «Reintentar».
+   */
   action?: ReactNode;
   /**
    * `danger` es el estado de error que reemplaza a lo que no se pudo cargar: el círculo del ícono
@@ -72,6 +85,7 @@ const DangerIcon = STATUS_TONE_ICONS.danger;
 export function KapiEmpty({
   icon,
   title,
+  titleAs,
   description,
   action,
   tone = "neutral",
@@ -85,6 +99,7 @@ export function KapiEmpty({
 }: KapiEmptyProps) {
   const tx = useLabels("empty", DEFAULT_EMPTY_LABELS, labels);
   const danger = tone === "danger";
+  const Title = titleAs ?? "div";
   const shownIcon =
     icon === undefined && danger ? <DangerIcon size={26} strokeWidth={2} aria-hidden="true" /> : icon;
   return (
@@ -98,7 +113,7 @@ export function KapiEmpty({
           {shownIcon}
         </div>
       )}
-      <div {...slot(EMPTY_SLOTS, "title", classNames)}>{title}</div>
+      <Title {...slot(EMPTY_SLOTS, "title", classNames)}>{title}</Title>
       {description != null && <div {...slot(EMPTY_SLOTS, "description", classNames)}>{description}</div>}
       {(action != null || onRetry) && (
         <div {...slot(EMPTY_SLOTS, "action", classNames)}>

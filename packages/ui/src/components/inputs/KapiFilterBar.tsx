@@ -22,13 +22,14 @@ import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
 import {
   filterBarChildActive,
+  filterBarGridVisible,
   filterBarGroupWidth,
   filterBarOverflow,
   filterBarLeadRest,
   filterBarPhoneActions,
+  filterBarPlan,
   filterBarPriority,
   filterBarSettle,
-  filterBarVisibleCount,
   type FilterBarLatch
 } from "./filterBarLogic";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
@@ -74,6 +75,7 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
    * into a second row; on a phone they all go behind the toggle. A filter with a value (its element,
    * or one inside it up to three levels, has a set `value` or `checked`) takes a slot in view before
    * an empty one, so a restored filter is never hidden behind the toggle; the row keeps the given order.
+   * Filters that must travel together (the two dates of a range) go inside a `KapiFilterBarGroup`.
    */
   children?: ReactNode;
   /** The search field: it leads the bar and stays in view at every width. */
@@ -99,15 +101,25 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   /** Clears every filter. Without it there is no clear button. */
   onClear?: (() => void) | undefined;
   /**
-   * `"row"`: search, filters and actions share one row; the filters that do not fit go behind «Más
-   * filtros». `"grid"`: the search and the actions on the top row, and below every filter in view, in
-   * columns of the same width (`--kapi-filterbar-col`, 14rem minimum: as many as fit), each control at
-   * the full width of its cell; «Más filtros» (only with `more`) and clear close the grid, after the
-   * last filter, and open `more` in the same columns. On a phone both are one column at full width,
-   * behind «Filtros» except `pinned`.
+   * `"row"`: search, filters and actions share one row, every control ending on the same line (a
+   * label goes above its control); the filters that do not fit go behind «Más filtros». `"grid"`:
+   * the search and the actions on the top row, and below the filters in columns of the same width
+   * (`--kapi-filterbar-col`, 14rem minimum: as many as fit), each control at the full width of its
+   * cell; with two rows of filters or fewer every one is in view, and the ones past the second row
+   * go behind «Más filtros», which closes the grid with clear, after the last filter, and opens them
+   * (and `more`) in the same columns. Both follow `minOverflow`. On a phone both are one column at
+   * full width, behind «Filtros» except `pinned`.
    * @default "row"
    */
   layout?: KapiFilterBarLayout | undefined;
+  /**
+   * Mínimo de filtros que «Más filtros» puede guardar. Si los que no entran (sumados a los de `more`,
+   * que abren el mismo panel) son menos, quedan todos a la vista —la fila baja a un segundo renglón,
+   * la grilla suma un renglón— y el botón no se dibuja por ellos. Un `KapiFilterBarGroup` cuenta los
+   * filtros que lleva. Con `1` se guarda todo lo que no entra.
+   * @default 3
+   */
+  minOverflow?: number | undefined;
   /** Start with the secondary filters open. @default false */
   defaultExpanded?: boolean | undefined;
   /** Texts (key `filterBar`). */
@@ -122,8 +134,15 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
 /* ¿Hay una barra por encima? Una barra dentro de otra queda medida como un filtro más de la de
    afuera y se aplasta en una columna (la búsqueda arriba, las acciones abajo): en desarrollo avisa. */
 const InsideFilterBar = createContext(false);
+/* Las clases por parte de la barra, para `KapiFilterBarGroup` (su parte `group` es de la barra). */
+const FilterBarClassNames = createContext<KapiFilterBarClassNames | undefined>(undefined);
+
+/** Renglones de filtros que la grilla deja a la vista antes de guardar el resto en «Más filtros». */
+const FILTER_BAR_GRID_ROWS = 2;
 
 const TOGGLE_ESTIMATE = 128;
+/** Mínimo de la búsqueda en la fila justa, en rem: el `flex-basis` de `.kapi-filterbar--tight` en el CSS. */
+const FILTER_BAR_TIGHT_SEARCH_REM = 8;
 
 const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
 /** Lo que desborda el texto cortado con «…» dentro de `el` (todas sus cajas cortadas): 0 si nada se corta. */
@@ -157,6 +176,46 @@ const filterItems = (nodes: ReactNode, prefix = ""): ReactNode[] =>
     return prefix ? [cloneElement(child, { key })] : [child];
   });
 const gapOf = (el: Element) => parseFloat(computedStyleOf(el).columnGap) || 0;
+/** Columnas de una grilla ya resuelta (`246px 246px 246px`): 0 sin layout. */
+const gridColumnsOf = (el: Element) =>
+  (computedStyleOf(el).gridTemplateColumns || "").split(/\s+/).filter((t) => /^[\d.]+px$/.test(t)).length;
+/**
+ * Columnas que abarca una celda (el rango de fechas y los grupos, dos): 1 si no dice. `grid-column:
+ * span 2` se resuelve en el INICIO (`grid-column-start: span 2`, con el fin en `auto`): se miran los dos.
+ */
+const spanOf = (el: Element) => {
+  const style = computedStyleOf(el);
+  const span = /span\s+(\d+)/.exec(`${style.gridColumnStart || ""} ${style.gridColumnEnd || ""}`);
+  return span ? Number(span[1]) : 1;
+};
+
+export type KapiFilterBarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
+  /** Los filtros que van juntos, en orden (las dos fechas de un rango, un valor y su unidad). */
+  children?: ReactNode;
+  /** Ref al `<div>` del grupo. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
+/**
+ * Filtros de `KapiFilterBar` que no se separan: la barra los trata como UNA caja, así que entran
+ * juntos en la fila o pasan juntos a «Más filtros», y nunca se parten en dos renglones. Para
+ * `minOverflow` cuenta los filtros que lleva. Va como hijo directo de la barra (`children`, `pinned`
+ * o `more`); `aria-label` nombra al grupo (`role="group"`). Acepta `className`, `style` e `id`.
+ */
+export function KapiFilterBarGroup({ children, className, ref, ...rest }: KapiFilterBarGroupProps) {
+  const classNames = useContext(FilterBarClassNames);
+  return (
+    <div ref={ref} {...rest} role="group" {...slot(FILTER_BAR_SLOTS, "group", classNames, className)}>
+      {children}
+    </div>
+  );
+}
+
+/** Cuántos filtros lleva una caja de la barra: los de un `KapiFilterBarGroup`, o uno. */
+const unitSize = (node: ReactNode): number =>
+  isValidElement(node) && node.type === KapiFilterBarGroup
+    ? Math.max(1, Children.toArray((node.props as { children?: ReactNode }).children).length)
+    : 1;
 
 /**
  * The filters of a listing, in one surface: search first, the main filters in view, the rest behind
@@ -179,6 +238,7 @@ export function KapiFilterBar({
   activeCount = 0,
   onClear,
   layout = "row",
+  minOverflow = 3,
   defaultExpanded = false,
   labels,
   classNames,
@@ -213,6 +273,13 @@ export function KapiFilterBar({
   const leadActiveRef = useRef(false);
   leadActiveRef.current = priority[0] !== undefined && active[priority[0]] === true;
   const activeKey = active.join();
+  // Cuántos filtros lleva cada caja (un grupo lleva los suyos) y cuántos guarda ya `more`: «Más
+  // filtros» no se dibuja para guardar menos de `minOverflow`.
+  const sizesRef = useRef<number[]>([]);
+  sizesRef.current = items.map(unitSize);
+  const moreCount = hasMore
+    ? filterItems(more).reduce<number>((total, item) => total + unitSize(item), 0)
+    : 0;
 
   /* ---- Cuántos filtros entran en la fila: se mide antes del paint y con cada cambio de tamaño ---- */
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -232,6 +299,14 @@ export function KapiFilterBar({
   // activo, con sus separaciones (`--kapi-filterbar-lead-rest`): el CSS acota el filtro a lo que queda
   // y su valor se corta con «…» en vez de bajar las acciones de renglón.
   const [leadRest, setLeadRest] = useState<number | null>(null);
+  // Los que no entran son menos de `minOverflow`: quedan todos y la fila se parte en renglones.
+  const [wrap, setWrap] = useState(false);
+  // Grilla: columnas que abarca cada filtro (por posición) y con cuántas columnas se midieron. Como
+  // los anchos de la fila, los de los filtros guardados se recuerdan.
+  const itemSpans = useRef<number[]>([]);
+  const lastColumns = useRef(0);
+  // Índice original de cada filtro guardado que el panel de la grilla tiene dibujado.
+  const overflowIndexes = useRef<number[]>([]);
   // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
   const rowIndexes = useRef<number[]>([]);
   // Lo decidido para el ancho de ahora: una medición que alterna entre la fila holgada y la justa
@@ -239,12 +314,54 @@ export function KapiFilterBar({
   const latchRef = useRef<FilterBarLatch | null>(null);
   const grid = layout === "grid";
   const measure = useCallback(() => {
-    // En la grilla no se reparte nada: todos los filtros están a la vista.
-    if (grid) return;
     const root = rootRef.current;
+    const n = lastCount.current;
+    if (grid) {
+      // Grilla: todos a la vista mientras entren en dos renglones; se cuentan celdas, no anchos.
+      const cells = root?.querySelector<HTMLElement>(":scope > .kapi-filterbar__grid");
+      // Celular: una columna detrás de «Filtros»; no se reparte.
+      if (!cells || phone) {
+        setVisible(n);
+        return;
+      }
+      const columns = gridColumnsOf(cells);
+      // Con otra cantidad de columnas una celda puede abarcar otra cosa (el rango ocupa dos sólo si
+      // la grilla las tiene): lo recordado no sirve.
+      if (columns !== lastColumns.current) {
+        lastColumns.current = columns;
+        itemSpans.current = [];
+      }
+      const read = (part: string, indexes: readonly number[]) =>
+        cells
+          .querySelectorAll(`:scope > .kapi-filterbar__${part} > .kapi-filterbar__item`)
+          .forEach((el, i) => {
+            const at = indexes[i];
+            if (at !== undefined) itemSpans.current[at] = spanOf(el);
+          });
+      read("primary", rowIndexes.current);
+      read("more", overflowIndexes.current);
+      // Un filtro que nunca se midió: se muestran todos una vez para medirlo.
+      if (itemSpans.current.filter((span) => span !== undefined).length < n) {
+        setVisible(n);
+        return;
+      }
+      const pinnedCells = cells.querySelector(":scope > .kapi-filterbar__pinned");
+      setVisible(
+        filterBarGridVisible({
+          columns,
+          pinned: pinnedCells ? Array.from(pinnedCells.children, spanOf) : [],
+          items: itemSpans.current.slice(0, n),
+          priority: priorityRef.current.slice(0, n),
+          sizes: sizesRef.current,
+          maxRows: FILTER_BAR_GRID_ROWS,
+          minOverflow,
+          extra: moreCount
+        })
+      );
+      return;
+    }
     const main = root?.querySelector<HTMLElement>(".kapi-filterbar__main");
     if (!root || !main) return;
-    const n = lastCount.current;
     // La fila justa se lee del DOM, no de una ref escrita al renderizar: un render que no
     // llegó a confirmarse (Suspense, una transición) dejaba la ref en «justa» con la clase sin poner, y
     // la búsqueda se medía a su base suelta.
@@ -254,6 +371,7 @@ export function KapiFilterBar({
     if (label && computedStyleOf(label).display === "none") {
       setTight(false);
       setLeadRest(null);
+      setWrap(false);
       setVisible(n);
       return;
     }
@@ -279,6 +397,13 @@ export function KapiFilterBar({
     const basis = search ? parseFloat(computedStyleOf(search).flexBasis) || widthOf(search) : 0;
     if (!tightNow) searchMinRef.current = basis;
     const searchMin = tightNow ? searchMinRef.current : basis;
+    // Lo que la búsqueda puede ceder antes de que la fila se parta: hasta su mínimo de fila justa (con
+    // la clase puesta, `basis` ya es ése).
+    const rootFont = docOf(main)?.documentElement;
+    const tightBasis = tightNow
+      ? basis
+      : FILTER_BAR_TIGHT_SEARCH_REM * ((rootFont && parseFloat(computedStyleOf(rootFont).fontSize)) || 16);
+    const searchYield = search ? Math.max(0, searchMin - tightBasis) : 0;
     // `pinned` no tiene caja en escritorio (`display: contents`, ver el CSS): se mide por sus hijos.
     const pinnedEl = main.querySelector(".kapi-filterbar__pinned");
     const pinnedWidth = pinnedEl
@@ -302,25 +427,32 @@ export function KapiFilterBar({
     const available =
       widthOf(main) - (parseFloat(pad.paddingLeft) || 0) - (parseFloat(pad.paddingRight) || 0);
     if (reserved.length > 0 && search) reserved[0] = Math.min(reserved[0]!, available);
-    const next = filterBarVisibleCount({
+    // En orden de prioridad: los activos piden su lugar primero.
+    const order = priorityRef.current.slice(0, n);
+    const plan = filterBarPlan({
       available,
       reserved,
-      // En orden de prioridad: los activos piden su lugar primero.
-      items: priorityRef.current.slice(0, n).map((at) => itemWidths.current[at] ?? 0),
+      items: order.map((at) => itemWidths.current[at] ?? 0),
+      sizes: order.map((at) => sizesRef.current[at] ?? 1),
       toggle: toggleWidth.current,
       toggleAlways: hasMore,
       gap: gapOf(main),
-      itemGap: primary ? gapOf(primary) : 0
+      itemGap: primary ? gapOf(primary) : 0,
+      minOverflow,
+      extra: moreCount,
+      keep: leadActiveRef.current ? 1 : 0,
+      searchYield
     });
-    const keep = leadActiveRef.current ? 1 : 0;
     const settled = filterBarSettle(latchRef.current, available, {
-      tight: next < keep,
-      visible: Math.max(next, keep)
+      tight: plan.tight,
+      visible: plan.visible
     });
     latchRef.current = settled.latch;
     const isTight = settled.layout.tight;
     setTight(isTight);
     setVisible(settled.layout.visible);
+    // Partida en renglones sólo si lo decidido es mostrarlos todos sin que entren en uno.
+    setWrap(plan.wrap && !isTight && settled.layout.visible === n);
     // Fila justa: sólo el filtro activo queda en la fila, con la búsqueda a su base justa (`basis` ya
     // es esa una vez puesta la clase; la primera pasada, sin ella, se corrige en la siguiente).
     const rest = isTight
@@ -335,13 +467,14 @@ export function KapiFilterBar({
               gap: gapOf(main),
               itemGap: 0
             },
-            hasMore || n > 1,
+            // Con todos a la vista (la búsqueda cedió para no partir la fila) el botón no se dibuja.
+            hasMore || settled.layout.visible < n,
             search !== null
           )
         )
       : null;
     setLeadRest(rest);
-  }, [hasMore, grid]);
+  }, [hasMore, grid, phone, minOverflow, moreCount]);
   // Otro conjunto de filtros, o un filtro que se puso o se vació: se vuelven a medir todos. El ancho
   // recordado de uno escondido es el de su valor viejo (la sede «Sede Norte» que se limpió a «Todas»)
   // y dejaba la fila con menos filtros de los que entran hasta volver a montar la pantalla.
@@ -349,11 +482,13 @@ export function KapiFilterBar({
     lastCount.current = items.length;
     lastActive.current = activeKey;
     itemWidths.current = [];
+    itemSpans.current = [];
     latchRef.current = null;
     setVisible(items.length);
     // Se mide de nuevo con la fila suelta: acotado, el filtro no muestra su ancho.
     setTight(false);
     setLeadRest(null);
+    setWrap(false);
   }
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -361,6 +496,9 @@ export function KapiFilterBar({
     if (!main || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => measure());
     ro.observe(main);
+    // En la grilla la fila de arriba puede no dibujarse (sin búsqueda ni acciones): las columnas
+    // cambian con el ancho de la barra.
+    if (grid && rootRef.current) ro.observe(rootRef.current);
     // Una tabla que acopla sus herramientas (`.kapi-filterbar__tools`) las monta después: la fila no
     // cambia de ancho, pero el lugar que quedaba para los filtros sí.
     const tools = main.querySelector(".kapi-filterbar__tools");
@@ -388,13 +526,17 @@ export function KapiFilterBar({
       mo?.disconnect();
       fonts?.removeEventListener?.("loadingdone", onFonts);
     };
-  }, [measure]);
-  const shown = new Set(priority.slice(0, Math.min(visible, items.length)));
+  }, [measure, grid]);
+  // En el celular la grilla es una columna detrás de «Filtros»: no guarda nada aparte.
+  const inView = grid && phone ? items.length : Math.min(visible, items.length);
+  const shown = new Set(priority.slice(0, inView));
   // La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda a la vista.
   const rowIdx = items.map((_, i) => i).filter((i) => shown.has(i));
   rowIndexes.current = rowIdx;
   const inRow = rowIdx.map((i) => items[i]);
-  const overflow = items.filter((_, i) => !shown.has(i));
+  const overflowIdx = items.map((_, i) => i).filter((i) => !shown.has(i));
+  overflowIndexes.current = overflowIdx;
+  const overflow = overflowIdx.map((i) => items[i]);
   const hasOverflow = overflow.length > 0;
   const hasPanel = hasMore || hasOverflow;
 
@@ -445,119 +587,135 @@ export function KapiFilterBar({
           </>
         );
 
+  const provide = (bar: ReactNode) => (
+    <InsideFilterBar.Provider value={true}>
+      <FilterBarClassNames.Provider value={classNames}>{bar}</FilterBarClassNames.Provider>
+    </InsideFilterBar.Provider>
+  );
+
   if (grid) {
-    // Grilla: arriba la búsqueda y las acciones (cada una en su zona); abajo los filtros, todos a la
-    // vista y del mismo ancho, y al final «Más filtros» y «Limpiar», que cierran los filtros. En el
-    // celular «Filtros» va junto a la búsqueda y abre los filtros abajo, en una columna.
+    // Grilla: arriba la búsqueda y las acciones (cada una en su zona); abajo los filtros del mismo
+    // ancho, todos a la vista mientras entren en dos renglones, y al final «Más filtros» y «Limpiar»,
+    // que cierran los filtros. En el celular «Filtros» va junto a la búsqueda y abre los filtros
+    // abajo, en una columna.
     const hasPinned = pinned != null && pinned !== false;
     const showItems = hasPrimary && (!phone || open);
-    const showToggle = phone ? hasMore || hasPrimary : hasMore;
-    const showMore = hasMore && open;
+    // «Más filtros» sólo con qué abrir: `more`, o los filtros que pasan del segundo renglón.
+    const showToggle = phone ? hasMore || hasPrimary : hasPanel;
+    const showMore = hasPanel && open;
     const gridEnd = !phone && (showToggle || clearButton);
     // La grilla existe aunque quede vacía (celular, cerrada, sin fijos): es lo que abre el botón.
     const hasGrid = hasPinned || showItems || showMore || gridEnd || showToggle;
     const toggleButton = toggleFor(moreId);
-    return (
-      <InsideFilterBar.Provider value={true}>
-        <div
-          ref={refs}
-          role="group"
-          aria-label={tx.region}
-          {...rest}
-          {...slot(
-            FILTER_BAR_SLOTS,
-            "root",
-            classNames,
-            [className, "kapi-filterbar--grid", open && "is-open"].filter(Boolean).join(" ")
-          )}
-        >
-          <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
-            {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
-            {phone && showToggle && toggleButton}
-            {phone && clearButton}
-            <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
-            {actionZone}
-          </div>
-          {hasGrid && (
-            <div id={moreId} {...slot(FILTER_BAR_SLOTS, "grid", classNames, "kapi-filters")}>
-              {hasPinned && <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames)}>{pinned}</div>}
-              {showItems && (
-                <div {...slot(FILTER_BAR_SLOTS, "primary", classNames)}>
-                  {items.map((child, i) => (
-                    <div key={i} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
-                      {child}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {showMore && <div {...slot(FILTER_BAR_SLOTS, "more", classNames)}>{more}</div>}
-              {gridEnd && (
-                <div {...slot(FILTER_BAR_SLOTS, "gridEnd", classNames)}>
-                  {showToggle && toggleButton}
-                  {clearButton}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </InsideFilterBar.Provider>
-    );
-  }
-
-  return (
-    <InsideFilterBar.Provider value={true}>
+    return provide(
       <div
         ref={refs}
         role="group"
         aria-label={tx.region}
         {...rest}
-        style={
-          leadRest === null
-            ? rest.style
-            : ({ ...rest.style, "--kapi-filterbar-lead-rest": `${leadRest}px` } as CSSProperties)
-        }
         {...slot(
           FILTER_BAR_SLOTS,
           "root",
           classNames,
-          [
-            className,
-            open && "is-open",
-            !hasPanel && "kapi-filterbar--no-more",
-            tight && "kapi-filterbar--tight"
-          ]
-            .filter(Boolean)
-            .join(" ")
+          [className, "kapi-filterbar--grid", open && "is-open"].filter(Boolean).join(" ")
         )}
       >
         <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
           {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
-          {pinned != null && pinned !== false && (
-            <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
-          )}
-          {inRow.length > 0 && (
-            <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
-              {inRow.map((child, i) => (
-                <div key={rowIdx[i]} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
-                  {child}
-                </div>
-              ))}
-            </div>
-          )}
-          {(hasMore || hasPrimary) && toggleFor(hasPanel ? moreId : undefined)}
-          {clearButton}
-          {/* Donde una `KapiTable` justo debajo acopla sus herramientas (columnas, exportar): vacío
-              no ocupa lugar (`:empty`), así la fila es la misma sin tabla. */}
+          {phone && showToggle && toggleButton}
+          {phone && clearButton}
           <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
           {actionZone}
         </div>
-        {hasPanel && open && (
-          <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>
-            {overflow}
-            {more}
+        {hasGrid && (
+          <div id={moreId} {...slot(FILTER_BAR_SLOTS, "grid", classNames, "kapi-filters")}>
+            {hasPinned && <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames)}>{pinned}</div>}
+            {showItems && inRow.length > 0 && (
+              <div {...slot(FILTER_BAR_SLOTS, "primary", classNames)}>
+                {inRow.map((child, i) => (
+                  <div key={rowIdx[i]} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                    {child}
+                  </div>
+                ))}
+              </div>
+            )}
+            {/* The filters past the second row and `more` open in the same panel, as cells of the grid. */}
+            {showMore && (
+              <div {...slot(FILTER_BAR_SLOTS, "more", classNames)}>
+                {overflow.map((child, i) => (
+                  <div key={overflowIdx[i]} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                    {child}
+                  </div>
+                ))}
+                {more}
+              </div>
+            )}
+            {gridEnd && (
+              <div {...slot(FILTER_BAR_SLOTS, "gridEnd", classNames)}>
+                {showToggle && toggleButton}
+                {clearButton}
+              </div>
+            )}
           </div>
         )}
       </div>
-    </InsideFilterBar.Provider>
+    );
+  }
+
+  return provide(
+    <div
+      ref={refs}
+      role="group"
+      aria-label={tx.region}
+      {...rest}
+      style={
+        leadRest === null
+          ? rest.style
+          : ({ ...rest.style, "--kapi-filterbar-lead-rest": `${leadRest}px` } as CSSProperties)
+      }
+      {...slot(
+        FILTER_BAR_SLOTS,
+        "root",
+        classNames,
+        [
+          className,
+          open && "is-open",
+          !hasPanel && "kapi-filterbar--no-more",
+          tight && "kapi-filterbar--tight",
+          wrap && "kapi-filterbar--wrap"
+        ]
+          .filter(Boolean)
+          .join(" ")
+      )}
+    >
+      <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
+        {search != null && <div {...slot(FILTER_BAR_SLOTS, "search", classNames)}>{search}</div>}
+        {pinned != null && pinned !== false && (
+          <div {...slot(FILTER_BAR_SLOTS, "pinned", classNames, "kapi-filters")}>{pinned}</div>
+        )}
+        {inRow.length > 0 && (
+          <div {...slot(FILTER_BAR_SLOTS, "primary", classNames, "kapi-filters")}>
+            {inRow.map((child, i) => (
+              <div key={rowIdx[i]} {...slot(FILTER_BAR_SLOTS, "item", classNames)}>
+                {child}
+              </div>
+            ))}
+          </div>
+        )}
+        {(hasMore || hasPrimary) && toggleFor(hasPanel ? moreId : undefined)}
+        {clearButton}
+        {/* Donde una `KapiTable` justo debajo acopla sus herramientas (columnas, exportar): vacío
+            no ocupa lugar (`:empty`), así la fila es la misma sin tabla. */}
+        <div {...slot(FILTER_BAR_SLOTS, "tools", classNames)} />
+        {actionZone}
+      </div>
+      {/* The filters that do not fit and `more` open in the same panel. */}
+      {hasPanel && open && (
+        <div id={moreId} {...slot(FILTER_BAR_SLOTS, "more", classNames, "kapi-filters")}>
+          {overflow}
+          {more}
+        </div>
+      )}
+    </div>
   );
 }

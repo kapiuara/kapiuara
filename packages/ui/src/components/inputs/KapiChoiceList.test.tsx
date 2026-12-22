@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KAPI_CHOICE_OTHER, KapiChoiceList } from "./KapiChoiceList";
+import { validateChoice } from "./choiceListLogic";
 
 const FRUITS = [
   { id: "apple", label: "Manzana" },
@@ -216,6 +217,93 @@ describe("KapiChoiceList · field contract and images", () => {
   it("applies columns as a class on the root", () => {
     renderKapi(<KapiChoiceList label="Fruta" columns={2} options={FRUITS} />);
     expect(screen.getByRole("group").className).toContain("kapi-choicelist--cols-2");
+  });
+});
+
+describe("KapiChoiceList · campos y layout", () => {
+  it("other.fieldLabel is a visible label of the text field and maxLength reaches it", async () => {
+    const { container } = renderKapi(
+      <KapiChoiceList
+        label="Transporte"
+        options={[{ id: "bus", label: "Ómnibus" }]}
+        other={{ fieldLabel: "¿Cuál?", maxLength: 40 }}
+        defaultValue={KAPI_CHOICE_OTHER}
+      />
+    );
+    const field = screen.getByRole("textbox", { name: "¿Cuál?" }) as HTMLInputElement;
+    expect(screen.getByText("¿Cuál?").tagName).toBe("LABEL");
+    expect(field.maxLength).toBe(40);
+    expect(field).not.toHaveAttribute("aria-label");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("without fieldLabel or maxLength the text field is named by the option and unbounded", () => {
+    renderKapi(<KapiChoiceList label="Transporte" options={FRUITS} other defaultValue={KAPI_CHOICE_OTHER} />);
+    const field = screen.getByRole("textbox", { name: "Otro" });
+    expect(field).toHaveAttribute("aria-label", "Otro");
+    expect(field).not.toHaveAttribute("maxlength");
+    expect(document.querySelector(".kapi-choicelist__other label")).toBeNull();
+  });
+
+  it("maxBehavior allow: nothing is blocked, no automatic hint, validateChoice reports too-many", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiChoiceList
+        label="Frutas"
+        multiple
+        max={1}
+        maxBehavior="allow"
+        options={FRUITS}
+        defaultValue={["apple"]}
+        onChange={onChange}
+      />
+    );
+    const pear = screen.getByRole("checkbox", { name: /Pera/ });
+    expect(pear).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText("Elige hasta 1")).toBeNull();
+    expect(screen.getByRole("group", { name: "Frutas" })).not.toHaveAttribute("aria-describedby");
+    await user.click(pear);
+    expect(onChange).toHaveBeenLastCalledWith(["apple", "pear"]);
+    expect((pear as HTMLInputElement).checked).toBe(true);
+    expect(validateChoice({ value: onChange.mock.lastCall![0], max: 1 })).toBe("too-many");
+  });
+
+  it("help stays below the options by default", () => {
+    renderKapi(<KapiChoiceList label="Fruta" options={FRUITS} help="Una sola" />);
+    const help = screen.getByText("Una sola");
+    expect(document.querySelector(".kapi-choicelist__options")!.compareDocumentPosition(help)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  it("helpPosition above puts the help between the title and the options, still describing the group", async () => {
+    const { container } = renderKapi(
+      <KapiChoiceList label="Fruta" options={FRUITS} help="Una sola" helpPosition="above" />
+    );
+    const help = screen.getByText("Una sola");
+    expect(help.previousElementSibling?.tagName).toBe("LEGEND");
+    expect(help.nextElementSibling).toHaveClass("kapi-choicelist__options");
+    expect(screen.getByRole("group", { name: "Fruta" })).toHaveAccessibleDescription("Una sola");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("errorAnnounce false drops the alert and keeps the error linked and the options invalid", () => {
+    renderKapi(
+      <KapiChoiceList label="Fruta" options={FRUITS} error="Elige una fruta" errorAnnounce={false} />
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("Elige una fruta")).not.toHaveAttribute("aria-live");
+    expect(screen.getByRole("group", { name: "Fruta" })).toHaveAccessibleDescription("Elige una fruta");
+    expect(screen.getByRole("radio", { name: /Pera/ })).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("the required asterisk of the legend is unchanged", () => {
+    renderKapi(<KapiChoiceList label="Fruta" required options={FRUITS} />);
+    const mark = document.querySelector("legend > .kapi-field__req");
+    expect(mark).toHaveTextContent("*");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("group", { name: "Fruta" })).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByRole("group", { name: "Fruta" })).not.toHaveClass("kapi-fieldset--help");
   });
 });
 

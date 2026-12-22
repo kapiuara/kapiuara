@@ -328,9 +328,15 @@
 
 /* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
    Sólo rellena si el PADRE tiene alto definido. */
+/* EL PISO (`minHeight`, 2.51.0). Con `min-height: 0` a secas la tabla se encogía sin límite: en un
+   teléfono, debajo de la cabecera, los filtros y las pestañas, el área de filas quedaba en una
+   franja donde no entraba ni una fila. El piso va en el ÁREA DE FILAS (abajo) y la caja lo recoge
+   con `min-content`: medida sin alto impuesto, una columna flex suma la barra de herramientas, el
+   piso del área de filas (su `flex-basis` es 0, así que mide su `min-height`, no sus filas) y el
+   pie. Por debajo de eso la tabla ya no se encoge: desborda a su padre y scrollea la página. */
 .kapi .kapi-table-shell--fill {
   height: 100%;
-  min-height: 0;
+  min-height: min-content;
 }
 /* Cuando queda tabla fuera de cuadro a la derecha, el contenido se desvanece contra ese borde.
    Es la única señal de que se puede seguir scrolleando: sin ella las celdas se cortan a cuchillo
@@ -369,9 +375,11 @@
   background: linear-gradient(90deg, var(--kapi-edge-shade), transparent);
 }
 
+/* El piso por defecto son cinco objetivos táctiles: el encabezado y unas cuatro filas. Sale de
+   `--kapi-tap` y no de `--kapi-ctl-h*`, que se mueven con la densidad y el puntero grueso. */
 .kapi .kapi-table-shell--fill > .kapi-tablewrap {
   flex: 1 1 0;
-  min-height: 0;
+  min-height: var(--kapi-table-fill-min, calc(var(--kapi-tap) * 5));
   overflow: auto;
 }
 .kapi .kapi-table-shell--fill > .kapi-tablefoot,
@@ -1020,6 +1028,7 @@
   }
   .kapi .kapi-table-shell--cards.kapi-table-shell--fill > .kapi-tablewrap {
     flex: none;
+    min-height: 0;
     overflow: visible;
   }
 }

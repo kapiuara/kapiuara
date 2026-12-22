@@ -10,6 +10,12 @@ export type KapiFieldStatus = "ok" | "pending";
 /** Estado visual efectivo de un campo: `KapiFieldStatus` más `err`, que sale de `invalid` (borde y ayuda rojos). */
 export type KapiFieldVisualStatus = KapiFieldStatus | "err";
 
+/**
+ * Dónde va la ayuda de un campo: `below` bajo el control, `above` entre la etiqueta (o la leyenda) y
+ * el control, que es donde se lee una instrucción antes de responder.
+ */
+export type KapiFieldHelpPosition = "below" | "above";
+
 /** Lo que un `KapiField` le pasa al control que tiene adentro. */
 export type KapiFieldContextValue = {
   controlId: string;
@@ -208,3 +214,26 @@ export const resolveFieldMessage = (
   present(error)
     ? { message: error, description: help, ...resolveValidation(true, status) }
     : { message: help, description: undefined, ...resolveValidation(invalid, status) };
+
+/**
+ * Dónde se dibuja cada línea del campo. La que se mueve con `helpPosition` es la AYUDA (el texto de
+ * `help`); el motivo del rechazo (`error`) queda siempre bajo el control, pegado a lo que hay que
+ * corregir. Sin error, la línea única es la ayuda (con su estado) y sigue a `helpPosition`.
+ */
+export const fieldMessagePlacement = (
+  hasError: boolean,
+  helpPosition: KapiFieldHelpPosition | undefined
+): { description: KapiFieldHelpPosition; message: KapiFieldHelpPosition } => {
+  const help = helpPosition ?? "below";
+  return { description: help, message: hasError ? "below" : help };
+};
+
+/**
+ * Rol de la línea de mensaje: un error interrumpe (`alert`) salvo que el formulario ya lo anuncie por
+ * otro lado (`errorAnnounce={false}`, con un `KapiErrorSummary`), donde una alerta por campo repite
+ * lo mismo tantas veces como errores haya.
+ */
+export const fieldMessageRole = (
+  status: KapiFieldVisualStatus | undefined,
+  errorAnnounce: boolean | undefined
+): "alert" | undefined => (status === "err" && errorAnnounce !== false ? "alert" : undefined);

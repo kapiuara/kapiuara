@@ -21,6 +21,20 @@
     gap: var(--kapi-space-3) var(--kapi-space-4);
     margin-bottom: 11px;
   }
+  /* Una cabecera con `actions` mide lo que su botón y una sin acciones lo que su título: en una
+     fila de tarjetas los títulos vecinos quedaban a unos 6px de distancia (medido: 30 contra 24px).
+     El piso es el alto del botón chico, el de una acción de cabecera, y sigue a la densidad. Sólo
+     donde hay tarjetas lado a lado: en un teléfono van una debajo de otra, no hay vecina con la que
+     alinear, y con el objetivo táctil el piso agregaba 24px a cada tarjeta sin acciones. */
+  @media (min-width: 769px) {
+    .kapi-panelcard__head {
+      min-height: var(--kapi-ctl-h-sm);
+    }
+    .kapi-panelcard--flush > .kapi-panelcard__head {
+      /* The same floor, plus this head's own padding and line (the box is border-box). */
+      min-height: calc(var(--kapi-ctl-h-sm) + 2 * var(--kapi-space-7) + 1px);
+    }
+  }
   .kapi-panelcard__head > [data-slot="card-title"] {
     flex: 1 1 auto;
     min-width: 0;
@@ -136,6 +150,26 @@
   .kapi-panelcard.kapi-card--nested {
     box-shadow: none;
     border: var(--kapi-card-border, 1px solid var(--kapi-line));
+  }
+  /* `fill`: la card toma el alto que le deja su padre flex (una `KapiStack fill`, un `KapiTabPanel
+     fill`) y lo pasa: el cuerpo es una columna con alto acotado, así un hijo con `fill` (una
+     `KapiTable`) scrollea ADENTRO de la card. Sin esto la cadena se cortaba acá: el cuerpo es un
+     bloque y la tabla no tenía de quién tomar el alto, así que la card crecía con todas sus filas.
+     `height: 100%` es para un padre con alto que no es flex (lo mismo que hace `KapiTable fill`);
+     en una columna flex manda `flex: 1`. Doble clase para ganarle al `flex-shrink: 0` de la card
+     como hija de una pila o del contenido, sin depender del orden.
+     El piso es su contenido mínimo (`min-content`): con una tabla `fill` adentro, la cabecera más
+     el piso de la tabla. Por debajo de eso la card no se encoge —la tabla se saldría de la tarjeta—
+     y scrollea la página. */
+  .kapi-panelcard.kapi-card--fill {
+    flex: 1;
+    height: 100%;
+    min-height: min-content;
+  }
+  .kapi-card--fill > .kapi-card__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   /* `tone` + `toneMark`: el tono sólo define sus dos colores (abajo); cómo se dibuja lo dice la
      marca, que el componente pone sólo cuando hay tono. Las marcas van antes de `selected` para que

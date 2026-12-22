@@ -2,7 +2,8 @@ import type { KapiClassNames } from "../slotCatalog";
 import { useId, type FocusEvent, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import "./KapiScale.css";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, joinIds } from "./fieldLogic";
+import { fieldControlProps, joinIds, type KapiFieldHelpPosition } from "./fieldLogic";
+import { KapiField } from "./KapiField";
 import { hasPointLabels, resolveScalePoints } from "./surveyScaleLogic";
 import { SURVEY_SCALE_SLOTS } from "./surveyScaleSlots";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -63,11 +64,30 @@ export type KapiScaleProps<V extends string | number = number> = Omit<
   /** Ayuda bajo la escala (la envuelve en un `KapiField`). */
   help?: ReactNode | undefined;
   /**
+   * Dónde va la ayuda: `below` bajo la escala, `above` entre la etiqueta y la escala. El mensaje de
+   * `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
    * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid`.
    */
   error?: ReactNode | undefined;
+  /**
+   * Con `false` el mensaje de error no lleva `role="alert"` ni región viva: sigue atado a la escala
+   * por `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
+  /**
+   * Cuándo la escala pasa a lista vertical en un ancho angosto: `auto` sólo con rótulo por punto (sin
+   * él queda siempre en una fila); `narrow` también sin rótulos, para que un 0–10 no quede en cajas
+   * mínimas en un contenedor angosto. Con `narrow` la escala ocupa el ancho de su contenedor.
+   * @default "auto"
+   */
+  stack?: "auto" | "narrow" | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
   fieldClassName?: string | undefined;
   /** Clases por parte: `classNames={{ mark: "mi-caja" }}`. Se suman a las propias, no las reemplazan. */
@@ -84,7 +104,7 @@ export type KapiScaleProps<V extends string | number = number> = Omit<
  * radios. Todos los puntos se ven iguales y sólo el elegido se pinta con el primario: los tramos de un
  * NPS son un dato de quien analiza, nunca un color que sesgue a quien responde.
  * Con rótulo por punto, cuando la escala no entra a lo ancho pasa a lista vertical (por el ancho de la
- * propia escala, no de la ventana). Dentro de un `KapiField` toma id, nombre, ayuda, `aria-invalid` y
+ * propia escala, no de la ventana); sin rótulos lo hace sólo con `stack="narrow"`. Dentro de un `KapiField` toma id, nombre, ayuda, `aria-invalid` y
  * `aria-required`.
  */
 export const KapiScale = <V extends string | number = number>({
@@ -103,7 +123,10 @@ export const KapiScale = <V extends string | number = number>({
   required,
   label,
   help,
+  helpPosition,
   error,
+  errorAnnounce,
+  stack = "auto",
   fieldClassName,
   className,
   classNames,
@@ -143,7 +166,7 @@ export const KapiScale = <V extends string | number = number>({
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.(e);
   };
 
-  return own.wrap(
+  const control = (
     <div
       {...rest}
       {...a11y}
@@ -153,6 +176,7 @@ export const KapiScale = <V extends string | number = number>({
         "root",
         classNames,
         labelled ? "kapi-scale--points" : "kapi-scale--compact",
+        !labelled && stack === "narrow" && "kapi-scale--stack",
         className
       )}
       role="radiogroup"
@@ -202,5 +226,25 @@ export const KapiScale = <V extends string | number = number>({
         </div>
       )}
     </div>
+  );
+
+  /* Same field as `own.wrap` would build (ids, label, help and state come from the same props), drawn
+     here because `helpPosition` and `errorAnnounce` are props of the field, not of the control. */
+  return own.wraps ? (
+    <KapiField
+      label={label}
+      htmlFor={own.controlId}
+      required={required}
+      help={help}
+      helpPosition={helpPosition}
+      error={error}
+      errorAnnounce={errorAnnounce}
+      invalid={invalid}
+      className={fieldClassName}
+    >
+      {control}
+    </KapiField>
+  ) : (
+    control
   );
 };

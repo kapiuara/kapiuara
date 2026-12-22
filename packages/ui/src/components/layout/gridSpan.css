@@ -79,6 +79,20 @@
     margin-inline-start: calc((100% + var(--kapi-grid-gap)) * var(--_o) / (var(--_o) + var(--_s)));
   }
 
+  /* La tarjeta que es el ÚNICO hijo de una columna llena su alto. La grilla estira la columna al
+     alto de la fila, pero la `KapiCard` o `KapiStat` de adentro es un bloque y medía su contenido:
+     en una fila las tarjetas terminaban a distinta altura (81 contra 95px), mientras que como hijas
+     directas de la grilla quedaban parejas. Sólo con una tarjeta sola: una columna con texto, con
+     botones en línea o con varios hijos sigue siendo el bloque de siempre (como columna flex sus
+     hijos en línea se apilarían). */
+  .kapi-col:has(> :is(.kapi-panelcard, .kapi-statcard):only-child) {
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-col > :is(.kapi-panelcard, .kapi-statcard):only-child {
+    flex: 1 1 auto;
+  }
+
   /* Camino por defecto: el breakpoint lo decide el ancho de la grilla (container query). */
   @container kapi-span (min-width: 576px) {
     .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {

@@ -277,6 +277,30 @@
     border-bottom-color: transparent;
     box-shadow: none;
   }
+  /* Dentro de un marco engastado (`KapiAppFrame` / `KapiShell` con `surface="inset"`) el `default` en
+     reposo pierde el relleno de banda. Ahí el contenido es una hoja con borde y relleno propios, y
+     los 20px de arriba de la cabecera se sumaban a ese relleno: se leía como un hueco entre el borde
+     de la hoja y el título, y la salida era pasar `variant="plain"` (que además deja de pegarse y de
+     achicarse). Queda el relleno de `plain` y la cabecera sigue pegándose y colapsando.
+     Sólo en reposo: la barra colapsada conserva el suyo. Pegada sin colapsar reparte los MISMOS 16px
+     arriba y abajo, así el alto no cambia al pegarse y nada salta. Sólo en escritorio: en un
+     teléfono el marco no engasta. La regla vive acá y gana por especificidad, no por orden. */
+  @media (min-width: 769px) {
+    .kapi-pageheader:is(.kapi-frame--inset *, .kapi-shell--inset *):not(
+        .kapi-pageheader--collapsed,
+        .kapi-pageheader--hero,
+        .kapi-pageheader--plain
+      ) {
+      padding-block: 0 var(--kapi-space-8);
+    }
+    .kapi-pageheader--stuck:is(.kapi-frame--inset *, .kapi-shell--inset *):not(
+        .kapi-pageheader--collapsed,
+        .kapi-pageheader--hero,
+        .kapi-pageheader--plain
+      ) {
+      padding-block: var(--kapi-space-4);
+    }
+  }
   /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
      primario hacia `--kapi-primary-ink`, que en claro es el primario oscurecido y en oscuro el
      primario aclarado: en los dos temas el degradé se ALEJA de la tinta `--kapi-primary-fg`, así

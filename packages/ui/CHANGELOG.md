@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 2.51.0 — 2026-12-22
+
+### Agregado
+
+- **`KapiNumberInput`: un número que se escribe libre** (importes, cantidades). Acepta coma o punto decimal, muestra los miles al salir del campo y no tiene flechas ni reacciona a la rueda. Al enfocar selecciona todo el texto, así lo que se escribe reemplaza al valor. `decimals`, `min`/`max` (ajustan al salir), `allowNegative`, `prefix`/`suffix` para la moneda o la unidad. Valor `number | null`; con `name` envía el número con punto decimal.
+- **`KapiField` y `KapiFieldset`: `helpPosition`** (`below` por defecto, `above` pone la ayuda entre el rótulo y el control) **y `errorAnnounce`** (`false` saca el `role="alert"` del mensaje de error, para formularios con `KapiErrorSummary`, que ya lo anuncia una vez). También en `KapiChoiceList` y `KapiScale`.
+- **`KapiFieldset`: `required`, `help`, `error` e `invalid`**, con la misma semántica que `KapiField`: asterisco en la leyenda y el grupo descrito por la ayuda y el error.
+- **`KapiChoiceList`: «Otro» con etiqueta visible y largo máximo** (`other={{ fieldLabel, maxLength }}`), **y `maxBehavior="allow"`**, que no bloquea al llegar al máximo ni agrega «Elige hasta N»: la validación queda en la app con `validateChoice`.
+- **`KapiScale stack="narrow"`:** la escala sin rótulo por punto pasa a lista en un contenedor angosto.
+- **`KapiSegmented` sin selección:** `value` y `defaultValue` aceptan `null` (una pregunta sin responder). `onChange` sigue emitiendo siempre un id.
+- **`KapiEmpty titleAs`:** el elemento del título (`h1`…`h6`, `p` o `div`).
+- **`KapiCard fill` y `KapiTabPanel fill`:** la cadena de alto ya no se corta dentro de una tarjeta ni de una pestaña; una tabla con `fill` adentro scrollea sus filas.
+- **`KapiTable`: `minHeight`, `caption`, `aria-label` y `aria-labelledby`.** Con `fill`, el área de filas tiene un piso (220 px por defecto, o `minHeight`) y por debajo scrollea la página. `caption` nombra la tabla para el lector de pantalla, y `aria-label`/`aria-labelledby` llegan al `<table>`.
+- **`KapiGrid min="xs"`** (160 px), para cinco cifras en una fila.
+- **`KapiFilterBar`: `minOverflow` y `KapiFilterBarGroup`.** Si quedarían menos de `minOverflow` filtros (3 por defecto) en «Más filtros», quedan a la vista en una segunda línea y el botón no se dibuja. `KapiFilterBarGroup` agrupa filtros que no se separan, como un rango de fechas. En `layout="grid"`, «Más filtros» aparece solo cuando los filtros pasan de dos filas.
+
+### Cambiado
+
+- **El asterisco de obligatorio es rojo** (`--kapi-danger`) en todos los campos.
+- **Tarjetas de una misma fila con el mismo alto:** una `KapiCard` o `KapiStat` sola dentro de un `KapiCol` ocupa todo el alto de la columna, y la cabecera de `KapiCard` mide lo mismo con o sin `actions`.
+- **`KapiFilterBar layout="row"`:** los controles con rótulo y sin rótulo terminan en la misma línea.
+- **`KapiAppBar` en ancho angosto:** la búsqueda no baja del ancho de su botón y las herramientas pasan a otra línea en vez de taparla.
+- **`KapiPageHeader` dentro de un marco inset:** la variante por defecto ya no deja el relleno de banda arriba.
+
 ## 2.50.0 — 2026-12-22
 
 ### Agregado

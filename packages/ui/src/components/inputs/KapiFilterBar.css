@@ -10,12 +10,16 @@
 }
 /* One row, by priority (the measuring lives in `filterBarLogic.ts`): the search at its minimum and
    growing, the pinned filters, the filters that fit (the rest go behind «Más filtros»), clear and
-   the actions at the end. When a wrap is unavoidable (a bar narrower than search + actions), every
-   line stacks from the top and each line centers its own controls: nothing sits beside a taller box. */
+   the actions at the end. When a wrap is unavoidable (a bar narrower than search + actions, or fewer
+   filters left over than «Más filtros» may hold), every line stacks from the top.
+   Every control of a line ENDS on the same line (`end`): a filter with its label above (a `KapiField`)
+   is taller than a search or a chip, and centered its control sat lower than theirs. The boxes
+   shorter than a control (a switch, a small button) keep centered on that control line: see the
+   `min-height` of the item and the zones, and the margin of the small buttons. */
 .kapi .kapi-filterbar__main {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   align-content: flex-start;
   gap: var(--kapi-space-4);
 }
@@ -122,10 +126,17 @@
   flex-wrap: nowrap;
   min-width: 0;
 }
+/* Its filters end on the same line as the rest of the row (the group is a `.kapi-filters`, which
+   centers: one more class than that rule, so the order of the sheets does not decide). */
+.kapi .kapi-filterbar .kapi-filterbar__primary {
+  align-items: end;
+}
 .kapi .kapi-filterbar__item {
   display: flex;
   flex: none;
   align-items: center;
+  /* The control line: a control shorter than it (a switch) centers on the line, not at its bottom. */
+  min-height: var(--kapi-ctl-h);
   /* Un filtro que dibuja varias cajas (un fragmento con la sede y el estado) las separa como la fila:
      sin esto quedaban pegadas a 2px. */
   gap: var(--kapi-space-4);
@@ -133,6 +144,32 @@
 .kapi .kapi-filterbar__toggle,
 .kapi .kapi-filterbar__clear {
   flex: none;
+}
+/* The two small buttons end with the row but sit centered on its control line: the margin is half
+   the difference between a control and a small one (0 where both are the touch target). */
+.kapi .kapi-filterbar__main > :is(.kapi-filterbar__toggle, .kapi-filterbar__clear) {
+  margin-block-end: calc((var(--kapi-ctl-h) - var(--kapi-ctl-h-sm)) / 2);
+}
+/* Fewer filters left over than «Más filtros» may hold (`minOverflow`): they all stay in view. The
+   search yields first (the component sets `kapi-filterbar--tight` when everything fits on one line
+   with the search at 8rem); only when not even so, the row breaks into lines, with the search back
+   at its readable 16rem (a line that wraps anyway has no reason to cut the placeholder). When it
+   wraps the group has no box, so each filter is a box of the row and wraps on its own; a
+   `KapiFilterBarGroup` is one box and goes whole to the next line. Desktop only: on a phone
+   `primary` is the column that «Filtros» opens. */
+@media (min-width: 576px) {
+  .kapi .kapi-filterbar--wrap .kapi-filterbar__primary {
+    display: contents;
+  }
+}
+/* Filters that travel together (`KapiFilterBarGroup`, the two dates of a range): one box that never
+   breaks in the middle, its controls ending on the same line with their labels above. */
+.kapi .kapi-filterbar__group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: end;
+  gap: var(--kapi-space-4);
+  min-width: 0;
 }
 .kapi .kapi-filterbar__label-short {
   display: none;
@@ -159,6 +196,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--kapi-space-4);
+  min-height: var(--kapi-ctl-h);
   margin-inline-start: auto;
 }
 /* Herramientas de una tabla acoplada (`KapiTable` justo debajo): al final de la fila, antes de las
@@ -167,6 +205,7 @@
   display: flex;
   align-items: center;
   gap: var(--kapi-space-4);
+  min-height: var(--kapi-ctl-h);
   margin-inline-start: auto;
 }
 .kapi .kapi-filterbar__tools:empty {
@@ -180,6 +219,7 @@
   display: flex;
   flex: none;
   align-items: center;
+  min-height: var(--kapi-ctl-h);
   margin-inline-start: auto;
 }
 .kapi .kapi-filterbar__overflow + .kapi-filterbar__lead,
@@ -321,15 +361,21 @@
 .kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapisel--chip.kapi-filterchip {
   width: 100%;
 }
+/* A group in a cell: its filters share the cell in equal parts, side by side. */
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapi-filterbar__group > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
 /* El valor se corta y la flecha queda al final de la celda, como en un campo. */
 .kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapisel--chip .kapisel__caret {
   margin-inline-start: auto;
 }
 
 /* ---- `layout="grid"` ----
-   Arriba la búsqueda (crece) y las acciones al final, cada una en su zona; abajo los filtros, todos a
-   la vista en columnas del mismo ancho, y «Más filtros» y «Limpiar» al final de los filtros (nunca
-   entre los filtros y las acciones). Sin búsqueda ni acciones la fila de arriba no se dibuja. */
+   Arriba la búsqueda (crece) y las acciones al final, cada una en su zona; abajo los filtros en
+   columnas del mismo ancho, todos a la vista mientras entren en dos renglones (el componente cuenta
+   las celdas y pasa el resto a «Más filtros»), y «Más filtros» y «Limpiar» al final de los filtros
+   (nunca entre los filtros y las acciones). Sin búsqueda ni acciones la fila de arriba no se dibuja. */
 .kapi .kapi-filterbar__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr));
@@ -388,6 +434,10 @@
   .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) .kapisel--chip .kapisel__caret {
     margin-inline-start: auto;
   }
+  .kapi .kapi-filterbar :is(.kapi-filterbar__pinned, .kapi-filterbar__item) .kapi-filterbar__group > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 /* ---- Fechas en una celda ----
@@ -413,7 +463,9 @@
     :is(
       .kapi-filterbar__item:has(.kapi-dp--range.kapi-dp--chip),
       .kapi-dp--range.kapi-dp--chip,
-      .kapi-field:has(> .kapi-dp--range.kapi-dp--chip)
+      .kapi-field:has(> .kapi-dp--range.kapi-dp--chip),
+      .kapi-filterbar__item:has(> .kapi-filterbar__group),
+      .kapi-filterbar__group
     ) {
     grid-column: span 2;
   }

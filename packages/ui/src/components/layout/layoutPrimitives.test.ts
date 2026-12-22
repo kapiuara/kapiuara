@@ -54,6 +54,12 @@ describe("gridColumns", () => {
     expect(gridColumns(undefined, 220)).toBe("repeat(auto-fit, minmax(min(100%, 220px), 1fr))");
     expect(gridColumns(undefined, "12rem")).toBe("repeat(auto-fit, minmax(min(100%, 12rem), 1fr))");
   });
+  it("named mins: `xs` is the step below `sm`, and the other steps keep their width", () => {
+    expect(gridColumns(undefined, "xs")).toBe("repeat(auto-fit, minmax(min(100%, 160px), 1fr))");
+    expect(gridColumns(undefined, "sm")).toBe("repeat(auto-fit, minmax(min(100%, 220px), 1fr))");
+    expect(gridColumns(undefined, "md")).toBe("repeat(auto-fit, minmax(min(100%, 280px), 1fr))");
+    expect(gridColumns(undefined, "lg")).toBe("repeat(auto-fit, minmax(min(100%, 340px), 1fr))");
+  });
   it("cols fijo y gana sobre min", () => {
     expect(gridColumns(3)).toBe("repeat(3, minmax(0, 1fr))");
     expect(gridColumns(3, 220)).toBe("repeat(3, minmax(0, 1fr))");

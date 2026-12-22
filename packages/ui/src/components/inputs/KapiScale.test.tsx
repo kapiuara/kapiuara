@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -177,5 +179,65 @@ describe("KapiScale (DOM)", () => {
     expect(onBlur).not.toHaveBeenCalled();
     await user.tab();
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("compact stays one row by default: no stack class", () => {
+    renderKapi(<KapiScale aria-label="NPS" min={0} max={10} />);
+    const group = screen.getByRole("radiogroup");
+    expect(group).toHaveClass("kapi-scale--compact");
+    expect(group).not.toHaveClass("kapi-scale--stack");
+  });
+
+  it("stack narrow marks the compact scale so it becomes a list in a narrow container", async () => {
+    const { container } = renderKapi(<KapiScale label="NPS" min={0} max={10} stack="narrow" />);
+    const group = screen.getByRole("radiogroup", { name: "NPS" });
+    expect(group).toHaveClass("kapi-scale--compact", "kapi-scale--stack");
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("stack narrow adds nothing to a scale with a label per point, which already stacks", () => {
+    renderKapi(<KapiScale aria-label="Acuerdo" points={LIKERT} stack="narrow" />);
+    const group = screen.getByRole("radiogroup");
+    expect(group).toHaveClass("kapi-scale--points");
+    expect(group).not.toHaveClass("kapi-scale--stack");
+  });
+
+  it("the stacked compact form is a container with a definite width and a narrow-width list", () => {
+    // jsdom does not apply CSS, so the source is checked.
+    const css = readFileSync(join(import.meta.dirname, "KapiScale.css"), "utf8");
+    // With size containment the content does not count for the width: it needs a definite one.
+    expect(css).toMatch(
+      /\.kapi-scale--compact\.kapi-scale--stack \{[^}]*container-type: inline-size;[^}]*inline-size: 100%;/
+    );
+    expect(css).toMatch(
+      /@container kapi-scale \(max-width: 479px\) \{\s*\.kapi-scale--stack > \.kapi-scale__list \{[^}]*grid-auto-flow: row;/
+    );
+  });
+
+  it("help goes below the scale and the error is an alert by default", () => {
+    renderKapi(<KapiScale label="NPS" min={0} max={10} help="Del 0 al 10" error="Elige una opción" />);
+    const group = screen.getByRole("radiogroup");
+    expect(group.compareDocumentPosition(screen.getByText("Del 0 al 10"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige una opción");
+  });
+
+  it("helpPosition above puts the help between the label and the scale, still describing it", () => {
+    renderKapi(<KapiScale label="NPS" min={0} max={10} help="Del 0 al 10" helpPosition="above" />);
+    const group = screen.getByRole("radiogroup", { name: "NPS" });
+    const help = screen.getByText("Del 0 al 10");
+    expect(help.previousElementSibling?.tagName).toBe("LABEL");
+    expect(help.nextElementSibling).toBe(group);
+    expect(group).toHaveAccessibleDescription("Del 0 al 10");
+  });
+
+  it("errorAnnounce false drops the alert and keeps the group invalid and described", () => {
+    renderKapi(<KapiScale label="NPS" min={0} max={10} error="Elige una opción" errorAnnounce={false} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    const group = screen.getByRole("radiogroup", { name: "NPS" });
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    expect(group).toHaveAccessibleDescription("Elige una opción");
   });
 });

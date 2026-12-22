@@ -576,6 +576,12 @@ export type KapiTabPanelProps = {
    * `keepMounted`. Para no imprimir la fila de pestañas, `<KapiVisible print="hide">`.
    */
   printTitle?: ReactNode;
+  /**
+   * El panel activo ocupa el alto que le deja su padre (una `KapiStack fill`) y lo pasa a su
+   * contenido, así una `KapiCard fill` o una `KapiTable fill` de adentro scrollean en vez de estirar
+   * la página. El padre tiene que tener alto. Default `false`.
+   */
+  fill?: boolean | undefined;
   /** Clase del panel (`role="tabpanel"`). */
   className?: string | undefined;
   /** Estilo del panel, al lado de `className`. */
@@ -597,6 +603,7 @@ export function KapiTabPanel({
   active,
   keepMounted = false,
   printTitle,
+  fill = false,
   className,
   style,
   children,
@@ -612,7 +619,7 @@ export function KapiTabPanel({
       aria-labelledby={tabId(idBase, owner)}
       tabIndex={0}
       hidden={!active}
-      className={joinClasses(imprime && "kapi-tabpanel--print", className)}
+      className={joinClasses(fill && "kapi-tabpanel--fill", imprime && "kapi-tabpanel--print", className)}
     >
       {imprime && <div className="kapi-printonly kapi-tabpanel__printtitle">{printTitle}</div>}
       {active || keepMounted || imprime ? children : null}

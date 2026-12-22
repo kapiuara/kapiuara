@@ -214,6 +214,17 @@
   background: linear-gradient(calc(90deg * var(--kapi-inline-sign, 1)), transparent, var(--kapi-tab) 45%);
 }
 
+/* `KapiTabPanel fill`: el panel activo toma el alto que le deja su padre flex (una `KapiStack fill`)
+   y lo pasa como columna, así una `KapiCard fill` o una `KapiTable fill` de adentro scrollean en vez
+   de estirar la página. `:not([hidden])` es lo importante: un `display` de autor le gana al
+   `display: none` que el navegador le da a `hidden`, y los paneles inactivos se verían todos. */
+.kapi .kapi-tabpanel--fill:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* `KapiTabPanel printTitle`: en papel se imprimen todos los paneles, cada uno con su título (el título
    es `.kapi-printonly`, así que en pantalla no se ve). Sin `!important`: el `hidden` del panel es una
    regla del navegador y una del autor le gana. */

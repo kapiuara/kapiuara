@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type Key,
   type MouseEvent,
   type UIEvent
@@ -17,6 +18,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
+import { lengthValue } from "../layout/layoutPrimitives";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
 import { useKapiFormatLocale, useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
@@ -155,6 +157,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   getRowKey,
   maxHeight = "58vh",
   fill = false,
+  minHeight,
+  caption,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   footer,
   bulkActionsPlacement = "bottom",
   className,
@@ -820,11 +826,17 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     />
   ) : null;
 
+  // The floor of a filling table travels as a variable: the sheet owns the rule and its default.
+  const fillFloor =
+    fill && minHeight !== undefined
+      ? ({ "--kapi-table-fill-min": lengthValue(minHeight) } as CSSProperties)
+      : undefined;
+
   return (
     <div
       ref={shellRef}
       id={id}
-      style={style}
+      style={fillFloor === undefined ? style : { ...fillFloor, ...style }}
       {...slot(
         TABLE_SLOTS,
         "root",
@@ -903,6 +915,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       >
         <table
           ref={tableRef}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
           {...slot(
             TABLE_SLOTS,
             "table",
@@ -910,6 +924,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}${fitColumns ? " kapi-table2--fit" : ""}${cellWeight ? ` kapi-table2--weight-${cellWeight}` : ""}`
           )}
         >
+          {caption != null && caption !== false && <caption className="kapi-sr-only">{caption}</caption>}
           <thead>
             <tr>
               {selectable && (

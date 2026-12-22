@@ -1,0 +1,10 @@
+/* KapiNumberInput — only what KapiInput does not already draw: the box, heights (--kapi-ctl-h*)
+   and focus ring are KapiInput's. The class lands on the <input> without adornments and on the
+   .kapi-inputbox with them. */
+.kapi {
+  input.kapi-numberinput,
+  .kapi-numberinput > .kapi-inputbox__control {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

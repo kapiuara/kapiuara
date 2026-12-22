@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiButton } from "../inputs/KapiButton";
 import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 import { KapiEmpty } from "./KapiEmpty";
 
@@ -77,5 +78,42 @@ describe("KapiEmpty", () => {
     const { container } = renderKapi(<KapiEmpty tone="danger" title="x" role="status" icon={null} />);
     expect(container.querySelector(".kapi-empty")).toHaveAttribute("role", "status");
     expect(container.querySelector(".kapi-empty__icon")).toBeNull();
+  });
+
+  // S6: the title can enter the page outline. Without `titleAs` it stays the `<div>` it always was.
+  it("titleAs chooses the title element; without it the title is still a div and not a heading", async () => {
+    const { container, rerender } = renderKapi(<KapiEmpty title="Sin trámites" />);
+    expect(container.querySelector(".kapi-empty__title")?.tagName).toBe("DIV");
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(<KapiEmpty title="Sin trámites" titleAs="h2" classNames={{ title: "mio" }} />);
+    const heading = screen.getByRole("heading", { level: 2, name: "Sin trámites" });
+    expect(heading).toHaveClass("kapi-empty__title", "mio");
+    expect(heading.parentElement).toHaveClass("kapi-empty");
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(<KapiEmpty title="Sin trámites" titleAs="p" />);
+    expect(container.querySelector(".kapi-empty__title")?.tagName).toBe("P");
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  // S6: the primary action is the existing `action` slot with a `KapiButton`, alone in its row.
+  it("action with a KapiButton is the primary action: it is drawn in the action row and it fires", async () => {
+    const onCreate = vi.fn();
+    const { container, user } = renderKapi(
+      <KapiEmpty
+        title="Sin trámites"
+        action={
+          <KapiButton tone="primary" onClick={onCreate}>
+            Crear trámite
+          </KapiButton>
+        }
+      />
+    );
+    const button = screen.getByRole("button", { name: "Crear trámite" });
+    expect(button.parentElement).toHaveClass("kapi-empty__action");
+    expect(button).toHaveClass("kapi-btn--primary");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await user.click(button);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

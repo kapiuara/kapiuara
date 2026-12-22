@@ -23,6 +23,8 @@
     color: var(--kapi-primary-ink);
   }
   .kapi-empty__title {
+    /* `titleAs` can make it a heading or a `<p>`: the browser margins would open the column gap. */
+    margin: 0;
     font-size: var(--kapi-fs-lg);
     font-weight: 700;
     color: var(--kapi-ink);
