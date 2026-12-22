@@ -38,6 +38,7 @@ import {
 } from "./repeaterLogic";
 import { REPEATER_SLOTS } from "./repeaterSlots";
 import "./KapiRepeater.css";
+import type { KapiSize } from "../scaleLogic";
 
 export type { KapiRepeaterColumn };
 
@@ -138,6 +139,8 @@ export type KapiRepeaterProps<Row> = {
   help?: ReactNode | undefined;
   /** Dónde va la ayuda: `below` bajo las filas, `above` entre el nombre y las filas. @default "below" */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /** Tamaño del nombre del grupo, en la escala compartida; escalan con él su espacio y la ayuda. @default "md" */
+  labelSize?: KapiSize | undefined;
   /** El motivo por el que el grupo está mal (los totales no cierran): lo marca inválido, con `role="alert"`. */
   error?: ReactNode | undefined;
   /** Con `false` el `error` no lleva `role="alert"`: para un formulario con `KapiErrorSummary`. @default true */
@@ -302,6 +305,7 @@ export const KapiRepeater = <Row,>({
   required,
   help,
   helpPosition,
+  labelSize,
   error,
   errorAnnounce,
   invalid,
@@ -408,6 +412,7 @@ export const KapiRepeater = <Row,>({
       required={required}
       help={help}
       helpPosition={helpPosition}
+      labelSize={labelSize}
       error={error}
       errorAnnounce={errorAnnounce}
       invalid={invalid}

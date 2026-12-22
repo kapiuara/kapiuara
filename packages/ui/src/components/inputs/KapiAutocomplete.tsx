@@ -44,6 +44,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import { AUTOCOMPLETE_SLOTS } from "./autocompleteSlots";
 import type { KapiClassNames } from "../slotCatalog";
+import type { KapiSize } from "../scaleLogic";
 
 /** Partes de `KapiAutocomplete` que acepta `classNames`. */
 export type KapiAutocompleteClassNames = KapiClassNames<"autocomplete">;
@@ -110,6 +111,13 @@ type KapiAutocompleteBaseProps<T> = {
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -201,6 +209,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     error,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce,
     className,
     classNames,
@@ -232,6 +241,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     readOnly: readOnlyProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);

@@ -372,3 +372,27 @@ describe("KapiMatrix · narrowLayout", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiMatrix · column description", () => {
+  const ENDS = [
+    { id: "1", label: "1", description: "Muy malo" },
+    { id: "2", label: "2" },
+    { id: "3", label: "3", description: "Muy bueno" }
+  ] as const;
+
+  it("draws it in the header of its column, under the label, and nowhere for a column without one", () => {
+    renderKapi(<KapiMatrix label="Tu opinión" rows={ROWS} columns={ENDS} />);
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((th) => th.textContent)).toEqual(["1 Muy malo", "2", "3 Muy bueno"]);
+    expect(headers[0]!.querySelector(".kapi-matrix__coldesc")!.textContent).toBe("Muy malo");
+    expect(headers[1]!.querySelector(".kapi-matrix__coldesc")).toBeNull();
+  });
+
+  it("names each option with its row, its label and its description, once", async () => {
+    const { container } = renderKapi(<KapiMatrix label="Tu opinión" rows={ROWS} columns={ENDS} />);
+    expect(radio("El precio 1 Muy malo")).toBeTruthy();
+    expect(radio("El precio 2")).toBeTruthy();
+    expect(radio("La calidad 3 Muy bueno")).toBeTruthy();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { KapiButton, KapiCard, KapiCluster, KapiStack, KapiText, KapiVisuallyHidden } from "@kapiuara/ui";
+import { KapiButton, KapiCard, KapiCluster, KapiStack, KapiVisuallyHidden } from "@kapiuara/ui";
 import type { KapiFormQuestion } from "../../model";
 import { offersClearAnswer } from "../valueLogic";
 import { ConsentQuestion } from "./ConsentQuestion";
@@ -19,7 +19,7 @@ import type { KapiQuestionRender, QuestionProps } from "./types";
 /** Cómo se dibuja cada pregunta de un paso: suelta en la página, o en su propia tarjeta. */
 export type KapiQuestionSurface = "plain" | "card";
 
-type QuestionFieldProps = Omit<QuestionProps, "title"> & {
+type QuestionFieldProps = Omit<QuestionProps, "labelSize"> & {
   /** El dibujo a medida de la app, si lo hay. */
   renderQuestion: KapiQuestionRender | undefined;
   /** Dónde se apoya la pregunta. */
@@ -117,8 +117,8 @@ const QuestionFrame = ({ surface, clear, children }: QuestionFrameProps) => {
         {clear.answered && (
           <KapiCluster>
             <KapiButton
-              size="sm"
-              variant="ghost"
+              // Sin caja: el texto empieza donde empieza el control, que es con lo que se alinea.
+              variant="link"
               disabled={clear.disabled}
               onClick={() => {
                 cleared.current = true;
@@ -155,15 +155,9 @@ export const QuestionField = ({ renderQuestion, surface, ...props }: QuestionFie
     }
   }
   if (!custom) {
-    content = builtInQuestion({
-      ...props,
-      // El título es lo principal de la pregunta: va más grande que sus opciones y que la ayuda.
-      title: (
-        <KapiText as="span" size="xl" weight="semibold">
-          {label}
-        </KapiText>
-      )
-    });
+    // El título es lo principal de la pregunta: va más grande que sus opciones, y el espacio hasta
+    // el control y la ayuda acompañan ese tamaño.
+    content = builtInQuestion({ ...props, labelSize: "xl" });
   }
   if (content === null || content === false || isBlock(question)) return content;
   // Lo que dibuja la app lo vacía la app (`onChange(undefined)`): el botón es de los controles propios.

@@ -19,6 +19,7 @@ import "./KapiField.css";
 import {
   fieldContextValue,
   fieldIds,
+  fieldLabelSizeClass,
   fieldMessagePlacement,
   fieldMessageRole,
   resolveFieldMessage,
@@ -29,6 +30,7 @@ import {
 } from "./fieldLogic";
 import { present } from "./inputLogic";
 import { lengthValue } from "../layout/layoutPrimitives";
+import type { KapiSize } from "../scaleLogic";
 
 /**
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
@@ -56,6 +58,13 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y marca el campo inválido: se pinta en
    * rojo, con ícono y `role="alert"`. Es lo que entregan las librerías de formularios (un mensaje, no
@@ -122,7 +131,8 @@ const FIELD_WIDTHS: Readonly<Record<KapiFieldWidth, string>> = {
   full: "100%"
 };
 
-const fieldWidthValue = (width: KapiFieldWidth | number | string): string | undefined =>
+/** Interno (no sale por el barrel): el largo CSS de un ancho con nombre, de un número o de un largo. */
+export const fieldWidthValue = (width: KapiFieldWidth | number | string): string | undefined =>
   typeof width === "string" && width in FIELD_WIDTHS
     ? FIELD_WIDTHS[width as KapiFieldWidth]
     : lengthValue(width);
@@ -153,7 +163,8 @@ const FieldContext = createContext<KapiFieldContextValue | null>(null);
 export const useKapiField = (): KapiFieldContextValue | null => useContext(FieldContext);
 
 /** Clases del contenedor. Pura y exportada para testear. */
-export const fieldClasses = (className = ""): string => ["kapi-field", className].filter(Boolean).join(" ");
+export const fieldClasses = (className = "", labelSize?: KapiSize): string =>
+  ["kapi-field", fieldLabelSizeClass("kapi-field", labelSize), className].filter(Boolean).join(" ");
 
 /** Clases del texto de ayuda según el estado. */
 export const helpClasses = (status?: KapiFieldVisualStatus): string =>
@@ -228,6 +239,7 @@ export const KapiField = ({
   required = false,
   help: helpProp,
   helpPosition,
+  labelSize,
   error,
   errorAnnounce,
   helpId: helpIdProp,
@@ -281,7 +293,11 @@ export const KapiField = ({
 
   return (
     <FieldContext.Provider value={ctx}>
-      <div {...rest} className={fieldClasses(className)} style={fieldSizeStyle(width, minWidth, grow, style)}>
+      <div
+        {...rest}
+        className={fieldClasses(className, labelSize)}
+        style={fieldSizeStyle(width, minWidth, grow, style)}
+      >
         {label != null && (
           <label id={labelId} htmlFor={controlId}>
             {label}

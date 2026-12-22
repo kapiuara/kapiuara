@@ -3,6 +3,7 @@ import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiChoiceList } from "../../src/components/inputs/KapiChoiceList";
 import { validateChoice, type KapiChoiceOtherId } from "../../src/components/inputs/choiceListLogic";
 import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiMatrix } from "../../src/components/inputs/KapiMatrix";
 import { KapiNumberInput } from "../../src/components/inputs/KapiNumberInput";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiRating } from "../../src/components/inputs/KapiRating";
@@ -28,6 +29,19 @@ const MEDIOS = [
   { id: "presencial", label: "En persona" }
 ] as const;
 type Medio = (typeof MEDIOS)[number]["id"] | KapiChoiceOtherId;
+
+const ATENCION_FILAS = [
+  { id: "espera", label: "El tiempo de espera" },
+  { id: "trato", label: "El trato del personal" }
+] as const;
+// The ends of the scale go in the header of their column, not in the help of the question.
+const ATENCION_COLUMNAS = [
+  { id: "1", label: "1", description: "Muy malo" },
+  { id: "2", label: "2" },
+  { id: "3", label: "3" },
+  { id: "4", label: "4" },
+  { id: "5", label: "5", description: "Muy bueno" }
+] as const;
 
 const ERRORES_INICIALES: KapiErrorSummaryItem[] = [
   { id: "enc-nps", label: "Recomendación", message: "Elige un valor del 0 al 10." },
@@ -155,6 +169,37 @@ export const SurveyDemo = () => {
           <div>
             <KapiButton onClick={enviar}>Enviar</KapiButton>
           </div>
+        </KapiStack>
+      </DemoCard>
+
+      <DemoCard title="Título de pregunta · labelSize">
+        <KapiStack gap="lg">
+          <KapiChoiceList
+            label="¿Cómo te enteraste del trámite?"
+            labelSize="xl"
+            help="Elige la que más se acerque."
+            helpPosition="above"
+            options={MEDIOS}
+          />
+          <KapiNumberInput
+            label="¿Cuántas veces viniste este año?"
+            labelSize="xl"
+            help="Un número entero."
+            helpPosition="above"
+            align="start"
+            width="xs"
+            decimals={0}
+            defaultValue={3}
+          />
+          <KapiMatrix
+            label="Califica la atención"
+            labelSize="xl"
+            rows={ATENCION_FILAS}
+            columns={ATENCION_COLUMNAS}
+            defaultValue={{ espera: "4" }}
+          />
+          <KapiInput label="Etiqueta lg" labelSize="lg" help="La ayuda acompaña al tamaño de la etiqueta." />
+          <KapiInput label="Etiqueta md, la de siempre" help="La ayuda de siempre." />
         </KapiStack>
       </DemoCard>
     </DemoPage>

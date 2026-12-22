@@ -1388,6 +1388,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     head: "kapi-matrix__head",
     corner: "kapi-matrix__corner",
     columnHeader: "kapi-matrix__colhead",
+    columnDescription: "kapi-matrix__coldesc",
     body: "kapi-matrix__body",
     row: "kapi-matrix__row",
     rowHeader: "kapi-matrix__rowhead",

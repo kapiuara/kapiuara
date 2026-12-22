@@ -8,6 +8,7 @@ import {
   type KapiFieldStatus
 } from "./fieldLogic";
 import { present } from "./inputLogic";
+import type { KapiSize } from "../scaleLogic";
 
 /**
  * Helper interno (no se exporta): el campo propio de un control de valor. Con `label` o `help` el
@@ -24,6 +25,8 @@ export type OwnFieldOptions = {
   helpPosition?: KapiFieldHelpPosition | undefined;
   /** Con `false` el error del campo propio no lleva `role="alert"`. Ver `KapiFieldProps`. */
   errorAnnounce?: boolean | undefined;
+  /** Tamaño de la etiqueta del campo propio. Ver `KapiFieldProps`. */
+  labelSize?: KapiSize | undefined;
   required?: boolean | undefined;
   invalid?: boolean | undefined;
   status?: KapiFieldStatus | undefined;
@@ -58,6 +61,7 @@ export const useOwnField = ({
   error,
   helpPosition,
   errorAnnounce,
+  labelSize,
   required,
   invalid,
   status: statusProp,
@@ -103,6 +107,7 @@ export const useOwnField = ({
         error={error}
         helpPosition={helpPosition}
         errorAnnounce={errorAnnounce}
+        labelSize={labelSize}
         helpId={helpId}
         invalid={resolvedInvalid}
         status={status === "err" ? undefined : status}

@@ -22,7 +22,7 @@ import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
-import { controlSizeName, withControlSize, type KapiControlSize } from "../scaleLogic";
+import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize } from "../scaleLogic";
 import { slot } from "../slotsLogic";
 import { INPUT_SLOTS } from "./inputSlots";
 import type { KapiClassNames } from "../slotCatalog";
@@ -81,6 +81,13 @@ type KapiInputOwnProps = {
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -230,6 +237,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     error,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce,
     className,
     multiline,
@@ -295,6 +303,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     status: statusProp,
     fieldClassName,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const { controlId, helpId } = own;

@@ -7,4 +7,9 @@
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
+  /* `align="start"`: a number on its own (a survey, a form) reads where the field begins. */
+  input.kapi-numberinput--start,
+  .kapi-numberinput--start > .kapi-inputbox__control {
+    text-align: start;
+  }
 }

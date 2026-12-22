@@ -24,3 +24,85 @@
 .kapi .kapi-fieldset--help > .kapi-fieldset__legend + .kapi-help {
   margin-block: 0 var(--kapi-space-3);
 }
+
+/* `labelSize`: la leyenda, el espacio hasta los controles y la ayuda escalan juntos, con los mismos
+   pasos que `KapiField`. `md` no está: es el aspecto base y ninguna regla de este bloque alcanza a
+   un grupo sin `labelSize`. Los selectores nombran `.kapi-fieldset` además del paso para pesar más
+   que la regla con la que cada control de grupo (`KapiChoiceList`, `KapiMatrix`…) achica su
+   leyenda, sin depender del orden de las hojas. */
+.kapi .kapi-fieldset--label-xs {
+  --kapi-field-label-fs: var(--kapi-fs-2xs);
+  --kapi-field-label-gap: var(--kapi-space-2);
+  --kapi-field-help-fs: var(--kapi-fs-caption);
+}
+.kapi .kapi-fieldset--label-sm {
+  --kapi-field-label-fs: var(--kapi-fs-xs);
+  --kapi-field-label-gap: var(--kapi-space-3);
+  --kapi-field-help-fs: var(--kapi-fs-caption);
+}
+.kapi .kapi-fieldset--label-lg {
+  --kapi-field-label-fs: var(--kapi-fs-lg);
+  --kapi-field-label-gap: var(--kapi-space-4);
+  --kapi-field-help-fs: var(--kapi-fs-sm);
+}
+.kapi .kapi-fieldset--label-xl {
+  --kapi-field-label-fs: var(--kapi-fs-xl);
+  --kapi-field-label-gap: var(--kapi-space-6);
+  --kapi-field-help-fs: var(--kapi-fs-body);
+}
+.kapi
+  .kapi-fieldset:is(
+    .kapi-fieldset--label-xs,
+    .kapi-fieldset--label-sm,
+    .kapi-fieldset--label-lg,
+    .kapi-fieldset--label-xl
+  )
+  > .kapi-fieldset__legend {
+  margin-bottom: var(--kapi-field-label-gap);
+  font-size: var(--kapi-field-label-fs);
+}
+.kapi
+  .kapi-fieldset:is(
+    .kapi-fieldset--label-xs,
+    .kapi-fieldset--label-sm,
+    .kapi-fieldset--label-lg,
+    .kapi-fieldset--label-xl
+  )
+  > .kapi-help {
+  font-size: var(--kapi-field-help-fs);
+}
+/* Con la ayuda arriba, la ayuda queda pegada a la leyenda que explica y es ella la que se separa de
+   los controles. Un control de grupo ya separa sus líneas con `gap` (`--kapi-space-3`), así que su
+   ayuda sólo suma la diferencia; la del propio `KapiFieldset` (`--help`) lleva el espacio entero. */
+.kapi
+  .kapi-fieldset:is(
+    .kapi-fieldset--label-xs,
+    .kapi-fieldset--label-sm,
+    .kapi-fieldset--label-lg,
+    .kapi-fieldset--label-xl
+  )
+  > .kapi-fieldset__legend:has(+ .kapi-help) {
+  margin-bottom: var(--kapi-space-3);
+}
+.kapi
+  .kapi-fieldset:is(
+    .kapi-fieldset--label-xs,
+    .kapi-fieldset--label-sm,
+    .kapi-fieldset--label-lg,
+    .kapi-fieldset--label-xl
+  )
+  > .kapi-fieldset__legend
+  + .kapi-help {
+  margin-block-end: calc(var(--kapi-field-label-gap) - var(--kapi-space-3));
+}
+.kapi
+  .kapi-fieldset.kapi-fieldset--help:is(
+    .kapi-fieldset--label-xs,
+    .kapi-fieldset--label-sm,
+    .kapi-fieldset--label-lg,
+    .kapi-fieldset--label-xl
+  )
+  > .kapi-fieldset__legend
+  + .kapi-help {
+  margin-block-end: var(--kapi-field-label-gap);
+}

@@ -133,6 +133,18 @@ export const DEMO_QUESTIONNAIRE: KapiQuestionnaire = {
           ]
         },
         {
+          id: "atencion",
+          type: "matrix",
+          title: "¿Cómo fue la atención en cada turno?",
+          help: "De 1 (muy mala) a 5 (muy buena).",
+          rows: [
+            { id: "manana", label: "A la mañana" },
+            { id: "tarde", label: "A la tarde" },
+            { id: "sabado", label: "Los sábados" }
+          ],
+          scale: { from: 1, to: 5, fromLabel: "Muy mala", toLabel: "Muy buena" }
+        },
+        {
           id: "prioridades",
           type: "ranking",
           title: "Ordena estas mejoras, de la más a la menos importante",

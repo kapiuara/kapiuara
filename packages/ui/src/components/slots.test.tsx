@@ -2209,7 +2209,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           <KapiMatrix
             label="Servicios"
             rows={[{ id: "a", label: "Atención" }]}
-            columns={[{ id: "si", label: "Sí" }]}
+            columns={[{ id: "si", label: "Sí", description: "Siempre" }]}
             invalidRows={["a"]}
             classNames={m}
           />

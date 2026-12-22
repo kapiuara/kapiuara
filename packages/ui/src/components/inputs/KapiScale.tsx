@@ -10,6 +10,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { slot } from "../slotsLogic";
+import type { KapiSize } from "../scaleLogic";
 
 /** Un punto de `KapiScale`: su valor y, opcionalmente, el rótulo que se ve con él. */
 export type KapiScalePoint<V extends string | number = number> = {
@@ -70,6 +71,13 @@ export type KapiScaleProps<V extends string | number = number> = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
    * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid`.
@@ -127,6 +135,7 @@ export const KapiScale = <V extends string | number = number>({
   label,
   help,
   helpPosition,
+  labelSize,
   error,
   errorAnnounce,
   stack = "auto",
@@ -241,6 +250,7 @@ export const KapiScale = <V extends string | number = number>({
       required={required}
       help={help}
       helpPosition={helpPosition}
+      labelSize={labelSize}
       error={error}
       errorAnnounce={errorAnnounce}
       invalid={invalid}

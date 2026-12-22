@@ -8,7 +8,8 @@ import { defineSlots } from "../slotsLogic";
  * `row` lleva su `rowHeader` (el enunciado: `rowLabel` es su texto y `mark` la marca de fila
  * inválida) y un `cell` por columna. El control de la celda es un `KapiRadio` o `KapiCheckbox`, con
  * sus propias partes; `optionLabel` es el rótulo de la columna dentro de su etiqueta, el que se ve
- * en el ancho angosto.
+ * en el ancho angosto. `columnDescription` es la aclaración de una columna (`description`), en su
+ * encabezado y dentro de `optionLabel`.
  */
 export const MATRIX_SLOTS = defineSlots("matrix", {
   root: "kapi-matrix",
@@ -22,5 +23,6 @@ export const MATRIX_SLOTS = defineSlots("matrix", {
   rowLabel: "kapi-matrix__rowlabel",
   mark: "kapi-matrix__mark",
   cell: "kapi-matrix__cell",
-  optionLabel: "kapi-matrix__optlabel"
+  optionLabel: "kapi-matrix__optlabel",
+  columnDescription: "kapi-matrix__coldesc"
 } as const);

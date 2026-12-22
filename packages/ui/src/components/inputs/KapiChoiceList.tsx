@@ -33,6 +33,7 @@ import { KapiCheckCard } from "./KapiCheckCard";
 import { KapiFieldset } from "./KapiFieldset";
 import { KapiInput } from "./KapiInput";
 import "./KapiChoiceList.css";
+import type { KapiSize } from "../scaleLogic";
 
 export { KAPI_CHOICE_OTHER };
 export type { KapiChoiceOtherId };
@@ -168,6 +169,13 @@ export type KapiChoiceListBaseProps<Id extends string = string> = Omit<
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la leyenda (la pregunta), en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -227,6 +235,7 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
     label,
     help,
     helpPosition,
+    labelSize,
     error,
     errorAnnounce,
     columns = 1,
@@ -321,6 +330,7 @@ export const KapiChoiceList = <Id extends string = string>(props: KapiChoiceList
   return (
     <KapiFieldset
       {...rest}
+      labelSize={labelSize}
       {...slot(
         CHOICE_LIST_SLOTS,
         "root",

@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/forms
 
+## 0.4.0 — 2026-12-22
+
+Ajustes de aspecto del recorrido, pedidos por una app que lo usa en una encuesta real. Necesita
+`@kapiuara/ui` 2.54.0 o posterior (cambia el rango del peer). El evaluador, el modelo y los casos
+de contrato no cambian.
+
+### Cambiado
+
+- **El título de cada pregunta es la etiqueta del control con `labelSize="xl"`**, no un texto
+  aparte: el espacio hasta el control y la ayuda acompañan el tamaño, en todos los tipos de
+  pregunta (antes el título quedaba pegado al desplegable, al número, a la fecha y al orden, y la
+  ayuda chica a su lado). El peso pasa de 600 a 700, el de toda etiqueta.
+- **La pregunta numérica va a la izquierda en un campo angosto** (160 px), junto a su título.
+- **«Borrar mi respuesta» es un enlace** alineado con el borde del control, sin la caja que lo
+  corría hacia adentro. Su texto toma el tamaño de letra de la página.
+- **Matriz con escala: los textos de los extremos van en el encabezado de la primera y la última
+  columna**, no agregados a la ayuda, que queda sólo con lo que escribió quien armó la encuesta.
+  Siguen formando parte del nombre accesible de cada opción.
+- El demo suma una matriz con escala opcional.
+
 ## 0.3.0 — 2026-12-22
 
 Lo que encontró una app al integrar el recorrido de la 0.2.0 en una encuesta real. Sin las opciones

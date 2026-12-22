@@ -31,6 +31,7 @@ import {
 } from "./matrixLogic";
 import { MATRIX_SLOTS } from "./matrixSlots";
 import "./KapiMatrix.css";
+import type { KapiSize } from "../scaleLogic";
 
 /** Textos de `KapiMatrix` (clave `matrix`). */
 export type KapiMatrixLabels = {
@@ -61,6 +62,12 @@ export type KapiMatrixColumn<ColId extends string = string> = {
   id: ColId;
   /** Rótulo de la opción: encabezado de la columna y, en el ancho angosto, texto de cada opción. */
   label: ReactNode;
+  /**
+   * Aclaración del rótulo, en letra más chica: debajo de él en el encabezado y junto a él en el ancho
+   * angosto. Para el texto de los extremos de una escala (`1` · «Muy malo»). Entra en el nombre de
+   * cada opción, después del rótulo.
+   */
+  description?: ReactNode | undefined;
 };
 
 /** Valor de elección única: el id de la columna elegida por fila. Una fila que falta está sin responder. */
@@ -149,6 +156,13 @@ export type KapiMatrixBaseProps<RowId extends string = string, ColId extends str
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
   /**
+   * Tamaño de la leyenda (la pregunta), en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
+  /**
    * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
    * `role="alert"`). Un error que React no pinta (`true`, `""`, `null`) no marca nada.
    */
@@ -175,6 +189,21 @@ export type KapiMatrixProps<
   ColId extends string = string
 > = KapiMatrixBaseProps<RowId, ColId> &
   (KapiMatrixSingleProps<RowId, ColId> | KapiMatrixMultiProps<RowId, ColId>);
+
+/**
+ * La aclaración de una columna. El espacio de adelante es texto, no margen: separa el rótulo de la
+ * aclaración en el nombre accesible, que junta los dos tramos tal como están en el DOM.
+ */
+const columnDescription = (
+  description: ReactNode,
+  classNames: KapiMatrixClassNames | undefined
+): ReactNode =>
+  present(description) ? (
+    <>
+      {" "}
+      <span {...slot(MATRIX_SLOTS, "columnDescription", classNames)}>{description}</span>
+    </>
+  ) : null;
 
 type Stored = MatrixAnyValue<string, string>;
 type Change = KapiMatrixChange<string, string>;
@@ -206,6 +235,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
     label,
     help,
     helpPosition,
+    labelSize,
     error,
     errorAnnounce = true,
     onBlur,
@@ -272,6 +302,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
   return (
     <KapiFieldset
       {...rest}
+      labelSize={labelSize}
       {...slot(
         MATRIX_SLOTS,
         "root",
@@ -314,6 +345,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
                 {...slot(MATRIX_SLOTS, "columnHeader", classNames)}
               >
                 {column.label}
+                {columnDescription(column.description, classNames)}
               </th>
             ))}
           </tr>
@@ -363,6 +395,7 @@ export const KapiMatrix = <RowId extends string = string, ColId extends string =
                         label={
                           <span id={optionLabelId} {...slot(MATRIX_SLOTS, "optionLabel", classNames)}>
                             {column.label}
+                            {columnDescription(column.description, classNames)}
                           </span>
                         }
                       />

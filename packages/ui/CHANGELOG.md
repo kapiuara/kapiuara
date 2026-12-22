@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.54.0 — 2026-12-22
+
+Todo es aditivo: sin las props nuevas cada control se dibuja igual que en la 2.53.2.
+
+### Agregado
+
+- **`labelSize` en la familia de campos** (`xs`, `sm`, `md`, `lg`, `xl`; `md` es el aspecto de siempre): agranda o achica la etiqueta y, con ella, el espacio hasta el control y la ayuda, para que el título de una pregunta no quede pegado a su control ni la ayuda chica a su lado. Lo aceptan `KapiField`, `KapiFieldset` y los controles con `label` o `legend` propio: `KapiInput`, `KapiTextarea`, `KapiNumberInput`, las entradas con máscara, `KapiNumberStepper`, `KapiSelect`, `KapiAutocomplete`, `KapiTagInput`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiPinInput`, `KapiRating`, `KapiSegmented`, `KapiScale`, `KapiChoiceList`, `KapiMatrix`, `KapiRankList`, `KapiConstantSum` y `KapiRepeater`. Un campo anidado no hereda el tamaño. `KapiSlider` y `KapiChecklist` dibujan su rótulo en su propia fila y no lo tienen; `KapiFileUpload`, `KapiCheckbox`, `KapiSwitch` y `KapiRadio` lo toman del `KapiField labelSize` que los envuelve.
+- **`KapiNumberInput align`** (`"end"` de entrada, o `"start"`): el número a la izquierda, para una cantidad suelta que no se compara en columna.
+- **`KapiNumberInput width`** (`xs`, `sm`, `md`, `lg`, `full`; los mismos anchos que `KapiField width`): angosta sólo la caja; la etiqueta y la ayuda conservan el renglón.
+- **`KapiMatrixColumn.description`**: un texto bajo el rótulo de la columna (los extremos de una escala: «1 · Muy malo», «5 · Muy bueno»). En la lista angosta va al lado del rótulo y forma parte del nombre accesible de cada opción. Parte nueva `columnDescription` (`kapi-matrix__coldesc`).
+
 ## 2.53.2 — 2026-12-22
 
 ### Arreglado

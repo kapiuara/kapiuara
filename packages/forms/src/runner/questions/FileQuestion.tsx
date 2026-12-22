@@ -26,7 +26,8 @@ import type { QuestionProps } from "./types";
 export const FileQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -102,7 +103,8 @@ export const FileQuestion = ({
 
   return (
     <KapiField
-      label={title}
+      label={label}
+      labelSize={labelSize}
       htmlFor={id}
       help={unavailable ? labels.fileUnavailable : help}
       helpPosition="above"

@@ -540,13 +540,18 @@ describe("KapiQuestionnaireRunner · the question title leads (S4)", () => {
     );
     for (const question of everyQuestion().filter((q) => q.type !== "info")) {
       const title = screen.getByText(new RegExp(`^\\d+\\. T ${question.id}$`));
-      expect(title, question.id).toHaveClass("kapi-text--xl", "kapi-text--w-semibold");
-      // Still inside the label or the legend: it is the control's name, not a loose heading.
-      expect(title.closest("label, legend, [id$='-label']"), question.id).not.toBeNull();
+      // The title is the label or the legend itself, not a styled span inside it: it is the
+      // control's name, and its size is the field's (`labelSize`), which also scales gap and help.
+      expect(title.matches("label, legend"), question.id).toBe(true);
+      expect(title.querySelector(".kapi-text"), question.id).toBeNull();
+      expect(
+        title.parentElement?.matches(".kapi-field--label-xl, .kapi-fieldset--label-xl"),
+        question.id
+      ).toBe(true);
     }
     expect(screen.getByRole("textbox", { name: "1. T short" })).toBeInTheDocument();
-    // The help stays at its own size.
-    expect(screen.getByText("H short")).not.toHaveClass("kapi-text--xl");
+    // The help is a line of that same field, so it follows the title's step.
+    expect(screen.getByText("H short").parentElement).toHaveClass("kapi-field--label-xl");
   });
 
   it("the review does not change: its rows keep their size", async () => {
@@ -561,6 +566,7 @@ describe("KapiQuestionnaireRunner · the question title leads (S4)", () => {
     await user.click(next());
     expect(screen.getByRole("heading", { level: 2, name: "Revisa tus respuestas" })).toBeInTheDocument();
     expect(screen.getByText("1. T short")).not.toHaveClass("kapi-text--xl");
+    expect(document.querySelector("[class*='--label-xl']")).toBeNull();
   });
 });
 

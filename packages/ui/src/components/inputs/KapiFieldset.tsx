@@ -1,7 +1,8 @@
 import { useId, type FieldsetHTMLAttributes, type ReactNode, type Ref } from "react";
 import { joinClasses } from "../rootProps";
 import { slot } from "../slotsLogic";
-import { joinIds, resolveFieldMessage, type KapiFieldHelpPosition } from "./fieldLogic";
+import type { KapiSize } from "../scaleLogic";
+import { fieldLabelSizeClass, joinIds, resolveFieldMessage, type KapiFieldHelpPosition } from "./fieldLogic";
 import { FIELD_SLOTS } from "./fieldSlots";
 import { present } from "./inputLogic";
 import { fieldMessages } from "./KapiField";
@@ -26,6 +27,13 @@ export type KapiFieldsetProps = FieldsetHTMLAttributes<HTMLFieldSetElement> & {
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la leyenda, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta los controles y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * El motivo por el que el grupo está mal. Reemplaza a `help` como mensaje (la ayuda se sigue
    * dibujando, en gris) y marca el grupo inválido: rojo, con ícono y `role="alert"`. Un error que
@@ -58,6 +66,7 @@ export function KapiFieldset({
   required = false,
   help,
   helpPosition,
+  labelSize,
   error,
   invalid,
   errorAnnounce,
@@ -89,6 +98,7 @@ export function KapiFieldset({
       className={joinClasses(
         "kapi-fieldset",
         (helpId ?? descriptionId) !== undefined && "kapi-fieldset--help",
+        fieldLabelSizeClass("kapi-fieldset", labelSize),
         className
       )}
       aria-describedby={joinIds(describedBy, descriptionId, helpId)}

@@ -14,7 +14,8 @@ import type { QuestionProps } from "./types";
 export const MatrixQuestion = ({
   question,
   id,
-  title,
+  label,
+  labelSize,
   help,
   error,
   required,
@@ -24,24 +25,29 @@ export const MatrixQuestion = ({
   text
 }: QuestionProps<KapiFormMatrixQuestion>) => {
   const rows = question.rows.map((row) => ({ id: row.id, label: text(row.label) }));
+  // Los textos de los extremos de una escala van en el encabezado de su columna: sumados a la ayuda
+  // repetían lo que el autor ya había escrito ahí.
+  const ends =
+    question.scale === undefined
+      ? new Map<number, string>()
+      : new Map(
+          [
+            [question.scale.from, text(question.scale.fromLabel)] as const,
+            [question.scale.to, text(question.scale.toLabel)] as const
+          ].filter(([, name]) => name !== "")
+        );
   const columns =
     question.scale !== undefined
-      ? scaleValues(question.scale).map((n) => ({ id: String(n), label: String(n) }))
+      ? scaleValues(question.scale).map((n) => {
+          const end = ends.get(n);
+          return { id: String(n), label: String(n), ...(end !== undefined && { description: end }) };
+        })
       : (question.options ?? []).map((option) => ({ id: option.id, label: text(option.label) }));
-  const scaleHelp =
-    question.scale === undefined
-      ? ""
-      : [
-          [question.scale.from, text(question.scale.fromLabel)] as const,
-          [question.scale.to, text(question.scale.toLabel)] as const
-        ]
-          .filter(([, name]) => name !== "")
-          .map(([n, name]) => `${n}: ${name}`)
-          .join(" · ");
   const shared = {
     id,
-    label: title,
-    help: [help, scaleHelp].filter((part) => part !== undefined && part !== "").join(" ") || undefined,
+    label,
+    labelSize,
+    help,
     helpPosition: "above" as const,
     error,
     errorAnnounce: false,

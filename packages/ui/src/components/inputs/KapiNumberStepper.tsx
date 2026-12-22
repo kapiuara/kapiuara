@@ -7,7 +7,7 @@ import {
   type Ref
 } from "react";
 import { Minus, Plus } from "lucide-react";
-import { controlSizeName, withControlSize } from "../scaleLogic";
+import { controlSizeName, withControlSize, type KapiSize } from "../scaleLogic";
 import "./KapiNumberStepper.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
@@ -75,6 +75,13 @@ export type KapiNumberStepperBaseProps = Omit<
    * @default "below"
    */
   helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Tamaño de la etiqueta, en la escala compartida (`xs` … `xl`). Con ella escalan juntos su letra,
+   * el espacio hasta el control y la letra de la ayuda. `lg` y `xl` son para el título de una
+   * pregunta en una encuesta.
+   * @default "md"
+   */
+  labelSize?: KapiSize | undefined;
   /**
    * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
    * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
@@ -156,6 +163,7 @@ export const KapiNumberStepper = ({
   error,
   fieldClassName,
   helpPosition,
+  labelSize,
   errorAnnounce,
   labels,
   className,
@@ -188,6 +196,7 @@ export const KapiNumberStepper = ({
     status: statusProp,
     readOnly: readOnlyProp,
     helpPosition,
+    labelSize,
     errorAnnounce
   });
   const inputId = own.controlId ?? own.autoId;
