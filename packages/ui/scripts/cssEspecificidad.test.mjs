@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseRules, splitTopLevel } from "./cssOrder.mjs";
 
@@ -103,7 +103,10 @@ const modificadorasQueSeBuscan = (reglas, permitidas = MODIFICADORA_EN_EL_ENVOLT
 };
 
 const REGLAS = reglasDe(
-  hojasCss(RAIZ).map((p) => ({ archivo: p.split("/src/")[1], css: readFileSync(p, "utf8") }))
+  hojasCss(RAIZ).map((p) => ({
+    archivo: relative(RAIZ, p).split(sep).join("/"),
+    css: readFileSync(p, "utf8")
+  }))
 );
 
 describe("especificidad entre la base scopeada y las modificadoras sueltas", () => {
