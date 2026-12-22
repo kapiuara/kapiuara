@@ -20,7 +20,7 @@ Branch `feat/tanda-3`, delivery `single-pr`, runner `pnpm exec vitest run <files
 - [ ] H1 S1 wizard — delegated (parallel)
 - [ ] H2 S2–S3 persistent state and unsaved guard — delegated (parallel)
 - [ ] H3 S4–S5 charts — delegated (parallel)
-- [ ] H4 S6 radial link map — delegated (parallel)
+- [ ] H4 S6 radial link map — PAUSED, out of 2.52 (see L3)
 - [ ] H5 S7–S9 remote select, repeater, own-field announce — delegated (parallel)
 - [ ] H6 integration, demo, baselines, release 2.52.0 — inline
 
@@ -28,3 +28,5 @@ Branch `feat/tanda-3`, delivery `single-pr`, runner `pnpm exec vitest run <files
 
 - L1 (2026-12-22, user): «hace todo vos dale con todo» / «menos lo de t oken». Specs quote session ucu-9f: encuesta-controles.md L6 items 7, 9, 10, 11; its review answers (encuesta-controles-2.md L3); and its message of 2026-12-22 asking for the radial map, with a working sample outside the repo used only as a shape reference.
 - L2: route: five parallel writers with disjoint edit surfaces (Writer trigger a). After this batch: `@kapiuara/forms` 0.1.
+- L3 (2026-12-22, ucu-9f): «Frená el pedido del mapa radial de sistemas: no lo empieces todavía… la portada de la wiki queda para más adelante, con otra forma». S6 is paused and out of 2.52; the writer was stopped before writing any file. A new request will come when the shape is defined.
+- L4: RDD on the 2.51 candidate (d8cb8565): consent granted, START refused with `lens_context_budget_exceeded`; no authority created. Delivery under ordinary policy (CI check + visual).
