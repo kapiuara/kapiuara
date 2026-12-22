@@ -237,4 +237,51 @@ describe("KapiQuestionnaireRunner · the file list lives inside the control", ()
     expect(await screen.findByText("Falló la subida.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sacar comprobante.pdf" })).toBeInTheDocument();
   });
+
+  it("a remove text with the name in the middle falls back to the control's own, not a garbled one", async () => {
+    const { user, container } = renderKapi(
+      <KapiQuestionnaireRunner
+        questionnaire={WITH_FILE}
+        cover={false}
+        onUpload={() => Promise.resolve({ id: "f-1", name: "comprobante.pdf" })}
+        onSubmit={() => {}}
+        labels={{ fileRemove: (name) => `Sacar ${name} de la lista` }}
+      />
+    );
+    await user.upload(fileInput(container), pdf());
+    expect(await screen.findByRole("button", { name: "Quitar comprobante.pdf" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /de la lista/ })).not.toBeInTheDocument();
+  });
+
+  it("picking more files than `maxFiles` takes only the ones that fit, and the rest are not uploaded", async () => {
+    const onChange = vi.fn();
+    const onUpload = vi.fn((file: File) => Promise.resolve<KapiFormFile>({ id: file.name, name: file.name }));
+    const restored: KapiFormFile = { id: "f-1", name: "dni.pdf" };
+    const { user, container } = renderKapi(
+      <KapiQuestionnaireRunner
+        questionnaire={SEVERAL}
+        cover={false}
+        defaultValue={{ answers: { docs: { files: [restored] } } }}
+        onChange={onChange}
+        onUpload={onUpload}
+        onSubmit={() => {}}
+      />
+    );
+    // Three files allowed and one is already there: two of the four fit.
+    await user.upload(fileInput(container), [pdf("a.pdf"), pdf("b.pdf"), pdf("c.pdf"), pdf("d.pdf")]);
+    await waitFor(() =>
+      expect(lastCall<KapiFormAnswers>(onChange)).toEqual({
+        answers: {
+          docs: { files: [restored, { id: "a.pdf", name: "a.pdf" }, { id: "b.pdf", name: "b.pdf" }] }
+        }
+      })
+    );
+    expect(onUpload).toHaveBeenCalledTimes(2);
+    expect(onUpload.mock.calls.map(([file]) => file.name)).toEqual(["a.pdf", "b.pdf"]);
+    expect(screen.getByText("a.pdf")).toBeInTheDocument();
+    expect(screen.getByText("b.pdf")).toBeInTheDocument();
+    expect(screen.queryByText("c.pdf")).not.toBeInTheDocument();
+    expect(screen.queryByText("d.pdf")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar dni.pdf" })).toBeInTheDocument();
+  });
 });

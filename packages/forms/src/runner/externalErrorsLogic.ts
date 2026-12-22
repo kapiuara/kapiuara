@@ -17,6 +17,19 @@ export type KapiQuestionnaireError = {
 
 const SEPARATOR = "\u0000";
 
+/**
+ * La lista sin lo que no es un error: una entrada `null`, un número, o un objeto sin sus ids o su
+ * texto. Llega de una API, así que puede traer cualquier cosa. Si no sobra nada, es la misma lista.
+ */
+export const placeableExternalErrors = (errors: readonly unknown[]): readonly KapiQuestionnaireError[] => {
+  const isError = (entry: unknown): entry is KapiQuestionnaireError => {
+    if (typeof entry !== "object" || entry === null) return false;
+    const { sectionId, questionId, message } = entry as Record<string, unknown>;
+    return typeof sectionId === "string" && typeof questionId === "string" && typeof message === "string";
+  };
+  return errors.every(isError) ? errors : errors.filter(isError);
+};
+
 /** La clave del lugar de un error: sección, elemento y pregunta. */
 export const externalErrorPlace = (
   error: Pick<KapiQuestionnaireError, "sectionId" | "elementId" | "questionId">

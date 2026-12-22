@@ -72,18 +72,25 @@ export type FileRowsChange<F> = {
   removed: FileRow<F>[];
 };
 
-/** Compara las filas que había con la lista que entrega el control. No modifica nada. */
+/**
+ * Compara las filas que había con la lista que entrega el control. No modifica nada. Con `maxFiles`,
+ * de los archivos nuevos sólo entran los primeros que caben junto a las filas que siguen (subidas,
+ * subiendo o fallidas); el resto no se agrega ni se sube.
+ */
 export const diffFileRows = <F>(
   rows: readonly FileRow<F>[],
-  next: readonly FileRowItem<F>[]
+  next: readonly FileRowItem<F>[],
+  maxFiles: number = Infinity
 ): FileRowsChange<F> => {
   const nextIds = new Set(next.map((item) => item.id));
   const known = new Set(rows.map((row) => row.item.id));
+  const kept = rows.filter((row) => nextIds.has(row.item.id));
   const added = next
     .filter((item) => !known.has(item.id) && item.file !== undefined)
+    .slice(0, Math.max(0, Math.max(1, maxFiles) - kept.length))
     .map((item): FileRow<F> => ({ item: { ...item, status: "uploading" } }));
   return {
-    rows: [...rows.filter((row) => nextIds.has(row.item.id)), ...added],
+    rows: [...kept, ...added],
     added,
     removed: rows.filter((row) => !nextIds.has(row.item.id))
   };
@@ -113,16 +120,35 @@ export const failedRow = <F>(row: FileRow<F>, error: string): FileRow<F> => ({
   item: { ...row.item, status: "error", error }
 });
 
+// Un nombre que ningún texto trae: sirve para ver dónde lo pone `fileRemove`.
+const NAME_PROBE = "\u0001\u0002\u0001";
+
+/**
+ * Lo que `fileRemove` escribe antes del nombre, o `undefined` si no sirve como prefijo. El control
+ * arma el nombre accesible del botón como «prefijo + nombre» y no acepta otra forma: un texto con
+ * el nombre en otro lugar («Quitar X de la lista») no se puede respetar, y partirlo daría un nombre
+ * roto. Un texto que no usa el nombre va entero, como prefijo.
+ */
+const removePrefix = (fileRemove: (name: string) => string): string | undefined => {
+  const text = fileRemove(NAME_PROBE);
+  if (!text.includes(NAME_PROBE)) return text.trim() || undefined;
+  const rest = text.trimEnd();
+  if (!rest.endsWith(NAME_PROBE)) return undefined;
+  const prefix = rest.slice(0, -NAME_PROBE.length);
+  return prefix.includes(NAME_PROBE) ? undefined : prefix.trim() || undefined;
+};
+
 /**
  * Los textos del recorrido, en la forma que los pide el control: un prefijo que él completa con el
  * nombre del archivo («Quitar informe.pdf») o con los puntos suspensivos («Subiendo…»). Un texto
- * que queda vacío no se pasa, y el control usa el suyo.
+ * que queda vacío no se pasa, y el control usa el suyo; tampoco un `fileRemove` que no termina con
+ * el nombre.
  */
 export const fileControlLabels = (labels: {
   fileRemove: (name: string) => string;
   fileUploading: string;
 }): { remove?: string; uploading?: string } => {
-  const remove = labels.fileRemove("").trim();
+  const remove = removePrefix(labels.fileRemove);
   const uploading = labels.fileUploading.replace(/(…|\.{3})\s*$/, "").trim();
-  return { ...(remove !== "" && { remove }), ...(uploading !== "" && { uploading }) };
+  return { ...(remove !== undefined && { remove }), ...(uploading !== "" && { uploading }) };
 };

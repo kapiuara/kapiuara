@@ -83,7 +83,7 @@ export const FileQuestion = ({
 
   const handleFilesChange = (next: KapiFileUploadItem[]) => {
     if (disabled) return;
-    const change = diffFileRows(rows, next);
+    const change = diffFileRows(rows, next, maxFiles);
     for (const row of change.removed) inFlight.current.delete(row.item.id);
     const removed = change.removed.flatMap((row) => (row.data === undefined ? [] : [row.data.id]));
     if (removed.length > 0) commit(withoutFiles(files.current, removed));

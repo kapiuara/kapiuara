@@ -127,4 +127,40 @@ describe("fileControlLabels", () => {
   it("un texto vacío no se pasa", () => {
     expect(fileControlLabels({ fileRemove: (name) => name, fileUploading: "…" })).toEqual({});
   });
+
+  it("a text that does not end with the name is not passed, and one that ignores the name is the prefix", () => {
+    const uploading = { fileUploading: "…" };
+    expect(fileControlLabels({ fileRemove: (name) => `Quitar ${name} de la lista`, ...uploading })).toEqual(
+      {}
+    );
+    expect(fileControlLabels({ fileRemove: (name) => `${name}: quitar`, ...uploading })).toEqual({});
+    expect(fileControlLabels({ fileRemove: (name) => `Quitar ${name} y ${name}`, ...uploading })).toEqual({});
+    expect(fileControlLabels({ fileRemove: () => "Sacar", ...uploading })).toEqual({ remove: "Sacar" });
+    expect(fileControlLabels({ fileRemove: (name) => `Sacar: ${name} `, ...uploading })).toEqual({
+      remove: "Sacar:"
+    });
+  });
+});
+
+describe("diffFileRows · maxFiles", () => {
+  const item = (id: string) => ({ id, name: `${id}.pdf`, file: picked });
+
+  it("takes only the new files that fit next to the rows that stay", () => {
+    const rows = [restoredRow<typeof picked>(dataA)];
+    const change = diffFileRows(rows, [rows[0]!.item, item("n1"), item("n2"), item("n3")], 3);
+    expect(change.added.map((row) => row.item.id)).toEqual(["n1", "n2"]);
+    expect(change.rows.map((row) => row.item.id)).toEqual([dataA.id, "n1", "n2"]);
+    expect(change.removed).toEqual([]);
+    expect(diffFileRows(change.rows, [...change.rows.map((row) => row.item), item("n4")], 3).added).toEqual(
+      []
+    );
+  });
+
+  it("with a single file the new one still replaces the old, and without a limit everything enters", () => {
+    const rows = [restoredRow<typeof picked>(dataA)];
+    const replaced = diffFileRows(rows, [item("n1")], 1);
+    expect(replaced.added.map((row) => row.item.id)).toEqual(["n1"]);
+    expect(replaced.removed).toEqual(rows);
+    expect(diffFileRows(rows, [rows[0]!.item, item("n1"), item("n2")]).added).toHaveLength(2);
+  });
 });

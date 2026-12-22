@@ -1,4 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import {
   KapiAlert,
   KapiButton,
@@ -48,6 +58,7 @@ import {
   externalErrorPlace,
   firstExternalErrorStep,
   isSameOrFewerErrors,
+  placeableExternalErrors,
   type KapiQuestionnaireError
 } from "./externalErrorsLogic";
 import {
@@ -66,7 +77,7 @@ import {
   stepPercent
 } from "./stepLogic";
 import { submitErrorMessage } from "./submitLogic";
-import { useControllableAnswers } from "./useControllableAnswers";
+import { useControllableAnswers, type UpdateFormAnswers } from "./useControllableAnswers";
 import { useFormText } from "./useFormText";
 
 /** El estado del guardado que dibuja el recorrido: sólo el estado, o el estado con su hora y su reintento. */
@@ -133,7 +144,9 @@ export type KapiQuestionnaireRunnerProps = {
    * El paso que se muestra, controlado: `0` es el primero, `-1` la portada
    * (`KAPI_QUESTIONNAIRE_COVER_STEP`) y el que sigue al último, la revisión. Va junto con
    * `onStepChange`. Un paso más allá del primero incompleto se recorta a ese, y `onStepChange`
-   * avisa con `reason: "clamp"`.
+   * avisa con `reason: "clamp"`. El recorte vale hasta que `step` cambie: si la app no lo aplica,
+   * el mismo número no se vuelve a recortar en cada render. La excepción es un borrador que llega
+   * después: si `value` cambia desde afuera y `step` sigue siendo el pedido, se resuelve de nuevo.
    * @default undefined (el recorrido lleva el paso por su cuenta)
    */
   step?: number | undefined;
@@ -151,7 +164,10 @@ export type KapiQuestionnaireRunnerProps = {
   /**
    * Errores que no salen del evaluador, por ejemplo los de una API que respondió 422. Al llegar, el
    * recorrido va al paso del primero, muestra cada texto en su campo y en el resumen, y le da el
-   * foco al resumen. Los de una pregunta oculta o que no existe se ignoran.
+   * foco al resumen. Los de una pregunta oculta o que no existe se ignoran, y también una entrada
+   * que no es un error (`null`, un número). «Llegar» es traer un error que la lista anterior no
+   * tenía, o cualquier lista con errores después de que un envío terminó; mientras se envía, la
+   * misma lista en un arreglo nuevo no mueve nada.
    * @default undefined
    */
   errors?: readonly KapiQuestionnaireError[] | undefined;
@@ -163,7 +179,9 @@ export type KapiQuestionnaireRunnerProps = {
   onErrorsChange?: ((errors: KapiQuestionnaireError[]) => void) | undefined;
   /**
    * El texto del aviso de envío fallido, que pone la app. Con un valor, el aviso se muestra junto a
-   * «Enviar» aunque `onSubmit` no haya rechazado, y le gana al mensaje de un rechazo.
+   * «Enviar» aunque `onSubmit` no haya rechazado, y le gana al mensaje de un rechazo. `""`,
+   * `false`, `null` y `undefined` son «sin valor». Mientras el paso muestra su resumen de errores,
+   * el aviso no se dibuja: hay un solo anuncio a la vez.
    * @default undefined (el mensaje del rechazo, o `labels.submitErrorDescription`)
    */
   submitError?: ReactNode | undefined;
@@ -194,12 +212,25 @@ export type KapiQuestionnaireRunnerProps = {
 };
 
 type Position = { key: string; sectionId: string; elementId: string | null };
-/** Lo último que se mostró: qué se había pedido, qué era y qué pasos había. */
-type Shown = { requested: number; position: Position | null; shownKey: string; keys: string[] };
+/**
+ * Lo último que se mostró: el paso (`requested`, ya corregido), el número que se había pedido
+ * (`asked`), si ese pedido se recortó y sigue sin aplicarse (`clamped`), con qué respuestas, qué
+ * paso era y qué pasos había.
+ */
+type Shown = {
+  requested: number;
+  asked: number;
+  clamped: boolean;
+  answers: KapiFormAnswers;
+  position: Position | null;
+  shownKey: string;
+  keys: string[];
+};
 
 const NO_ERRORS: readonly KapiQuestionnaireError[] = [];
 const NONE_DISMISSED: ReadonlySet<string> = new Set();
-const isShown = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false;
+const isShown = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && node !== false && node !== "";
 
 /**
  * Recorre y dibuja un cuestionario con los controles de `@kapiuara/ui`: portada, un paso por
@@ -242,10 +273,17 @@ export const KapiQuestionnaireRunner = ({
   const locale = localeProp ?? providerLocale ?? "es";
   const baseId = useId();
 
-  const [answers, updateAnswers] = useControllableAnswers(
-    value,
-    defaultValue ?? EMPTY_FORM_ANSWERS,
-    onChange
+  const [answers, writeAnswers] = useControllableAnswers(value, defaultValue ?? EMPTY_FORM_ANSWERS, onChange);
+  // Las respuestas que armó el recorrido. Unas que no están acá llegaron de afuera (un borrador).
+  const ownAnswers = useRef(new WeakSet<KapiFormAnswers>());
+  const updateAnswers = useCallback<UpdateFormAnswers>(
+    (change) =>
+      writeAnswers((latest) => {
+        const next = change(latest);
+        if (next !== latest) ownAnswers.current.add(next);
+        return next;
+      }),
+    [writeAnswers]
   );
   const hasCover = cover !== false;
   const [innerStep, setInnerStep] = useState(defaultStep ?? (hasCover ? KAPI_QUESTIONNAIRE_COVER_STEP : 0));
@@ -265,11 +303,11 @@ export const KapiQuestionnaireRunner = ({
   const shown = useRef<Shown | null>(null);
   // Al llegar al paso, el foco va al resumen y no al encabezado.
   const wantsSummary = useRef(false);
-  const submits = useRef(0);
-  const seenErrors = useRef<{ list: readonly KapiQuestionnaireError[]; submits: number }>({
-    list: NO_ERRORS,
-    submits: 0
-  });
+  // El paso que pidió el propio recorrido (un botón, un error): al llegar no se recorta.
+  const granted = useRef<number | null>(null);
+  // Un envío terminó y todavía no se miró la lista de errores que dejó.
+  const settled = useRef(false);
+  const seenErrors = useRef<readonly KapiQuestionnaireError[]>(NO_ERRORS);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -288,8 +326,12 @@ export const KapiQuestionnaireRunner = ({
   );
   const progress = useMemo(() => getFormProgress(evaluation), [evaluation]);
   const text = useFormText(questionnaire, evaluation.cleaned, locale, tx);
-  const externalErrors = errorsProp ?? NO_ERRORS;
+  const externalErrors = useMemo(
+    () => (errorsProp === undefined ? NO_ERRORS : placeableExternalErrors(errorsProp)),
+    [errorsProp]
+  );
 
+  /** El paso pedido desde afuera: nunca más allá del primero incompleto. */
   const clamp = (target: number): number =>
     clampFormStep(target, {
       count: steps.length,
@@ -297,13 +339,22 @@ export const KapiQuestionnaireRunner = ({
       cover: hasCover,
       review
     });
+  /** El paso que pidió el recorrido: sólo dentro del rango. */
+  const bound = (target: number): number =>
+    clampFormStep(target, { count: steps.length, firstIncomplete: -1, cover: hasCover, review });
 
-  // Dónde está: `-1` la portada, `steps.length` la revisión. Un paso recién pedido se recorta; si
-  // nadie pidió nada y los pasos cambiaron, sigue al mismo paso (o al anterior más cercano).
+  // Dónde está: `-1` la portada, `steps.length` la revisión. Un paso recién pedido desde afuera se
+  // recorta; si nadie pidió nada y los pasos cambiaron, sigue al mismo paso (o al anterior más
+  // cercano). Un pedido ya respondido que la app todavía no corrigió (`step` sigue con el número
+  // viejo) no es un pedido nuevo, salvo que se haya recortado y las respuestas cambien desde
+  // afuera: es el borrador que llegó después, y el paso de la URL se resuelve otra vez.
   const last = shown.current;
-  const followed = last !== null && last.requested === requested;
+  const stale = last !== null && last.asked === requested && last.requested !== requested;
+  const draftArrived =
+    last !== null && last.clamped && answers !== last.answers && !ownAnswers.current.has(answers);
+  const followed = last !== null && (last.requested === requested || (stale && !draftArrived));
   let shownAt: number;
-  if (!followed) shownAt = clamp(requested);
+  if (!followed) shownAt = granted.current === requested ? bound(requested) : clamp(requested);
   else if (last.shownKey === COVER_STEP_KEY)
     shownAt = hasCover ? KAPI_QUESTIONNAIRE_COVER_STEP : clamp(requested);
   else if (last.shownKey === REVIEW_STEP_KEY)
@@ -337,12 +388,14 @@ export const KapiQuestionnaireRunner = ({
   /** Pide un paso: lo guarda si el recorrido lleva el paso, y avisa siempre. */
   const requestStep = (target: number, reason: KapiQuestionnaireStepReason) => {
     if (target === requested) return;
+    granted.current = target;
     if (!controlledStep) setInnerStep(target);
     onStepChange?.(target, changeOf(target, reason));
   };
+  const busy = submitting || sending;
   // Lo que necesitan los efectos, del último render.
-  const live = useRef({ shownAt, requested, steps, shownKey, stepKey, followed, requestStep });
-  live.current = { shownAt, requested, steps, shownKey, stepKey, followed, requestStep };
+  const live = useRef({ shownAt, requested, steps, shownKey, stepKey, followed, requestStep, answers, busy });
+  live.current = { shownAt, requested, steps, shownKey, stepKey, followed, requestStep, answers, busy };
 
   // Lo mostrado no es lo pedido: se recortó, o los pasos cambiaron. El pedido se corrige.
   useEffect(() => {
@@ -356,8 +409,15 @@ export const KapiQuestionnaireRunner = ({
     const now = live.current;
     const before = shown.current;
     const current = now.steps[now.shownAt];
+    if (granted.current === now.requested) granted.current = null;
     shown.current = {
       requested: now.shownAt,
+      asked: now.requested,
+      // Recortado y sin aplicar: un pedido nuevo que no se pudo dar, o el mismo que sigue pendiente.
+      clamped:
+        now.shownAt !== now.requested &&
+        (!now.followed || (before !== null && before.clamped && before.asked === now.requested)),
+      answers: now.answers,
       position:
         current === undefined || now.stepKey === null
           ? null
@@ -387,14 +447,18 @@ export const KapiQuestionnaireRunner = ({
   }, [summaryFocus]);
 
   // Llegaron errores de afuera: al paso del primero que se pueda ubicar, con el foco en el resumen.
-  // La misma lista (o la misma con alguno menos) no es una llegada, salvo que haya habido otro envío.
+  // La misma lista (o la misma con alguno menos) no es una llegada, salvo que un envío haya
+  // terminado desde la última vez que se miró: el servidor volvió a rechazar. Mientras se envía
+  // todavía no respondió nadie, así que un arreglo nuevo con lo mismo no mueve nada.
   useEffect(() => {
-    const before = seenErrors.current;
-    seenErrors.current = { list: externalErrors, submits: submits.current };
-    if (externalErrors.length === 0) return;
-    if (before.submits === submits.current && isSameOrFewerErrors(externalErrors, before.list)) return;
-    setDismissed(NONE_DISMISSED);
     const now = live.current;
+    const before = seenErrors.current;
+    seenErrors.current = externalErrors;
+    const answered = settled.current && !now.busy;
+    if (answered) settled.current = false;
+    if (externalErrors.length === 0) return;
+    if (!answered && isSameOrFewerErrors(externalErrors, before)) return;
+    setDismissed(NONE_DISMISSED);
     const target = firstExternalErrorStep(now.steps, externalErrors);
     if (target === -1) return;
     wantsSummary.current = true;
@@ -402,7 +466,6 @@ export const KapiQuestionnaireRunner = ({
     setSummaryFocus((n) => n + 1);
   }, [externalErrors]);
 
-  const busy = submitting || sending;
   const sections = questionnaire.sections ?? [];
   const sectionOf = (sectionId: string): KapiFormSection | undefined =>
     sections.find((section) => section.id === sectionId);
@@ -433,10 +496,11 @@ export const KapiQuestionnaireRunner = ({
     return number === undefined ? title : tx.numberedTitle(number, title);
   };
 
+  /** Un botón: va a ese paso, tal cual. El recorte es para lo que se pide desde afuera. */
   const goTo = (target: number) => {
     setAttempted(null);
     setFailure(null);
-    requestStep(clamp(target), "navigation");
+    requestStep(bound(target), "navigation");
   };
 
   const showErrors = (target: number) => {
@@ -457,20 +521,30 @@ export const KapiQuestionnaireRunner = ({
       return;
     }
     setFailure(null);
-    submits.current += 1;
     let result: void | Promise<void>;
     try {
       result = onSubmit(evaluation.cleaned);
     } catch (reason) {
+      settled.current = true;
       setFailure({ message: submitErrorMessage(reason) });
       return;
     }
-    if (result === undefined || typeof result.then !== "function") return;
+    if (result === undefined || typeof result.then !== "function") {
+      // Sin promesa no se sabe cuándo responde el servidor: el envío cuenta como terminado, y con
+      // `submitting` recién cuando la app deja de enviar.
+      settled.current = true;
+      return;
+    }
     setSending(true);
     result.then(
-      () => mounted.current && setSending(false),
+      () => {
+        if (!mounted.current) return;
+        settled.current = true;
+        setSending(false);
+      },
       (reason: unknown) => {
         if (!mounted.current) return;
+        settled.current = true;
         setSending(false);
         setFailure({ message: submitErrorMessage(reason) });
       }
@@ -505,6 +579,7 @@ export const KapiQuestionnaireRunner = ({
     );
 
   // El aviso de envío fallido: lo que pasa la app, el mensaje del rechazo, o el texto de siempre.
+  // Un `submitError` vacío (`""`, `false`, `null`) es «sin valor».
   const failureText: ReactNode = isShown(submitError)
     ? submitError
     : failure === null
@@ -731,7 +806,8 @@ export const KapiQuestionnaireRunner = ({
               </KapiButton>
             </KapiCluster>
           </KapiCluster>
-          {isShown(failureText) && sendsNow && (
+          {/* Un solo anuncio a la vez: con el resumen a la vista, el aviso del envío espera. */}
+          {isShown(failureText) && sendsNow && summary.length === 0 && (
             <KapiAlert tone="danger" title={tx.submitErrorTitle}>
               {failureText}
             </KapiAlert>

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   KAPI_QUESTIONNAIRE_COVER_STEP,
@@ -20,6 +20,25 @@ const VALID: KapiFormAnswers = {
 };
 /** The first step is fine, the second (the consent) is not. */
 const HALF: KapiFormAnswers = { answers: { nombre: { text: "Ana" }, usa: { yesNo: false } } };
+
+/** With «usa: sí» there are three steps: Tus datos, Detalle and Cierre. */
+const THREE: KapiFormAnswers = {
+  answers: { nombre: { text: "Ana" }, usa: { yesNo: true }, acepta: { accepted: true } }
+};
+/** The same, with the first step made invalid from outside. */
+const THREE_WITHOUT_NAME: KapiFormAnswers = { answers: { usa: { yesNo: true }, acepta: { accepted: true } } };
+const NOTHING: KapiFormAnswers = { answers: {} };
+
+/** A promise the test settles by hand, to look at the runner while the request is in flight. */
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
 
 const walk = (props: Partial<KapiQuestionnaireRunnerProps> = {}) => (
   <KapiQuestionnaireRunner questionnaire={WALK} cover={false} onSubmit={() => {}} {...props} />
@@ -206,6 +225,135 @@ describe("KapiQuestionnaireRunner · step", () => {
   });
 });
 
+describe("KapiQuestionnaireRunner · step requested from outside", () => {
+  const review = () => screen.queryByRole("heading", { level: 2, name: "Revisa tus respuestas" });
+
+  it("a clamp the app has not applied is not asked again on a later render", async () => {
+    const onStepChange = vi.fn();
+    const onChange = vi.fn();
+    const props = { step: 7, onStepChange, onChange };
+    const { user, rerender } = renderKapi(walk({ ...props, value: HALF }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ reason: "clamp" }));
+
+    // The person completes the step while the app still passes the old number.
+    const consent = screen.getByRole("checkbox", { name: "Acepto" });
+    await user.click(consent);
+    const answered = onChange.mock.calls.at(-1)?.[0] as KapiFormAnswers;
+    rerender(walk({ ...props, value: answered }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    expect(review()).not.toBeInTheDocument();
+    expect(consent).toHaveFocus();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+
+    // Once `step` really changes it is a request again, and so is the old number after that.
+    rerender(walk({ ...props, value: answered, step: 0 }));
+    expect(heading("Tus datos")).toHaveFocus();
+    rerender(walk({ ...props, value: answered, step: 7 }));
+    expect(heading("Revisa tus respuestas")).toHaveFocus();
+    expect(onStepChange).toHaveBeenCalledTimes(2);
+    expect(onStepChange).toHaveBeenLastCalledWith(
+      2,
+      expect.objectContaining({ key: "@review", reason: "clamp" })
+    );
+  });
+
+  it("a draft that arrives after the first render is resumed at the step still asked", () => {
+    const onStepChange = vi.fn();
+    const { rerender } = renderKapi(walk({ value: NOTHING, step: 1, onStepChange }));
+    expect(heading("Tus datos")).toBeInTheDocument();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange).toHaveBeenLastCalledWith(0, expect.objectContaining({ reason: "clamp" }));
+
+    // The app kept `step` while it loaded the draft: the answers land and the step is reachable.
+    rerender(walk({ value: VALID, step: 1, onStepChange }));
+    expect(heading("Cierre")).toHaveFocus();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("an app that already applied the clamp lost the step it asked for", () => {
+    const onStepChange = vi.fn();
+    const { rerender } = renderKapi(walk({ value: NOTHING, step: 1, onStepChange }));
+    rerender(walk({ value: NOTHING, step: 0, onStepChange }));
+    rerender(walk({ value: VALID, step: 0, onStepChange }));
+    expect(heading("Tus datos")).toBeInTheDocument();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("going back to the cover through `step` moves the focus to its heading", () => {
+    const onStepChange = vi.fn();
+    const props = { cover: {}, value: VALID, onStepChange };
+    const { rerender } = renderKapi(walk({ ...props, step: 0 }));
+    expect(heading("Tus datos")).toBeInTheDocument();
+    rerender(walk({ ...props, step: KAPI_QUESTIONNAIRE_COVER_STEP }));
+    expect(heading("Encuesta de uso")).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument();
+    expect(onStepChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("KapiQuestionnaireRunner · the buttons move one step", () => {
+  it("«Anterior» and «Siguiente» move exactly one step when an earlier one became invalid, and the review shows why it goes back", async () => {
+    const onStepChange = vi.fn();
+    const props = { defaultStep: 2, onStepChange };
+    const { user, rerender } = renderKapi(walk({ ...props, value: THREE }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    // The name is emptied from outside while the person is two steps ahead.
+    rerender(walk({ ...props, value: THREE_WITHOUT_NAME }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    expect(onStepChange).not.toHaveBeenCalled();
+
+    await user.click(previous());
+    expect(heading("Detalle")).toHaveFocus();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onStepChange).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ key: "detalle", reason: "navigation" })
+    );
+
+    await user.click(next());
+    expect(heading("Cierre")).toHaveFocus();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onStepChange).toHaveBeenLastCalledWith(
+      2,
+      expect.objectContaining({ key: "cierre", reason: "navigation" })
+    );
+    expect(onStepChange).toHaveBeenCalledTimes(2);
+
+    // The review needs every step right: it goes to the first one that is not, saying what is wrong.
+    await user.click(screen.getByRole("button", { name: "Revisar respuestas" }));
+    expect(heading("Tus datos")).toBeInTheDocument();
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveFocus();
+    expect(within(summary).getByRole("link", { name: /¿Cómo te llamas\?/ })).toBeInTheDocument();
+    expect(onStepChange).toHaveBeenLastCalledWith(
+      0,
+      expect.objectContaining({ key: "datos", reason: "errors" })
+    );
+  });
+
+  it("with a controlled step, the step a button asked for is shown as asked", async () => {
+    const onStepChange = vi.fn();
+    const { user, rerender } = renderKapi(walk({ value: THREE, step: 2, onStepChange }));
+    rerender(walk({ value: THREE_WITHOUT_NAME, step: 2, onStepChange }));
+    await user.click(previous());
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ reason: "navigation" }));
+    rerender(walk({ value: THREE_WITHOUT_NAME, step: 1, onStepChange }));
+    expect(heading("Detalle")).toHaveFocus();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+
+    // The same number asked from outside later (a link, the URL) is clamped as always.
+    rerender(walk({ value: THREE_WITHOUT_NAME, step: 0, onStepChange }));
+    rerender(walk({ value: THREE_WITHOUT_NAME, step: 1, onStepChange }));
+    expect(heading("Tus datos")).toBeInTheDocument();
+    expect(onStepChange).toHaveBeenLastCalledWith(0, expect.objectContaining({ reason: "clamp" }));
+  });
+});
+
 describe("KapiQuestionnaireRunner · errors", () => {
   const NAME: KapiQuestionnaireError = {
     sectionId: "datos",
@@ -323,6 +471,79 @@ describe("KapiQuestionnaireRunner · errors", () => {
     expect(heading("Tus datos")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveFocus();
     expect(screen.getByRole("alert")).toHaveTextContent("Ese nombre ya respondió esta encuesta.");
+  });
+
+  /** The person got a 422 on the name, fixed it, went to the review and pressed «Enviar». */
+  const resubmit = async (onSubmit: () => Promise<void>, onStepChange: () => void) => {
+    // The app maps its errors inline (a new array on every render) and never clears them.
+    const props = { defaultValue: VALID, onSubmit, onStepChange };
+    const result = renderKapi(walk({ ...props, errors: [{ ...NAME }] }));
+    await result.user.type(screen.getByRole("textbox", { name: /¿Cómo te llamas\?/ }), "b");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await result.user.click(next());
+    await result.user.click(screen.getByRole("button", { name: "Revisar respuestas" }));
+    expect(heading("Revisa tus respuestas")).toHaveFocus();
+    await result.user.click(screen.getByRole("button", { name: "Enviar" }));
+    return { ...result, again: () => result.rerender(walk({ ...props, errors: [{ ...NAME }] })) };
+  };
+
+  it("while a resubmit is in flight nothing moves, and a success brings nothing back", async () => {
+    const sent = deferred<void>();
+    const onSubmit = vi.fn(() => sent.promise);
+    const onStepChange = vi.fn();
+    const { again } = await resubmit(onSubmit, onStepChange);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    onStepChange.mockClear();
+
+    // The parent re-renders while sending.
+    again();
+    again();
+    expect(heading("Revisa tus respuestas")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ese nombre ya respondió esta encuesta.")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Enviar/ }));
+    expect(onStepChange).not.toHaveBeenCalled();
+
+    await act(async () => sent.resolve());
+    expect(heading("Revisa tus respuestas")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onStepChange).not.toHaveBeenCalled();
+  });
+
+  it("the same 422 again after the resubmit answered goes back to the step and shows it", async () => {
+    const sent = deferred<void>();
+    const onStepChange = vi.fn();
+    const { again } = await resubmit(() => sent.promise, onStepChange);
+    onStepChange.mockClear();
+    again();
+    expect(onStepChange).not.toHaveBeenCalled();
+
+    // The server answered, with the very same rejection.
+    await act(async () => sent.resolve());
+    again();
+    expect(heading("Tus datos")).toBeInTheDocument();
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent("Ese nombre ya respondió esta encuesta.");
+    expect(screen.getByRole("textbox", { name: /¿Cómo te llamas\?/ })).toHaveAttribute(
+      "aria-invalid",
+      "true"
+    );
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange).toHaveBeenLastCalledWith(0, expect.objectContaining({ reason: "errors" }));
+  });
+
+  it("an entry that is not an error is ignored instead of throwing", () => {
+    const onStepChange = vi.fn();
+    const errors = [null, 3, "x", { sectionId: "datos" }, CONSENT] as unknown as KapiQuestionnaireError[];
+    renderKapi(walk({ defaultValue: VALID, errors, onStepChange }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveFocus();
+    expect(within(summary).getAllByRole("link")).toHaveLength(1);
+    expect(summary).toHaveTextContent("El consentimiento venció: acéptalo de nuevo.");
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ reason: "errors" }));
   });
 
   it("an array written inline, new on every render, does not steal the focus again", async () => {
@@ -450,5 +671,44 @@ describe("KapiQuestionnaireRunner · submit failure text", () => {
     const shown = await screen.findByRole("alert");
     expect(shown).toHaveTextContent("De la app.");
     expect(shown).not.toHaveTextContent("Del rechazo.");
+  });
+
+  it("an empty `submitError` shows no alert", () => {
+    const props = { defaultValue: VALID, defaultStep: 2 };
+    const { rerender, unmount } = renderKapi(walk({ ...props, submitError: "" }));
+    expect(heading("Revisa tus respuestas")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    for (const empty of [false, null, undefined]) {
+      rerender(walk({ ...props, submitError: empty }));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    }
+    unmount();
+
+    // Also on the last step, when it is the one that sends.
+    renderKapi(walk({ defaultValue: VALID, defaultStep: 1, review: false, submitError: "" }));
+    expect(heading("Cierre")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("on the last step, the error summary is the only alert: the failure notice waits", () => {
+    const consent: KapiQuestionnaireError = {
+      sectionId: "cierre",
+      questionId: "acepta",
+      message: "El consentimiento venció: acéptalo de nuevo."
+    };
+    const props = { defaultValue: VALID, defaultStep: 1, review: false, submitError: "De la app." };
+    const { rerender } = renderKapi(walk(props));
+    expect(screen.getByRole("alert")).toHaveTextContent("De la app.");
+
+    rerender(walk({ ...props, errors: [consent] }));
+    const alerts = screen.getAllByRole("alert");
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveFocus();
+    expect(alerts[0]).toHaveTextContent("El consentimiento venció: acéptalo de nuevo.");
+    expect(screen.queryByText("De la app.")).not.toBeInTheDocument();
+
+    // Without the summary, the notice is back.
+    rerender(walk({ ...props, errors: [] }));
+    expect(screen.getByRole("alert")).toHaveTextContent("De la app.");
   });
 });

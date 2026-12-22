@@ -14,7 +14,10 @@ por byte; hay 11 nuevos.
   paso es un número que se puede escribir en una URL (`-1` la portada, `0` el primer paso, el que
   sigue al último la revisión), así el botón Atrás vuelve al paso anterior y un borrador se retoma
   donde quedó. Un paso pedido más allá del primero incompleto se recorta a ese, y el recorte se
-  avisa. `onStepChange` recibe además la clave estable del paso (`seccion`, `seccion.pregunta`,
+  avisa. El recorte es para lo que se pide desde afuera y se responde una sola vez: una app que
+  todavía no aplicó la corrección no ve recortar el mismo número en cada render, y si `value`
+  cambia desde afuera con el pedido recortado todavía en `step` (un borrador que llega después), se
+  resuelve de nuevo. `onStepChange` recibe además la clave estable del paso (`seccion`, `seccion.pregunta`,
   `@elemento`) y el motivo del cambio (`navigation`, `clamp`, `shift`, `errors`). Exporta
   `KAPI_QUESTIONNAIRE_COVER_STEP` y los tipos `KapiQuestionnaireStepChange` y
   `KapiQuestionnaireStepReason`.
@@ -22,10 +25,14 @@ por byte; hay 11 nuevos.
 message }`) y `onErrorsChange`. Cuando llegan, por ejemplo de una API que respondió 422, el
   recorrido va al paso del primero, muestra cada mensaje en su campo y en el resumen, que toma el
   foco, y lo quita cuando la persona cambia esa respuesta. Los de una pregunta oculta o que no
-  existe se ignoran.
+  existe se ignoran, y también una entrada que no es un error (`null`). «Llegar» es traer un error
+  que la lista anterior no tenía, o una lista con errores después de que un envío terminó: mientras
+  el envío está en curso, la misma lista en un arreglo nuevo no mueve nada.
 - **El texto del envío fallido**: `onSubmit` puede rechazar con un `KapiQuestionnaireSubmitError`,
-  cuyo mensaje reemplaza el texto del aviso, y la prop `submitError` deja que lo ponga la app.
-  Cualquier otro rechazo muestra el texto de siempre.
+  cuyo mensaje reemplaza el texto del aviso, y la prop `submitError` deja que lo ponga la app
+  (`""`, `false` y `null` son «sin valor»). Cualquier otro rechazo muestra el texto de siempre. En
+  el último paso con `review={false}`, el aviso no se dibuja mientras el paso muestra su resumen de
+  errores: hay un solo anuncio a la vez.
 - Al volver a la portada (con `step`), el foco va a su encabezado.
 - Casos de contrato: `unicode.json` (9) y `matrix.json` (2). Son 155 en total.
 - El README trae la tabla de los códigos de `validateQuestionnaire`, y el demo lleva el paso en la
@@ -64,9 +71,12 @@ message }`) y `onErrorsChange`. Cuando llegan, por ejemplo de una API que respon
 - En una pregunta de un solo archivo, elegir otro saca al anterior de la respuesta en el momento,
   no cuando termina la subida del nuevo.
 - Mientras el recorrido envía, la lista de archivos no admite quitar ni reintentar.
+- **Con `maxFiles`, elegir más archivos de los que caben toma sólo los primeros** hasta completar
+  el máximo; el resto no se sube. Antes se subían y se guardaban todos.
 - `labels.fileRemove` y `labels.fileUploading` se pasan al control, que arma el texto: de
   `fileRemove` se usa lo que va antes del nombre («Quitar») y de `fileUploading` el texto sin los
-  puntos suspensivos. Los textos nuevos de la lista («Subido», «Reintentar», «No se pudo subir»)
+  puntos suspensivos. En `fileRemove` el nombre tiene que ir al final: si va en otro lugar, el
+  botón lleva el texto del control. Los textos nuevos de la lista («Subido», «Reintentar», «No se pudo subir»)
   son los de `KapiFileUpload` y se cambian con `KapiLocaleProvider` (clave `fileUpload`).
 - **La pregunta de número** usa `decimals="auto"` y `clamp={false}` de `KapiNumberInput`. Se ve
   igual que antes (30 se lee «30», el rango es un error del evaluador y no un ajuste), y ahora

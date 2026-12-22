@@ -5,7 +5,8 @@ muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier b
 para validar igual, y un **recorrido en React** que dibuja el cuestionario con los controles de
 `@kapiuara/ui`. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.2.0.** Qué cambió en cada versión está en [`CHANGELOG.md`](./CHANGELOG.md).
+> **Estado: 0.2.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
+> repositorio (el archivo no viaja en el paquete publicado).
 
 ## Entradas
 
@@ -396,8 +397,11 @@ Lo que devuelve `validateQuestionnaire` en `code` (`KapiFormSchemaIssueCode`). L
 | `shuffle_sections`         | `shuffleSections: true`: las secciones no se mezclan.                          |
 
 Las plantillas se revisan en el título y la ayuda de cada pregunta y en lo que se acepta de un
-consentimiento. Lo que no tiene forma de plantilla (`{{ dos palabras }}`, `{uno}`) es texto y no se
-revisa.
+consentimiento, y en ningún otro texto. El recorrido también arma con plantillas el título y la
+descripción de una sección y el texto de cada opción, pero `validateQuestionnaire` **no los
+revisa**: ahí un `{{algo}}` que no nombra nada, o un `{{element.label}}` fuera de una sección
+repetida, pasa la validación y la persona lo ve escrito tal cual. Lo que no tiene forma de plantilla
+(`{{ dos palabras }}`, `{uno}`) es texto y no se revisa.
 
 ## El recorrido
 
@@ -471,6 +475,10 @@ que no se deduce de leerlas:
   el error en cada campo y, arriba, un resumen que toma el foco, con un enlace por error que lleva
   al campo. El resumen es el único que lo anuncia: los campos muestran su error sin repetirlo en voz
   alta. «Anterior» está desde el segundo paso y nunca valida. Enter en un campo de texto avanza.
+  Los dos botones se mueven **un paso exacto**, aunque un paso anterior haya quedado mal (un
+  `value` que cambió desde afuera): eso se reclama al llegar a la revisión o al enviar, que
+  necesitan todos los pasos bien y, si alguno no lo está, van al primero con su resumen de errores
+  a la vista.
 - **El foco.** Al cambiar de paso el foco va al encabezado del paso (un `<h2>`; el `<h1>` es de la
   página) y la página se desplaza hasta él, sin animación si la persona pidió movimiento reducido.
 - **Si un paso desaparece** porque cambió una respuesta (o porque `value` cambió desde afuera), el
@@ -502,7 +510,9 @@ que no se deduce de leerlas:
   (un borrador), los que están subiendo y los que fallaron. Si `onUpload` rechaza, la fila queda
   marcada con el mensaje y un «Reintentar»; un archivo que falló, o que se quitó mientras subía, no
   llega a la respuesta. En una pregunta de un solo archivo, elegir otro reemplaza al anterior en el
-  momento. Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
+  momento. Con `maxFiles`, si la persona elige más archivos de los que caben, entran los primeros
+  hasta completar el máximo (cuentan los subidos, los que suben y los fallidos) y el resto no se
+  sube. Sin `onUpload` la pregunta de archivo se ve deshabilitada, con una nota.
 - **Un tipo dibujado a medida.** `renderQuestion` recibe la pregunta con todo resuelto (`id`,
   `label`, `help`, `error`, `value`, `onChange`…) y devuelve su dibujo, o `undefined` para dejar el
   de siempre. El control tiene que llevar el `id` que recibe: es a donde lleva el resumen de errores.
@@ -527,6 +537,15 @@ que el evaluador marca como error con las respuestas que hay (una obligatoria si
 valor fuera de rango). Lo mismo con un número fuera de rango o que no es un número. El recorte se
 avisa por `onStepChange`, para que la app corrija su URL, y no marca nada como error: los errores
 se ven recién cuando la persona intenta seguir.
+
+El recorte es para el paso que se pide **desde afuera** (`step`, `defaultStep`). El que piden los
+botones del recorrido no se recorta: cuando la app devuelve por `step` el número que recibió en
+`onStepChange`, se muestra ese paso.
+
+**Un pedido se responde una sola vez.** Si la app todavía no aplicó la corrección (un router
+asíncrono) o no la aplica nunca, `step` sigue con el número viejo y el recorrido se queda en el
+paso que mostró: no lo vuelve a recortar en cada render, que con las respuestas ya completas lo
+llevaría a otro paso y le sacaría el foco a la persona. Vuelve a ser un pedido cuando `step` cambia.
 
 `onStepChange(step, change)` recibe el paso y un segundo argumento (`KapiQuestionnaireStepChange`):
 
@@ -558,8 +577,25 @@ const paso = Number(params.get("paso") ?? 0);
 
 Así el botón Atrás del teléfono vuelve al paso anterior, y quien retoma un borrador con `?paso=5`
 cae en el paso 5 si lo anterior está completo, o en el primero que le falta. Al cambiar de paso el
-foco va al encabezado, también cuando el cambio llega por `step`. `onStepChange` se llama igual sin
-`step`, para una app que sólo quiere enterarse.
+foco va al encabezado, también cuando el cambio llega por `step` (la portada incluida).
+`onStepChange` se llama igual sin `step`, para una app que sólo quiere enterarse.
+
+**Un borrador que llega después del primer render.** Si las respuestas se traen de un servidor, en
+el primer render no hay ninguna: `?paso=5` se recorta al primer paso y el recorte se avisa. Con el
+ejemplo de arriba la URL ya quedó en `?paso=1` y **el 5 se perdió**: cuando llegan las respuestas,
+el recorrido no tiene de dónde saber que se había pedido otro paso. Por eso lo recomendado es **no
+dibujar el recorrido hasta tener el borrador**:
+
+```tsx
+if (cargando) return <KapiSkeleton />; // o lo que muestre tu pantalla mientras carga
+return <KapiQuestionnaireRunner {...resto} value={respuestas} step={paso - 1} onStepChange={alCambiarPaso} />;
+```
+
+Si prefieres dibujarlo antes, no apliques los recortes mientras carga (ignora `onStepChange` con
+`reason: "clamp"` hasta tener las respuestas). Mientras `step` siga siendo el número pedido, el
+recorrido lo resuelve de nuevo cuando `value` cambia desde afuera, y la persona cae en su paso. Sólo
+vale para respuestas que llegan de afuera: las que escribe la persona no reabren un pedido
+recortado.
 
 ### Errores de la API
 
@@ -594,9 +630,18 @@ Cuando llegan, el recorrido:
 Lo que conviene saber:
 
 - **Qué cuenta como «llegaron».** Una lista con algún error que la anterior no tenía, o cualquier
-  lista que llega después de otro envío (aunque sea igual a la anterior: el servidor volvió a
-  rechazar). La misma lista en un arreglo nuevo, o con alguno menos, no mueve nada ni roba el foco.
-  Si los validas sin pasar por `onSubmit`, vacía `errors` antes de cargar los nuevos.
+  lista con errores que llega después de que un envío **terminó** (aunque sea igual a la anterior:
+  el servidor volvió a rechazar). La misma lista en un arreglo nuevo, o con alguno menos, no mueve
+  nada ni roba el foco; tampoco mientras el envío está en curso, que es cuando todavía no respondió
+  nadie. Si los validas sin pasar por `onSubmit`, vacía `errors` antes de cargar los nuevos.
+- **Cuándo terminó un envío.** Cuando la promesa de `onSubmit` se resuelve o rechaza. Un `onSubmit`
+  que no devuelve una promesa termina en el momento, salvo que pases `submitting`: entonces termina
+  cuando vuelve a `false`.
+- **Vacía `errors` al enviar**, como en el ejemplo. El recorrido no distingue un envío que salió bien
+  de un segundo rechazo idéntico: si el envío termina, el recorrido sigue a la vista y `errors`
+  todavía trae los viejos, la próxima lista que reciba los muestra de nuevo.
+- **Una entrada que no es un error se ignora** (`null`, un número, un objeto sin `sectionId`,
+  `questionId` o `message` de texto): no rompe nada y no llega a `onErrorsChange`.
 - **Un error de una pregunta oculta o que no existe se ignora**: no se muestra, no se navega a él y
   no rompe nada. Sigue en tu lista (y en lo que recibe `onErrorsChange`), y aparece si la pregunta
   vuelve a mostrarse. Si el servidor puede rechazar algo que la persona no ve, muéstralo tú, por
@@ -610,7 +655,8 @@ El aviso aparece junto a «Enviar» (en la revisión, o en el último paso con `
 el título `labels.submitErrorTitle`. Su texto sale, en este orden, de:
 
 1. `submitError`, si la app pasa uno (un texto o cualquier nodo). Con un valor, el aviso se ve
-   aunque `onSubmit` no haya rechazado: sirve para un `mutate()` que no devuelve una promesa.
+   aunque `onSubmit` no haya rechazado: sirve para un `mutate()` que no devuelve una promesa. `""`,
+   `false`, `null` y `undefined` son «sin valor»: no dibujan un aviso vacío.
 2. El mensaje de un `KapiQuestionnaireSubmitError`, si `onSubmit` rechazó (o lanzó) con uno.
 3. `labels.submitErrorDescription`, el de siempre, ante cualquier otro rechazo. Un `Error` común no
    muestra su `message`: suele ser técnico (`Failed to fetch`).
@@ -627,6 +673,10 @@ const enviar = async (limpias: KapiFormAnswers) => {
   await api.enviar(limpias); // cualquier otro fallo deja el texto de siempre
 };
 ```
+
+Hay un solo anuncio a la vez. En el último paso con `review={false}`, si el paso muestra su resumen
+de errores (por ejemplo los de `errors`), el aviso del envío no se dibuja mientras el resumen esté
+a la vista: gana el resumen, que dice qué hay que corregir.
 
 ### Qué control dibuja cada tipo
 
@@ -696,6 +746,12 @@ aceptan `labels` con las claves que se quieran cambiar; los que llevan números 
 
 Los textos propios de cada control (`KapiRankList`, `KapiFileUpload`…) se cambian con el
 `KapiLocaleProvider` de `@kapiuara/ui`, como en cualquier otra pantalla.
+
+`fileRemove` tiene una restricción: `KapiFileUpload` arma el nombre del botón como «prefijo +
+nombre del archivo» y no acepta una función por archivo, así que de `fileRemove(name)` se usa sólo
+lo que va antes del nombre. **El nombre tiene que ir al final** (`` (name) => `Sacar ${name}` ``). Un
+texto con el nombre en otro lugar (`` `Sacar ${name} de la lista` ``) no se puede respetar: el botón
+lleva el texto del control («Quitar informe.pdf») en vez de uno partido.
 
 ### Verlo andar
 

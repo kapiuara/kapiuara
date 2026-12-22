@@ -70,7 +70,12 @@ export type KapiQuestionnaireLabels = {
   fileUploadError: string;
   /** La app no pasó `onUpload`: la pregunta de archivo no se puede responder. */
   fileUnavailable: string;
-  /** Botón que quita un archivo de la lista. Se usa lo que va antes del nombre («Quitar»), que el control completa. */
+  /**
+   * Botón que quita un archivo de la lista. El control arma el nombre como «prefijo + nombre» y no
+   * acepta una función por archivo: de este texto se usa lo que va antes del nombre («Quitar»), así
+   * que el nombre tiene que ir al final. Si va en otro lugar («Quitar X de la lista»), el texto no
+   * se puede respetar y el botón lleva el del control (`fileUpload.remove` del `KapiLocaleProvider`).
+   */
   fileRemove: (name: string) => string;
 
   /** Título del resumen de errores de un paso. */
