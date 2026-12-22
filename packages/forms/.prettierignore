@@ -1,0 +1,6 @@
+dist
+node_modules
+pnpm-lock.yaml
+*.tsbuildinfo
+# Los casos de contrato van un caso por línea, para que el diff de un cambio de lógica sea una línea.
+testdata/logic/*.json

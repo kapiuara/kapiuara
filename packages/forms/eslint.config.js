@@ -1,0 +1,82 @@
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import prettier from "eslint-config-prettier";
+import globals from "globals";
+
+export default tseslint.config(
+  { ignores: ["dist", "node_modules", "**/*.d.ts"] },
+
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+
+  // Library source.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "module",
+      globals: { ...globals.browser }
+    },
+    rules: {
+      // Battle-tested hooks rules: these catch real stale-closure / conditional-hook bugs.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
+      // The rest of react-hooks v7 (refs, set-state-in-effect, purity, immutability, ...)
+      // enforce the React Compiler programming model. We don't use React Compiler, so
+      // those patterns are valid here; re-enable them if/when we adopt the compiler.
+
+      // `_`-prefixed names are intentional (destructure-to-omit, unused args).
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_"
+        }
+      ],
+
+      // Defensive initialization before a conditional assignment is fine; flag, don't block.
+      "no-useless-assignment": "warn"
+    }
+  },
+
+  // Library API: named exports only (one canonical name per component, tree-shake friendly).
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportDefaultDeclaration",
+          message: "Use named exports only: @kapiuara/forms has no default exports."
+        },
+        {
+          selector: "ExportSpecifier[exported.name='default']",
+          message: "Use named exports only: @kapiuara/forms has no default exports."
+        }
+      ]
+    }
+  },
+
+  // Node-land files (build config, tooling).
+  {
+    files: ["*.config.{ts,js}", "vitest.config.ts"],
+    languageOptions: { globals: { ...globals.node } }
+  },
+
+  // Node-land scripts (package verification).
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node } }
+  },
+
+  // Tests run under vitest globals.
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } }
+  },
+
+  prettier
+);
