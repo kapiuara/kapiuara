@@ -3,6 +3,7 @@ import {
   canJumpTo,
   clampStep,
   isThenable,
+  relocateStep,
   resolveAdvance,
   wizardProgress,
   wizardStepCount
@@ -78,5 +79,25 @@ describe("wizardStepCount / wizardProgress (cabecera compacta)", () => {
   it("sin pasos el avance es 0 y nunca pasa de 100", () => {
     expect(wizardProgress(0, 0)).toBe(0);
     expect(wizardProgress(9, 3)).toBe(100);
+  });
+});
+
+describe("relocateStep", () => {
+  it("follows the current step by id when an earlier step disappears or appears", () => {
+    expect(relocateStep(["a", "b", "c"], 2, ["a", "c"], 1)).toBe(1);
+    expect(relocateStep(["a", "c"], 1, ["a", "b", "c"], 1)).toBe(2);
+  });
+
+  it("goes to the nearest previous surviving step when the current one disappears", () => {
+    expect(relocateStep(["a", "b", "c", "d"], 2, ["a", "b", "d"], 2)).toBe(1);
+    expect(relocateStep(["a", "b", "c"], 2, ["a"], 0)).toBe(0);
+  });
+
+  it("falls back to the first step when no previous step survives", () => {
+    expect(relocateStep(["a", "b"], 0, ["b", "x"], 0)).toBe(0);
+  });
+
+  it("keeps the index-based fallback for a step without id", () => {
+    expect(relocateStep([undefined, undefined, undefined], 2, [undefined, undefined], 1)).toBe(1);
   });
 });

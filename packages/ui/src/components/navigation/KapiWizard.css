@@ -187,6 +187,13 @@
   .kapi-wz__pane {
     animation: kapi-fade-up var(--kapi-dur-base) ease;
   }
+  /* El título del paso (`titleAs`): un tamaño solo, sea cual sea el nivel del encabezado. */
+  .kapi-wz__title {
+    margin: 0 0 var(--kapi-space-6);
+    font-size: var(--kapi-fs-xl);
+    font-weight: 800;
+    color: var(--kapi-ink);
+  }
 
   .kapi-wz__head {
     container: kapi-wz / inline-size;

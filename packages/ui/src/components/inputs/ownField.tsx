@@ -4,6 +4,7 @@ import {
   fieldContextValue,
   resolveFieldMessage,
   type KapiFieldContextValue,
+  type KapiFieldHelpPosition,
   type KapiFieldStatus
 } from "./fieldLogic";
 import { present } from "./inputLogic";
@@ -19,6 +20,10 @@ export type OwnFieldOptions = {
   help?: ReactNode | undefined;
   /** El motivo por el que el campo está mal: reemplaza a `help` y lo marca inválido. Ver `KapiFieldProps`. */
   error?: ReactNode | undefined;
+  /** Dónde va la ayuda del campo propio (`below` por defecto). Ver `KapiFieldProps`. */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /** Con `false` el error del campo propio no lleva `role="alert"`. Ver `KapiFieldProps`. */
+  errorAnnounce?: boolean | undefined;
   required?: boolean | undefined;
   invalid?: boolean | undefined;
   status?: KapiFieldStatus | undefined;
@@ -51,6 +56,8 @@ export const useOwnField = ({
   label,
   help: helpProp,
   error,
+  helpPosition,
+  errorAnnounce,
   required,
   invalid,
   status: statusProp,
@@ -94,6 +101,8 @@ export const useOwnField = ({
         required={required}
         help={helpProp}
         error={error}
+        helpPosition={helpPosition}
+        errorAnnounce={errorAnnounce}
         helpId={helpId}
         invalid={resolvedInvalid}
         status={status === "err" ? undefined : status}

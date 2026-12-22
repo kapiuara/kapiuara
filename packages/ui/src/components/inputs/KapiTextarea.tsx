@@ -12,7 +12,7 @@ import "./KapiTextarea.css";
 import "./inputAutofill.css";
 import type { KapiFieldStatus, KapiFieldVisualStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveFieldMessage, type KapiFieldHelpPosition } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
@@ -37,6 +37,18 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
   error?: ReactNode | undefined;
   /** Class of the wrapping `KapiField` (if any). `className` goes to the control. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Grow with the content instead of showing a scrollbar. */
   autosize?: boolean | undefined;
   /** Letra monoespaciada, para valores que se leen carácter por carácter (un JSON, una expresión). */
@@ -77,6 +89,8 @@ export const KapiTextarea = ({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   autosize,
   mono,
   maxRows,
@@ -96,7 +110,9 @@ export const KapiTextarea = ({
     required,
     invalid: invalidProp,
     status: statusProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const { controlId, helpId } = own;
   const innerRef = useRef<HTMLTextAreaElement | null>(null);

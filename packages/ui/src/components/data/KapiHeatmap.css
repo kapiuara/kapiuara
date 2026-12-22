@@ -59,22 +59,58 @@
     justify-content: center;
     padding-bottom: var(--kapi-space-2);
   }
+  /* A row label that does not fit wraps inside its column and the row grows with it; a word longer
+     than the column breaks instead of leaving it. The column headers stay on one line. */
   .kapi-heatmap__rowhead {
     padding-inline-end: var(--kapi-space-4);
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  /* The value of each row, in a column of its own as wide as its longest value. */
+  .kapi-heatmap__grid--rowvalue {
+    grid-template-columns:
+      var(--kapi-heatmap-rowhead) repeat(var(--kapi-heatmap-cols), minmax(var(--kapi-heatmap-cell), 1fr))
+      max-content;
+  }
+  .kapi-heatmap__rowvaluehead,
+  .kapi-heatmap__rowvalue {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline-start: var(--kapi-space-4);
+    font-size: var(--kapi-fs-3xs);
+    white-space: nowrap;
+  }
+  .kapi-heatmap__rowvaluehead {
+    padding-bottom: var(--kapi-space-2);
+    font-weight: 700;
+    color: var(--kapi-ink-3);
+  }
+  .kapi-heatmap__rowvalue {
+    font-weight: 800;
+    color: var(--kapi-ink-2);
+    font-variant-numeric: tabular-nums;
   }
   /* El wrapper del tooltip es la celda: si la celda fuera hija, su alto en % no tendría contra
      qué resolver. Mismo motivo que en las barras. */
   .kapi-heatmap__cellwrap {
     display: block;
   }
+  /* The cell is as tall as its row: `--kapi-heatmap-cell` is the floor, and a row made taller by a
+     wrapped label stretches its cells with it instead of leaving them short at the top. */
   .kapi-heatmap__cell {
     display: block;
-    height: var(--kapi-heatmap-cell);
+    box-sizing: border-box;
+    min-height: var(--kapi-heatmap-cell);
+    height: 100%;
     border-radius: var(--kapi-radius-xs);
     background: var(--kapi-chart-slot);
   }
   /* Sin dato NO es un cero: se dibuja hueco, con el borde apenas marcado. */
   .kapi-heatmap__cell--empty {
+    /* The border used to add to the height; now it is inside the box, so the floor carries it. */
+    min-height: calc(var(--kapi-heatmap-cell) + 2px);
     background: transparent;
     border: 1px dashed var(--kapi-divider);
   }

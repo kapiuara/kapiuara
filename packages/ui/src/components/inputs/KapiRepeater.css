@@ -1,0 +1,176 @@
+/*
+ * KapiRepeater: filas repetibles con totales.
+ *
+ * La raíz (el `<fieldset>`) es el contenedor de la consulta de ancho, así que toma el ancho de su
+ * contenedor; el layout va en `__body` y sus hijos, porque un contenedor no se consulta a sí mismo.
+ *
+ * - Angosto (la base): cada fila es un bloque apilado, con la etiqueta de cada campo a la vista y el
+ *   botón de quitar al final. El encabezado no se dibuja y cada total ocupa un renglón.
+ * - Con ancho (`@container` ≥ 560px): cada fila es una grilla. Con `columns`
+ *   (`--kapi-repeater-cols`) el encabezado, las filas y el pie comparten las mismas pistas, y las
+ *   etiquetas de `KapiRepeaterCell` quedan sólo para lectores de pantalla (las muestra el encabezado).
+ *   Sin `columns` los campos se reparten en partes iguales y conservan su etiqueta.
+ *
+ * La columna del botón de quitar mide un control (`--kapi-ctl-h`): el encabezado y el pie dejan ese
+ * mismo margen al final para terminar donde terminan los campos.
+ */
+.kapi {
+  .kapi-repeater {
+    container: kapi-repeater / inline-size;
+    inline-size: 100%;
+    --kapi-repeater-gap: var(--kapi-space-4);
+  }
+  .kapi-repeater__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+    min-inline-size: 0;
+  }
+  .kapi-repeater__header {
+    display: none;
+  }
+  .kapi-repeater__header-cell {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--kapi-fs-caption);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-repeater__rows {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .kapi-repeater__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-repeater-gap);
+    min-inline-size: 0;
+    padding-block: var(--kapi-space-6);
+    border-block-end: 1px solid var(--kapi-line);
+  }
+  .kapi-repeater__row:first-child {
+    padding-block-start: 0;
+  }
+  .kapi-repeater__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-repeater-gap);
+    min-inline-size: 0;
+  }
+  .kapi-repeater__fields > * {
+    min-inline-size: 0;
+  }
+  .kapi-repeater__row > .kapi-repeater__remove {
+    align-self: flex-end;
+    flex: none;
+  }
+  .kapi-repeater__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    min-inline-size: 0;
+  }
+  .kapi-repeater__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    min-inline-size: 0;
+  }
+  .kapi-repeater__total-label {
+    font-size: var(--kapi-fs-caption);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-repeater__total-value {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .kapi-repeater__actions {
+    display: flex;
+  }
+  /* The add button never stretches across the row: it keeps the width of its text. */
+  .kapi-repeater__add {
+    flex: none;
+  }
+
+  @container kapi-repeater (min-width: 560px) {
+    .kapi-repeater__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--kapi-ctl-h);
+      align-items: end;
+      padding-block: var(--kapi-space-2);
+      border-block-end: 0;
+    }
+    .kapi-repeater__row:first-child {
+      padding-block-start: 0;
+    }
+    .kapi-repeater__row > .kapi-repeater__remove {
+      align-self: end;
+    }
+    .kapi-repeater__fields {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      align-items: end;
+    }
+    .kapi-repeater__footer {
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: var(--kapi-repeater-gap);
+      padding-block-start: var(--kapi-space-4);
+      border-block-start: 1px solid var(--kapi-line);
+      margin-inline-end: calc(var(--kapi-ctl-h) + var(--kapi-repeater-gap));
+    }
+
+    /* Con `columns`: encabezado, filas y pie sobre las mismas pistas. */
+    .kapi-repeater--columns .kapi-repeater__header {
+      display: grid;
+      grid-template-columns: var(--kapi-repeater-cols);
+      gap: var(--kapi-repeater-gap);
+      margin-inline-end: calc(var(--kapi-ctl-h) + var(--kapi-repeater-gap));
+    }
+    /* Arriba y no abajo: sin etiqueta a la vista, lo que puede crecer es la ayuda o el error de un
+       campo, y el botón de quitar se queda junto al control. */
+    .kapi-repeater--columns .kapi-repeater__row,
+    .kapi-repeater--columns .kapi-repeater__fields {
+      align-items: start;
+    }
+    .kapi-repeater--columns .kapi-repeater__row > .kapi-repeater__remove {
+      align-self: start;
+    }
+    .kapi-repeater--columns .kapi-repeater__fields {
+      grid-auto-flow: row;
+      grid-template-columns: var(--kapi-repeater-cols);
+    }
+    .kapi-repeater--columns .kapi-repeater__cell {
+      grid-column: var(--kapi-repeater-col, auto);
+    }
+    /* El rótulo de la celda sigue nombrando el campo, pero a la vista ya está el encabezado. */
+    .kapi-repeater--columns .kapi-repeater__cell > label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .kapi-repeater--columns .kapi-repeater__footer {
+      display: grid;
+      grid-template-columns: var(--kapi-repeater-cols);
+    }
+    .kapi-repeater--columns .kapi-repeater__total {
+      grid-column: var(--kapi-repeater-col, -2 / -1);
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+    }
+  }
+}

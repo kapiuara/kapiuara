@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
@@ -25,6 +25,7 @@ import {
   barDivergingSize,
   barDivergingSplit,
   barScale,
+  barSeriesTotals,
   barStackTotals,
   barTickLabel,
   barValueLabelPredicate,
@@ -37,6 +38,7 @@ import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
 import { BAR_CHART_SLOTS } from "./barChartSlots";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
+import { lengthValue } from "../layout/layoutPrimitives";
 
 /** Una serie del gráfico: un valor por categoría, en el mismo orden que `categories`. */
 export type KapiBarChartSeries = {
@@ -50,6 +52,24 @@ export type KapiBarChartSeries = {
    * hacia abajo.
    */
   values: readonly number[];
+};
+
+/** Lo que `formatValue` sabe del valor que está escribiendo. */
+export type KapiBarChartValueContext = {
+  /** Dónde se escribe: sobre la barra, en el tooltip o en la tabla. Sirve para acortar el de la barra. */
+  place: "label" | "tooltip" | "table";
+  /** Índice de la categoría, en el orden de `categories` (no en el que quedó al ordenar). */
+  categoryIndex: number;
+  /** La etiqueta de esa categoría. */
+  category: string;
+  /** Índice de la serie, en el orden de `series`. */
+  seriesIndex: number;
+  /** La serie del valor. */
+  series: KapiBarChartSeries;
+  /** El total de la CATEGORÍA: la suma de todas las series en ella. Es el 100 % de una barra apilada. */
+  total: number;
+  /** El total de la SERIE: la suma de sus categorías. Es el 100 % de una pregunta con una barra por opción. */
+  seriesTotal: number;
 };
 
 /**
@@ -131,7 +151,26 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * `KapiChartUnit`. Sin esta prop el número sale pelado, que es lo correcto para una cantidad.
    */
   unit?: KapiChartUnit | undefined;
-  /** Vista mostrada, si la controla el consumidor. */
+  /**
+   * Cómo se escribe un valor, cuando el número solo no alcanza: una cantidad con su porcentaje,
+   * `(n, { seriesTotal }) => `${n} · ${Math.round((n / seriesTotal) * 100)} %``. Se usa en la etiqueta
+   * sobre la barra, en el tooltip y en la tabla, y reemplaza ahí al número con su `unit`; el eje
+   * sigue escribiendo el número abreviado con `unit`. Recibe el valor sin formatear y su contexto:
+   * ver `KapiBarChartValueContext`.
+   */
+  formatValue?: ((value: number, context: KapiBarChartValueContext) => ReactNode) | undefined;
+  /**
+   * Ancho de la columna de etiquetas de un gráfico acostado; un número son px. La etiqueta que no
+   * entra en ese ancho sigue en otra línea y la fila crece con ella. Nunca ocupa más de la mitad
+   * del gráfico. No hace nada en vertical. @default 136
+   */
+  labelWidth?: number | string | undefined;
+  /** Nombre del eje de valores («Cantidad de respuestas»), escrito junto al eje. Sin esto no se dibuja nada. */
+  axisLabel?: ReactNode;
+  /**
+   * Vista mostrada, si la controla el consumidor. `both` dibuja el gráfico con su tabla debajo y
+   * sin selector de vista.
+   */
   view?: KapiChartView | undefined;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
   defaultView?: KapiChartView | undefined;
@@ -169,12 +208,16 @@ export function KapiBarChart({
   diverging = false,
   values,
   unit,
+  formatValue,
+  labelWidth,
+  axisLabel,
   view,
   defaultView = "chart",
   onViewChange,
   labels,
   classNames,
   className,
+  style,
   ref,
   ...rest
 }: KapiBarChartProps) {
@@ -205,6 +248,31 @@ export function KapiBarChart({
   // saldría del plot.
   const escala = stacked ? barStackTotals(filas, categories.length) : all;
   const { max, ticks } = barScale(escala, tickCount);
+  // What `formatValue` needs to write a share: the total of each category and of each series.
+  const categoryTotals = barStackTotals(filas, categories.length);
+  const seriesTotals = barSeriesTotals(filas);
+  // The text of one value. With `formatValue` the app writes it everywhere but on the axis; without
+  // it each place keeps its own number format (short on the bar, exact in the tooltip and table).
+  const valueText = (
+    n: number,
+    i: number,
+    place: KapiBarChartValueContext["place"],
+    fallback: (value: number) => string
+  ): ReactNode => {
+    const s = shown[n] as KapiBarChartSeries;
+    const value = seriesValueAt(s, i);
+    if (!formatValue) return withChartUnit(fallback(value), unit);
+    return formatValue(value, {
+      place,
+      categoryIndex: i,
+      category: categories[i] as string,
+      seriesIndex: n,
+      series: s,
+      total: categoryTotals[i] as number,
+      seriesTotal: seriesTotals[n] as number
+    });
+  };
+  const exact = (value: number): string => formatDataValue(value, formatLocale);
   // Diverging: one split for the whole chart and one axis for every row, so rows compare.
   const split = isDiverging
     ? barDivergingSplit(
@@ -246,8 +314,14 @@ export function KapiBarChart({
     stacked ? text.kindStackedBars : text.kindBars,
     text,
     shown.length,
-    categories.length
+    categories.length,
+    current === "both"
   );
+  const shownTicks = divergingScale ? divergingScale.ticks : ticks;
+  const axisName =
+    axisLabel === undefined || axisLabel === null || axisLabel === false ? null : (
+      <div {...slot(BAR_CHART_SLOTS, "axislabel", classNames)}>{axisLabel}</div>
+    );
 
   return (
     <div
@@ -268,6 +342,15 @@ export function KapiBarChart({
       // Spread condicional y no `undefined` explícito: sin título, pasar la prop en `undefined`
       // después de `{...rest}` le borraría al consumidor su propio `aria-labelledby`.
       {...(title ? { "aria-labelledby": titleId } : {})}
+      // Data, like the chart variables: the width of the label column is the app's number.
+      {...(labelWidth === undefined && style === undefined
+        ? {}
+        : {
+            style: {
+              ...style,
+              ...(labelWidth === undefined ? {} : { "--kapi-barchart-cat": lengthValue(labelWidth) })
+            } as CSSProperties
+          })}
     >
       <KapiChartFrame
         title={title}
@@ -276,18 +359,29 @@ export function KapiBarChart({
         categories={categories}
         valueAt={(n, i) => seriesValueAt(shown[n] as KapiBarChartSeries, i)}
         unit={unit}
+        {...(formatValue ? { cellAt: (n: number, i: number) => valueText(n, i, "table", exact) } : {})}
         view={current}
         onViewChange={setView}
         text={text}
         slots={BAR_CHART_SLOTS}
         classNames={classNames}
       >
+        {/* The name of a vertical value axis goes over it, at the start; acostado, under it. */}
+        {horizontal ? null : axisName}
         <div {...slot(BAR_CHART_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
           <div {...slot(BAR_CHART_SLOTS, "axis", classNames)}>
-            {(divergingScale ? divergingScale.ticks : ticks).map((tick) => (
+            {shownTicks.map((tick, t) => (
               <div
                 key={tick}
-                {...slot(BAR_CHART_SLOTS, "tick", classNames)}
+                // Acostado the first and the last line are the edges of the plot: a label centered
+                // on them would hang half outside, so the sheet aligns those two to the edge.
+                {...slot(
+                  BAR_CHART_SLOTS,
+                  "tick",
+                  classNames,
+                  horizontal && t === 0 && "kapi-barchart__tick--start",
+                  horizontal && t === shownTicks.length - 1 && "kapi-barchart__tick--end"
+                )}
                 style={chartVars({
                   y: divergingScale ? barDivergingPosition(tick, divergingScale) : barHeight(tick, max)
                 })}
@@ -315,11 +409,26 @@ export function KapiBarChart({
                   >
                     {marks(i).map(({ n, vars }) => {
                       const s = shown[n] as KapiBarChartSeries;
-                      const value = seriesValueAt(s, i);
+                      const direct = labelled(n * categories.length + i) ? (
+                        <span {...slot(BAR_CHART_SLOTS, "value", classNames)}>
+                          {valueText(n, i, "label", barTickLabel)}
+                        </span>
+                      ) : null;
+                      const tip = valueText(n, i, "tooltip", exact);
                       return (
                         <KapiTooltip
                           key={s.id}
-                          label={`${s.label} · ${category}: ${withChartUnit(formatDataValue(value, formatLocale), unit)}`}
+                          // A plain value keeps the label a string, which is what the tooltip can
+                          // measure to pick its side.
+                          label={
+                            typeof tip === "string" ? (
+                              `${s.label} · ${category}: ${tip}`
+                            ) : (
+                              <>
+                                {s.label} · {category}: {tip}
+                              </>
+                            )
+                          }
                           className="kapi-barchart__slot"
                           // El dato va en la COLUMNA y no en la barra, y las custom properties
                           // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
@@ -328,12 +437,14 @@ export function KapiBarChart({
                           style={chartVars(vars)}
                         >
                           <div {...slot(BAR_CHART_SLOTS, "bar", classNames)}>
-                            {labelled(n * categories.length + i) ? (
-                              <span {...slot(BAR_CHART_SLOTS, "value", classNames)}>
-                                {withChartUnit(barTickLabel(value), unit)}
-                              </span>
-                            ) : null}
+                            {horizontal ? null : direct}
                           </div>
+                          {/* Acostado the value hangs from the TRACK and not from the bar: the box
+                              spans the whole row, so the sheet can keep the label inside the plot
+                              when the bar reaches the end. */}
+                          {horizontal && direct ? (
+                            <span className="kapi-barchart__valuebox">{direct}</span>
+                          ) : null}
                         </KapiTooltip>
                       );
                     })}
@@ -344,6 +455,7 @@ export function KapiBarChart({
             })}
           </div>
         </div>
+        {horizontal ? axisName : null}
       </KapiChartFrame>
     </div>
   );

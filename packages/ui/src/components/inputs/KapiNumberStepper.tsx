@@ -11,7 +11,13 @@ import { controlSizeName, withControlSize } from "../scaleLogic";
 import "./KapiNumberStepper.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, joinIds, resolveReadOnly, resolveFieldMessage } from "./fieldLogic";
+import {
+  fieldControlProps,
+  joinIds,
+  resolveReadOnly,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import {
   canDecrement,
@@ -63,6 +69,18 @@ export type KapiNumberStepperBaseProps = Omit<
   error?: ReactNode | undefined;
   /** Clase del contenedor del control (`.kapi-stepper`, botones + input). `className` va al `<input>`. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ button: "mi-boton" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiNumberStepperClassNames | undefined;
   /** Textos de los botones − y +. */
@@ -137,6 +155,8 @@ export const KapiNumberStepper = ({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   labels,
   className,
   classNames,
@@ -166,7 +186,9 @@ export const KapiNumberStepper = ({
     required,
     invalid: invalidProp,
     status: statusProp,
-    readOnly: readOnlyProp
+    readOnly: readOnlyProp,
+    helpPosition,
+    errorAnnounce
   });
   const inputId = own.controlId ?? own.autoId;
   const { helpId } = own;

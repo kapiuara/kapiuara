@@ -128,6 +128,14 @@ export const barStackTotals = (rows: readonly (readonly number[])[], categories:
     }, 0)
   );
 
+/**
+ * The total of each SERIES over its categories, for a share of the whole series: a survey question
+ * drawn as one series with a bar per option reads «128 · 42 %», and that 42 % is of this total.
+ * Same rule as `barStackTotals`: an empty, negative or non finite value adds nothing.
+ */
+export const barSeriesTotals = (rows: readonly (readonly number[])[]): number[] =>
+  rows.map((row) => row.reduce((sum, v) => sum + (Number.isFinite(v) && v > 0 ? v : 0), 0));
+
 /** Cómo se ordenan las categorías antes de dibujarlas. */
 export type KapiBarSort = "none" | "desc" | "asc";
 

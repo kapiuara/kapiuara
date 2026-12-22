@@ -29,5 +29,6 @@ export const BAR_CHART_SLOTS = defineSlots("barChart", {
   bars: "kapi-barchart__bars",
   bar: "kapi-barchart__bar",
   value: "kapi-barchart__value",
-  cat: "kapi-barchart__cat"
+  cat: "kapi-barchart__cat",
+  axislabel: "kapi-barchart__axislabel"
 } as const);

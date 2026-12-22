@@ -28,6 +28,8 @@ export type KapiChartLabels = {
   empty: string;
   /** Cómo se describe el gráfico para quien no lo ve; `{series}` y `{categories}` se reemplazan. */
   summary: string;
+  /** El mismo resumen cuando la tabla va debajo del gráfico (`view="both"`) y no hay vista que cambiar. */
+  summaryInline: string;
   /** Cómo se nombra cada forma al empezar ese resumen. */
   kindBars: string;
   kindStackedBars: string;
@@ -55,6 +57,7 @@ export const DEFAULT_CHART_LABELS: KapiChartLabels = {
   series: "Serie",
   empty: "Sin datos para mostrar",
   summary: "{series} series en {categories} categorías. Cambia a la vista de tabla para leer los valores.",
+  summaryInline: "{series} series en {categories} categorías. Los valores están en la tabla que sigue.",
   kindBars: "Gráfico de barras",
   kindStackedBars: "Gráfico de barras apiladas",
   kindLine: "Gráfico de líneas",
@@ -77,9 +80,11 @@ export const chartSummary = (
   kind: string,
   text: KapiChartLabels,
   series: number,
-  categories: number
+  categories: number,
+  /** La tabla está a la vista junto al gráfico: el resumen la señala en vez de mandar a cambiar de vista. */
+  inline = false
 ): string =>
-  `${kind}. ${text.summary.replace("{series}", String(series)).replace("{categories}", String(categories))}`;
+  `${kind}. ${(inline ? text.summaryInline : text.summary).replace("{series}", String(series)).replace("{categories}", String(categories))}`;
 
 /**
  * Cómo se nombra la unidad de un valor: `(n) => `$ ${n}`` o `(n) => `${n} %``.
@@ -98,8 +103,14 @@ export type KapiChartUnit = (formatted: string) => string;
 export const withChartUnit = (formatted: string, unit?: KapiChartUnit): string =>
   unit ? unit(formatted) : formatted;
 
-/** Cuál de las dos vistas se está mostrando. */
-export type KapiChartView = "chart" | "table";
+/**
+ * Qué se está mostrando: el gráfico, la tabla, o `both`, el gráfico con su tabla debajo. Con `both`
+ * no hay selector de vista: ya está todo a la vista y no queda nada que cambiar.
+ */
+export type KapiChartView = "chart" | "table" | "both";
+
+/** Las dos vistas entre las que cambia el selector. */
+type KapiChartToggleView = Exclude<KapiChartView, "both">;
 
 /**
  * Las partes que dibuja la cáscara. Cada gráfico las declara en su propia tabla de slots (su clase
@@ -155,6 +166,11 @@ export type KapiChartFrameProps = {
   tableRows?: readonly KapiChartTableRow[] | undefined;
   /** La unidad del valor, aplicada a las celdas de la tabla. Ver `KapiChartUnit`. */
   unit?: KapiChartUnit | undefined;
+  /**
+   * El contenido de una celda de la tabla, por índice de serie y de categoría, cuando el gráfico
+   * escribe sus valores con un formato propio. Reemplaza al número con su `unit`.
+   */
+  cellAt?: ((seriesIndex: number, categoryIndex: number) => ReactNode) | undefined;
   /** Vista mostrada. */
   view: KapiChartView;
   /** Cambiar de vista. */
@@ -238,6 +254,7 @@ export const KapiChartFrame = ({
   valueAt,
   tableRows,
   unit,
+  cellAt,
   view,
   onViewChange,
   text,
@@ -249,75 +266,88 @@ export const KapiChartFrame = ({
 }: KapiChartFrameProps) => {
   const formatLocale = useKapiFormatLocale();
   const empty = series.length === 0 || categories.length === 0;
+  // With `both` there is nothing to switch, so the switch goes; the head stays only for the title.
+  const toggle = view !== "both";
+
+  const table = () => (
+    <div {...slot(slots, "tablewrap", classNames)}>
+      <table {...slot(slots, "table", classNames)}>
+        <thead>
+          <tr>
+            <th scope="col">{text.series}</th>
+            {categories.map((category, i) => (
+              <th key={`${category}-${i}`} scope="col">
+                {category}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tableRows
+            ? tableRows.map((row) => (
+                <tr key={row.id}>
+                  <th scope="row">
+                    <span {...slot(slots, "serie", classNames)}>
+                      <ChartSwatch slots={slots} classNames={classNames} index={row.slot} />
+                      {row.header}
+                    </span>
+                  </th>
+                  {row.cells.map((cell, i) => (
+                    <td key={i}>{cell}</td>
+                  ))}
+                </tr>
+              ))
+            : series.map((s, n) => (
+                <tr key={s.id}>
+                  <th scope="row">
+                    <span {...slot(slots, "serie", classNames)}>
+                      <ChartSwatch slots={slots} classNames={classNames} index={n} />
+                      {s.label}
+                    </span>
+                  </th>
+                  {categories.map((category, i) => (
+                    <td key={`${category}-${i}`}>
+                      {cellAt
+                        ? cellAt(n, i)
+                        : withChartUnit(formatDataValue(valueAt(n, i), formatLocale), unit)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <>
-      <div {...slot(slots, "head", classNames)}>
-        {title ? (
-          <div {...slot(slots, "title", classNames)} id={titleId}>
-            {title}
-          </div>
-        ) : null}
-        <KapiSegmented
-          aria-label={text.view}
-          items={
-            [
-              { id: "chart", label: text.chartView },
-              { id: "table", label: text.tableView }
-            ] satisfies KapiSegmentedItem<KapiChartView>[]
-          }
-          value={view}
-          onChange={onViewChange}
-        />
-      </div>
+      {title || toggle ? (
+        <div {...slot(slots, "head", classNames)}>
+          {title ? (
+            <div {...slot(slots, "title", classNames)} id={titleId}>
+              {title}
+            </div>
+          ) : null}
+          {view !== "both" ? (
+            <KapiSegmented
+              aria-label={text.view}
+              items={
+                [
+                  { id: "chart", label: text.chartView },
+                  { id: "table", label: text.tableView }
+                ] satisfies KapiSegmentedItem<KapiChartToggleView>[]
+              }
+              value={view}
+              onChange={onViewChange}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {empty ? (
         <p {...slot(slots, "empty", classNames, "kapi-muted")}>{text.empty}</p>
       ) : view === "table" ? (
-        <div {...slot(slots, "tablewrap", classNames)}>
-          <table {...slot(slots, "table", classNames)}>
-            <thead>
-              <tr>
-                <th scope="col">{text.series}</th>
-                {categories.map((category, i) => (
-                  <th key={`${category}-${i}`} scope="col">
-                    {category}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {tableRows
-                ? tableRows.map((row) => (
-                    <tr key={row.id}>
-                      <th scope="row">
-                        <span {...slot(slots, "serie", classNames)}>
-                          <ChartSwatch slots={slots} classNames={classNames} index={row.slot} />
-                          {row.header}
-                        </span>
-                      </th>
-                      {row.cells.map((cell, i) => (
-                        <td key={i}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))
-                : series.map((s, n) => (
-                    <tr key={s.id}>
-                      <th scope="row">
-                        <span {...slot(slots, "serie", classNames)}>
-                          <ChartSwatch slots={slots} classNames={classNames} index={n} />
-                          {s.label}
-                        </span>
-                      </th>
-                      {categories.map((category, i) => (
-                        <td key={`${category}-${i}`}>
-                          {withChartUnit(formatDataValue(valueAt(n, i), formatLocale), unit)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
-        </div>
+        table()
       ) : (
         <>
           {legend && series.length > 1 ? (
@@ -332,6 +362,7 @@ export const KapiChartFrame = ({
             </ul>
           ) : null}
           {children}
+          {view === "both" ? table() : null}
         </>
       )}
     </>

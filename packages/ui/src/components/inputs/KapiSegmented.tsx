@@ -9,7 +9,7 @@ import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
 import { useDuplicateValueWarning, useMutedControlWarning } from "./misuseWarnings";
-import { assignRef, fieldControlProps, resolveReadOnly } from "./fieldLogic";
+import { assignRef, fieldControlProps, resolveReadOnly, type KapiFieldHelpPosition } from "./fieldLogic";
 import type { KapiFamilyTone, KapiTone } from "../tone";
 import { useToneLookResolver } from "../../hooks/useToneFamilies";
 import { logicalKeyOf } from "../../hooks/directionLogic";
@@ -101,6 +101,18 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ indicator: "mi-pastilla" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiSegmentedClassNames | undefined;
   /** Deshabilita el grupo entero (cada opción también acepta `disabled`). */
@@ -140,6 +152,8 @@ export const KapiSegmented = <Id extends string | number = string>({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   disabled = false,
   readOnly: readOnlyProp,
   size = "md",
@@ -157,7 +171,9 @@ export const KapiSegmented = <Id extends string | number = string>({
     required,
     invalid,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const isDisabled = (index: number) => disabled || items[index]?.disabled === true;

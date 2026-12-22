@@ -272,11 +272,17 @@
     height: auto;
     min-height: 0;
     padding-block: var(--kapi-space-5) var(--kapi-space-9);
-    padding-inline: var(--kapi-barchart-cat) 0;
+    /* The label column never takes more than half of the chart, whatever `labelWidth` asks for. The
+       same length is written three ways because a percentage does not mean the same in the three
+       places: padding and inset resolve it against the whole chart, and the label (below) against
+       the plot area, which is what the column leaves. When the cap applies the column is half the
+       chart, so the plot area is the other half and the label is 100% of it. That is why
+       `labelWidth` is a length (px, rem, ch) and not a percentage. */
+    padding-inline: min(var(--kapi-barchart-cat), 50%) 0;
   }
   .kapi-barchart--horizontal .kapi-barchart__axis {
     inset-block: 0 var(--kapi-space-9);
-    inset-inline: var(--kapi-barchart-cat) 0;
+    inset-inline: min(var(--kapi-barchart-cat), 50%) 0;
   }
   /* Las líneas del eje pasan a ser verticales. */
   .kapi-barchart--horizontal .kapi-barchart__tick {
@@ -293,6 +299,20 @@
     top: 100%;
     transform: translateX(calc(-50% * var(--kapi-inline-sign, 1)));
   }
+  /* The first and the last line ARE the edges of the plot, so a label centered on them hangs half
+     outside: measured, the last one made the chart 9px wider than its box (scrollWidth 861 against
+     852). Those two align to their edge instead: the first one starts at its line and the last one
+     ends at it, in both directions. */
+  .kapi-barchart--horizontal .kapi-barchart__tick--start .kapi-barchart__ticklabel {
+    transform: none;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__tick--end .kapi-barchart__ticklabel {
+    transform: translateX(calc(-100% * var(--kapi-inline-sign, 1)));
+  }
+  /* And the last line itself is drawn inside the plot: starting at 100% its pixel fell outside. */
+  .kapi-barchart--horizontal .kapi-barchart__tick--end {
+    inset-inline: auto 0;
+  }
   .kapi-barchart--horizontal .kapi-barchart__groups {
     position: relative;
     inset: auto;
@@ -307,16 +327,23 @@
   /* La etiqueta va alineada al INICIO y no contra la barra: con `text-align: end` el texto
      que no entra se derrama hacia afuera de la caja y se corta por el principio, sin puntos
      suspensivos — «Ingeniería en Sistemas» se leía «geniería en Sistemas». Alineada al
-     inicio, el recorte cae al final y `text-overflow` sí puede poner los puntos. */
+     inicio, el recorte cae al final y `text-overflow` sí puede poner los puntos.
+
+     A label that does not fit wraps inside the column and the row grows with it: these labels are
+     the reason to lay the chart down (a whole survey question), so cutting them at 136px left
+     nothing to read. `anywhere` breaks a word longer than the column instead of letting it out. */
   .kapi-barchart--horizontal .kapi-barchart__cat {
     order: -1;
     height: auto;
-    width: var(--kapi-barchart-cat);
-    margin-inline-start: calc(var(--kapi-barchart-cat) * -1);
+    width: min(var(--kapi-barchart-cat), 100%);
+    margin-inline-start: calc(min(var(--kapi-barchart-cat), 100%) * -1);
     flex: none;
     justify-content: flex-start;
     padding-inline-end: var(--kapi-space-4);
     text-align: start;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
   }
   .kapi-barchart--horizontal .kapi-barchart__bars {
     flex-direction: column;
@@ -341,12 +368,27 @@
     border-start-end-radius: 4px;
     border-end-end-radius: 4px;
   }
-  /* La etiqueta del valor se corre al final de la barra, no encima. */
+  /* La etiqueta del valor va al final de la barra, no encima. Cuelga de la FILA y no de la barra:
+     the box spans the whole track and lays out a spacer as long as the bar plus the gap, then the
+     label. The spacer is the only thing that shrinks, so next to a bar that reaches the end of the
+     plot the label stays inside the track, over the tip of the bar, instead of being cut by the
+     edge. It reads there because it carries the chart surface behind it, like above a vertical
+     bar: no ink is picked per series color. */
+  .kapi-barchart--horizontal .kapi-barchart__valuebox {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__valuebox::before {
+    content: "";
+    flex: 0 1 calc(var(--kapi-chart-y) + var(--kapi-space-3));
+  }
   .kapi-barchart--horizontal .kapi-barchart__value {
-    bottom: auto;
-    top: 50%;
-    inset-inline: calc(100% + var(--kapi-space-3)) auto;
-    transform: translateY(-50%);
+    position: static;
+    transform: none;
+    flex: none;
+    border-radius: var(--kapi-radius-xs);
   }
 
   /* Acostado y apilado: la barra segmentada. Los segmentos van en fila y el separador pasa al
@@ -386,6 +428,23 @@
     border-start-start-radius: 4px;
     border-end-start-radius: 4px;
   }
+  /* The value of a segment goes INSIDE it, centered, and never leaves it: after the segment it sat
+     over the next one, and the one of the last segment fell off the plot (measured: 24px out).
+
+     A segment narrower than its value does not write it at all; the number is in the tooltip and
+     the table. That is what the wrap is for: the spacer becomes an item of no width and full
+     height, so the first line is the whole segment, and a value that does not fit next to it goes
+     to a second line that the box clips. Half a number would read as another number. */
+  .kapi-barchart--horizontal .kapi-barchart__bars--stacked .kapi-barchart__valuebox {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__bars--stacked .kapi-barchart__valuebox::before {
+    flex: none;
+    width: 0;
+    height: 100%;
+  }
 
   /* Divergente: la barra segmentada acostada, anclada en una línea central en vez de en el borde
      del inicio. Cada segmento trae su arranque (`--kapi-chart-x`) y su largo (`--kapi-chart-y`)
@@ -400,6 +459,11 @@
     inset-block: 0;
     inset-inline-start: var(--kapi-chart-x);
     height: auto;
+  }
+  /* The center line is drawn over the bars; the value of the segment astride it goes over the line,
+     or the line would cross its digits. */
+  .kapi-barchart--diverging .kapi-barchart__valuebox {
+    z-index: 2;
   }
   /* Un segmento mide lo que dice el dato: el piso de 2px de la barra suelta lo haría pisar al
      vecino. Los vacíos no se dibujan. */
@@ -417,5 +481,25 @@
     width: 1px;
     background: var(--kapi-ink-3);
     pointer-events: none;
+  }
+
+  /* The table of a chart laid down has its categories as column headings, and those are the long
+     ones: on one line a whole question made the table several screens wide. They wrap, aligned to
+     the bottom so the short ones stay next to their numbers. */
+  .kapi-barchart--horizontal .kapi-barchart__table thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  /* The name of the value axis: chrome, like the tick labels. Over a vertical axis it starts where
+     the axis does; under a horizontal one it is centered on the plot area, past the label column. */
+  .kapi-barchart__axislabel {
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-barchart--horizontal .kapi-barchart__axislabel {
+    padding-inline-start: min(var(--kapi-barchart-cat), 50%);
+    text-align: center;
   }
 }

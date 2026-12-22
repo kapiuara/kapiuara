@@ -174,6 +174,7 @@ import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
 import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
 import { MATRIX_SLOTS } from "./inputs/matrixSlots";
 import { RANK_LIST_SLOTS } from "./inputs/rankListSlots";
+import { REPEATER_SLOTS } from "./inputs/repeaterSlots";
 import { CONSTANT_SUM_SLOTS } from "./inputs/constantSumSlots";
 import { SAVE_STATUS_SLOTS } from "./feedback/saveStatusSlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
@@ -314,6 +315,7 @@ export const KAPI_SLOTS = {
   errorSummary: ERROR_SUMMARY_SLOTS.parts,
   matrix: MATRIX_SLOTS.parts,
   rankList: RANK_LIST_SLOTS.parts,
+  repeater: REPEATER_SLOTS.parts,
   constantSum: CONSTANT_SUM_SLOTS.parts,
   saveStatus: SAVE_STATUS_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,

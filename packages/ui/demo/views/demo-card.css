@@ -16,6 +16,10 @@
 :where(.kapi .demo-card) .kapi-slider {
   max-width: 340px;
 }
+/* A repeater cell is a field inside a grid track: the track decides its width, not the catalog cap. */
+.kapi .demo-card .kapi-repeater__cell {
+  max-width: none;
+}
 :where(.kapi .demo-card) .kapi-field--sel {
   max-width: 380px;
 }

@@ -15,7 +15,14 @@ import {
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { useOwnField } from "./ownField";
-import { assignRef, fieldControlProps, joinIds, resolveReadOnly, resolveFieldMessage } from "./fieldLogic";
+import {
+  assignRef,
+  fieldControlProps,
+  joinIds,
+  resolveReadOnly,
+  resolveFieldMessage,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
@@ -97,6 +104,18 @@ type KapiAutocompleteBaseProps<T> = {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al input. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ option: "mi-opcion" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiAutocompleteClassNames | undefined;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
@@ -181,6 +200,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     help,
     error,
     fieldClassName,
+    helpPosition,
+    errorAnnounce,
     className,
     classNames,
     readOnly: readOnlyProp,
@@ -209,7 +230,9 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     invalid: invalidProp,
     status: statusProp,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const controlId = own.controlId ?? own.autoId;

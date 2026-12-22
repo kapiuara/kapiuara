@@ -23,6 +23,7 @@ export const MOBILE_ROUTES: readonly CatalogRoute[] = [
   // La escala 0–10 sin rótulos es una fila de once cajas: desbordaba dentro de una tarjeta angosta.
   { group: "inputs", section: "encuesta" },
   { group: "inputs", section: "encuesta-grillas" },
+  { group: "inputs", section: "filas-repetibles" },
   { group: "pantallas", section: "portal" },
   { group: "pantallas", section: "personas" },
   { group: "pantallas", section: "persona" },

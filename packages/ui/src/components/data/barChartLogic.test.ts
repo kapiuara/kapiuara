@@ -11,6 +11,7 @@ import {
   barDivergingSegments,
   barDivergingSize,
   barDivergingSplit,
+  barSeriesTotals,
   barStackTotals,
   barValueLabelPredicate
 } from "./barChartLogic";
@@ -337,5 +338,17 @@ describe("barDivergingScale", () => {
     // Clamped, like `barHeight`.
     expect(barDivergingPosition(-999, scale)).toBe(0);
     expect(barDivergingSize(999, scale)).toBe(100);
+  });
+});
+
+describe("barSeriesTotals", () => {
+  it("adds each series over its categories, ignoring what is not a positive finite number", () => {
+    expect(
+      barSeriesTotals([
+        [128, 97, 80],
+        [10, -5, Number.NaN, 20]
+      ])
+    ).toEqual([305, 30]);
+    expect(barSeriesTotals([])).toEqual([]);
   });
 });

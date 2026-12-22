@@ -288,3 +288,13 @@ export { sumOf as constantSumOf, validateConstantSum } from "./constantSumLogic"
 export { KapiNumberInput } from "./KapiNumberInput";
 export type { KapiNumberInputProps } from "./KapiNumberInput";
 export type { KapiFieldHelpPosition } from "./fieldLogic";
+export { KapiRepeater, KapiRepeaterCell, KapiRepeaterTotal, DEFAULT_REPEATER_LABELS } from "./KapiRepeater";
+export type {
+  KapiRepeaterCellProps,
+  KapiRepeaterClassNames,
+  KapiRepeaterColumn,
+  KapiRepeaterLabels,
+  KapiRepeaterProps,
+  KapiRepeaterRowContext,
+  KapiRepeaterTotalProps
+} from "./KapiRepeater";

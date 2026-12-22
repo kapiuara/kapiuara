@@ -48,3 +48,26 @@ export const wizardProgress = (index: number, total: number): number => {
   const ratio = Math.min(1, Math.max(0, (index + 1) / total));
   return Math.round(ratio * 10000) / 100;
 };
+
+/**
+ * Dónde queda el paso actual cuando la lista de pasos cambia entre renders (un paso aparece o
+ * desaparece por una respuesta anterior). El paso se sigue por `id`, no por índice: si sigue en la
+ * lista, se devuelve su índice nuevo; si desapareció, el del paso anterior más cercano que siga
+ * existiendo, y si no queda ninguno, el primero. Un paso sin `id` no tiene identidad: se devuelve
+ * `fallback` (el índice de siempre, ya acotado).
+ */
+export const relocateStep = (
+  prevIds: readonly (string | undefined)[],
+  prevIndex: number,
+  nextIds: readonly (string | undefined)[],
+  fallback: number
+): number => {
+  const currentId = prevIds[prevIndex];
+  if (currentId === undefined) return fallback;
+  for (let idx = prevIndex; idx >= 0; idx -= 1) {
+    const id = prevIds[idx];
+    const found = id === undefined ? -1 : nextIds.indexOf(id);
+    if (found >= 0) return found;
+  }
+  return 0;
+};

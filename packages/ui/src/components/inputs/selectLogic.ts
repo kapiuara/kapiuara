@@ -141,6 +141,42 @@ export const withUnknownValues = <T>(
   return result.length === selected.length ? selected : result;
 };
 
+/** `selectedOption` como lista: acepta una opción, varias o nada. */
+export const toOptionList = <T>(
+  option: KapiSelectOption<T> | readonly KapiSelectOption<T>[] | null | undefined
+): readonly KapiSelectOption<T>[] => {
+  if (option == null) return [];
+  // `Array.isArray` no estrecha un arreglo de sólo lectura en la rama falsa.
+  return Array.isArray(option) ? (option as readonly KapiSelectOption<T>[]) : [option as KapiSelectOption<T>];
+};
+
+/**
+ * `selected` completado con las opciones que entrega la app (`selectedOption`) para los valores que
+ * no tienen opción conocida, en el orden del valor. Una opción conocida (de la lista o ya cargada)
+ * gana sobre la entregada, y una entregada que no es parte del valor se ignora. Sin nada que
+ * completar devuelve la misma lista.
+ */
+export const withSelectedOptions = <T>(
+  selected: KapiSelectOption<T>[],
+  value: KapiSelectValueInput | undefined,
+  supplied: readonly KapiSelectOption<T>[]
+): KapiSelectOption<T>[] => {
+  if (supplied.length === 0) return selected;
+  const wanted = normalizeValue(value, true) as readonly string[];
+  if (selected.length === wanted.length) return selected;
+  const known = new Map(selected.map((option) => [option.value, option]));
+  const extra = new Map<string, KapiSelectOption<T>>();
+  for (const option of supplied) {
+    if (!extra.has(option.value)) extra.set(option.value, option);
+  }
+  const result: KapiSelectOption<T>[] = [];
+  for (const v of wanted) {
+    const option = known.get(v) ?? extra.get(v);
+    if (option) result.push(option);
+  }
+  return result.length === selected.length ? selected : result;
+};
+
 /** Texto del valor para lectores de pantalla / vista simple: labels unidos o el placeholder. */
 export const displayLabel = (selected: readonly { label: string }[], placeholder: string): string =>
   selected.length > 0 ? selected.map((o) => o.label).join(", ") : placeholder;

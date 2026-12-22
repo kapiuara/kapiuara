@@ -15,7 +15,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { slot } from "../slotsLogic";
 import { PIN_INPUT_SLOTS } from "./pinInputSlots";
 import type { KapiClassNames } from "../slotCatalog";
-import { fieldControlProps, type KapiFieldStatus } from "./fieldLogic";
+import { fieldControlProps, type KapiFieldStatus, type KapiFieldHelpPosition } from "./fieldLogic";
 import { useOwnField } from "./ownField";
 import {
   joinPin,
@@ -100,6 +100,18 @@ export type KapiPinInputProps = Omit<
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /** Clase del contenedor del campo. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ box: "mi-caja" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiPinInputClassNames | undefined;
   /** Textos propios. */
@@ -139,13 +151,27 @@ export function KapiPinInput({
   name,
   onBlur,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   className,
   id,
   labels,
   ...rest
 }: KapiPinInputProps) {
   const tx = useLabels("pinInput", DEFAULT_PIN_INPUT_LABELS, labels);
-  const own = useOwnField({ id, label, help, error, required, invalid, status, readOnly, fieldClassName });
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    error,
+    required,
+    invalid,
+    status,
+    readOnly,
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
+  });
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? "", onChange);
   const cajas = useRef<(HTMLInputElement | null)[]>([]);
   const primera = useMergedRefs<HTMLInputElement>(ref, (el: HTMLInputElement | null) => {

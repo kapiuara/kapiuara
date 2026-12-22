@@ -25,6 +25,7 @@ import { KapiSteps } from "./navigation/KapiSteps";
 import { KapiTabs } from "./navigation/KapiTabs";
 import { KapiNav } from "./navigation/KapiNav";
 import { KapiWizard } from "./navigation/KapiWizard";
+import { KapiRepeater, KapiRepeaterCell, KapiRepeaterTotal } from "./inputs/KapiRepeater";
 import { KapiTableFilter } from "./data/KapiTableFilter";
 import type { KapiTreeNode } from "./navigation/treeLogic";
 import { KapiAccessCard } from "./layout/KapiAccessCard";
@@ -409,7 +410,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
     // Tres renders porque las partes viven en estados distintos: el gráfico con dos series (la
     // leyenda sólo existe con más de una), la vista de tabla y el estado vacío.
     renders: [
-      { ui: <KapiBarChart title="Ventas" categories={BAR_CATS} series={BAR_SERIES} classNames={m} /> },
+      {
+        ui: (
+          <KapiBarChart
+            title="Ventas"
+            axisLabel="Unidades"
+            categories={BAR_CATS}
+            series={BAR_SERIES}
+            classNames={m}
+          />
+        )
+      },
       {
         ui: (
           <KapiBarChart
@@ -491,6 +502,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             rows={HEAT_ROWS}
             columns={HEAT_COLS}
             values={HEAT_VALUES}
+            rowValue={(row) => row.total}
             classNames={m}
           />
         )
@@ -1007,6 +1019,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       {
         ui: (
           <KapiWizard
+            titleAs="h2"
             steps={[
               { title: "Datos", desc: "Quién sos", content: <p>Uno</p> },
               { title: "Adjuntos", content: <p>Dos</p> }
@@ -2188,6 +2201,35 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             rows={[{ id: "a", label: "Atención" }]}
             columns={[{ id: "si", label: "Sí" }]}
             invalidRows={["a"]}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  repeater: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiRepeater
+            label="Imputaciones"
+            columns={[
+              { id: "cuenta", label: "Cuenta" },
+              { id: "monto", label: "Monto", width: 160 }
+            ]}
+            defaultValue={[{ cuenta: "A", monto: 1 }]}
+            createRow={() => ({ cuenta: "", monto: 0 })}
+            renderRow={(row) => (
+              <>
+                <KapiRepeaterCell column="cuenta">
+                  <KapiInput defaultValue={row.cuenta} />
+                </KapiRepeaterCell>
+                <KapiRepeaterCell column="monto">
+                  <KapiInput defaultValue={String(row.monto)} />
+                </KapiRepeaterCell>
+              </>
+            )}
+            footer={<KapiRepeaterTotal column="monto">1</KapiRepeaterTotal>}
             classNames={m}
           />
         )

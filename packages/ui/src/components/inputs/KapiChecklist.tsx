@@ -17,7 +17,7 @@ import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiInput } from "./KapiInput";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
+import { fieldControlProps, resolveReadOnly, type KapiFieldHelpPosition } from "./fieldLogic";
 import {
   checklistBulkState,
   checklistHiddenCount,
@@ -107,6 +107,18 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `help`). `className` va a la raíz de la lista. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /** Clases por parte: `classNames={{ option: "mi-opcion" }}`. Se suman a las propias, no las reemplazan. */
   classNames?: KapiChecklistClassNames | undefined;
   /**
@@ -166,6 +178,8 @@ export function KapiChecklist<Id extends string = string>({
   help,
   error,
   fieldClassName,
+  helpPosition,
+  errorAnnounce,
   readOnly: readOnlyProp,
   invalid,
   required,
@@ -185,7 +199,16 @@ export function KapiChecklist<Id extends string = string>({
   ...rest
 }: KapiChecklistProps<Id>) {
   const text = useLabels("checklist", DEFAULT_CHECKLIST_LABELS, labels);
-  const own = useOwnField({ help, error, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const own = useOwnField({
+    help,
+    error,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
+  });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const baseId = useId();

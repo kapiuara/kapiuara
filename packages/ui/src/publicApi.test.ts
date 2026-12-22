@@ -21,7 +21,10 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (214)
+  // Componentes, contextos y constantes con prefijo Kapi (217)
+  "KapiRepeater",
+  "KapiRepeaterCell",
+  "KapiRepeaterTotal",
   "KapiAccessCard",
   "KapiActionList",
   "KapiAccordion",
@@ -237,7 +240,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiViewport",
   "KapiWizard",
 
-  // Hooks (40)
+  // Hooks (41)
+  "useDiscardGuard",
   "useAsyncResource",
   "useDragScroll",
   "useFieldErrors",
@@ -279,7 +283,9 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (107)
+  // Textos y valores por defecto (109)
+  "DEFAULT_DISCARD_GUARD_LABELS",
+  "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
   "DEFAULT_CONSTANT_SUM_LABELS",
   "DEFAULT_MATRIX_LABELS",
@@ -594,7 +600,18 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (898)
+  // Tipos y componentes con prefijo Kapi (909)
+  "KapiBarChartValueContext",
+  "KapiDiscardGuardLabels",
+  "KapiHeatmapRow",
+  "KapiPersistentDiscardReason",
+  "KapiRepeaterCellProps",
+  "KapiRepeaterClassNames",
+  "KapiRepeaterColumn",
+  "KapiRepeaterLabels",
+  "KapiRepeaterProps",
+  "KapiRepeaterRowContext",
+  "KapiRepeaterTotalProps",
   "KapiAppBarClassNames",
   "KapiAppBarNavAlign",
   "KapiAppBarProps",
@@ -1494,7 +1511,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiHeight",
   "KapiHeightName",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (26)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (28)
+  "UseDiscardGuardOptions",
+  "UseDiscardGuardResult",
   "UseKapiNavOptions",
   "UseKapiNavResult",
   "UseAsyncResourceOptions",

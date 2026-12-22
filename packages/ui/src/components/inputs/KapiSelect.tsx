@@ -33,11 +33,19 @@ import {
   type KapiSelectValueInput,
   SELECT_MENU_PLACEMENT,
   resolveChipLabel,
+  toOptionList,
+  withSelectedOptions,
   withUnknownValues
 } from "./selectLogic";
 import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
 import { useOwnField } from "./ownField";
-import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
+import {
+  assignRef,
+  fieldControlProps,
+  focusLeaves,
+  resolveReadOnly,
+  type KapiFieldHelpPosition
+} from "./fieldLogic";
 import "./filterChip.css";
 import "./KapiSelect.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -125,7 +133,11 @@ export type KapiSelectProps<T = unknown, V extends string = string> = KapiSelect
 export interface KapiSelectBaseProps<T = unknown> {
   /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). Con `loadOptions`, lista inicial para la búsqueda vacía. */
   options?: readonly KapiSelectEntry<T>[] | undefined;
-  /** Carga async de opciones según lo tipeado (reemplaza al filtro local); se aborta con `signal` si queda vieja. */
+  /**
+   * Búsqueda remota: carga las opciones según lo tipeado (reemplaza al filtro local), tras `loadDelay`
+   * ms sin teclas; se aborta con `signal` si queda vieja. Sin `options`, la búsqueda vacía también se
+   * pide al abrir; si no trae nada, el menú muestra `labels.searchPrompt`.
+   */
   loadOptions?:
     ((query: string, context: { signal: AbortSignal }) => Promise<readonly KapiSelectEntry<T>[]>) | undefined;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
@@ -137,6 +149,14 @@ export interface KapiSelectBaseProps<T = unknown> {
    * refrescan pasando props nuevas: para eso no hace falta esto.
    */
   reloadKey?: unknown;
+  /**
+   * La opción del valor actual cuando no está entre las opciones: el valor ya guardado de un
+   * registro que la primera página del servidor no trae. El control muestra su `label` (y no «…»),
+   * sigue elegida mientras la lista cambia con cada búsqueda y no ocupa el lugar de la lista: con
+   * `loadOptions` la búsqueda vacía se sigue pidiendo. Con `multiple`, un arreglo. Una opción de la
+   * lista con el mismo valor gana, y una que no es parte del valor se ignora.
+   */
+  selectedOption?: KapiSelectOption<T> | readonly KapiSelectOption<T>[] | null | undefined;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
   onCreate?: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
   /** Filtrar tipeando, también en el chip. `false` lo deja sin búsqueda. @default true */
@@ -198,6 +218,18 @@ export interface KapiSelectBaseProps<T = unknown> {
   error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al select. */
   fieldClassName?: string | undefined;
+  /**
+   * Dónde va la ayuda del campo propio: `below` bajo el control, `above` entre la etiqueta y el
+   * control. El mensaje de `error` queda siempre abajo.
+   * @default "below"
+   */
+  helpPosition?: KapiFieldHelpPosition | undefined;
+  /**
+   * Con `false` el mensaje de `error` no lleva `role="alert"`: sigue atado al control por
+   * `aria-describedby`. Para un formulario con `KapiErrorSummary`, que ya anuncia una vez.
+   * @default true
+   */
+  errorAnnounce?: boolean | undefined;
   /**
    * Contenido rico de cada opción en el menú (ícono, título, sub-label). El segundo argumento trae el
    * estado de la opción (`selected`, `active`, `disabled`) y el texto buscado (`query`), como el
@@ -329,6 +361,8 @@ export type KapiSelectLabels = {
   placeholder: string;
   noOptions: string;
   loading: string;
+  /** Menú de una búsqueda remota (`loadOptions`) que todavía no tiene texto ni opciones. */
+  searchPrompt: string;
   /** Mensaje cuando `loadOptions` falla. */
   loadError: string;
   /** Mensaje cuando la promesa de `onCreate` se rechaza (lo tipeado se conserva para reintentar). */
@@ -345,6 +379,7 @@ export const DEFAULT_SELECT_LABELS: KapiSelectLabels = {
   placeholder: "Seleccionar…",
   noOptions: "Sin opciones",
   loading: "Cargando…",
+  searchPrompt: "Escribe para buscar",
   loadError: "No se pudieron cargar las opciones",
   createError: "No se pudo crear la opción",
   create: "Crear",
@@ -358,6 +393,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     loadOptions,
     loadDelay = 300,
     reloadKey,
+    selectedOption,
     onCreate,
     value: valueProp,
     defaultValue,
@@ -369,6 +405,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     help,
     error,
     fieldClassName,
+    helpPosition,
+    errorAnnounce,
     clearable = false,
     allowDeselect = false,
     disabled = false,
@@ -410,7 +448,6 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     () => (withAll && !(loadOptions && options.length === 0) ? [allEntry, ...options] : options),
     [withAll, loadOptions, options, allEntry]
   );
-  const noOptionsMessage = emptyMessage ?? tx.noOptions;
   const loadingMessage = loadingProp ?? tx.loading;
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const group = useKapiInputGroup();
@@ -425,7 +462,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     required,
     invalid,
     readOnly: readOnlyProp,
-    fieldClassName
+    fieldClassName,
+    helpPosition,
+    errorAnnounce
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
@@ -507,7 +546,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     loadOptions,
     loadDelay,
     reloadKey,
-    creatable: onCreate !== undefined,
+    // The source remembers every option it has seen when the value can outlive the list: a created
+    // option, or (with `selectedOption`) a list the app replaces on each remote search.
+    creatable: onCreate !== undefined || selectedOption !== undefined,
     searchable,
     query,
     open: showMenu,
@@ -527,10 +568,16 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   // Un valor sin opción conocida (async con valor precargado, opciones que todavía no llegaron) se
   // muestra tal cual: el formulario lo envía igual, así que el control no puede verse vacío. Con
   // `loading` se espera a las opciones, como antes.
+  // `selectedOption` completa lo que ni la lista ni lo ya cargado conocen (el valor guardado de un
+  // registro que la primera página no trae): desde acá es una opción resuelta más.
+  const resolved = useMemo(
+    () => withSelectedOptions(source.selected, current, toOptionList(selectedOption)),
+    [source.selected, current, selectedOption]
+  );
   const selected = useMemo(() => {
     if (isAll) return [allEntry];
-    return loading ? source.selected : withUnknownValues(source.selected, current);
-  }, [isAll, allEntry, source.selected, loading, current]);
+    return loading ? resolved : withUnknownValues(resolved, current);
+  }, [isAll, allEntry, resolved, loading, current]);
 
   const creator = useSelectCreate<T>({
     onCreate,
@@ -560,9 +607,11 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const hasValue = selected.length > 0;
   // Un chip con un valor que todavía no tiene opción (las opciones llegan después) se dibuja con su
   // techo: con el valor crudo era angosto y al llegar el nombre crecía y corría a los de al lado.
-  const pending =
-    chip && !multiple && !isAll && source.selected.length === 0 && currentValues.some((v) => v !== "");
+  const pending = chip && !multiple && !isAll && resolved.length === 0 && currentValues.some((v) => v !== "");
   const showQuery = searchable && query !== "";
+  // A remote search with no text and nothing to show is not «no options»: it has not been asked yet.
+  const emptyText =
+    emptyMessage ?? (isAsync && searchable && trimmed === "" ? tx.searchPrompt : tx.noOptions);
   const message = isLoading
     ? loadingMessage
     : creator.failed
@@ -570,7 +619,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       : loadError
         ? tx.loadError
         : flat.length === 0
-          ? noOptionsMessage
+          ? emptyText
           : null;
 
   const focusControl = () => (searchable ? inputRef.current : comboRef.current)?.focus();
@@ -821,9 +870,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   // Un valor sin opción resuelta (las opciones no llegaron, o no lo traen) tiene una opción de respaldo
   // con el valor como label: nunca se muestra (un id en pantalla), en su lugar va un «…» neutro.
   const unresolved = useMemo(
-    () =>
-      new Set(isAll ? [] : selected.filter((opt) => !source.selected.includes(opt)).map((opt) => opt.value)),
-    [isAll, selected, source.selected]
+    () => new Set(isAll ? [] : selected.filter((opt) => !resolved.includes(opt)).map((opt) => opt.value)),
+    [isAll, selected, resolved]
   );
   const shownLabel = (opt: KapiSelectOption<T>) => (unresolved.has(opt.value) ? UNRESOLVED_LABEL : opt.label);
   // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto. Con un
