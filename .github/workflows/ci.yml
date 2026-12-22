@@ -52,6 +52,7 @@ jobs:
       - run: pnpm --filter @kapiuara/ui check:package
       - run: pnpm --filter @kapiuara/access check:package
       - run: pnpm --filter @kapiuara/tokens check:package
+      - run: pnpm --filter @kapiuara/forms check:package
       - run: pnpm --filter @kapiuara/ui build:demo
 
       # Repo privado: sin Pages. El demo compilado queda como artefacto del workflow.
