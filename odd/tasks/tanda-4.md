@@ -11,6 +11,7 @@ Objective: close the gaps the questionnaire runner found in `@kapiuara/ui`, the 
 - S5 forms logic, advisories of `odd/tasks/forms-paquete.md` L4: (a) text comparison and trimming match Go (`unicode.ToLower` per code point, `strings.TrimSpace` = `unicode.IsSpace`: U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000; NOT U+FEFF); (b) re-evaluating `cleaned` keeps the same error code for a half-filled required matrix; (c) `validateQuestionnaire` returns problems instead of throwing on a `null` section or question, flags unknown `{{tokens}}` and `{{element.label}}` outside a repeated section, and `shuffleSections: true`; (d) `migrateQuestionnaire` rejects a document that is not a questionnaire shape (no `sections` array); (e) the «Otro» limit counts code points like the evaluator; (f) `shuffleQuestions` keeps `info` blocks in place. Existing 144 contract cases keep passing unchanged; new cases are added for (a) and (b).
 - S6 forms runner adopts S1, S2, S4 once ui 2.53.0 is out (peer range raised), dropping its local workarounds.
 - S7 ui small clean-ups: dead rules `.kapi-countdown` gap and `.kapi-menubtn__menu` max-height; `scripts/cssEspecificidad.test.mjs` reads every sheet, not only `kapi.css`; `tableGutter.test.ts` and `KapiTable.subrowStripes.test.tsx` assert something real; `ctxSlot.css` moves to `layout/`; RDD advisories of 2.52.1 (assert the filter zone itself is absent; a phone baseline for the matrix list mode); summaries of line/pie/scatter under `view="both"` do not mention switching to the table.
+- S8 forms runner, asked by the consumer session after adopting `./logic` 0.1.0: (1) controlled step: «algo como `step` + `onStepChange` (y un paso inicial)»; «Un paso pedido más allá del primero incompleto tiene que recortarse a ese»; (2) external errors: «algo como `errors` con { sectionId, elementId, questionId, message }. Si la API responde 422, hay que ir al paso del primero, mostrar cada mensaje en su campo y en el resumen con foco, y quitarlo cuando la persona cambia esa respuesta»; (3) «que `onSubmit` pueda rechazar con un mensaje propio, o una prop `submitError: ReactNode`»; (4) the README still says «0.1.0, sin publicar todavía».
 
 ## Tasks
 
@@ -18,9 +19,10 @@ Objective: close the gaps the questionnaire runner found in `@kapiuara/ui`, the 
 - [ ] T2 S4 — delegated (parallel)
 - [ ] T3 S5 — delegated (parallel)
 - [ ] T4 S7 + integration, release ui 2.53.0 — inline
-- [ ] T5 S6, release forms 0.1.1 — inline
+- [ ] T5 S6 + S8, release forms 0.2.0 — delegated after T3 (same files; context backstop)
 
 ## Log
 
 - L1 (2026-12-22, user): «dlae hace todo lo que vos pedas hacer metele».
 - L2: forms 0.2 (results) and 0.3 (builder) are separate features, not in this batch.
+- L3 (2026-12-22, consumer session): its Go evaluator passes the 93 translated cases; it asks for S8 before replacing its screens. New props make the forms release a minor (0.2.0); the results feature moves to 0.3.
