@@ -14,7 +14,8 @@
     "noImplicitReturns": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "@kapiuara/forms": ["./src/index.ts"] }
   },
   "include": ["src", "demo", "vitest.setup.ts"]
 }
