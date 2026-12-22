@@ -126,7 +126,13 @@ export {
   parseCurrency
 } from "./maskLogic";
 export { KapiFileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./KapiFileUpload";
-export type { KapiFileUploadClassNames, KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload";
+export type {
+  KapiFileUploadClassNames,
+  KapiFileUploadItem,
+  KapiFileUploadProps,
+  KapiFileUploadLabels,
+  KapiFileUploadStatus
+} from "./KapiFileUpload";
 export { KapiAccentPicker, DEFAULT_ACCENT_PICKER_LABELS } from "./KapiAccentPicker";
 export { KapiTurnstile, DEFAULT_TURNSTILE_LABELS } from "./KapiTurnstile";
 export type {

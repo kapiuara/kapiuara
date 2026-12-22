@@ -11,10 +11,24 @@ import {
   type KeyboardEvent,
   type Ref
 } from "react";
-import { FileText, UploadCloud, X } from "lucide-react";
-import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
+import { AlertCircle, CheckCircle2, FileText, RotateCw, UploadCloud, X } from "lucide-react";
+import {
+  filesOf,
+  formatFileSize,
+  isActivationKey,
+  itemFromFile,
+  itemProgress,
+  matchesAccept,
+  mergeFiles,
+  removeFileAt,
+  statusAnnouncement,
+  type FileUploadItem,
+  type FileUploadStatus
+} from "./fileUploadLogic";
 import "./KapiFileUpload.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
+import { useControllableState } from "../../hooks/useControllableState";
 import { KapiProgress } from "../feedback/KapiProgress";
 import { useKapiField } from "./KapiField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
@@ -26,14 +40,56 @@ import type { KapiClassNames } from "../slotCatalog";
 /** Partes de `KapiFileUpload` que acepta `classNames`. */
 export type KapiFileUploadClassNames = KapiClassNames<"fileUpload">;
 
+/** Estado de subida de un ítem de `KapiFileUpload`: subiendo, terminado o fallido. */
+export type KapiFileUploadStatus = FileUploadStatus;
+
+/**
+ * Un ítem de la lista de `KapiFileUpload`. Lo que el usuario elige llega con `file`; lo que la app
+ * restaura de un borrador llega sin él (`id` + `name`, y `size`/`href` si los tiene).
+ */
+export type KapiFileUploadItem = FileUploadItem;
+
 export type KapiFileUploadProps = {
+  /**
+   * Lista controlada: la app es dueña de los ítems (los que restaura de un borrador, los que sube y
+   * su estado). Agregar o quitar sólo avisa con `onFilesChange`; la lista cambia cuando cambia la prop.
+   * @default undefined (lista interna)
+   */
+  files?: KapiFileUploadItem[] | undefined;
+  /**
+   * Lista inicial cuando el control guarda su propia lista (sin `files`).
+   * @default []
+   */
+  defaultFiles?: KapiFileUploadItem[] | undefined;
+  /**
+   * Avisa la lista resultante al agregar o quitar. Un archivo recién elegido llega como
+   * `{ id, name, size, file }`, con un `id` generado y sin `status`: la app lo sube y devuelve el
+   * ítem con su estado (y, si quiere, con el id del servidor).
+   * @default undefined
+   */
+  onFilesChange?: ((files: KapiFileUploadItem[]) => void) | undefined;
+  /**
+   * Con esta prop, una fila fallida (`status: "error"`) suma un botón «Reintentar» que la llama.
+   * @default undefined (sin botón de reintentar)
+   */
+  onRetry?: ((item: KapiFileUploadItem, index: number) => void) | undefined;
+  /**
+   * Marca el control obligatorio. Sin la prop, lo toma del `KapiField`. La zona lo expone en su
+   * descripción accesible (`labels.required`), no con `aria-required`: ese atributo no es válido en
+   * `role="button"` y axe lo marca (`aria-allowed-attr`).
+   * @default false
+   */
+  required?: boolean | undefined;
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
   multiple?: boolean | undefined;
   /** Como el atributo nativo `accept` (p. ej. `.pdf,image/*`). */
   accept?: string | undefined;
   /** Texto de ayuda bajo el título. Gana sobre `labels.hint`. */
   hint?: string | undefined;
-  /** Emite la lista completa de archivos cada vez que cambia (agregar o quitar). */
+  /**
+   * Emite los `File` de la lista cada vez que cambia (agregar o quitar). Con ítems sin `File`
+   * (restaurados) usa `onFilesChange`, que emite la lista entera.
+   */
   onChange?: ((files: File[]) => void) | undefined;
   /** Deshabilita la zona de carga (no abre el selector ni acepta archivos soltados). */
   disabled?: boolean | undefined;
@@ -63,7 +119,8 @@ export type KapiFileUploadProps = {
   /**
    * Progreso de subida de cada archivo, 0–100. Devolver `undefined` para un archivo es no mostrarle
    * barra (todavía no empezó, o ya terminó). Es una **función y no un mapa por nombre** porque la
-   * lista admite dos archivos con el mismo nombre y un mapa se los pisaría entre sí.
+   * lista admite dos archivos con el mismo nombre y un mapa se los pisaría entre sí. Sólo se consulta
+   * para ítems con `File` que no terminaron ni fallaron; el `progress` del propio ítem gana.
    */
   progress?: ((file: File, index: number) => number | undefined) | undefined;
   /**
@@ -88,6 +145,14 @@ export type KapiFileUploadLabels = {
   hint: string;
   /** Prefijo del nombre accesible de la barra de progreso ("Subiendo informe.pdf"). */
   uploading: string;
+  /** Anuncio de una subida terminada ("Subido: informe.pdf"). */
+  done: string;
+  /** Texto de una subida fallida sin mensaje propio, y prefijo de su anuncio ("No se pudo subir informe.pdf"). */
+  failed: string;
+  /** Botón de reintentar de una fila fallida ("Reintentar informe.pdf"). */
+  retry: string;
+  /** Texto con que la zona se describe como obligatoria a un lector de pantalla. */
+  required: string;
 };
 
 export const DEFAULT_FILE_UPLOAD_LABELS: KapiFileUploadLabels = {
@@ -95,16 +160,28 @@ export const DEFAULT_FILE_UPLOAD_LABELS: KapiFileUploadLabels = {
   choose: "elige",
   remove: "Quitar",
   hint: "PDF, JPG, PNG · hasta 10MB",
-  uploading: "Subiendo"
+  uploading: "Subiendo",
+  done: "Subido",
+  failed: "No se pudo subir",
+  retry: "Reintentar",
+  required: "Obligatorio"
 };
 
 /**
  * Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
- * La lista vive adentro; `onChange` emite el estado resultante.
- * Dentro de un `KapiField` la zona toma id, nombre (label del campo + texto de la zona), ayuda y `aria-invalid`.
- * No lleva `aria-required` (no es válido en `role="button"`): el obligatorio se ve en el asterisco del label.
+ * La lista vive adentro (`onChange` emite los `File`) o la controla la app con `files` /
+ * `onFilesChange`: ítems con id, que pueden venir de un borrador sin `File` y llevar su estado de
+ * subida (`uploading`, `done`, `error`). Una fila fallida se ve fallida y se puede quitar o reintentar.
+ * Dentro de un `KapiField` la zona toma id, nombre (label del campo + texto de la zona), ayuda,
+ * `aria-invalid` y el obligatorio. No lleva `aria-required` (no es válido en `role="button"`): el
+ * obligatorio va en la descripción accesible de la zona, además del asterisco del label.
  */
 export const KapiFileUpload = ({
+  files: filesProp,
+  defaultFiles,
+  onFilesChange,
+  onRetry,
+  required,
   multiple = true,
   accept,
   hint: hintProp,
@@ -126,7 +203,14 @@ export const KapiFileUpload = ({
   const tx = useLabels("fileUpload", DEFAULT_FILE_UPLOAD_LABELS, labels);
   const hint = hintProp ?? tx.hint;
   const field = useKapiField();
-  const [files, setFiles] = useState<File[]>([]);
+  const link = useLabels("link", DEFAULT_LINK_LABELS);
+  const [items, setItems] = useControllableState<KapiFileUploadItem[]>(
+    filesProp,
+    () => defaultFiles ?? [],
+    onFilesChange
+  );
+  // Ids de lo que se elige acá: únicos por instancia (`useId`) y por archivo (el contador).
+  const nextId = useRef(0);
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
@@ -134,31 +218,35 @@ export const KapiFileUpload = ({
   const hintId = `${baseId}-hint`;
   // Con el label del campo como nombre, el hint deja de estar en el nombre: pasa a la descripción.
   const named = Boolean(field?.labelId);
+  const requiredId = `${baseId}-required`;
+  const isRequired = required ?? field?.required ?? false;
   const a11y = fieldControlProps(field, {
     id,
-    describedBy: joinIds(named && hintId, describedBy),
+    describedBy: joinIds(isRequired && requiredId, named && hintId, describedBy),
     invalid
   });
-
-  // Con `name`, el input nativo refleja la lista completa para que un submit nativo la envíe.
+  // Con `name`, el input nativo refleja los `File` de la lista para que un submit nativo los envíe.
+  // Un ítem restaurado no tiene `File`: no hay nada suyo que enviar.
   useEffect(() => {
     const input = inputRef.current;
     if (!name || !input || typeof DataTransfer === "undefined") return;
+    const files = filesOf(items);
     if (files.length === 0 && !input.files?.length) return; // nada que sincronizar
     const transfer = new DataTransfer();
     files.forEach((f) => transfer.items.add(f));
     input.files = transfer.files;
-  }, [files, name]);
+  }, [items, name]);
 
-  const update = (next: File[]) => {
-    setFiles(next);
-    onChange?.(next);
+  const update = (next: KapiFileUploadItem[]) => {
+    setItems(next);
+    onChange?.(filesOf(next));
   };
 
-  const add = (list: FileList | null) => {
-    const incoming = Array.from(list ?? []);
+  /** Las tres puertas (elegir, arrastrar, pegar) terminan acá: mismo id, mismo `mergeFiles`. */
+  const addFiles = (incoming: File[]) => {
     if (incoming.length === 0) return;
-    update(mergeFiles(files, incoming, multiple));
+    const added = incoming.map((file) => itemFromFile(file, `${baseId}-file-${nextId.current++}`));
+    update(mergeFiles(items, added, multiple));
   };
 
   const open = () => inputRef.current?.click();
@@ -167,9 +255,7 @@ export const KapiFileUpload = ({
     e.preventDefault();
     setOver(false);
     if (disabled) return;
-    const dropped = Array.from(e.dataTransfer.files).filter((f) => matchesAccept(f, accept));
-    if (dropped.length === 0) return;
-    update(mergeFiles(files, dropped, multiple));
+    addFiles(Array.from(e.dataTransfer.files).filter((f) => matchesAccept(f, accept)));
   };
 
   /**
@@ -181,7 +267,7 @@ export const KapiFileUpload = ({
     const pegados = Array.from(e.clipboardData?.files ?? []).filter((f) => matchesAccept(f, accept));
     if (pegados.length === 0) return;
     e.preventDefault();
-    update(mergeFiles(files, pegados, multiple));
+    addFiles(pegados);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -191,7 +277,7 @@ export const KapiFileUpload = ({
   };
 
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    add(e.target.files);
+    addFiles(Array.from(e.target.files ?? []));
     e.target.value = ""; // permite volver a elegir el mismo archivo
   };
 
@@ -243,30 +329,90 @@ export const KapiFileUpload = ({
         tabIndex={-1}
         onChange={onInputChange}
       />
-      {files.length > 0 && (
+      {isRequired && (
+        <span id={requiredId} className="kapi-sr-only">
+          {tx.required}
+        </span>
+      )}
+      {items.length > 0 && (
         <div {...slot(FILE_UPLOAD_SLOTS, "list", classNames)}>
-          {files.map((f, i) => (
-            <div key={`${f.name}-${i}`} {...slot(FILE_UPLOAD_SLOTS, "file", classNames)}>
-              <FileText {...slot(FILE_UPLOAD_SLOTS, "fileIcon", classNames)} size={16} strokeWidth={1.9} />
-              <span {...slot(FILE_UPLOAD_SLOTS, "name", classNames)}>{f.name}</span>
-              <span {...slot(FILE_UPLOAD_SLOTS, "size", classNames)}>{formatFileSize(f.size)}</span>
-              <button
-                type="button"
-                aria-label={`${tx.remove} ${f.name}`}
-                onClick={() => update(removeFileAt(files, i))}
+          {items.map((item, i) => {
+            const failed = item.status === "error";
+            const pct = itemProgress(item, item.file ? progress?.(item.file, i) : undefined);
+            // Texto visible del estado: el motivo del fallo, o «Subiendo…» cuando no hay barra.
+            const statusText = failed
+              ? (item.error ?? tx.failed)
+              : item.status === "uploading" && pct === undefined
+                ? `${tx.uploading}…`
+                : undefined;
+            const statusId = `${baseId}-status-${i}`;
+            const Icon = failed ? AlertCircle : item.status === "done" ? CheckCircle2 : FileText;
+            return (
+              <div
+                key={item.id}
+                {...slot(
+                  FILE_UPLOAD_SLOTS,
+                  "file",
+                  classNames,
+                  item.status !== undefined && `is-${item.status}`
+                )}
               >
-                <X size={15} strokeWidth={2.2} />
-              </button>
-              {progress?.(f, i) !== undefined && (
-                <KapiProgress
-                  className="kapi-upload__progress"
-                  value={progress(f, i) ?? 0}
-                  size="sm"
-                  label={`${tx.uploading} ${f.name}`}
-                />
-              )}
-            </div>
-          ))}
+                <Icon {...slot(FILE_UPLOAD_SLOTS, "fileIcon", classNames)} size={16} strokeWidth={1.9} />
+                {item.href === undefined ? (
+                  <span {...slot(FILE_UPLOAD_SLOTS, "name", classNames)}>{item.name}</span>
+                ) : (
+                  <a
+                    {...slot(FILE_UPLOAD_SLOTS, "name", classNames)}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {item.name}
+                    <span className="kapi-sr-only"> {link.newTab}</span>
+                  </a>
+                )}
+                {item.size !== undefined && (
+                  <span {...slot(FILE_UPLOAD_SLOTS, "size", classNames)}>{formatFileSize(item.size)}</span>
+                )}
+                {failed && onRetry && (
+                  <button
+                    type="button"
+                    {...slot(FILE_UPLOAD_SLOTS, "retry", classNames)}
+                    aria-label={`${tx.retry} ${item.name}`}
+                    aria-describedby={statusId}
+                    onClick={() => onRetry(item, i)}
+                  >
+                    <RotateCw size={15} strokeWidth={2.2} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={`${tx.remove} ${item.name}`}
+                  onClick={() => update(removeFileAt(items, i))}
+                >
+                  <X size={15} strokeWidth={2.2} />
+                </button>
+                {statusText !== undefined && (
+                  <span id={statusId} {...slot(FILE_UPLOAD_SLOTS, "status", classNames)}>
+                    {statusText}
+                  </span>
+                )}
+                {/* Región viva SIEMPRE montada (fuera del flujo, no ocupa lugar): un lector de pantalla
+                    anuncia el texto que cambia en un nodo que ya estaba, no uno que aparece con texto. */}
+                <span role="status" className="kapi-sr-only">
+                  {statusAnnouncement(item, tx)}
+                </span>
+                {pct !== undefined && (
+                  <KapiProgress
+                    className="kapi-upload__progress"
+                    value={pct}
+                    size="sm"
+                    label={`${tx.uploading} ${item.name}`}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

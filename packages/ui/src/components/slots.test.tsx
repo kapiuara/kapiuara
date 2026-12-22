@@ -2083,6 +2083,16 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           });
           await waitFor(() => expect(within(container).getByText("acta.png")).toBeInTheDocument());
         }
+      },
+      // El estado y «Reintentar» sólo existen en una fila con `status`, y el segundo sólo con `onRetry`.
+      {
+        ui: (
+          <KapiFileUpload
+            files={[{ id: "e", name: "acta.png", status: "error", error: "Sin conexión" }]}
+            onRetry={() => {}}
+            classNames={m}
+          />
+        )
       }
     ]
   }),

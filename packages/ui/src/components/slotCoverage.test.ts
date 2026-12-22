@@ -1329,7 +1329,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     file: "kapi-upload__file",
     fileIcon: "kapi-upload__fileico",
     name: "kapi-upload__name",
-    size: "kapi-upload__size"
+    size: "kapi-upload__size",
+    status: "kapi-upload__status",
+    retry: "kapi-upload__retry"
   },
   check: {
     text: "kapi-check__txt",

@@ -600,7 +600,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (909)
+  // Tipos y componentes con prefijo Kapi (911)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -950,8 +950,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFileItemProps",
   "KapiFileKind",
   "KapiFileListProps",
+  "KapiFileUploadItem",
   "KapiFileUploadLabels",
   "KapiFileUploadProps",
+  "KapiFileUploadStatus",
   "KapiFileViewerLabels",
   "KapiFileViewerProps",
   "KapiFilterChipItem",
