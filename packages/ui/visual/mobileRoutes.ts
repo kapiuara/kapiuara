@@ -20,6 +20,8 @@ export const MOBILE_ROUTES: readonly CatalogRoute[] = [
   // El marco con `layout="fixed"` y `panelWidth`: el contenido no puede reservar el ancho de un
   // panel que en celular no está acoplado (pasó en un portal real: 240px corridos contra un hueco).
   { group: "estructura", section: "marco-app" },
+  // La escala 0–10 sin rótulos es una fila de once cajas: desbordaba dentro de una tarjeta angosta.
+  { group: "inputs", section: "encuesta" },
   { group: "pantallas", section: "portal" },
   { group: "pantallas", section: "personas" },
   { group: "pantallas", section: "persona" },
