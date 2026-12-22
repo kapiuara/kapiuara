@@ -1,8 +1,16 @@
 // Todos los textos del recorrido, la portada, la revisión, los estados terminales y los errores.
 // Español neutro, con tuteo. Un texto con números es una función.
 
+import type { KapiFormQuestion } from "../model";
+
 /** Un límite de un error: un número, o una fecha ya escrita para leer. */
 export type KapiQuestionnaireLimit = number | string | undefined;
+
+/**
+ * El texto de un error que no lleva números: uno fijo, o una función que recibe la pregunta para
+ * decir algo distinto según su tipo («Escribe un número», «Escribe una fecha válida»).
+ */
+export type KapiQuestionnaireErrorText = string | ((question: KapiFormQuestion) => string);
 
 /** Los textos de `KapiQuestionnaireRunner`, `KapiQuestionnaireCover` y `KapiQuestionnaireStatus`. */
 export type KapiQuestionnaireLabels = {
@@ -77,29 +85,45 @@ export type KapiQuestionnaireLabels = {
    * se puede respetar y el botón lleva el del control (`fileUpload.remove` del `KapiLocaleProvider`).
    */
   fileRemove: (name: string) => string;
+  /**
+   * Botón que deja sin responder una pregunta opcional ya respondida, en los tipos que no se pueden
+   * vaciar desde su propio control (sí o no, opción única, escala, matriz y orden). Es el texto que
+   * se ve; el nombre accesible le suma el título de la pregunta.
+   */
+  clearAnswer: string;
 
   /** Título del resumen de errores de un paso. */
   errorSummaryTitle: string;
-  /** Falta una respuesta obligatoria. */
-  errorRequired: string;
-  /** La respuesta no tiene la forma que espera la pregunta. */
-  errorFormat: string;
-  /** El texto es más largo que lo admitido. */
-  errorTooLong: (max: number) => string;
-  /** El valor queda fuera del rango. Puede faltar uno de los dos límites. */
-  errorRange: (min: KapiQuestionnaireLimit, max: KapiQuestionnaireLimit) => string;
-  /** Se eligió algo que no está entre las opciones. */
-  errorOption: string;
-  /** Se eligió «Otro» y falta escribirlo. */
-  errorOther: string;
-  /** La cantidad elegida queda fuera de lo admitido. Puede faltar uno de los dos límites. */
-  errorCount: (min: number | undefined, max: number | undefined) => string;
-  /** Falta completar una parte (filas de una matriz, lugares de un orden). */
-  errorIncomplete: string;
-  /** Lo repartido no suma el total. */
-  errorSum: (total: number) => string;
-  /** Un archivo supera el tamaño máximo. */
-  errorSize: (maxSizeMb: number) => string;
+  /** Falta una respuesta obligatoria. Un texto, o una función de la pregunta. */
+  errorRequired: KapiQuestionnaireErrorText;
+  /** La respuesta no tiene la forma que espera la pregunta. Un texto, o una función de la pregunta. */
+  errorFormat: KapiQuestionnaireErrorText;
+  /** El texto es más largo que lo admitido. El último argumento es la pregunta. */
+  errorTooLong: (max: number, question: KapiFormQuestion) => string;
+  /** El valor queda fuera del rango. Puede faltar uno de los dos límites. El último argumento es la pregunta. */
+  errorRange: (
+    min: KapiQuestionnaireLimit,
+    max: KapiQuestionnaireLimit,
+    question: KapiFormQuestion
+  ) => string;
+  /** Se eligió algo que no está entre las opciones. Un texto, o una función de la pregunta. */
+  errorOption: KapiQuestionnaireErrorText;
+  /** Se eligió «Otro» y falta escribirlo. Un texto, o una función de la pregunta. */
+  errorOther: KapiQuestionnaireErrorText;
+  /**
+   * La cantidad elegida queda fuera de lo admitido. Puede faltar uno de los dos límites. El último
+   * argumento es la pregunta.
+   */
+  errorCount: (min: number | undefined, max: number | undefined, question: KapiFormQuestion) => string;
+  /**
+   * Falta completar una parte (filas de una matriz, lugares de un orden). Un texto, o una función
+   * de la pregunta («Responde todas las filas», «Ordena todas las opciones»).
+   */
+  errorIncomplete: KapiQuestionnaireErrorText;
+  /** Lo repartido no suma el total. El último argumento es la pregunta. */
+  errorSum: (total: number, question: KapiFormQuestion) => string;
+  /** Un archivo supera el tamaño máximo. El último argumento es la pregunta. */
+  errorSize: (maxSizeMb: number, question: KapiFormQuestion) => string;
 
   /** Título del paso de revisión. */
   reviewTitle: string;
@@ -146,7 +170,14 @@ export type KapiQuestionnaireLabels = {
 
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
 
-export const DEFAULT_QUESTIONNAIRE_LABELS: KapiQuestionnaireLabels = {
+/** Los errores sin números de `DEFAULT_QUESTIONNAIRE_LABELS`: ahí son siempre un texto fijo. */
+type FixedErrorTexts = Record<
+  "errorRequired" | "errorFormat" | "errorOption" | "errorOther" | "errorIncomplete",
+  string
+>;
+
+export const DEFAULT_QUESTIONNAIRE_LABELS: Omit<KapiQuestionnaireLabels, keyof FixedErrorTexts> &
+  FixedErrorTexts = {
   start: "Comenzar",
   resume: "Continuar",
   questionCount: (count) => `${count} ${plural(count, "pregunta", "preguntas")}`,
@@ -196,6 +227,7 @@ export const DEFAULT_QUESTIONNAIRE_LABELS: KapiQuestionnaireLabels = {
   fileUploadError: "No se pudo subir el archivo. Vuelve a intentarlo.",
   fileUnavailable: "En este momento no se pueden adjuntar archivos.",
   fileRemove: (name) => `Quitar ${name}`,
+  clearAnswer: "Borrar mi respuesta",
 
   errorSummaryTitle: "Revisa estas respuestas antes de seguir",
   errorRequired: "Responde esta pregunta.",

@@ -6,7 +6,7 @@ import type { QuestionProps } from "./types";
 /** Sí o no: dos botones, ninguno elegido de entrada. */
 export const YesNoQuestion = ({
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -17,7 +17,7 @@ export const YesNoQuestion = ({
 }: QuestionProps<KapiFormYesNoQuestion>) => (
   <KapiSegmented<YesNoId>
     id={id}
-    label={label}
+    label={title}
     help={help}
     helpPosition="above"
     error={error}

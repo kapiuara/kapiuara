@@ -7,7 +7,7 @@ import type { QuestionProps } from "./types";
 export const ConstantSumQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -18,7 +18,7 @@ export const ConstantSumQuestion = ({
 }: QuestionProps<KapiFormConstantSumQuestion>) => (
   <KapiConstantSum
     id={id}
-    label={label}
+    label={title}
     help={help}
     helpPosition="above"
     error={error}

@@ -14,7 +14,7 @@ import type { QuestionProps } from "./types";
 export const NumberQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -24,7 +24,7 @@ export const NumberQuestion = ({
 }: QuestionProps<KapiFormNumberQuestion>) => (
   <KapiNumberInput
     id={id}
-    label={label}
+    label={title}
     help={help}
     helpPosition="above"
     error={error}

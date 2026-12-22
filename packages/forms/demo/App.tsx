@@ -21,6 +21,7 @@ import type {
   KapiFormAnswers,
   KapiFormFile,
   KapiFormMode,
+  KapiQuestionSurface,
   KapiQuestionnaireError,
   KapiQuestionnaireStatusValue,
   KapiQuestionnaireStepChange
@@ -28,12 +29,13 @@ import type {
 import { DEMO_LISTS, DEMO_QUESTIONNAIRE } from "./questionnaire";
 
 // Lo que se puede fijar desde la URL, para mirar un estado sin recorrer todo:
-// `?theme=dark`, `?mode=question`, `?status=closed`, `?paso=2` (el paso: 0 o nada es la portada),
-// `?fail=1` (el envío falla), `?fail=red` (falla con un texto propio) y `?fail=422` (la «API»
+// `?theme=dark`, `?mode=question`, `?surface=card` (cada pregunta en su tarjeta), `?status=closed`,
+// `?paso=2` (el paso: 0 o nada es la portada), `?fail=1` (el envío falla), `?fail=red` (falla con un texto propio) y `?fail=422` (la «API»
 // rechaza dos respuestas).
 const params = new URLSearchParams(window.location.search);
 const initialTheme = params.get("theme") === "dark" ? "dark" : "light";
 const initialMode: KapiFormMode = params.get("mode") === "question" ? "question" : "section";
+const initialSurface: KapiQuestionSurface = params.get("surface") === "card" ? "card" : "plain";
 const statusParam = params.get("status");
 const initialStatus = KAPI_QUESTIONNAIRE_STATUSES.find((status) => status === statusParam) ?? null;
 const failParam = params.get("fail");
@@ -76,6 +78,7 @@ const fakeUpload = (file: File): Promise<KapiFormFile> =>
 export const App = () => {
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const [mode, setMode] = useState<KapiFormMode>(initialMode);
+  const [surface, setSurface] = useState<KapiQuestionSurface>(initialSurface);
   const [status, setStatus] = useState<KapiQuestionnaireStatusValue | null>(initialStatus);
   const [sent, setSent] = useState<KapiFormAnswers | null>(null);
   const [step, setStep] = useState(readStep);
@@ -136,6 +139,16 @@ export const App = () => {
                   ]}
                   value={mode}
                   onChange={setMode}
+                />
+                <KapiSegmented
+                  aria-label="Preguntas"
+                  size="sm"
+                  items={[
+                    { id: "plain", label: "Sueltas" },
+                    { id: "card", label: "En tarjetas" }
+                  ]}
+                  value={surface}
+                  onChange={setSurface}
                 />
                 <KapiSegmented
                   aria-label="Tema"
@@ -199,6 +212,7 @@ export const App = () => {
                 questionnaire={DEMO_QUESTIONNAIRE}
                 lists={DEMO_LISTS}
                 mode={mode}
+                questionSurface={surface}
                 seed="persona-de-ejemplo"
                 value={answers}
                 onChange={setAnswers}

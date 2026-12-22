@@ -36,7 +36,7 @@ const toCards = (
 export const SingleChoiceQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -52,7 +52,7 @@ export const SingleChoiceQuestion = ({
   return (
     <KapiChoiceList
       id={id}
-      label={label}
+      label={title}
       help={help}
       helpPosition="above"
       error={error}
@@ -80,7 +80,7 @@ export const SingleChoiceQuestion = ({
 export const DropdownQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -106,7 +106,7 @@ export const DropdownQuestion = ({
       <KapiSelect
         id={id}
         variant="field"
-        label={label}
+        label={title}
         help={help}
         helpPosition="above"
         error={error}
@@ -114,6 +114,8 @@ export const DropdownQuestion = ({
         required={required}
         disabled={disabled}
         placeholder={labels.selectPlaceholder}
+        // Una opcional se vacía también desde el propio campo (la X, o Retroceso con el foco en él).
+        clearable={!required}
         options={options}
         value={value?.option ?? null}
         onChange={(choice) => onChange(singleChoiceToValue(choice, value?.other ?? "", KAPI_FORM_OTHER_ID))}
@@ -139,7 +141,7 @@ export const DropdownQuestion = ({
 export const MultipleChoiceQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -157,7 +159,7 @@ export const MultipleChoiceQuestion = ({
     <KapiChoiceList
       multiple
       id={id}
-      label={label}
+      label={title}
       help={help}
       helpPosition="above"
       error={error}

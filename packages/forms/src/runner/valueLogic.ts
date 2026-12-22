@@ -7,6 +7,7 @@ import { KAPI_FORM_OTHER_ID } from "../model";
 import type {
   KapiFormCell,
   KapiFormMatrixQuestion,
+  KapiFormQuestion,
   KapiFormRankingQuestion,
   KapiFormScale,
   KapiFormValue
@@ -204,3 +205,26 @@ export const consentToValue = (accepted: boolean): KapiFormValue | undefined =>
 /** Lo que acepta una pregunta de archivo, como el atributo `accept`. */
 export const acceptAttribute = (accept: readonly string[] | undefined): string | undefined =>
   accept === undefined || accept.length === 0 ? undefined : accept.join(",");
+
+/**
+ * Si el recorrido ofrece «Borrar mi respuesta» en una pregunta opcional de este tipo: los que su
+ * propio control no deja volver a «sin responder». Un toque por error en un sí o no, una opción
+ * única, una escala, una matriz de una opción por fila o un orden quedaría como respuesta.
+ *
+ * Los demás se vacían solos: un texto, un número o una fecha se borran, una casilla se desmarca
+ * (opción múltiple, matriz de varias por fila, consentimiento), un reparto se deja en blanco y un
+ * archivo se quita de la lista.
+ */
+export const offersClearAnswer = (question: KapiFormQuestion): boolean => {
+  switch (question.type) {
+    case "yes_no":
+    case "single_choice":
+    case "scale":
+    case "ranking":
+      return true;
+    case "matrix":
+      return question.multiple !== true;
+    default:
+      return false;
+  }
+};

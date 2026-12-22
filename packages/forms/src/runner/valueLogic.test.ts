@@ -26,6 +26,7 @@ import {
   valueToYesNo,
   yesNoToValue
 } from "./valueLogic";
+import { offersClearAnswer } from "./valueLogic";
 import type { KapiFormMatrixQuestion, KapiFormRankingQuestion } from "../model";
 
 const OTHER = "__other__";
@@ -199,5 +200,31 @@ describe("reparto y archivos", () => {
     expect(acceptAttribute([".pdf", "image/*"])).toBe(".pdf,image/*");
     expect(acceptAttribute([])).toBeUndefined();
     expect(acceptAttribute(undefined)).toBeUndefined();
+  });
+});
+
+describe("offersClearAnswer", () => {
+  const question = (type: string, extra: object = {}) => ({ id: "q", type, title: "Q", ...extra }) as never;
+
+  it("offers it on the types that cannot go back to unanswered from their own control", () => {
+    for (const type of ["yes_no", "single_choice", "scale", "ranking", "matrix"]) {
+      expect(offersClearAnswer(question(type))).toBe(true);
+    }
+  });
+
+  it("does not offer it on a multiple matrix nor on types that empty from their control", () => {
+    expect(offersClearAnswer(question("matrix", { multiple: true }))).toBe(false);
+    for (const type of [
+      "short_text",
+      "long_text",
+      "number",
+      "date",
+      "multiple_choice",
+      "constant_sum",
+      "file",
+      "consent"
+    ]) {
+      expect(offersClearAnswer(question(type))).toBe(false);
+    }
   });
 });

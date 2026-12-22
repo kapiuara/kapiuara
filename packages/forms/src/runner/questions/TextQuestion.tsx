@@ -6,7 +6,7 @@ import type { QuestionProps } from "./types";
 /** Texto de una línea. */
 export const ShortTextQuestion = ({
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -16,7 +16,7 @@ export const ShortTextQuestion = ({
 }: QuestionProps<KapiFormShortTextQuestion>) => (
   <KapiInput
     id={id}
-    label={label}
+    label={title}
     help={help}
     helpPosition="above"
     error={error}
@@ -31,7 +31,7 @@ export const ShortTextQuestion = ({
 /** Texto de varias líneas: crece con lo que se escribe. */
 export const LongTextQuestion = ({
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -41,7 +41,7 @@ export const LongTextQuestion = ({
 }: QuestionProps<KapiFormLongTextQuestion>) => (
   <KapiTextarea
     id={id}
-    label={label}
+    label={title}
     help={help}
     helpPosition="above"
     error={error}

@@ -2,7 +2,7 @@
 import { readOwn } from "../own";
 import { KAPI_FORM_OTHER_ID } from "../model";
 import type { KapiFormError, KapiFormOption, KapiFormQuestion, KapiFormValue } from "../model";
-import type { KapiQuestionnaireLabels, KapiQuestionnaireLimit } from "./labels";
+import type { KapiQuestionnaireErrorText, KapiQuestionnaireLabels, KapiQuestionnaireLimit } from "./labels";
 import { isoToDate } from "./valueLogic";
 
 /** Una fecha `AAAA-MM-DD` como se lee en un idioma (`3 de marzo de 2026`). Lo que no es una fecha queda como vino. */
@@ -28,11 +28,30 @@ export const formatFormNumber = (n: number, locale: string): string => {
 const asNumber = (value: string | number | undefined): number | undefined =>
   typeof value === "number" ? value : undefined;
 
-/** El texto de un error, con sus números. Los límites de una fecha se escriben como fecha. */
+/** Los textos de los errores, entre todos los del recorrido. */
+type FormErrorLabels = Pick<
+  KapiQuestionnaireLabels,
+  | "errorRequired"
+  | "errorFormat"
+  | "errorTooLong"
+  | "errorRange"
+  | "errorOption"
+  | "errorOther"
+  | "errorCount"
+  | "errorIncomplete"
+  | "errorSum"
+  | "errorSize"
+>;
+
+/**
+ * El texto de un error, con sus números. Los límites de una fecha se escriben como fecha. Cada
+ * texto recibe la pregunta como último argumento, para decir algo distinto según su tipo.
+ */
 export const formErrorMessage = (
-  labels: KapiQuestionnaireLabels,
+  labels: FormErrorLabels,
   error: Pick<KapiFormError, "code" | "params">,
-  locale: string
+  locale: string,
+  question: KapiFormQuestion
 ): string => {
   const params = error.params ?? {};
   const limit = (value: string | number | undefined): KapiQuestionnaireLimit =>
@@ -41,29 +60,31 @@ export const formErrorMessage = (
       : value === undefined
         ? undefined
         : formatFormNumber(value, locale);
+  const fixed = (text: KapiQuestionnaireErrorText): string =>
+    typeof text === "function" ? text(question) : text;
   switch (error.code) {
     case "required":
-      return labels.errorRequired;
+      return fixed(labels.errorRequired);
     case "format":
-      return labels.errorFormat;
+      return fixed(labels.errorFormat);
     case "too_long":
-      return labels.errorTooLong(asNumber(params.max) ?? 0);
+      return labels.errorTooLong(asNumber(params.max) ?? 0, question);
     case "range":
-      return labels.errorRange(limit(params.min), limit(params.max));
+      return labels.errorRange(limit(params.min), limit(params.max), question);
     case "option":
-      return labels.errorOption;
+      return fixed(labels.errorOption);
     case "other":
-      return labels.errorOther;
+      return fixed(labels.errorOther);
     case "count":
-      return labels.errorCount(asNumber(params.min), asNumber(params.max));
+      return labels.errorCount(asNumber(params.min), asNumber(params.max), question);
     case "incomplete":
-      return labels.errorIncomplete;
+      return fixed(labels.errorIncomplete);
     case "sum":
-      return labels.errorSum(asNumber(params.total) ?? 0);
+      return labels.errorSum(asNumber(params.total) ?? 0, question);
     case "size":
-      return labels.errorSize(asNumber(params.maxSizeMb) ?? 0);
+      return labels.errorSize(asNumber(params.maxSizeMb) ?? 0, question);
     default:
-      return labels.errorFormat;
+      return fixed(labels.errorFormat);
   }
 };
 

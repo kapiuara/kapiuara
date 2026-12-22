@@ -13,10 +13,11 @@ Objective: what the consumer session found integrating `KapiQuestionnaireRunner`
 
 ## Tasks
 
-- [ ] R1 S1–S6 — delegated (context backstop)
+- [x] R1 S1–S6 — delegated (context backstop). Package suite 665 passed, tsc, eslint, prettier, build and check-package on the 0.3.0 tarball green.
 - [ ] R2 verification and release 0.3.0 — inline
 
 ## Log
 
 - L1 (2026-12-22, user): «dale ahce todo metele vos todo pero deicel a la otra seion y qeu de feedback y publica y reivsa todo lo necesario vos hace lo de kapiuara». The specs quote the consumer session's report of the same day.
 - L2: the package has no CSS of its own and composes `@kapiuara/ui`; if S4 or S5 need something ui lacks (a label size on the controls, a surface), the writer reports the gap and it goes to ui first. Results move to forms 0.4.
+- L3: R1 result. S1: DOM id from `formFieldId` (`fieldIdLogic.ts`), element encoded as `_<hex>_` per non-alphanumeric character; answer keys untouched. S2: `clearAnswer` on optional answered yes/no, single choice, scale, single matrix and ranking. S3: the question is the last argument of every error label. S4: the title is a `KapiText size="xl"` inside the label (new default, no prop). S5: `questionSurface="card"`. S6: guarded. ui gaps left for later: no label size prop on the controls, fixed legend-to-control gap, ghost button without a flush option.

@@ -7,7 +7,7 @@ import type { QuestionProps } from "./types";
 export const DateQuestion = ({
   question,
   id,
-  label,
+  title,
   help,
   error,
   required,
@@ -22,7 +22,7 @@ export const DateQuestion = ({
       id={id}
       mode="date"
       variant="field"
-      label={label}
+      label={title}
       help={help}
       helpPosition="above"
       error={error}
