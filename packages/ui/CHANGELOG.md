@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.53.2 — 2026-12-22
+
+### Arreglado
+
+- **`KapiNumberInput decimals="auto"` lee `15.000` como quince mil.** Con decimales automáticos un único punto seguido de tres cifras se tomaba como decimal, así que `15.000` quedaba en 15 y `1.500` en 1,5. Ahora decide el locale: su separador de miles seguido de exactamente tres cifras es un grupo de miles (`15.000` → 15000 en español, `1,234` → 1234 en inglés) y el otro separador sigue siendo el decimal (`1,234` → 1,234 en español). `1.5`, `1.50` y `3,14159` no cambian, y con decimales fijos nada cambia. `parseTypedAmount` acepta `locale`.
+
 ## 2.53.1 — 2026-12-22
 
 ### Arreglado

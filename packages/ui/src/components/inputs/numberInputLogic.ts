@@ -19,6 +19,12 @@ export type AmountParseOptions = {
   decimals?: AmountDecimals | undefined;
   /** Whether a leading `-` makes the amount negative. Off, the sign is ignored. */
   allowNegative?: boolean | undefined;
+  /**
+   * Locale whose thousands separator is trusted: with `decimals: "auto"`, that separator followed
+   * by exactly three digits is a thousands group (`15.000` → 15000 in Spanish). Undefined or
+   * invalid falls back to the library default (`es`).
+   */
+  locale?: string | undefined;
 };
 
 /** How an amount is written. */
@@ -88,7 +94,7 @@ const THOUSANDS_GROUPS = /^\d{1,3}(?:(?:\.\d{3})+|(?:,\d{3})+)$/;
  *   digits after a 1–3 digit group and fewer than three decimals are kept: `1.234` cannot be a
  *   decimal part then, so it is the pasted thousands form.
  */
-const decimalSeparatorOf = (body: string, decimals: number): "." | "," | null | undefined => {
+const decimalSeparatorOf = (body: string, decimals: number, group: string): "." | "," | null | undefined => {
   const lastDot = body.lastIndexOf(".");
   const lastComma = body.lastIndexOf(",");
   if (lastDot === -1 && lastComma === -1) return null;
@@ -97,7 +103,13 @@ const decimalSeparatorOf = (body: string, decimals: number): "." | "," | null | 
   const last = Math.max(lastDot, lastComma);
   if (lastDot !== -1 && lastComma !== -1) return first === last ? sep : undefined;
   if (first !== last) return null;
-  const grouped = decimals < 3 && /^[1-9]\d{0,2}$/.test(body.slice(0, last)) && body.length - last - 1 === 3;
+  // Con menos de tres decimales `1.234` no puede ser una parte decimal. Con más (o `"auto"`) sí
+  // podría, y decide el locale: su separador de miles seguido de tres cifras es un grupo de miles
+  // (`15.000` en español es quince mil), el otro separador es el decimal (`1,234`).
+  const grouped =
+    (decimals < 3 || sep === group) &&
+    /^[1-9]\d{0,2}$/.test(body.slice(0, last)) &&
+    body.length - last - 1 === 3;
   return grouped ? null : sep;
 };
 
@@ -111,14 +123,15 @@ const decimalSeparatorOf = (body: string, decimals: number): "." | "," | null | 
  */
 export const parseTypedAmount = (
   text: string,
-  { decimals, allowNegative = false }: AmountParseOptions = {}
+  { decimals, allowNegative = false, locale }: AmountParseOptions = {}
 ): number | null | undefined => {
   if (text.trim() === "") return null;
   const d = safeDecimals(decimals);
   const clean = sanitizeAmountText(text, { allowNegative: true });
   const body = clean.replace("-", "");
   if (!/\d/.test(body)) return undefined;
-  const sep = decimalSeparatorOf(body, d);
+  // Sólo `"auto"` consulta el locale: con decimales fijos la regla de siempre no cambia.
+  const sep = decimalSeparatorOf(body, d, decimals === "auto" ? groupSeparatorOf(locale) : "");
   if (sep === undefined) return undefined;
   const cut = sep === null ? body.length : body.lastIndexOf(sep);
   const whole = body.slice(0, cut);
@@ -152,6 +165,19 @@ const formatterFor = (locale: string | undefined, decimals: number, fixed: numbe
   }
   return f;
 };
+
+const groupSeparators = new Map<string, string>();
+/** El separador de miles del locale (`.` en español, `,` en inglés; otros escriben un espacio). */
+function groupSeparatorOf(locale: string | undefined): string {
+  const resolved = resolveFormatLocale(locale);
+  let group = groupSeparators.get(resolved);
+  if (group === undefined) {
+    const parts = formatterFor(locale, 0, 0, true).formatToParts(1234567);
+    group = parts.find((part) => part.type === "group")?.value ?? "";
+    groupSeparators.set(resolved, group);
+  }
+  return group;
+}
 
 /**
  * The amount as it is shown at rest: thousands separators and `decimals` fixed decimals with the
