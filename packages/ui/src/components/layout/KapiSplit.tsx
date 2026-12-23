@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { joinClasses } from "../rootProps";
 import { gapValue, lengthValue, type KapiGap } from "./layoutPrimitives";
+import { useStickySide } from "./useStickySide";
 import "./KapiSplit.css";
 
 /** Lado donde va la columna lateral de `KapiSplit`. */
@@ -86,9 +87,11 @@ export type KapiSplitProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    */
   sideFallback?: ReactNode;
   /**
-   * La columna lateral queda a la vista mientras scrollea el contenido, con el alto de lo visible; lo
-   * que no entra scrollea adentro suyo. Para una navegación de secciones al lado de un contenido
-   * largo. Apilada (`collapseBelow`) vuelve a su lugar. Espera UNA superficie en `side`.
+   * La columna lateral queda a la vista mientras scrollea el contenido, dentro del contenedor que
+   * scrollee (la ventana o un panel) y con el alto visible de ese contenedor; lo que no entra
+   * scrollea adentro suyo. Cuando cambia su ítem actual (`aria-current` o `aria-selected`), lo trae
+   * a la vista sin mover la página. Para una navegación de secciones al lado de un contenido largo.
+   * Apilada (`collapseBelow`) vuelve a su lugar. Espera UNA superficie en `side`.
    * @default false
    */
   stickySide?: boolean | undefined;
@@ -115,6 +118,7 @@ export function KapiSplit({
   ...rest
 }: KapiSplitProps) {
   const solo = side === null || side === undefined || side === false;
+  const sideRef = useStickySide(stickySide);
   const vars: Record<string, string> = {};
   const sideTrack = sideTrackOf(sideWidth);
   const gapTrack = gapValue(gap);
@@ -122,7 +126,11 @@ export function KapiSplit({
   if (mainWidth !== undefined)
     vars["--kapi-split-main"] = mainWidth === "reading" ? "minmax(0, var(--kapi-width-reading))" : mainWidth;
   if (gapTrack !== undefined) vars["--kapi-split-gap"] = gapTrack;
-  const sideCol = solo ? null : <div className="kapi-splitx-side">{side}</div>;
+  const sideCol = solo ? null : (
+    <div ref={sideRef} className="kapi-splitx-side">
+      {side}
+    </div>
+  );
   const fallback =
     collapse === "hide" && sideFallback != null ? (
       <div className="kapi-splitx-fallback kapi-splitx-fallback--top">{sideFallback}</div>
