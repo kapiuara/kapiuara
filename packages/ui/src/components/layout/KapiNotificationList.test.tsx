@@ -207,6 +207,33 @@ describe("KapiNotificationList · load more", () => {
     await user.click(button);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it("a retry followed only with `retrying` also ends, even if nothing arrives", async () => {
+    const more = { onLoadMore: () => {}, onRetry: () => {} };
+    const { user, rerender } = renderKapi(<List {...more} />);
+    await user.click(screen.getByRole("button", { name: "Cargar más" }));
+    rerender(<List {...more} error="Sin conexión." />);
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    rerender(<List {...more} error="Sin conexión." retrying />);
+    rerender(<List {...more} />);
+    expect(screen.getByRole("status")).toHaveTextContent("No hay más notificaciones");
+  });
+
+  it("without items but with pages left, it still offers them, keeps the focus and announces", async () => {
+    const onLoadMore = vi.fn();
+    const { user, rerender } = renderKapi(<List items={[]} onLoadMore={onLoadMore} hasMore />);
+    expect(screen.getByText("No tienes notificaciones")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Cargar más" });
+    await user.click(button);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+    rerender(<List items={[]} onLoadMore={onLoadMore} hasMore error="Sin conexión." />);
+    expect(screen.getAllByRole("button", { name: "Reintentar" })).toEqual([button]);
+    rerender(<List items={MORE} onLoadMore={onLoadMore} hasMore />);
+    expect(button).toHaveFocus();
+    expect(screen.getByText("Se cargaron 2 notificaciones más")).toBeInTheDocument();
+    rerender(<List items={[]} onLoadMore={onLoadMore} hasMore={false} />);
+    expect(screen.queryByRole("button", { name: "Cargar más" })).toBeNull();
+  });
 });
 
 describe("KapiNotificationList · states", () => {
@@ -241,6 +268,16 @@ describe("KapiNotificationList · states", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Sin conexión.");
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("when the retry above goes away, the focus lands on the first item", async () => {
+    const Owner = () => {
+      const [failed, setFailed] = useState(true);
+      return <List error={failed} onRetry={() => setFailed(false)} />;
+    };
+    const { user, container } = renderKapi(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(container.querySelector("li")).toContainElement(document.activeElement as HTMLElement);
   });
 
   it("removing the focused item moves the focus to the one that takes its place", async () => {

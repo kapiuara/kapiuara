@@ -190,7 +190,8 @@ export function KapiNotificationList<Id extends string = string>({
   useEffect(() => {
     const request = asked.current;
     if (!request) return;
-    if (loadingMore) {
+    // Un reintento puede avisarse sólo con `retrying`.
+    if (loadingMore || retrying) {
       request.busy = true;
       return;
     }
@@ -199,7 +200,7 @@ export function KapiNotificationList<Id extends string = string>({
     asked.current = null;
     setAskedMore(false);
     setAnnouncement(loadedMessage(added, tx));
-  }, [itemIds, loadingMore, failed, tx]);
+  }, [itemIds, loadingMore, retrying, failed, tx]);
 
   const askMore = (request: (() => void) | undefined) => {
     asked.current = { known: new Set(itemIds), busy: false };
@@ -214,7 +215,9 @@ export function KapiNotificationList<Id extends string = string>({
   const detail = error === true ? null : error;
   // El error de «Cargar más» va donde se pidió, y su botón pasa a ser el de reintentar (no pierde el foco).
   const moreFailed = failed && askedMore;
-  const showMore = onLoadMore !== undefined && (hasMore || moreFailed);
+  // Sin ítems también: se pudieron quitar todos los cargados y quedar páginas.
+  const waiting = items.length === 0 && ((failed && !moreFailed) || loading);
+  const showMore = onLoadMore !== undefined && (hasMore || moreFailed) && !waiting;
   let position = 0;
 
   const list = days.map((day) => {
@@ -234,29 +237,32 @@ export function KapiNotificationList<Id extends string = string>({
             locale={locale}
             labels={tx}
             onSelect={onItemSelect && ((e) => onItemSelect(item, e))}
-            leading={(titleId) =>
-              selectable && (
-                <span {...part("check")}>
-                  <span id={`${titleId}-select`} hidden>
-                    {tx.selectItem}
-                  </span>
-                  <KapiCheckbox
-                    aria-labelledby={`${titleId}-select ${titleId}`}
-                    checked={selected.has(item.id)}
-                    onChange={(e) =>
-                      setSelection([
-                        ...range.toggle({
-                          selected,
-                          ids,
-                          target: item.id,
-                          // El `change` de una casilla nace de un click, que trae la tecla.
-                          shift: (e.nativeEvent as MouseEvent).shiftKey === true
-                        })
-                      ])
-                    }
-                  />
-                </span>
-              )
+            row
+            leading={
+              selectable
+                ? (titleId) => (
+                    <span {...part("check")}>
+                      <span id={`${titleId}-select`} hidden>
+                        {tx.selectItem}
+                      </span>
+                      <KapiCheckbox
+                        aria-labelledby={`${titleId}-select ${titleId}`}
+                        checked={selected.has(item.id)}
+                        onChange={(e) =>
+                          setSelection([
+                            ...range.toggle({
+                              selected,
+                              ids,
+                              target: item.id,
+                              // El `change` de una casilla nace de un click, que trae la tecla.
+                              shift: (e.nativeEvent as MouseEvent).shiftKey === true
+                            })
+                          ])
+                        }
+                      />
+                    </span>
+                  )
+                : undefined
             }
           />
         ))}
@@ -295,7 +301,7 @@ export function KapiNotificationList<Id extends string = string>({
       }}
     >
       {items.length === 0 ? (
-        failed ? (
+        failed && !moreFailed ? (
           <KapiEmpty
             tone="danger"
             title={tx.error}
@@ -353,26 +359,26 @@ export function KapiNotificationList<Id extends string = string>({
             </div>
           )}
           {list}
-          {showMore && (
-            <div {...part("more")}>
-              {moreFailed && (
-                <KapiAlert tone="danger" title={detail === null ? undefined : tx.error}>
-                  {detail ?? tx.error}
-                </KapiAlert>
-              )}
-              <KapiButton
-                loading={loadingMore || (moreFailed && retrying)}
-                onClick={() => askMore(moreFailed ? (onRetry ?? onLoadMore) : onLoadMore)}
-              >
-                {moreFailed ? tx.retry : tx.loadMore}
-              </KapiButton>
-            </div>
-          )}
-          <span className="kapi-sr-only" role="status">
-            {announcement}
-          </span>
         </>
       )}
+      {showMore && (
+        <div {...part("more")}>
+          {moreFailed && (
+            <KapiAlert tone="danger" title={detail === null ? undefined : tx.error}>
+              {detail ?? tx.error}
+            </KapiAlert>
+          )}
+          <KapiButton
+            loading={loadingMore || (moreFailed && retrying)}
+            onClick={() => askMore(moreFailed ? (onRetry ?? onLoadMore) : onLoadMore)}
+          >
+            {moreFailed ? tx.retry : tx.loadMore}
+          </KapiButton>
+        </div>
+      )}
+      <span className="kapi-sr-only" role="status">
+        {announcement}
+      </span>
     </div>
   );
 }

@@ -9,7 +9,8 @@ const rowsIn = (box: HTMLElement): HTMLElement[] =>
 /**
  * El control enfocado puede desaparecer al usarlo (una acción que ya no aplica, el ítem que sale de
  * «Sin leer», el «Cargar más» de la última página) y el foco caería en `<body>`. Pasa al ítem que ocupa
- * su lugar; un control de afuera de los ítems cuenta como posterior al último. Sin ítems, al contenedor.
+ * su lugar; un control de afuera va al primero o al último, según de qué lado estaba. Sin ítems, al
+ * contenedor.
  */
 export const useRemovedFocus = (boxRef: RefObject<HTMLElement | null>) => {
   const last = useRef<{ el: HTMLElement; index: number } | null>(null);
@@ -17,7 +18,10 @@ export const useRemovedFocus = (boxRef: RefObject<HTMLElement | null>) => {
   const locate = (box: HTMLElement, el: HTMLElement): number => {
     const rows = rowsIn(box);
     const index = rows.findIndex((row) => row.contains(el));
-    return index < 0 ? rows.length : index;
+    if (index >= 0) return index;
+    const first = rows[0];
+    const above = first && el.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING;
+    return above ? 0 : rows.length;
   };
 
   // Sin dependencias: cualquier render puede haber quitado el control.

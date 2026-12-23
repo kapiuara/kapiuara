@@ -2804,27 +2804,27 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 `KapiNotificationList` es la lista de la campana a página completa: recibe los mismos `items`.
 
 ```tsx
-<KapiNotificationList
-  items={notificaciones}
-  onItemSelect={(item) => abrir(item)}
-  selectable
-  selectedIds={elegidas}
-  onSelectedIdsChange={setElegidas}
-  onLoadMore={pedirPagina}
-  hasMore={quedan}
-  loadingMore={pidiendo}
-  error={fallo ? "Sin conexión." : undefined}
-  onRetry={reintentar}
-/>;
-{
-  elegidas.length > 0 && (
+<>
+  <KapiNotificationList
+    items={notificaciones}
+    onItemSelect={(item) => abrir(item)}
+    selectable
+    selectedIds={elegidas}
+    onSelectedIdsChange={setElegidas}
+    onLoadMore={pedirPagina}
+    hasMore={quedan}
+    loadingMore={pidiendo}
+    error={fallo ? "Sin conexión." : undefined}
+    onRetry={reintentar}
+  />
+  {elegidas.length > 0 && (
     <KapiBulkBar count={elegidas.length} onClear={() => setElegidas([])}>
       <KapiButton size="sm" onClick={marcarElegidas}>
         Marcar como leídas
       </KapiButton>
     </KapiBulkBar>
-  );
-}
+  )}
+</>
 ```
 
 - Un grupo por día local, con su título en el `locale` («Hoy», «Ayer», «Miércoles»). `groupTitleAs` elige el nivel

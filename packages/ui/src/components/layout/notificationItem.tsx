@@ -105,12 +105,14 @@ type NotificationItemProps<Id extends string> = {
   onLeave?: (() => void) | undefined;
   /** Control antes del ítem (la casilla de la bandeja); recibe el id del título para nombrarse. */
   leading?: ((titleId: string) => ReactNode) | undefined;
+  /** Dibuja la fila aunque no haya motivo, acciones ni casilla: la bandeja la usa siempre. */
+  row?: boolean | undefined;
 };
 
 /**
  * El ítem de la campana y de la bandeja. Lo que se elige (`item`) y los demás controles (motivo, acciones,
- * casilla) son hermanos: nunca hay un control dentro de otro. Sin motivo, acciones ni casilla es sólo
- * el `item`, el marcado de siempre.
+ * casilla) son hermanos: nunca hay un control dentro de otro. En la campana, sin motivo ni acciones es
+ * sólo el `item`, el marcado de siempre.
  */
 export const NotificationItem = <Id extends string>({
   item,
@@ -121,7 +123,8 @@ export const NotificationItem = <Id extends string>({
   labels,
   onSelect,
   onLeave,
-  leading
+  leading,
+  row = false
 }: NotificationItemProps<Id>) => {
   const uid = useId();
   const titleId = `${uid}-title`;
@@ -129,7 +132,7 @@ export const NotificationItem = <Id extends string>({
   const reason = typeof item.reason === "string" ? { text: item.reason } : item.reason;
   // Una lista vacía de acciones conserva la fila: al usarse la última, el ítem no se vuelve a montar.
   const hasExtra = reason !== undefined || actions !== undefined;
-  const asRow = hasExtra || leading !== undefined;
+  const asRow = row || hasExtra || leading !== undefined;
   const unread = !item.read;
 
   const dateTime = item.date === undefined ? null : notificationDateTime(item.date);
