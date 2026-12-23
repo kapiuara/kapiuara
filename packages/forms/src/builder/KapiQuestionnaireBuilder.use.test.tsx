@@ -54,6 +54,7 @@ describe("builder: a list with a free name", () => {
     const list = () => value().sections[0]!.repeatFor?.list;
     await user.click(button("Editar: Sección 1: S"));
     await pick(user, "Lista", "Otra lista");
+    expect(field("Nombre de la lista")).toHaveFocus();
     await user.type(field("Nombre de la lista"), "turnos_noche");
     expect(list()).toBe("turnos_noche");
     await pick(user, "Lista", "Salas");
@@ -209,6 +210,28 @@ describe("builder: the longest text", () => {
     expect(screen.getAllByText("1 por corregir").length).toBeGreaterThan(0);
     await user.keyboard("{Backspace}{Backspace}{Backspace}");
     expect(field("Pregunta")).not.toBeInvalid();
+  });
+
+  it("announces the text that was just passed, not another long one after it", async () => {
+    const { user } = setup(
+      only({ id: "q", type: "short_text", title: "abc" }, { id: "z", type: "short_text", title: "xxxxxxx" }),
+      { maxLengths: { "question.title": 3 } }
+    );
+    await user.click(button("1. abc"));
+    await user.type(field("Pregunta"), "d");
+    expect(status()).toHaveTextContent("Tiene 4 caracteres y el máximo es 3.");
+  });
+
+  it("does not ask to shorten a text that has no field here", () => {
+    setup(
+      { ...only({ id: "q", type: "short_text", title: "Q", help: "xxx" }), title: "xxx" },
+      {
+        maxLengths: { "question.help": 2, "questionnaire.title": 2 },
+        hiddenProperties: ["question.help"],
+        readOnlyTitle: true
+      }
+    );
+    expect(screen.getByText("Nada por corregir")).toBeInTheDocument();
   });
 
   it("has a limit for each kind of text", async () => {

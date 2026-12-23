@@ -58,12 +58,25 @@ const entryOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown
   return value;
 };
 
-/** Lo que mira un error: la parte, la opción o la condición que nombra, o la propiedad entera. */
-const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown =>
+/** Las partes que pueden faltar en el modelo: que no estén es su valor, y completarlas las corrige. */
+const MAY_BE_MISSING = new Set(["fromLabel", "toLabel", "notApplicableLabel", "image.src", "image.alt"]);
+
+const partOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown =>
   (error.part ?? "")
     .split(".")
     .filter((key) => key !== "")
     .reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), entryOf(holder, error));
+
+/**
+ * Si un error sigue igual: mira la parte, la opción o la condición que nombra, o la propiedad entera.
+ * Una parte que no existe se ve en el campo entero, así que se oculta cuando el campo cambia.
+ */
+const isUnchanged = (before: unknown, now: unknown, error: KapiQuestionnaireBuilderError): boolean => {
+  const old = partOf(before, error);
+  if (old === undefined && error.part !== undefined && !MAY_BE_MISSING.has(error.part))
+    return sameJson(entryOf(before, error), entryOf(now, error));
+  return sameJson(old, partOf(now, error));
+};
 
 /**
  * Los errores que siguen vigentes: los de algo que existe y no cambió desde que llegaron. Corregir el
@@ -80,7 +93,7 @@ export const currentErrors = (
     const holder = holderOf(now, error);
     if (holder === undefined) return false;
     const before = holderOf(arrivedWith, error);
-    return before === holder || sameJson(valueOf(before, error), valueOf(holder, error));
+    return before === holder || isUnchanged(before, holder, error);
   });
 };
 

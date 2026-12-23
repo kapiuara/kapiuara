@@ -126,7 +126,8 @@ export const longTextErrors = (
   });
 };
 
-const samePlace = (a: KapiQuestionnaireBuilderError, b: KapiQuestionnaireBuilderError): boolean =>
+/** Si dos errores son del mismo lugar. */
+export const samePlace = (a: KapiQuestionnaireBuilderError, b: KapiQuestionnaireBuilderError): boolean =>
   a.field === b.field &&
   a.itemId === b.itemId &&
   a.index === b.index &&

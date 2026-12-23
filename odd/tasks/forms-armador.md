@@ -32,13 +32,21 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
   - i. «Textos con rows={1} y autosize miden 64 px vacíos, y agregan desplazamiento.» (belongs to ui, 2.58.0)
   - j. «Las etiquetas por defecto no se exportan: cambiar un nombre en types u operators obliga a reescribir toda la tabla.»
 
+- S16 (from the visual review of the builder in a real app, relayed by the consumer session on 2026-12-23) — forms 0.9.0
+  - a. «Esta sección no tiene preguntas» and «Agregar pregunta» go inside the card of the section.
+  - b. An option to put the index and the content in separate panels, and a nested style, without shadow, for the cards when the builder sits inside a card.
+  - c. With many questions the index gets a second scroll of its own (seen at 1366): one page scroll, index sticky.
+  - d. `KapiQuestionnaireResults`: the note about the minimum of answers and the section headings sit loose on the background.
+  - e. An option for the initial value of «Se puede saltear» when the repetition is switched on.
+
 ## Tasks
 
 - [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
 - [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
 - [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
-- [ ] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
+- [x] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
 - [ ] B5 S15 i in ui — inline, with ui 2.58.0
+- [ ] B6 second visual review: S16 — forms 0.9.0
 
 ## Log
 
@@ -50,3 +58,4 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - L6 (open, not blocking): an app that applies `onChange` late loses letters of fast typing; repeated question ids are edited by the first one; an error on the scale of a matrix is shown but takes no focus; with `scale.preset` hidden, the range of an NPS question can not be edited; columns → scale → columns drops the columns without asking (undo brings them back); no drag and drop. For ui: keep the wrapper of a field without label, `KapiTextarea rows={1}`, a sticky `KapiToolbar`, `KapiTree searchable`.
 - L7 (2026-12-23): recheck in Chrome: the 7 blockers are fixed, no regression in paste or typing speed. Review of the correction commit approved. Open, not blocking: after several rejected characters the earlier undo steps are gone, and redo offers the rejected text.
 - L8 (2026-12-23, consumer session): the builder replaced its own editor, «con los 11 tipos, condiciones, matriz y secciones repetidas; un cuestionario existente se guarda idéntico». Ten findings, in S15; «1, 2 y 3 son los que más importan» (a, b, c).
+- L9 (2026-12-23): B4 verified by an independent verifier in Chrome and by a native review (one correction, approved). Two blockers, both fixed test first: a list name that starts like a known one could not be typed, and with an app that answers late the answer to the letter before Enter was taken for the one to Enter, so the focus went to the title and the next space closed the card. After the fix, 0 of 24 runs of the verifier's script did it (delays of 100 to 300 ms, keys every 70 to 160 ms). Four minor findings of the two reviews were fixed too. Known limit, documented: text typed before a late app answers is lost. The original race with an app that answers at once was reproduced only in a test, never in Chrome.

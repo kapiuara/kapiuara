@@ -1,5 +1,5 @@
 // El formulario de una pregunta y el de una sección: lo que se ve al abrirlas.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   KapiAlert,
@@ -175,6 +175,12 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
   const limitHelp = useTextLimit();
   // Eligió «Otra lista» y está escribiendo: el nombre puede pasar por el de una conocida.
   const [writing, setWriting] = useState(false);
+  // Al elegir «Otra lista» lo que sigue es escribir su nombre.
+  const name = useRef<HTMLInputElement>(null);
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    if (asked > 0) name.current?.focus();
+  }, [asked]);
   const fields = useOwnerFields(owner, section);
   const repeat = section.repeatFor ?? undefined;
   const reason = repeatLockReason(questionnaire, section.id, locks);
@@ -223,6 +229,7 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
               onChange={(list) => {
                 if (list === null) return;
                 setWriting(list === CUSTOM_LIST);
+                if (list === CUSTOM_LIST) setAsked((times) => times + 1);
                 if (list !== CUSTOM_LIST) patch({ list });
                 else if (!custom) patch({ list: "" });
               }}
@@ -230,6 +237,7 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
           )}
           {custom && (
             <KapiInput
+              ref={name}
               id={fields.idOf("repeatFor")}
               label={tx.customListName}
               help={badName ? tx.repeatHelp : `${tx.customListHelp} ${tx.repeatHelp}`}

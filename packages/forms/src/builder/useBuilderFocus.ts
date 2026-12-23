@@ -1,6 +1,7 @@
 // El foco y los avisos del armador. El foco se pide antes de que exista adónde va (una pregunta
 // nueva, una sección plegada): se guarda y se da cuando el elemento aparece.
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { BuilderAnswer } from "./useBuilderHistory";
 
 export type FocusWish = {
   /** Si el foco ya está adentro de esta parte, se queda donde está. */
@@ -33,8 +34,8 @@ const focusOn = (element: HTMLElement): void => {
     )?.focus();
 };
 
-/** `answered` dice si la app ya contestó el último cambio, aplicándolo o trayendo otro cuestionario. */
-export const useBuilderFocus = (domId: (key: string) => string, answered: () => boolean) => {
+/** `answer` dice qué contestó la app al último cambio. */
+export const useBuilderFocus = (domId: (key: string) => string, answer: () => BuilderAnswer) => {
   const wish = useRef<Pending | null>(null);
   const turns = useRef(0);
   const [turn, setTurn] = useState(0);
@@ -48,7 +49,8 @@ export const useBuilderFocus = (domId: (key: string) => string, answered: () => 
     const find = (key: string) => document.getElementById(domId(key));
     const active = document.activeElement;
     const inPlace = usable(active) && active !== document.body;
-    if (wanted.edit === true && !answered()) {
+    const answered = wanted.edit === true ? answer() : "applied";
+    if (answered === "none") {
       if (inPlace) wanted.from ??= active;
       return;
     }
@@ -56,6 +58,9 @@ export const useBuilderFocus = (domId: (key: string) => string, answered: () => 
     // Mientras la app contestaba, la persona se fue a otro lado.
     if (wanted.from !== undefined && inPlace && active !== wanted.from) return;
     if (wanted.stay !== undefined && inPlace && find(wanted.stay)?.contains(active) === true) return;
+    // La app trajo otra cosa. Si el lugar pedido no está, el foco sigue donde la persona escribe: ir al
+    // título de la tarjeta haría que la próxima barra espaciadora la cierre.
+    if (answered === "other" && inPlace && !usable(find(wanted.keys[0] ?? ""))) return;
     const lost = inPlace ? [] : (wanted.ifLost ?? []);
     const target = [...wanted.keys, ...lost].map(find).find(usable);
     if (target !== undefined) focusOn(target);

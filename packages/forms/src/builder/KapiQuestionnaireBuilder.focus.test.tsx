@@ -3,7 +3,7 @@
 import { Profiler, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { KapiFormQuestion, KapiQuestionnaire } from "../model";
 import { counter, questionOf } from "./builder.fixtures";
 import { KapiQuestionnaireBuilder } from "./KapiQuestionnaireBuilder";
@@ -25,7 +25,18 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let root: Root;
 let value: KapiQuestionnaire;
+/** La app trae un cuestionario por su cuenta. */
+let load: (questionnaire: KapiQuestionnaire) => void;
 let onCommit: (() => void) | null = null;
+/** Una app que tarda: cada cambio espera a que el test conteste, así ningún caso depende del reloj. */
+let late: (() => void)[] = [];
+const hold = (run: () => void) => void late.push(run);
+const answerNext = () => late.shift()!();
+const focused = (find: () => Element) =>
+  vi.waitFor(() => {
+    expect(find()).toBeDefined();
+    expect(document.activeElement).toBe(find());
+  });
 /** `apply` decide cuándo la app aplica el cambio. */
 const mount = async (apply: (run: () => void) => void) => {
   const container = document.body.appendChild(document.createElement("div"));
@@ -35,6 +46,7 @@ const mount = async (apply: (run: () => void) => void) => {
   const Host = () => {
     const [current, setCurrent] = useState(START);
     value = current;
+    load = setCurrent;
     return (
       <Profiler id="host" onRender={() => onCommit?.()}>
         <KapiQuestionnaireBuilder
@@ -76,6 +88,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   onCommit = null;
+  late = [];
   root.unmount();
   await wait(0);
   document.body.innerHTML = "";
@@ -116,13 +129,44 @@ describe("builder: focus with effects still pending", () => {
   });
 
   it("while a late app has not answered, the focus stays in the field", async () => {
-    await mount((run) => void setTimeout(run, 60));
+    await mount(hold);
     option(1).focus();
     press("Enter");
-    await wait(20);
+    await wait(30);
     expect(document.activeElement).toBe(option(1));
-    await wait(80);
-    expect(document.activeElement).toBe(option(2));
+    answerNext();
+    await focused(() => option(2));
+  });
+
+  it("the late answer to the letter before Enter is not the answer to Enter", async () => {
+    await mount(hold);
+    option(1).focus();
+    const seen: string[] = [];
+    document.addEventListener("focusin", (event) =>
+      seen.push(
+        (event.target as Element).getAttribute("aria-label") ?? (event.target as Element).textContent!
+      )
+    );
+    type(option(1), "R");
+    await wait(30);
+    press("Enter");
+    await wait(30);
+    answerNext();
+    await wait(30);
+    expect(document.activeElement).toBe(option(1));
+    answerNext();
+    await focused(() => option(2));
+    expect(seen).toEqual(["Opción 2"]);
+  });
+
+  it("another questionnaire that arrives after a rejected change does not take the focus", async () => {
+    await mount(() => undefined);
+    option(1).focus();
+    press("Enter");
+    await wait(30);
+    load({ ...START, title: "Otro" });
+    await wait(30);
+    expect(document.activeElement).toBe(option(1));
   });
 
   it("a rejected change never moves the focus, not even with a later accepted one", async () => {
@@ -140,27 +184,30 @@ describe("builder: focus with effects still pending", () => {
   });
 
   it("a late answer does not take the focus back from where the person went", async () => {
-    await mount((run) => void setTimeout(run, 60));
+    await mount(hold);
     option(1).focus();
     press("Enter");
-    await wait(20);
+    await wait(30);
     const preview = byName<HTMLButtonElement>("button", "Vista previa");
     preview.focus();
-    await wait(80);
-    expect(option(2)).toBeDefined();
+    answerNext();
+    await vi.waitFor(() => expect(option(2)).toBeDefined());
+    await wait(30);
     expect(document.activeElement).toBe(preview);
   });
 
   it("a late app: a removed option takes the focus to its neighbour once it is gone", async () => {
-    await mount((run) => void setTimeout(run, 60));
+    await mount(hold);
     option(1).focus();
     press("Enter");
-    await wait(100);
+    await wait(30);
+    answerNext();
+    await focused(() => option(2));
     press("Backspace");
-    await wait(20);
+    await wait(30);
     expect(document.activeElement).toBe(option(2));
-    await wait(80);
-    expect(labels()).toEqual([""]);
-    expect(document.activeElement).toBe(option(1));
+    answerNext();
+    await vi.waitFor(() => expect(labels()).toEqual([""]));
+    await focused(() => option(1));
   });
 });

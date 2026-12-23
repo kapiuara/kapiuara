@@ -55,12 +55,12 @@ import { allQuestions, findOwner, findQuestion, idsOf, sectionsOf } from "./draf
 import { createBuilderIds } from "./idLogic";
 import { withBuilderLabels } from "./labels";
 import type { PreviewStart } from "./previewLogic";
-import { offersFrom } from "./propertiesLogic";
+import { drawnQuestionFields, drawnSectionFields, offersFrom } from "./propertiesLogic";
 import { SectionBlock } from "./SectionBlock";
 import { addSection, updateQuestionnaire } from "./structureLogic";
 import { summarizeQuestionnaire } from "./summaryLogic";
 import { readText, writeText } from "./textEditLogic";
-import { longTextErrors, nearLimit, withLongTexts } from "./textLimitsLogic";
+import { longTextErrors, nearLimit, samePlace, withLongTexts } from "./textLimitsLogic";
 import type { KapiBuilderOwner, KapiBuilderTarget } from "./types";
 import { useAnnouncement, useBuilderFocus } from "./useBuilderFocus";
 import { useBuilderHistory } from "./useBuilderHistory";
@@ -157,8 +157,8 @@ export const KapiQuestionnaireBuilder = ({
   const baseId = useId();
   const domId = useCallback((key: string) => `${baseId}-${fieldIdPart(key)}`, [baseId]);
   const { announcement, announce } = useAnnouncement();
-  const { can, dispatch, current, history } = useBuilderHistory(questionnaire, onChange);
-  const { request, forget } = useBuilderFocus(domId, () => history.current.present === questionnaire);
+  const { can, dispatch, current, history, answer } = useBuilderHistory(questionnaire, onChange);
+  const { request, forget } = useBuilderFocus(domId, answer);
 
   const [opened, setOpened] = useState<KapiBuilderOwner | null>(null);
   const [startFolded] = useState<ReadonlySet<string>>(() =>
@@ -332,17 +332,32 @@ export const KapiQuestionnaireBuilder = ({
           other ? (locales.find(({ id }) => id === written)?.label ?? written) : null
         );
       }).filter(
-        // Lo que no se ofrece tampoco se puede acortar aquí.
-        (error) => errorOwner(error) !== null || offers(`questionnaire.${error.field as "title"}`)
+        // Lo que no tiene campo tampoco se puede acortar aquí.
+        (error) => {
+          const owner = errorOwner(error);
+          if (owner === null)
+            return (
+              offers(`questionnaire.${error.field as "title"}`) && !(error.field === "title" && readOnlyTitle)
+            );
+          if (error.part?.startsWith("image.") === true && !offers("option.image")) return false;
+          if (owner.kind === "question") {
+            const question = findQuestion(questionnaire, owner.questionId)?.question;
+            return question !== undefined && drawnQuestionFields(question, offers).has(error.field);
+          }
+          const section = sectionsOf(questionnaire).find(({ id }) => id === owner.sectionId);
+          return section !== undefined && drawnSectionFields(section, offers, true).has(error.field);
+        }
       ),
-    [questionnaire, maxLengths, locales, editing, tx, offers]
+    [questionnaire, maxLengths, locales, editing, tx, offers, readOnlyTitle]
   );
   // Escribiendo, el error aparece debajo del campo que ya tiene el foco: se dice una vez, al pasarse.
-  const longBefore = useRef(longErrors.length);
+  const longBefore = useRef(longErrors);
   useEffect(() => {
-    const last = longErrors[longErrors.length - 1];
-    if (longErrors.length > longBefore.current && last !== undefined) announce(last.message);
-    longBefore.current = longErrors.length;
+    const before = longBefore.current;
+    longBefore.current = longErrors;
+    if (longErrors.length <= before.length) return;
+    const passed = longErrors.find((error) => !before.some((old) => samePlace(old, error)));
+    if (passed !== undefined) announce(passed.message);
   }, [announce, longErrors]);
   const shownErrors = useMemo(
     () =>
