@@ -41,7 +41,8 @@ export type KapiQuestionnaireBuilderProps = Omit<
   /** El cuestionario, controlado. Puede estar incompleto. */
   questionnaire: KapiQuestionnaire;
   /**
-   * Recibe el cuestionario entero en cada cambio, también al deshacer. Si la app trae otro por su
+   * Recibe el cuestionario entero en cada cambio, también al deshacer. Hay que aplicarlo en el
+   * momento: si `questionnaire` no cambia, se entiende rechazado. Si la app trae otro por su
    * cuenta (lo recargó), lo que se podía deshacer se olvida.
    */
   onChange: (questionnaire: KapiQuestionnaire) => void;

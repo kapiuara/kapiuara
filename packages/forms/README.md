@@ -937,6 +937,9 @@ const guardar = async () => {
 />;
 ```
 
+- **Aplica cada cambio en el momento.** `onChange` va directo al estado, y guardar puede demorarse
+  aparte. Si el valor nuevo llega tarde, el armador entiende que la app rechazó el cambio y lo
+  siguiente se escribe sobre el anterior.
 - **El borrador puede estar incompleto.** Cada pregunta dice qué le falta, con las mismas reglas que
   `validateQuestionnaire`. Antes de publicar, la app llama a esa función.
 - **Deshacer y rehacer** cubren todo, también quitar una sección. Si la app pasa un cuestionario que
