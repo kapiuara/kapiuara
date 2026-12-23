@@ -8,7 +8,7 @@ import { renderKapi } from "../test/renderKapi";
 import { KapiQuestionnaireBuilder } from "./KapiQuestionnaireBuilder";
 import { RICH, outline, questionOf } from "./builder.fixtures";
 import { LONG, SMALL } from "./builderScreens.fixtures";
-import { button, menuAction, setup, status } from "./builderTestKit";
+import { button, leaveField, menuAction, setup, status } from "./builderTestKit";
 
 const title = () => screen.getByRole("textbox", { name: "Pregunta" });
 
@@ -113,11 +113,24 @@ describe("builder: errors of the app", () => {
     expect(screen.getByText("Sin enlaces")).toBeInTheDocument();
   });
 
+  it("an error that comes while the person writes is said and counted, and moves nothing", async () => {
+    const { user, update } = setup(SMALL);
+    const title = screen.getByRole("textbox", { name: "Título del cuestionario" });
+    await user.click(title);
+    update({ errors: [{ questionId: "motivo", field: "title", message: "Muy largo" }] });
+    expect(title).toHaveFocus();
+    expect(screen.queryByRole("textbox", { name: "Pregunta" })).toBeNull();
+    expect(screen.getAllByText("1 por corregir").length).toBeGreaterThan(0);
+    expect(status()).toHaveTextContent("Muy largo");
+  });
+
   it("focuses the errors of the questionnaire, of a section and of a condition", () => {
     const { update } = setup(SMALL, { errors: [{ field: "title", message: "Falta" }] });
     expect(screen.getByRole("textbox", { name: "Título del cuestionario" })).toHaveFocus();
+    leaveField();
     update({ errors: [{ sectionId: "dos", field: "title", message: "Corto" }] });
     expect(screen.getByRole("textbox", { name: "Título de la sección" })).toHaveFocus();
+    leaveField();
     update({ errors: [{ questionId: "motivo", field: "visibleIf", index: 0, message: "No se admite" }] });
     expect(screen.getByRole("group", { name: "Condición 1" })).toHaveTextContent("No se admite");
     expect(screen.getByRole("combobox", { name: "Pregunta" })).toHaveFocus();

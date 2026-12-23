@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/forms
 
+## 0.9.1 — 2026-12-23
+
+### Corregido
+
+- Armador: un error de `errors` que llega mientras la persona escribe ya no le saca el foco. Con una
+  validación que tarda, el resto de la palabra terminaba en otro campo. Ahora se anuncia y se marca, y
+  el foco se mueve sólo si no hay un campo de texto en uso.
+
 ## 0.9.0 — 2026-12-23
 
 Todo es aditivo en la API: el modelo, el evaluador y el recorrido no cambian. Cambia cómo se ven el

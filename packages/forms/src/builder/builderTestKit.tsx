@@ -1,6 +1,6 @@
 // Sólo para los tests del armador: un anfitrión que guarda el valor, y el `<dialog>` que jsdom no trae.
 import { useState } from "react";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import type { KapiQuestionnaire } from "../model";
 import { renderKapi } from "../test/renderKapi";
 import { counter } from "./builder.fixtures";
@@ -62,6 +62,8 @@ export const setup = (
 
 export const button = (name: string | RegExp) => screen.getByRole("button", { name });
 export const status = () => screen.getByRole("status");
+/** La persona sale del campo, como al apretar «Guardar» en la app. */
+export const leaveField = () => act(() => (document.activeElement as HTMLElement).blur());
 /** Una acción del menú «Más» de una pregunta o una sección. */
 export const menuAction = async (
   user: ReturnType<typeof setup>["user"],
