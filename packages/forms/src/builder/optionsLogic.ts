@@ -1,5 +1,6 @@
 // Las operaciones sobre las opciones de una pregunta y las filas de una matriz: las dos son listas
 // de `KapiFormOption`, así que son las mismas.
+import { KAPI_FORM_OTHER_ID } from "../model";
 import type { KapiFormOption, KapiFormQuestion, KapiFormText, KapiQuestionnaire } from "../model";
 import { trimFormSpace } from "../unicodeLogic";
 import { itemsOf, settle, without } from "./dependentsLogic";
@@ -62,6 +63,8 @@ const addItems = (
   const items = itemsOf(found.question, where.list);
   const kind = where.list === "rows" ? "row" : "option";
   const taken = idsOf(items);
+  // Reservado de entrada: `nextId` no tiene que copiar los usados por cada línea de un pegado largo.
+  if (kind === "option") taken.add(KAPI_FORM_OTHER_ID);
   const added = labels.map((label): KapiFormOption => {
     const id = nextId(kind, taken, options.createId);
     taken.add(id);
@@ -83,19 +86,20 @@ export const addOption = (
   options: KapiBuilderOptions = {}
 ): KapiBuilderChange => addItems(questionnaire, where, [item.label ?? ""], item.index, options);
 
-/** Agrega una opción o una fila por cada línea escrita de un texto pegado. El foco va a la última. */
+/** Agrega una opción o una fila por cada línea escrita de un texto pegado. El foco va a la última. Con
+ * `write` se elige cómo se guarda cada línea, por ejemplo en qué idioma. */
 export const pasteOptions = (
   questionnaire: KapiQuestionnaire,
   where: KapiBuilderList,
   text: string,
-  place: { index?: number | undefined } = {},
+  place: { index?: number | undefined; write?: ((line: string) => KapiFormText) | undefined } = {},
   options: KapiBuilderOptions = {}
 ): KapiBuilderChange => {
   const lines = text.split(/\r\n|\r|\n/).map(trimFormSpace);
   return addItems(
     questionnaire,
     where,
-    lines.filter((line) => line !== ""),
+    lines.filter((line) => line !== "").map((line) => place.write?.(line) ?? line),
     place.index,
     options
   );

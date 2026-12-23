@@ -17,6 +17,7 @@ export const useBuilderHistory = (
   const current = useRef(questionnaire);
   const seen = useRef(questionnaire);
   const send = useRef(onChange);
+  const [, settle] = useState(0);
   const [can, setCan] = useState({ undo: false, redo: false });
 
   const run = useCallback((action: KapiBuilderHistoryAction): KapiBuilderHistory => {
@@ -47,6 +48,9 @@ export const useBuilderHistory = (
       if (next.present !== before) {
         current.current = next.present;
         send.current(next.present);
+        // Si la app rechaza el cambio no hay nada que la vuelva a dibujar: se dibuja igual, y el
+        // efecto de arriba deja `current` en lo que la app muestra. Si lo acepta, es el mismo dibujo.
+        settle((n) => n + 1);
       }
       return next;
     },

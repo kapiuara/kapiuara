@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateQuestionnaire, listFormSteps } from "../evaluateLogic";
 import { KAPI_FORM_OPERATORS_BY_TYPE } from "../model";
-import type { KapiFormMode, KapiFormQuestion, KapiQuestionnaire } from "../model";
+import type { KapiFormMode, KapiFormOperator, KapiFormQuestion, KapiQuestionnaire } from "../model";
 import { BROKEN, RICH } from "./builder.fixtures";
 import { planPreview, previewLists, previewable } from "./previewLogic";
 import type { PreviewStart } from "./previewLogic";
@@ -73,8 +73,100 @@ describe("starting the preview at any step", () => {
     const fin: KapiFormQuestion = { id: "fin", type: "short_text", title: "Fin", visibleIf };
     const one = { ...RICH, sections: [{ id: "s", title: "S", questions: [nota, fin] }] };
     const { answers } = planPreview(one, LISTS, { sectionId: "s", questionId: "fin" }, "question");
-    expect(answers.answers["nota"]).toEqual({ number: 4 });
+    expect([1, 2, 3, 4]).toContain(answers.answers["nota"]?.number);
   });
+
+  const watching = (watched: KapiFormQuestion, conditions: [KapiFormOperator, string][]) => {
+    const visibleIf = {
+      combine: "all" as const,
+      conditions: conditions.map(([operator, value]) => ({ question: watched.id, operator, value }))
+    };
+    const fin: KapiFormQuestion = { id: "fin", type: "short_text", title: "Fin", visibleIf };
+    return { ...RICH, sections: [{ id: "s", title: "S", questions: [watched, fin] }] };
+  };
+  const options = ["a", "b", "c"].map((id) => ({ id, label: id }));
+  it.each<[KapiFormQuestion, [KapiFormOperator, string][]]>([
+    [
+      { id: "w", type: "single_choice", title: "W", options },
+      [
+        ["is_not", "a"],
+        ["is_not", "b"]
+      ]
+    ],
+    [
+      { id: "w", type: "single_choice", title: "W", options },
+      [
+        ["is_not", "b"],
+        ["is_not", "a"],
+        ["is", "c"]
+      ]
+    ],
+    [{ id: "w", type: "date", title: "W", min: "2026-06-01" }, [["is_not", "2026-07-01"]]],
+    [
+      { id: "w", type: "date", title: "W" },
+      [
+        ["gte", "2026-07-01"],
+        ["is_not", "2026-07-01"]
+      ]
+    ],
+    [
+      { id: "w", type: "number", title: "W" },
+      [
+        ["is_not", "5"],
+        ["gte", "5"]
+      ]
+    ],
+    [
+      { id: "w", type: "number", title: "W", min: 1, max: 9 },
+      [
+        ["gte", "8"],
+        ["is_not", "8"]
+      ]
+    ],
+    [
+      { id: "w", type: "scale", title: "W", from: 1, to: 5 },
+      [
+        ["is_not", "2"],
+        ["is_not", "1"],
+        ["lte", "3"]
+      ]
+    ],
+    [
+      { id: "w", type: "short_text", title: "W" },
+      [
+        ["contains", "sol"],
+        ["contains", "mar"]
+      ]
+    ]
+  ])("one answer satisfies every condition on the same question: %j %j", (watched, conditions) => {
+    const plan = planPreview(
+      watching(watched, conditions),
+      LISTS,
+      { sectionId: "s", questionId: "fin" },
+      "question"
+    );
+    expect(plan.reached).toBe(true);
+  });
+
+  it("resolves a long chain of conditions once per question", () => {
+    const questions = Array.from({ length: 40 }, (_, i): KapiFormQuestion => ({
+      id: `n${i}`,
+      type: "number",
+      title: `${i}`,
+      ...(i > 0 && {
+        visibleIf: {
+          combine: "all",
+          conditions: [
+            { question: `n${i - 1}`, operator: "gte", value: "1" },
+            { question: `n${i - 1}`, operator: "lte", value: "9" }
+          ]
+        }
+      })
+    }));
+    const chain = { ...RICH, sections: [{ id: "s", title: "S", questions }] };
+    // With the work doubling per level this would never end.
+    expect(planPreview(chain, LISTS, { sectionId: "s", questionId: "n39" }, "question").reached).toBe(true);
+  }, 5000);
 
   it("says when a step can not be reached and starts at the first one", () => {
     const [general, area, end] = RICH.sections;

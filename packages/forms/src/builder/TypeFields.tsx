@@ -131,7 +131,8 @@ const ScaleQuestion = ({ question, fields, drawn }: Part<Of<"scale">>) => {
 const MatrixQuestion = ({ question, fields, drawn }: Part<Of<"matrix">>) => {
   const { tx } = useBuilderApi();
   const { offers } = useBuilderData();
-  const scale = question.scale;
+  // Un borrador puede traer `null`.
+  const scale = question.scale ?? undefined;
   return (
     <KapiStack>
       <ItemsEditor question={question} list="rows" />

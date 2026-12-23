@@ -38,7 +38,24 @@ export type PreviewPlan = {
   reached: boolean;
 };
 
-/** El cuestionario sin lo que el recorrido no puede dibujar: entradas sin forma o de un tipo desconocido. */
+const LISTS: Partial<Record<KapiFormQuestion["type"], readonly ("options" | "rows")[]>> = {
+  single_choice: ["options"],
+  multiple_choice: ["options"],
+  ranking: ["options"],
+  constant_sum: ["options"],
+  matrix: ["rows", "options"]
+};
+
+/** Una regla sin lo que no es una condición. Sin forma de regla, no hay regla. */
+const cleanRule = (rule: unknown): KapiFormRule | undefined =>
+  isRecord(rule)
+    ? ({ ...rule, conditions: conditionsOf(rule as KapiFormRule).filter(isRecord) } as KapiFormRule)
+    : undefined;
+
+/**
+ * El cuestionario como lo puede dibujar el recorrido: sin entradas sin forma o de un tipo
+ * desconocido, y con las listas que cada tipo necesita aunque estén vacías.
+ */
 export const previewable = (questionnaire: KapiQuestionnaire): KapiQuestionnaire =>
   withSections(
     questionnaire,
@@ -47,11 +64,18 @@ export const previewable = (questionnaire: KapiQuestionnaire): KapiQuestionnaire
       .map((section) => ({
         ...section,
         title: section.title ?? "",
+        visibleIf: cleanRule(section.visibleIf),
         questions: questionsOf(section).flatMap((question) => {
           if (!isRecord(question) || !isQuestionType(question.type)) return [];
-          const next = { ...question, title: question.title ?? "" } as Record<string, unknown>;
-          for (const list of ["options", "rows"] as const)
-            if (list in question) next[list] = itemsOf(question, list).filter(isRecord);
+          const next = {
+            ...question,
+            title: question.title ?? "",
+            visibleIf: cleanRule(question.visibleIf)
+          } as Record<string, unknown>;
+          if (question.type === "matrix" && !isRecord(question.scale)) delete next["scale"];
+          for (const list of LISTS[question.type] ?? [])
+            if (list === "rows" || next["scale"] === undefined)
+              next[list] = itemsOf(question, list).filter(isRecord);
           return [next as unknown as KapiFormQuestion];
         })
       }))
@@ -137,38 +161,75 @@ const anyAnswer = (question: KapiFormQuestion): KapiFormValue | undefined => {
   }
 };
 
-/** Una respuesta que cumple una condición, sumada a la que ya hubiera para la misma pregunta. */
-const satisfying = (
+/** El día que está a esa distancia de una fecha, o ella misma si no es una fecha. */
+const dayFrom = (date: string, days: number): string => {
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return Number.isNaN(time) ? date : new Date(time + days * 86_400_000).toISOString().slice(0, 10);
+};
+
+/**
+ * Respuestas que podrían cumplir esas condiciones. Alcanza con los valores que nombran, sus vecinos y
+ * los límites de la pregunta: entre ellos está la respuesta, si la hay.
+ */
+const candidates = (
   question: KapiFormQuestion,
-  { operator, value = "" }: KapiFormCondition,
-  before: KapiFormValue | undefined
-): KapiFormValue | undefined => {
-  if (operator === "answered") return before ?? anyAnswer(question);
-  const no = operator === "is_not";
+  conditions: readonly KapiFormCondition[]
+): KapiFormValue[] => {
+  const values = conditions.flatMap(({ value }) => (value === undefined ? [] : [value]));
+  const usual = anyAnswer(question);
+  const first = usual === undefined ? [] : [usual];
   switch (question.type) {
     case "yes_no":
-      return { yesNo: (value === "yes") !== no };
+      return [{ yesNo: true }, { yesNo: false }];
     case "number":
-    case "scale": {
-      const top = question.type === "scale" ? question.to : question.max;
-      return { number: Number(value) + (no ? (Number(value) === top ? -1 : 1) : 0) };
-    }
+    case "scale":
+      return [
+        ...first,
+        ...values.flatMap((value) => [0, 1, -1].map((by) => ({ number: Number(value) + by })))
+      ].filter(({ number }) => number === undefined || Number.isFinite(number));
     case "date":
-      return { date: no ? (value === "2026-01-01" ? "2026-01-02" : "2026-01-01") : value };
+      return [...first, ...values.flatMap((value) => [0, 1, -1].map((by) => ({ date: dayFrom(value, by) })))];
     case "single_choice":
-      if (!no) return chosen(value);
-      return before?.option !== undefined && before.option !== value
-        ? before
-        : chosen(idList(question, "options").find((id) => id !== value) ?? KAPI_FORM_OTHER_ID);
+      return [
+        ...idList(question, "options").map(chosen),
+        ...(question.other === true ? [chosen(KAPI_FORM_OTHER_ID)] : [])
+      ];
     case "multiple_choice": {
-      const wanted = [...new Set([...(before?.options ?? []), value])];
+      const wanted = [...new Set(values)];
       const others = idList(question, "options").filter((id) => !wanted.includes(id));
       const options = [...wanted, ...others.slice(0, Math.max(0, (question.min ?? 1) - wanted.length))];
-      return options.includes(KAPI_FORM_OTHER_ID) ? { options, other: "…" } : { options };
+      return [options.includes(KAPI_FORM_OTHER_ID) ? { options, other: "…" } : { options }];
     }
+    case "short_text":
+    case "long_text":
+      return [...first, ...values.map((text) => ({ text })), { text: values.join(" ") }];
     default:
-      return { text: no ? `${value}…` : value };
+      return first;
   }
+};
+
+/** Una respuesta válida que cumple todas las condiciones sobre una pregunta. La decide el evaluador. */
+const satisfying = (
+  question: KapiFormQuestion,
+  conditions: readonly KapiFormCondition[]
+): KapiFormValue | undefined => {
+  const watched = { ...question, visibleIf: undefined } as KapiFormQuestion;
+  const goal: KapiFormQuestion = {
+    id: `${question.id}_goal`,
+    type: "info",
+    title: "",
+    visibleIf: { combine: "all", conditions: [...conditions] }
+  };
+  const small: KapiQuestionnaire = {
+    schemaVersion: 1,
+    title: "",
+    sections: [{ id: "s", title: "", questions: [watched, goal] }]
+  };
+  return candidates(question, conditions).find((value) =>
+    evaluateQuestionnaire(small, { answers: { [question.id]: value } }).visible.some(({ questionIds }) =>
+      questionIds.includes(goal.id)
+    )
+  );
 };
 
 /** Con qué respuestas de prueba y en qué paso se abre el recorrido para ver lo que se pidió. */
@@ -204,24 +265,29 @@ export const planPreview = (
     ]);
     answers = { ...answers, repeated: { ...answers.repeated, [section.id]: Object.fromEntries(elements) } };
   };
-  const read = (questionId: string): KapiFormValue | undefined => {
-    const section = findQuestion(open, questionId)?.section;
-    const repeated = Object.values(answers.repeated?.[section?.id ?? ""] ?? {})[0];
-    return answers.answers[questionId] ?? repeated?.answers?.[questionId];
-  };
 
-  /** Cumple una regla y las de lo que mira. Con «alguna» alcanza con una de sus condiciones. */
-  const satisfy = (rule: KapiFormRule | undefined, pick: number, seen: ReadonlySet<string>): void => {
+  /**
+   * Junta lo que hay que cumplir para una regla y para lo que ella mira, por pregunta: así dos
+   * condiciones sobre la misma se responden juntas, y cada pregunta se recorre una vez. Con «alguna»
+   * alcanza con una de sus condiciones.
+   */
+  const collect = (
+    rule: KapiFormRule | undefined,
+    pick: number,
+    asked: Map<string, KapiFormCondition[]>
+  ): void => {
     const conditions = conditionsOf(rule).filter(isRecord);
     const one = conditions[Math.min(pick, conditions.length - 1)];
     for (const condition of rule?.combine === "any" && one !== undefined ? [one] : conditions) {
+      const before = asked.get(condition.question);
+      if (before !== undefined) {
+        before.push(condition);
+        continue;
+      }
+      asked.set(condition.question, [condition]);
       const found = findQuestion(open, condition.question);
-      if (found === undefined || seen.has(condition.question)) continue;
-      const deeper = new Set(seen).add(condition.question);
-      satisfy(found.section.visibleIf, 0, deeper);
-      satisfy(found.question.visibleIf, 0, deeper);
-      const value = satisfying(found.question, condition, read(condition.question));
-      if (value !== undefined) write(condition.question, value);
+      collect(found?.section.visibleIf, 0, asked);
+      collect(found?.question.visibleIf, 0, asked);
     }
   };
 
@@ -234,7 +300,13 @@ export const planPreview = (
   const tries = Math.max(1, ...rules.map((rule) => conditionsOf(rule).length));
   for (let pick = 0; pick < tries; pick++) {
     answers = { answers: {} };
-    for (const rule of rules) satisfy(rule, pick, new Set());
+    const asked = new Map<string, KapiFormCondition[]>();
+    for (const rule of rules) collect(rule, pick, asked);
+    for (const [questionId, conditions] of asked) {
+      const question = findQuestion(open, questionId)?.question;
+      const value = question && satisfying(question, conditions);
+      if (value !== undefined) write(questionId, value);
+    }
     const step = stepOf(answers);
     if (step !== -1) return { answers, step, reached: true };
   }

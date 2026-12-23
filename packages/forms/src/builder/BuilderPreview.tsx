@@ -47,7 +47,8 @@ const TestWalk = ({
   });
   const [placed, setPlaced] = useState(false);
   useEffect(() => setPlaced(true), []);
-  const answered = start !== null && Object.keys(plan.answers.answers).length > 0;
+  const { answers, repeated } = plan.answers;
+  const answered = Object.keys({ ...answers, ...repeated }).length > 0;
   return (
     <KapiStack>
       {!plan.reached && <KapiAlert tone="warning">{tx.previewUnreachable}</KapiAlert>}

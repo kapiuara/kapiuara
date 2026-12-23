@@ -59,7 +59,8 @@ export const nextId = (
   taken: ReadonlySet<string>,
   createId: KapiBuilderCreateId = createDefaultId
 ): string => {
-  const used = kind === "option" ? new Set([...taken, KAPI_FORM_OTHER_ID]) : taken;
+  const used =
+    kind === "option" && !taken.has(KAPI_FORM_OTHER_ID) ? new Set([...taken, KAPI_FORM_OTHER_ID]) : taken;
   const id = createId({ kind, taken: used });
   return isFormId(id) && !used.has(id) ? id : createDefaultId({ kind, taken: used });
 };

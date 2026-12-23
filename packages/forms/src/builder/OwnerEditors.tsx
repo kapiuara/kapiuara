@@ -167,7 +167,7 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
   const { questionnaire, lists, locks, text } = useBuilderData();
   const fields = useOwnerFields(owner, section);
   const repeat = section.repeatFor ?? undefined;
-  const reason = repeat === undefined ? repeatLockReason(questionnaire, section.id, locks) : null;
+  const reason = repeatLockReason(questionnaire, section.id, locks);
   const patch = (change: Partial<KapiFormRepeat>, group?: string) => {
     const next: Record<string, unknown> = { list: "", ...repeat, ...change };
     for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];

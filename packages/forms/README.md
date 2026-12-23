@@ -945,7 +945,7 @@ const guardar = async () => {
   su campo toma el foco. Cada uno se oculta cuando su campo cambia.
 - **Qué se ofrece.** `types` son los tipos disponibles, en orden. `hiddenProperties` esconde
   propiedades que tu backend no soporta (`"option.fixed"`, `"matrix.multiple"`); si el cuestionario ya
-  trae una, se conserva. `lists` son las listas por las que se puede repetir una sección: sin
+  trae una, se conserva mientras la pregunta la admita (una matriz con escala no lleva `multiple`). `lists` son las listas por las que se puede repetir una sección: sin
   ninguna, no se ofrece repetir. `maxConditions` pone un tope a las condiciones de una regla.
 - **Lo que ya no se puede cambiar** (`locks`): por pregunta, `{ fixes: ["type"], reason }` cuando ya
   tiene respuestas. El motivo se ve en la pantalla.

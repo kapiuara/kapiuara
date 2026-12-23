@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { RICH } from "./builder.fixtures";
-import { bringsNewErrors, countToFix, currentErrors, firstError, issueField } from "./builderErrorsLogic";
+import {
+  bringsNewErrors,
+  countToFix,
+  currentErrors,
+  firstError,
+  issueField,
+  withPositions
+} from "./builderErrorsLogic";
 import type { KapiQuestionnaireBuilderError } from "./builderErrorsLogic";
 import { updateOption } from "./optionsLogic";
 import { updateQuestion } from "./structureLogic";
@@ -49,6 +56,17 @@ describe("errors from the app", () => {
       { path: "options[0].label", code: "missing_label" }
     ] as const;
     expect(countToFix(issues, [TITLE])).toBe(2);
+  });
+
+  it("an error of one option does not hide what another one is missing", () => {
+    const issues = [
+      { path: "options[1].label", code: "missing_label" },
+      { path: "options[2].label", code: "missing_label" }
+    ] as const;
+    const [placed] = withPositions([OPTION], RICH);
+    expect(placed).toEqual({ ...OPTION, index: 1 });
+    expect(countToFix(issues, [placed!])).toBe(2);
+    expect(countToFix(issues, [{ questionId: "uso", field: "options", message: "x" }])).toBe(1);
   });
 
   it("reads the field and the position of a path", () => {

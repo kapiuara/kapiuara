@@ -1,6 +1,11 @@
+import { useState } from "react";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { evaluateQuestionnaire } from "../evaluateLogic";
+import { KAPI_FORM_OPERATORS_BY_TYPE } from "../model";
+import type { KapiQuestionnaire } from "../model";
+import { renderKapi } from "../test/renderKapi";
+import { KapiQuestionnaireBuilder } from "./KapiQuestionnaireBuilder";
 import { RICH, outline, questionOf } from "./builder.fixtures";
 import { LONG, SMALL } from "./builderScreens.fixtures";
 import { button, menuAction, setup, status } from "./builderTestKit";
@@ -119,6 +124,27 @@ describe("builder: errors of the app", () => {
   });
 });
 
+describe("builder: a controlled value", () => {
+  it("a change the app rejected does not come back with the next one", async () => {
+    const sent: KapiQuestionnaire[] = [];
+    const Host = () => {
+      const [value, setValue] = useState(SMALL);
+      const onChange = (next: KapiQuestionnaire) => {
+        sent.push(next);
+        if (questionOf(next, "uso").title === "Uso") setValue(next);
+      };
+      return <KapiQuestionnaireBuilder questionnaire={value} onChange={onChange} />;
+    };
+    const { user } = renderKapi(<Host />);
+    await user.click(button("1. Uso"));
+    await user.type(screen.getByRole("textbox", { name: "Ayuda" }), "a");
+    await user.type(title(), "Y");
+    await user.type(screen.getByRole("textbox", { name: "Ayuda" }), "b");
+    expect(sent.map((q) => questionOf(q, "uso").title)).toEqual(["Uso", "UsoY", "Uso"]);
+    expect(questionOf(sent.at(-1)!, "uso").help).toBe("ab");
+  });
+});
+
 describe("builder: locks and read-only", () => {
   const locks = { nombre: { fixes: ["type", "repeat"] as const, reason: "Ya tiene respuestas." } };
 
@@ -139,6 +165,15 @@ describe("builder: locks and read-only", () => {
 
   it("its section can not start repeating", async () => {
     const { user } = setup(SMALL, { locks, lists: [{ name: "salas", label: "Salas" }] });
+    await user.click(button("Editar: Sección 1: Primera"));
+    expect(screen.getByRole("switch", { name: "Repetir por cada elemento de una lista" })).toBeDisabled();
+    expect(screen.getByText("Ya tiene respuestas.")).toBeInTheDocument();
+  });
+
+  it("nor stop repeating, if it already does", async () => {
+    const [first, ...rest] = SMALL.sections;
+    const repeated = { ...SMALL, sections: [{ ...first!, repeatFor: { list: "salas" } }, ...rest] };
+    const { user } = setup(repeated, { locks, lists: [{ name: "salas", label: "Salas" }] });
     await user.click(button("Editar: Sección 1: Primera"));
     expect(screen.getByRole("switch", { name: "Repetir por cada elemento de una lista" })).toBeDisabled();
     expect(screen.getByText("Ya tiene respuestas.")).toBeInTheDocument();
@@ -209,6 +244,31 @@ describe("builder: preview", () => {
     const { user } = setup(SMALL, { lists });
     await menuAction(user, "Más: 5. Sala", "Probar desde aquí");
     expect(screen.getByRole("heading", { name: "Por sala: Norte" })).toBeInTheDocument();
+    expect(screen.queryByText(/se completaron las que hacían falta/)).toBeNull();
+  });
+});
+
+describe("builder: a draft with parts missing", () => {
+  const draftOf = (question: object) =>
+    ({
+      schemaVersion: 1,
+      title: "T",
+      sections: [{ id: "s", title: "S", questions: [{ id: "q", title: "Q", ...question }] }]
+    }) as unknown as KapiQuestionnaire;
+  const BARE = [
+    ...Object.keys(KAPI_FORM_OPERATORS_BY_TYPE).map((type) => ({ type })),
+    { type: "matrix", scale: null },
+    { type: "matrix", scale: {}, rows: [null] },
+    { type: "short_text", visibleIf: { combine: "all", conditions: [null] } },
+    { type: "short_text", visibleIf: null }
+  ];
+
+  it.each(BARE)("%j opens and can be tried", async (question) => {
+    const { user } = setup(draftOf(question));
+    await user.click(screen.getByRole("button", { name: /^(1\. )?Q$/ }));
+    await user.click(button("Probar desde aquí"));
+    expect(screen.getByRole("heading", { name: "Vista previa" })).toBeInTheDocument();
+    expect(screen.getAllByText(/^(1\. )?Q/)[0]).toBeInTheDocument();
   });
 });
 

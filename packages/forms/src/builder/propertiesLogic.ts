@@ -1,4 +1,6 @@
 // Qué propiedades ofrece el armador. Ocultar una no la quita de un cuestionario que ya la trae.
+import { KAPI_FORM_SCALE_PRESETS } from "../model";
+import { isRecord } from "./draftLogic";
 import type { KapiFormQuestion, KapiFormQuestionBase, KapiFormQuestionType, KapiFormSection } from "../model";
 
 /**
@@ -37,13 +39,15 @@ export const drawnQuestionFields = (question: KapiFormQuestion, offers: OffersPr
   const fields = new Set<string>(["title", "type"]);
   for (const base of ["help", "visibleIf"] as const) if (offers(`question.${base}`)) fields.add(base);
   if (question.type !== "info" && offers("question.required")) fields.add("required");
-  const scaled = question.type === "matrix" && question.scale !== undefined;
+  const scaled = question.type === "matrix" && isRecord(question.scale);
+  // Con un rango fijo, los extremos los pone la escala elegida y no tienen campo.
+  const ranged = question.type === "scale" && (question.preset ?? "") in KAPI_FORM_SCALE_PRESETS;
   const own: Partial<Record<KapiFormQuestionType, readonly string[]>> = {
     number: ["min", "max"],
     date: ["min", "max"],
     single_choice: ["options", "other", "otherLabel", "presentation", "shuffleOptions"],
     multiple_choice: ["options", "other", "otherLabel", "min", "max", "shuffleOptions"],
-    scale: ["preset", "from", "to", "fromLabel", "toLabel"],
+    scale: ["preset", ...(ranged ? [] : ["from", "to"]), "fromLabel", "toLabel"],
     matrix: scaled ? ["rows", "scale"] : ["rows", "options", "multiple"],
     ranking: ["options", "max"],
     constant_sum: ["options", "total"],

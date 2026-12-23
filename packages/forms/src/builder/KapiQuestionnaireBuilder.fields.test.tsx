@@ -56,6 +56,27 @@ describe("builder: options and rows", () => {
     expect(asked()).toMatchObject({ options: [{ id: "a" }, { id: "b" }, { id: "c", label: "Cena" }] });
   });
 
+  it("a held Backspace removes nothing: it can only empty the option", async () => {
+    const { user, asked } = await open({ ...CHOICE, options: [...OPTIONS, { id: "d", label: "" }] });
+    await user.click(field("Opción 4"));
+    fireEvent.keyDown(field("Opción 4"), { key: "Backspace", repeat: true });
+    expect(asked()).toMatchObject({ options: { length: 4 } });
+    fireEvent.keyDown(field("Opción 4"), { key: "Backspace" });
+    expect(asked()).toMatchObject({ options: OPTIONS });
+  });
+
+  it("correcting an option with an error keeps the focus while typing", async () => {
+    const errors = [{ questionId: "q", field: "options", itemId: "b", message: "Repetida" }];
+    // An error that arrives opens its question and takes the focus.
+    const { user, value } = setup(only(CHOICE), { errors });
+    expect(field("Opción 2")).toHaveFocus();
+    await user.keyboard("xyz");
+    expect(field("Opción 2")).toHaveFocus();
+    expect(questionOf(value(), "q")).toMatchObject({
+      options: [{ id: "a" }, { label: "Bxyz" }, { id: "c" }]
+    });
+  });
+
   it("reorders with the buttons and with Alt and the arrows, and the focus follows", async () => {
     const { user, asked } = await open(CHOICE);
     await user.click(button("Bajar: Opción 1"));
@@ -292,5 +313,30 @@ describe("builder: what the app offers", () => {
     expect(field("Pregunta")).toHaveValue("");
     await user.type(field("Pregunta"), "Why");
     expect(asked()).toMatchObject({ title: { es: "Q", en: "Why" } });
+  });
+
+  it("an option that is only empty in this language keeps its other languages", async () => {
+    const options = [
+      { id: "a", label: "Rojo" },
+      { id: "b", label: { es: "Azul", pt: "Azul-pt" } }
+    ];
+    const locales = [
+      { id: "es", label: "Español" },
+      { id: "en", label: "Inglés" }
+    ];
+    const { user, asked, sent } = await open({ ...CHOICE, options }, { locales });
+    await user.click(screen.getByRole("radio", { name: "Inglés" }));
+    await user.click(field("Opción 1"));
+    await user.keyboard("{Backspace}");
+    expect(sent).toHaveLength(0);
+    await user.click(field("Opción 2"));
+    await user.paste("Blue\nGreen");
+    expect(asked()).toMatchObject({
+      options: [
+        { id: "a", label: "Rojo" },
+        { id: "b", label: { es: "Azul", pt: "Azul-pt", en: "Blue" } },
+        { label: { en: "Green" } }
+      ]
+    });
   });
 });

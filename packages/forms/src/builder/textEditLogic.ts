@@ -21,6 +21,12 @@ export const readText = (text: KapiFormText | undefined | null, { locale, base }
   return readOwn(text, keyIn(text, locale)) ?? "";
 };
 
+/** Si no dice nada en ningún idioma. */
+export const isBlankText = (text: KapiFormText | undefined | null): boolean =>
+  text === undefined ||
+  text === null ||
+  (typeof text === "string" ? text === "" : Object.values(text).every((value) => value === ""));
+
 /** El texto con otro valor en ese idioma. Vaciarlo quita el idioma; sin ninguno, queda `""`. */
 export const writeText = (
   text: KapiFormText | undefined | null,

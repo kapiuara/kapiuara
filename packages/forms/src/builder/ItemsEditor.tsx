@@ -17,20 +17,24 @@ import { listDependents } from "./conditionLogic";
 import { itemsOf } from "./dependentsLogic";
 import { isRecord } from "./draftLogic";
 import { addOption, pasteOptions, removeOption, shiftOption, updateOption } from "./optionsLogic";
-import { readText, writeText } from "./textEditLogic";
+import { isBlankText, readText, writeText } from "./textEditLogic";
+import type { TextLocale } from "./textEditLogic";
 import type { KapiBuilderChange, KapiBuilderList, KapiBuilderOptionTarget } from "./types";
 import { useOwnerFields } from "./useOwnerFields";
 
 /** Un pegado con varias líneas: la primera completa la opción, si está vacía, y el resto va debajo. */
 const pasteLines =
-  (where: KapiBuilderList, item: KapiFormOption, index: number, value: string, lines: string) =>
+  (where: KapiBuilderList, item: KapiFormOption, index: number, text: TextLocale, lines: string) =>
   (...[questionnaire, options]: Parameters<Parameters<ReturnType<typeof useBuilderApi>["apply"]>[0]>) => {
-    const pasted = pasteOptions(questionnaire, where, lines, { index: index + 1 }, options);
-    if (value !== "" || pasted.created.length === 0) return pasted;
+    const write = (line: string) => writeText(undefined, line, text);
+    const pasted = pasteOptions(questionnaire, where, lines, { index: index + 1, write }, options);
+    if (readText(item.label, text) !== "" || pasted.created.length === 0) return pasted;
     const first = pasted.created[0]!;
     const label = lines.split(/\r\n|\r|\n/).find((line) => line.trim() !== "")!;
     const without = removeOption(pasted.questionnaire, where, first.id).questionnaire;
-    const filled = updateOption(without, where, item.id, { label: label.trim() }).questionnaire;
+    const filled = updateOption(without, where, item.id, {
+      label: writeText(item.label, label.trim(), text)
+    }).questionnaire;
     const focus: KapiBuilderChange["focus"] =
       pasted.created.length === 1 ? { kind: "option", ...where, optionId: item.id } : pasted.focus;
     return { ...pasted, questionnaire: filled, focus, created: pasted.created.slice(1) };
@@ -90,14 +94,16 @@ const ItemRow = ({
       shift(event.key === "ArrowUp" ? -1 : 1);
     } else if (event.key === "Backspace" && value === "" && total > 1) {
       event.preventDefault();
-      remove();
+      // Sostenida no quita: después de vaciar esta opción seguiría con la de arriba. Y vacía en este
+      // idioma no es vacía: si dice algo en otro, se quita con su botón.
+      if (!event.repeat && isBlankText(item.label)) remove();
     }
   };
   const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
     const lines = event.clipboardData.getData("text");
     if (readOnly || !/[\r\n]/.test(lines.trim())) return;
     event.preventDefault();
-    apply(pasteLines(where, item, index, value, lines), { at: target });
+    apply(pasteLines(where, item, index, text, lines), { at: target });
   };
 
   const extra: KapiMenuItem[] = [];
@@ -134,6 +140,9 @@ const ItemRow = ({
               readOnly={readOnly}
               error={error}
               errorAnnounce={false}
+              // Sin etiqueta, el campo se envuelve sólo mientras hay error, y al corregirlo se montaba
+              // de nuevo y perdía el foco. Pedir una clase, aunque vacía, lo deja siempre envuelto.
+              fieldClassName=""
               onChange={(event) => patch({ label: writeText(item.label, event.target.value, text) }, "label")}
               onKeyDown={onKeyDown}
               onPaste={onPaste}

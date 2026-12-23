@@ -1,7 +1,8 @@
 // Los errores que la app le pasa al armador: de quién son, cuáles siguen vigentes, cuál va primero y
 // cuántas cosas hay que corregir contando lo que ya encuentra `validateQuestionnaire`.
 import type { KapiFormSchemaIssue, KapiQuestionnaire } from "../model";
-import { findOwner, isRecord, listOf, questionsOf, sectionsOf } from "./draftLogic";
+import { itemsOf } from "./dependentsLogic";
+import { findOwner, findQuestion, indexOfId, isRecord, listOf, questionsOf, sectionsOf } from "./draftLogic";
 import { sameJson } from "./historyLogic";
 import type { KapiBuilderOwner } from "./types";
 
@@ -102,11 +103,32 @@ export const issueField = (path: string): { field: string; index: number | null 
   return { field, index: index === undefined ? null : Number(index) };
 };
 
-/** Cuántas cosas hay que corregir. Un campo con error de la app no se cuenta otra vez por lo que ya le falta. */
+/** Los errores de una opción o una fila, con la posición que tiene ahora. */
+export const withPositions = (
+  errors: readonly KapiQuestionnaireBuilderError[],
+  questionnaire: KapiQuestionnaire
+): readonly KapiQuestionnaireBuilderError[] =>
+  errors.map((error) => {
+    const { field, itemId, questionId } = error;
+    if (itemId === undefined || questionId === undefined || (field !== "options" && field !== "rows"))
+      return error;
+    const question = findQuestion(questionnaire, questionId)?.question;
+    return question === undefined ? error : { ...error, index: indexOfId(itemsOf(question, field), itemId) };
+  });
+
+/**
+ * Cuántas cosas hay que corregir. Un campo con error de la app no se cuenta otra vez por lo que ya le
+ * falta; si el error es de una opción o una condición, sólo tapa lo de ésa.
+ */
 export const countToFix = (
   issues: readonly KapiFormSchemaIssue[],
   errors: readonly KapiQuestionnaireBuilderError[]
 ): number => {
-  const reported = new Set(errors.map((error) => error.field));
-  return errors.length + issues.filter((issue) => !reported.has(issueField(issue.path).field)).length;
+  const reported = (issue: KapiFormSchemaIssue): boolean => {
+    const at = issueField(issue.path);
+    return errors.some(
+      ({ field, index }) => field === at.field && (index === undefined || index === at.index)
+    );
+  };
+  return errors.length + issues.filter((issue) => !reported(issue)).length;
 };

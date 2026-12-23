@@ -24,7 +24,7 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 ## Tasks
 
 - [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
-- [ ] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
+- [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
 - [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline
 
 ## Log
@@ -32,3 +32,6 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - L1 (2026-12-23, user): «dale hace todo en la libira lo que sea las mejroas lascosas metele a ver».
 - L2: consumer facts: all its types and properties exist in the model. Its API returns errors by position and it translates them to ids. The draft is validated with fewer rules than the publication, so the builder must accept an incomplete questionnaire at any moment.
 - L3 (2026-12-23): B1 done in `packages/forms/src/builder/` (RED 101 failed against stubs, then green). Parent correction, test-first: the copy of a section looks at and quotes its own questions, not the original ones. 104 tests in `src/builder`, tsc and eslint clean. B2 runs next to G2 of `graficos-y-detalles` (disjoint surfaces: `src/results` is G2's).
+- L4 (2026-12-23): B2 done. Parent changes: the «+» goes in the actions of each row (a row of its own doubled the height of the list) and the icons come from `lucide-react`, a new optional peer. Review of the logic commit approved with 5 advisories; the screen commit exceeds the reviewer budget, so an independent verifier covered it in Chrome.
+- L5: the verifier found 7 blockers, all reproduced as tests (RED 19 failed) and fixed in one batch with the advisories: held Backspace, focus lost when correcting an option (root cause in ui: a field without label is wrapped only while it has an error), other languages of an option, the `repeat` lock of a section that repeats, drafts with missing parts, a rejected change coming back, steps wrongly unreachable in the preview. Forms suite: 952 passed.
+- L6 (open, not blocking): an app that applies `onChange` late loses letters of fast typing; repeated question ids are edited by the first one; an error on the scale of a matrix is shown but takes no focus; with `scale.preset` hidden, the range of an NPS question can not be edited; columns → scale → columns drops the columns without asking (undo brings them back); no drag and drop. For ui: keep the wrapper of a field without label, `KapiTextarea rows={1}`, a sticky `KapiToolbar`, `KapiTree searchable`.

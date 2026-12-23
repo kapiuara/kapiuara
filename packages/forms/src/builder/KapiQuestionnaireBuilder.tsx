@@ -19,6 +19,7 @@ import { fieldIdPart } from "../runner/fieldIdLogic";
 import {
   bringsNewErrors,
   countToFix,
+  withPositions,
   currentErrors,
   errorOwner,
   firstError,
@@ -299,7 +300,7 @@ export const KapiQuestionnaireBuilder = ({
     });
   }
   const shownErrors = useMemo(
-    () => currentErrors(errors, arrival.questionnaire, questionnaire),
+    () => withPositions(currentErrors(errors, arrival.questionnaire, questionnaire), questionnaire),
     [errors, arrival.questionnaire, questionnaire]
   );
   const attended = useRef(0);
