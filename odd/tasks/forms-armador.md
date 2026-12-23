@@ -20,12 +20,33 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - S12 Summary card per question: «número, título, tipo, Obligatoria, Según otra respuesta, N cosas que corregir». One question open at a time. With external errors, the first question with an error opens and its field takes the focus.
 - S13 Preview with the package's own runner, «no guarda nada», and starting from any step. Today: «Para probar una condición hay que ir a la otra pestaña y empezar desde el primer paso.»
 - S14 Package rules: composed with `@kapiuara/ui` only, no CSS here (a gap in ui is reported, not patched), labels in neutral Spanish through the package's mechanism, keyboard and screen reader complete (dragging, if any, is never the only way), no business concept (recipients, dates, permissions, templates, publishing).
+- S15 First real use (consumer feedback on 0.7.0, forms 0.8.0). Quoted from the consumer:
+  - a. «escribir una opción y apretar Enter enseguida a veces lleva el foco al título de la pregunta, y el espacio siguiente cierra la tarjeta. Causa probable: useBuilderFocus tiene un efecto sin dependencias, y el efecto pendiente del render anterior consume el pedido de foco antes de que exista la opción nueva. Lo evitamos con flushSync en onChange; nos gustaría poder sacarlo.»
+  - b. «con un índice largo, "Buscar una pregunta" se achica a 17 px de alto (hijo flex que se encoge: columna de 659 px, contenido de 825).»
+  - c. «el armador está en el mismo módulo que el recorrido, así que quien solo responde también lo descarga [...]. Una entrada aparte, @kapiuara/forms/builder, lo resuelve.»
+  - d. «lists solo admite nombres conocidos; necesitamos escribir uno libre, porque lo conoce solo el sistema externo.»
+  - e. «Errores de la escala de una matriz (from, to) y del operador o valor de una condición: se muestran en la escala entera o en el selector de pregunta, no en su campo.»
+  - f. «questionnaire.title no se puede ocultar ni dejar de solo lectura.»
+  - g. «Falta un largo máximo por campo (título, ayuda, opciones, etiquetas).»
+  - h. «preview no acepta cover: false.»
+  - i. «Textos con rows={1} y autosize miden 64 px vacíos, y agregan desplazamiento.» (belongs to ui, 2.58.0)
+  - j. «Las etiquetas por defecto no se exportan: cambiar un nombre en types u operators obliga a reescribir toda la tabla.»
+
+- S16 (from the visual review of the builder in a real app, relayed by the consumer session on 2026-12-23) — forms 0.9.0
+  - a. «Esta sección no tiene preguntas» and «Agregar pregunta» go inside the card of the section.
+  - b. An option to put the index and the content in separate panels, and a nested style, without shadow, for the cards when the builder sits inside a card.
+  - c. With many questions the index gets a second scroll of its own (seen at 1366): one page scroll, index sticky.
+  - d. `KapiQuestionnaireResults`: the note about the minimum of answers and the section headings sit loose on the background.
+  - e. An option for the initial value of «Se puede saltear» when the repetition is switched on.
 
 ## Tasks
 
 - [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
 - [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
 - [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
+- [x] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
+- [ ] B5 S15 i in ui — inline, with ui 2.58.0
+- [ ] B6 second visual review: S16 — forms 0.9.0
 
 ## Log
 
@@ -36,3 +57,5 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - L5: the verifier found 7 blockers, all reproduced as tests (RED 19 failed) and fixed in one batch with the advisories: held Backspace, focus lost when correcting an option (root cause in ui: a field without label is wrapped only while it has an error), other languages of an option, the `repeat` lock of a section that repeats, drafts with missing parts, a rejected change coming back, steps wrongly unreachable in the preview. Forms suite: 952 passed.
 - L6 (open, not blocking): an app that applies `onChange` late loses letters of fast typing; repeated question ids are edited by the first one; an error on the scale of a matrix is shown but takes no focus; with `scale.preset` hidden, the range of an NPS question can not be edited; columns → scale → columns drops the columns without asking (undo brings them back); no drag and drop. For ui: keep the wrapper of a field without label, `KapiTextarea rows={1}`, a sticky `KapiToolbar`, `KapiTree searchable`.
 - L7 (2026-12-23): recheck in Chrome: the 7 blockers are fixed, no regression in paste or typing speed. Review of the correction commit approved. Open, not blocking: after several rejected characters the earlier undo steps are gone, and redo offers the rejected text.
+- L8 (2026-12-23, consumer session): the builder replaced its own editor, «con los 11 tipos, condiciones, matriz y secciones repetidas; un cuestionario existente se guarda idéntico». Ten findings, in S15; «1, 2 y 3 son los que más importan» (a, b, c).
+- L9 (2026-12-23): B4 verified by an independent verifier in Chrome and by a native review (one correction, approved). Two blockers, both fixed test first: a list name that starts like a known one could not be typed, and with an app that answers late the answer to the letter before Enter was taken for the one to Enter, so the focus went to the title and the next space closed the card. After the fix, 0 of 24 runs of the verifier's script did it (delays of 100 to 300 ms, keys every 70 to 160 ms). Four minor findings of the two reviews were fixed too. Known limit, documented: text typed before a late app answers is lost. The original race with an app that answers at once was reproduced only in a test, never in Chrome.

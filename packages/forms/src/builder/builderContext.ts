@@ -8,6 +8,7 @@ import type { KapiQuestionnaireBuilderLabels } from "./labels";
 import type { PreviewStart } from "./previewLogic";
 import type { OffersProperty } from "./propertiesLogic";
 import type { TextLocale } from "./textEditLogic";
+import type { KapiBuilderMaxLengths } from "./textLimitsLogic";
 import type {
   KapiBuilderChange,
   KapiBuilderLocks,
@@ -63,6 +64,9 @@ export type BuilderData = {
   offers: OffersProperty;
   locks: KapiBuilderLocks | undefined;
   lists: readonly KapiBuilderListOption[];
+  /** Si se puede escribir el nombre de otra lista. */
+  customList: boolean;
+  maxLengths: KapiBuilderMaxLengths | undefined;
   maxConditions: number | undefined;
   errors: readonly KapiQuestionnaireBuilderError[];
 };
@@ -90,7 +94,7 @@ export const cardKey = (owner: KapiBuilderOwner): string => `card.${ownerKey(own
 export const targetKeys = (target: KapiBuilderTarget): string[] => {
   switch (target.kind) {
     case "questionnaire":
-      return ["root.title"];
+      return ["root.title", "root.description", "root.preview"];
     case "condition":
       return [ownerKey(target.owner, `visibleIf.${target.index}`), ownerKey(target.owner)];
     case "option": {

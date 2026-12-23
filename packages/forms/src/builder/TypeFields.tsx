@@ -19,12 +19,15 @@ import { ItemsEditor } from "./ItemsEditor";
 import { updateQuestion } from "./structureLogic";
 import { readText, writeText } from "./textEditLogic";
 import type { KapiBuilderQuestionPatch } from "./types";
+import { useTextLimit } from "./useOwnerFields";
 import type { OwnerFields } from "./useOwnerFields";
 
 /** Una parte del formulario de una pregunta: la pregunta, sus campos y cuáles se ofrecen. */
 type Part<Q = KapiFormQuestion> = { question: Q; fields: OwnerFields; drawn: ReadonlySet<string> };
 type Of<T extends KapiFormQuestion["type"]> = Extract<KapiFormQuestion, { type: T }>;
 
+/** Lo que tiene su propio campo en la escala de una matriz. */
+const SCALE_PARTS = ["from", "to", "fromLabel", "toLabel"];
 const PRESETS = ["none", "nps", "likert5", "likert7", "semantic"] as const;
 const range = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -54,6 +57,7 @@ const ScaleFields = ({
 }) => {
   const { tx } = useBuilderApi();
   const { text } = useBuilderData();
+  const limitHelp = useTextLimit();
   const { readOnly } = fields;
   const end = (field: "from" | "to", label: string, values: readonly number[]) => (
     <KapiSelect
@@ -74,6 +78,7 @@ const ScaleFields = ({
       label={name}
       value={readText(scale[field], text)}
       readOnly={readOnly}
+      help={limitHelp("question.scaleLabel", readText(scale[field], text))}
       error={errorAt(field)}
       errorAnnounce={false}
       onChange={(event) => {
@@ -146,7 +151,7 @@ const MatrixQuestion = ({ question, fields, drawn }: Part<Of<"matrix">>) => {
           ]}
           value={scale === undefined ? "options" : "scale"}
           readOnly={fields.readOnly}
-          error={fields.errorAt("scale")}
+          error={fields.errorAt("scale", scale === undefined ? [] : SCALE_PARTS)}
           errorAnnounce={false}
           onChange={(columns) =>
             fields.set(
@@ -163,7 +168,7 @@ const MatrixQuestion = ({ question, fields, drawn }: Part<Of<"matrix">>) => {
           fields={fields}
           fixed={false}
           id={(field) => fields.idOf(`scale.${field}`)}
-          errorAt={() => undefined}
+          errorAt={(field) => fields.partErrorAt("scale", field)}
           onChange={(patch, group) => {
             const next: Record<string, unknown> = { ...scale, ...patch };
             for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
@@ -213,7 +218,11 @@ const ChoiceQuestion = ({ question, fields, drawn }: Part<Of<"single_choice"> | 
         />
       )}
       {drawn.has("otherLabel") && (
-        <KapiInput label={tx.otherLabel} placeholder={tx.otherName} {...fields.textProps("otherLabel")} />
+        <KapiInput
+          label={tx.otherLabel}
+          placeholder={tx.otherName}
+          {...fields.textProps("otherLabel", "question.otherLabel")}
+        />
       )}
       {question.type === "multiple_choice" && (drawn.has("min") || drawn.has("max")) && (
         <KapiGrid min="sm">
@@ -342,7 +351,7 @@ export const TypeFields = ({ question, fields, drawn }: Part) => {
           label={tx.statement}
           autosize
           rows={3}
-          {...fields.textProps("statement", { required: true })}
+          {...fields.textProps("statement", "question.statement", { required: true })}
         />
       );
     default:

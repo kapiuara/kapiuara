@@ -21,6 +21,13 @@ export type KapiQuestionnaireBuilderError = {
   itemId?: string | undefined;
   /** En `visibleIf`: la posición de la condición, desde 0. */
   index?: number | undefined;
+  /**
+   * La parte del campo que está mal, si tiene varias: `from`, `to`, `fromLabel` o `toLabel` en la
+   * `scale` de una matriz; `question`, `operator` o `value` en una condición (con `index`);
+   * `notApplicableLabel` en `repeatFor`; `image.src` o `image.alt` en una opción (con `itemId`). Sin
+   * ella, o si esa parte no está a la vista, el error se ve en el campo entero.
+   */
+  part?: string | undefined;
   /** El texto, ya escrito para la persona. */
   message: string;
 };
@@ -42,14 +49,33 @@ const holderOf = (questionnaire: KapiQuestionnaire, error: KapiQuestionnaireBuil
   return owner === null ? questionnaire : findOwner(questionnaire, owner);
 };
 
-/** Lo que mira un error: la opción o la condición que nombra, o la propiedad entera. */
-const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown => {
+const entryOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown => {
   const value = isRecord(holder) ? holder[error.field] : undefined;
   if (error.itemId !== undefined && Array.isArray(value))
     return value.find((item) => isRecord(item) && item["id"] === error.itemId);
   if (error.index !== undefined && isRecord(value))
     return listOf(value["conditions"] as unknown[] | undefined)[error.index];
   return value;
+};
+
+/** Las partes que pueden faltar en el modelo: que no estén es su valor, y completarlas las corrige. */
+const MAY_BE_MISSING = new Set(["fromLabel", "toLabel", "notApplicableLabel", "image.src", "image.alt"]);
+
+const partOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown =>
+  (error.part ?? "")
+    .split(".")
+    .filter((key) => key !== "")
+    .reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), entryOf(holder, error));
+
+/**
+ * Si un error sigue igual: mira la parte, la opción o la condición que nombra, o la propiedad entera.
+ * Una parte que no existe se ve en el campo entero, así que se oculta cuando el campo cambia.
+ */
+const isUnchanged = (before: unknown, now: unknown, error: KapiQuestionnaireBuilderError): boolean => {
+  const old = partOf(before, error);
+  if (old === undefined && error.part !== undefined && !MAY_BE_MISSING.has(error.part))
+    return sameJson(entryOf(before, error), entryOf(now, error));
+  return sameJson(old, partOf(now, error));
 };
 
 /**
@@ -67,7 +93,7 @@ export const currentErrors = (
     const holder = holderOf(now, error);
     if (holder === undefined) return false;
     const before = holderOf(arrivedWith, error);
-    return before === holder || sameJson(valueOf(before, error), valueOf(holder, error));
+    return before === holder || isUnchanged(before, holder, error);
   });
 };
 
