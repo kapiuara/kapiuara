@@ -66,6 +66,18 @@ export const pairById = <T extends { id: string; label: string }>(
   return [...labels].map(([id, label]) => ({ id, label, values: maps.map((map) => map.get(id)) }));
 };
 
+/** Un ítem visto desde un lado: una fila de tabla. `value` falta si ese lado no lo trae. */
+export type SideLine<T> = { id: string; label: string; side: string; value: T | undefined };
+
+/** Lo emparejado, abierto en una fila por lado: los dos lados de un ítem quedan seguidos. */
+export const linesBySide = <T>(
+  items: readonly PairedItem<T>[],
+  sides: readonly { side: ResultSideId; label: string }[]
+): SideLine<T>[] =>
+  items.flatMap(({ id, label, values }) =>
+    sides.map((side, i) => ({ id: `${side.side}:${id}`, label, side: side.label, value: values[i] }))
+  );
+
 /** Una fila de la matriz en un lado. */
 export type MatrixLine = { id: string; label: string; side: string; row: KapiMatrixResultRow };
 
@@ -76,6 +88,11 @@ export type MatrixShape = {
   lines: MatrixLine[];
   /** Si cada fila se puede dibujar como una sola barra partida en columnas. */
   stackable: boolean;
+  /**
+   * Si las columnas son los puntos de una escala: llegan con promedio, que sólo existe si están en
+   * orden. Entonces los colores muestran ese orden.
+   */
+  ordered: boolean;
 };
 
 /** Cuántas series de color distinto admite `KapiBarChart`; las que sobran no las dibuja. */
@@ -102,21 +119,20 @@ export const matrixShape = (sides: readonly Sided<DetailOf<"matrix">>[]): Matrix
     // Una matriz de opción múltiple suma más de 100 por fila: apilada no se entendería.
     stackable:
       columns.length <= MAX_SERIES &&
-      lines.every(({ row }) => percentageSum(row.options) <= 100 + ROUNDING_SLACK)
+      lines.every(({ row }) => percentageSum(row.options) <= 100 + ROUNDING_SLACK),
+    ordered: lines.some(({ row }) => row.averageText !== undefined)
   };
 };
 
 /**
- * El largo de un tramo de una barra apilada. Es geometría, no un dato a la vista: si el redondeo
- * hace que la fila sume 100,1, el eje del gráfico saltaría a 150, así que la fila se ajusta a 100.
+ * El largo de un tramo de una barra apilada. Es geometría, no un dato a la vista: si el redondeo hace
+ * que la fila pase de 100, se ajusta, porque un tramo que empieza después del final no se dibuja.
  */
-export const stackedLength = (option: KapiResultOption, row: KapiMatrixResultRow): number => {
-  const sum = percentageSum(row.options);
-  return sum > 99.999 ? (option.percentage / sum) * 99.999 : option.percentage;
-};
+export const stackedLength = (option: KapiResultOption, row: KapiMatrixResultRow): number =>
+  (option.percentage / Math.max(100, percentageSum(row.options))) * 100;
 
-/** Una opción de un orden con lo de cada lado. */
-export type RankingRow = PairedItem<KapiRankingResultItem>;
+/** Una opción de un orden en un lado. */
+export type RankingLine = SideLine<KapiRankingResultItem>;
 
 /** Cuántos valores distintos de un número o una fecha se ven antes de «Mostrar más». */
 export const INITIAL_VALUES = 12;

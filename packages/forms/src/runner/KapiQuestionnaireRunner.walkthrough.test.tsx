@@ -228,6 +228,21 @@ const clearButton = (questionId: string) =>
   screen.queryByRole("button", { name: new RegExp(`^Borrar mi respuesta.*T ${questionId}$`) });
 
 describe("KapiQuestionnaireRunner · clearing an optional answer (S2)", () => {
+  it("an optional dropdown shows one way to clear, the same as every other question", () => {
+    renderKapi(
+      <KapiQuestionnaireRunner
+        questionnaire={everyTypePlain()}
+        cover={false}
+        defaultValue={ANSWERED}
+        onSubmit={() => {}}
+      />
+    );
+    expect(clearButton("dropdown")).not.toBeNull();
+    const field = screen.getByRole("combobox", { name: /T dropdown$/ }).closest(".kapi-field");
+    expect(field).not.toBeNull();
+    expect(within(field as HTMLElement).queryAllByRole("button")).toEqual([]);
+  });
+
   it.each(CLEARABLE)(
     "an answered optional %s goes back to unanswered, and the focus stays in the question",
     async (questionId) => {
@@ -385,23 +400,6 @@ describe("KapiQuestionnaireRunner · clearing an optional answer (S2)", () => {
         }
       }
     });
-  });
-
-  it("the dropdown can also be emptied from the field itself", async () => {
-    const onChange = vi.fn();
-    const { user } = renderKapi(
-      <KapiQuestionnaireRunner
-        questionnaire={everyTypePlain()}
-        cover={false}
-        defaultValue={{ answers: { dropdown: { option: "b" } } }}
-        onChange={onChange}
-        onSubmit={() => {}}
-      />
-    );
-    const combobox = screen.getByRole("combobox", { name: /T dropdown/ });
-    combobox.focus();
-    await user.keyboard("{Backspace}");
-    expect(lastCall<KapiFormAnswers>(onChange)).toEqual({ answers: {} });
   });
 });
 

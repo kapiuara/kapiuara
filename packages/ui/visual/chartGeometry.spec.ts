@@ -37,8 +37,12 @@ const medirApilados = (page: import("@playwright/test").Page) =>
       const slots = [...bars.querySelectorAll(":scope > .kapi-barchart__slot")];
       const cajas = slots.map((s) => s.getBoundingClientRect());
       const caja = bars.getBoundingClientRect();
+      // Divergente, la pila no nace en el borde sino donde empieza su primer segmento.
+      const inicio = bars.closest(".kapi-barchart--diverging")
+        ? Math.min(...cajas.map((c) => c.left))
+        : caja.left;
       const pila = acostado
-        ? Math.max(...cajas.map((c) => c.right)) - caja.left
+        ? Math.max(...cajas.map((c) => c.right)) - inicio
         : caja.bottom - Math.min(...cajas.map((c) => c.top));
       return {
         i,
@@ -73,6 +77,61 @@ for (const section of ["graficos", "graficos-partes"]) {
     }
   });
 }
+
+/**
+ * Una pila vertical va centrada sobre el nombre de su categoría. Estuvo corrida contra el borde
+ * derecho desde que existe, con la baseline en verde: la foto nació con el defecto.
+ */
+test("geometría · data/graficos · la pila vertical va centrada en su categoría", async ({ page }) => {
+  await openRoute(page, { group: "data", section: "graficos" }, "light");
+  const corridas = await page.evaluate(() =>
+    [...document.querySelectorAll(".kapi-barchart:not(.kapi-barchart--horizontal) .kapi-barchart__group")]
+      .filter((group) => group.querySelector(".kapi-barchart__bars--stacked"))
+      .map((group) => {
+        const centro = (el: Element) => {
+          const caja = el.getBoundingClientRect();
+          return caja.left + caja.width / 2;
+        };
+        return Math.abs(centro(group.querySelector(".kapi-barchart__slot")!) - centro(group));
+      })
+  );
+  expect(corridas.length, "no se encontró ninguna pila vertical en la ruta").toBeGreaterThan(0);
+  expect(Math.max(...corridas)).toBeLessThanOrEqual(1);
+});
+
+/**
+ * Un valor largo en una tarjeta angosta no se come las barras: con su columna sin tope, a 240px el
+ * área de barras medía 0 y todas las marcas quedaban en su piso de 2px, 45 igual que 100.
+ */
+test("geometría · data/graficos · un valor largo deja lugar para las barras", async ({ page }) => {
+  await openRoute(page, { group: "data", section: "graficos" }, "light");
+  const chart = page.getByRole("group", { name: "¿Desde dónde respondiste?" });
+  for (const ancho of [240, 320, 700]) {
+    // Las barras tienen una transición de ancho, así que recién cambiado el contenedor se lee la
+    // medida anterior. Se repite hasta que llega la nueva, sin contar cuadros.
+    await expect(async () => {
+      const medida = await chart.evaluate((el, width) => {
+        const root = el as HTMLElement;
+        root.style.width = `${width}px`;
+        const caja = (selector: string) =>
+          [...root.querySelectorAll(selector)].map((node) => node.getBoundingClientRect());
+        const barras = caja(".kapi-barchart__bar");
+        const valores = caja(".kapi-barchart__value");
+        return {
+          area: caja(".kapi-barchart__bars")[0]!.width,
+          // La tercera es el 100 % y la primera el 14,7 %.
+          proporcion: barras[0]!.width / barras[2]!.width,
+          pisa: Math.max(...valores.map((valor, i) => barras[i]!.right - valor.left)),
+          sale: Math.max(...valores.map((valor) => valor.right)) - root.getBoundingClientRect().right
+        };
+      }, ancho);
+      expect(medida.area, `área de barras a ${ancho}px`).toBeGreaterThan(ancho * 0.15);
+      expect(Math.abs(medida.proporcion - 0.147), `proporción a ${ancho}px`).toBeLessThan(0.01);
+      expect(medida.pisa, `valor sobre su barra a ${ancho}px`).toBeLessThanOrEqual(0);
+      expect(medida.sale, `valor fuera del gráfico a ${ancho}px`).toBeLessThanOrEqual(1);
+    }).toPass({ timeout: 10_000 });
+  }
+});
 
 /**
  * Lo que cada marca DICE que mide, contra lo que mide dibujada. Dos ejes, dos preguntas distintas.

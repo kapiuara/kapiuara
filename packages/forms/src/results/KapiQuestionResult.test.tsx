@@ -43,8 +43,10 @@ describe("KapiQuestionResult · total and cut (S4)", () => {
     const cut = fx.yesNo.cut ?? fx.yesNo.total;
     const question = { ...fx.yesNo, total: withAnswers(fx.yesNo.total, 120) };
     const { rerender } = show({ ...question, cut: withAnswers(cut, 12) }, "Norte");
-    expect(screen.getByText("Total · 120 respuestas")).toBeInTheDocument();
-    expect(screen.getByText("Norte · 12 respuestas")).toBeInTheDocument();
+    const total = screen.getByText("Total · 120 respuestas");
+    // Los dos lados en un renglón: son vecinos en el mismo grupo que se acomoda al ancho.
+    expect(total.nextElementSibling).toHaveTextContent("Norte · 12 respuestas");
+    expect(total.parentElement).toHaveClass("kapi-clusterx");
     rerender(<KapiQuestionResult question={{ ...question, cut: null }} />);
     expect(screen.getByText("120 respuestas")).toBeInTheDocument();
   });
@@ -130,6 +132,16 @@ describe("KapiQuestionResult · by type (S5)", () => {
     ]);
   });
 
+  it("matrix: a tiny last option is drawn although the rounded row adds up to more than 100", () => {
+    const options = [33.4, 33.4, 33.4, 0.1].map((value, i) => fx.option(`o${i}`, `O${i}`, 1, value));
+    const { container } = show({
+      ...fx.matrix,
+      total: { kind: "matrix", rows: [{ id: "f", label: "Fila", answers: 300, options }] },
+      cut: null
+    });
+    expect(container.querySelectorAll(".kapi-barchart__bar")).toHaveLength(4);
+  });
+
   it("matrix with more columns than colors: a table with every column", () => {
     show(fx.wideMatrix);
     const table = screen.getByRole("table", { name: fx.wideMatrix.title });
@@ -137,18 +149,25 @@ describe("KapiQuestionResult · by type (S5)", () => {
     expect(within(table).getAllByText("≈10 % (10)")).toHaveLength(10);
   });
 
+  it("matrix table with a cut: the row on its own line, then the side with its answers", () => {
+    show({ ...fx.wideMatrix, cut: fx.wideMatrix.total }, "Norte");
+    const rows = cells(screen.getByRole("table", { name: fx.wideMatrix.title }));
+    expect(rows.map(([first]) => first)).toEqual([
+      "Fila",
+      "Sala norteTotal · 100 respuestas",
+      "Sala norteNorte · 100 respuestas"
+    ]);
+    expect(screen.getAllByText("Sala norte")).toHaveLength(2);
+  });
+
   it("ranking: average position and times first, in the order of the total", () => {
     show(fx.ranking, "Norte");
     expect(cells(screen.getByRole("table", { name: fx.ranking.title }))).toEqual([
-      [
-        "Opción",
-        "Posición promedio · Total",
-        "Posición promedio · Norte",
-        "Veces en primer lugar · Total",
-        "Veces en primer lugar · Norte"
-      ],
-      ["El horario", "1,4.º", "1,8.º", "71", "3"],
-      ["Las sillas", "2,1.º", "1,2.º", "0", "9"]
+      ["Opción", "Posición promedio", "Veces en primer lugar"],
+      ["El horarioTotal", "1,4.º", "71"],
+      ["El horarioNorte", "1,8.º", "3"],
+      ["Las sillasTotal", "2,1.º", "0"],
+      ["Las sillasNorte", "1,2.º", "9"]
     ]);
   });
 

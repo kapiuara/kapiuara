@@ -1,5 +1,27 @@
 # Changelog — @kapiuara/ui
 
+## 2.55.0 — 2026-12-23
+
+Lo agregado no cambia nada sin sus props. Lo que se ve distinto sin tocar código está en «Cambiado».
+
+### Agregado
+
+- **`KapiBarChart max`**: dónde termina el eje de valores. Un porcentaje llega siempre a 100, y dos gráficos pueden compartir la escala. Lo que se pasa se corta en el borde y el texto sigue diciendo el valor; con `diverging` es el final de cada lado.
+- **`KapiBarChart palette="ordinal"`** (tipo `KapiBarPalette`): para series que son los pasos de una escala, en orden. Un solo matiz, el del acento, que se aleja del fondo en cada paso; de 2 a 8 pasos, en claro y en oscuro.
+- **`KapiBarChart fitLabels`**: la columna de etiquetas de un gráfico acostado se ajusta a la más larga, con `labelWidth` como máximo.
+- **`KapiHeatmap formatValue`** (tipo `KapiHeatmapValueContext`): cómo se escribe un valor en la celda, el tooltip y la tabla. Con la prop la celda pasa a llevar el valor escrito; devolver `null` para `place: "cell"` la deja sólo con el color. Parte nueva `value`.
+- **`KapiProgress aria-valuetext`**: el texto que anuncia un lector de pantalla en vez del porcentaje redondeado. Antes caía en el contenedor, donde no hacía nada.
+
+### Cambiado
+
+- **`KapiBarChart` acostado, sin apilar:** el valor escrito va siempre entero después de la barra. En un contenedor angosto quedaba mitad adentro y mitad afuera. El área de barras se angosta para hacerle lugar, hasta un tercio del gráfico; un texto más largo sigue en otra línea, y con un eje muy angosto se ocultan algunos números del eje para que no se pisen.
+
+### Arreglado
+
+- `KapiBarChart stacked` en vertical: la pila va centrada sobre el nombre de su categoría. Quedaba contra el borde derecho de su columna.
+- `KapiScatterChart` se anuncia como «Gráfico de dispersión», no «Gráfico de líneas» (rótulo nuevo `kindScatter`).
+- `KapiFilterBar`: al limpiar, el foco pasa al primer filtro habilitado a la vista, o al botón que los guarda, en vez de perderse con el botón. Si la app ya mueve el foco en `onClear`, se respeta.
+
 ## 2.54.0 — 2026-12-22
 
 Todo es aditivo: sin las props nuevas cada control se dibuja igual que en la 2.53.2.

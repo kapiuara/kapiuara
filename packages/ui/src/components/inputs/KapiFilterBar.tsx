@@ -32,7 +32,8 @@ import {
   filterBarSettle,
   type FilterBarLatch
 } from "./filterBarLogic";
-import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
+import { activeElementOf, computedStyleOf, docOf } from "../../hooks/ownerDocument";
+import { focusableWithin } from "../../hooks/focusLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
@@ -98,7 +99,11 @@ export type KapiFilterBarProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & 
   actions?: ReactNode;
   /** How many filters are set: shown on the toggle, and shows the clear button when above zero. */
   activeCount?: number | undefined;
-  /** Clears every filter. Without it there is no clear button. */
+  /**
+   * Clears every filter. Without it there is no clear button. The button goes away with the last
+   * filter, and its focus moves to the first filter in view that takes it, or to the toggle that keeps
+   * them; an app that moves the focus itself here keeps its choice.
+   */
   onClear?: (() => void) | undefined;
   /**
    * `"row"`: search, filters and actions share one row, every control ending on the same line (a
@@ -190,6 +195,42 @@ const spanOf = (el: Element) => {
   const style = computedStyleOf(el);
   const span = /span\s+(\d+)/.exec(`${style.gridColumnStart || ""} ${style.gridColumnEnd || ""}`);
   return span ? Number(span[1]) : 1;
+};
+
+/**
+ * Keeps in the bar the focus of a clear button that went away: the first filter in view that takes it,
+ * then the toggle that keeps the others, then the search and whatever else takes the focus, and the
+ * bar itself if nothing does. `folded`: a phone keeps the filters behind the toggle, closed.
+ */
+const keepFocus = (root: HTMLElement, folded: boolean) => {
+  const active = activeElementOf(root);
+  // Someone has it already (the app, in its `onClear`): it stays there.
+  if (active && active !== docOf(root)?.body) return;
+  const within = (part: string) =>
+    [...root.querySelectorAll(`.kapi-filterbar__${part}`)].flatMap((el) => focusableWithin(el));
+  const toggle = root.querySelector<HTMLElement>(".kapi-filterbar__toggle");
+  // In the row the toggle is always there; with nothing to open, the sheet hides it.
+  const opens = folded || !root.classList.contains("kapi-filterbar--no-more");
+  const candidates = [
+    // Another clear button that is still there: the one in the panel, when the row had its own.
+    ...within("clear"),
+    ...within("pinned"),
+    ...(folded ? [] : within("primary")),
+    ...(toggle && opens ? [toggle] : []),
+    ...within("search"),
+    ...within("main").filter((el) => el !== toggle && (!folded || !el.closest(".kapi-filterbar__primary")))
+  ];
+  // One that the sheet hides does not take the focus, and the next one is tried.
+  for (const el of candidates) {
+    el.focus();
+    if (activeElementOf(root) === el) return;
+  }
+  const own = root.hasAttribute("tabindex");
+  if (!own) {
+    root.setAttribute("tabindex", "-1");
+    root.addEventListener("blur", () => root.removeAttribute("tabindex"), { once: true });
+  }
+  root.focus();
 };
 
 export type KapiFilterBarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
@@ -287,6 +328,20 @@ export function KapiFilterBar({
   /* ---- Cuántos filtros entran en la fila: se mide antes del paint y con cada cambio de tamaño ---- */
   const rootRef = useRef<HTMLDivElement | null>(null);
   const refs = useMergedRefs<HTMLDivElement>(rootRef, ref);
+  const foldedRef = useRef(false);
+  foldedRef.current = phone && !open;
+  // The clear button goes away when it is used, and the focus with it. The cleanup of its ref runs
+  // while it still has it, and the bar is only looked at in a microtask: by then this commit, the
+  // measure of the row that follows it and the effects of the app are done.
+  const clearRef = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) return;
+    return () => {
+      if (activeElementOf(button) !== button) return;
+      queueMicrotask(() => {
+        if (rootRef.current) keepFocus(rootRef.current, foldedRef.current);
+      });
+    };
+  }, []);
   const [visible, setVisible] = useState(items.length);
   // Anchos medidos de cada filtro (por posición) y del botón: los que pasaron a «Más filtros» ya no
   // están en la fila para medirlos, así que se recuerdan para saber cuándo vuelven a entrar.
@@ -564,6 +619,7 @@ export function KapiFilterBar({
   );
   const clearButton = onClear !== undefined && activeCount > 0 && (
     <button
+      ref={clearRef}
       type="button"
       onClick={onClear}
       aria-label={tx.clear}

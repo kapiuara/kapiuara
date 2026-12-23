@@ -21,7 +21,13 @@ import {
 import type { KapiLabelsOverride } from "@kapiuara/ui";
 import { KapiQuestionResult } from "./KapiQuestionResult";
 import { DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, type KapiQuestionnaireResultsLabels } from "./labels";
-import { canShowCounts, chosenOptions, cutLabelOf, withFilter } from "./resultsScreenLogic";
+import {
+  canShowCounts,
+  chosenOptions,
+  cutLabelOf,
+  withFilter,
+  withoutRepeatedAnswers
+} from "./resultsScreenLogic";
 import type {
   KapiQuestionnaireResultsData,
   KapiResultFilterValue,
@@ -164,6 +170,9 @@ const Filters = ({
       actions={actions}
       activeCount={chosenOptions(filters, filterValue).length + activeFilterFields}
       onClear={clear}
+      // Un filtro que no entra se guarda: con el mínimo de la barra, el botón de la app bajaba solo a
+      // un segundo renglón.
+      minOverflow={1}
     >
       {filters.map((filter, i) => (
         <KapiSelect
@@ -210,10 +219,10 @@ const SectionCounts = ({
       </KapiText>
     );
   return (
-    <KapiStack density="none">
+    <KapiCluster density="relaxed">
       {line(section.total, tx.total)}
       {line(section.cut, cutLabel)}
-    </KapiStack>
+    </KapiCluster>
   );
 };
 
@@ -292,7 +301,7 @@ export const KapiQuestionnaireResults = ({
             {section.questions.map((question) => (
               <KapiQuestionResult
                 key={question.id}
-                question={question}
+                question={withoutRepeatedAnswers(question, section, results.minimum)}
                 cutLabel={cutLabel}
                 titleAs={QUESTION_HEADING[sectionLevel]}
                 initialTexts={initialTexts}

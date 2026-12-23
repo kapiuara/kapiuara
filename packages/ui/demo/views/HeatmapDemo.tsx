@@ -16,6 +16,12 @@ const OCUPACION = [
   [64, 108, 72, 94, 87, 31]
 ];
 
+const ASISTENCIA = [
+  [14.8, 52.3, 71, 96.4],
+  [33.3, 0, 88.9, 64.5],
+  [21.7, 45]
+];
+
 const CON_HUECOS = [[12, 34, 51], [8, 29], [21]];
 
 export const HeatmapDemo = () => (
@@ -57,6 +63,21 @@ export const HeatmapDemo = () => (
         columns={FRANJAS.slice(0, 4)}
         values={OCUPACION.slice(0, 3).map((f) => f.slice(0, 4))}
         max={300}
+      />
+    </DemoCard>
+
+    <DemoCard title="El valor tal como llegó">
+      <p className="kapi-muted chd-note">
+        Con <code className="kapi-code">formatValue</code> la celda escribe su valor, y el tooltip y la tabla
+        dicen lo mismo.
+      </p>
+      <KapiHeatmap
+        title="Asistencia por día y franja"
+        rows={DIAS.slice(0, 3)}
+        columns={FRANJAS.slice(0, 4)}
+        values={ASISTENCIA}
+        max={100}
+        formatValue={(value) => `${value.toFixed(1).replace(".", ",")} %`}
       />
     </DemoCard>
   </DemoPage>

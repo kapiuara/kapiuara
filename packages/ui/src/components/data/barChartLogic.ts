@@ -27,10 +27,14 @@ const finite = (value: number): number => (Number.isFinite(value) ? value : 0);
  * Negatives do not get their own direction: this chart anchors at zero, so a negative value is
  * floored there and the bar reads as empty. A dataset that needs both directions needs a
  * different form, not a taller axis.
+ *
+ * With `end` (see `barAxisEnd`) the axis stops exactly there, whatever the values are. The steps are
+ * still round and the end is always written; the step before it goes when it is less than half a
+ * step away, or their two labels would touch.
  */
-export const barScale = (values: readonly number[], tickCount = 4): KapiBarScale => {
+export const barScale = (values: readonly number[], tickCount = 4, end?: number): KapiBarScale => {
   const count = Math.max(1, Math.floor(finite(tickCount)));
-  const peak = values.reduce((top, value) => Math.max(top, finite(value)), 0);
+  const peak = end ?? values.reduce((top, value) => Math.max(top, finite(value)), 0);
   // An all-zero or empty dataset still draws an axis: 0 to 1, so the grid has somewhere to be.
   if (peak <= 0) return { max: 1, ticks: [0, 1] };
 
@@ -47,9 +51,14 @@ export const barScale = (values: readonly number[], tickCount = 4): KapiBarScale
   if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(max)) return { max: 1, ticks: [0, 1] };
   const ticks: number[] = [];
   // Accumulate by index, not by `+= step`: adding 0.1 ten times does not land on 1.
-  for (let i = 0; i * step <= max + step / 1e6; i += 1) ticks.push(Number((i * step).toPrecision(12)));
-  return { max, ticks };
+  const last = end === undefined ? max : end - step / 2;
+  for (let i = 0; i * step <= last + step / 1e6; i += 1) ticks.push(Number((i * step).toPrecision(12)));
+  return end === undefined ? { max, ticks } : { max: end, ticks: [...ticks, end] };
 };
+
+/** The end of the axis the app asked for, or `undefined` if it is not one (zero, negative, `NaN`…). */
+export const barAxisEnd = (max: number | undefined): number | undefined =>
+  max !== undefined && Number.isFinite(max) && max > 0 ? max : undefined;
 
 /** How tall a bar is, as a percentage of the plot (0-100). Clamped: no bar escapes its box. */
 export const barHeight = (value: number, max: number): number => {
@@ -127,6 +136,25 @@ export const barStackTotals = (rows: readonly (readonly number[])[], categories:
       return sum + (Number.isFinite(v) && (v as number) > 0 ? (v as number) : 0);
     }, 0)
   );
+
+/**
+ * The segments of ONE stacked category on an axis with a fixed end, as percentages of the plot. The
+ * one that crosses the end is cut there and the ones past it are left out, and so are the empty ones:
+ * the bar has a minimum of 2px, which at the end of a full stack would be drawn outside the plot.
+ */
+export const barStackSegments = (
+  values: readonly number[],
+  max: number
+): { series: number; size: number }[] => {
+  let total = 0;
+  return values
+    .map((value, series) => {
+      const start = barHeight(total, max);
+      total += magnitude(value);
+      return { series, size: Number((barHeight(total, max) - start).toPrecision(12)) };
+    })
+    .filter(({ size }) => size > 0);
+};
 
 /**
  * The total of each SERIES over its categories, for a share of the whole series: a survey question
@@ -291,11 +319,23 @@ export type KapiBarDivergingScale = {
  * A rounded axis around the center. The step is the one `barScale` picks for the LARGER side with
  * `tickCount` steps, and each side is rounded up to it on its own: the sides are not forced to be
  * symmetric, because a mostly positive result would waste half the plot.
+ *
+ * With `end` both sides stop exactly there: the app fixed the axis to compare charts, and with one
+ * side of its own the center would move between them.
  */
 export const barDivergingScale = (
   extent: { negative: number; positive: number },
-  tickCount = 4
+  tickCount = 4,
+  end?: number
 ): KapiBarDivergingScale => {
+  if (end !== undefined) {
+    const side = barScale([], tickCount, end).ticks;
+    const before = side
+      .slice(1)
+      .reverse()
+      .map((tick) => -tick);
+    return { negativeMax: end, positiveMax: end, ticks: [...before, ...side], center: 50 };
+  }
   const negative = magnitude(extent.negative);
   const positive = magnitude(extent.positive);
   const base = barScale([Math.max(negative, positive)], tickCount);
@@ -317,6 +357,14 @@ const percent = (value: number): number => Math.min(100, Math.max(0, value));
 export const barDivergingPosition = (offset: number, scale: KapiBarDivergingScale): number =>
   percent(((scale.negativeMax + finite(offset)) / (scale.negativeMax + scale.positiveMax)) * 100);
 
-/** How long a segment of `size` is, as a percentage of the plot. */
+/** How long a segment of `size` is, as a percentage of the plot. It does not know where it starts. */
 export const barDivergingSize = (size: number, scale: KapiBarDivergingScale): number =>
   percent((finite(size) / (scale.negativeMax + scale.positiveMax)) * 100);
+
+/** How long a segment is INSIDE the plot: on an axis with a fixed end, what goes past it is cut. */
+export const barDivergingVisible = (segment: KapiBarDivergingSegment, scale: KapiBarDivergingScale): number =>
+  Number(
+    (
+      barDivergingPosition(segment.start + segment.size, scale) - barDivergingPosition(segment.start, scale)
+    ).toPrecision(12)
+  );

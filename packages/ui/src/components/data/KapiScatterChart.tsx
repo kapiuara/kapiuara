@@ -143,7 +143,7 @@ export function KapiScatterChart({
     }))
   );
 
-  const summary = chartSummary(text.kindLine, text, shown.length, todos.length, current === "both");
+  const summary = chartSummary(text.kindScatter, text, shown.length, todos.length, current === "both");
 
   return (
     <div

@@ -21,7 +21,7 @@ Out of scope for this feature: the answers one by one, the CSV/XLSX download (th
 ## Tasks
 
 - [x] Q1 S1–S9: types, pure logic, `KapiQuestionnaireResults` and `KapiQuestionResult`, tests, demo screen — delegated (context backstop)
-- [ ] Q2 README, CHANGELOG, version, verification, PR and release 0.5.0 — inline. Publishing needs a valid `NPM_TOKEN` in the repo.
+- [x] Q2 README, CHANGELOG, version, verification, PR and release 0.5.0 — inline. Publishing needs a valid `NPM_TOKEN` in the repo.
 
 ## Log
 
@@ -30,3 +30,4 @@ Out of scope for this feature: the answers one by one, the CSV/XLSX download (th
 - L4: Q1 result. 30 tests RED against empty stubs, then GREEN; the logic tests came after the code. Matrix is a stacked bar per row (table past 8 columns or multiple choice), ranking is a table. To confirm with the consumer: `distribucion` items have the shape of `opciones`, `textos` are strings, `primera` is a count, `invitados` is always a number. ui gaps: `KapiBarChart` has no fixed axis maximum nor ordinal ramp, `KapiHeatmap` no `formatValue`, the clear button of `KapiFilterBar` goes away with the focus.
 - L5 (2026-12-23, consumer session `ucu-3d`, read in its code): the four assumptions hold, with these corrections, all taken: number and date bring one item per distinct value (dozens), and the cut only the values it has; `primera` and `cantidad` count answers, not people; an open survey sends `invitados: 0`; a section's `total` can be null and its `corte: null` is ambiguous (now `"hidden"` vs `null`); each question brings `respuestas` per side; `motivo`/`mensaje` is one per question (the same message on both sides is written once). For its cut summary, date range and filter cap it asked for slots and `disabled` per filter: `cutSummary`, `filterFields`, `disabled`.
 - L3 (assumption): the filters and data are controlled by the app; the components never fetch.
+- L6 (2026-12-23): PR 256 merged; ui 2.54.0, forms 0.4.0 and 0.5.0 published and served by npm (the previous npm token had expired). Consumer notified.

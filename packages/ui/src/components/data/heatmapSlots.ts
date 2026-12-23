@@ -14,6 +14,7 @@ export const HEATMAP_SLOTS = defineSlots("heatmap", {
   colhead: "kapi-heatmap__colhead",
   rowhead: "kapi-heatmap__rowhead",
   cell: "kapi-heatmap__cell",
+  value: "kapi-heatmap__value",
   rowvaluehead: "kapi-heatmap__rowvaluehead",
   rowvalue: "kapi-heatmap__rowvalue",
   legend: "kapi-heatmap__legend",

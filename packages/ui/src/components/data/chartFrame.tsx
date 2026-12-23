@@ -34,6 +34,7 @@ export type KapiChartLabels = {
   kindBars: string;
   kindStackedBars: string;
   kindLine: string;
+  kindScatter: string;
   kindPie: string;
   kindDonut: string;
   /** Resumen de una torta o un anillo; `{slices}` se reemplaza por la cantidad de porciones. */
@@ -63,6 +64,7 @@ export const DEFAULT_CHART_LABELS: KapiChartLabels = {
   kindBars: "Gráfico de barras",
   kindStackedBars: "Gráfico de barras apiladas",
   kindLine: "Gráfico de líneas",
+  kindScatter: "Gráfico de dispersión",
   kindPie: "Gráfico de torta",
   kindDonut: "Gráfico de anillo",
   pieSummary: "{slices} porciones. Cambia a la vista de tabla para leer los valores y los porcentajes.",
@@ -191,6 +193,8 @@ export type KapiChartFrameProps = {
   legendDetail?: ((seriesIndex: number) => ReactNode) | undefined;
   /** Dibuja la leyenda (con más de una serie). @default true */
   legend?: boolean | undefined;
+  /** Color de cada serie, por índice, cuando no es el slot N de la paleta de datos. */
+  colorAt?: ((seriesIndex: number) => string) | undefined;
   /** El plot. Sólo se dibuja en la vista de gráfico. */
   children: ReactNode;
 };
@@ -220,11 +224,14 @@ export const useChartView = (
  */
 export const chartVars = ({
   slot,
+  color,
   x,
   y
 }: {
   /** Índice de la serie, 0-based: elige el slot de la paleta; del 8 en adelante, el de «Otros». */
   slot?: number | undefined;
+  /** Color hecho de tokens, en vez del slot de la paleta (la rampa ordinal de las barras). */
+  color?: string | undefined;
   /** Posición horizontal, en porcentaje del lienzo. */
   x?: number | undefined;
   /** Magnitud o posición vertical, en porcentaje del eje. */
@@ -232,7 +239,7 @@ export const chartVars = ({
 }): CSSProperties =>
   ({
     // Fuera de los ocho slots es el neutro de «Otros» (ver `seriesColor`), nunca un color inventado.
-    ...(slot === undefined ? {} : { "--kapi-chart-slot": seriesColor(slot) }),
+    ...(slot === undefined ? {} : { "--kapi-chart-slot": color ?? seriesColor(slot) }),
     ...(x === undefined ? {} : { "--kapi-chart-x": `${x}%` }),
     ...(y === undefined ? {} : { "--kapi-chart-y": `${y}%` })
   }) as CSSProperties;
@@ -241,13 +248,17 @@ export const chartVars = ({
 export const ChartSwatch = ({
   slots,
   classNames,
-  index
+  index,
+  colorAt
 }: {
   slots: KapiChartFrameSlots;
   classNames?: KapiChartFrameClassNames | undefined;
   /** Índice de la serie, 0-based. */
   index: number;
-}) => <span {...slot(slots, "swatch", classNames)} style={chartVars({ slot: index })} />;
+  colorAt?: KapiChartFrameProps["colorAt"];
+}) => (
+  <span {...slot(slots, "swatch", classNames)} style={chartVars({ slot: index, color: colorAt?.(index) })} />
+);
 
 export const KapiChartFrame = ({
   title,
@@ -265,6 +276,7 @@ export const KapiChartFrame = ({
   classNames,
   legendDetail,
   legend = true,
+  colorAt,
   children
 }: KapiChartFrameProps) => {
   const formatLocale = useKapiFormatLocale();
@@ -291,7 +303,7 @@ export const KapiChartFrame = ({
                 <tr key={row.id}>
                   <th scope="row">
                     <span {...slot(slots, "serie", classNames)}>
-                      <ChartSwatch slots={slots} classNames={classNames} index={row.slot} />
+                      <ChartSwatch slots={slots} classNames={classNames} index={row.slot} colorAt={colorAt} />
                       {row.header}
                     </span>
                   </th>
@@ -304,7 +316,7 @@ export const KapiChartFrame = ({
                 <tr key={s.id}>
                   <th scope="row">
                     <span {...slot(slots, "serie", classNames)}>
-                      <ChartSwatch slots={slots} classNames={classNames} index={n} />
+                      <ChartSwatch slots={slots} classNames={classNames} index={n} colorAt={colorAt} />
                       {s.label}
                     </span>
                   </th>
@@ -357,7 +369,7 @@ export const KapiChartFrame = ({
             <ul {...slot(slots, "legend", classNames)}>
               {series.map((s, n) => (
                 <li key={s.id} {...slot(slots, "legenditem", classNames)}>
-                  <ChartSwatch slots={slots} classNames={classNames} index={n} />
+                  <ChartSwatch slots={slots} classNames={classNames} index={n} colorAt={colorAt} />
                   {s.label}
                   {legendDetail ? <span className="kapi-muted">{legendDetail(n)}</span> : null}
                 </li>
