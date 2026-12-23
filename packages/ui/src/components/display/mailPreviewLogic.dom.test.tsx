@@ -186,8 +186,18 @@ describe("buildMailDocument · unusual ways to ask for an image", () => {
   });
 
   it.each([
+    `content:"/*";background:url(https://evil.example/x.png)`,
+    `content:"@import";background:url(https://evil.example/x.png)`,
+    `content:"@import url(";background:url(https://evil.example/x.png)`,
+    `content:"@font-face{";background:url(https://evil.example/x.png)`
+  ])("a text of the styles does not hide the image after it: %s", (css) => {
+    expect(build(`<style>p{${css}}</style>`).hasRemoteImages).toBe(true);
+  });
+
+  it.each([
+    `<style>@import url("https://evil.example/x.css");p{color:red}</style>`,
+    `<style>@import 'https://evil.example/x.css' screen;p{color:red}</style>`,
     `<style>@import url(https://evil.example/x.css);p{color:red}</style>`,
-    `<style>@font-face{font-family:x;src:url(https://evil.example/x.woff2)}p{color:red}</style>`,
     `<img src="data:image/png;base64,AAAA"><img src="cid:logo"><img src="/logo.png">`
   ])("does not offer images when there are none: %s", (html) => {
     expect(build(html).hasRemoteImages).toBe(false);

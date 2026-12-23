@@ -35,23 +35,24 @@ const NO_DESTINATION = "javascript:void(0)";
 // dejaba la pestaña colgada. Los espacios opcionales van una sola vez, y lo que no se cierra llega al final.
 const REMOTE = /^(?:https?:|[\\/]{2})/i;
 const REMOTE_IN_SRCSET = /(?:^|[\s,])(?:https?:|[\\/]{2})/i;
-const CSS_COMMENT = /\/\*[\s\S]*?(?:\*\/|$)/g;
 const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})\s?|([^]))/gi;
-/** Lo que nombra una dirección sin ser una imagen, y esta vista no carga nunca. */
-const CSS_NOT_IMAGES = /@(?:import|namespace)[^;]*|@font-face[^}]*/gi;
+/** La dirección de un `@import`: no es una imagen y nunca se carga. Sólo ella, no lo que le sigue. */
+const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']?[^"'();{}]*/gi;
 const REMOTE_IN_CSS = /https?:|["'(]\s*[\\/]{2}/i;
 
-/** Si el CSS pide una imagen a la red. Ante la duda dice que sí: sobra un interruptor, no se esconde un pedido. */
+/**
+ * Si el CSS pide una imagen a la red. Ante la duda dice que sí (una fuente remota, un comentario): sobra
+ * un interruptor, no se esconde un pedido.
+ */
 const cssAsksRemote = (css: string): boolean =>
   REMOTE_IN_CSS.test(
     css
-      .replace(CSS_COMMENT, "")
       .replace(CSS_ESCAPE, (_, code: string | undefined, plain: string | undefined) => {
         if (code === undefined) return plain ?? "";
         const point = parseInt(code, 16);
         return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : "";
       })
-      .replace(CSS_NOT_IMAGES, "")
+      .replace(CSS_IMPORT, "")
   );
 const OWN_DARK = /prefers-color-scheme\s*:\s*dark/i;
 
