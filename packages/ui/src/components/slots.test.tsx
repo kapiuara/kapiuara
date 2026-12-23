@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
 import { axe } from "../test/axe";
@@ -82,6 +82,7 @@ import { KapiErrorSummary } from "./feedback/KapiErrorSummary";
 import { KapiSaveStatus } from "./feedback/KapiSaveStatus";
 import { KapiMatrix } from "./inputs/KapiMatrix";
 import { KapiSettingsMatrix } from "./inputs/KapiSettingsMatrix";
+import { KapiBlockEditor } from "./inputs/KapiBlockEditor";
 import { KapiVariableText } from "./inputs/KapiVariableText";
 import { KapiMailPreview } from "./display/KapiMailPreview";
 import { KapiVersionHistory } from "./display/KapiVersionHistory";
@@ -307,6 +308,18 @@ const unArchivo = (name: string) => new File(["x"], name, { type: "image/png" })
 type Fixture = {
   /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
   renders: Array<{ ui: ReactElement; after?: (r: ReturnType<typeof renderKapi>) => Promise<void> | void }>;
+};
+
+const EmptiedBlocks = ({ classNames }: { classNames: Marks<"blockEditor"> }) => {
+  const [blocks, setBlocks] = useState([{ id: "a", type: "line" }]);
+  return (
+    <KapiBlockEditor
+      value={blocks}
+      onChange={setBlocks}
+      types={{ line: { label: "Línea" } }}
+      classNames={classNames}
+    />
+  );
 };
 
 const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
@@ -2273,6 +2286,42 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             classNames={m}
           />
         )
+      }
+    ]
+  }),
+  blockEditor: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiBlockEditor
+            value={[
+              { id: "a", type: "text" },
+              { id: "b", type: "text" }
+            ]}
+            onChange={() => {}}
+            types={{
+              text: {
+                label: "Párrafo",
+                icon: "¶",
+                create: () => ({}),
+                summary: () => "Hola",
+                render: () => "Campos"
+              }
+            }}
+            errors={[{ blockId: "a", message: "Falta el texto" }]}
+            defaultOpenId="a"
+            max={2}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: <EmptiedBlocks classNames={m} />,
+        after: async ({ user, findByRole }) => {
+          await user.click(await findByRole("button", { name: "Más: Línea, bloque 1" }));
+          await user.click(await findByRole("menuitem", { name: "Quitar" }));
+          await findByRole("button", { name: "Deshacer" });
+        }
       }
     ]
   }),

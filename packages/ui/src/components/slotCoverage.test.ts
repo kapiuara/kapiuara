@@ -1443,6 +1443,24 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     saving: "kapi-setmatrix__saving",
     unavailable: "kapi-setmatrix__none"
   },
+  blockEditor: {
+    root: "kapi-blockeditor",
+    list: "kapi-blockeditor__list",
+    item: "kapi-blockeditor__item",
+    header: "kapi-blockeditor__header",
+    title: "kapi-blockeditor__title",
+    icon: "kapi-blockeditor__icon",
+    label: "kapi-blockeditor__label",
+    summary: "kapi-blockeditor__summary",
+    chevron: "kapi-blockeditor__chevron",
+    actions: "kapi-blockeditor__actions",
+    moves: "kapi-blockeditor__moves",
+    error: "kapi-blockeditor__error",
+    body: "kapi-blockeditor__body",
+    removed: "kapi-blockeditor__removed",
+    footer: "kapi-blockeditor__footer",
+    limit: null
+  },
   variableText: {
     root: "kapi-vartext",
     box: "kapi-vartext__box",

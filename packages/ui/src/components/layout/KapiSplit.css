@@ -120,7 +120,8 @@
   }
   /* `stickySide`. Se pega la CELDA y no lo de adentro: con `align-items: start` la celda mide lo mismo
      que su contenido, que no tendría por dónde deslizarse. El tope es 0 porque el relleno del marco
-     (`.kapi-frame__content`, el que scrollea) ya la separa del borde. El alto es lo visible: la
+     (`.kapi-frame__content`, el que scrollea) ya la separa del borde. El alto es lo visible del
+     contenedor que scrollea, que mide `useStickySide`; sin medir (SSR, o si scrollea la ventana) es la
      ventana menos la cabecera, el margen de abajo del marco `inset` y los dos rellenos. Sin cabecera
      fija se descuenta el alto de `KapiAppBar` y su borde; ese respaldo va entre paréntesis porque
      `var()` lo pega como texto y `a - b + c` sumaría en vez de restar. */
@@ -129,9 +130,12 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    max-height: calc(
-      100dvh - var(--kapi-frame-header, (var(--kapi-ctl-h-lg) + var(--kapi-space-8) + 1px)) -
-        var(--kapi-space-6) - 2 * var(--kapi-frame-pad, var(--kapi-space-8))
+    max-height: var(
+      --kapi-split-side-max,
+      calc(
+        100dvh - var(--kapi-frame-header, (var(--kapi-ctl-h-lg) + var(--kapi-space-8) + 1px)) -
+          var(--kapi-space-6) - 2 * var(--kapi-frame-pad, var(--kapi-space-8))
+      )
     );
   }
   .kapi-splitx--sticky > .kapi-splitx > .kapi-splitx-side > * {

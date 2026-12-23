@@ -175,6 +175,7 @@ import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
 import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
 import { MATRIX_SLOTS } from "./inputs/matrixSlots";
 import { SETTINGS_MATRIX_SLOTS } from "./inputs/settingsMatrixSlots";
+import { BLOCK_EDITOR_SLOTS } from "./inputs/blockEditorSlots";
 import { VARIABLE_TEXT_SLOTS } from "./inputs/variableTextSlots";
 import { RANK_LIST_SLOTS } from "./inputs/rankListSlots";
 import { REPEATER_SLOTS } from "./inputs/repeaterSlots";
@@ -324,6 +325,7 @@ export const KAPI_SLOTS = {
   settingsMatrix: SETTINGS_MATRIX_SLOTS.parts,
   mailPreview: MAIL_PREVIEW_SLOTS.parts,
   versionHistory: VERSION_HISTORY_SLOTS.parts,
+  blockEditor: BLOCK_EDITOR_SLOTS.parts,
   variableText: VARIABLE_TEXT_SLOTS.parts,
   rankList: RANK_LIST_SLOTS.parts,
   repeater: REPEATER_SLOTS.parts,

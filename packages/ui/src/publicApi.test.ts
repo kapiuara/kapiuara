@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (223)
+  // Componentes, contextos y constantes con prefijo Kapi (224)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -63,6 +63,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiMatrix",
   "KapiSettingsMatrix",
   "KapiPushNotice",
+  "KapiBlockEditor",
   "KapiVariableText",
   "KapiMailPreview",
   "KapiVersionHistory",
@@ -289,7 +290,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (115)
+  // Textos y valores por defecto (116)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -297,6 +298,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_MATRIX_LABELS",
   "DEFAULT_SETTINGS_MATRIX_LABELS",
   "DEFAULT_PUSH_NOTICE_LABELS",
+  "DEFAULT_BLOCK_EDITOR_LABELS",
   "DEFAULT_VARIABLE_TEXT_LABELS",
   "DEFAULT_MAIL_PREVIEW_LABELS",
   "DEFAULT_VERSION_HISTORY_LABELS",
@@ -615,7 +617,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (951)
+  // Tipos y componentes con prefijo Kapi (960)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -672,6 +674,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPushNoticeProps",
   "KapiPushNoticeStatus",
   "KapiVariable",
+  "KapiBlock",
+  "KapiBlockContext",
+  "KapiBlockEditorClassNames",
+  "KapiBlockEditorLabels",
+  "KapiBlockEditorProps",
+  "KapiBlockError",
+  "KapiBlockFields",
+  "KapiBlockType",
+  "KapiBlockTypes",
   "KapiVariableTextClassNames",
   "KapiVariableTextLabels",
   "KapiVariableTextProps",

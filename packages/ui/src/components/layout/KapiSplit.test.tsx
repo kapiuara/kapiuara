@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiSplit, KapiSplitFallback } from "./KapiSplit";
@@ -202,7 +202,8 @@ describe("KapiSplit stickySide", () => {
   it("pega la columna con un alto tope y scrollea lo de adentro", () => {
     const side = /\.kapi-splitx--sticky > \.kapi-splitx > \.kapi-splitx-side \{([^}]*)\}/.exec(CSS);
     expect(side?.[1]).toMatch(/position: sticky;/);
-    expect(side?.[1]).toMatch(/max-height: calc\(/);
+    // The measured height of the scroller, and the window as the fallback (SSR, a page that scrolls).
+    expect(side?.[1]).toMatch(/max-height: var\(\s*--kapi-split-side-max,\s*calc\(\s*100dvh/);
     const inner = /\.kapi-splitx--sticky > \.kapi-splitx > \.kapi-splitx-side > \* \{([^}]*)\}/.exec(CSS);
     expect(inner?.[1]).toMatch(/overflow-y: auto;/);
   });
@@ -218,6 +219,201 @@ describe("KapiSplit stickySide", () => {
         `@container kapi-split \\(max-width: ${px}px\\) \\{\\s*\\.kapi-splitx--sticky\\.kapi-splitx--below-${name} > \\.kapi-splitx > \\.kapi-splitx-side \\{\\s*position: static;\\s*max-height: none;`
       )
     );
+  });
+});
+
+describe("KapiSplit stickySide inside a scroll container", () => {
+  const MAX = "--kapi-split-side-max";
+  let resized: (() => void)[] = [];
+  const box = (el: Element, top: number, height: number) => {
+    el.getBoundingClientRect = () => ({ top, bottom: top + height, height }) as DOMRect;
+  };
+  const size = (el: Element, sizes: { clientHeight?: number; scrollHeight?: number }) => {
+    for (const [key, value] of Object.entries(sizes))
+      Object.defineProperty(el, key, { configurable: true, value });
+  };
+  /** jsdom has no layout: every `[data-h]` element reports that visible height. */
+  const stubHeights = () => {
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
+      return Number(this.getAttribute("data-h") ?? 0);
+    });
+    // It scrolls unless `data-full` says that everything fits.
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+      return Number(this.getAttribute("data-full") ?? 100_000);
+    });
+    resized = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        cb: () => void;
+        constructor(cb: () => void) {
+          this.cb = cb;
+        }
+        observe() {
+          resized.push(this.cb);
+        }
+        unobserve() {}
+        disconnect() {
+          resized = resized.filter((cb) => cb !== this.cb);
+        }
+      }
+    );
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+  const sideOf = () => screen.getByTestId("s").querySelector<HTMLElement>(".kapi-splitx-side")!;
+  const inMain = (split: React.ReactElement, overflowY: "auto" | "hidden" = "auto") => (
+    <main data-testid="main" data-h="700" style={{ overflowY, paddingTop: 16, paddingBottom: 24 }}>
+      <div style={{ overflowY: "hidden" }}>{split}</div>
+    </main>
+  );
+
+  it("its maximum height is the visible height of that container, without its padding", () => {
+    stubHeights();
+    renderKapi(inMain(<KapiSplit side="Índice" stickySide data-testid="s" />));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("660px");
+  });
+
+  it("follows the container when it changes size, and stops when it is no longer sticky", () => {
+    stubHeights();
+    const { rerender } = renderKapi(inMain(<KapiSplit side="Índice" stickySide data-testid="s" />));
+    screen.getByTestId("main").setAttribute("data-h", "500");
+    act(() => resized.forEach((cb) => cb()));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("460px");
+    rerender(inMain(<KapiSplit side="Índice" data-testid="s" />));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("");
+    expect(resized).toHaveLength(0);
+  });
+
+  it("never exceeds the window, for a container taller than it", () => {
+    stubHeights();
+    renderKapi(
+      <main data-h="5000" style={{ overflowY: "auto" }}>
+        <KapiSplit side="Índice" stickySide data-testid="s" />
+      </main>
+    );
+    expect(sideOf().style.getPropertyValue(MAX)).toBe(`${window.innerHeight}px`);
+  });
+
+  it("a container that does not scroll gives no height: it may be as short as the side itself", () => {
+    stubHeights();
+    renderKapi(inMain(<KapiSplit side="Índice" stickySide data-testid="s" />));
+    const main = screen.getByTestId("main");
+    main.setAttribute("data-full", "700");
+    act(() => resized.forEach((cb) => cb()));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("");
+    // The list of the side finished loading, and now it does.
+    main.removeAttribute("data-full");
+    act(() => resized.forEach((cb) => cb()));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("660px");
+  });
+
+  it("measures the container without its own limit, and keeps where the side was scrolled", () => {
+    stubHeights();
+    renderKapi(
+      inMain(<KapiSplit side={<div data-testid="surface">Índice</div>} stickySide data-testid="s" />)
+    );
+    const surface = screen.getByTestId("surface");
+    surface.scrollTop = 40;
+    const limits: string[] = [];
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => {
+      limits.push(sideOf().style.getPropertyValue(MAX));
+      // The browser clamps it once the limit is off.
+      surface.scrollTop = 0;
+      return 100_000;
+    });
+    act(() => resized.forEach((cb) => cb()));
+    expect(new Set(limits)).toEqual(new Set([""]));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("660px");
+    expect(surface.scrollTop).toBe(40);
+  });
+
+  it("with the window as the scroller the height is still the one of the CSS", () => {
+    stubHeights();
+    renderKapi(inMain(<KapiSplit side="Índice" stickySide data-testid="s" />, "hidden"));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("");
+  });
+
+  it("without stickySide nothing is measured", () => {
+    stubHeights();
+    renderKapi(inMain(<KapiSplit side="Índice" data-testid="s" />));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("");
+    expect(resized).toHaveLength(0);
+  });
+
+  const Items = ({ current, attr }: { current: number; attr: "aria-current" | "aria-selected" }) => (
+    <ul data-testid="list" style={{ overflowY: "auto" }}>
+      {[0, 1, 2, 3].map((n) => (
+        <li key={n} data-testid={`i${n}`} {...{ [attr]: n === current }}>
+          {n}
+        </li>
+      ))}
+    </ul>
+  );
+
+  it.each(["aria-current", "aria-selected"] as const)(
+    "brings the item that becomes the current one (%s) into view, scrolling only the side",
+    async (attr) => {
+      stubHeights();
+      const view = (current: number) =>
+        inMain(<KapiSplit side={<Items current={current} attr={attr} />} stickySide data-testid="s" />);
+      const { rerender } = renderKapi(view(0));
+      const list = screen.getByTestId("list");
+      const main = screen.getByTestId("main");
+      size(list, { clientHeight: 100, scrollHeight: 400 });
+      size(main, { scrollHeight: 4000 });
+      main.scrollTop = 300;
+      box(list, 50, 100);
+      // Drawn at its place minus what the list is scrolled.
+      [0, 1, 2, 3].forEach((n) => {
+        screen.getByTestId(`i${n}`).getBoundingClientRect = () => {
+          const top = 50 + n * 100 - list.scrollTop;
+          return { top, bottom: top + 40, height: 40 } as DOMRect;
+        };
+      });
+      const page = vi.spyOn(Element.prototype, "scrollIntoView");
+
+      rerender(view(3));
+      await vi.waitFor(() => expect(list.scrollTop).toBe(240));
+      rerender(view(1));
+      await vi.waitFor(() => expect(list.scrollTop).toBe(100));
+      expect(main.scrollTop).toBe(300);
+      expect(page).not.toHaveBeenCalled();
+    }
+  );
+
+  it("does not move the side when something else changes, or when the current item is in view", async () => {
+    stubHeights();
+    const view = (current: number, extra = "") =>
+      inMain(
+        <KapiSplit
+          side={
+            <>
+              <Items current={current} attr="aria-current" />
+              {extra}
+            </>
+          }
+          stickySide
+          data-testid="s"
+        />
+      );
+    const { rerender } = renderKapi(view(0));
+    const list = screen.getByTestId("list");
+    size(list, { clientHeight: 100, scrollHeight: 400 });
+    box(list, 50, 100);
+    box(screen.getByTestId("i0"), 0, 40);
+    box(screen.getByTestId("i1"), 60, 40);
+    box(screen.getByTestId("i2"), 200, 40);
+    list.scrollTop = 80;
+    rerender(view(0, "otro"));
+    rerender(view(1, "otro"));
+    // The one that does move it comes after: by then the two before were already handled.
+    await act(async () => {});
+    expect(list.scrollTop).toBe(80);
+    rerender(view(2, "otro"));
+    await vi.waitFor(() => expect(list.scrollTop).toBe(170));
   });
 });
 
