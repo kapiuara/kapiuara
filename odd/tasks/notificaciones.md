@@ -1,0 +1,29 @@
+# Notifications for apps — `@kapiuara/ui` 2.56.0 onwards
+
+Inbox, preferences and template tools that a consumer needs to bring its notifications to the library. Branch `feat/notificaciones` (on top of `feat/armador`), delivery: one release per group. Runner: vitest, only the focused files; visual suite in Docker.
+
+## Specs
+
+Shape rules for all: controlled, no transport, no storage, no institution or product names; every text in `labels`; keyboard and touch; light, dark and 360 px; no `style` needed from the app. Quoted fragments are the consumer's request.
+
+- **S1 One item, two places.** `KapiNotificationList` and `KapiNotificationBell` draw the same internal item from the same type `KapiNotification`. New optional fields: `source` («ícono o color del sistema de origen», with its name), `reason` («"por qué te llega" en texto secundario con enlace») and `actions` («acciones rápidas por ítem (marcar leída, abrir, dejar de recibir) usables con teclado y en táctil»). An existing bell without them does not change.
+- **S2 `KapiNotificationList`.** «Bandeja a página completa (la lista de la campana, en grande)»: «leído/no leído», «agrupada por día» (own headings, `now` for tests), «selección múltiple con KapiBulkBar» (the app draws the bar; the list has `selectedIds` / `defaultSelectedIds` / `onSelectedIdsChange`), «cargar más», «estados vacío/cargando/error» (error with retry). The item is never a link or button that contains other buttons. After loading more, the focus stays in place and the number of new items is announced.
+- **S3 `KapiNotificationBell`.** «pestañas Todas / Sin leer» (opt-in, controlled or not), «acción por ítem, sistema de origen, motivo, y un segundo enlace al pie (Preferencias) además de "Ver todas"». The arrows keep working across items, and the actions of each one are reachable.
+- **S4 `KapiSettingsMatrix`.** «filas = tipos de aviso agrupados por sistema, columnas = canales (campanita, correo, push), celda = interruptor; filas obligatorias bloqueadas con explicación, prender/apagar una columna o un grupo entero, descripción por fila, y en celular cada fila apilada» and «evento x canal con un select en la celda (prioridad), así que convendría celda personalizable». `KapiMatrix` is for answering a survey (radios or checkboxes in a fieldset) and does not change.
+- **S5 `KapiPushNotice`.** «sin activar, activado, bloqueado por el navegador (con cómo desbloquearlo) y no compatible». It receives the state; it never asks for a permission by itself.
+- **S6 `KapiVariableText`.** «insertar {{variable}} desde una lista y verla como ficha dentro del texto, marcando las desconocidas. Valor de entrada y salida: texto plano.»
+- **S7 `KapiMailPreview`.** «HTML aislado, ancho de escritorio y de celular, claro y oscuro, asunto y remitente arriba». Isolated means a sandboxed iframe without scripts.
+- **S8 `KapiVersionHistory`.** «quién, cuándo, ver, comparar (KapiDiff) y restaurar con confirmación», composed from the timeline, the diff and the confirm that exist.
+- **S9 `KapiBlockEditor`.** «Editor de plantillas por bloques (título, párrafo, botón, imagen, separador, espaciador): agregar, reordenar, editar, errores por bloque». The app defines the block types and draws the fields of each one; the component owns the list. It takes the interaction of the questionnaire builder of `@kapiuara/forms`, not its code, which depends on the questionnaire model.
+
+## Tasks
+
+- [ ] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0
+- [ ] N2 settings matrix and push notice: S4, S5 — ui 2.57.0
+- [ ] N3 variables, mail preview and version history: S6–S8 — ui 2.58.0
+- [ ] N4 block editor: S9 — ui 2.59.0
+
+## Log
+
+- L1 (2026-12-23, consumer session, on behalf of the user): asks for eight components for notifications, in the priority order S1–S3, S4, S9, S6, S7, S8, S5, with the fragments quoted above. «No nos frena: el Portal arranca con lo que ya hay y después cambiamos.» «Antes de crear algo nuevo, fijate si alcanza con ampliar uno de esos; vos conocés la librería y decidís la forma.»
+- L2: the block editor goes last because it is the biggest and uses S6 in its text blocks.
