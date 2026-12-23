@@ -71,6 +71,7 @@ export type {
   KapiResultQuestion,
   KapiResultSection,
   KapiResultSectionCounts,
+  KapiResultSectionSide,
   KapiResultTexts,
   KapiScaleResult,
   KapiTextResult

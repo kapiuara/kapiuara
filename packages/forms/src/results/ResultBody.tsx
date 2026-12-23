@@ -14,8 +14,9 @@ import {
 import type { KapiDescriptionItem, KapiTableColumn } from "@kapiuara/ui";
 import type { KapiQuestionnaireResultsLabels } from "./labels";
 import {
+  INITIAL_VALUES,
   matrixShape,
-  nextTextCount,
+  nextShown,
   pairById,
   sidesOfKind,
   stackedLength,
@@ -43,6 +44,44 @@ const AXIS_STEPS = 3;
 const optionText = (option: KapiResultOption | undefined, tx: KapiQuestionnaireResultsLabels): string =>
   option === undefined ? tx.noValue : tx.percentageWithCount(option.percentageText, option.count);
 
+/** Cuántos hay a la vista y el botón que muestra más o vuelve a la lista corta: nunca se va con el foco. */
+const ShownCount = ({
+  text,
+  shown,
+  received,
+  initial,
+  name,
+  onChange,
+  tx
+}: {
+  text: string;
+  shown: number;
+  received: number;
+  initial: number;
+  name: string;
+  onChange: (count: number) => void;
+  tx: KapiQuestionnaireResultsLabels;
+}) => {
+  const action = shown >= received ? tx.showLess : tx.showMore;
+  return (
+    <KapiCluster justify="between">
+      <KapiText size="sm" muted>
+        {text}
+      </KapiText>
+      {received > initial && (
+        <KapiButton
+          size="sm"
+          variant="outline"
+          aria-label={tx.textsAction(action, name)}
+          onClick={() => onChange(nextShown(shown, received, initial))}
+        >
+          {action}
+        </KapiButton>
+      )}
+    </KapiCluster>
+  );
+};
+
 /** Una barra por opción y por lado. El porcentaje es lo que se compara; la cantidad va escrita al lado. */
 const OptionsChart = ({
   sides,
@@ -68,6 +107,36 @@ const OptionsChart = ({
         optionText(paired[categoryIndex]?.values[seriesIndex], tx)
       }
     />
+  );
+};
+
+/**
+ * Las barras de un número o una fecha: hay una por valor distinto, y pueden ser decenas. Se ven las
+ * primeras, en el orden en que llegan, y un botón muestra el resto.
+ */
+const ValuesChart = (props: Shared & { sides: readonly Sided<readonly KapiResultOption[]>[] }) => {
+  const { sides, title, tx } = props;
+  const [count, setCount] = useState(INITIAL_VALUES);
+  const ids = pairById(sides.map((side) => side.data)).map(({ id }) => id);
+  if (ids.length <= INITIAL_VALUES) return <OptionsChart {...props} />;
+  const shown = Math.min(count, ids.length);
+  const visible = new Set(ids.slice(0, shown));
+  return (
+    <>
+      <OptionsChart
+        {...props}
+        sides={sides.map((side) => ({ ...side, data: side.data.filter(({ id }) => visible.has(id)) }))}
+      />
+      <ShownCount
+        text={tx.valuesShown(shown, ids.length)}
+        shown={shown}
+        received={ids.length}
+        initial={INITIAL_VALUES}
+        name={title}
+        onChange={setCount}
+        tx={tx}
+      />
+    </>
   );
 };
 
@@ -214,8 +283,6 @@ const TextList = ({
   const [count, setCount] = useState(initial);
   const received = texts.items.length;
   const shown = Math.min(count, received);
-  // El mismo botón muestra más y vuelve a la lista corta: nunca se va con el foco puesto.
-  const action = shown >= received ? tx.showLess : tx.showMore;
   return (
     <KapiStack density="compact">
       <KapiList divided aria-label={name}>
@@ -227,21 +294,15 @@ const TextList = ({
           </li>
         ))}
       </KapiList>
-      <KapiCluster justify="between">
-        <KapiText size="sm" muted>
-          {tx.textsShown(shown, texts.total)}
-        </KapiText>
-        {received > initial && (
-          <KapiButton
-            size="sm"
-            variant="outline"
-            aria-label={tx.textsAction(action, name)}
-            onClick={() => setCount(nextTextCount(shown, received, initial))}
-          >
-            {action}
-          </KapiButton>
-        )}
-      </KapiCluster>
+      <ShownCount
+        text={tx.textsShown(shown, texts.total)}
+        shown={shown}
+        received={received}
+        initial={initial}
+        name={name}
+        onChange={setCount}
+        tx={tx}
+      />
     </KapiStack>
   );
 };
@@ -313,16 +374,18 @@ export const ResultBody = ({
     case "scale":
     case "number": {
       const own = sidesOfKind(sides, kind);
+      // Una escala trae todos sus puntos, que son pocos; un número, uno por valor distinto.
+      const Chart = kind === "number" ? ValuesChart : OptionsChart;
       return (
         <>
           <Measures {...shared} sides={own} />
-          <OptionsChart {...shared} sides={own.map((side) => ({ ...side, data: side.data.distribution }))} />
+          <Chart {...shared} sides={own.map((side) => ({ ...side, data: side.data.distribution }))} />
         </>
       );
     }
     case "date":
       return (
-        <OptionsChart
+        <ValuesChart
           {...shared}
           sides={sidesOfKind(sides, kind).map((side) => ({ ...side, data: side.data.distribution }))}
         />

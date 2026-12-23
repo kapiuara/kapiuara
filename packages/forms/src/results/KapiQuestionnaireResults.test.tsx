@@ -31,6 +31,67 @@ describe("KapiQuestionnaireResults", () => {
     expect(screen.getByText("Las respuestas nuevas entran cada noche.")).toBeInTheDocument();
   });
 
+  it("S1 · an open survey, without invitations, shows only its answers", () => {
+    const participation = { ...fx.RESULTS.participation, invited: 0, responded: 0, percentage: 0 };
+    renderKapi(<KapiQuestionnaireResults {...base} results={{ ...fx.RESULTS, participation }} />);
+    const block = screen.getByRole("region", { name: "Participación" });
+    expect(within(block).getByText("131")).toBeInTheDocument();
+    expect(within(block).queryByText("Personas invitadas")).not.toBeInTheDocument();
+    expect(within(block).queryByText("Respondieron")).not.toBeInTheDocument();
+  });
+
+  it("S2 · a disabled filter cannot be opened", () => {
+    const filters = fx.RESULTS.filters.map((filter) => ({ ...filter, disabled: filter.id === "turno" }));
+    renderKapi(<KapiQuestionnaireResults {...base} results={{ ...fx.RESULTS, filters }} />);
+    expect(screen.getByRole("combobox", { name: "Turno" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Sede" })).toBeEnabled();
+  });
+
+  it("S2 · the app's own fields share the bar, its count and «Limpiar filtros»", async () => {
+    const onFilterChange = vi.fn();
+    const onClearFilters = vi.fn();
+    const own = {
+      filterFields: <input aria-label="Desde" />,
+      activeFilterFields: 1,
+      onFilterChange,
+      onClearFilters
+    };
+    const { user, rerender } = renderKapi(<KapiQuestionnaireResults {...base} {...own} />);
+    expect(screen.getByRole("textbox", { name: "Desde" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
+    expect(onFilterChange).not.toHaveBeenCalled();
+    rerender(<KapiQuestionnaireResults {...base} {...own} results={{ ...fx.RESULTS, filters: [] }} />);
+    expect(screen.getByRole("textbox", { name: "Desde" })).toBeInTheDocument();
+  });
+
+  it("S4 · the app can name the cut and describe it before the questions", () => {
+    renderKapi(
+      <KapiQuestionnaireResults
+        {...base}
+        filterValue={{ sede: "n" }}
+        cutLabel="Norte, desde marzo"
+        cutSummary={<p>12 respuestas, del 3 al 9 de marzo</p>}
+      />
+    );
+    expect(screen.getByText("Norte, desde marzo · 12 respuestas · 2 no corresponde")).toBeInTheDocument();
+    const summary = screen.getByText("12 respuestas, del 3 al 9 de marzo");
+    const section = screen.getByRole("heading", { name: "Sobre el uso" });
+    expect(summary.compareDocumentPosition(section)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("S6 · hidden counts are not drawn, and the other side keeps its name", () => {
+    const [uso, salas] = fx.RESULTS.sections;
+    if (uso === undefined || salas === undefined) throw new Error("fixture");
+    const sections = [
+      { ...uso, cut: "hidden" as const },
+      { ...salas, total: "hidden" as const, cut: null }
+    ];
+    renderKapi(<KapiQuestionnaireResults {...base} results={{ ...fx.RESULTS, sections }} />);
+    expect(screen.getByText("Total · 120 respuestas")).toBeInTheDocument();
+    expect(screen.queryByText(/210 respuestas/)).not.toBeInTheDocument();
+  });
+
   it("S2 · a filter reports the whole value, and an unavailable option cannot be chosen", async () => {
     const onFilterChange = vi.fn();
     const { user } = renderKapi(

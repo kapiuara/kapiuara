@@ -1,8 +1,8 @@
 import type { Ref } from "react";
-import { KapiAlert, KapiBadge, KapiCard, KapiStack, withLabels } from "@kapiuara/ui";
+import { KapiAlert, KapiBadge, KapiCard, KapiStack, KapiText, withLabels } from "@kapiuara/ui";
 import type { KapiCardTitleElement, KapiLabelsOverride } from "@kapiuara/ui";
 import { DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, type KapiQuestionnaireResultsLabels } from "./labels";
-import { presentKinds, resultSides } from "./questionResultLogic";
+import { absentMessages, presentKinds, resultSides } from "./questionResultLogic";
 import { ResultBody } from "./ResultBody";
 import type { KapiResultQuestion } from "./types";
 
@@ -48,6 +48,11 @@ export const KapiQuestionResult = ({
   const tx = withLabels(DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, labels);
   const sides = resultSides(question, { total: tx.total, cut: cutLabel ?? tx.cut });
   const compared = question.cut !== null;
+  const answers = sides.flatMap(({ side, label, data }) => {
+    if (data.kind === "absent" || data.answers === undefined) return [];
+    const text = tx.answersCount(data.answers);
+    return [{ side, text: compared ? tx.sideOf(label, text) : text }];
+  });
   return (
     <KapiCard
       ref={ref}
@@ -64,6 +69,15 @@ export const KapiQuestionResult = ({
       }
     >
       <KapiStack>
+        {answers.length > 0 && (
+          <KapiStack density="none">
+            {answers.map(({ side, text }) => (
+              <KapiText key={side} size="sm" muted>
+                {text}
+              </KapiText>
+            ))}
+          </KapiStack>
+        )}
         {presentKinds(sides).map((kind) => (
           <ResultBody
             key={kind}
@@ -75,14 +89,11 @@ export const KapiQuestionResult = ({
             tx={tx}
           />
         ))}
-        {sides.map(
-          ({ side, label, data }) =>
-            data.kind === "absent" && (
-              <KapiAlert key={side} tone="neutral" role="none" title={compared ? label : undefined}>
-                {data.message}
-              </KapiAlert>
-            )
-        )}
+        {absentMessages(sides).map(({ side, label, message }) => (
+          <KapiAlert key={side} tone="neutral" role="none" title={label}>
+            {message}
+          </KapiAlert>
+        ))}
       </KapiStack>
     </KapiCard>
   );

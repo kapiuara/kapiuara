@@ -19,4 +19,5 @@ it("canShowCounts hides the counts under the minimum, not the ones at it", () =>
   expect(canShowCounts({ answers: 4, notApplicable: 9 }, 5)).toBe(false);
   expect(canShowCounts({ answers: 5, notApplicable: 0 }, 5)).toBe(true);
   expect(canShowCounts(null, 5)).toBe(false);
+  expect(canShowCounts("hidden", 5)).toBe(false);
 });

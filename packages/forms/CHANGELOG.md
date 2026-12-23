@@ -14,6 +14,9 @@ Todo es aditivo: el modelo, el evaluador, los casos de contrato y el recorrido n
   gráfico.
 - **«No hay suficientes respuestas» es un caso propio** (`kind: "absent"`), por pregunta y por lado:
   no puede llevar cifras, y un corte sin detalle no tapa al total.
+- La app suma lo suyo sin que el paquete conozca sus reglas: campos propios en la barra de filtros
+  (`filterFields`, `activeFilterFields`, `onClearFilters`), el resumen del corte (`cutSummary`), su
+  nombre (`cutLabel`) y sus acciones (`actions`).
 - Los tipos de los datos (`KapiQuestionnaireResultsData` y sus partes) y los textos
   (`DEFAULT_QUESTIONNAIRE_RESULTS_LABELS`, `KapiQuestionnaireResultsLabels`).
 

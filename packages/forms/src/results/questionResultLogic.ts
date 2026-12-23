@@ -37,6 +37,22 @@ export const presentKinds = (sides: readonly Sided<KapiResultDetail>[]): Present
   ...new Set(sides.flatMap(({ data }) => (data.kind === "absent" ? [] : [data.kind])))
 ];
 
+/**
+ * Los mensajes de los lados sin detalle. Si los dos dicen lo mismo va uno solo y sin lado: el motivo
+ * es de la pregunta.
+ */
+export const absentMessages = (
+  sides: readonly Sided<KapiResultDetail>[]
+): { side: ResultSideId; label: string | undefined; message: string }[] => {
+  const all = sides.flatMap(({ side, label, data }) =>
+    data.kind === "absent"
+      ? [{ side, label: sides.length > 1 ? label : undefined, message: data.message }]
+      : []
+  );
+  const [first, second] = all;
+  return first !== undefined && first.message === second?.message ? [{ ...first, label: undefined }] : all;
+};
+
 /** Un ítem con lo que cada lado trae de él; `undefined` si ese lado no lo trae. */
 export type PairedItem<T> = { id: string; label: string; values: (T | undefined)[] };
 
@@ -102,9 +118,12 @@ export const stackedLength = (option: KapiResultOption, row: KapiMatrixResultRow
 /** Una opción de un orden con lo de cada lado. */
 export type RankingRow = PairedItem<KapiRankingResultItem>;
 
-/** Cuántos textos suma cada «Mostrar más». */
-export const TEXTS_STEP = 50;
+/** Cuántos valores distintos de un número o una fecha se ven antes de «Mostrar más». */
+export const INITIAL_VALUES = 12;
 
-/** Cuántos textos se ven después de tocar el botón: más, o la lista corta si ya estaban todos. */
-export const nextTextCount = (shown: number, received: number, initial: number): number =>
-  shown >= received ? initial : Math.min(received, shown + TEXTS_STEP);
+/** Cuántos textos o valores suma cada «Mostrar más». */
+export const SHOW_STEP = 50;
+
+/** Cuántos se ven después de tocar el botón: más, o la lista corta si ya estaban todos. */
+export const nextShown = (shown: number, received: number, initial: number): number =>
+  shown >= received ? initial : Math.min(received, shown + SHOW_STEP);

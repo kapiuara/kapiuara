@@ -29,7 +29,7 @@ export type KapiQuestionnaireResultsLabels = {
 
   /** Marca de una sección que se responde una vez por elemento. */
   repeated: string;
-  /** Cuántas respuestas tuvo una sección, una fila o un lado. */
+  /** Cuántas respuestas tuvo una sección, una pregunta o una fila. */
   answersCount: (count: number) => string;
   /** Cuántas personas marcaron que una sección no les corresponde. */
   notApplicableCount: (count: number) => string;
@@ -38,7 +38,7 @@ export type KapiQuestionnaireResultsLabels = {
 
   /** Un porcentaje, tal como llega, con su cantidad. */
   percentageWithCount: (percentageText: string, count: number) => string;
-  /** Lo que se escribe cuando un lado no trae una opción que el otro sí. */
+  /** Lo que se escribe cuando un lado no trae un valor que el otro sí: ahí nadie lo eligió. */
   noValue: string;
   /** Rótulo del promedio. */
   average: string;
@@ -52,16 +52,18 @@ export type KapiQuestionnaireResultsLabels = {
   rankingOption: string;
   /** Encabezado de la posición promedio en un orden. */
   rankingAverage: string;
-  /** Encabezado de cuántas personas pusieron la opción en primer lugar. */
+  /** Encabezado de cuántas veces la opción quedó en primer lugar. */
   rankingFirst: string;
 
   /** Título de lo que se escribió en «Otro». */
   otherTexts: string;
   /** Cuántos textos hay a la vista y cuántos en total. */
   textsShown: (shown: number, total: number) => string;
-  /** Botón que muestra más textos. */
+  /** Cuántos valores distintos de un número o una fecha hay a la vista y cuántos en total. */
+  valuesShown: (shown: number, total: number) => string;
+  /** Botón que muestra más textos o valores. */
   showMore: string;
-  /** Botón que vuelve a la lista corta de textos. */
+  /** Botón que vuelve a la lista corta. */
   showLess: string;
   /** Nombre accesible de esos botones: el texto del botón y de qué pregunta es. */
   textsAction: (action: string, question: string) => string;
@@ -96,7 +98,7 @@ export const DEFAULT_QUESTIONNAIRE_RESULTS_LABELS: KapiQuestionnaireResultsLabel
   previousVersionsOnly: "Sólo en versiones anteriores",
 
   percentageWithCount: (percentageText, count) => `${percentageText} (${number.format(count)})`,
-  noValue: "Sin dato",
+  noValue: "Sin respuestas",
   average: "Promedio",
   lowest: "Mínimo",
   highest: "Máximo",
@@ -107,6 +109,7 @@ export const DEFAULT_QUESTIONNAIRE_RESULTS_LABELS: KapiQuestionnaireResultsLabel
 
   otherTexts: "Lo que escribieron en «Otro»",
   textsShown: (shown, total) => `${number.format(shown)} de ${counted(total, "respuesta", "respuestas")}`,
+  valuesShown: (shown, total) => `${number.format(shown)} de ${counted(total, "valor", "valores")}`,
   showMore: "Mostrar más",
   showLess: "Mostrar menos",
   textsAction: (action, question) => `${action}: ${question}`

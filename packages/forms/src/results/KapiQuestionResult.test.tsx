@@ -37,6 +37,18 @@ describe("KapiQuestionResult · total and cut (S4)", () => {
     expect(screen.queryByText("Con filtro")).not.toBeInTheDocument();
   });
 
+  it("each side says how many answered the question, under the title", () => {
+    const withAnswers = (detail: KapiResultQuestion["total"], answers: number) =>
+      detail.kind === "absent" ? detail : { ...detail, answers };
+    const cut = fx.yesNo.cut ?? fx.yesNo.total;
+    const question = { ...fx.yesNo, total: withAnswers(fx.yesNo.total, 120) };
+    const { rerender } = show({ ...question, cut: withAnswers(cut, 12) }, "Norte");
+    expect(screen.getByText("Total · 120 respuestas")).toBeInTheDocument();
+    expect(screen.getByText("Norte · 12 respuestas")).toBeInTheDocument();
+    rerender(<KapiQuestionResult question={{ ...question, cut: null }} />);
+    expect(screen.getByText("120 respuestas")).toBeInTheDocument();
+  });
+
   it("an option that only one side has says so instead of drawing a zero", async () => {
     const { user } = show({
       ...fx.yesNo,
@@ -45,7 +57,7 @@ describe("KapiQuestionResult · total and cut (S4)", () => {
     expect(cells(await openTable(user, fx.yesNo.title))[2]).toEqual([
       "Con filtro",
       "≈100 % (12)",
-      "Sin dato"
+      "Sin respuestas"
     ]);
   });
 });
@@ -78,6 +90,29 @@ describe("KapiQuestionResult · by type (S5)", () => {
     show(fx.dated);
     expect(screen.getByRole("group", { name: fx.dated.title })).toHaveTextContent("≈83.3 % (100)");
   });
+
+  it.each(["number", "date"] as const)(
+    "%s: one item per distinct value, so a long distribution opens in parts",
+    async (kind) => {
+      const distribution = Array.from({ length: 30 }, (_, i) => fx.option(`v${i}`, `valor-${i}`, 1, 3.3));
+      const question: KapiResultQuestion = {
+        ...fx.dated,
+        total:
+          kind === "date"
+            ? { kind, distribution }
+            : { kind, distribution, averageText: "15", minimum: 0, maximum: 29 },
+        cut: null
+      };
+      const { user } = show(question);
+      const chart = () => screen.getByRole("group", { name: question.title });
+      expect(chart()).toHaveTextContent("valor-11");
+      expect(chart()).not.toHaveTextContent("valor-12");
+      expect(screen.getByText("12 de 30 valores")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: `Mostrar más: ${question.title}` }));
+      expect(chart()).toHaveTextContent("valor-29");
+      expect(screen.getByRole("button", { name: `Mostrar menos: ${question.title}` })).toHaveFocus();
+    }
+  );
 
   it("matrix: one bar per row and side, with its answers and average", async () => {
     const { user } = show(fx.matrix, "Norte");
@@ -148,6 +183,13 @@ describe("KapiQuestionResult · not enough answers (S6)", () => {
     expect(screen.getByText(question.cut.message)).toBeInTheDocument();
     expect(screen.getByText("Norte")).toBeInTheDocument();
     expect(container).toHaveTextContent(question.total.kind === "text" ? "Comentario 1" : /≈\d/);
+  });
+
+  it("the same message on both sides is written once, without naming a side", () => {
+    const both = fx.absent("minimum", fx.MINIMUM_MESSAGE);
+    show({ ...fx.yesNo, total: both, cut: both }, "Norte");
+    expect(screen.getAllByText(fx.MINIMUM_MESSAGE)).toHaveLength(1);
+    expect(screen.queryByText("Norte")).not.toBeInTheDocument();
   });
 
   it("figures that arrive with an absent detail are never drawn", () => {

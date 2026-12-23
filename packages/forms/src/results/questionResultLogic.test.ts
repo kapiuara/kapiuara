@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   matrixShape,
-  nextTextCount,
+  nextShown,
   pairById,
   presentKinds,
   resultSides,
@@ -80,8 +80,8 @@ it("stackedLength never lets a rounded row pass 100, and leaves a shorter one as
   expect(short.options.map((option) => stackedLength(option, short))).toEqual([20, 30]);
 });
 
-it("nextTextCount adds a step, stops at what arrived and goes back to the short list", () => {
-  expect(nextTextCount(5, 500, 5)).toBe(55);
-  expect(nextTextCount(5, 12, 5)).toBe(12);
-  expect(nextTextCount(12, 12, 5)).toBe(5);
+it("nextShown adds a step, stops at what arrived and goes back to the short list", () => {
+  expect(nextShown(5, 500, 5)).toBe(55);
+  expect(nextShown(5, 12, 5)).toBe(12);
+  expect(nextShown(12, 12, 5)).toBe(5);
 });

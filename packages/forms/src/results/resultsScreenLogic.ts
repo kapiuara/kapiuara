@@ -4,7 +4,8 @@ import type {
   KapiResultFilter,
   KapiResultFilterOption,
   KapiResultFilterValue,
-  KapiResultSectionCounts
+  KapiResultSectionCounts,
+  KapiResultSectionSide
 } from "./types";
 
 /** El valor con un filtro cambiado; `null` lo quita. */
@@ -38,6 +39,6 @@ export const cutLabelOf = (
  * respuestas es justo lo que el «no hay suficientes respuestas» de sus preguntas no dice.
  */
 export const canShowCounts = (
-  counts: KapiResultSectionCounts | null,
+  counts: KapiResultSectionSide | null,
   minimum: number
-): counts is KapiResultSectionCounts => counts !== null && counts.answers >= minimum;
+): counts is KapiResultSectionCounts => counts !== null && counts !== "hidden" && counts.answers >= minimum;

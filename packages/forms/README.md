@@ -873,23 +873,31 @@ const { data, isFetching } = useResultados(filtro); // la app los pide a su API
 - **Porcentajes y promedios se muestran con el texto que llega** (`percentageText`, `averageText`),
   en el gráfico, el globo y la tabla. El número (`percentage`) sólo da el largo de la barra.
 - **Total y corte.** Cada pregunta trae `total` y `cut` (`null` sin filtro). Con los dos, van en el
-  mismo gráfico; una opción que un lado no trae dice «Sin dato». El corte se llama como los valores
-  elegidos («Norte, Mañana»).
+  mismo gráfico; un valor que un lado no trae dice «Sin respuestas». El corte se llama como los
+  valores elegidos («Norte, Mañana») o como diga `cutLabel`. Con `answers` en cada lado, bajo el
+  título va cuántas respuestas tuvo la pregunta.
+- **Encuesta abierta.** Con `participation.invited` en 0 se muestran sólo las respuestas.
 - **Sin detalle.** `{ kind: "absent", reason, message }` es un caso aparte que no puede llevar cifras:
-  se muestra el mensaje tal como llega, y un corte sin detalle no tapa al total. Una sección con
-  menos respuestas que `minimum` tampoco escribe cuántas tuvo. **Lo que no se puede mostrar no se
+  se muestra el mensaje tal como llega, y un corte sin detalle no tapa al total. Con el
+  mismo mensaje en los dos lados se escribe una vez. Las cantidades de una sección que no se pueden
+  mostrar van en `"hidden"`; `cut: null` es sólo «sin filtro». **Lo que no se puede mostrar no se
   manda**: el navegador recibe todo lo que venga en `results`.
 - **Filtros.** Un valor con `available: false` se ve, pero no se puede elegir. `onFilterChange`
-  recibe el valor entero; un filtro sin elegir no tiene clave.
+  recibe el valor entero; un filtro sin elegir no tiene clave. `disabled` apaga un filtro entero (por
+  ejemplo, si ya hay demasiados puestos).
+- **Lo propio de la app.** `filterFields` suma campos a la barra (un rango de fechas), con
+  `activeFilterFields` y `onClearFilters` para que «Limpiar filtros» los cuente y los vacíe.
+  `cutSummary` va antes de las secciones: cuántas respuestas tiene el corte, desde y hasta cuándo.
 - **Mientras carga** (`loading`) los filtros quedan con el foco y las preguntas pasan a esqueleto,
-  para que las cifras de antes no aparezcan con el nombre del filtro nuevo.
+  para que las cifras de antes no aparezcan con el nombre del filtro nuevo. Pásalo en el mismo
+  render en que cambia `filterValue`.
 
 | `kind`    | Para                             | Cómo se dibuja                                                                 |
 | --------- | -------------------------------- | ------------------------------------------------------------------------------ |
 | `options` | Sí o no, opción única y múltiple | Barras; lo escrito en «Otro» (`otherTexts`) va debajo                          |
 | `scale`   | Escala                           | Promedio y barras por punto                                                    |
-| `number`  | Número                           | Promedio, mínimo, máximo y barras por tramo                                    |
-| `date`    | Fecha                            | Barras por período                                                             |
+| `number`  | Número                           | Promedio, mínimo, máximo y una barra por valor; más de 12, con «Mostrar más»   |
+| `date`    | Fecha                            | Una barra por valor; más de 12, con «Mostrar más»                              |
 | `matrix`  | Matriz                           | Una barra partida por fila; con más de 8 columnas o varias por fila, una tabla |
 | `ranking` | Orden                            | Tabla: la mejor posición es la más baja, y en barras parecería la peor         |
 | `text`    | Texto libre                      | Lista con «Mostrar más» y cuántas hay en total                                 |

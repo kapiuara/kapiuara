@@ -26,7 +26,7 @@ import type {
   KapiQuestionnaireResultsData,
   KapiResultFilterValue,
   KapiResultSection,
-  KapiResultSectionCounts
+  KapiResultSectionSide
 } from "./types";
 
 export type KapiQuestionnaireResultsProps = {
@@ -44,6 +44,25 @@ export type KapiQuestionnaireResultsProps = {
    * @default false
    */
   loading?: boolean | undefined;
+  /**
+   * Campos propios de la app en la barra de filtros, como un rango de fechas. Su valor lo guarda la
+   * app; `activeFilterFields` y `onClearFilters` los suman a «Limpiar filtros».
+   */
+  filterFields?: ReactNode;
+  /**
+   * Cuántos de los campos de `filterFields` tienen un valor.
+   * @default 0
+   */
+  activeFilterFields?: number | undefined;
+  /**
+   * Tocaron «Limpiar filtros». Reemplaza a `onFilterChange({})`, para vaciar de una vez los filtros
+   * y los campos propios.
+   */
+  onClearFilters?: (() => void) | undefined;
+  /** El nombre del corte. Sin esto, los valores elegidos («Norte, Mañana») o `labels.cut`. */
+  cutLabel?: string | undefined;
+  /** Lo que la app cuenta del corte (cuántas respuestas, desde y hasta cuándo), antes de las secciones. */
+  cutSummary?: ReactNode;
   /** Acciones de la app, como sus botones de descarga. Cada una, un botón suelto. */
   actions?: ReactNode;
   /**
@@ -79,18 +98,23 @@ const Participation = ({
   return (
     <KapiStack as="section" aria-label={tx.participation}>
       <KapiGrid min="sm">
-        <KapiStat label={tx.invited} value={format(participation.invited)} />
-        <KapiStat
-          label={tx.responded}
-          value={format(participation.responded)}
-          note={
-            <KapiStack density="compact">
-              {participation.percentageText}
-              {/* Decorativa: el porcentaje ya está escrito, y la barra lo anunciaría redondeado. */}
-              <KapiProgress aria-hidden size="sm" value={participation.percentage} />
-            </KapiStack>
-          }
-        />
+        {/* Sin personas invitadas (una encuesta abierta) no hay participación que medir. */}
+        {participation.invited > 0 && (
+          <>
+            <KapiStat label={tx.invited} value={format(participation.invited)} />
+            <KapiStat
+              label={tx.responded}
+              value={format(participation.responded)}
+              note={
+                <KapiStack density="compact">
+                  {participation.percentageText}
+                  {/* Decorativa: el porcentaje ya está escrito, y la barra lo anunciaría redondeado. */}
+                  <KapiProgress aria-hidden size="sm" value={participation.percentage} />
+                </KapiStack>
+              }
+            />
+          </>
+        )}
         <KapiStat
           label={tx.answers}
           value={format(participation.answers)}
@@ -108,25 +132,44 @@ const Filters = ({
   results: { filters },
   filterValue,
   onFilterChange,
+  filterFields,
+  activeFilterFields = 0,
+  onClearFilters,
   actions,
   tx
-}: Pick<KapiQuestionnaireResultsProps, "results" | "filterValue" | "onFilterChange" | "actions"> & {
+}: Pick<
+  KapiQuestionnaireResultsProps,
+  | "results"
+  | "filterValue"
+  | "onFilterChange"
+  | "filterFields"
+  | "activeFilterFields"
+  | "onClearFilters"
+  | "actions"
+> & {
   tx: KapiQuestionnaireResultsLabels;
 }) => {
   const first = useRef<HTMLElement>(null);
-  if (filters.length === 0) return actions ? <KapiCluster justify="end">{actions}</KapiCluster> : null;
+  if (filters.length === 0 && !filterFields)
+    return actions ? <KapiCluster justify="end">{actions}</KapiCluster> : null;
   const clear = () => {
     // El botón de limpiar se va al usarlo: el foco pasa al primer filtro en vez de perderse.
     first.current?.focus();
-    onFilterChange({});
+    if (onClearFilters) onClearFilters();
+    else onFilterChange({});
   };
   return (
-    <KapiFilterBar actions={actions} activeCount={chosenOptions(filters, filterValue).length} onClear={clear}>
+    <KapiFilterBar
+      actions={actions}
+      activeCount={chosenOptions(filters, filterValue).length + activeFilterFields}
+      onClear={clear}
+    >
       {filters.map((filter, i) => (
         <KapiSelect
           key={filter.id}
           ref={i === 0 ? first : undefined}
           label={filter.label}
+          disabled={filter.disabled}
           allOption={tx.allValues}
           options={filter.options.map(({ value, label, available }) => ({
             value,
@@ -137,6 +180,7 @@ const Filters = ({
           onChange={(next) => onFilterChange(withFilter(filterValue, filter.id, next))}
         />
       ))}
+      {filterFields}
     </KapiFilterBar>
   );
 };
@@ -152,7 +196,7 @@ const SectionCounts = ({
   cutLabel: string;
   tx: KapiQuestionnaireResultsLabels;
 }) => {
-  const line = (counts: KapiResultSectionCounts | null, side: string) =>
+  const line = (counts: KapiResultSectionSide | null, side: string) =>
     canShowCounts(counts, minimum) && (
       <KapiText size="sm" muted>
         {[
@@ -197,6 +241,11 @@ export const KapiQuestionnaireResults = ({
   filterValue,
   onFilterChange,
   loading = false,
+  filterFields,
+  activeFilterFields,
+  onClearFilters,
+  cutLabel: ownCutLabel,
+  cutSummary,
   actions,
   sectionLevel = 2,
   initialTexts,
@@ -206,7 +255,7 @@ export const KapiQuestionnaireResults = ({
   id
 }: KapiQuestionnaireResultsProps) => {
   const tx = withLabels(DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, labels);
-  const cutLabel = cutLabelOf(results.filters, filterValue) ?? tx.cut;
+  const cutLabel = ownCutLabel ?? cutLabelOf(results.filters, filterValue) ?? tx.cut;
   return (
     <KapiStack ref={ref} className={className} id={id} density="relaxed">
       <Participation results={results} tx={tx} />
@@ -219,10 +268,14 @@ export const KapiQuestionnaireResults = ({
         results={results}
         filterValue={filterValue}
         onFilterChange={onFilterChange}
+        filterFields={filterFields}
+        activeFilterFields={activeFilterFields}
+        onClearFilters={onClearFilters}
         actions={actions}
         tx={tx}
       />
       <KapiVisuallyHidden role="status">{loading ? tx.loading : ""}</KapiVisuallyHidden>
+      {!loading && cutSummary}
       {loading ? (
         <LoadingQuestions />
       ) : (

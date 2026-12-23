@@ -5,8 +5,8 @@
 // Cada tipo dice en su JSDoc de qué campo en español sale, para una API que los escriba así.
 
 /**
- * Una opción con cuántas personas la eligieron. También es un punto de una escala, un tramo de un
- * número o un período de una fecha. De `opciones[]` y `distribucion[]`.
+ * Una opción con cuántas respuestas tuvo. También es un punto de una escala, o un valor de un número
+ * o de una fecha. De `opciones[]` y `distribucion[]`.
  */
 export type KapiResultOption = {
   /** Id estable: con él se emparejan el total y el corte. De `codigo`. */
@@ -32,6 +32,8 @@ export type KapiResultTexts = {
 /** Sí o no, opción única y opción múltiple. */
 export type KapiOptionsResult = {
   kind: "options";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** De `opciones`. */
   options: readonly KapiResultOption[];
   /** Lo que se escribió en «Otro». De `textos` y `textosTotal`. */
@@ -41,6 +43,8 @@ export type KapiOptionsResult = {
 /** Una escala: su promedio y cuántas respuestas tuvo cada punto. */
 export type KapiScaleResult = {
   kind: "scale";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** El promedio escrito, que se muestra tal como llega. De `promedioTexto`. */
   averageText: string;
   /** El promedio como número. No se dibuja. De `promedio`. */
@@ -52,6 +56,8 @@ export type KapiScaleResult = {
 /** Un número: lo mismo que una escala, más sus extremos. */
 export type KapiNumberResult = {
   kind: "number";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** El promedio escrito, que se muestra tal como llega. De `promedioTexto`. */
   averageText: string;
   /** El promedio como número. No se dibuja. De `promedio`. */
@@ -64,9 +70,11 @@ export type KapiNumberResult = {
   distribution: readonly KapiResultOption[];
 };
 
-/** Una fecha: cuántas respuestas cayeron en cada período. */
+/** Una fecha: cuántas respuestas tuvo cada una. */
 export type KapiDateResult = {
   kind: "date";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** De `distribucion`. */
   distribution: readonly KapiResultOption[];
 };
@@ -90,6 +98,8 @@ export type KapiMatrixResultRow = {
 /** Una matriz: cada fila con el reparto de sus columnas. */
 export type KapiMatrixResult = {
   kind: "matrix";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** De `filas`. */
   rows: readonly KapiMatrixResultRow[];
 };
@@ -104,13 +114,15 @@ export type KapiRankingResultItem = {
   averageText: string;
   /** La posición promedio como número. No se dibuja. De `promedio`. */
   average?: number | undefined;
-  /** Cuántas personas la pusieron en primer lugar. De `primera`. */
+  /** Cuántas veces quedó en primer lugar. De `primera`. */
   first: number;
 };
 
 /** Un orden: la posición promedio de cada opción, en el orden en que llega. */
 export type KapiRankingResult = {
   kind: "ranking";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** De `orden`. */
   items: readonly KapiRankingResultItem[];
 };
@@ -118,6 +130,8 @@ export type KapiRankingResult = {
 /** Texto libre. */
 export type KapiTextResult = {
   kind: "text";
+  /** Cuántas respuestas tuvo la pregunta en este lado; va bajo el título. De `respuestas`. */
+  answers?: number | undefined;
   /** De `textos` y `textosTotal`. */
   texts: KapiResultTexts;
 };
@@ -130,7 +144,8 @@ export type KapiResultAbsenceReason = "minimum" | "no_answers" | "not_applicable
 
 /**
  * Sin detalle. Es un caso aparte, y no un detalle con campos vacíos, para que no pueda llevar
- * ninguna cifra: lo único que se muestra es el mensaje.
+ * ninguna cifra: lo único que se muestra es el mensaje. Con el mismo mensaje en el total y en el
+ * corte, se escribe una sola vez.
  */
 export type KapiAbsentResult = {
   kind: "absent";
@@ -173,6 +188,12 @@ export type KapiResultSectionCounts = {
   notApplicable: number;
 };
 
+/**
+ * Las cantidades de una sección en un lado. `"hidden"`: las hay, pero no se pueden mostrar (no llega
+ * al mínimo). Es distinto de `null` en el corte, que es «sin filtro».
+ */
+export type KapiResultSectionSide = KapiResultSectionCounts | "hidden";
+
 /** Una sección con sus preguntas. De `secciones[]`. */
 export type KapiResultSection = {
   /** Id estable. De `codigo`. */
@@ -181,25 +202,25 @@ export type KapiResultSection = {
   title: string;
   /** Se responde una vez por elemento, así que una persona puede sumar varias respuestas. De `repetida`. */
   repeated?: boolean | undefined;
-  /** De `total`. */
-  total: KapiResultSectionCounts;
-  /** Del filtro; `null` sin filtro. De `corte`. */
-  cut: KapiResultSectionCounts | null;
+  /** De `total`; `"hidden"` si no se puede mostrar. */
+  total: KapiResultSectionSide;
+  /** Del filtro: `null` sin filtro, `"hidden"` si no se puede mostrar. De `corte`. */
+  cut: KapiResultSectionSide | null;
   /** De `preguntas`. */
   questions: readonly KapiResultQuestion[];
 };
 
 /** Cuántas personas respondieron. De `participacion`. */
 export type KapiResultParticipation = {
-  /** De `invitados`. */
+  /** Con 0 (una encuesta abierta, sin invitaciones) sólo se muestran las respuestas. De `invitados`. */
   invited: number;
-  /** De `respondieron`. */
+  /** Cuántas de las personas invitadas respondieron. De `respondieron`. */
   responded: number;
   /** De 0 a 100: sólo da el largo de la barra. De `porcentaje`. */
   percentage: number;
   /** El porcentaje escrito, que se muestra tal como llega. De `porcentajeTexto`. */
   percentageText: string;
-  /** Cuántas respuestas hay. De `respuestas`. */
+  /** Cuántas respuestas hay, también las de quienes no tenían invitación. De `respuestas`. */
   answers: number;
 };
 
@@ -221,6 +242,8 @@ export type KapiResultFilter = {
   label: string;
   /** De `valores`. */
   options: readonly KapiResultFilterOption[];
+  /** El filtro se ve, pero no se puede usar (por ejemplo, ya hay demasiados puestos). @default false */
+  disabled?: boolean | undefined;
 };
 
 /** El valor elegido en cada filtro, por el `id` del filtro. Un filtro sin elegir no tiene clave. */

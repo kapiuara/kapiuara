@@ -5,7 +5,8 @@ import type {
   KapiResultDetail,
   KapiResultFilterValue,
   KapiResultOption,
-  KapiResultQuestion
+  KapiResultQuestion,
+  KapiResultSectionSide
 } from "@kapiuara/forms";
 
 const MINIMUM = 5;
@@ -147,15 +148,23 @@ const USE: Draft[] = [
     id: "visitas",
     title: "¿Cuántas veces viniste en el último mes?",
     detail: ({ people, tilt }) => {
-      const distribution = spread(["0 a 2", "3 a 5", "6 a 10", "Más de 10"], [40, 33, 18, 9], people, tilt);
-      const average = averageOf(distribution) * 2.4;
+      // Un ítem por valor distinto: el corte trae sólo los que tiene.
+      const visits = Array.from({ length: 29 }, (_, i) => i);
+      const every = spread(
+        visits.map(String),
+        visits.map((i) => 1 / (i + 2)),
+        people,
+        tilt
+      );
+      const distribution = every.filter(({ count }) => count > 0);
+      const average = averageOf(every, 0);
       return {
         kind: "number",
         distribution,
         average,
         averageText: decimal.format(average),
-        minimum: 0,
-        maximum: people > 100 ? 28 : 22
+        minimum: Number(distribution[0]?.label),
+        maximum: Number(distribution.at(-1)?.label)
       };
     }
   },
@@ -281,20 +290,22 @@ export const resultsFor = (value: KapiResultFilterValue): KapiQuestionnaireResul
           tilt: chosen.reduce((sum, { tilt }) => sum + tilt, 0) / chosen.length
         };
   const total: Side = { people: TOTAL, tilt: 0 };
+  const answered = (side: Side, detail: KapiResultDetail): KapiResultDetail =>
+    detail.kind === "absent" ? detail : { ...detail, answers: side.people };
   const question = ({ detail, cut: ownCut, ...rest }: Draft): KapiResultQuestion => ({
     ...rest,
-    total: detail(total),
+    total: answered(total, detail(total)),
     cut:
       cut === null
         ? null
         : cut.people < MINIMUM
           ? absent("minimum", "Este grupo tiene menos de 5 respuestas: no se muestra el detalle.")
-          : (ownCut ?? detail(cut))
+          : (ownCut ?? answered(cut, detail(cut)))
   });
-  const counts = (side: Side, times: number, notApplicable: number) => ({
-    answers: side.people * times,
-    notApplicable: Math.round(side.people * notApplicable)
-  });
+  const counts = (side: Side, times: number, notApplicable: number): KapiResultSectionSide =>
+    side.people < MINIMUM
+      ? "hidden"
+      : { answers: side.people * times, notApplicable: Math.round(side.people * notApplicable) };
   return {
     participation: {
       invited: 1240,
