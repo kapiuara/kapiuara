@@ -107,27 +107,29 @@ test("geometría · data/graficos · un valor largo deja lugar para las barras",
   await openRoute(page, { group: "data", section: "graficos" }, "light");
   const chart = page.getByRole("group", { name: "¿Desde dónde respondiste?" });
   for (const ancho of [240, 320, 700]) {
-    const medida = await chart.evaluate(async (el, width) => {
-      const root = el as HTMLElement;
-      root.style.width = `${width}px`;
-      // Con movimiento reducido los cambios de estilo se aplican en el cuadro siguiente.
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      const caja = (selector: string) =>
-        [...root.querySelectorAll(selector)].map((node) => node.getBoundingClientRect());
-      const barras = caja(".kapi-barchart__bar");
-      const valores = caja(".kapi-barchart__value");
-      return {
-        area: caja(".kapi-barchart__bars")[0]!.width,
-        // La tercera es el 100 % y la primera el 14,7 %.
-        proporcion: barras[0]!.width / barras[2]!.width,
-        pisa: Math.max(...valores.map((valor, i) => barras[i]!.right - valor.left)),
-        sale: Math.max(...valores.map((valor) => valor.right)) - root.getBoundingClientRect().right
-      };
-    }, ancho);
-    expect(medida.area, `área de barras a ${ancho}px`).toBeGreaterThan(ancho * 0.15);
-    expect(Math.abs(medida.proporcion - 0.147), `proporción a ${ancho}px`).toBeLessThan(0.01);
-    expect(medida.pisa, `valor sobre su barra a ${ancho}px`).toBeLessThanOrEqual(0);
-    expect(medida.sale, `valor fuera del gráfico a ${ancho}px`).toBeLessThanOrEqual(1);
+    // Las barras tienen una transición de ancho, así que recién cambiado el contenedor se lee la
+    // medida anterior. Se repite hasta que llega la nueva, sin contar cuadros.
+    await expect(async () => {
+      const medida = await chart.evaluate((el, width) => {
+        const root = el as HTMLElement;
+        root.style.width = `${width}px`;
+        const caja = (selector: string) =>
+          [...root.querySelectorAll(selector)].map((node) => node.getBoundingClientRect());
+        const barras = caja(".kapi-barchart__bar");
+        const valores = caja(".kapi-barchart__value");
+        return {
+          area: caja(".kapi-barchart__bars")[0]!.width,
+          // La tercera es el 100 % y la primera el 14,7 %.
+          proporcion: barras[0]!.width / barras[2]!.width,
+          pisa: Math.max(...valores.map((valor, i) => barras[i]!.right - valor.left)),
+          sale: Math.max(...valores.map((valor) => valor.right)) - root.getBoundingClientRect().right
+        };
+      }, ancho);
+      expect(medida.area, `área de barras a ${ancho}px`).toBeGreaterThan(ancho * 0.15);
+      expect(Math.abs(medida.proporcion - 0.147), `proporción a ${ancho}px`).toBeLessThan(0.01);
+      expect(medida.pisa, `valor sobre su barra a ${ancho}px`).toBeLessThanOrEqual(0);
+      expect(medida.sale, `valor fuera del gráfico a ${ancho}px`).toBeLessThanOrEqual(1);
+    }).toPass({ timeout: 10_000 });
   }
 });
 
