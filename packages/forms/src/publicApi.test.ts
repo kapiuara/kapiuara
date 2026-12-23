@@ -42,7 +42,9 @@ const LOGIC_RUNTIME_API = [
   // Ayudantes que un backend o un editor necesitan iguales
   "cleanFormText",
   "isFormDate",
-  "parseFormNumber"
+  "parseFormNumber",
+  // Armador
+  "createBuilderIds"
 ];
 
 /* La raíz reexporta `./logic` y suma el recorrido en React, que necesita `react` y `@kapiuara/ui`. */
@@ -62,7 +64,9 @@ const ROOT_ONLY_RUNTIME_API: string[] = [
   // Resultados
   "KapiQuestionnaireResults",
   "KapiQuestionResult",
-  "DEFAULT_QUESTIONNAIRE_RESULTS_LABELS"
+  "DEFAULT_QUESTIONNAIRE_RESULTS_LABELS",
+  // Armador
+  "KapiQuestionnaireBuilder"
 ];
 
 describe("superficie pública", () => {

@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/forms
 
+## 0.7.0 — 2026-12-23
+
+Todo es aditivo: el modelo, el evaluador, el recorrido y los resultados no cambian.
+
+### Agregado
+
+- **`KapiQuestionnaireBuilder`**: la pantalla para armar un cuestionario, con secciones, preguntas de
+  todos los tipos, opciones, condiciones, índice con buscador, deshacer y rehacer, y vista previa con
+  el recorrido de verdad. Es controlado (`questionnaire`, `onChange`) y no guarda ni publica. Acepta
+  borradores incompletos y dice qué falta en cada pregunta.
+- La app decide qué se ofrece (`types`, `hiddenProperties`, `lists`, `maxConditions`), qué ya no se
+  puede cambiar (`locks`) y le pasa los errores de su API (`errors`), que se ven en su campo.
+- **`createBuilderIds`**, también en `/logic`: los ids que usa el armador si la app no pasa `createId`.
+- `lucide-react` pasa a ser un peer opcional, por los íconos del armador. Ya lo pide `@kapiuara/ui`.
+
 ## 0.6.0 — 2026-12-23
 
 Pide `@kapiuara/ui` 2.55.0. No cambia ningún tipo: la app no toca nada.

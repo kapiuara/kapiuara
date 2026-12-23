@@ -76,3 +76,13 @@ export type {
   KapiScaleResult,
   KapiTextResult
 } from "./results/types";
+export { KapiQuestionnaireBuilder } from "./builder/KapiQuestionnaireBuilder";
+export type {
+  KapiBuilderListOption,
+  KapiBuilderLocale,
+  KapiBuilderPreviewOptions,
+  KapiQuestionnaireBuilderProps
+} from "./builder/builderProps";
+export type { KapiBuilderTypeLabel, KapiQuestionnaireBuilderLabels } from "./builder/labels";
+export type { KapiBuilderProperty } from "./builder/propertiesLogic";
+export type { KapiBuilderConditionTrouble } from "./builder/conditionLogic";

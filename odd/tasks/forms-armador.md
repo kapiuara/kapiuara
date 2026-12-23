@@ -1,0 +1,38 @@
+# forms-armador
+
+Objective: `KapiQuestionnaireBuilder` in `@kapiuara/forms`, to create and edit a `KapiQuestionnaire`. Delivery: its own PR after `graficos-y-detalles`, release forms 0.7.0. Test runner: `pnpm exec vitest run` inside `packages/forms`.
+
+## Specs
+
+Quotes come from the consumer session (`ucu-3d`), which read its current editor. Marked (A) = my assumption.
+
+- S1 Contract with the app: «valor controlado (cuestionario y onChange), errores desde afuera por id y campo, ids generados por la app o con prefijo propio, y lugar para acciones propias. Guardar, conflictos y publicar quedan de nuestro lado.»
+- S2 «Necesitamos elegir qué tipos y propiedades ofrece el armador.» Their API has no: «constant_sum, file, consent, imagen y `fixed` en opciones, mezclar, presets, límites de fecha, `multiple` en matriz, `max` en ranking, ni textos por idioma.» What is not offered is never lost: a property already in the questionnaire survives any edit.
+- S3 Question actions: add, move up/down, duplicate («queda debajo»), take to another section, remove with confirmation. Section: add, move up/down, remove. «El foco acompaña cada movimiento.»
+- S4 Insert anywhere, and move without opening the question. Today: «No se puede insertar en un lugar: siempre al final, y después subir de a uno», «hay que abrirla».
+- S5 Options and rows: «Enter agrega, pegar varias líneas agrega todas»; and they can be reordered (today «no se reordenan»).
+- S6 Properties per type: «Comunes: título, tipo, ayuda, obligatoria, regla. Número: mínimo y máximo. Escala: desde (0 o 1), hasta (2 a 10) y los textos de los extremos. Opción única: opciones, Otro y su texto, desplegable. Opción múltiple: opciones, Otro, mínimo y máximo. Ordenar: opciones. Matriz: filas, y escala u opciones. Sección: título, texto, repetir por una lista (nombre, si se puede saltear y con qué texto), regla. Cambiar el tipo conserva lo que sirve al nuevo.» Plus the rest of the package's own types and properties, for whoever offers them.
+- S7 Conditions, in a question and in a section: «casilla «Mostrar solo en algunos casos», todas/alguna», with a cap given by the app (theirs shows 10), one level. «Cada una: pregunta, comparación según el tipo y valor con el control que corresponde. Solo miran preguntas anteriores; las de una sección repetida, solo desde la misma sección. Si al mover algo una condición queda mirando hacia adelante, se marca el error y no se corrige sola.»
+- S8 «Al quitar algo de lo que dependen condiciones se avisa cuántas y se quitan también.»
+- S9 Locks: «Una pregunta ya publicada no puede cambiar de tipo ni pasar de una sección repetida a una que no lo es (ni al revés)»; «Convendría poder pasar qué preguntas tienen el tipo fijo, con el motivo.» The builder prevents it on screen and shows the reason. Read-only mode for a closed survey.
+- S10 Long surveys: an index, and sections that fold. Today «es una página muy larga, sin índice ni forma de plegar secciones».
+- S11 Undo and redo. Today «Sin deshacer: solo descartar todo».
+- S12 Summary card per question: «número, título, tipo, Obligatoria, Según otra respuesta, N cosas que corregir». One question open at a time. With external errors, the first question with an error opens and its field takes the focus.
+- S13 Preview with the package's own runner, «no guarda nada», and starting from any step. Today: «Para probar una condición hay que ir a la otra pestaña y empezar desde el primer paso.»
+- S14 Package rules: composed with `@kapiuara/ui` only, no CSS here (a gap in ui is reported, not patched), labels in neutral Spanish through the package's mechanism, keyboard and screen reader complete (dragging, if any, is never the only way), no business concept (recipients, dates, permissions, templates, publishing).
+
+## Tasks
+
+- [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
+- [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
+- [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline
+
+## Log
+
+- L1 (2026-12-23, user): «dale hace todo en la libira lo que sea las mejroas lascosas metele a ver».
+- L2: consumer facts: all its types and properties exist in the model. Its API returns errors by position and it translates them to ids. The draft is validated with fewer rules than the publication, so the builder must accept an incomplete questionnaire at any moment.
+- L3 (2026-12-23): B1 done in `packages/forms/src/builder/` (RED 101 failed against stubs, then green). Parent correction, test-first: the copy of a section looks at and quotes its own questions, not the original ones. 104 tests in `src/builder`, tsc and eslint clean. B2 runs next to G2 of `graficos-y-detalles` (disjoint surfaces: `src/results` is G2's).
+- L4 (2026-12-23): B2 done. Parent changes: the «+» goes in the actions of each row (a row of its own doubled the height of the list) and the icons come from `lucide-react`, a new optional peer. Review of the logic commit approved with 5 advisories; the screen commit exceeds the reviewer budget, so an independent verifier covered it in Chrome.
+- L5: the verifier found 7 blockers, all reproduced as tests (RED 19 failed) and fixed in one batch with the advisories: held Backspace, focus lost when correcting an option (root cause in ui: a field without label is wrapped only while it has an error), other languages of an option, the `repeat` lock of a section that repeats, drafts with missing parts, a rejected change coming back, steps wrongly unreachable in the preview. Forms suite: 952 passed.
+- L6 (open, not blocking): an app that applies `onChange` late loses letters of fast typing; repeated question ids are edited by the first one; an error on the scale of a matrix is shown but takes no focus; with `scale.preset` hidden, the range of an NPS question can not be edited; columns → scale → columns drops the columns without asking (undo brings them back); no drag and drop. For ui: keep the wrapper of a field without label, `KapiTextarea rows={1}`, a sticky `KapiToolbar`, `KapiTree searchable`.
+- L7 (2026-12-23): recheck in Chrome: the 7 blockers are fixed, no regression in paste or typing speed. Review of the correction commit approved. Open, not blocking: after several rejected characters the earlier undo steps are gone, and redo offers the rejected text.

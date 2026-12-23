@@ -3,19 +3,21 @@
 Motor de cuestionarios: un **modelo** que se guarda como JSON, un **evaluador puro** que decide qué se
 muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier backend puede correr
 para validar igual, un **recorrido en React** que dibuja el cuestionario con los controles de
-`@kapiuara/ui`, y la **pantalla de resultados**, que dibuja los que ya calculó un servidor. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
+`@kapiuara/ui`, la **pantalla de resultados**, que dibuja los que ya calculó un servidor, y el
+**armador**, donde una persona escribe el cuestionario. No conoce ningún negocio: no sabe quién
+responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.5.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
+> **Estado: 0.7.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
 > repositorio (el archivo no viaja en el paquete publicado).
 
 ## Entradas
 
-| Entrada                 | Qué trae                                            | Necesita                             |
-| ----------------------- | --------------------------------------------------- | ------------------------------------ |
-| `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React. | Nada.                                |
-| `@kapiuara/forms`       | Lo mismo, el recorrido y los resultados, en React.  | `react`, `react-dom`, `@kapiuara/ui` |
+| Entrada                 | Qué trae                                                       | Necesita                                             |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React.            | Nada.                                                |
+| `@kapiuara/forms`       | Lo mismo, el recorrido, los resultados y el armador, en React. | `react`, `react-dom`, `@kapiuara/ui`, `lucide-react` |
 
-Los tres peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
+Los cuatro peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
 un backend en Node o un Server Component la importan sin instalar React. El paquete no tiene
 dependencias de runtime.
 
@@ -908,6 +910,66 @@ const { data, isFetching } = useResultados(filtro); // la app los pide a su API
 `labels` (`KapiQuestionnaireResultsLabels`, sobre `DEFAULT_QUESTIONNAIRE_RESULTS_LABELS`). Todos los
 tipos de los datos son JSON puro, y su JSDoc dice a qué campo corresponde cada uno.
 
+## El armador
+
+`KapiQuestionnaireBuilder` es la pantalla donde se escribe un cuestionario: secciones, preguntas,
+opciones, condiciones y vista previa. Es controlado: recibe el cuestionario y avisa cada cambio. No
+guarda ni publica.
+
+```tsx
+import { useState } from "react";
+import { KapiButton } from "@kapiuara/ui";
+import { KapiQuestionnaireBuilder, type KapiQuestionnaireBuilderError } from "@kapiuara/forms";
+
+const [borrador, setBorrador] = useState(cuestionario);
+const [errores, setErrores] = useState<KapiQuestionnaireBuilderError[]>([]);
+
+const guardar = async () => {
+  setErrores([]); // si vuelven los mismos, se muestran y toman el foco otra vez
+  setErrores(await guardarEnLaApi(borrador));
+};
+
+<KapiQuestionnaireBuilder
+  questionnaire={borrador}
+  onChange={setBorrador}
+  errors={errores}
+  actions={<KapiButton onClick={guardar}>Guardar</KapiButton>}
+/>;
+```
+
+- **Aplica cada cambio en el momento.** `onChange` va directo al estado, y guardar puede demorarse
+  aparte. Si el valor nuevo llega tarde, el armador entiende que la app rechazó el cambio y lo
+  siguiente se escribe sobre el anterior.
+- **El borrador puede estar incompleto.** Cada pregunta dice qué le falta, con las mismas reglas que
+  `validateQuestionnaire`. Antes de publicar, la app llama a esa función.
+- **Deshacer y rehacer** cubren todo, también quitar una sección. Si la app pasa un cuestionario que
+  no salió de `onChange` (lo recargó), el historial empieza de nuevo.
+- **Errores de la API** (`errors`): por pregunta o sección, y campo. Se abre la primera con error y
+  su campo toma el foco. Cada uno se oculta cuando su campo cambia.
+- **Qué se ofrece.** `types` son los tipos disponibles, en orden. `hiddenProperties` esconde
+  propiedades que tu backend no soporta (`"option.fixed"`, `"matrix.multiple"`); si el cuestionario ya
+  trae una, se conserva mientras la pregunta la admita (una matriz con escala no lleva `multiple`). `lists` son las listas por las que se puede repetir una sección: sin
+  ninguna, no se ofrece repetir. `maxConditions` pone un tope a las condiciones de una regla.
+- **Lo que ya no se puede cambiar** (`locks`): por pregunta, `{ fixes: ["type"], reason }` cuando ya
+  tiene respuestas. El motivo se ve en la pantalla.
+- **Ids** (`createId`): sin valor, `createBuilderIds()`. Recibe qué se crea y los ids en uso.
+- **Idiomas** (`locales`): con dos o más se elige en cuál se escribe.
+- **Vista previa** (`preview`): el recorrido de verdad, con las mismas opciones que usa tu app
+  (`mode`, `questionSurface`, `renderQuestion`). Se puede probar desde cualquier pregunta: si depende
+  de otra respuesta, la completa y lo dice.
+- **`readOnly`** deja recorrer y probar, sin cambiar nada.
+
+| Tecla                                 | Dónde         | Qué hace             |
+| ------------------------------------- | ------------- | -------------------- |
+| Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z y Ctrl+Y | En el armador | Deshacer y rehacer   |
+| Enter                                 | En una opción | Agrega otra debajo   |
+| Alt+↑ y Alt+↓                         | En una opción | La mueve             |
+| Retroceso                             | Opción vacía  | La quita             |
+| Pegar varias líneas                   | En una opción | Agrega una por línea |
+
+Los textos se cambian con `labels` (`KapiQuestionnaireBuilderLabels`); en los que son una tabla
+(`types`, `operators`) va la tabla entera. En la demo, `?vista=armador`.
+
 ## Casos de contrato
 
 `testdata/logic/*.json` es la tabla de casos que fija todo lo de arriba: 155 casos con un
@@ -921,6 +983,7 @@ y las reglas que fijan están en [`testdata/logic/README.md`](./testdata/logic/R
 - Matriz de doble escala, campos calculados y cuotas.
 - Un lenguaje de expresiones en las reglas o en las plantillas.
 - Subir archivos, guardar respuestas, autenticar a quien responde: lo hace la app.
+- En el armador: arrastrar preguntas, y guardar, publicar o resolver que dos personas editen a la vez.
 - Calcular estadísticas: los [resultados](#los-resultados) llegan hechos y el paquete los dibuja.
 - Cruzar dos preguntas, ver las respuestas de a una y descargar los resultados: lo hace la app.
 - Revisar `accept` contra el archivo: el evaluador no recibe el tipo del archivo.
