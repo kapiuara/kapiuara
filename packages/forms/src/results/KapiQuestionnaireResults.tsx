@@ -152,8 +152,9 @@ const Filters = ({
   const first = useRef<HTMLElement>(null);
   if (filters.length === 0 && !filterFields)
     return actions ? <KapiCluster justify="end">{actions}</KapiCluster> : null;
+  const firstEnabled = filters.findIndex((filter) => !filter.disabled);
   const clear = () => {
-    // El botón de limpiar se va al usarlo: el foco pasa al primer filtro en vez de perderse.
+    // El botón de limpiar se va al usarlo: el foco pasa al primer filtro habilitado en vez de perderse.
     first.current?.focus();
     if (onClearFilters) onClearFilters();
     else onFilterChange({});
@@ -167,7 +168,7 @@ const Filters = ({
       {filters.map((filter, i) => (
         <KapiSelect
           key={filter.id}
-          ref={i === 0 ? first : undefined}
+          ref={i === firstEnabled ? first : undefined}
           label={filter.label}
           disabled={filter.disabled}
           allOption={tx.allValues}

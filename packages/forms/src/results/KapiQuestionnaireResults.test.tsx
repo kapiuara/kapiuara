@@ -47,6 +47,19 @@ describe("KapiQuestionnaireResults", () => {
     expect(screen.getByRole("combobox", { name: "Sede" })).toBeEnabled();
   });
 
+  it("S2 · clearing skips a disabled filter when it moves the focus", async () => {
+    const filters = fx.RESULTS.filters.map((filter) => ({ ...filter, disabled: filter.id === "sede" }));
+    const { user } = renderKapi(
+      <KapiQuestionnaireResults
+        {...base}
+        results={{ ...fx.RESULTS, filters }}
+        filterValue={{ turno: "m" }}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(screen.getByRole("combobox", { name: "Turno" })).toHaveFocus();
+  });
+
   it("S2 · the app's own fields share the bar, its count and «Limpiar filtros»", async () => {
     const onFilterChange = vi.fn();
     const onClearFilters = vi.fn();
