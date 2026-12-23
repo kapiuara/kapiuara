@@ -174,9 +174,11 @@ import { SURVEY_SCALE_SLOTS } from "./inputs/surveyScaleSlots";
 import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
 import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
 import { MATRIX_SLOTS } from "./inputs/matrixSlots";
+import { SETTINGS_MATRIX_SLOTS } from "./inputs/settingsMatrixSlots";
 import { RANK_LIST_SLOTS } from "./inputs/rankListSlots";
 import { REPEATER_SLOTS } from "./inputs/repeaterSlots";
 import { CONSTANT_SUM_SLOTS } from "./inputs/constantSumSlots";
+import { PUSH_NOTICE_SLOTS } from "./feedback/pushNoticeSlots";
 import { SAVE_STATUS_SLOTS } from "./feedback/saveStatusSlots";
 import { SEARCH_CHIP_SLOTS } from "./inputs/searchChipSlots";
 import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
@@ -316,9 +318,11 @@ export const KAPI_SLOTS = {
   choiceList: CHOICE_LIST_SLOTS.parts,
   errorSummary: ERROR_SUMMARY_SLOTS.parts,
   matrix: MATRIX_SLOTS.parts,
+  settingsMatrix: SETTINGS_MATRIX_SLOTS.parts,
   rankList: RANK_LIST_SLOTS.parts,
   repeater: REPEATER_SLOTS.parts,
   constantSum: CONSTANT_SUM_SLOTS.parts,
+  pushNotice: PUSH_NOTICE_SLOTS.parts,
   saveStatus: SAVE_STATUS_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,
   segmented: SEGMENTED_SLOTS.parts,

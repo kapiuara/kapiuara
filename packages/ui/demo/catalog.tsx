@@ -33,11 +33,13 @@ const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
 const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorDemo");
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
 const SurveyDemo = view(() => import("./views/SurveyDemo"), "SurveyDemo");
+const SettingsMatrixDemo = view(() => import("./views/SettingsMatrixDemo"), "SettingsMatrixDemo");
 const SurveyGridsDemo = view(() => import("./views/SurveyGridsDemo"), "SurveyGridsDemo");
 const FormRowsDemo = view(() => import("./views/FormRowsDemo"), "FormRowsDemo");
 const DialogsDemo = view(() => import("./views/DialogsDemo"), "DialogsDemo");
 const SplitModalDemo = view(() => import("./views/SplitModalDemo"), "SplitModalDemo");
 const PopoversDemo = view(() => import("./views/PopoversDemo"), "PopoversDemo");
+const PushNoticeDemo = view(() => import("./views/PushNoticeDemo"), "PushNoticeDemo");
 const ToastsAlertsDemo = view(() => import("./views/FeedbackDemo"), "ToastsAlertsDemo");
 const SkeletonDemo = view(() => import("./views/FeedbackDemo"), "SkeletonDemo");
 const CountdownDemo = view(() => import("./views/FeedbackDemo"), "CountdownDemo");
@@ -165,6 +167,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "grupo", label: "Grupo de inputs", render: () => <InputGroupDemo /> },
       { id: "encuesta", label: "Encuesta", render: () => <SurveyDemo /> },
       { id: "encuesta-grillas", label: "Encuesta · grillas", render: () => <SurveyGridsDemo /> },
+      { id: "matriz-preferencias", label: "Matriz de preferencias", render: () => <SettingsMatrixDemo /> },
       { id: "filas-repetibles", label: "Filas repetibles", render: () => <FormRowsDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },
@@ -265,7 +268,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tour", label: "Tour guiado", render: () => <TourDemo /> },
       { id: "progress", label: "Progress", render: () => <ProgressDemo /> },
       { id: "empty", label: "Estado vacío", render: () => <EmptyDemo /> },
-      { id: "sin-conexion", label: "Sin conexión", render: () => <OfflineDemo /> }
+      { id: "sin-conexion", label: "Sin conexión", render: () => <OfflineDemo /> },
+      { id: "notificaciones-push", label: "Notificaciones push", render: () => <PushNoticeDemo /> }
     ]
   },
   {

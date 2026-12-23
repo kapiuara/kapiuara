@@ -89,6 +89,13 @@ export type {
   KapiCountdownUnitForms,
   KapiCountdownTone
 } from "./countdownLogic";
+export { DEFAULT_PUSH_NOTICE_LABELS, KapiPushNotice } from "./KapiPushNotice";
+export type {
+  KapiPushNoticeClassNames,
+  KapiPushNoticeLabels,
+  KapiPushNoticeProps,
+  KapiPushNoticeStatus
+} from "./KapiPushNotice";
 export { DEFAULT_SAVE_STATUS_LABELS, KapiSaveStatus } from "./KapiSaveStatus";
 export type {
   KapiSaveStatusClassNames,

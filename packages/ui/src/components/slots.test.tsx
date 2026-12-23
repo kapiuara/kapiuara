@@ -81,6 +81,8 @@ import { KAPI_CHOICE_OTHER } from "./inputs/choiceListLogic";
 import { KapiErrorSummary } from "./feedback/KapiErrorSummary";
 import { KapiSaveStatus } from "./feedback/KapiSaveStatus";
 import { KapiMatrix } from "./inputs/KapiMatrix";
+import { KapiSettingsMatrix } from "./inputs/KapiSettingsMatrix";
+import { KapiPushNotice } from "./feedback/KapiPushNotice";
 import { KapiRankList } from "./inputs/KapiRankList";
 import { KapiConstantSum } from "./inputs/KapiConstantSum";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
@@ -2245,6 +2247,34 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         )
       }
     ]
+  }),
+  settingsMatrix: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiSettingsMatrix
+            rows={[
+              { id: "a", label: "Pedido listo", description: "Para retirar", group: "g", unavailable: ["y"] },
+              { id: "b", label: "Comprobante", group: "g", locked: true },
+              { id: "c", label: "Entrega", group: "g" }
+            ]}
+            columns={[
+              { id: "x", label: "Correo", description: "Una vez por día" },
+              { id: "y", label: "Push" }
+            ]}
+            groups={[{ id: "g", label: "Pedidos", description: "Compras" }]}
+            saving={[{ rowId: "a", columnId: "x" }]}
+            renderCell={({ row, column }) =>
+              row.id === "c" && column.id === "y" ? <button type="button">Elegir</button> : undefined
+            }
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  pushNotice: (m) => ({
+    renders: [{ ui: <KapiPushNotice status="blocked" error="Sin conexión." classNames={m} /> }]
   }),
   repeater: (m) => ({
     renders: [

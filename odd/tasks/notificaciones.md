@@ -19,7 +19,7 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 ## Tasks
 
 - [x] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0 — PR 259
-- [ ] N2 settings matrix and push notice: S4, S5 — ui 2.57.0
+- [x] N2 settings matrix and push notice: S4, S5 — delegated (context backstop) — ui 2.57.0
 - [ ] N3 variables, mail preview and version history: S6–S8 — ui 2.58.0
 - [ ] N4 block editor: S9 — ui 2.59.0
 
@@ -30,3 +30,4 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 - L3 (2026-12-23, consumer session; its own proposal, the user has not reviewed it): data shapes. Notice: `{ id, title, description, date, read, href, source: { id, label }, reason }`, plus the date already written by the API. Preference row: `{ id, label, description, group, locked, lockedReason, values: { campana, correo, push } }`; a second kind of row («Novedades») has «un interruptor general por fila y, solo si está prendido, los canales». «"Dejar de recibir" actúa al instante, sin confirmar, con aviso y Deshacer. En los obligatorios la acción no aparece.» Variable: `{ name, label, group, example, required }`. S1, S4 and S6 were updated.
 - L4 (2026-12-23): N1 written (RED: 17 bell tests; the list and logic files could not import their modules). 555 visual checks pass, no baseline of the existing bell moved, `check:package` green on 2.56.0. Known: «Marcar todas como leídas» keeps its small touch height; the sticky `KapiBulkBar` can cover the focused item on a phone.
 - L5 (2026-12-23): native review of the N1 commit approved with 5 advisories, all fixed. Three with a test seen failing first (retry followed only with `retrying`; pages left with an empty list; focus after the retry above goes away) and two of readability (explicit `row`, README example). 601 focused tests pass.
+- L6 (2026-12-23): ui 2.56.0 on npm. N2 written (RED: 43 of 44 tests against empty stubs). 561 visual checks pass, no existing component moved. The gzip ceiling of `kapi.css` goes from 61,000 to 63,600 (measured 61,770). Consumer: the preferences matrix is what unblocks it the most.

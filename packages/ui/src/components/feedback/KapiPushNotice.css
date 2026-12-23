@@ -1,0 +1,25 @@
+/* KapiPushNotice: la caja es la de KapiAlert; acá sólo se separan los renglones del mensaje. */
+.kapi {
+  .kapi-pushnotice {
+    min-width: 0;
+  }
+  .kapi-pushnotice:focus {
+    outline: none;
+  }
+  .kapi-pushnotice__desc,
+  .kapi-pushnotice__help,
+  .kapi-pushnotice__error {
+    overflow-wrap: anywhere;
+  }
+  .kapi-pushnotice__help,
+  .kapi-pushnotice__error {
+    margin-top: var(--kapi-space-3);
+  }
+  .kapi-pushnotice__help :is(ol, ul) {
+    margin: 0;
+    padding-inline-start: var(--kapi-space-9);
+  }
+  .kapi-pushnotice__error {
+    color: var(--kapi-danger);
+  }
+}
