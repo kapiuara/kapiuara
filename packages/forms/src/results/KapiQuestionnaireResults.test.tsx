@@ -50,11 +50,7 @@ describe("KapiQuestionnaireResults", () => {
   it("S2 · clearing skips a disabled filter when it moves the focus", async () => {
     const filters = fx.RESULTS.filters.map((filter) => ({ ...filter, disabled: filter.id === "sede" }));
     const { user } = renderKapi(
-      <KapiQuestionnaireResults
-        {...base}
-        results={{ ...fx.RESULTS, filters }}
-        filterValue={{ turno: "m" }}
-      />
+      <KapiQuestionnaireResults {...base} results={{ ...fx.RESULTS, filters }} filterValue={{ turno: "m" }} />
     );
     await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
     expect(screen.getByRole("combobox", { name: "Turno" })).toHaveFocus();
