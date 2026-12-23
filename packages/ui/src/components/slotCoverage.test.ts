@@ -85,6 +85,8 @@ const PENDING_BLOCKS: readonly string[] = [];
  * motivo. Un wrapper estructural o un texto sólo para lectores de pantalla no es un slot.
  */
 const NOT_A_SLOT: Readonly<Record<string, string>> = {
+  "kapi-barchart__room":
+    "sizer invisible de los valores de un gráfico acostado: repite sus textos sin alto para que la grilla les reserve lugar. No se ve ni se lee; la marca visible es `value`",
   "kapi-barchart__valuebox":
     "caja de posición de la etiqueta de valor de una barra horizontal (la mantiene dentro del trazado); lo que se retoca es la etiqueta",
   "kapi-launcher__state":
@@ -1015,6 +1017,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     colhead: "kapi-heatmap__colhead",
     rowhead: "kapi-heatmap__rowhead",
     cell: "kapi-heatmap__cell",
+    value: "kapi-heatmap__value",
     rowvaluehead: "kapi-heatmap__rowvaluehead",
     rowvalue: "kapi-heatmap__rowvalue",
     legend: "kapi-heatmap__legend",

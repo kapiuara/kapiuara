@@ -27,6 +27,36 @@ const CINCO: KapiBarChartSeries[] = [
   { id: "com", label: "Comunicación", values: [180, 75, 55] }
 ];
 
+/* Porcentajes ya redondeados: la primera fila suma 100,1. */
+const PREGUNTAS = ["La página es clara", "Encontré lo que buscaba", "Volvería a usarla"];
+const ACUERDO: KapiBarChartSeries[] = [
+  { id: "1", label: "Muy en desacuerdo", values: [5.3, 12.5, 7.5] },
+  { id: "2", label: "En desacuerdo", values: [10.5, 17.5, 10] },
+  { id: "3", label: "Neutral", values: [15.8, 20, 12.5] },
+  { id: "4", label: "De acuerdo", values: [36.9, 30, 27.5] },
+  { id: "5", label: "Muy de acuerdo", values: [31.6, 20, 42.5] }
+];
+const PASOS_8: KapiBarChartSeries[] = Array.from({ length: 8 }, (_, i) => ({
+  id: `p${i + 1}`,
+  label: `Paso ${i + 1}`,
+  values: [12.5]
+}));
+
+const NOTAS = Array.from({ length: 11 }, (_, i) => String(i));
+const RESPUESTAS = [0, 0, 1, 0, 2, 3, 4, 8, 12, 7, 3];
+const NOTA: KapiBarChartSeries[] = [
+  { id: "total", label: "Total", values: RESPUESTAS.map((n) => n * 2.5) },
+  { id: "centro", label: "Centro", values: [0, 0, 0, 0, 0, 8.3, 8.3, 16.7, 33.3, 25, 8.4] }
+];
+const LARGAS = [
+  "Desde una computadora",
+  "Desde el teléfono, con la aplicación que instalé para hacer los trámites",
+  "Otro"
+];
+const DESDE: KapiBarChartSeries[] = [{ id: "total", label: "Total", values: [14.7, 85.3, 100] }];
+
+const decimal = (n: number) => `${n.toFixed(1).replace(".", ",")} %`;
+
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const PASOS = [1, 2, 3, 4, 5] as const;
 
@@ -124,6 +154,76 @@ export const ChartsDemo = () => (
         adyacentes se verifican bajo daltonismo en el gate de <code className="kapi-code">pnpm check</code>.
       </p>
       <Paleta />
+    </DemoCard>
+
+    <DemoCard title="Los pasos de una escala, con el eje hasta 100">
+      <p className="kapi-muted chd-note">
+        Con <code className="kapi-code">palette="ordinal"</code> las series son un solo matiz que se aleja del
+        fondo en cada paso, así el orden se lee sin mirar la leyenda. Con{" "}
+        <code className="kapi-code">max</code> el eje termina donde dices: la primera fila suma 100,1 por el
+        redondeo y no lo estira hasta 150.
+      </p>
+      <KapiBarChart
+        title="Acuerdo por afirmación"
+        categories={PREGUNTAS}
+        series={ACUERDO}
+        palette="ordinal"
+        max={100}
+        horizontal
+        stacked
+        values="all"
+        unit={(n) => `${n} %`}
+      />
+      <KapiBarChart
+        title="Las mismas respuestas, desde el centro"
+        categories={PREGUNTAS}
+        series={ACUERDO}
+        palette="ordinal"
+        max={100}
+        tickCount={2}
+        diverging
+        values="all"
+        unit={(n) => `${n} %`}
+      />
+      <KapiBarChart
+        title="Ocho pasos, el máximo"
+        categories={["Escala"]}
+        series={PASOS_8}
+        palette="ordinal"
+        max={100}
+        horizontal
+        stacked
+      />
+    </DemoCard>
+
+    <DemoCard title="Etiquetas cortas y valores enteros">
+      <p className="kapi-muted chd-note">
+        Acostado, el valor va siempre después de la barra: el gráfico le guarda lugar al más largo. Con{" "}
+        <code className="kapi-code">fitLabels</code> la columna de las categorías se ajusta a la etiqueta más
+        larga, hasta <code className="kapi-code">labelWidth</code>.
+      </p>
+      <KapiBarChart
+        title="¿Cuánto la recomendarías?"
+        categories={NOTAS}
+        series={NOTA}
+        horizontal
+        fitLabels
+        values="all"
+        unit={(n) => `${n} %`}
+        formatValue={(value) => `${decimal(value)} (${Math.round(value * 0.4)})`}
+      />
+      <KapiBarChart
+        title="¿Desde dónde respondiste?"
+        categories={LARGAS}
+        series={DESDE}
+        max={100}
+        horizontal
+        fitLabels
+        values="all"
+        axisLabel="Porcentaje de respuestas"
+        unit={(n) => `${n} %`}
+        formatValue={(value) => `${decimal(value)} (157)`}
+      />
     </DemoCard>
   </DemoPage>
 );

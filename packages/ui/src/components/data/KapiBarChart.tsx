@@ -16,6 +16,7 @@ import {
   type KapiChartView
 } from "./chartFrame";
 import {
+  barAxisEnd,
   barHeight,
   barCategoryOrder,
   barDivergingExtent,
@@ -24,8 +25,10 @@ import {
   barDivergingSegments,
   barDivergingSize,
   barDivergingSplit,
+  barDivergingVisible,
   barScale,
   barSeriesTotals,
+  barStackSegments,
   barStackTotals,
   barTickLabel,
   barValueLabelPredicate,
@@ -33,6 +36,7 @@ import {
   type KapiBarSort,
   type KapiBarValueLabels
 } from "./barChartLogic";
+import { ordinalSeriesColor } from "./barOrdinalLogic";
 import "./KapiBarChart.css";
 import { slot } from "../slotsLogic";
 import type { KapiClassNames } from "../slotCatalog";
@@ -72,6 +76,9 @@ export type KapiBarChartValueContext = {
   seriesTotal: number;
 };
 
+/** De dónde salen los colores de las series: la paleta de datos, o una rampa para los pasos de una escala. */
+export type KapiBarPalette = "categorical" | "ordinal";
+
 /**
  * Clases por parte del gráfico de barras: `classNames={{ plot: "mi-clase" }}`. Se SUMAN a las propias.
  * Incluye las partes que dibuja la cáscara compartida (`head`, `title`, `legend`…), una vez por gráfico.
@@ -84,12 +91,27 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   /** Series a dibujar. El color sale del slot N de la paleta de datos, en orden y sin ciclar. */
   series: readonly KapiBarChartSeries[];
   /**
+   * Los colores de las series. `categorical` usa los ocho slots de la paleta de datos, que sólo se
+   * distinguen entre sí. `ordinal` es para series que son los pasos de una escala («Muy en
+   * desacuerdo» … «Muy de acuerdo»), en el orden de `series`: un solo matiz, el del acento, que se
+   * aleja del fondo en cada paso, así el orden se lee sin mirar la leyenda. @default "categorical"
+   */
+  palette?: KapiBarPalette | undefined;
+  /**
    * Título visible. Sin título hay que pasar `aria-label`: un gráfico sin nombre no se puede
    * anunciar ni encontrar.
    */
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
   tickCount?: number | undefined;
+  /**
+   * Dónde termina el eje de valores. Sin esto sale del mayor valor, redondeado hacia arriba; pasarlo
+   * sirve para un porcentaje, que siempre termina en 100 aunque sus partes redondeadas sumen 100,1, y
+   * para que dos gráficos compartan la escala. Lo que se pasa del final se corta en el borde, y el
+   * texto sigue diciendo el valor. Con `diverging` es el final de cada lado. Un valor que no es mayor
+   * que cero se ignora.
+   */
+  max?: number | undefined;
   /**
    * Dibuja las barras acostadas, de izquierda a derecha, con las categorías en el eje vertical.
    * Es la forma de comparar partes cuando los nombres son largos o hay muchas: en vertical las
@@ -165,6 +187,12 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * del gráfico. No hace nada en vertical. @default 136
    */
   labelWidth?: number | string | undefined;
+  /**
+   * Ajusta esa columna a la etiqueta más larga, con `labelWidth` como máximo: con «0» a «10» queda
+   * angosta y el lugar es para las barras; una etiqueta larga sigue en otra línea. No hace nada en
+   * vertical. @default false
+   */
+  fitLabels?: boolean | undefined;
   /** Nombre del eje de valores («Cantidad de respuestas»), escrito junto al eje. Sin esto no se dibuja nada. */
   axisLabel?: ReactNode;
   /**
@@ -201,7 +229,9 @@ export function KapiBarChart({
   categories,
   series,
   title,
+  palette = "categorical",
   tickCount = 4,
+  max: maxProp,
   horizontal: horizontalProp = false,
   sort = "none",
   stacked: stackedProp = false,
@@ -210,6 +240,7 @@ export function KapiBarChart({
   unit,
   formatValue,
   labelWidth,
+  fitLabels = false,
   axisLabel,
   view,
   defaultView = "chart",
@@ -247,7 +278,9 @@ export function KapiBarChart({
   // Apilado el eje llega a la suma por categoría: con el mayor valor suelto, la pila más alta se
   // saldría del plot.
   const escala = stacked ? barStackTotals(filas, categories.length) : all;
-  const { max, ticks } = barScale(escala, tickCount);
+  const end = barAxisEnd(maxProp);
+  const { max, ticks } = barScale(escala, tickCount, end);
+  const colorAt = palette === "ordinal" ? (n: number) => ordinalSeriesColor(n, shown.length) : undefined;
   // What `formatValue` needs to write a share: the total of each category and of each series.
   const categoryTotals = barStackTotals(filas, categories.length);
   const seriesTotals = barSeriesTotals(filas);
@@ -281,7 +314,7 @@ export function KapiBarChart({
       )
     : null;
   const divergingScale = split
-    ? barDivergingScale(barDivergingExtent(filas, categories.length, split), tickCount)
+    ? barDivergingScale(barDivergingExtent(filas, categories.length, split), tickCount, end)
     : null;
   // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
   // Apilado el default es no escribir ninguna: una etiqueta por segmento se pisa con la de arriba.
@@ -293,22 +326,54 @@ export function KapiBarChart({
   // separator over its neighbour, and the rounded ends belong to the first and last one DRAWN.
   const marks = (i: number): { n: number; vars: Parameters<typeof chartVars>[0] }[] => {
     if (!split || !divergingScale) {
-      return shown.map((s, n) => ({ n, vars: { slot: n, y: barHeight(seriesValueAt(s, i), max) } }));
+      // With a fixed end a stack can be longer than the axis, and it is cut there.
+      if (stacked && end !== undefined) {
+        return barStackSegments(
+          filas.map((fila) => fila[i] as number),
+          max
+        ).map(({ series: n, size }) => ({ n, vars: { slot: n, color: colorAt?.(n), y: size } }));
+      }
+      return shown.map((s, n) => ({
+        n,
+        vars: { slot: n, color: colorAt?.(n), y: barHeight(seriesValueAt(s, i), max) }
+      }));
     }
     return barDivergingSegments(
       filas.map((fila) => fila[i] as number),
       split
     )
-      .filter((segment) => segment.size > 0)
+      .map((segment) => ({
+        ...segment,
+        length:
+          end === undefined
+            ? barDivergingSize(segment.size, divergingScale)
+            : barDivergingVisible(segment, divergingScale)
+      }))
+      .filter(({ length }) => length > 0)
       .map((segment) => ({
         n: segment.series,
         vars: {
           slot: segment.series,
+          color: colorAt?.(segment.series),
           x: barDivergingPosition(segment.start, divergingScale),
-          y: barDivergingSize(segment.size, divergingScale)
+          y: segment.length
         }
       }));
   };
+
+  // Acostado and not stacked, a value goes after its bar, and the plot ends before the chart does so
+  // that the longest one always fits there. That width is the browser's: these are the same texts,
+  // invisible, and the track they are in is as wide as the widest. Stacked, the value goes inside its
+  // segment or is not written, so there is nothing to reserve.
+  const roomTexts: ReactNode[] =
+    horizontal && !stacked
+      ? shown.flatMap((_, n) =>
+          orden
+            .filter((i) => labelled(n * categories.length + i))
+            .map((i) => valueText(n, i, "label", barTickLabel))
+        )
+      : [];
+  const hasRoom = roomTexts.length > 0;
 
   const summary = chartSummary(
     stacked ? text.kindStackedBars : text.kindBars,
@@ -333,6 +398,8 @@ export function KapiBarChart({
         classNames,
         horizontal && "kapi-barchart--horizontal",
         isDiverging && "kapi-barchart--diverging",
+        hasRoom && "kapi-barchart--room",
+        horizontal && fitLabels && "kapi-barchart--fit",
         className
       )}
       // El rol va DESPUÉS del spread a propósito: la convención del repo es que `{...rest}` no
@@ -365,6 +432,7 @@ export function KapiBarChart({
         text={text}
         slots={BAR_CHART_SLOTS}
         classNames={classNames}
+        colorAt={colorAt}
       >
         {/* The name of a vertical value axis goes over it, at the start; acostado, under it. */}
         {horizontal ? null : axisName}
@@ -454,6 +522,19 @@ export function KapiBarChart({
               );
             })}
           </div>
+          {hasRoom ? (
+            <div className="kapi-barchart__room" aria-hidden="true">
+              {[...new Set(roomTexts)].map((content, i) =>
+                // A plain text goes in an attribute that the sheet writes: as a text node, whoever
+                // looks a value up would find it twice.
+                typeof content === "object" ? (
+                  <span key={i}>{content}</span>
+                ) : (
+                  <span key={i} data-text={String(content ?? "")} />
+                )
+              )}
+            </div>
+          ) : null}
         </div>
         {horizontal ? axisName : null}
       </KapiChartFrame>

@@ -40,6 +40,11 @@ export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   label?: ReactNode;
   /** Muestra el porcentaje (a la derecha de la barra / en el centro del anillo). */
   showValue?: boolean | undefined;
+  /**
+   * El valor como lo anuncia un lector de pantalla («14,8 %»). Va al indicador. Sin esto se anuncia el
+   * porcentaje redondeado a entero.
+   */
+  "aria-valuetext"?: string | undefined;
 };
 
 const RING = { xs: 24, sm: 36, md: 56, lg: 84, xl: 112 } as const;
@@ -54,6 +59,7 @@ export function KapiProgress({
   label,
   showValue = false,
   "aria-label": ariaLabel,
+  "aria-valuetext": valueText,
   classNames,
   className,
   ...rest
@@ -68,6 +74,7 @@ export function KapiProgress({
     "aria-valuemin": 0,
     "aria-valuemax": 100,
     "aria-valuenow": Math.round(pct),
+    "aria-valuetext": valueText,
     "aria-label": typeof label === "string" ? label : ariaLabel
   } as const;
 

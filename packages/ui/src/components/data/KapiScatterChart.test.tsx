@@ -26,6 +26,15 @@ describe("KapiScatterChart", () => {
     expect(getByRole("img").getAttribute("aria-label")).toBeTruthy();
   });
 
+  it("announces itself as a scatter chart, with a text the app can change", () => {
+    const { getByRole, rerender } = renderKapi(<KapiScatterChart title="Dispersión" series={SERIES} />);
+    expect(getByRole("img")).toHaveAccessibleName(/^Gráfico de dispersión\. /);
+    rerender(
+      <KapiScatterChart title="Dispersión" series={SERIES} labels={{ kindScatter: "Scatter plot" }} />
+    );
+    expect(getByRole("img")).toHaveAccessibleName(/^Scatter plot\. /);
+  });
+
   it("la vista de tabla NO es opcional, y trae UNA FILA POR PUNTO con sus dos coordenadas", () => {
     const { getByRole, getAllByRole } = renderKapi(
       <KapiScatterChart
@@ -127,14 +136,14 @@ describe("KapiScatterChart: the table next to the chart", () => {
     const { getByRole } = renderKapi(<KapiScatterChart title="Dispersión" series={SERIES} view="both" />);
     expect(getByRole("table")).toBeInTheDocument();
     expect(getByRole("img")).toHaveAccessibleName(
-      "Gráfico de líneas. 2 series en 3 categorías. Los valores están en la tabla que sigue."
+      "Gráfico de dispersión. 2 series en 3 categorías. Los valores están en la tabla que sigue."
     );
   });
 
   it("the default view keeps the summary that sends to the table view", () => {
     const { getByRole } = renderKapi(<KapiScatterChart title="Dispersión" series={SERIES} />);
     expect(getByRole("img")).toHaveAccessibleName(
-      "Gráfico de líneas. 2 series en 3 categorías. Cambia a la vista de tabla para leer los valores."
+      "Gráfico de dispersión. 2 series en 3 categorías. Cambia a la vista de tabla para leer los valores."
     );
   });
 });

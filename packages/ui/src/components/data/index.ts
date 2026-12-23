@@ -11,7 +11,8 @@ export type {
   KapiHeatmapClassNames,
   KapiHeatmapProps,
   KapiHeatmapLabels,
-  KapiHeatmapRow
+  KapiHeatmapRow,
+  KapiHeatmapValueContext
 } from "./KapiHeatmap";
 export { SEQ_STEPS } from "./heatmapLogic";
 export { KapiSparkline, DEFAULT_SPARKLINE_LABELS } from "./KapiSparkline";
@@ -22,6 +23,7 @@ export type { KapiLineChartClassNames, KapiLineChartProps, KapiLineChartSeries }
 export type { KapiLinePoint } from "./lineChartLogic";
 export { KapiBarChart } from "./KapiBarChart";
 export type {
+  KapiBarPalette,
   KapiBarChartClassNames,
   KapiBarChartProps,
   KapiBarChartSeries,

@@ -37,8 +37,12 @@ const medirApilados = (page: import("@playwright/test").Page) =>
       const slots = [...bars.querySelectorAll(":scope > .kapi-barchart__slot")];
       const cajas = slots.map((s) => s.getBoundingClientRect());
       const caja = bars.getBoundingClientRect();
+      // Divergente, la pila no nace en el borde sino donde empieza su primer segmento.
+      const inicio = bars.closest(".kapi-barchart--diverging")
+        ? Math.min(...cajas.map((c) => c.left))
+        : caja.left;
       const pila = acostado
-        ? Math.max(...cajas.map((c) => c.right)) - caja.left
+        ? Math.max(...cajas.map((c) => c.right)) - inicio
         : caja.bottom - Math.min(...cajas.map((c) => c.top));
       return {
         i,
@@ -73,6 +77,27 @@ for (const section of ["graficos", "graficos-partes"]) {
     }
   });
 }
+
+/**
+ * Una pila vertical va centrada sobre el nombre de su categoría. Estuvo corrida contra el borde
+ * derecho desde que existe, con la baseline en verde: la foto nació con el defecto.
+ */
+test("geometría · data/graficos · la pila vertical va centrada en su categoría", async ({ page }) => {
+  await openRoute(page, { group: "data", section: "graficos" }, "light");
+  const corridas = await page.evaluate(() =>
+    [...document.querySelectorAll(".kapi-barchart:not(.kapi-barchart--horizontal) .kapi-barchart__group")]
+      .filter((group) => group.querySelector(".kapi-barchart__bars--stacked"))
+      .map((group) => {
+        const centro = (el: Element) => {
+          const caja = el.getBoundingClientRect();
+          return caja.left + caja.width / 2;
+        };
+        return Math.abs(centro(group.querySelector(".kapi-barchart__slot")!) - centro(group));
+      })
+  );
+  expect(corridas.length, "no se encontró ninguna pila vertical en la ruta").toBeGreaterThan(0);
+  expect(Math.max(...corridas)).toBeLessThanOrEqual(1);
+});
 
 /**
  * Lo que cada marca DICE que mide, contra lo que mide dibujada. Dos ejes, dos preguntas distintas.

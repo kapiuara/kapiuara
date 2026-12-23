@@ -503,6 +503,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             columns={HEAT_COLS}
             values={HEAT_VALUES}
             rowValue={(row) => row.total}
+            formatValue={(value) => `${value} %`}
             classNames={m}
           />
         )

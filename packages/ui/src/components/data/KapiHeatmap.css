@@ -114,6 +114,41 @@
     background: transparent;
     border: 1px dashed var(--kapi-divider);
   }
+  /* With `formatValue` the cell writes its value: a column is never narrower than its longest one, and
+     a long header does not widen it. The text sits on the chart surface, like the value of a bar, so
+     it reads the same on every step of the ramp. */
+  .kapi-heatmap__grid--values {
+    grid-template-columns: var(--kapi-heatmap-rowhead) repeat(
+        var(--kapi-heatmap-cols),
+        minmax(min-content, 1fr)
+      );
+  }
+  .kapi-heatmap__grid--values.kapi-heatmap__grid--rowvalue {
+    grid-template-columns:
+      var(--kapi-heatmap-rowhead) repeat(var(--kapi-heatmap-cols), minmax(min-content, 1fr))
+      max-content;
+  }
+  .kapi-heatmap__grid--values .kapi-heatmap__colhead {
+    width: 0;
+    min-width: 100%;
+  }
+  .kapi-heatmap__grid--values .kapi-heatmap__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--kapi-heatmap-cell);
+    padding-inline: var(--kapi-space-1);
+  }
+  .kapi-heatmap__value {
+    padding: 0 3px;
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-chart-surface);
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-ink-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .kapi-heatmap__legend {
     display: flex;
     flex-wrap: wrap;

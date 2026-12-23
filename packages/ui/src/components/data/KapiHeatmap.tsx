@@ -70,6 +70,20 @@ export type KapiHeatmapRow = {
   average: number | null;
 };
 
+/** Lo que `formatValue` sabe del valor que está escribiendo. */
+export type KapiHeatmapValueContext = {
+  /** Dónde se escribe: en la celda del mapa, en su tooltip o en la tabla. */
+  place: "cell" | "tooltip" | "table";
+  /** Índice de la fila, en el orden de `rows`. */
+  rowIndex: number;
+  /** La etiqueta de esa fila. */
+  row: string;
+  /** Índice de la columna, en el orden de `columns`. */
+  columnIndex: number;
+  /** La etiqueta de esa columna. */
+  column: string;
+};
+
 export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
   /** Etiquetas de las filas, en orden. */
   rows: readonly string[];
@@ -87,6 +101,13 @@ export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "c
    * dos mapas entre sí, que con techos distintos no se pueden comparar.
    */
   max?: number | undefined;
+  /**
+   * Cómo se escribe un valor, para mostrarlo tal como llegó: `(n) => `${n} %``. Se usa en el tooltip y
+   * en la tabla, y además lo escribe en la celda, que sin esto es sólo color; `null` para
+   * `place: "cell"` la deja así. Recibe el valor sin formatear y su contexto: ver
+   * `KapiHeatmapValueContext`. Una celda sin dato no pasa por acá.
+   */
+  formatValue?: ((value: number, context: KapiHeatmapValueContext) => ReactNode) | undefined;
   /**
    * Un valor al final de cada fila: su total, su promedio, lo que la app decida escribir con lo que
    * recibe (`(row) => row.total`). Va en una columna propia del mapa y de la tabla, con el
@@ -133,6 +154,7 @@ export function KapiHeatmap({
   values,
   title,
   max,
+  formatValue,
   rowValue,
   labelWidth,
   view,
@@ -166,6 +188,21 @@ export function KapiHeatmap({
       ...heatRowStats(values[r], columns.length)
     });
 
+  // The text of one value; `null` for a cell without data, which each place draws in its own way.
+  const valueText = (r: number, c: number, place: KapiHeatmapValueContext["place"]): ReactNode => {
+    const v = valueAt(r, c);
+    if (v === undefined || !Number.isFinite(v)) return null;
+    if (!formatValue) return place === "cell" ? null : formatDataValue(v, formatLocale);
+    return formatValue(v, {
+      place,
+      rowIndex: r,
+      row: rows[r] as string,
+      columnIndex: c,
+      column: columns[c] as string
+    });
+  };
+  const hasData = (r: number, c: number): boolean => Number.isFinite(valueAt(r, c));
+
   const table = () => (
     <div {...slot(HEATMAP_SLOTS, "tablewrap", classNames)}>
       <table {...slot(HEATMAP_SLOTS, "table", classNames)}>
@@ -185,13 +222,12 @@ export function KapiHeatmap({
             <tr key={`${row}-${r}`}>
               <th scope="row">{row}</th>
               {columns.map((column, c) => {
-                const v = valueAt(r, c);
                 return (
                   <td key={`${column}-${c}`}>
-                    {v === undefined || !Number.isFinite(v) ? (
-                      <span className="kapi-muted">{text.noData}</span>
+                    {hasData(r, c) ? (
+                      valueText(r, c, "table")
                     ) : (
-                      formatDataValue(v, formatLocale)
+                      <span className="kapi-muted">{text.noData}</span>
                     )}
                   </td>
                 );
@@ -253,7 +289,13 @@ export function KapiHeatmap({
         <>
           <div {...slot(HEATMAP_SLOTS, "plot", classNames)} role="img" aria-label={summary}>
             <div
-              {...slot(HEATMAP_SLOTS, "grid", classNames, rowValue && "kapi-heatmap__grid--rowvalue")}
+              {...slot(
+                HEATMAP_SLOTS,
+                "grid",
+                classNames,
+                rowValue && "kapi-heatmap__grid--rowvalue",
+                formatValue && "kapi-heatmap__grid--values"
+              )}
               style={{ "--kapi-heatmap-cols": columns.length } as CSSProperties}
             >
               <span {...slot(HEATMAP_SLOTS, "corner", classNames)} />
@@ -271,12 +313,22 @@ export function KapiHeatmap({
                   {columns.map((column, c) => {
                     const v = valueAt(r, c);
                     const step = v === undefined ? 0 : heatStep(v, techo);
-                    const texto =
-                      v === undefined || !Number.isFinite(v) ? text.noData : formatDataValue(v, formatLocale);
+                    const texto = hasData(r, c) ? valueText(r, c, "tooltip") : text.noData;
+                    const written = valueText(r, c, "cell");
                     return (
                       <KapiTooltip
                         key={`cell-${column}-${c}`}
-                        label={`${row} · ${column}: ${texto}`}
+                        // A plain value keeps the label a string, which is what the tooltip can
+                        // measure to pick its side.
+                        label={
+                          typeof texto === "string" ? (
+                            `${row} · ${column}: ${texto}`
+                          ) : (
+                            <>
+                              {row} · {column}: {texto}
+                            </>
+                          )
+                        }
                         className="kapi-heatmap__cellwrap"
                       >
                         <span
@@ -287,7 +339,13 @@ export function KapiHeatmap({
                             step === 0 && "kapi-heatmap__cell--empty"
                           )}
                           style={cellVars(step)}
-                        />
+                        >
+                          {written === null ||
+                          written === undefined ||
+                          typeof written === "boolean" ? null : (
+                            <span {...slot(HEATMAP_SLOTS, "value", classNames)}>{written}</span>
+                          )}
+                        </span>
                       </KapiTooltip>
                     );
                   })}
