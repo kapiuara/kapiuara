@@ -39,7 +39,8 @@ export type KapiQuestionnaireResultsProps = {
   /**
    * Se están pidiendo los resultados de otro filtro. La participación y los filtros quedan en su
    * lugar, con el foco; las preguntas se reemplazan por un esqueleto, porque las cifras del corte
-   * anterior ya no son las del filtro elegido.
+   * anterior ya no son las del filtro elegido. Pásalo en el mismo render en que cambia
+   * `filterValue`: sin él, las cifras de antes se verían con el nombre del filtro nuevo.
    * @default false
    */
   loading?: boolean | undefined;
@@ -173,7 +174,8 @@ const SectionCounts = ({
 
 /** El lugar de las preguntas mientras llegan los resultados de otro filtro. */
 const LoadingQuestions = () => (
-  <>
+  // Sólo esto está «ocupado»: el aviso de carga queda afuera, o un lector de pantalla lo callaría.
+  <KapiStack density="relaxed" aria-busy>
     {[0, 1, 2].map((i) => (
       <KapiCard key={i}>
         <KapiStack>
@@ -182,7 +184,7 @@ const LoadingQuestions = () => (
         </KapiStack>
       </KapiCard>
     ))}
-  </>
+  </KapiStack>
 );
 
 /**
@@ -206,7 +208,7 @@ export const KapiQuestionnaireResults = ({
   const tx = withLabels(DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, labels);
   const cutLabel = cutLabelOf(results.filters, filterValue) ?? tx.cut;
   return (
-    <KapiStack ref={ref} className={className} id={id} density="relaxed" aria-busy={loading}>
+    <KapiStack ref={ref} className={className} id={id} density="relaxed">
       <Participation results={results} tx={tx} />
       {results.notice && (
         <KapiAlert tone="info" role="none">

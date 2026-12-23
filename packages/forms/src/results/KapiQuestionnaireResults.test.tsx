@@ -76,6 +76,9 @@ describe("KapiQuestionnaireResults", () => {
     await user.click(screen.getByRole("combobox", { name: "Sede" }));
     await user.click(screen.getByRole("option", { name: "Norte" }));
     expect(screen.getByRole("status")).toHaveTextContent("Actualizando los resultados…");
+    // A live region inside a busy one may stay silent.
+    expect(screen.getByRole("status").closest("[aria-busy='true']")).toBeNull();
+    expect(document.querySelectorAll("[aria-busy='true']")).toHaveLength(1);
     expect(screen.getByRole("combobox", { name: "Sede" })).toHaveFocus();
     expect(screen.queryByRole("heading", { name: fx.yesNo.title })).not.toBeInTheDocument();
   });
