@@ -2,10 +2,10 @@
 
 Motor de cuestionarios: un **modelo** que se guarda como JSON, un **evaluador puro** que decide qué se
 muestra, qué está mal y qué se guarda, una **tabla de casos** que cualquier backend puede correr
-para validar igual, y un **recorrido en React** que dibuja el cuestionario con los controles de
-`@kapiuara/ui`. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
+para validar igual, un **recorrido en React** que dibuja el cuestionario con los controles de
+`@kapiuara/ui`, y la **pantalla de resultados**, que dibuja los que ya calculó un servidor. No conoce ningún negocio: no sabe quién responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.3.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
+> **Estado: 0.5.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
 > repositorio (el archivo no viaja en el paquete publicado).
 
 ## Entradas
@@ -13,7 +13,7 @@ para validar igual, y un **recorrido en React** que dibuja el cuestionario con l
 | Entrada                 | Qué trae                                            | Necesita                             |
 | ----------------------- | --------------------------------------------------- | ------------------------------------ |
 | `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React. | Nada.                                |
-| `@kapiuara/forms`       | Lo mismo y el recorrido en React.                   | `react`, `react-dom`, `@kapiuara/ui` |
+| `@kapiuara/forms`       | Lo mismo, el recorrido y los resultados, en React.  | `react`, `react-dom`, `@kapiuara/ui` |
 
 Los tres peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
 un backend en Node o un Server Component la importan sin instalar React. El paquete no tiene
@@ -845,7 +845,59 @@ todos los tipos de pregunta, una sección condicional, una repetida y textos arm
 la URL (`?paso=2`; el botón Atrás del navegador vuelve al anterior) y «Simular un 422» carga dos
 errores como los de una API. La URL acepta además `?theme=dark`, `?mode=question`, `?status=closed`,
 `?fail=1` (el envío falla), `?fail=red` (falla con un texto propio) y `?fail=422` (la «API» rechaza
-dos respuestas al enviar).
+dos respuestas al enviar). La pantalla de resultados está en `?vista=resultados`; suma `&sede=norte`
+para ver un corte o `&edad=mayor` para uno que no llega al mínimo.
+
+## Los resultados
+
+`KapiQuestionnaireResults` dibuja la participación, los filtros y una tarjeta por pregunta, por
+sección. No pide ni calcula nada: la app trae los resultados de cada filtro ya hechos.
+
+```tsx
+import { useState } from "react";
+import { KapiButton } from "@kapiuara/ui";
+import { KapiQuestionnaireResults, type KapiResultFilterValue } from "@kapiuara/forms";
+
+const [filtro, setFiltro] = useState<KapiResultFilterValue>({});
+const { data, isFetching } = useResultados(filtro); // la app los pide a su API
+
+<KapiQuestionnaireResults
+  results={data}
+  filterValue={filtro}
+  onFilterChange={setFiltro}
+  loading={isFetching}
+  actions={<KapiButton onClick={descargar}>Descargar</KapiButton>}
+/>;
+```
+
+- **Porcentajes y promedios se muestran con el texto que llega** (`percentageText`, `averageText`),
+  en el gráfico, el globo y la tabla. El número (`percentage`) sólo da el largo de la barra.
+- **Total y corte.** Cada pregunta trae `total` y `cut` (`null` sin filtro). Con los dos, van en el
+  mismo gráfico; una opción que un lado no trae dice «Sin dato». El corte se llama como los valores
+  elegidos («Norte, Mañana»).
+- **Sin detalle.** `{ kind: "absent", reason, message }` es un caso aparte que no puede llevar cifras:
+  se muestra el mensaje tal como llega, y un corte sin detalle no tapa al total. Una sección con
+  menos respuestas que `minimum` tampoco escribe cuántas tuvo. **Lo que no se puede mostrar no se
+  manda**: el navegador recibe todo lo que venga en `results`.
+- **Filtros.** Un valor con `available: false` se ve, pero no se puede elegir. `onFilterChange`
+  recibe el valor entero; un filtro sin elegir no tiene clave.
+- **Mientras carga** (`loading`) los filtros quedan con el foco y las preguntas pasan a esqueleto,
+  para que las cifras de antes no aparezcan con el nombre del filtro nuevo.
+
+| `kind`    | Para                             | Cómo se dibuja                                                                 |
+| --------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `options` | Sí o no, opción única y múltiple | Barras; lo escrito en «Otro» (`otherTexts`) va debajo                          |
+| `scale`   | Escala                           | Promedio y barras por punto                                                    |
+| `number`  | Número                           | Promedio, mínimo, máximo y barras por tramo                                    |
+| `date`    | Fecha                            | Barras por período                                                             |
+| `matrix`  | Matriz                           | Una barra partida por fila; con más de 8 columnas o varias por fila, una tabla |
+| `ranking` | Orden                            | Tabla: la mejor posición es la más baja, y en barras parecería la peor         |
+| `text`    | Texto libre                      | Lista con «Mostrar más» y cuántas hay en total                                 |
+| `absent`  | Sin detalle                      | El mensaje                                                                     |
+
+`KapiQuestionResult` dibuja una sola pregunta, para armar otra pantalla. Los textos se cambian con
+`labels` (`KapiQuestionnaireResultsLabels`, sobre `DEFAULT_QUESTIONNAIRE_RESULTS_LABELS`). Todos los
+tipos de los datos son JSON puro, y su JSDoc dice a qué campo corresponde cada uno.
 
 ## Casos de contrato
 
@@ -860,5 +912,6 @@ y las reglas que fijan están en [`testdata/logic/README.md`](./testdata/logic/R
 - Matriz de doble escala, campos calculados y cuotas.
 - Un lenguaje de expresiones en las reglas o en las plantillas.
 - Subir archivos, guardar respuestas, autenticar a quien responde: lo hace la app.
-- Estadísticas y resultados.
+- Calcular estadísticas: los [resultados](#los-resultados) llegan hechos y el paquete los dibuja.
+- Cruzar dos preguntas, ver las respuestas de a una y descargar los resultados: lo hace la app.
 - Revisar `accept` contra el archivo: el evaluador no recibe el tipo del archivo.

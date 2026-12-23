@@ -44,3 +44,34 @@ export type {
   KapiQuestionnaireLabels,
   KapiQuestionnaireLimit
 } from "./runner/labels";
+
+export { KapiQuestionnaireResults } from "./results/KapiQuestionnaireResults";
+export type { KapiQuestionnaireResultsProps } from "./results/KapiQuestionnaireResults";
+export { KapiQuestionResult } from "./results/KapiQuestionResult";
+export type { KapiQuestionResultProps } from "./results/KapiQuestionResult";
+export { DEFAULT_QUESTIONNAIRE_RESULTS_LABELS } from "./results/labels";
+export type { KapiQuestionnaireResultsLabels } from "./results/labels";
+export type {
+  KapiAbsentResult,
+  KapiDateResult,
+  KapiMatrixResult,
+  KapiMatrixResultRow,
+  KapiNumberResult,
+  KapiOptionsResult,
+  KapiQuestionnaireResultsData,
+  KapiRankingResult,
+  KapiRankingResultItem,
+  KapiResultAbsenceReason,
+  KapiResultDetail,
+  KapiResultFilter,
+  KapiResultFilterOption,
+  KapiResultFilterValue,
+  KapiResultOption,
+  KapiResultParticipation,
+  KapiResultQuestion,
+  KapiResultSection,
+  KapiResultSectionCounts,
+  KapiResultTexts,
+  KapiScaleResult,
+  KapiTextResult
+} from "./results/types";

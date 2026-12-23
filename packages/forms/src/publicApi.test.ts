@@ -58,7 +58,11 @@ const ROOT_ONLY_RUNTIME_API: string[] = [
   "useQuestionnaireDraft",
   // Textos y estados
   "DEFAULT_QUESTIONNAIRE_LABELS",
-  "KAPI_QUESTIONNAIRE_STATUSES"
+  "KAPI_QUESTIONNAIRE_STATUSES",
+  // Resultados
+  "KapiQuestionnaireResults",
+  "KapiQuestionResult",
+  "DEFAULT_QUESTIONNAIRE_RESULTS_LABELS"
 ];
 
 describe("superficie pública", () => {

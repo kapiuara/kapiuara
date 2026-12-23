@@ -1,0 +1,343 @@
+import { useState } from "react";
+import {
+  KapiBarChart,
+  KapiButton,
+  KapiCluster,
+  KapiDescriptionList,
+  KapiGrid,
+  KapiList,
+  KapiStack,
+  KapiTable,
+  KapiText,
+  useKapiFormatLocale
+} from "@kapiuara/ui";
+import type { KapiDescriptionItem, KapiTableColumn } from "@kapiuara/ui";
+import type { KapiQuestionnaireResultsLabels } from "./labels";
+import {
+  matrixShape,
+  nextTextCount,
+  pairById,
+  sidesOfKind,
+  stackedLength,
+  type DetailOf,
+  type MatrixLine,
+  type PresentDetail,
+  type RankingRow,
+  type Sided
+} from "./questionResultLogic";
+import type { KapiResultDetail, KapiResultOption, KapiResultTexts } from "./types";
+
+type Shared = {
+  /** El título de la pregunta: nombra cada gráfico y cada tabla. */
+  title: string;
+  tx: KapiQuestionnaireResultsLabels;
+  /** Si hay un corte, cada cifra dice de qué lado es. */
+  compared: boolean;
+};
+
+/** Ancho de la columna de etiquetas: una opción larga sigue en otro renglón, no se corta. */
+const LABEL_WIDTH = 220;
+/** Con cuatro pasos, en un teléfono los números del eje se pisan. */
+const AXIS_STEPS = 3;
+
+const optionText = (option: KapiResultOption | undefined, tx: KapiQuestionnaireResultsLabels): string =>
+  option === undefined ? tx.noValue : tx.percentageWithCount(option.percentageText, option.count);
+
+/** Una barra por opción y por lado. El porcentaje es lo que se compara; la cantidad va escrita al lado. */
+const OptionsChart = ({
+  sides,
+  title,
+  tx
+}: Shared & { sides: readonly Sided<readonly KapiResultOption[]>[] }) => {
+  const paired = pairById(sides.map((side) => side.data));
+  return (
+    <KapiBarChart
+      aria-label={title}
+      horizontal
+      values="all"
+      labelWidth={LABEL_WIDTH}
+      tickCount={AXIS_STEPS}
+      categories={paired.map((option) => option.label)}
+      series={sides.map((side, i) => ({
+        id: side.side,
+        label: side.label,
+        values: paired.map((option) => option.values[i]?.percentage ?? 0)
+      }))}
+      unit={(value) => `${value} %`}
+      formatValue={(_value, { categoryIndex, seriesIndex }) =>
+        optionText(paired[categoryIndex]?.values[seriesIndex], tx)
+      }
+    />
+  );
+};
+
+/** El promedio y los extremos, con un lado por columna. */
+const Measures = ({
+  sides,
+  tx,
+  compared
+}: Shared & { sides: readonly Sided<DetailOf<"scale"> | DetailOf<"number">>[] }) => {
+  const locale = useKapiFormatLocale();
+  // Sin redondear: por defecto `Intl` corta en tres decimales.
+  const exact = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value);
+  const row = (
+    label: string,
+    valueOf: (detail: DetailOf<"scale"> | DetailOf<"number">) => string | undefined
+  ): KapiDescriptionItem[] =>
+    sides.flatMap((side) => {
+      const value = valueOf(side.data);
+      return value === undefined ? [] : [{ label: compared ? tx.sideOf(label, side.label) : label, value }];
+    });
+  const items = [
+    ...row(tx.average, (detail) => detail.averageText),
+    ...row(tx.lowest, (detail) => (detail.kind === "number" ? exact(detail.minimum) : undefined)),
+    ...row(tx.highest, (detail) => (detail.kind === "number" ? exact(detail.maximum) : undefined))
+  ];
+  return <KapiDescriptionList columns={sides.length > 1 ? sides.length : items.length} items={items} />;
+};
+
+const MatrixBody = ({
+  sides,
+  title,
+  tx,
+  compared
+}: Shared & { sides: readonly Sided<DetailOf<"matrix">>[] }) => {
+  const { columns, lines, stackable } = matrixShape(sides);
+  const lineLabel = ({ label, side, row }: MatrixLine): string =>
+    [
+      label,
+      compared && side,
+      row.averageText !== undefined && `${tx.average} ${row.averageText}`,
+      tx.answersCount(row.answers)
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const optionOf = (line: MatrixLine | undefined, columnId: string | undefined) =>
+    line?.row.options.find((option) => option.id === columnId);
+
+  if (!stackable) {
+    return (
+      <KapiTable<MatrixLine>
+        aria-label={title}
+        maxHeight="none"
+        rows={lines}
+        columns={[
+          { key: "label", label: tx.matrixRow, render: lineLabel, wrap: true, width: 150, sticky: true },
+          ...columns.map((column): KapiTableColumn<MatrixLine> => ({
+            key: `option:${column.id}`,
+            label: column.label,
+            align: "end",
+            // La cifra entera en un renglón: si no entran todas, la tabla se desliza con la fila fija.
+            shrink: true,
+            tight: true,
+            render: (line) => optionText(optionOf(line, column.id), tx)
+          }))
+        ]}
+      />
+    );
+  }
+  return (
+    <KapiBarChart
+      aria-label={title}
+      horizontal
+      stacked
+      labelWidth={LABEL_WIDTH}
+      tickCount={AXIS_STEPS}
+      categories={lines.map(lineLabel)}
+      series={columns.map((column) => ({
+        id: column.id,
+        label: column.label,
+        values: lines.map((line) => {
+          const option = optionOf(line, column.id);
+          return option === undefined ? 0 : stackedLength(option, line.row);
+        })
+      }))}
+      unit={(value) => `${value} %`}
+      formatValue={(_value, { categoryIndex, seriesIndex }) =>
+        optionText(optionOf(lines[categoryIndex], columns[seriesIndex]?.id), tx)
+      }
+    />
+  );
+};
+
+/**
+ * Un orden va en una tabla y no en barras: la mejor posición es la más baja, así que la barra más
+ * corta sería la opción preferida.
+ */
+const RankingBody = ({
+  sides,
+  title,
+  tx,
+  compared
+}: Shared & { sides: readonly Sided<DetailOf<"ranking">>[] }) => {
+  const locale = useKapiFormatLocale();
+  const columns = (
+    key: string,
+    label: string,
+    textOf: (item: NonNullable<RankingRow["values"][number]>) => string
+  ): KapiTableColumn<RankingRow>[] =>
+    sides.map((side, i) => ({
+      key: `${key}:${side.side}`,
+      label: compared ? tx.sideOf(label, side.label) : label,
+      align: "end",
+      render: ({ values }) => {
+        const item = values[i];
+        return item === undefined ? tx.noValue : textOf(item);
+      }
+    }));
+  return (
+    <KapiTable<RankingRow>
+      aria-label={title}
+      mobileCards
+      maxHeight="none"
+      rows={pairById(sides.map((side) => side.data.items))}
+      columns={[
+        { key: "label", label: tx.rankingOption, flex: true },
+        ...columns("average", tx.rankingAverage, (item) => item.averageText),
+        ...columns("first", tx.rankingFirst, (item) => new Intl.NumberFormat(locale).format(item.first))
+      ]}
+    />
+  );
+};
+
+const TextList = ({
+  texts,
+  name,
+  initial,
+  tx
+}: {
+  texts: KapiResultTexts;
+  name: string;
+  initial: number;
+  tx: KapiQuestionnaireResultsLabels;
+}) => {
+  const [count, setCount] = useState(initial);
+  const received = texts.items.length;
+  const shown = Math.min(count, received);
+  // El mismo botón muestra más y vuelve a la lista corta: nunca se va con el foco puesto.
+  const action = shown >= received ? tx.showLess : tx.showMore;
+  return (
+    <KapiStack density="compact">
+      <KapiList divided aria-label={name}>
+        {texts.items.slice(0, shown).map((text, i) => (
+          <li key={i}>
+            <KapiText size="md" keepLineBreaks break="word">
+              {text}
+            </KapiText>
+          </li>
+        ))}
+      </KapiList>
+      <KapiCluster justify="between">
+        <KapiText size="sm" muted>
+          {tx.textsShown(shown, texts.total)}
+        </KapiText>
+        {received > initial && (
+          <KapiButton
+            size="sm"
+            variant="outline"
+            aria-label={tx.textsAction(action, name)}
+            onClick={() => setCount(nextTextCount(shown, received, initial))}
+          >
+            {action}
+          </KapiButton>
+        )}
+      </KapiCluster>
+    </KapiStack>
+  );
+};
+
+const TextsBody = ({
+  sides,
+  title,
+  tx,
+  compared,
+  initialTexts
+}: Shared & { sides: readonly Sided<KapiResultTexts>[]; initialTexts: number }) => (
+  <KapiGrid min="md">
+    {sides.map((side) => (
+      <KapiStack key={side.side} density="compact">
+        {compared && (
+          <KapiText size="md" weight="bold">
+            {side.label}
+          </KapiText>
+        )}
+        <TextList
+          texts={side.data}
+          name={compared ? tx.sideOf(title, side.label) : title}
+          initial={initialTexts}
+          tx={tx}
+        />
+      </KapiStack>
+    ))}
+  </KapiGrid>
+);
+
+/** El detalle de una pregunta para un tipo, con los lados que lo traen. */
+export const ResultBody = ({
+  kind,
+  sides,
+  initialTexts,
+  ...shared
+}: Shared & {
+  kind: PresentDetail["kind"];
+  sides: readonly Sided<KapiResultDetail>[];
+  initialTexts: number;
+}) => {
+  switch (kind) {
+    case "options": {
+      const own = sidesOfKind(sides, kind);
+      const others = own.flatMap(({ data, ...side }) =>
+        data.otherTexts === undefined || data.otherTexts.total === 0
+          ? []
+          : [{ ...side, data: data.otherTexts }]
+      );
+      return (
+        <>
+          <OptionsChart {...shared} sides={own.map((side) => ({ ...side, data: side.data.options }))} />
+          {others.length > 0 && (
+            <KapiStack density="compact">
+              <KapiText size="md" weight="bold">
+                {shared.tx.otherTexts}
+              </KapiText>
+              <TextsBody
+                {...shared}
+                title={shared.tx.sideOf(shared.title, shared.tx.otherTexts)}
+                sides={others}
+                initialTexts={initialTexts}
+              />
+            </KapiStack>
+          )}
+        </>
+      );
+    }
+    case "scale":
+    case "number": {
+      const own = sidesOfKind(sides, kind);
+      return (
+        <>
+          <Measures {...shared} sides={own} />
+          <OptionsChart {...shared} sides={own.map((side) => ({ ...side, data: side.data.distribution }))} />
+        </>
+      );
+    }
+    case "date":
+      return (
+        <OptionsChart
+          {...shared}
+          sides={sidesOfKind(sides, kind).map((side) => ({ ...side, data: side.data.distribution }))}
+        />
+      );
+    case "matrix":
+      return <MatrixBody {...shared} sides={sidesOfKind(sides, kind)} />;
+    case "ranking":
+      return <RankingBody {...shared} sides={sidesOfKind(sides, kind)} />;
+    case "text":
+      return (
+        <TextsBody
+          {...shared}
+          sides={sidesOfKind(sides, kind).map((side) => ({ ...side, data: side.data.texts }))}
+          initialTexts={initialTexts}
+        />
+      );
+  }
+};
