@@ -376,6 +376,12 @@ export const KapiQuestionnaireBuilder = ({
     attended.current = arrival.turn;
     const first = firstError(arrival.errors, current.current);
     if (first === undefined) return;
+    // Una validación que tarda llega mientras se escribe en otro lado: mover el foco partiría el texto.
+    const active = document.activeElement;
+    if (active !== null && isTextField(active)) {
+      announce(first.message);
+      return;
+    }
     const owner = errorOwner(first);
     setPreview(null);
     setDialog(null);
@@ -384,7 +390,7 @@ export const KapiQuestionnaireBuilder = ({
       setOpened(owner);
     }
     request({ keys: errorKeys(first) });
-  }, [arrival, current, request, reveal]);
+  }, [announce, arrival, current, request, reveal]);
 
   const summary = useMemo(() => {
     const whole = summarizeQuestionnaire(questionnaire);

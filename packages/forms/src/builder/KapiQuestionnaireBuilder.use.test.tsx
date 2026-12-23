@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { KapiFormQuestion, KapiQuestionnaire } from "../model";
 import { EMPTY, questionOf } from "./builder.fixtures";
 import { LONG, SMALL } from "./builderScreens.fixtures";
-import { button, setup, status } from "./builderTestKit";
+import { button, leaveField, setup, status } from "./builderTestKit";
 
 const only = (...questions: KapiFormQuestion[]): KapiQuestionnaire => ({
   schemaVersion: 1,
@@ -142,6 +142,7 @@ describe("builder: errors on a part of a field", () => {
     expect(combo("Comparación")).toHaveFocus();
     expect(combo("Comparación")).toHaveAccessibleDescription(/^No va/);
     expect(combo("Pregunta")).not.toBeInvalid();
+    leaveField();
     update({ errors: [{ ...at, part: "value", message: "Muy corto" }] });
     expect(field("Valor")).toHaveFocus();
     expect(field("Valor")).toHaveAccessibleDescription("Muy corto");
