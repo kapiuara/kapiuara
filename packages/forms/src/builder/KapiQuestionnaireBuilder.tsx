@@ -8,11 +8,12 @@ import {
   useRef,
   useState
 } from "react";
-import type { FocusEvent, FormEvent, KeyboardEvent } from "react";
+import type { FocusEvent, FormEvent, KeyboardEvent, ReactElement } from "react";
 import {
   KapiAlert,
   KapiBox,
   KapiButton,
+  KapiCard,
   KapiCluster,
   KapiEmpty,
   KapiInput,
@@ -134,11 +135,13 @@ export const KapiQuestionnaireBuilder = ({
   maxConditions,
   lists = NO_LISTS,
   allowCustomList = false,
+  defaultAllowNotApplicable = false,
   readOnlyTitle = false,
   maxLengths,
   locale,
   locales = NO_LOCALES,
   preview: previewOptions,
+  surface = "page",
   actions,
   sectionLevel = 2,
   labels,
@@ -418,6 +421,7 @@ export const KapiQuestionnaireBuilder = ({
       locks,
       lists,
       customList: allowCustomList,
+      defaultAllowNotApplicable,
       maxLengths,
       maxConditions,
       errors: shownErrors
@@ -430,6 +434,7 @@ export const KapiQuestionnaireBuilder = ({
       locks,
       lists,
       allowCustomList,
+      defaultAllowNotApplicable,
       maxLengths,
       maxConditions,
       shownErrors
@@ -513,6 +518,62 @@ export const KapiQuestionnaireBuilder = ({
   };
   const addLast = () => apply((q, options) => addSection(q, {}, options));
 
+  const inPanel = (part: ReactElement) => (surface === "panels" ? <KapiCard>{part}</KapiCard> : part);
+  const content = (
+    <KapiStack>
+      <BuilderToolbar
+        can={can}
+        {...folding}
+        locales={locales}
+        locale={editing}
+        actions={actions}
+        onUndo={() => travel("undo")}
+        onRedo={() => travel("redo")}
+        onLocale={setChosenLocale}
+        onIndex={sections.length === 0 ? undefined : () => setIndexOpen(true)}
+      />
+      {looseErrors.length > 0 && (
+        <KapiAlert tone="danger" role="none" id={domId("root.alert")} tabIndex={-1}>
+          {looseErrors.map((error, i) => (
+            <KapiText key={i}>{error.message}</KapiText>
+          ))}
+        </KapiAlert>
+      )}
+      {offers("questionnaire.title") && <KapiInput label={tx.questionnaireTitle} {...rootText("title")} />}
+      {offers("questionnaire.description") && (
+        <KapiTextarea label={tx.questionnaireDescription} autosize rows={2} {...rootText("description")} />
+      )}
+      {sections.length === 0 && (
+        <KapiEmpty
+          title={tx.emptyTitle}
+          titleAs={`h${sectionLevel}`}
+          description={readOnly ? undefined : tx.emptyDescription}
+          action={!readOnly && <KapiButton onClick={addLast}>{tx.addSection}</KapiButton>}
+        />
+      )}
+      {sections.map((section, i) => (
+        <SectionBlock
+          key={section.sectionId || `#${i}`}
+          section={section}
+          index={i}
+          total={sections.length}
+          folded={folded.has(section.sectionId)}
+          text={text}
+          openKey={openKey}
+          errors={shownErrors}
+          nested={surface !== "page"}
+        />
+      ))}
+      {!readOnly && sections.length > 0 && (
+        <KapiCluster>
+          <KapiButton variant="outline" onClick={addLast}>
+            {tx.addSection}
+          </KapiButton>
+        </KapiCluster>
+      )}
+    </KapiStack>
+  );
+
   return (
     <BuilderApiContext value={api}>
       <BuilderDataContext value={data}>
@@ -537,65 +598,12 @@ export const KapiQuestionnaireBuilder = ({
             />
           ) : (
             <>
-              <KapiSplit stickySide collapse="hide" side={sections.length === 0 ? undefined : index(go)}>
-                <KapiStack>
-                  <BuilderToolbar
-                    can={can}
-                    {...folding}
-                    locales={locales}
-                    locale={editing}
-                    actions={actions}
-                    onUndo={() => travel("undo")}
-                    onRedo={() => travel("redo")}
-                    onLocale={setChosenLocale}
-                    onIndex={sections.length === 0 ? undefined : () => setIndexOpen(true)}
-                  />
-                  {looseErrors.length > 0 && (
-                    <KapiAlert tone="danger" role="none" id={domId("root.alert")} tabIndex={-1}>
-                      {looseErrors.map((error, i) => (
-                        <KapiText key={i}>{error.message}</KapiText>
-                      ))}
-                    </KapiAlert>
-                  )}
-                  {offers("questionnaire.title") && (
-                    <KapiInput label={tx.questionnaireTitle} {...rootText("title")} />
-                  )}
-                  {offers("questionnaire.description") && (
-                    <KapiTextarea
-                      label={tx.questionnaireDescription}
-                      autosize
-                      rows={2}
-                      {...rootText("description")}
-                    />
-                  )}
-                  {sections.length === 0 && (
-                    <KapiEmpty
-                      title={tx.emptyTitle}
-                      titleAs={`h${sectionLevel}`}
-                      description={readOnly ? undefined : tx.emptyDescription}
-                      action={!readOnly && <KapiButton onClick={addLast}>{tx.addSection}</KapiButton>}
-                    />
-                  )}
-                  {sections.map((section, i) => (
-                    <SectionBlock
-                      key={section.sectionId || `#${i}`}
-                      section={section}
-                      index={i}
-                      total={sections.length}
-                      folded={folded.has(section.sectionId)}
-                      text={text}
-                      openKey={openKey}
-                      errors={shownErrors}
-                    />
-                  ))}
-                  {!readOnly && sections.length > 0 && (
-                    <KapiCluster>
-                      <KapiButton variant="outline" onClick={addLast}>
-                        {tx.addSection}
-                      </KapiButton>
-                    </KapiCluster>
-                  )}
-                </KapiStack>
+              <KapiSplit
+                stickySide
+                collapse="hide"
+                side={sections.length === 0 ? undefined : inPanel(index(go))}
+              >
+                {inPanel(content)}
               </KapiSplit>
               {indexOpen && (
                 <KapiOffcanvas open title={tx.index} onClose={() => setIndexOpen(false)}>

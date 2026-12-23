@@ -66,6 +66,8 @@ export type BuilderData = {
   lists: readonly KapiBuilderListOption[];
   /** Si se puede escribir el nombre de otra lista. */
   customList: boolean;
+  /** Cómo empieza «Se puede saltear» al activar la repetición de una sección. */
+  defaultAllowNotApplicable: boolean;
   maxLengths: KapiBuilderMaxLengths | undefined;
   maxConditions: number | undefined;
   errors: readonly KapiQuestionnaireBuilderError[];

@@ -35,7 +35,7 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - S16 (from the visual review of the builder in a real app, relayed by the consumer session on 2026-12-23) — forms 0.9.0
   - a. «Esta sección no tiene preguntas» and «Agregar pregunta» go inside the card of the section.
   - b. An option to put the index and the content in separate panels, and a nested style, without shadow, for the cards when the builder sits inside a card.
-  - c. With many questions the index gets a second scroll of its own (seen at 1366): one page scroll, index sticky.
+  - c. (rewritten, L10) The index is sticky inside the container that scrolls, not the window; its maximum height is the visible height of that container; no scroll of its own when it fits; the current item stays in view while the content scrolls; the wheel passes on to the page when the index reaches its end.
   - d. `KapiQuestionnaireResults`: the note about the minimum of answers and the section headings sit loose on the background.
   - e. An option for the initial value of «Se puede saltear» when the repetition is switched on.
 
@@ -46,7 +46,8 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
 - [x] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
 - [x] B5 S15 i in ui — inline, with ui 2.58.0 — PR 261
-- [ ] B6 second visual review: S16 — forms 0.9.0
+- [x] B6 second visual review: S16 a, b, d, e — delegated (context backstop) — forms 0.9.0 — PR 263
+- [x] B7 sticky index: S16 c — in `KapiSplit`, ui 2.59.0
 
 ## Log
 
@@ -59,3 +60,5 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - L7 (2026-12-23): recheck in Chrome: the 7 blockers are fixed, no regression in paste or typing speed. Review of the correction commit approved. Open, not blocking: after several rejected characters the earlier undo steps are gone, and redo offers the rejected text.
 - L8 (2026-12-23, consumer session): the builder replaced its own editor, «con los 11 tipos, condiciones, matriz y secciones repetidas; un cuestionario existente se guarda idéntico». Ten findings, in S15; «1, 2 y 3 son los que más importan» (a, b, c).
 - L9 (2026-12-23): B4 verified by an independent verifier in Chrome and by a native review (one correction, approved). Two blockers, both fixed test first: a list name that starts like a known one could not be typed, and with an app that answers late the answer to the letter before Enter was taken for the one to Enter, so the focus went to the title and the next space closed the card. After the fix, 0 of 24 runs of the verifier's script did it (delays of 100 to 300 ms, keys every 70 to 160 ms). Four minor findings of the two reviews were fixed too. Known limit, documented: text typed before a late app answers is lost. The original race with an app that answers at once was reproduced only in a test, never in Chrome.
+- L10 (2026-12-23, consumer session): the window was 1366×768 and the scroll is the one of the `main` of `KapiAppFrame` (`layout="flow"`, `surface="inset"`), with a header, status and tabs above the builder; 15 questions in 4 sections. The end of an index that does not fit must be reachable, so it keeps its own scroll. «That replaces our "single scroll" request.»
+- L11 (2026-12-23): B6. RED: 13 tests failed before the code, 3 of them for an error of the test itself. 1004 tests pass; seen in Chrome at 1366, 1280 and 390, light and dark. The printed results keep 6 pages, but the padding of the heading cards moves some page breaks. The preview does not follow `surface`: the runner draws its own cards.

@@ -124,12 +124,16 @@ const Participation = ({
         <KapiStat
           label={tx.answers}
           value={format(participation.answers)}
-          note={tx.includedAndPending(included, pending)}
+          note={
+            <KapiStack density="compact">
+              {tx.includedAndPending(included, pending)}
+              <KapiText size="sm" muted>
+                {tx.minimum(minimum)}
+              </KapiText>
+            </KapiStack>
+          }
         />
       </KapiGrid>
-      <KapiText size="sm" muted>
-        {tx.minimum(minimum)}
-      </KapiText>
     </KapiStack>
   );
 };
@@ -291,13 +295,15 @@ export const KapiQuestionnaireResults = ({
       ) : (
         results.sections.map((section) => (
           <KapiStack key={section.id} as="section" density="relaxed" aria-label={section.title}>
-            <KapiStack density="compact">
-              <KapiCluster>
-                <KapiTitle level={sectionLevel}>{section.title}</KapiTitle>
-                {section.repeated && <KapiBadge>{tx.repeated}</KapiBadge>}
-              </KapiCluster>
-              <SectionCounts section={section} minimum={results.minimum} cutLabel={cutLabel} tx={tx} />
-            </KapiStack>
+            <KapiCard>
+              <KapiStack density="compact">
+                <KapiCluster>
+                  <KapiTitle level={sectionLevel}>{section.title}</KapiTitle>
+                  {section.repeated && <KapiBadge>{tx.repeated}</KapiBadge>}
+                </KapiCluster>
+                <SectionCounts section={section} minimum={results.minimum} cutLabel={cutLabel} tx={tx} />
+              </KapiStack>
+            </KapiCard>
             {section.questions.map((question) => (
               <KapiQuestionResult
                 key={question.id}
