@@ -25,7 +25,7 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 
 - [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
 - [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
-- [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline
+- [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
 
 ## Log
 

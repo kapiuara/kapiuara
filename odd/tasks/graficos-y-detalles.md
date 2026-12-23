@@ -24,7 +24,7 @@ Everything is additive: without the new props every component draws exactly as i
 
 - [x] G1 S1–S6, S8, S9 in ui, tests and demo — delegated (context backstop)
 - [x] G2 S7, S10–S13 in forms — inline
-- [ ] G3 README, CHANGELOG, versions, baselines, PR, releases — inline
+- [x] G3 README, CHANGELOG, versions, baselines, PR, releases — inline — PR 257, `ui-v2.55.0` and `forms-v0.6.0` on npm
 
 ## Log
 

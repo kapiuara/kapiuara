@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (218)
+  // Componentes, contextos y constantes con prefijo Kapi (220)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -61,6 +61,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiNumberInput",
   "KapiConstantSum",
   "KapiMatrix",
+  "KapiSettingsMatrix",
+  "KapiPushNotice",
   "KapiRankList",
   "KapiSaveStatus",
   "KapiErrorSummary",
@@ -284,12 +286,14 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (110)
+  // Textos y valores por defecto (112)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
   "DEFAULT_CONSTANT_SUM_LABELS",
   "DEFAULT_MATRIX_LABELS",
+  "DEFAULT_SETTINGS_MATRIX_LABELS",
+  "DEFAULT_PUSH_NOTICE_LABELS",
   "DEFAULT_RANK_LIST_LABELS",
   "DEFAULT_SAVE_STATUS_LABELS",
   "DEFAULT_ERROR_SUMMARY_LABELS",
@@ -602,7 +606,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (921)
+  // Tipos y componentes con prefijo Kapi (937)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -654,6 +658,22 @@ const PUBLIC_TYPE_NAMES = [
   "KapiMatrixRow",
   "KapiMatrixSingleProps",
   "KapiMatrixSingleValue",
+  "KapiPushNoticeClassNames",
+  "KapiPushNoticeLabels",
+  "KapiPushNoticeProps",
+  "KapiPushNoticeStatus",
+  "KapiSettingsMatrixCell",
+  "KapiSettingsMatrixCellId",
+  "KapiSettingsMatrixChange",
+  "KapiSettingsMatrixClassNames",
+  "KapiSettingsMatrixColumn",
+  "KapiSettingsMatrixGroup",
+  "KapiSettingsMatrixLabels",
+  "KapiSettingsMatrixProps",
+  "KapiSettingsMatrixRow",
+  "KapiSettingsMatrixRowChange",
+  "KapiSettingsMatrixTitleElement",
+  "KapiSettingsMatrixValue",
   "KapiRankListClassNames",
   "KapiRankListLabels",
   "KapiRankListOption",

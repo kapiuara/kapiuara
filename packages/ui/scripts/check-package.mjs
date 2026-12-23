@@ -180,8 +180,12 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  * `KapiRepeater` con sus dos partes y `useDiscardGuard`, más los rótulos largos de las barras y el
  * mapa de calor, después de los controles de la 2.50 y la 2.51. Techos a 61.000 y 10.400 (~3% sobre
  * cada medición).
+ *
+ * 2.57.0 (2026-12-23): `kapi.css` mide 61.770 y pasa el techo por 770 bytes. Entra
+ * `KapiSettingsMatrix`, una familia nueva: la grilla de canales y su versión apilada. El techo del CSS
+ * sube a 63.600 (~3% sobre 61.770), el criterio de siempre.
  */
-const TECHOS_GZIP = { "dist/kapi.css": 61_000, "dist/index.js": 10_400 };
+const TECHOS_GZIP = { "dist/kapi.css": 63_600, "dist/index.js": 10_400 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;

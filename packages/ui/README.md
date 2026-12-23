@@ -445,6 +445,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiChoiceList`** — Elección simple o múltiple en tarjetas (`KapiCheckCard`), con imagen opcional (alt obligatorio), opción «Otro» con su campo de texto, `min`/`max` en la múltiple (al llegar al máximo se bloquea el resto) y `columns`. `validateChoice` devuelve el motivo tipado (`required`, `too-few`, `too-many`, `other-empty`).
 - **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`. `decimals="auto"` conserva los decimales como se escribieron (sin ceros de relleno ni redondeo) y `clamp={false}` deja un número fuera de `min`/`max` como está, para mostrar el rango como error en vez de cambiar lo escrito. `align="start"` pone el número a la izquierda y `width` (`xs`…`full`, los anchos de `KapiField`) angosta sólo la caja, para una cantidad suelta en un formulario.
 - **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan. Cada columna acepta `description`, un texto bajo su rótulo (los extremos de una escala), que también se lee con cada opción; parte `columnDescription`.
+- **`KapiSettingsMatrix`** — Matriz de preferencias: filas (tipos de aviso) por columnas (canales), con un interruptor en cada celda. Filas por grupo con descripción, bloqueadas con su explicación o con un interruptor general, casillas para prender o apagar una columna o un grupo entero y celdas propias (`renderCell`). Ver «Matriz de preferencias».
 - **`KapiRepeater`** — Filas repetibles con totales: agregar y quitar filas con los mismos campos, foco y anuncios resueltos, y un pie alineado con su columna. Es la cáscara; los campos los dibuja `renderRow`.
 - **`KapiRepeaterCell`** — Celda de una fila de `KapiRepeater`: un campo cuyo rótulo es el de la columna.
 - **`KapiRepeaterTotal`** — Un total del pie de `KapiRepeater`, alineado con su columna cuando hay ancho.
@@ -631,6 +632,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 
 - **`KapiAlert`** — Banner inline (neutral / info / success / warning / danger) para formularios, modales y pantallas. `neutral` es una nota que no es una novedad. `action` va en su caja (`.kapi-alert__action`) al lado del texto, y baja bajo el texto en un aviso de menos de 480px de ancho.
 - **`KapiErrorSummary`** — Resumen de errores al intentar avanzar en un formulario o un paso: un `alert` con un enlace por error que lleva el foco al campo (o al primer control de su grupo). Toma el foco al aparecer, así el lector de pantalla lo lee; sin errores no dibuja nada.
+- **`KapiPushNotice`** — Estado de las notificaciones push en este navegador (sin activar, activadas, bloqueadas con cómo desbloquearlas y no compatibles), con su acción, el progreso y el error. Recibe el estado: nunca pide el permiso. Ver «Notificaciones push».
 - **`KapiSaveStatus`** — Estado del guardado automático de un borrador: guardando, guardado (con el tiempo relativo), error con «Reintentar» y sin conexión. Es una región `status` con ícono y texto, y no toma el foco.
 - **`KapiBrandLoader`** — Espera con la marca: el logo respirando sobre la banda de marca o sin fondo, a pantalla completa o con un alto mínimo. Es un `role="status"`.
 - **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
@@ -2834,6 +2836,92 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 - `error` conserva los ítems que había. Si falló «Cargar más», el aviso sale al final y el mismo botón reintenta
   (`onRetry`, o `onLoadMore` si no está).
 - Sin `href` ni `onItemSelect`, el ítem es sólo texto. Textos: clave `notificationList`.
+
+## Matriz de preferencias
+
+`KapiSettingsMatrix` es para configurar; para responder una encuesta va `KapiMatrix`.
+
+```tsx
+<KapiSettingsMatrix
+  aria-label="Avisos por canal"
+  groups={[{ id: "pedidos", label: "Pedidos", description: "Compras y retiros" }]}
+  rows={[
+    { id: "listo", label: "Pedido listo", description: "Cuando se puede retirar.", group: "pedidos" },
+    {
+      id: "comprobante",
+      label: "Comprobante",
+      group: "pedidos",
+      locked: true,
+      lockedReason: "Lo necesitas para retirar el pedido.",
+      unavailable: ["push"]
+    }
+  ]}
+  columns={[
+    { id: "campanita", label: "Campanita" },
+    { id: "correo", label: "Correo" },
+    { id: "push", label: "Push", disabled: !pushActivo, description: pushActivo ? undefined : "Sin activar" }
+  ]}
+  value={valor} // { listo: { campanita: true, correo: false }, … }
+  onChange={(siguiente, { cells }) => {
+    setValor(siguiente);
+    guardar(cells); // [{ rowId, columnId }, …]: sólo las que cambiaron
+  }}
+  saving={guardando} // la misma forma que `cells`
+/>
+```
+
+- **Qué no cambia:** las casillas de columna y de grupo no tocan una fila `locked`, lo `disabled` (fila, columna o
+  todo), una fila apagada ni una celda propia. Tampoco cuentan para su estado: con algunas encendidas, la casilla
+  queda mixta. `columnToggles={false}` y `groupToggles={false}` las quitan.
+- **Interruptor general:** `hasSwitch` en la fila y `enabledRows` / `defaultEnabledRows` / `onEnabledRowsChange`. Los
+  canales se usan sólo con la fila encendida, y su valor se conserva al apagarla.
+- **`saving`:** la celda muestra un giro, no cambia y conserva el foco. Una casilla que abarca una celda así espera.
+- **Grupos:** el `group` de la fila es un id de `groups`, que da título y orden; sin `groups`, es el título. Las filas
+  sin grupo van primero.
+- **Celda propia:** `renderCell` recibe `{ row, column, value, onChange, saving, controlProps }`. `controlProps` trae el
+  `aria-label` («Pedido listo, Correo») y `disabled`. Si devuelve `undefined`, queda el interruptor, que
+  escribe `true` o `false`: con valores que no son booleanos, dibuja todas las celdas. El tipo de la celda sale de
+  `value` o `defaultValue`.
+
+```tsx
+<KapiSettingsMatrix
+  rows={eventos}
+  columns={canales}
+  value={prioridades}
+  onChange={setPrioridades}
+  renderCell={({ value, onChange, controlProps }) => (
+    <KapiSelect
+      {...controlProps}
+      options={PRIORIDADES}
+      value={value ?? "baja"}
+      onChange={(p) => p !== null && onChange(p)}
+    />
+  )}
+/>
+```
+
+- En menos de 600px de ancho propio cada fila es un bloque con un canal por renglón; ahí no se dibujan lo que no
+  aplica ni los canales de una fila apagada. Textos: clave `settingsMatrix`.
+
+## Notificaciones push
+
+```tsx
+<KapiPushNotice
+  status={estado} // "off" | "on" | "blocked" | "unsupported": lo averigua la app
+  loading={activando}
+  error={fallo}
+  onActivate={activar} // acá la app pide el permiso y se suscribe
+  onDeactivate={desactivar}
+  onRecheck={leerPermiso}
+  unblockHelp="Toca el candado y permite las notificaciones."
+/>
+```
+
+- Nunca llama a `Notification` ni a un service worker. Cada botón se dibuja sólo si llega su función.
+- `onClose` lo hace descartable: la app lo desmonta y recuerda que la persona lo cerró.
+- `unblockHelp` reemplaza los pasos por defecto, que valen para cualquier navegador; `null` no muestra ninguno.
+- `loading` deja el botón ocupado con el foco; si el estado nuevo no tiene botón, el foco pasa al aviso.
+- El cambio de estado se anuncia como `status` y `error` como `alert`. Textos: clave `pushNotice`.
 
 ## Pasos de un circuito
 

@@ -146,6 +146,8 @@ const {
   KapiErrorSummary,
   KapiSaveStatus,
   KapiMatrix,
+  KapiSettingsMatrix,
+  KapiPushNotice,
   KapiRankList,
   KapiRepeater,
   KapiRepeaterCell,
@@ -320,6 +322,18 @@ const entries: Record<string, Entry> = {
     ),
     tag: "FIELDSET"
   },
+  KapiSettingsMatrix: {
+    render: (r) => (
+      <KapiSettingsMatrix
+        {...P}
+        ref={r}
+        rows={[{ id: "a", label: "A" }]}
+        columns={[{ id: "x", label: "X" }]}
+      />
+    ),
+    tag: "DIV"
+  },
+  KapiPushNotice: { render: (r) => <KapiPushNotice {...P} ref={r} status="off" />, tag: "DIV" },
   KapiRepeater: {
     render: (r) => (
       <KapiRepeater

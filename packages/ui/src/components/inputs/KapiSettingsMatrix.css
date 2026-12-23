@@ -1,0 +1,302 @@
+/*
+ * KapiSettingsMatrix: preferencias (filas = lo que se configura, columnas = canales).
+ *
+ * Un solo DOM con dos formas según el ancho de la PROPIA matriz, como KapiMatrix:
+ * - ancha: la tabla, con el rótulo de cada interruptor recortado porque lo dice su columna;
+ * - angosta: cada fila es un bloque y cada canal un renglón, con el rótulo a la vista y el control al
+ *   final. El encabezado queda arriba como un bloque con las casillas de columna.
+ */
+.kapi {
+  .kapi-setmatrix {
+    /* El ancho de `.kapi-switch__track`: ubica el giro a su lado. */
+    --kapi-setmatrix-track: 42px;
+    container: kapi-setmatrix / inline-size;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  .kapi-setmatrix__table {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-base);
+  }
+
+  /* Encabezado. La esquina reparte los anchos: el resto va por igual a las columnas. */
+  .kapi-setmatrix__corner {
+    width: 42%;
+    padding: var(--kapi-space-4);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    text-align: end;
+    vertical-align: bottom;
+  }
+  .kapi-setmatrix__colhead {
+    padding: var(--kapi-space-4) var(--kapi-space-1);
+    color: var(--kapi-ink-2);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    text-align: center;
+    vertical-align: bottom;
+    overflow-wrap: anywhere;
+  }
+  .kapi-setmatrix__colhead > .kapi-check {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--kapi-space-3);
+    min-height: var(--kapi-ctl-h);
+    font-size: inherit;
+  }
+  .kapi-setmatrix__collabel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kapi-setmatrix__coldesc {
+    display: block;
+    margin-top: var(--kapi-space-1);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-caption);
+    font-weight: 400;
+  }
+
+  /* Grupo. */
+  .kapi-setmatrix__grouphead > th {
+    padding: var(--kapi-space-10) var(--kapi-space-4) var(--kapi-space-4);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: bottom;
+  }
+  .kapi-setmatrix__grouptitle {
+    margin: 0;
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-md);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .kapi-setmatrix__groupdesc {
+    display: block;
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-setmatrix__grouptoggle {
+    padding: 0 var(--kapi-space-4);
+    text-align: end;
+    vertical-align: bottom;
+  }
+  /* El margen centra la casilla con el título, cualquiera sea su alto (sube con el puntero grueso). */
+  .kapi-setmatrix__grouptoggle > .kapi-check {
+    min-height: var(--kapi-ctl-h-sm);
+    margin-bottom: calc(var(--kapi-space-9) - var(--kapi-ctl-h-sm) / 2);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+
+  /* Fila. */
+  .kapi-setmatrix__row {
+    border-top: 1px solid var(--kapi-border);
+  }
+  .kapi-setmatrix__rowhead {
+    padding: var(--kapi-space-5) var(--kapi-space-4);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: middle;
+  }
+  .kapi-setmatrix__rowlabel {
+    display: block;
+    color: var(--kapi-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .kapi-setmatrix__rowdesc,
+  .kapi-setmatrix__lock {
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .kapi-setmatrix__rowdesc {
+    display: block;
+  }
+  .kapi-setmatrix__lock {
+    display: flex;
+    align-items: baseline;
+    gap: var(--kapi-space-3);
+    margin-top: var(--kapi-space-1);
+  }
+  .kapi-setmatrix__lock > svg {
+    flex: none;
+    transform: translateY(1px);
+  }
+
+  /* Celda: la etiqueta del interruptor la ocupa entera, así toda la celda es el objetivo. */
+  .kapi-setmatrix__cell {
+    position: relative;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .kapi-setmatrix__cell > .kapi-switchfield {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    min-height: var(--kapi-ctl-h);
+    font-weight: 400;
+  }
+  .kapi-setmatrix__cell--custom {
+    padding: var(--kapi-space-3) var(--kapi-space-2);
+  }
+  .kapi-setmatrix__control {
+    min-width: 0;
+    text-align: start;
+  }
+  .kapi-setmatrix__celllabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kapi-setmatrix__none {
+    color: var(--kapi-muted);
+  }
+  /* El giro va al lado del interruptor, sin moverlo. */
+  .kapi-setmatrix__saving {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(50% + var(--kapi-setmatrix-track) / 2 + var(--kapi-space-3));
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* No se puede cambiar: el interruptor se atenúa y conserva su valor. */
+  .kapi-setmatrix .kapi-switchfield:has(input:disabled),
+  .kapi-setmatrix .kapi-switch input:disabled + .kapi-switch__track,
+  .kapi-setmatrix .kapi-switch input[aria-disabled="true"] + .kapi-switch__track {
+    cursor: not-allowed;
+  }
+  .kapi-setmatrix .kapi-switch input:disabled + .kapi-switch__track {
+    opacity: 0.45;
+  }
+
+  @container kapi-setmatrix (max-width: 599px) {
+    .kapi-setmatrix__table,
+    .kapi-setmatrix__group,
+    .kapi-setmatrix__row,
+    .kapi-setmatrix__rowhead,
+    .kapi-setmatrix__cell {
+      display: block;
+    }
+    .kapi-setmatrix__head {
+      display: block;
+    }
+    .kapi-setmatrix__head > tr {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--kapi-space-9);
+      align-items: start;
+    }
+    /* Lo que las filas ya dicen se recorta, sin salir del árbol de accesibilidad. */
+    .kapi-setmatrix__head--plain,
+    .kapi-setmatrix__colhead--plain {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .kapi-setmatrix__corner {
+      flex: 0 0 100%;
+      width: auto;
+      padding: 0;
+      text-align: start;
+    }
+    .kapi-setmatrix__corner:empty {
+      display: none;
+    }
+    .kapi-setmatrix__colhead {
+      padding: 0;
+      text-align: start;
+    }
+    .kapi-setmatrix__colhead > .kapi-check {
+      flex-direction: row;
+      gap: var(--kapi-space-4);
+    }
+    .kapi-setmatrix__coldesc {
+      margin: 0 0 var(--kapi-space-4);
+    }
+    .kapi-setmatrix__head--plain + .kapi-setmatrix__group > .kapi-setmatrix__row:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .kapi-setmatrix__grouphead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--kapi-space-6);
+    }
+    .kapi-setmatrix__grouphead > th {
+      min-width: 0;
+      padding: var(--kapi-space-6) 0 var(--kapi-space-4);
+    }
+    .kapi-setmatrix__grouptoggle {
+      flex: none;
+      padding: var(--kapi-space-2) 0 0;
+    }
+    .kapi-setmatrix__grouptoggle > .kapi-check {
+      margin-bottom: 0;
+    }
+    .kapi-setmatrix__row {
+      padding-block: var(--kapi-space-5) var(--kapi-space-3);
+    }
+    .kapi-setmatrix__rowhead {
+      padding: 0 0 var(--kapi-space-2);
+    }
+    .kapi-setmatrix__cell > .kapi-switchfield,
+    .kapi-setmatrix__cell--custom {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      gap: var(--kapi-space-6);
+    }
+    .kapi-setmatrix__cell--custom {
+      flex-direction: row;
+      align-items: center;
+      padding: var(--kapi-space-1) 0;
+    }
+    .kapi-setmatrix__control {
+      flex: 0 1 60%;
+    }
+    .kapi-setmatrix__celllabel {
+      position: static;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      color: var(--kapi-ink-2);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    /* Lo que no aplica no gasta un renglón, y los canales de una fila apagada tampoco. */
+    .kapi-setmatrix__cell--none,
+    .kapi-setmatrix__row.is-off > .kapi-setmatrix__cell {
+      display: none;
+    }
+    .kapi-setmatrix__saving {
+      inset-inline: auto calc(var(--kapi-setmatrix-track) + var(--kapi-space-4));
+    }
+    .kapi-setmatrix__cell--custom > .kapi-setmatrix__saving {
+      inset-inline-end: calc(60% + var(--kapi-space-4));
+    }
+  }
+}

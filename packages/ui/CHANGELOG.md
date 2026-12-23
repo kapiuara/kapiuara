@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.57.0 — 2026-12-23
+
+Todo es aditivo.
+
+### Agregado
+
+- **`KapiSettingsMatrix`**: matriz de preferencias, filas por canales con un interruptor en cada celda. Filas por grupo (`groups`, `groupTitleAs`) con descripción; bloqueadas con su explicación a la vista (`locked`, `lockedReason`); con interruptor general (`hasSwitch`, `enabledRows`, `defaultEnabledRows`, `onEnabledRowsChange`), y columnas que no aplican (`unavailable`). Una casilla prende o apaga una columna o un grupo entero, con estado mixto (`columnToggles`, `groupToggles`), sin tocar lo bloqueado ni lo deshabilitado. `onChange(valor, { cells })` dice qué celdas cambiaron, `saving` marca las que se están guardando y `renderCell` dibuja una celda propia con el nombre ya resuelto. En un ancho angosto cada fila se apila. Textos en la clave `settingsMatrix` (`DEFAULT_SETTINGS_MATRIX_LABELS`). Tipos `KapiSettingsMatrixProps`, `KapiSettingsMatrixRow`, `KapiSettingsMatrixColumn`, `KapiSettingsMatrixGroup`, `KapiSettingsMatrixValue`, `KapiSettingsMatrixChange`, `KapiSettingsMatrixRowChange`, `KapiSettingsMatrixCell`, `KapiSettingsMatrixCellId`, `KapiSettingsMatrixLabels`, `KapiSettingsMatrixClassNames` y `KapiSettingsMatrixTitleElement`.
+- **`KapiPushNotice`**: el estado de las notificaciones push en este navegador (`status`: `off`, `on`, `blocked`, `unsupported`), con la acción de cada uno (`onActivate`, `onDeactivate`, `onRecheck`), `loading`, `error`, cómo desbloquearlas (`unblockHelp`) y una X para descartarlo (`onClose`). Recibe el estado: nunca pide el permiso. Textos en la clave `pushNotice` (`DEFAULT_PUSH_NOTICE_LABELS`). Tipos `KapiPushNoticeProps`, `KapiPushNoticeStatus`, `KapiPushNoticeLabels` y `KapiPushNoticeClassNames`.
+
 ## 2.56.0 — 2026-12-23
 
 Todo es aditivo: una campana sin los campos ni las props nuevas dibuja el mismo HTML que en la 2.55.0.

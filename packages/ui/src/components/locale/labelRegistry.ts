@@ -163,6 +163,7 @@ export interface KapiLabelRegistry {
   link: KapiLinkLabels;
   loading: KapiLoadingLabels;
   matrix: import("../inputs/KapiMatrix").KapiMatrixLabels;
+  settingsMatrix: import("../inputs/KapiSettingsMatrix").KapiSettingsMatrixLabels;
   rankList: import("../inputs/KapiRankList").KapiRankListLabels;
   constantSum: import("../inputs/KapiConstantSum").KapiConstantSumLabels;
   messageBubble: KapiMessageBubbleLabels;
@@ -184,6 +185,7 @@ export interface KapiLabelRegistry {
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
   repeater: import("../inputs/KapiRepeater").KapiRepeaterLabels;
+  pushNotice: import("../feedback/KapiPushNotice").KapiPushNoticeLabels;
   saveStatus: import("../feedback/KapiSaveStatus").KapiSaveStatusLabels;
   slider: import("../inputs/KapiSlider").KapiSliderLabels;
   scrollArea: KapiScrollAreaLabels;

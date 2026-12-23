@@ -1419,6 +1419,36 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     start: "kapi-scale__start",
     end: "kapi-scale__end"
   },
+  settingsMatrix: {
+    root: "kapi-setmatrix",
+    table: "kapi-setmatrix__table",
+    head: "kapi-setmatrix__head",
+    corner: "kapi-setmatrix__corner",
+    columnHeader: "kapi-setmatrix__colhead",
+    columnLabel: "kapi-setmatrix__collabel",
+    columnDescription: "kapi-setmatrix__coldesc",
+    group: "kapi-setmatrix__group",
+    groupHeader: "kapi-setmatrix__grouphead",
+    groupTitle: "kapi-setmatrix__grouptitle",
+    groupDescription: "kapi-setmatrix__groupdesc",
+    groupToggle: "kapi-setmatrix__grouptoggle",
+    row: "kapi-setmatrix__row",
+    rowHeader: "kapi-setmatrix__rowhead",
+    rowLabel: "kapi-setmatrix__rowlabel",
+    rowDescription: "kapi-setmatrix__rowdesc",
+    lock: "kapi-setmatrix__lock",
+    cell: "kapi-setmatrix__cell",
+    cellLabel: "kapi-setmatrix__celllabel",
+    control: "kapi-setmatrix__control",
+    saving: "kapi-setmatrix__saving",
+    unavailable: "kapi-setmatrix__none"
+  },
+  pushNotice: {
+    root: "kapi-pushnotice",
+    description: "kapi-pushnotice__desc",
+    help: "kapi-pushnotice__help",
+    error: "kapi-pushnotice__error"
+  },
   matrix: {
     root: "kapi-matrix",
     table: "kapi-matrix__table",

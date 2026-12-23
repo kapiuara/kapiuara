@@ -273,6 +273,21 @@ export type {
   KapiMatrixSingleValue
 } from "./KapiMatrix";
 export { unansweredRows as matrixUnansweredRows } from "./matrixLogic";
+export { KapiSettingsMatrix, DEFAULT_SETTINGS_MATRIX_LABELS } from "./KapiSettingsMatrix";
+export type {
+  KapiSettingsMatrixCell,
+  KapiSettingsMatrixCellId,
+  KapiSettingsMatrixChange,
+  KapiSettingsMatrixClassNames,
+  KapiSettingsMatrixColumn,
+  KapiSettingsMatrixGroup,
+  KapiSettingsMatrixLabels,
+  KapiSettingsMatrixProps,
+  KapiSettingsMatrixRow,
+  KapiSettingsMatrixRowChange,
+  KapiSettingsMatrixTitleElement,
+  KapiSettingsMatrixValue
+} from "./KapiSettingsMatrix";
 export { KapiRankList, DEFAULT_RANK_LIST_LABELS } from "./KapiRankList";
 export type {
   KapiRankListClassNames,
