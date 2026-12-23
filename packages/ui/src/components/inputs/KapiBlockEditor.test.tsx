@@ -362,6 +362,31 @@ describe("KapiBlockEditor with an app that answers late or never", () => {
     expect(last().map(({ id }) => id)).toEqual(["a", "b", "c"]);
   });
 
+  it("an error that comes after a rejected change of that block still opens it", async () => {
+    const { user, update } = setup({}, START, "never");
+    await user.click(button("Mover arriba: Botón, bloque 2"));
+    update({ errors: [{ blockId: "b", message: "Falta la dirección" }] });
+    expect(button(/^Botón/)).toHaveAttribute("aria-expanded", "true");
+    expect(status()).toContain("Falta la dirección");
+  });
+
+  it("an error that comes while the person writes elsewhere is said, and moves nothing", async () => {
+    const { user, update } = setup({ defaultOpenId: "a" });
+    const text = screen.getByLabelText("Texto");
+    await user.click(text);
+    update({ errors: [{ blockId: "b", message: "Falta la dirección" }] });
+    expect(text).toHaveFocus();
+    expect(status()).toContain("Falta la dirección");
+    expect(screen.getByText("Falta la dirección", { selector: "[data-slot] div" })).toBeInTheDocument();
+  });
+
+  it("holding Enter on an arrow moves the block once", async () => {
+    const { user, ids } = setup();
+    button("Mover arriba: Botón, bloque 2").focus();
+    await user.keyboard("{Enter>4/}");
+    expect(ids()).toEqual(["b", "a", "c"]);
+  });
+
   it("an app that copies the blocks before giving them back is an answer too", async () => {
     let value = START;
     const { rerender, user } = renderKapi(<></>);

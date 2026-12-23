@@ -237,6 +237,10 @@ describe("KapiSplit stickySide inside a scroll container", () => {
     vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
       return Number(this.getAttribute("data-h") ?? 0);
     });
+    // It scrolls unless `data-full` says that everything fits.
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+      return Number(this.getAttribute("data-full") ?? 100_000);
+    });
     resized = [];
     vi.stubGlobal(
       "ResizeObserver",
@@ -291,6 +295,39 @@ describe("KapiSplit stickySide inside a scroll container", () => {
       </main>
     );
     expect(sideOf().style.getPropertyValue(MAX)).toBe(`${window.innerHeight}px`);
+  });
+
+  it("a container that does not scroll gives no height: it may be as short as the side itself", () => {
+    stubHeights();
+    renderKapi(inMain(<KapiSplit side="Índice" stickySide data-testid="s" />));
+    const main = screen.getByTestId("main");
+    main.setAttribute("data-full", "700");
+    act(() => resized.forEach((cb) => cb()));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("");
+    // The list of the side finished loading, and now it does.
+    main.removeAttribute("data-full");
+    act(() => resized.forEach((cb) => cb()));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("660px");
+  });
+
+  it("measures the container without its own limit, and keeps where the side was scrolled", () => {
+    stubHeights();
+    renderKapi(
+      inMain(<KapiSplit side={<div data-testid="surface">Índice</div>} stickySide data-testid="s" />)
+    );
+    const surface = screen.getByTestId("surface");
+    surface.scrollTop = 40;
+    const limits: string[] = [];
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => {
+      limits.push(sideOf().style.getPropertyValue(MAX));
+      // The browser clamps it once the limit is off.
+      surface.scrollTop = 0;
+      return 100_000;
+    });
+    act(() => resized.forEach((cb) => cb()));
+    expect(new Set(limits)).toEqual(new Set([""]));
+    expect(sideOf().style.getPropertyValue(MAX)).toBe("660px");
+    expect(surface.scrollTop).toBe(40);
   });
 
   it("with the window as the scroller the height is still the one of the CSS", () => {

@@ -170,6 +170,8 @@ export type KapiBlockEditorProps<B extends KapiBlock> = Omit<
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
+const TEXT_FIELD =
+  "textarea, input:not([type=checkbox], [type=radio], [type=button], [type=submit]), [contenteditable]:not([contenteditable=false])";
 const NO_ERRORS: readonly KapiBlockError[] = [];
 
 /**
@@ -213,6 +215,7 @@ export function KapiBlockEditor<B extends KapiBlock>({
   ref,
   onFocus,
   onBlur,
+  onKeyDownCapture,
   ...rest
 }: KapiBlockEditorProps<B>) {
   const tx = useLabels("blockEditor", DEFAULT_BLOCK_EDITOR_LABELS, labels);
@@ -229,7 +232,7 @@ export function KapiBlockEditor<B extends KapiBlock>({
   const nameIn = (blocks: readonly B[], block: B): string =>
     tx.block(labelOf(block), blocks.findIndex(({ id }) => id === block.id) + 1);
 
-  const { current, send, request, itemOf, waitsFor, announcement } = useBlockFocus({
+  const { current, send, request, itemOf, waitsFor, say, announcement } = useBlockFocus({
     rootRef,
     value,
     onChange,
@@ -249,12 +252,19 @@ export function KapiBlockEditor<B extends KapiBlock>({
     // Un bloque recién agregado ya va a recibir el foco, y a quien lo está editando no se lo mueve.
     if (waitsFor(block.id)) return;
     const item = itemOf(block.id);
-    if (openId === block.id && item?.contains(activeElementOf(item))) return;
+    const active = activeElementOf(rootRef.current);
+    if (openId === block.id && item?.contains(active)) return;
+    const { message } = errors.find(({ blockId }) => blockId === id)!;
+    // Una validación que tarda llega mientras se escribe en otro lado: mover el foco partiría el texto.
+    if (active?.matches(TEXT_FIELD)) {
+      say(message);
+      return;
+    }
     request({
       block: block.id,
       open: typeOf(block.type)?.render !== undefined,
       parts: ["field", "title", "menu"],
-      say: errors.find(({ blockId }) => blockId === id)!.message
+      say: message
     });
   });
 
@@ -475,6 +485,12 @@ export function KapiBlockEditor<B extends KapiBlock>({
       onBlur={(event) => {
         onBlur?.(event);
         keepFocus.onBlur();
+      }}
+      onKeyDownCapture={(event) => {
+        onKeyDownCapture?.(event);
+        // Con la tecla sostenida, el foco ya pasó a otro botón: «Bajar» desharía a «Subir», y «Deshacer» a «Quitar».
+        const pressed = event.repeat && (event.key === "Enter" || event.key === " ");
+        if (pressed && (event.target as Element).closest("button")) event.preventDefault();
       }}
     >
       {(value.length > 0 || undoable) && (

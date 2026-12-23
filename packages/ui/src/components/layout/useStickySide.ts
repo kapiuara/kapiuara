@@ -46,13 +46,25 @@ export const useStickySide = (active: boolean): RefCallback<HTMLDivElement> =>
 
       const scroller = scrollerOf(side);
       if (scroller) {
+        let set = "";
         const measure = () => {
+          // Se mide sin el tope propio: el alto de un contenedor sin alto fijo (un modal, un panel con
+          // `max-height`) depende de esta columna, y con el tope puesto no la dejaría crecer. Sacarlo
+          // recorta lo que estaba desplazado adentro, así que se repone.
+          const before = Array.from(side.children, (el) => [el, el.scrollTop] as const);
+          side.style.removeProperty(MAX_VAR);
           const style = computedStyleOf(scroller);
           const pad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
           const visible = Math.min(scroller.clientHeight, winOf(side)?.innerHeight ?? Infinity) - pad;
-          // Sin alto (oculto) no se sabe nada: queda el del CSS.
-          if (visible > 0) side.style.setProperty(MAX_VAR, `${visible}px`);
-          else side.style.removeProperty(MAX_VAR);
+          // Si no scrollea, su alto es el de lo que tiene adentro y no dice cuánto lugar hay; oculto, es 0.
+          // En los dos casos queda el del CSS.
+          const next = visible > 0 && scroller.scrollHeight > scroller.clientHeight ? `${visible}px` : "";
+          if (next !== "") side.style.setProperty(MAX_VAR, next);
+          for (const [el, top] of before) if (el.scrollTop !== top) el.scrollTop = top;
+          if (next === set) return;
+          set = next;
+          const item = currentOf(side);
+          if (item) reveal(item, side);
         };
         measure();
         stops.push(onViewportChange(measure, { target: winOf(side) ?? undefined, events: "resize" }), () =>
@@ -61,6 +73,8 @@ export const useStickySide = (active: boolean): RefCallback<HTMLDivElement> =>
         if (typeof ResizeObserver !== "undefined") {
           const sizes = new ResizeObserver(measure);
           sizes.observe(scroller);
+          // Lo de adentro puede empezar a no entrar sin que el contenedor cambie de tamaño.
+          if (side.parentElement) sizes.observe(side.parentElement);
           stops.push(() => sizes.disconnect());
         }
       }

@@ -3028,10 +3028,10 @@ const TIPOS: KapiBlockTypes<Bloque> = {
 - **Quitar** no pregunta. En el lugar del bloque queda «Deshacer», con el foco, hasta que se agrega, se mueve o se duplica
   otro. Varios quitados seguidos vuelven de a uno.
 - **Una app que tarda** en aplicar un cambio, o que lo rechaza, no pierde el foco: el editor espera a ver ese cambio en
-  `value` para abrir, enfocar y anunciar. Lo que se escribe antes de que la app conteste sí se pierde, como en cualquier
-  campo controlado.
+  `value` para abrir, enfocar y anunciar. Lo que se escribe o se cambia antes de que la app conteste sí se pierde, como en
+  cualquier campo controlado: aplica cada cambio en el momento y guarda aparte.
 - **Errores:** se ven en su bloque, abierto o cerrado. Al llegar uno que no estaba, se abre su bloque y el foco va al campo con
-  `aria-invalid`, o al primero; si la persona ya está editando ese bloque, no se mueve. Los que están al montar no toman
+  `aria-invalid`, o al primero; si la persona está escribiendo en un campo, ahí o en cualquier otro lado, sólo se anuncia. Los que están al montar no toman
   el foco. El error de un campo lo dibuja la app en `render`.
 - Un tipo que no está en `types` se conserva y se puede mover, duplicar y quitar. Un tipo sin `create` no se ofrece al agregar.
 - Duplicar copia los campos tal cual: si un bloque lleva ids adentro, quedan repetidos.

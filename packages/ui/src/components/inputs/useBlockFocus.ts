@@ -129,8 +129,11 @@ export const useBlockFocus = <B extends KapiBlock>({
     send,
     request,
     itemOf,
-    /** El pedido que espera a la app es para este bloque. */
-    waitsFor: (id: string) => wish.current?.block === id,
+    /** Un pedido para este bloque, que la app ya aplicó, se está por dar. */
+    waitsFor: (id: string) =>
+      wish.current?.block === id &&
+      (wish.current.ids === undefined || wish.current.ids === keyOf(current.current)),
+    say: (text: string) => setSaid(({ turn }) => ({ text, turn: turn + 1 })),
     // El mismo texto dos veces seguidas se vuelve a anunciar.
     announcement: said.turn % 2 === 0 || said.text === "" ? said.text : `${said.text}\u00a0`
   };
