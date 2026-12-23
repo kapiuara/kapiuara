@@ -20,7 +20,7 @@ import { addOption, pasteOptions, removeOption, shiftOption, updateOption } from
 import { isBlankText, readText, writeText } from "./textEditLogic";
 import type { TextLocale } from "./textEditLogic";
 import type { KapiBuilderChange, KapiBuilderList, KapiBuilderOptionTarget } from "./types";
-import { useOwnerFields } from "./useOwnerFields";
+import { useOwnerFields, useTextLimit } from "./useOwnerFields";
 
 /** Un pegado con varias líneas: la primera completa la opción, si está vacía, y el resto va debajo. */
 const pasteLines =
@@ -39,6 +39,9 @@ const pasteLines =
       pasted.created.length === 1 ? { kind: "option", ...where, optionId: item.id } : pasted.focus;
     return { ...pasted, questionnaire: filled, focus, created: pasted.created.slice(1) };
   };
+
+/** Lo que tiene su propio campo en la imagen de una opción. */
+const IMAGE_PARTS = new Set(["image.src", "image.alt"]);
 
 type ItemKind = "option" | "row" | "column";
 
@@ -63,9 +66,17 @@ const ItemRow = ({
   const target: KapiBuilderOptionTarget = { kind: "option", ...where, optionId: item.id };
   const id = domId(`q.${where.questionId}.${where.list}.${item.id}`);
   const value = readText(item.label, text);
-  const error = errors.find(
-    (e) => e.questionId === where.questionId && e.field === where.list && e.itemId === item.id
-  )?.message;
+  const limitHelp = useTextLimit();
+  const showsImage = isRecord(item.image) && offers("option.image");
+  const errorOf = (matches: (part: string | undefined) => boolean) =>
+    errors.find(
+      (e) =>
+        e.questionId === where.questionId &&
+        e.field === where.list &&
+        e.itemId === item.id &&
+        matches(showsImage && IMAGE_PARTS.has(e.part ?? "") ? e.part : undefined)
+    )?.message;
+  const error = errorOf((part) => part === undefined);
 
   const patch = (change: Parameters<typeof updateOption>[3], group?: string) =>
     apply((q) => updateOption(q, where, item.id, change), {
@@ -138,6 +149,7 @@ const ItemRow = ({
               placeholder={name}
               value={value}
               readOnly={readOnly}
+              help={limitHelp(kind === "row" ? "row.label" : "option.label", value)}
               error={error}
               errorAnnounce={false}
               // Sin etiqueta, el campo se envuelve sólo mientras hay error, y al corregirlo se montaba
@@ -183,15 +195,23 @@ const ItemRow = ({
           <KapiCard nested>
             <KapiStack density="compact">
               <KapiInput
+                id={domId(`q.${where.questionId}.${where.list}.${item.id}.image.src`)}
                 label={tx.imageSrc}
                 value={image.src ?? ""}
                 readOnly={readOnly}
+                help={limitHelp("option.imageSrc", image.src ?? "")}
+                error={errorOf((part) => part === "image.src")}
+                errorAnnounce={false}
                 onChange={(event) => patch({ image: { ...image, src: event.target.value } }, "src")}
               />
               <KapiInput
+                id={domId(`q.${where.questionId}.${where.list}.${item.id}.image.alt`)}
                 label={tx.imageAlt}
                 value={readText(image.alt, text)}
                 readOnly={readOnly}
+                help={limitHelp("option.imageAlt", readText(image.alt, text))}
+                error={errorOf((part) => part === "image.alt")}
+                errorAnnounce={false}
                 onChange={(event) =>
                   patch({ image: { ...image, alt: writeText(image.alt, event.target.value, text) } }, "alt")
                 }

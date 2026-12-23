@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as builder from "./builder";
 import * as root from "./index";
 import * as logic from "./logic";
 
@@ -47,7 +48,14 @@ const LOGIC_RUNTIME_API = [
   "createBuilderIds"
 ];
 
-/* La raíz reexporta `./logic` y suma el recorrido en React, que necesita `react` y `@kapiuara/ui`. */
+/* El armador va en su propia entrada: quien sólo responde no lo descarga. */
+const BUILDER_RUNTIME_API = [
+  "KapiQuestionnaireBuilder",
+  "DEFAULT_QUESTIONNAIRE_BUILDER_LABELS",
+  "createBuilderIds"
+];
+
+/* La raíz reexporta la lógica, sin lo del armador, y suma el recorrido en React. */
 const ROOT_ONLY_RUNTIME_API: string[] = [
   // Componentes
   "KapiQuestionnaireRunner",
@@ -64,9 +72,7 @@ const ROOT_ONLY_RUNTIME_API: string[] = [
   // Resultados
   "KapiQuestionnaireResults",
   "KapiQuestionResult",
-  "DEFAULT_QUESTIONNAIRE_RESULTS_LABELS",
-  // Armador
-  "KapiQuestionnaireBuilder"
+  "DEFAULT_QUESTIONNAIRE_RESULTS_LABELS"
 ];
 
 describe("superficie pública", () => {
@@ -74,11 +80,16 @@ describe("superficie pública", () => {
     expect(Object.keys(logic).sort()).toEqual([...LOGIC_RUNTIME_API].sort());
   });
 
-  it("@kapiuara/forms exporta la lógica y lo propio de la raíz", () => {
-    expect(Object.keys(root).sort()).toEqual([...LOGIC_RUNTIME_API, ...ROOT_ONLY_RUNTIME_API].sort());
+  it("@kapiuara/forms exporta la lógica y lo propio de la raíz, y nada del armador", () => {
+    const shared = LOGIC_RUNTIME_API.filter((name) => !BUILDER_RUNTIME_API.includes(name));
+    expect(Object.keys(root).sort()).toEqual([...shared, ...ROOT_ONLY_RUNTIME_API].sort());
+  });
+
+  it("@kapiuara/forms/builder exporta exactamente estos nombres", () => {
+    expect(Object.keys(builder).sort()).toEqual([...BUILDER_RUNTIME_API].sort());
   });
 
   it("ningún export se llama default", () => {
-    expect(Object.keys(root)).not.toContain("default");
+    for (const entry of [root, builder]) expect(Object.keys(entry)).not.toContain("default");
   });
 });

@@ -64,9 +64,18 @@ const alcance = (entrada) => {
   return { archivos, paquetes };
 };
 
+/** Los módulos del fuente que hay en un archivo: esbuild deja la ruta de cada uno en un comentario. */
+const modulosDe = (archivo) =>
+  new Set([...readFileSync(archivo, "utf8").matchAll(/^\/\/ (src\/\S+)$/gm)].map((match) => match[1]));
+
+const DEL_ARMADOR = /^src\/builder(\/|\.ts$)/;
+
 /**
- * Las dos entradas sobre el tarball ya extraído:
- * - `.` es el recorrido en React: abre con "use client" (React Server Components).
+ * Las tres entradas sobre el tarball ya extraído:
+ * - `.` es el recorrido y los resultados en React: abre con "use client" (React Server Components) y no
+ *   llega a ningún módulo del armador ni a `lucide-react`: quien sólo responde no los descarga.
+ * - `./builder` es el armador: abre con "use client", y comparte el recorrido con la raíz. Ningún módulo
+ *   está en dos archivos: con dos copias de un contexto de React, una no ve lo que da la otra.
  * - `./logic` es lógica pura: ni ella ni ningún chunk al que llegue lleva la directiva, y no importa
  *   ningún paquete (ni `react` ni `@kapiuara/ui`): la usa un backend en Node sin instalar nada.
  */
@@ -82,6 +91,21 @@ const verificaEntradas = (dist) => {
   if (logic.paquetes.size > 0)
     problemas.push(`./logic importa paquetes: ${[...logic.paquetes].sort().join(", ")}`);
   const raiz = alcance(join(dist, "index.js"));
+  const armador = alcance(join(dist, "builder.js"));
+  if (!readFileSync(join(dist, "builder.js"), "utf8").startsWith(USE_CLIENT))
+    problemas.push('dist/builder.js no abre con "use client"');
+  const delArmador = (entrada) =>
+    [...entrada.archivos].flatMap((archivo) => [...modulosDe(archivo)]).filter((m) => DEL_ARMADOR.test(m));
+  // Si esbuild dejara de escribir esos comentarios, lo de abajo pasaría sin mirar nada.
+  if (delArmador(armador).length === 0) problemas.push("no se reconocen los módulos del armador en dist");
+  if (delArmador(raiz).length > 0) problemas.push(`la raíz trae el armador: ${delArmador(raiz).join(", ")}`);
+  if (raiz.paquetes.has("lucide-react")) problemas.push("la raíz importa lucide-react");
+  const visto = new Map();
+  for (const archivo of new Set([...raiz.archivos, ...armador.archivos, ...logic.archivos]))
+    for (const modulo of modulosDe(archivo)) {
+      if (visto.has(modulo)) problemas.push(`${modulo} está en dos archivos de dist`);
+      visto.set(modulo, archivo);
+    }
   for (const paquete of ["react", "@kapiuara/ui"]) {
     if (![...raiz.paquetes].some((spec) => spec === paquete || spec.startsWith(`${paquete}/`)))
       problemas.push(`la raíz no importa ${paquete}: el recorrido no está en dist/index.js`);
@@ -106,7 +130,7 @@ try {
   corre("tar", ["-xzf", ruta, "-C", tmp]);
   const problemas = verificaEntradas(join(tmp, "package", "dist"));
   if (problemas.length > 0) throw new Error(problemas.join("; "));
-  stdout.write('Entradas: "use client" sólo en la raíz; ./logic sin React ni @kapiuara/ui.\n');
+  stdout.write('Entradas: "use client" en la raíz y ./builder; la raíz sin el armador; ./logic sin React.\n');
 
   stdout.write(`Paquete verificado sobre el tarball (${tarball}).\n`);
 } catch (error) {

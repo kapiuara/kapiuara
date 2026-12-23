@@ -7,15 +7,18 @@ para validar igual, un **recorrido en React** que dibuja el cuestionario con los
 **armador**, donde una persona escribe el cuestionario. No conoce ningún negocio: no sabe quién
 responde ni dónde se guardan las respuestas.
 
-> **Estado: 0.7.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
+> **Estado: 0.8.0.** Qué cambió en cada versión está en `packages/forms/CHANGELOG.md`, en el
 > repositorio (el archivo no viaja en el paquete publicado).
 
 ## Entradas
 
-| Entrada                 | Qué trae                                                       | Necesita                                             |
-| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
-| `@kapiuara/forms/logic` | El modelo, el evaluador y sus ayudantes. Sin React.            | Nada.                                                |
-| `@kapiuara/forms`       | Lo mismo, el recorrido, los resultados y el armador, en React. | `react`, `react-dom`, `@kapiuara/ui`, `lucide-react` |
+| Entrada                   | Qué trae                                            | Necesita                             |
+| ------------------------- | --------------------------------------------------- | ------------------------------------ |
+| `@kapiuara/forms/logic`   | El modelo, el evaluador y sus ayudantes. Sin React. | Nada.                                |
+| `@kapiuara/forms`         | Lo mismo, el recorrido y los resultados, en React.  | `react`, `react-dom`, `@kapiuara/ui` |
+| `@kapiuara/forms/builder` | El [armador](#el-armador), en React.                | Lo mismo y `lucide-react`            |
+
+El armador va aparte para que quien sólo responde no lo descargue.
 
 Los cuatro peers son opcionales para el gestor de paquetes porque `/logic` no usa ninguno: un script,
 un backend en Node o un Server Component la importan sin instalar React. El paquete no tiene
@@ -919,7 +922,7 @@ guarda ni publica.
 ```tsx
 import { useState } from "react";
 import { KapiButton } from "@kapiuara/ui";
-import { KapiQuestionnaireBuilder, type KapiQuestionnaireBuilderError } from "@kapiuara/forms";
+import { KapiQuestionnaireBuilder, type KapiQuestionnaireBuilderError } from "@kapiuara/forms/builder";
 
 const [borrador, setBorrador] = useState(cuestionario);
 const [errores, setErrores] = useState<KapiQuestionnaireBuilderError[]>([]);
@@ -938,24 +941,32 @@ const guardar = async () => {
 ```
 
 - **Aplica cada cambio en el momento.** `onChange` va directo al estado, y guardar puede demorarse
-  aparte. Si el valor nuevo llega tarde, el armador entiende que la app rechazó el cambio y lo
-  siguiente se escribe sobre el anterior.
+  aparte. No hace falta `flushSync`. Si el valor nuevo llega tarde, el foco espera en el campo; pero
+  lo que se escriba mientras tanto va sobre el valor anterior, y se puede perder.
 - **El borrador puede estar incompleto.** Cada pregunta dice qué le falta, con las mismas reglas que
   `validateQuestionnaire`. Antes de publicar, la app llama a esa función.
 - **Deshacer y rehacer** cubren todo, también quitar una sección. Si la app pasa un cuestionario que
   no salió de `onChange` (lo recargó), el historial empieza de nuevo.
 - **Errores de la API** (`errors`): por pregunta o sección, y campo. Se abre la primera con error y
-  su campo toma el foco. Cada uno se oculta cuando su campo cambia.
+  su campo toma el foco. Cada uno se oculta cuando su campo cambia. Si el campo tiene varias partes,
+  `part` dice cuál: `{ questionId, field: "scale", part: "to" }` en una matriz,
+  `{ questionId, field: "visibleIf", index: 0, part: "value" }` en una condición (o `"operator"`).
 - **Qué se ofrece.** `types` son los tipos disponibles, en orden. `hiddenProperties` esconde
   propiedades que tu backend no soporta (`"option.fixed"`, `"matrix.multiple"`); si el cuestionario ya
   trae una, se conserva mientras la pregunta la admita (una matriz con escala no lleva `multiple`). `lists` son las listas por las que se puede repetir una sección: sin
-  ninguna, no se ofrece repetir. `maxConditions` pone un tope a las condiciones de una regla.
+  ninguna, no se ofrece repetir. Con `allowCustomList` se puede escribir además el nombre de otra. `maxConditions` pone un tope a las condiciones de una regla.
 - **Lo que ya no se puede cambiar** (`locks`): por pregunta, `{ fixes: ["type"], reason }` cuando ya
   tiene respuestas. El motivo se ve en la pantalla.
+- **El título del cuestionario** se deja fijo con `readOnlyTitle`, o se esconde con
+  `"questionnaire.title"` en `hiddenProperties` si tu app lo pide en otro lado.
+- **Largo máximo** (`maxLengths`): por clase de texto, `{ "question.title": 300, "option.label": 120 }`.
+  No corta lo que se escribe ni lo que se pega: cerca del máximo se ve cuánto va, y pasado, el campo
+  muestra el error y suma a lo que hay que corregir. `onChange` recibe el texto entero, así que tu API
+  lo sigue validando. Se cuenta en puntos de código, como el evaluador.
 - **Ids** (`createId`): sin valor, `createBuilderIds()`. Recibe qué se crea y los ids en uso.
 - **Idiomas** (`locales`): con dos o más se elige en cuál se escribe.
 - **Vista previa** (`preview`): el recorrido de verdad, con las mismas opciones que usa tu app
-  (`mode`, `questionSurface`, `renderQuestion`). Se puede probar desde cualquier pregunta: si depende
+  (`mode`, `questionSurface`, `renderQuestion`, y `cover: false` para saltear la portada). Se puede probar desde cualquier pregunta: si depende
   de otra respuesta, la completa y lo dice.
 - **`readOnly`** deja recorrer y probar, sin cambiar nada.
 
@@ -967,8 +978,8 @@ const guardar = async () => {
 | Retroceso                             | Opción vacía  | La quita             |
 | Pegar varias líneas                   | En una opción | Agrega una por línea |
 
-Los textos se cambian con `labels` (`KapiQuestionnaireBuilderLabels`); en los que son una tabla
-(`types`, `operators`) va la tabla entera. En la demo, `?vista=armador`.
+Los textos se cambian con `labels`, sobre `DEFAULT_QUESTIONNAIRE_BUILDER_LABELS`. En los que son una
+tabla alcanza con lo que cambia: `{ types: { date: { name: "Día" } }, operators: { is: "es igual a" } }`. En la demo, `?vista=armador`.
 
 ## Casos de contrato
 

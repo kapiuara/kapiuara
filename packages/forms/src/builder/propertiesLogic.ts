@@ -22,6 +22,7 @@ export type KapiBuilderProperty =
   | "option.image"
   | "option.fixed"
   | `section.${Exclude<keyof KapiFormSection, "id" | "title" | "questions">}`
+  | "questionnaire.title"
   | "questionnaire.description";
 
 /** Si se ofrece una propiedad. */

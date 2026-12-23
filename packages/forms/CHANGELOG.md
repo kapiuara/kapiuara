@@ -1,5 +1,37 @@
 # Changelog — @kapiuara/forms
 
+## 0.8.0 — 2026-12-23
+
+El armador pasa a su propia entrada. El modelo, el evaluador, el recorrido y los resultados no cambian.
+
+### Rompe
+
+- **`KapiQuestionnaireBuilder` se importa de `@kapiuara/forms/builder`**, con `createBuilderIds` y todos
+  los tipos `KapiBuilder*` y `KapiQuestionnaireBuilder*`. La raíz ya no los exporta: cambia
+  `from "@kapiuara/forms"` por `from "@kapiuara/forms/builder"` en esos nombres. Un backend los sigue
+  teniendo en `/logic`. Quien sólo responde o mira resultados ya no descarga el armador ni
+  `lucide-react`.
+
+### Agregado
+
+- Errores de una parte de un campo (`part`): los extremos de la escala de una matriz, y la comparación
+  o el valor de una condición, se ven en su control y toman el foco.
+- `maxLengths`: el largo máximo de cada clase de texto. No corta: avisa cerca, y pasado es un error.
+- `allowCustomList`: escribir el nombre de una lista que no está en `lists`.
+- `readOnlyTitle`, y `"questionnaire.title"` en `hiddenProperties`.
+- `preview` acepta `cover`: con `false`, la vista previa empieza sin portada.
+- `DEFAULT_QUESTIONNAIRE_BUILDER_LABELS`, y `labels` se combina también dentro de las tablas (`types`,
+  `operators`, `scalePresets`, `conditionProblems`): alcanza con lo que cambia.
+
+### Corregido
+
+- Escribir y apretar Enter enseguida podía llevar el foco al título de la pregunta, y el espacio
+  siguiente la cerraba. Ya no hace falta `flushSync` en `onChange`: quítalo.
+- Si la app aplica un cambio tarde o lo rechaza, el foco espera donde está en vez de ir a ese título.
+- Con un índice largo, su buscador ya no se achica.
+- Un error del cuestionario en un campo que no se muestra se ve arriba; antes no se veía.
+- Un error de la escala entera de una matriz toma el foco.
+
 ## 0.7.0 — 2026-12-23
 
 Todo es aditivo: el modelo, el evaluador, el recorrido y los resultados no cambian.

@@ -1,4 +1,5 @@
 // El formulario de una pregunta y el de una sección: lo que se ve al abrirlas.
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   KapiAlert,
@@ -18,6 +19,7 @@ import { isErrorOf, issueField } from "./builderErrorsLogic";
 import { ownerKey, useBuilderApi, useBuilderData } from "./builderContext";
 import { ConditionsEditor } from "./ConditionsEditor";
 import { findQuestion, findSection } from "./draftLogic";
+import { isFormId } from "./idLogic";
 import { repeatLockReason, typeLockReason } from "./lockLogic";
 import { drawnQuestionFields, drawnSectionFields } from "./propertiesLogic";
 import type { KapiBuilderQuestionSummary, KapiBuilderSectionSummary } from "./summaryLogic";
@@ -25,7 +27,7 @@ import { readText, writeText } from "./textEditLogic";
 import { TypeFields } from "./TypeFields";
 import type { KapiBuilderOwner } from "./types";
 import { changeQuestionType } from "./typeLogic";
-import { useOwnerFields } from "./useOwnerFields";
+import { useOwnerFields, useTextLimit } from "./useOwnerFields";
 
 type Issues = KapiBuilderQuestionSummary["issues"] | KapiBuilderSectionSummary["issues"];
 
@@ -133,8 +135,10 @@ export const QuestionEditor = ({ question, issues }: { question: KapiFormQuestio
   const offered = types.includes(question.type) ? types : [...types, question.type];
   return (
     <EditorFrame owner={owner} drawn={drawn} issues={issues}>
-      <TitleField label={tx.title} props={fields.textProps("title", { required: true })} />
-      {drawn.has("help") && <KapiTextarea label={tx.help} autosize rows={1} {...fields.textProps("help")} />}
+      <TitleField label={tx.title} props={fields.textProps("title", "question.title", { required: true })} />
+      {drawn.has("help") && (
+        <KapiTextarea label={tx.help} autosize rows={1} {...fields.textProps("help", "question.help")} />
+      )}
       <KapiGrid min="sm">
         <KapiSelect
           id={fields.idOf("type")}
@@ -162,9 +166,21 @@ export const QuestionEditor = ({ question, issues }: { question: KapiFormQuestio
   );
 };
 
+/** No es un nombre posible: no se confunde con el de una lista. */
+const CUSTOM_LIST = " ";
+
 const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: KapiBuilderOwner }) => {
   const { tx } = useBuilderApi();
-  const { questionnaire, lists, locks, text } = useBuilderData();
+  const { questionnaire, lists, customList, locks, text } = useBuilderData();
+  const limitHelp = useTextLimit();
+  // Eligió «Otra lista» y está escribiendo: el nombre puede pasar por el de una conocida.
+  const [writing, setWriting] = useState(false);
+  // Al elegir «Otra lista» lo que sigue es escribir su nombre.
+  const name = useRef<HTMLInputElement>(null);
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    if (asked > 0) name.current?.focus();
+  }, [asked]);
   const fields = useOwnerFields(owner, section);
   const repeat = section.repeatFor ?? undefined;
   const reason = repeatLockReason(questionnaire, section.id, locks);
@@ -174,9 +190,16 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
     fields.set({ repeatFor: next as KapiFormRepeat }, group);
   };
   const options = lists.map(({ name, label }) => ({ value: name, label }));
-  if (repeat?.list && !options.some(({ value }) => value === repeat.list))
-    options.push({ value: repeat.list, label: repeat.list });
-  const error = fields.errorAt("repeatFor");
+  const known = options.some(({ value }) => value === repeat?.list);
+  const custom = customList && (writing || (!known && (Boolean(repeat?.list) || lists.length === 0)));
+  if (customList) options.push({ value: CUSTOM_LIST, label: tx.customList });
+  else if (repeat?.list && !known) options.push({ value: repeat.list, label: repeat.list });
+  const badName = custom && Boolean(repeat?.list) && !isFormId(repeat?.list);
+  const error = fields.errorAt(
+    "repeatFor",
+    repeat?.allowNotApplicable === true ? ["notApplicableLabel"] : []
+  );
+  const skipText = readText(repeat?.notApplicableLabel, text);
   return (
     <KapiStack>
       <KapiSwitch
@@ -192,18 +215,45 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
       />
       {repeat !== undefined && (
         <>
-          <KapiSelect
-            id={fields.idOf("repeatFor")}
-            label={tx.repeatList}
-            help={tx.repeatHelp}
-            placeholder={tx.choose}
-            options={options}
-            value={repeat.list || null}
-            readOnly={fields.readOnly}
-            error={error}
-            errorAnnounce={false}
-            onChange={(list) => list !== null && patch({ list })}
-          />
+          {(lists.length > 0 || !customList) && (
+            <KapiSelect
+              id={fields.idOf(custom ? "repeatFor.known" : "repeatFor")}
+              label={tx.repeatList}
+              help={custom ? undefined : tx.repeatHelp}
+              placeholder={tx.choose}
+              options={options}
+              value={custom ? CUSTOM_LIST : repeat.list || null}
+              readOnly={fields.readOnly}
+              error={custom ? undefined : error}
+              errorAnnounce={false}
+              onChange={(list) => {
+                if (list === null) return;
+                setWriting(list === CUSTOM_LIST);
+                if (list === CUSTOM_LIST) setAsked((times) => times + 1);
+                if (list !== CUSTOM_LIST) patch({ list });
+                else if (!custom) patch({ list: "" });
+              }}
+            />
+          )}
+          {custom && (
+            <KapiInput
+              ref={name}
+              id={fields.idOf("repeatFor")}
+              label={tx.customListName}
+              help={badName ? tx.repeatHelp : `${tx.customListHelp} ${tx.repeatHelp}`}
+              value={repeat.list ?? ""}
+              readOnly={fields.readOnly}
+              error={error ?? (badName ? tx.customListHelp : undefined)}
+              errorAnnounce={false}
+              onChange={(event) => {
+                setWriting(true);
+                patch({ list: event.target.value }, "repeatFor");
+              }}
+              onBlur={() => {
+                if (known) setWriting(false);
+              }}
+            />
+          )}
           <KapiSwitch
             label={tx.allowNotApplicable}
             checked={repeat.allowNotApplicable === true}
@@ -212,9 +262,13 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
           />
           {repeat.allowNotApplicable === true && (
             <KapiInput
+              id={fields.idOf("repeatFor.notApplicableLabel")}
               label={tx.notApplicableLabel}
-              value={readText(repeat.notApplicableLabel, text)}
+              value={skipText}
               readOnly={fields.readOnly}
+              help={limitHelp("section.notApplicableLabel", skipText)}
+              error={fields.partErrorAt("repeatFor", "notApplicableLabel")}
+              errorAnnounce={false}
               onChange={(event) => {
                 const next = writeText(repeat.notApplicableLabel, event.target.value, text);
                 patch({ notApplicableLabel: next === "" ? undefined : next }, "notApplicableLabel");
@@ -229,13 +283,13 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
 
 export const SectionEditor = ({ sectionId, issues }: { sectionId: string; issues: Issues }) => {
   const { tx } = useBuilderApi();
-  const { questionnaire, offers, lists } = useBuilderData();
+  const { questionnaire, offers, lists, customList } = useBuilderData();
   const section = findSection(questionnaire, sectionId);
   return section === undefined ? null : (
     <SectionForm
       section={section}
       issues={issues}
-      drawn={drawnSectionFields(section, offers, lists.length > 0)}
+      drawn={drawnSectionFields(section, offers, lists.length > 0 || customList)}
       tx={tx}
     />
   );
@@ -257,13 +311,16 @@ const SectionForm = ({
   return (
     <KapiBox>
       <EditorFrame owner={owner} drawn={drawn} issues={issues}>
-        <TitleField label={tx.sectionTitle} props={fields.textProps("title", { required: true })} />
+        <TitleField
+          label={tx.sectionTitle}
+          props={fields.textProps("title", "section.title", { required: true })}
+        />
         {drawn.has("description") && (
           <KapiTextarea
             label={tx.sectionDescription}
             autosize
             rows={2}
-            {...fields.textProps("description")}
+            {...fields.textProps("description", "section.description")}
           />
         )}
         {drawn.has("repeatFor") && <RepeatFields section={section} owner={owner} />}
