@@ -37,6 +37,8 @@ export const BuilderToolbar = ({
   locales,
   locale,
   actions,
+  errorCount,
+  onGoToErrors,
   onUndo,
   onRedo,
   onFoldAll,
@@ -47,6 +49,8 @@ export const BuilderToolbar = ({
   locales: readonly KapiBuilderLocale[];
   locale: string;
   actions: ReactNode;
+  errorCount: number;
+  onGoToErrors: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onLocale: (locale: string) => void;
@@ -88,6 +92,11 @@ export const BuilderToolbar = ({
         )}
       </KapiCluster>
       <KapiCluster density="compact">
+        {errorCount > 0 && (
+          <KapiButton variant="ghost" onClick={onGoToErrors}>
+            {tx.goToErrors(errorCount)}
+          </KapiButton>
+        )}
         <KapiButton id={domId("root.preview")} variant="outline" onClick={() => startPreview(null)}>
           {tx.preview}
         </KapiButton>

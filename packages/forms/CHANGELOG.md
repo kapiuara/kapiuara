@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/forms
 
+## 0.10.0 — 2026-12-23
+
+### Agregado
+
+- Armador: con errores a la vista, la barra suma «Ir al error» o «Ir a los errores (N)». Cada clic abre
+  y enfoca el siguiente, en el orden del cuestionario, y después del último vuelve al primero. Sirve
+  para los que llegaron mientras se escribía, que no mueven el foco. Texto: `goToErrors`.
+
+### Cambiado
+
+- Armador: el aviso para lectores de pantalla de un error que llega mientras se escribe dice dónde
+  está («3. Motivo: Muy largo»). Texto: `errorIn`.
+
 ## 0.9.1 — 2026-12-23
 
 ### Corregido

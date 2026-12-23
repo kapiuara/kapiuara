@@ -34,6 +34,7 @@ import {
   withPositions,
   currentErrors,
   errorOwner,
+  errorsInOrder,
   firstError,
   isErrorOf,
   NO_ERRORS
@@ -370,6 +371,62 @@ export const KapiQuestionnaireBuilder = ({
       ),
     [errors, arrival.questionnaire, questionnaire, longErrors]
   );
+  const summary = useMemo(() => {
+    const whole = summarizeQuestionnaire(questionnaire);
+    // Sin su campo, el título lo pone la app: que falte no se corrige aquí.
+    return offers("questionnaire.title")
+      ? whole
+      : { ...whole, issues: whole.issues.filter(({ path }) => path !== "title") };
+  }, [questionnaire, offers]);
+  const goTo = useCallback(
+    (error: KapiQuestionnaireBuilderError) => {
+      const owner = errorOwner(error);
+      setPreview(null);
+      setDialog(null);
+      if (owner !== null) {
+        reveal(owner);
+        setOpened(owner);
+      }
+      request({ keys: errorKeys(error) });
+    },
+    [request, reveal]
+  );
+  /** El error al que llevó el botón la última vez: el próximo clic va al que sigue. */
+  const visited = useRef<KapiQuestionnaireBuilderError | null>(null);
+  // Dos mensajes del mismo campo son una sola parada.
+  const stops = errorsInOrder(shownErrors, questionnaire).filter(
+    (error, i, all) => all.findIndex((other) => samePlace(other, error)) === i
+  );
+  const goToNextError = () => {
+    const last = visited.current;
+    const at = last === null ? -1 : stops.findIndex((error) => samePlace(error, last));
+    const next = stops[(at + 1) % stops.length];
+    if (next === undefined) return;
+    visited.current = next;
+    goTo(next);
+  };
+  const placeOf = useCallback(
+    (error: KapiQuestionnaireBuilderError): string | null => {
+      const owner = errorOwner(error);
+      if (owner === null)
+        return error.field === "title"
+          ? tx.questionnaireTitle
+          : error.field === "description"
+            ? tx.questionnaireDescription
+            : null;
+      for (const [i, section] of summary.sections.entries()) {
+        if (owner.kind === "section" && section.sectionId === owner.sectionId)
+          return tx.sectionName(i + 1, readText(section.title, text) || tx.untitled);
+        const question = section.questions.find(
+          ({ questionId }) => owner.kind === "question" && questionId === owner.questionId
+        );
+        if (question !== undefined)
+          return tx.questionName(question.number, readText(question.title, text) || tx.untitled);
+      }
+      return null;
+    },
+    [summary, text, tx]
+  );
   const attended = useRef(0);
   useEffect(() => {
     if (arrival.turn === attended.current) return;
@@ -379,26 +436,15 @@ export const KapiQuestionnaireBuilder = ({
     // Una validación que tarda llega mientras se escribe en otro lado: mover el foco partiría el texto.
     const active = document.activeElement;
     if (active !== null && isTextField(active)) {
-      announce(first.message);
+      const place = placeOf(first);
+      announce(place === null ? first.message : tx.errorIn(place, first.message));
       return;
     }
-    const owner = errorOwner(first);
-    setPreview(null);
-    setDialog(null);
-    if (owner !== null) {
-      reveal(owner);
-      setOpened(owner);
-    }
-    request({ keys: errorKeys(first) });
-  }, [announce, arrival, current, request, reveal]);
+    // Con su posición, como los que están a la vista: así el botón lo reconoce y sigue con el próximo.
+    visited.current = withPositions([first], current.current)[0] ?? null;
+    goTo(first);
+  }, [announce, arrival, current, goTo, placeOf, tx]);
 
-  const summary = useMemo(() => {
-    const whole = summarizeQuestionnaire(questionnaire);
-    // Sin su campo, el título lo pone la app: que falte no se corrige aquí.
-    return offers("questionnaire.title")
-      ? whole
-      : { ...whole, issues: whole.issues.filter(({ path }) => path !== "title") };
-  }, [questionnaire, offers]);
   // El índice puede ir un paso atrás mientras se escribe.
   const indexSummary = useDeferredValue(summary);
   const indexErrors = useDeferredValue(shownErrors);
@@ -536,6 +582,8 @@ export const KapiQuestionnaireBuilder = ({
         onUndo={() => travel("undo")}
         onRedo={() => travel("redo")}
         onLocale={setChosenLocale}
+        errorCount={stops.length}
+        onGoToErrors={goToNextError}
         onIndex={sections.length === 0 ? undefined : () => setIndexOpen(true)}
       />
       {looseErrors.length > 0 && (

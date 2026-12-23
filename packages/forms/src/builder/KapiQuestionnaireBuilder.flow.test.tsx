@@ -124,6 +124,47 @@ describe("builder: errors of the app", () => {
     expect(status()).toHaveTextContent("Muy largo");
   });
 
+  it("the announcement names the question, the section or the field of the questionnaire", async () => {
+    const { user, update } = setup(SMALL);
+    await user.click(screen.getByRole("textbox", { name: "Título del cuestionario" }));
+    update({ errors: [{ questionId: "cierre", field: "title", message: "Repetido" }] });
+    expect(status().textContent).toMatch(/^\d+\. .+: Repetido/);
+    update({ errors: [{ sectionId: "dos", field: "title", message: "Corto" }] });
+    expect(status().textContent).toMatch(/^Sección 2: .+: Corto/);
+    update({ errors: [{ field: "description", message: "Falta" }] });
+    expect(status()).toHaveTextContent("Presentación: Falta");
+  });
+
+  it("a button of the toolbar goes to each error, in order, and around", async () => {
+    const { user, update } = setup(SMALL);
+    expect(screen.queryByRole("button", { name: /^Ir a/ })).toBeNull();
+    await user.click(screen.getByRole("textbox", { name: "Título del cuestionario" }));
+    update({ errors });
+    await user.click(button("Plegar todo"));
+    await user.click(button("Ir a los errores (2)"));
+    const option = screen.getByRole("textbox", { name: "Opción 2" });
+    expect(option).toHaveFocus();
+    await user.click(button("Ir a los errores (2)"));
+    expect(screen.getByRole("textbox", { name: "Pregunta" })).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Pregunta" })).toHaveAccessibleDescription(/Título repetido/);
+    await user.click(button("Ir a los errores (2)"));
+    await user.type(screen.getByRole("textbox", { name: "Opción 2" }), "!");
+    await user.click(button("Ir al error"));
+    expect(screen.getByRole("textbox", { name: "Pregunta" })).toHaveFocus();
+  });
+
+  it("two messages of the same field are one stop: the button does not get stuck there", async () => {
+    const { user } = setup(SMALL, {
+      errors: [errors[1]!, { ...errors[1]!, message: "Con un símbolo que no va" }, errors[0]!]
+    });
+    await user.click(button("Ir a los errores (2)"));
+    expect(screen.getByRole("textbox", { name: "Pregunta" })).toHaveFocus();
+    await user.click(button("Ir a los errores (2)"));
+    expect(screen.getByRole("textbox", { name: "Opción 2" })).toHaveFocus();
+    await user.click(button("Ir a los errores (2)"));
+    expect(screen.getByRole("textbox", { name: "Pregunta" })).toHaveFocus();
+  });
+
   it("focuses the errors of the questionnaire, of a section and of a condition", () => {
     const { update } = setup(SMALL, { errors: [{ field: "title", message: "Falta" }] });
     expect(screen.getByRole("textbox", { name: "Título del cuestionario" })).toHaveFocus();
