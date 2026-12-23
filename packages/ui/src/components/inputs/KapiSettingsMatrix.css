@@ -8,6 +8,8 @@
  */
 .kapi {
   .kapi-setmatrix {
+    /* El ancho de `.kapi-switch__track`: ubica el giro a su lado. */
+    --kapi-setmatrix-track: 42px;
     container: kapi-setmatrix / inline-size;
     box-sizing: border-box;
     width: 100%;
@@ -169,7 +171,7 @@
   .kapi-setmatrix__saving {
     position: absolute;
     top: 50%;
-    inset-inline-start: calc(50% + 27px);
+    inset-inline-start: calc(50% + var(--kapi-setmatrix-track) / 2 + var(--kapi-space-3));
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -292,7 +294,7 @@
       display: none;
     }
     .kapi-setmatrix__saving {
-      inset-inline: auto calc(42px + var(--kapi-space-4));
+      inset-inline: auto calc(var(--kapi-setmatrix-track) + var(--kapi-space-4));
     }
     .kapi-setmatrix__cell--custom > .kapi-setmatrix__saving {
       inset-inline-end: calc(60% + var(--kapi-space-4));

@@ -2879,8 +2879,9 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 - **Grupos:** el `group` de la fila es un id de `groups`, que da título y orden; sin `groups`, es el título. Las filas
   sin grupo van primero.
 - **Celda propia:** `renderCell` recibe `{ row, column, value, onChange, saving, controlProps }`. `controlProps` trae el
-  `aria-label` («Pedido listo, Correo») y `disabled`. Si devuelve `undefined`, queda el interruptor. El tipo de la celda
-  sale de `value` o `defaultValue`.
+  `aria-label` («Pedido listo, Correo») y `disabled`. Si devuelve `undefined`, queda el interruptor, que
+  escribe `true` o `false`: con valores que no son booleanos, dibuja todas las celdas. El tipo de la celda sale de
+  `value` o `defaultValue`.
 
 ```tsx
 <KapiSettingsMatrix
@@ -2917,6 +2918,7 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 ```
 
 - Nunca llama a `Notification` ni a un service worker. Cada botón se dibuja sólo si llega su función.
+- `onClose` lo hace descartable: la app lo desmonta y recuerda que la persona lo cerró.
 - `unblockHelp` reemplaza los pasos por defecto, que valen para cualquier navegador; `null` no muestra ninguno.
 - `loading` deja el botón ocupado con el foco; si el estado nuevo no tiene botón, el foco pasa al aviso.
 - El cambio de estado se anuncia como `status` y `error` como `alert`. Textos: clave `pushNotice`.

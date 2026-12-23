@@ -8,7 +8,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
-import { KapiAlert, type KapiAlertTitleElement, type KapiAlertTone } from "./KapiAlert";
+import { KapiAlert, type KapiAlertProps, type KapiAlertTitleElement, type KapiAlertTone } from "./KapiAlert";
 import { PUSH_NOTICE_SLOTS } from "./pushNoticeSlots";
 import "./KapiPushNotice.css";
 
@@ -72,6 +72,8 @@ export type KapiPushNoticeProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   onDeactivate?: (() => void) | undefined;
   /** «Volver a comprobar», con `status="blocked"`. Sin esto no hay botón. */
   onRecheck?: (() => void) | undefined;
+  /** Hace el aviso descartable, en cualquier estado: dibuja una X. La app lo desmonta y recuerda que se cerró. */
+  onClose?: KapiAlertProps["onClose"] | undefined;
   /**
    * Cómo desbloquearlo, con `status="blocked"`: p. ej. los pasos del navegador que detectó la app. Sin
    * la prop, unos pasos que valen para cualquiera (`labels.unblockHelp`); `null` no muestra nada.
@@ -112,6 +114,7 @@ export const KapiPushNotice = ({
   onActivate,
   onDeactivate,
   onRecheck,
+  onClose,
   unblockHelp,
   titleAs,
   labels,
@@ -146,11 +149,13 @@ export const KapiPushNotice = ({
   // El botón usado puede desaparecer con el cambio de estado: el foco queda en el aviso y no en `<body>`.
   useEffect(() => {
     const root = rootRef.current;
-    if (hasAction || !pressed.current || !root) return;
+    const wasPressed = pressed.current;
+    // Vale sólo para el cambio que sigue al click: uno posterior no debe mover el foco.
     pressed.current = false;
+    if (hasAction || !wasPressed || !root) return;
     const active = activeElementOf(root);
     if (!active || active === root.ownerDocument.body) root.focus();
-  }, [hasAction]);
+  }, [status, hasAction]);
 
   const help = unblockHelp === undefined ? tx.unblockHelp : unblockHelp;
   return (
@@ -160,6 +165,7 @@ export const KapiPushNotice = ({
         icon={failed ? undefined : ICONS[status]}
         title={title}
         titleAs={titleAs}
+        onClose={onClose}
         action={
           action?.run && (
             <KapiButton

@@ -191,7 +191,8 @@ export type KapiSettingsMatrixProps<
   saving?: readonly KapiSettingsMatrixCellId<NoInfer<RowId>, NoInfer<ColId>>[] | undefined;
   /**
    * Dibuja una celda propia (p. ej. un `KapiSelect` con la prioridad). Con `undefined` la celda es el
-   * interruptor de siempre. Una celda propia no entra en las casillas de columna ni de grupo.
+   * interruptor de siempre, que escribe `true` o `false`: si el valor no es booleano, dibuja todas las
+   * celdas. Una celda propia no entra en las casillas de columna ni de grupo.
    */
   renderCell?:
     ((cell: KapiSettingsMatrixCell<RowId, ColId, NoInfer<Cell>>) => ReactNode | undefined) | undefined;
@@ -354,7 +355,10 @@ export const KapiSettingsMatrix = <
         }}
         disabled={free.length === 0}
         aria-disabled={waiting || undefined}
-        onChange={() => {
+        onChange={(event) => {
+          // El click borra el estado mixto; si nada cambia, no hay render que lo devuelva.
+          event.target.indeterminate = state === "some";
+          // Sólo celdas con interruptor: su valor es booleano (ver `renderCell`).
           if (!waiting) change(free, (state !== "all") as Cell);
         }}
       />

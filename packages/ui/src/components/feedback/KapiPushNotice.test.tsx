@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -22,6 +22,18 @@ describe("KapiPushNotice · states", () => {
     expect(screen.getByRole("status")).toHaveTextContent(title);
     expect(screen.queryAllByRole("button").map((b) => b.textContent)).toEqual(action ? [action] : []);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("can be dismissed in any state, only with `onClose`", async () => {
+    const onClose = vi.fn();
+    const { user, rerender } = renderKapi(<KapiPushNotice status="off" onClose={onClose} />);
+    for (const status of ["off", "on", "blocked", "unsupported"] as const) {
+      rerender(<KapiPushNotice status={status} onClose={onClose} />);
+      await user.click(screen.getByRole("button", { name: "Cerrar aviso" }));
+    }
+    expect(onClose).toHaveBeenCalledTimes(4);
+    rerender(<KapiPushNotice status="off" />);
+    expect(screen.queryByRole("button", { name: "Cerrar aviso" })).toBeNull();
   });
 
   it("each action calls its own handler", async () => {
@@ -114,6 +126,16 @@ describe("KapiPushNotice · focus", () => {
     const { user } = renderKapi(<Flow next="blocked" />);
     await user.click(screen.getByRole("button", { name: "Activar" }));
     expect(screen.getByTestId("n")).toHaveFocus();
+  });
+
+  it("a later change that nobody asked for does not take the focus", async () => {
+    const onDeactivate = () => {};
+    const { user, rerender } = renderKapi(<KapiPushNotice status="off" onActivate={() => {}} />);
+    await user.click(screen.getByRole("button", { name: "Activar" }));
+    rerender(<KapiPushNotice status="on" onDeactivate={onDeactivate} />);
+    act(() => screen.getByRole("button", { name: "Desactivar" }).blur());
+    rerender(<KapiPushNotice status="blocked" />);
+    expect(document.body).toHaveFocus();
   });
 });
 

@@ -301,6 +301,21 @@ describe("KapiSettingsMatrix · saving", () => {
   });
 });
 
+describe("KapiSettingsMatrix · mixed box", () => {
+  it("stays mixed when a click changes nothing: waiting, or rejected by the app", async () => {
+    const { user, rerender } = renderKapi(
+      <Matrix value={VALUE} saving={[{ rowId: "ready", columnId: "bell" }]} />
+    );
+    const orders = box("Pedidos Todo el grupo");
+    expect(orders.indeterminate).toBe(true);
+    await user.click(orders);
+    expect(orders.indeterminate).toBe(true);
+    rerender(<Matrix value={VALUE} />);
+    await user.click(orders);
+    expect(orders.indeterminate).toBe(true);
+  });
+});
+
 describe("KapiSettingsMatrix · custom cell", () => {
   const PRIORITIES = [
     { value: "low", label: "Baja" },
