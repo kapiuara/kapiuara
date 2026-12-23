@@ -5,8 +5,7 @@ import {
   pairById,
   presentKinds,
   resultSides,
-  sidesOfKind,
-  stackedLength
+  sidesOfKind
 } from "./questionResultLogic";
 import * as fx from "./results.fixtures";
 import type { KapiMatrixResultRow, KapiResultQuestion } from "./types";
@@ -69,15 +68,11 @@ describe("matrixShape", () => {
     };
     expect(matrixOf(multiple).stackable).toBe(false);
   });
-});
 
-it("stackedLength never lets a rounded row pass 100, and leaves a shorter one as it came", () => {
-  const rounded = row([33.4, 33.4, 33.4]);
-  const sum = rounded.options.reduce((total, option) => total + stackedLength(option, rounded), 0);
-  expect(sum).toBeLessThan(100);
-  expect(sum).toBeGreaterThan(99.9);
-  const short = row([20, 30]);
-  expect(short.options.map((option) => stackedLength(option, short))).toEqual([20, 30]);
+  it("the columns are ordered only when the rows come with an average", () => {
+    expect(matrixOf(fx.matrix).ordered).toBe(true);
+    expect(matrixOf({ ...fx.wideMatrix }).ordered).toBe(false);
+  });
 });
 
 it("nextShown adds a step, stops at what arrived and goes back to the short list", () => {

@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/forms
 
+## 0.6.0 — 2026-12-23
+
+Pide `@kapiuara/ui` 2.55.0. No cambia ningún tipo: la app no toca nada.
+
+### Cambiado
+
+- Resultados: las barras de un porcentaje llegan siempre a 100 %, así que un 75 % no ocupa todo el
+  ancho; el valor va entero después de su barra y la columna de rótulos se ajusta al más largo.
+- Resultados: en una matriz de escala (la que trae promedio) los colores siguen el orden de la
+  escala. Si va en tabla, el lado y sus respuestas quedan debajo del nombre de la fila, y en un
+  teléfono cada fila es una tarjeta en vez de deslizarse de costado.
+- Resultados: un orden con filtro lleva una fila por lado, no dos columnas por lado: el nombre del
+  corte ya no alarga los encabezados.
+- Resultados: las respuestas del total y del corte van en un renglón, y una pregunta las repite sólo
+  si no son las de su sección.
+- Resultados: un filtro que no entra en la barra se guarda en «Más filtros»; antes las acciones de la
+  app bajaban solas a otro renglón.
+- El desplegable opcional se vacía sólo con «Borrar mi respuesta», como las demás preguntas; antes
+  mostraba también la X del campo.
+
 ## 0.5.0 — 2026-12-23
 
 Todo es aditivo: el modelo, el evaluador, los casos de contrato y el recorrido no cambian.

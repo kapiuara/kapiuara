@@ -550,7 +550,7 @@ socio?»), así en una lista de botones se sabe cuál es cuál.
 | `type`                                      | Cómo se deja sin responder                                                 |
 | ------------------------------------------- | -------------------------------------------------------------------------- |
 | `yes_no`, `scale`, `ranking`                | «Borrar mi respuesta»                                                      |
-| `single_choice`                             | «Borrar mi respuesta»; en desplegable, además la X del campo               |
+| `single_choice`                             | «Borrar mi respuesta», también en desplegable                              |
 | `matrix`                                    | «Borrar mi respuesta» (borra todas las filas); con `multiple`, desmarcando |
 | `short_text`, `long_text`, `number`, `date` | Borrando lo escrito                                                        |
 | `multiple_choice`, `consent`                | Desmarcando                                                                |
@@ -875,7 +875,8 @@ const { data, isFetching } = useResultados(filtro); // la app los pide a su API
 - **Total y corte.** Cada pregunta trae `total` y `cut` (`null` sin filtro). Con los dos, van en el
   mismo gráfico; un valor que un lado no trae dice «Sin respuestas». El corte se llama como los
   valores elegidos («Norte, Mañana») o como diga `cutLabel`. Con `answers` en cada lado, bajo el
-  título va cuántas respuestas tuvo la pregunta.
+  título va cuántas respuestas tuvo la pregunta. La pantalla
+  las omite si son las que ya muestra la sección.
 - **Encuesta abierta.** Con `participation.invited` en 0 se muestran sólo las respuestas.
 - **Sin detalle.** `{ kind: "absent", reason, message }` es un caso aparte que no puede llevar cifras:
   se muestra el mensaje tal como llega, y un corte sin detalle no tapa al total. Con el
@@ -892,16 +893,16 @@ const { data, isFetching } = useResultados(filtro); // la app los pide a su API
   para que las cifras de antes no aparezcan con el nombre del filtro nuevo. Pásalo en el mismo
   render en que cambia `filterValue`.
 
-| `kind`    | Para                             | Cómo se dibuja                                                                 |
-| --------- | -------------------------------- | ------------------------------------------------------------------------------ |
-| `options` | Sí o no, opción única y múltiple | Barras; lo escrito en «Otro» (`otherTexts`) va debajo                          |
-| `scale`   | Escala                           | Promedio y barras por punto                                                    |
-| `number`  | Número                           | Promedio, mínimo, máximo y una barra por valor; más de 12, con «Mostrar más»   |
-| `date`    | Fecha                            | Una barra por valor; más de 12, con «Mostrar más»                              |
-| `matrix`  | Matriz                           | Una barra partida por fila; con más de 8 columnas o varias por fila, una tabla |
-| `ranking` | Orden                            | Tabla: la mejor posición es la más baja, y en barras parecería la peor         |
-| `text`    | Texto libre                      | Lista con «Mostrar más» y cuántas hay en total                                 |
-| `absent`  | Sin detalle                      | El mensaje                                                                     |
+| `kind`    | Para                             | Cómo se dibuja                                                                                                            |
+| --------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `options` | Sí o no, opción única y múltiple | Barras; lo escrito en «Otro» (`otherTexts`) va debajo                                                                     |
+| `scale`   | Escala                           | Promedio y barras por punto                                                                                               |
+| `number`  | Número                           | Promedio, mínimo, máximo y una barra por valor; más de 12, con «Mostrar más»                                              |
+| `date`    | Fecha                            | Una barra por valor; más de 12, con «Mostrar más»                                                                         |
+| `matrix`  | Matriz                           | Una barra partida por fila, con los colores en orden si trae promedio; con más de 8 columnas o varias por fila, una tabla |
+| `ranking` | Orden                            | Tabla: la mejor posición es la más baja, y en barras parecería la peor                                                    |
+| `text`    | Texto libre                      | Lista con «Mostrar más» y cuántas hay en total                                                                            |
+| `absent`  | Sin detalle                      | El mensaje                                                                                                                |
 
 `KapiQuestionResult` dibuja una sola pregunta, para armar otra pantalla. Los textos se cambian con
 `labels` (`KapiQuestionnaireResultsLabels`, sobre `DEFAULT_QUESTIONNAIRE_RESULTS_LABELS`). Todos los

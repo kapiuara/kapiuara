@@ -1,9 +1,12 @@
 // Las decisiones de la pantalla de resultados: el valor de los filtros, el nombre del corte y qué
 // cantidades de una sección se pueden mostrar.
 import type {
+  KapiResultDetail,
   KapiResultFilter,
   KapiResultFilterOption,
   KapiResultFilterValue,
+  KapiResultQuestion,
+  KapiResultSection,
   KapiResultSectionCounts,
   KapiResultSectionSide
 } from "./types";
@@ -42,3 +45,23 @@ export const canShowCounts = (
   counts: KapiResultSectionSide | null,
   minimum: number
 ): counts is KapiResultSectionCounts => counts !== null && counts !== "hidden" && counts.answers >= minimum;
+
+/**
+ * Una pregunta de una sección, sin sus cantidades de respuestas si son las que la sección ya muestra
+ * arriba: repetidas en cada tarjeta son ruido. Si un lado difiere, quedan los dos.
+ */
+export const withoutRepeatedAnswers = (
+  question: KapiResultQuestion,
+  section: KapiResultSection,
+  minimum: number
+): KapiResultQuestion => {
+  const same = (detail: KapiResultDetail | null, counts: KapiResultSectionSide | null): boolean =>
+    detail === null ||
+    detail.kind === "absent" ||
+    detail.answers === undefined ||
+    (canShowCounts(counts, minimum) && counts.answers === detail.answers);
+  if (!same(question.total, section.total) || !same(question.cut, section.cut)) return question;
+  const without = <T extends KapiResultDetail | null>(detail: T): T =>
+    detail === null || detail.kind === "absent" ? detail : { ...detail, answers: undefined };
+  return { ...question, total: without(question.total), cut: without(question.cut) };
+};

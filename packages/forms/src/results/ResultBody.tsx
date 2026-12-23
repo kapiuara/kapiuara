@@ -15,15 +15,15 @@ import type { KapiDescriptionItem, KapiTableColumn } from "@kapiuara/ui";
 import type { KapiQuestionnaireResultsLabels } from "./labels";
 import {
   INITIAL_VALUES,
+  linesBySide,
   matrixShape,
   nextShown,
   pairById,
   sidesOfKind,
-  stackedLength,
   type DetailOf,
   type MatrixLine,
   type PresentDetail,
-  type RankingRow,
+  type RankingLine,
   type Sided
 } from "./questionResultLogic";
 import type { KapiResultDetail, KapiResultOption, KapiResultTexts } from "./types";
@@ -36,7 +36,7 @@ type Shared = {
   compared: boolean;
 };
 
-/** Ancho de la columna de etiquetas: una opción larga sigue en otro renglón, no se corta. */
+/** Ancho máximo de la columna de etiquetas: una opción larga sigue en otro renglón, no se corta. */
 const LABEL_WIDTH = 220;
 /** Con cuatro pasos, en un teléfono los números del eje se pisan. */
 const AXIS_STEPS = 3;
@@ -95,6 +95,8 @@ const OptionsChart = ({
       horizontal
       values="all"
       labelWidth={LABEL_WIDTH}
+      fitLabels
+      max={100}
       tickCount={AXIS_STEPS}
       categories={paired.map((option) => option.label)}
       series={sides.map((side, i) => ({
@@ -171,10 +173,9 @@ const MatrixBody = ({
   tx,
   compared
 }: Shared & { sides: readonly Sided<DetailOf<"matrix">>[] }) => {
-  const { columns, lines, stackable } = matrixShape(sides);
-  const lineLabel = ({ label, side, row }: MatrixLine): string =>
+  const { columns, lines, stackable, ordered } = matrixShape(sides);
+  const lineDetail = ({ side, row }: MatrixLine): string =>
     [
-      label,
       compared && side,
       row.averageText !== undefined && `${tx.average} ${row.averageText}`,
       tx.answersCount(row.answers)
@@ -188,10 +189,19 @@ const MatrixBody = ({
     return (
       <KapiTable<MatrixLine>
         aria-label={title}
+        // En un teléfono, una tarjeta por fila: deslizar de costado dejaba a la vista una columna y media.
+        mobileCards
         maxHeight="none"
         rows={lines}
         columns={[
-          { key: "label", label: tx.matrixRow, render: lineLabel, wrap: true, width: 150, sticky: true },
+          {
+            key: "label",
+            label: tx.matrixRow,
+            render: ({ label }) => label,
+            secondary: lineDetail,
+            wrap: true,
+            sticky: true
+          },
           ...columns.map((column): KapiTableColumn<MatrixLine> => ({
             key: `option:${column.id}`,
             label: column.label,
@@ -210,15 +220,18 @@ const MatrixBody = ({
       aria-label={title}
       horizontal
       stacked
+      palette={ordered ? "ordinal" : "categorical"}
       labelWidth={LABEL_WIDTH}
+      fitLabels
+      max={100}
       tickCount={AXIS_STEPS}
-      categories={lines.map(lineLabel)}
+      categories={lines.map((line) => tx.sideOf(line.label, lineDetail(line)))}
       series={columns.map((column) => ({
         id: column.id,
         label: column.label,
         values: lines.map((line) => {
           const option = optionOf(line, column.id);
-          return option === undefined ? 0 : stackedLength(option, line.row);
+          return option?.percentage ?? 0;
         })
       }))}
       unit={(value) => `${value} %`}
@@ -231,7 +244,8 @@ const MatrixBody = ({
 
 /**
  * Un orden va en una tabla y no en barras: la mejor posición es la más baja, así que la barra más
- * corta sería la opción preferida.
+ * corta sería la opción preferida. El lado va en la fila: en los encabezados, el nombre de un corte de
+ * dos filtros los hacía más anchos que las opciones.
  */
 const RankingBody = ({
   sides,
@@ -240,30 +254,33 @@ const RankingBody = ({
   compared
 }: Shared & { sides: readonly Sided<DetailOf<"ranking">>[] }) => {
   const locale = useKapiFormatLocale();
-  const columns = (
-    key: string,
-    label: string,
-    textOf: (item: NonNullable<RankingRow["values"][number]>) => string
-  ): KapiTableColumn<RankingRow>[] =>
-    sides.map((side, i) => ({
-      key: `${key}:${side.side}`,
-      label: compared ? tx.sideOf(label, side.label) : label,
-      align: "end",
-      render: ({ values }) => {
-        const item = values[i];
-        return item === undefined ? tx.noValue : textOf(item);
-      }
-    }));
   return (
-    <KapiTable<RankingRow>
+    <KapiTable<RankingLine>
       aria-label={title}
       mobileCards
       maxHeight="none"
-      rows={pairById(sides.map((side) => side.data.items))}
+      rows={linesBySide(pairById(sides.map((side) => side.data.items)), sides)}
       columns={[
-        { key: "label", label: tx.rankingOption, flex: true },
-        ...columns("average", tx.rankingAverage, (item) => item.averageText),
-        ...columns("first", tx.rankingFirst, (item) => new Intl.NumberFormat(locale).format(item.first))
+        {
+          key: "label",
+          label: tx.rankingOption,
+          flex: true,
+          render: ({ label }) => label,
+          ...(compared && { secondary: ({ side }: RankingLine) => side })
+        },
+        {
+          key: "average",
+          label: tx.rankingAverage,
+          align: "end",
+          render: ({ value }) => value?.averageText ?? tx.noValue
+        },
+        {
+          key: "first",
+          label: tx.rankingFirst,
+          align: "end",
+          render: ({ value }) =>
+            value === undefined ? tx.noValue : new Intl.NumberFormat(locale).format(value.first)
+        }
       ]}
     />
   );

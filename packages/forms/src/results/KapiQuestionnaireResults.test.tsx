@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { KapiQuestionnaireResults } from "../index";
-import type { KapiQuestionnaireResultsProps, KapiResultFilterValue } from "../index";
+import type { KapiQuestionnaireResultsProps, KapiResultFilterValue, KapiResultQuestion } from "../index";
 import { axe } from "../test/axe";
 import { renderKapi } from "../test/renderKapi";
 import * as fx from "./results.fixtures";
@@ -169,6 +169,44 @@ describe("KapiQuestionnaireResults", () => {
     const uso = screen.getByRole("region", { name: "Sobre el uso" });
     expect(within(uso).getByText("Norte, Mañana · 12 respuestas · 2 no corresponde")).toBeInTheDocument();
     expect(within(uso).getByRole("group", { name: fx.yesNo.title })).toHaveTextContent("Norte, Mañana");
+  });
+
+  it("a question repeats its answers only when they are not the ones of its section", () => {
+    const answered = (total: number, cut: number): KapiResultQuestion => ({
+      ...fx.yesNo,
+      total: { kind: "options", options: [fx.option("si", "Sí", 9, 100)], answers: total },
+      cut: { kind: "options", options: [fx.option("si", "Sí", 9, 100)], answers: cut }
+    });
+    const section = {
+      id: "s",
+      title: "Sección",
+      total: { answers: 120, notApplicable: 0 },
+      cut: { answers: 12, notApplicable: 0 },
+      questions: [
+        { ...answered(120, 12), id: "a", title: "Igual" },
+        { ...answered(120, 9), id: "b", title: "Distinta" }
+      ]
+    };
+    const { rerender } = renderKapi(
+      <KapiQuestionnaireResults
+        {...base}
+        results={{ ...fx.RESULTS, sections: [section] }}
+        filterValue={{ sede: "n" }}
+      />
+    );
+    expect(screen.getAllByText("Total · 120 respuestas")).toHaveLength(2);
+    expect(screen.getAllByText("Norte · 12 respuestas")).toHaveLength(1);
+    expect(screen.getByText("Norte · 9 respuestas")).toBeInTheDocument();
+    // Si la sección no muestra sus cantidades, cada pregunta dice las suyas.
+    rerender(
+      <KapiQuestionnaireResults
+        {...base}
+        results={{ ...fx.RESULTS, sections: [{ ...section, total: "hidden", cut: "hidden" }] }}
+        filterValue={{ sede: "n" }}
+      />
+    );
+    expect(screen.getAllByText("Total · 120 respuestas")).toHaveLength(2);
+    expect(screen.getAllByText("Norte · 12 respuestas")).toHaveLength(1);
   });
 
   it("S6 · the counts of a section cut under the minimum are not drawn", () => {

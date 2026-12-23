@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { KapiAlert, KapiBadge, KapiCard, KapiStack, KapiText, withLabels } from "@kapiuara/ui";
+import { KapiAlert, KapiBadge, KapiCard, KapiCluster, KapiStack, KapiText, withLabels } from "@kapiuara/ui";
 import type { KapiCardTitleElement, KapiLabelsOverride } from "@kapiuara/ui";
 import { DEFAULT_QUESTIONNAIRE_RESULTS_LABELS, type KapiQuestionnaireResultsLabels } from "./labels";
 import { absentMessages, presentKinds, resultSides } from "./questionResultLogic";
@@ -70,13 +70,13 @@ export const KapiQuestionResult = ({
     >
       <KapiStack>
         {answers.length > 0 && (
-          <KapiStack density="none">
+          <KapiCluster density="relaxed">
             {answers.map(({ side, text }) => (
               <KapiText key={side} size="sm" muted>
                 {text}
               </KapiText>
             ))}
-          </KapiStack>
+          </KapiCluster>
         )}
         {presentKinds(sides).map((kind) => (
           <ResultBody

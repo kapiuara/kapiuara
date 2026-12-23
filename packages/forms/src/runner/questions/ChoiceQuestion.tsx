@@ -118,8 +118,6 @@ export const DropdownQuestion = ({
         required={required}
         disabled={disabled}
         placeholder={labels.selectPlaceholder}
-        // Una opcional se vacía también desde el propio campo (la X, o Retroceso con el foco en él).
-        clearable={!required}
         options={options}
         value={value?.option ?? null}
         onChange={(choice) => onChange(singleChoiceToValue(choice, value?.other ?? "", KAPI_FORM_OTHER_ID))}
