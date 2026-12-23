@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.56.0 — 2026-12-23
+
+Todo es aditivo: una campana sin los campos ni las props nuevas dibuja el mismo HTML que en la 2.55.0.
+
+### Agregado
+
+- **`KapiNotificationList`**: la bandeja a página completa, con el mismo ítem que la campana. Agrupa por día (`groupByDay`, `groupTitleAs`, `now`), selección múltiple (`selectable`, `selectedIds`, `defaultSelectedIds`, `onSelectedIdsChange`; la barra `KapiBulkBar` la dibuja la app), «Cargar más» (`onLoadMore`, `hasMore`, `loadingMore`), que conserva el foco y anuncia cuántas llegaron, y los estados vacío, cargando y error con reintento (`error`, `onRetry`, `retrying`), que conserva los ítems que había. Textos en la clave `notificationList` (`DEFAULT_NOTIFICATION_LIST_LABELS`). Tipos `KapiNotificationListProps`, `KapiNotificationListLabels`, `KapiNotificationListClassNames` y `KapiNotificationListTitleElement`.
+- **`KapiNotification`**, en la campana y en la bandeja: `source` (sistema de origen, con ícono o color; tipo `KapiNotificationSource`), `reason` (por qué llega, con su enlace; `KapiNotificationReason`), `actions` (acciones rápidas siempre a la vista; `KapiNotificationAction`) y `dateText` (la fecha ya escrita por la app, en lugar de la relativa).
+- **`KapiNotificationBell tabs`**: pestañas «Todas» y «Sin leer», controladas (`tab`, `onTabChange`) o no (`defaultTab`); tipo `KapiNotificationTab`. **`onPreferences`** suma «Preferencias» al pie, junto a «Ver todas». Textos nuevos en `notificationBell`: `preferences`, `reasonLink`, `tabs`, `tabAll`, `tabUnread` y `emptyUnread`.
+- Partes nuevas de `notificationBell`: `tabs`, `row`, `content`, `meta`, `source`, `extra`, `reason`, `reasonLink` y `actions`.
+
 ## 2.55.0 — 2026-12-23
 
 Lo agregado no cambia nada sin sus props. Lo que se ve distinto sin tocar código está en «Cambiado».

@@ -125,5 +125,5 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/display/KapiTag.css::.kapi-tag--xs .kapi-tag__remove": "micro-target",
   "components/layout/KapiRail.css::.kapi-rail__sep": "fixed-geometry",
   "components/layout/KapiAccessCard.css::.kapi-accesscard__icon": "glyph",
-  "components/layout/KapiNotificationBell.css::.kapi-bell__dot": "glyph"
+  "components/layout/notificationItem.css::.kapi-bell__dot": "glyph"
 };

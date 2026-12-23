@@ -43,6 +43,7 @@ import { KapiContextMenu } from "./overlays/KapiContextMenu";
 import { KapiDivider } from "./layout/KapiDivider";
 import { KapiMasonry } from "./layout/KapiMasonry";
 import { KapiNotificationBell } from "./layout/KapiNotificationBell";
+import { KapiNotificationList } from "./layout/KapiNotificationList";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
 import { KapiAppFrame } from "./layout/KapiAppFrame";
@@ -222,6 +223,14 @@ const BELL_ITEMS = [
     icon: <span>•</span>
   }
 ];
+
+/** El ítem con todo: origen, motivo con enlace y acciones. */
+const RICH_NOTIFICATIONS = BELL_ITEMS.map((item) => ({
+  ...item,
+  source: { id: "s", label: "Agenda" },
+  reason: { text: "Porque sigues este tema.", href: "/avisos" },
+  actions: [{ id: "read", label: "Marcar como leída" }]
+}));
 
 const BAR_CATS = ["Ene", "Feb", "Mar"];
 const PIE_SLICES = [
@@ -1513,7 +1522,26 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           />
         )
       },
+      // Origen, motivo y acciones (la fila) y las pestañas.
+      { ui: <KapiNotificationBell defaultOpen tabs items={RICH_NOTIFICATIONS} classNames={m} /> },
       { ui: <KapiNotificationBell defaultOpen loading items={[]} now={BELL_NOW} classNames={m} /> }
+    ]
+  }),
+  notificationList: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiNotificationList
+            selectable
+            items={RICH_NOTIFICATIONS}
+            now={BELL_NOW}
+            onLoadMore={() => {}}
+            classNames={m}
+          />
+        )
+      },
+      // Las siluetas ocupan el lugar de la lista.
+      { ui: <KapiNotificationList loading items={[]} classNames={m} /> }
     ]
   }),
   scrollArea: (m) => {

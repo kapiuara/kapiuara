@@ -570,6 +570,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`). Con `cols` (sin `responsive`) o `columns` de 2 a 4, **bajo 576px de ancho de la grilla cada hijo ocupa la fila entera** (`stackOnNarrow`, encendido por defecto desde la 2.20.0): un formulario en dos columnas pasa a una en un teléfono o una caja angosta en vez de recortar sus selects. Mide la grilla, no la ventana; un `KapiCol` conserva sus `span`; `stackOnNarrow={false}` mantiene las columnas. Con `cols` + `responsive` pone hasta `cols` columnas y menos cuando cada una quedaría por debajo de `--kapi-grid-col-min` (20rem): una grilla de 530px con `cols={2}` va en una columna en vez de apretar dos tarjetas de 260px. **`rowGap` y `columnGap`** (2.41.0, también en `KapiCluster`) separan los ejes cuando no significan lo mismo —filas apretadas, columnas con aire—: pisan a `gap` sólo en su eje y sin ellas nada cambia.
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
+- **`KapiNotificationList`** — Bandeja de notificaciones a página completa: el ítem de la campana por día, con selección múltiple, «Cargar más» y los estados vacío, cargando y error con reintento. Ver «Bandeja de notificaciones».
 - **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll. `back` dibuja la flecha de volver alineada con el título y `leading` algo antes del título (un avatar). Las `actions` van en una sola fila: las que no entran (las primeras; la principal va al final) pasan a un menú ⋯ («Más acciones», `labels.moreActions`), y en un teléfono queda sólo la última y el ⋯ (2.22.0). `variant="plain"` es la misma disposición sin la banda (sin fondo, borde ni relleno lateral), para una cabecera dentro de una hoja o tarjeta; arranca sin `sticky` ni `collapseOnScroll`.
 - **`KapiPanelDivider`** — Separador del panel.
 - **`KapiPanelHint`** — Texto de ayuda al pie del panel.
@@ -2755,7 +2756,7 @@ lista. Los datos y el "leído" son de la app; la campana solo avisa.
 
 ```tsx
 <KapiNotificationBell
-  items={notificaciones} // { id, title, description?, date?, read?, icon?, href? }
+  items={notificaciones} // { id, title, description?, date?, dateText?, read?, icon?, href?, source?, reason?, actions? }
   onItemSelect={(item) => marcarLeida(item.id)}
   onMarkAllRead={marcarTodas}
   onViewAll={() => navigate("/notificaciones")}
@@ -2771,6 +2772,68 @@ lista. Los datos y el "leído" son de la app; la campana solo avisa.
   navegar con el router. Elegir un ítem o "Ver todas" cierra el panel.
 - Teclado: al abrir enfoca la primera notificación; flechas, Home y End recorren la lista; Escape cierra y devuelve
   el foco a la campana. Apertura `open`/`defaultOpen`/`onOpenChange`. Textos: clave `notificationBell`.
+- `tabs` suma las pestañas «Todas» y «Sin leer» (`tab`/`defaultTab`/`onTabChange`) y `onPreferences`, un segundo
+  enlace al pie.
+
+Cada notificación puede decir de dónde viene, por qué llega y qué se puede hacer con ella:
+
+```tsx
+{
+  id: "n1",
+  title: "El pedido 1042 está listo",
+  date: "2026-10-21T09:15:00",
+  dateText: "hoy, 9:15", // opcional: se muestra en lugar de la relativa
+  source: { id: "pedidos", label: "Pedidos", icon: <Package size={13} />, tone: "warning" },
+  reason: { text: "Porque hiciste el pedido.", href: "/avisos/pedidos" }, // o sólo un texto
+  actions: [
+    { id: "read", label: "Marcar como leída", onClick: () => marcarLeida("n1") },
+    { id: "open", label: "Abrir", href: "/pedidos/1042" }
+  ]
+}
+```
+
+- `source` lleva siempre el nombre del sistema, con su `icon` o un punto; el color es `tone` (un `KapiTone` o una
+  familia de la app).
+- Las acciones están siempre a la vista, sin hover, y se alcanzan con Tab; las flechas siguen recorriendo las
+  notificaciones. Una acción con `href` cierra el panel; las demás lo dejan abierto. Si la acción usada
+  desaparece, el foco queda en su notificación.
+- Las acciones no piden confirmación: el aviso con «Deshacer» es de la app.
+
+## Bandeja de notificaciones
+
+`KapiNotificationList` es la lista de la campana a página completa: recibe los mismos `items`.
+
+```tsx
+<KapiNotificationList
+  items={notificaciones}
+  onItemSelect={(item) => abrir(item)}
+  selectable
+  selectedIds={elegidas}
+  onSelectedIdsChange={setElegidas}
+  onLoadMore={pedirPagina}
+  hasMore={quedan}
+  loadingMore={pidiendo}
+  error={fallo ? "Sin conexión." : undefined}
+  onRetry={reintentar}
+/>;
+{
+  elegidas.length > 0 && (
+    <KapiBulkBar count={elegidas.length} onClear={() => setElegidas([])}>
+      <KapiButton size="sm" onClick={marcarElegidas}>
+        Marcar como leídas
+      </KapiButton>
+    </KapiBulkBar>
+  );
+}
+```
+
+- Un grupo por día local, con su título en el `locale` («Hoy», «Ayer», «Miércoles»). `groupTitleAs` elige el nivel
+  (`h3` por defecto), `now` fija la referencia y `groupByDay={false}` deja una sola lista.
+- `selectable` suma una casilla por ítem y «Seleccionar todas»; Shift + click marca el tramo.
+- «Cargar más» conserva el foco y anuncia cuántas llegaron; con la última página, el foco pasa a la primera nueva.
+- `error` conserva los ítems que había. Si falló «Cargar más», el aviso sale al final y el mismo botón reintenta
+  (`onRetry`, o `onLoadMore` si no está).
+- Sin `href` ni `onItemSelect`, el ítem es sólo texto. Textos: clave `notificationList`.
 
 ## Pasos de un circuito
 

@@ -86,6 +86,7 @@ const DensityDemo = view(() => import("./views/DensityDemo"), "DensityDemo");
 const SizesDemo = view(() => import("./views/SizesDemo"), "SizesDemo");
 const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
 const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
+const NotificationsDemo = view(() => import("./views/NotificationsDemo"), "NotificationsDemo");
 const AccountMenuDemo = view(() => import("./views/AccountMenuDemo"), "AccountMenuDemo");
 const ExternalNavDemo = view(() => import("./views/ExternalNavDemo"), "ExternalNavDemo");
 const HooksDemo = view(() => import("./views/HooksDemo"), "HooksDemo");
@@ -227,6 +228,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
+      { id: "notificaciones", label: "Notificaciones", render: () => <NotificationsDemo /> },
       { id: "external-nav", label: "Navegación externa", render: () => <ExternalNavDemo /> },
       {
         id: "primitivas",

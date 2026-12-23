@@ -26,32 +26,25 @@ import {
   NOTIFICATION_BELL_PLACEMENT,
   badgeText,
   bellTriggerLabel,
-  notificationDateTime,
   unreadCount
 } from "./notificationBellLogic";
-import { formatRelativeTime } from "../../hooks/dateFormat";
+import { useRemovedFocus } from "./notificationFocus";
+import { NotificationItem, type KapiNotification } from "./notificationItem";
+import { KapiTabPanel, KapiTabs } from "../navigation/KapiTabs";
 import { useDismiss } from "../../hooks/useDismiss";
 import "./KapiNotificationBell.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { activeElementOf } from "../../hooks/ownerDocument";
 
-/** Una notificación de la campana. */
-export type KapiNotification<Id extends string = string> = {
-  /** Identificador estable (clave de la lista y lo que recibe `onItemSelect`). */
-  id: Id;
-  /** Título (en negrita). */
-  title: ReactNode;
-  /** Texto secundario debajo del título. */
-  description?: ReactNode;
-  /** Fecha de la notificación; se muestra relativa ("hace 5 minutos"). */
-  date?: Date | string | undefined;
-  /** Ya leída; sin valor cuenta como no leída (resaltada y en el badge). */
-  read?: boolean | undefined;
-  /** Ícono a la izquierda. */
-  icon?: ReactNode;
-  /** Con `href` el ítem es un enlace; sin él, un botón. */
-  href?: string | undefined;
-};
+export type {
+  KapiNotification,
+  KapiNotificationAction,
+  KapiNotificationReason,
+  KapiNotificationSource
+} from "./notificationItem";
+
+/** Pestaña del panel de `KapiNotificationBell`. */
+export type KapiNotificationTab = "all" | "unread";
 
 export type KapiNotificationBellLabels = {
   /** Título del panel y base del nombre accesible de la campana. */
@@ -62,6 +55,16 @@ export type KapiNotificationBellLabels = {
   unreadItem: string;
   markAllRead: string;
   viewAll: string;
+  /** Segundo enlace del pie (`onPreferences`). */
+  preferences: string;
+  /** Enlace del motivo de un ítem (lo pisa `reason.linkLabel`). */
+  reasonLink: string;
+  /** Nombre accesible de las pestañas. */
+  tabs: string;
+  tabAll: string;
+  tabUnread: string;
+  /** Pestaña «Sin leer» sin nada por leer. */
+  emptyUnread: string;
   /** Lista vacía (lo pisa `emptyMessage`). */
   empty: string;
   loading: string;
@@ -73,6 +76,12 @@ export const DEFAULT_NOTIFICATION_BELL_LABELS: KapiNotificationBellLabels = {
   unreadItem: "Sin leer",
   markAllRead: "Marcar todas como leídas",
   viewAll: "Ver todas",
+  preferences: "Preferencias",
+  reasonLink: "Configurar",
+  tabs: "Filtrar notificaciones",
+  tabAll: "Todas",
+  tabUnread: "Sin leer",
+  emptyUnread: "No tienes notificaciones sin leer",
   empty: "No tienes notificaciones",
   loading: "Cargando notificaciones…"
 };
@@ -95,6 +104,16 @@ export type KapiNotificationBellProps<Id extends string = string> = Omit<
   onMarkAllRead?: (() => void) | undefined;
   /** Muestra el pie "Ver todas"; después el panel se cierra. */
   onViewAll?: (() => void) | undefined;
+  /** Muestra "Preferencias" en el pie, junto a "Ver todas"; después el panel se cierra. */
+  onPreferences?: (() => void) | undefined;
+  /** Pestañas "Todas" y "Sin leer" sobre la lista. */
+  tabs?: boolean | undefined;
+  /** Con `tabs`: pestaña activa (controlada). */
+  tab?: KapiNotificationTab | undefined;
+  /** Con `tabs`: pestaña al montar (sin controlar). @default "all" */
+  defaultTab?: KapiNotificationTab | undefined;
+  /** Con `tabs`: cambio de pestaña. */
+  onTabChange?: ((tab: KapiNotificationTab) => void) | undefined;
   /** Muestra el estado de carga en lugar de la lista. */
   loading?: boolean | undefined;
   /** Contenido de la lista vacía; pisa `labels.empty`. */
@@ -124,6 +143,8 @@ export type KapiNotificationBellProps<Id extends string = string> = Omit<
   classNames?: KapiNotificationBellClassNames | undefined;
 };
 
+const TABS: readonly KapiNotificationTab[] = ["all", "unread"];
+
 const ITEM_SELECTOR = "[data-menu-index]";
 
 const focusFirstIn = (panel: HTMLElement | null) =>
@@ -133,13 +154,19 @@ const focusFirstIn = (panel: HTMLElement | null) =>
  * Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`)
  * portaleado a `.kapi` y posicionado con `usePlacement`. Al abrir enfoca la primera notificación;
  * las flechas, Home y End recorren la lista (con vuelta); Escape cierra y devuelve el foco a la campana;
- * click afuera o sacar el foco del panel lo cierran.
+ * click afuera o sacar el foco del panel lo cierran. Las acciones y el enlace del motivo de cada ítem se
+ * alcanzan con Tab.
  */
 export function KapiNotificationBell<Id extends string = string>({
   items,
   onItemSelect,
   onMarkAllRead,
   onViewAll,
+  onPreferences,
+  tabs = false,
+  tab: tabProp,
+  defaultTab = "all",
+  onTabChange,
   loading = false,
   emptyMessage,
   max = 9,
@@ -160,9 +187,12 @@ export function KapiNotificationBell<Id extends string = string>({
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const panelId = useId();
   const titleId = useId();
+  const tabsId = useId();
+  const [tab, setTab] = useControllableState(tabProp, defaultTab, onTabChange);
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const keepFocus = useRemovedFocus(panelRef);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
@@ -202,6 +232,8 @@ export function KapiNotificationBell<Id extends string = string>({
 
   const unread = unreadCount(items);
   const badge = badgeText(unread, max);
+  const onlyUnread = tabs && tab === "unread";
+  const shown = onlyUnread ? items.filter((item) => !item.read) : items;
 
   const onTriggerClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
     onClick?.(e);
@@ -212,13 +244,17 @@ export function KapiNotificationBell<Id extends string = string>({
   const onPanelKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const intent = menuKeyIntent(e.key);
     if (intent.kind !== "move") return onLayerKeyDown(e);
+    // Inicio y Fin sobre una pestaña ya los usaron las pestañas.
+    if (e.defaultPrevented) return;
     const list = itemEls();
     if (list.length === 0) return;
     e.preventDefault();
     // Mismo motor de teclado que los menús (`data-menu-index` en cada ítem); toda notificación es enfocable,
     // así que la lista de índices habilitados es la lista completa.
+    // Desde una acción o el enlace del motivo se sigue desde su ítem.
+    const active = activeElementOf(e.currentTarget);
     const next = nextEnabledIndex(
-      focusedMenuIndex(activeElementOf(e.currentTarget)),
+      focusedMenuIndex(active?.closest("li")?.querySelector(ITEM_SELECTOR) ?? active),
       intent.dir,
       list.map((_, i) => i)
     );
@@ -227,6 +263,7 @@ export function KapiNotificationBell<Id extends string = string>({
 
   // Sacar el foco del panel (Tab al final, click en otro control) lo cierra sin robar el foco.
   const onPanelBlur = (e: ReactFocusEvent<HTMLDivElement>) => {
+    keepFocus.onBlur();
     if (focusLeaves(e.relatedTarget, panelRef.current, triggerRef.current) && e.relatedTarget) setOpen(false);
   };
 
@@ -238,6 +275,49 @@ export function KapiNotificationBell<Id extends string = string>({
   };
 
   const now = nowProp ?? new Date();
+
+  const footLink = (label: string, onChoose: () => void) => (
+    <button
+      type="button"
+      {...slot(NOTIFICATION_BELL_SLOTS, "link", classNames)}
+      onClick={() => {
+        onChoose();
+        closeAndReturn();
+      }}
+    >
+      {label}
+    </button>
+  );
+
+  const body = loading ? (
+    <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)} role="status">
+      <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" />
+      {tx.loading}
+    </div>
+  ) : shown.length === 0 ? (
+    <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)}>
+      {onlyUnread && items.length > 0 ? tx.emptyUnread : (emptyMessage ?? tx.empty)}
+    </div>
+  ) : (
+    <ul {...slot(NOTIFICATION_BELL_SLOTS, "list", classNames)} aria-labelledby={titleId}>
+      {shown.map((item, index) => (
+        <NotificationItem
+          key={item.id}
+          item={item}
+          index={index}
+          part={(name, ...extra) => slot(NOTIFICATION_BELL_SLOTS, name, classNames, ...extra)}
+          now={now}
+          locale={locale}
+          labels={tx}
+          onSelect={(e) => {
+            onItemSelect?.(item, e);
+            closeAndReturn();
+          }}
+          onLeave={closeAndReturn}
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -277,6 +357,7 @@ export function KapiNotificationBell<Id extends string = string>({
             {...slot(NOTIFICATION_BELL_SLOTS, "panel", classNames)}
             style={placeStyle}
             onKeyDown={onPanelKeyDown}
+            onFocus={keepFocus.onFocus}
             onBlur={onPanelBlur}
           >
             <div {...slot(NOTIFICATION_BELL_SLOTS, "head", classNames)}>
@@ -293,81 +374,42 @@ export function KapiNotificationBell<Id extends string = string>({
                 </button>
               )}
             </div>
-            {loading ? (
-              <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)} role="status">
-                <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" />
-                {tx.loading}
-              </div>
-            ) : items.length === 0 ? (
-              <div {...slot(NOTIFICATION_BELL_SLOTS, "state", classNames)}>{emptyMessage ?? tx.empty}</div>
+            {tabs ? (
+              <>
+                <div {...slot(NOTIFICATION_BELL_SLOTS, "tabs", classNames)}>
+                  <KapiTabs
+                    idBase={tabsId}
+                    size="sm"
+                    overflow="scroll"
+                    aria-label={tx.tabs}
+                    value={tab}
+                    onChange={setTab}
+                    items={[
+                      { id: "all", label: tx.tabAll },
+                      { id: "unread", label: tx.tabUnread, count: unread > 0 ? unread : undefined }
+                    ]}
+                  />
+                </div>
+                {TABS.map((id) => (
+                  <KapiTabPanel key={id} idBase={tabsId} tabId={id} active={id === tab} fill>
+                    {body}
+                  </KapiTabPanel>
+                ))}
+              </>
             ) : (
-              <ul {...slot(NOTIFICATION_BELL_SLOTS, "list", classNames)} aria-labelledby={titleId}>
-                {items.map((item, index) => {
-                  const dateTime = item.date === undefined ? null : notificationDateTime(item.date);
-                  const select = (e: ReactMouseEvent<HTMLElement>) => {
-                    onItemSelect?.(item, e);
-                    closeAndReturn();
-                  };
-                  const content = (
-                    <>
-                      {item.icon && (
-                        <span {...slot(NOTIFICATION_BELL_SLOTS, "icon", classNames)} aria-hidden="true">
-                          {item.icon}
-                        </span>
-                      )}
-                      <span {...slot(NOTIFICATION_BELL_SLOTS, "body", classNames)}>
-                        <span {...slot(NOTIFICATION_BELL_SLOTS, "itemTitle", classNames)}>{item.title}</span>
-                        {item.description && (
-                          <span {...slot(NOTIFICATION_BELL_SLOTS, "description", classNames)}>
-                            {item.description}
-                          </span>
-                        )}
-                        {dateTime !== null && (
-                          <time {...slot(NOTIFICATION_BELL_SLOTS, "date", classNames)} dateTime={dateTime}>
-                            {formatRelativeTime(item.date!, now, locale)}
-                          </time>
-                        )}
-                      </span>
-                      {!item.read && (
-                        <span {...slot(NOTIFICATION_BELL_SLOTS, "dot", classNames)}>
-                          <span className="kapi-bell__sr">{tx.unreadItem}</span>
-                        </span>
-                      )}
-                    </>
-                  );
-                  const itemProps = {
-                    ...slot(NOTIFICATION_BELL_SLOTS, "item", classNames, !item.read && "is-unread"),
-                    "data-menu-index": index,
-                    onClick: select
-                  };
-                  return (
-                    <li key={item.id}>
-                      {item.href ? (
-                        <a {...itemProps} href={item.href}>
-                          {content}
-                        </a>
-                      ) : (
-                        <button {...itemProps} type="button">
-                          {content}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              body
             )}
-            {onViewAll && (
-              <div {...slot(NOTIFICATION_BELL_SLOTS, "foot", classNames)}>
-                <button
-                  type="button"
-                  {...slot(NOTIFICATION_BELL_SLOTS, "link", classNames)}
-                  onClick={() => {
-                    onViewAll();
-                    closeAndReturn();
-                  }}
-                >
-                  {tx.viewAll}
-                </button>
+            {(onViewAll || onPreferences) && (
+              <div
+                {...slot(
+                  NOTIFICATION_BELL_SLOTS,
+                  "foot",
+                  classNames,
+                  onViewAll && onPreferences && "kapi-bell__foot--split"
+                )}
+              >
+                {onViewAll && footLink(tx.viewAll, onViewAll)}
+                {onPreferences && footLink(tx.preferences, onPreferences)}
               </div>
             )}
           </div>

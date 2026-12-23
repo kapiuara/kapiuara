@@ -18,7 +18,7 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 
 ## Tasks
 
-- [ ] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0
+- [x] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0
 - [ ] N2 settings matrix and push notice: S4, S5 — ui 2.57.0
 - [ ] N3 variables, mail preview and version history: S6–S8 — ui 2.58.0
 - [ ] N4 block editor: S9 — ui 2.59.0
@@ -28,3 +28,4 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 - L1 (2026-12-23, consumer session, on behalf of the user): asks for eight components for notifications, in the priority order S1–S3, S4, S9, S6, S7, S8, S5, with the fragments quoted above. «No nos frena: el Portal arranca con lo que ya hay y después cambiamos.» «Antes de crear algo nuevo, fijate si alcanza con ampliar uno de esos; vos conocés la librería y decidís la forma.»
 - L2: the block editor goes last because it is the biggest and uses S6 in its text blocks.
 - L3 (2026-12-23, consumer session; its own proposal, the user has not reviewed it): data shapes. Notice: `{ id, title, description, date, read, href, source: { id, label }, reason }`, plus the date already written by the API. Preference row: `{ id, label, description, group, locked, lockedReason, values: { campana, correo, push } }`; a second kind of row («Novedades») has «un interruptor general por fila y, solo si está prendido, los canales». «"Dejar de recibir" actúa al instante, sin confirmar, con aviso y Deshacer. En los obligatorios la acción no aparece.» Variable: `{ name, label, group, example, required }`. S1, S4 and S6 were updated.
+- L4 (2026-12-23): N1 written (RED: 17 bell tests; the list and logic files could not import their modules). 555 visual checks pass, no baseline of the existing bell moved, `check:package` green on 2.56.0. Known: «Marcar todas como leídas» keeps its small touch height; the sticky `KapiBulkBar` can cover the focused item on a phone.

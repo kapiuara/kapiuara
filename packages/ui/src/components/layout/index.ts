@@ -93,10 +93,21 @@ export type {
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {
   KapiNotification,
+  KapiNotificationAction,
   KapiNotificationBellClassNames,
   KapiNotificationBellLabels,
-  KapiNotificationBellProps
+  KapiNotificationBellProps,
+  KapiNotificationReason,
+  KapiNotificationSource,
+  KapiNotificationTab
 } from "./KapiNotificationBell";
+export { KapiNotificationList, DEFAULT_NOTIFICATION_LIST_LABELS } from "./KapiNotificationList";
+export type {
+  KapiNotificationListClassNames,
+  KapiNotificationListLabels,
+  KapiNotificationListProps,
+  KapiNotificationListTitleElement
+} from "./KapiNotificationList";
 export { NOTIFICATION_BELL_PLACEMENT } from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
 export type { KapiAccessCardClassNames, KapiAccessCardProps } from "./KapiAccessCard";

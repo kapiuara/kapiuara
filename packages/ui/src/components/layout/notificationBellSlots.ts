@@ -16,6 +16,9 @@ import { defineSlots } from "../slotsLogic";
  *
  * `state` también es una sola parte para los dos avisos que ocupan el lugar de la lista (cargando y
  * vacío): comparten la clase y el lugar, y `role="status"` sólo lo lleva el de carga.
+ *
+ * `item` es siempre lo que se elige. Con motivo o acciones lo envuelve `row` (el `<li>`), donde
+ * `extra` es su hermano, y `meta` es el renglón de `source` y `date`.
  */
 export const NOTIFICATION_BELL_SLOTS = defineSlots("notificationBell", {
   root: "kapi-bell",
@@ -33,5 +36,14 @@ export const NOTIFICATION_BELL_SLOTS = defineSlots("notificationBell", {
   description: "kapi-bell__desc",
   date: "kapi-bell__date",
   dot: "kapi-bell__dot",
-  foot: "kapi-bell__foot"
+  foot: "kapi-bell__foot",
+  tabs: "kapi-bell__tabs",
+  row: "kapi-bell__row",
+  content: "kapi-bell__content",
+  meta: "kapi-bell__meta",
+  source: "kapi-bell__source",
+  extra: "kapi-bell__extra",
+  reason: "kapi-bell__reason",
+  reasonLink: "kapi-bell__reasonlink",
+  actions: "kapi-bell__actions"
 } as const);
