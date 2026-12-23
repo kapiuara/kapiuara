@@ -446,6 +446,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`. `decimals="auto"` conserva los decimales como se escribieron (sin ceros de relleno ni redondeo) y `clamp={false}` deja un número fuera de `min`/`max` como está, para mostrar el rango como error en vez de cambiar lo escrito. `align="start"` pone el número a la izquierda y `width` (`xs`…`full`, los anchos de `KapiField`) angosta sólo la caja, para una cantidad suelta en un formulario.
 - **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan. Cada columna acepta `description`, un texto bajo su rótulo (los extremos de una escala), que también se lee con cada opción; parte `columnDescription`.
 - **`KapiSettingsMatrix`** — Matriz de preferencias: filas (tipos de aviso) por columnas (canales), con un interruptor en cada celda. Filas por grupo con descripción, bloqueadas con su explicación o con un interruptor general, casillas para prender o apagar una columna o un grupo entero y celdas propias (`renderCell`). Ver «Matriz de preferencias».
+- **`KapiBlockEditor`** — Editor de una lista de bloques: agregar, abrir y editar, reordenar, duplicar y quitar con deshacer, con errores por bloque. La app define los tipos y dibuja los campos de cada uno. Ver «Editor de bloques».
 - **`KapiVariableText`** — Campo de texto con variables `{{nombre}}` dibujadas como fichas: se insertan desde una lista con buscador o escribiendo `{{`, y las desconocidas quedan marcadas. Entra y sale texto plano. Ver «Texto con variables».
 - **`KapiRepeater`** — Filas repetibles con totales: agregar y quitar filas con los mismos campos, foco y anuncios resueltos, y un pie alineado con su columna. Es la cáscara; los campos los dibuja `renderRow`.
 - **`KapiRepeaterCell`** — Celda de una fila de `KapiRepeater`: un campo cuyo rótulo es el de la columna.
@@ -586,7 +587,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
 - **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
 - **`KapiShell`** — Marco de la app.
-- **`KapiSplit`** — Columna lateral de ancho acotado (`side`, `sideWidth="narrow" | "normal" | "wide"`; `mainWidth="reading"` acota el contenido a la medida de lectura, al inicio o al final con `sidePosition`) y contenido fluido, alineados arriba; se apila cuando su CONTENEDOR baja de `collapseBelow` (container query). Sin `side`, el contenido ocupa todo el ancho.
+- **`KapiSplit`** — Columna lateral de ancho acotado (`side`, `sideWidth="narrow" | "normal" | "wide"`; `mainWidth="reading"` acota el contenido a la medida de lectura, al inicio o al final con `sidePosition`) y contenido fluido, alineados arriba; se apila cuando su CONTENEDOR baja de `collapseBelow` (container query). Sin `side`, el contenido ocupa todo el ancho. Con `stickySide` el lado queda a la vista mientras scrollea el contenido, con el alto visible del contenedor que scrollea, y trae a la vista su ítem actual (`aria-current` o `aria-selected`) cuando cambia.
 - **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila. `minHeight` reserva un alto mínimo (gana sobre el `min-height: 0` de `fill`).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 - **`KapiSplitFallback`** — Lo que se muestra dentro del contenido de un `KapiSplit` cuando la columna lateral se apiló (el botón «Filtros» que la abre).
@@ -2979,6 +2980,58 @@ const faltan = missingVariables(texto, VARIABLES);
   de escritorio se desplaza de costado.
 - Cada cambio de `html` vuelve a armar el iframe: mientras se escribe, conviene esperar una pausa. Textos: clave
   `mailPreview`.
+
+## Editor de bloques
+
+```tsx
+type Bloque =
+  | { id: string; type: "parrafo"; texto: string }
+  | { id: string; type: "boton"; rotulo: string; url: string }
+  | { id: string; type: "separador" };
+
+const TIPOS: KapiBlockTypes<Bloque> = {
+  parrafo: {
+    label: "Párrafo",
+    icon: <Pilcrow size={16} />,
+    create: () => ({ texto: "" }), // el id y el type los pone el editor
+    summary: ({ texto }) => texto, // se ve con el bloque cerrado
+    render: ({ texto }, { update, readOnly }) => (
+      <KapiVariableText
+        label="Texto"
+        multiline
+        variables={VARIABLES}
+        value={texto}
+        readOnly={readOnly}
+        onChange={(texto) => update({ texto })}
+      />
+    )
+  },
+  boton: { label: "Botón", create: () => ({ rotulo: "Ver", url: "" }), render: camposDelBoton },
+  separador: { label: "Separador", create: () => ({}) } // sin render: no se abre
+};
+
+<KapiBlockEditor
+  value={bloques}
+  onChange={setBloques}
+  types={TIPOS}
+  errors={[{ blockId: "b2", message: "Falta la dirección" }]}
+  max={20}
+/>;
+```
+
+- Es controlado: `onChange` recibe la lista entera, y los bloques que no cambiaron son los mismos objetos. Se abre uno a la
+  vez (`openId`, `defaultOpenId`, `onOpenIdChange`).
+- **Quitar** no pregunta. En el lugar del bloque queda «Deshacer», con el foco, hasta que se agrega, se mueve o se duplica
+  otro. Varios quitados seguidos vuelven de a uno.
+- **Una app que tarda** en aplicar un cambio, o que lo rechaza, no pierde el foco: el editor espera a ver ese cambio en
+  `value` para abrir, enfocar y anunciar. Lo que se escribe antes de que la app conteste sí se pierde, como en cualquier
+  campo controlado.
+- **Errores:** se ven en su bloque, abierto o cerrado. Al llegar uno que no estaba, se abre su bloque y el foco va al campo con
+  `aria-invalid`, o al primero; si la persona ya está editando ese bloque, no se mueve. Los que están al montar no toman
+  el foco. El error de un campo lo dibuja la app en `render`.
+- Un tipo que no está en `types` se conserva y se puede mover, duplicar y quitar. Un tipo sin `create` no se ofrece al agregar.
+- Duplicar copia los campos tal cual: si un bloque lleva ids adentro, quedan repetidos.
+- En un ancho angosto las flechas se ocultan y mover queda en el menú. Textos: clave `blockEditor`.
 
 ## Historial de versiones
 
