@@ -14,7 +14,7 @@ Objective: what the consumer session found integrating `KapiQuestionnaireRunner`
 ## Tasks
 
 - [x] R1 S1–S6 — delegated (context backstop). Package suite 665 passed, tsc, eslint, prettier, build and check-package on the 0.3.0 tarball green.
-- [ ] R2 verification and release 0.3.0 — inline
+- [x] R2 verification and release 0.3.0 — inline. PR 253, on npm.
 
 ## Log
 

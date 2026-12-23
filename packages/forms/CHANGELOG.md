@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/forms
 
+## 0.5.0 — 2026-12-23
+
+Todo es aditivo: el modelo, el evaluador, los casos de contrato y el recorrido no cambian.
+
+### Agregado
+
+- **`KapiQuestionnaireResults`**: la pantalla de resultados de un cuestionario, con participación,
+  filtros controlados por la app y una tarjeta por pregunta, por sección. No pide ni calcula nada:
+  los porcentajes y promedios se muestran con el texto que llega.
+- **`KapiQuestionResult`**: los resultados de una sola pregunta. Dibuja cada tipo a su manera
+  (opciones, escala, número, fecha, matriz, orden, texto) y pone el total y el corte en el mismo
+  gráfico.
+- **«No hay suficientes respuestas» es un caso propio** (`kind: "absent"`), por pregunta y por lado:
+  no puede llevar cifras, y un corte sin detalle no tapa al total.
+- La app suma lo suyo sin que el paquete conozca sus reglas: campos propios en la barra de filtros
+  (`filterFields`, `activeFilterFields`, `onClearFilters`), el resumen del corte (`cutSummary`), su
+  nombre (`cutLabel`) y sus acciones (`actions`).
+- Los tipos de los datos (`KapiQuestionnaireResultsData` y sus partes) y los textos
+  (`DEFAULT_QUESTIONNAIRE_RESULTS_LABELS`, `KapiQuestionnaireResultsLabels`).
+
 ## 0.4.0 — 2026-12-22
 
 Ajustes de aspecto del recorrido, pedidos por una app que lo usa en una encuesta real. Necesita
