@@ -1,6 +1,17 @@
-import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import type { FocusEvent, FormEvent, KeyboardEvent } from "react";
 import {
+  KapiAlert,
+  KapiBox,
   KapiButton,
   KapiCluster,
   KapiEmpty,
@@ -8,11 +19,11 @@ import {
   KapiOffcanvas,
   KapiSplit,
   KapiStack,
+  KapiText,
   KapiTextarea,
   KapiVisuallyHidden,
   useKapiLocale,
-  useMediaQuery,
-  withLabels
+  useMediaQuery
 } from "@kapiuara/ui";
 import { KAPI_FORM_QUESTION_TYPES } from "../model";
 import { fieldIdPart } from "../runner/fieldIdLogic";
@@ -42,13 +53,14 @@ import type { KapiQuestionnaireBuilderProps } from "./builderProps";
 import { BuilderToolbar, FoldButtons } from "./BuilderToolbar";
 import { allQuestions, findOwner, findQuestion, idsOf, sectionsOf } from "./draftLogic";
 import { createBuilderIds } from "./idLogic";
-import { DEFAULT_QUESTIONNAIRE_BUILDER_LABELS } from "./labels";
+import { withBuilderLabels } from "./labels";
 import type { PreviewStart } from "./previewLogic";
 import { offersFrom } from "./propertiesLogic";
 import { SectionBlock } from "./SectionBlock";
 import { addSection, updateQuestionnaire } from "./structureLogic";
 import { summarizeQuestionnaire } from "./summaryLogic";
 import { readText, writeText } from "./textEditLogic";
+import { longTextErrors, nearLimit, withLongTexts } from "./textLimitsLogic";
 import type { KapiBuilderOwner, KapiBuilderTarget } from "./types";
 import { useAnnouncement, useBuilderFocus } from "./useBuilderFocus";
 import { useBuilderHistory } from "./useBuilderHistory";
@@ -90,9 +102,13 @@ const partOf = (target: KapiBuilderTarget): string | undefined => {
 /** Dónde se corrige un error, de lo más preciso a lo menos. */
 const errorKeys = (error: KapiQuestionnaireBuilderError): string[] => {
   const owner = errorOwner(error);
-  if (owner === null) return [`root.${error.field}`, "root.title"];
-  const { field, itemId, index } = error;
+  if (owner === null) return [`root.${error.field}`, "root.alert", ...targetKeys({ kind: "questionnaire" })];
+  const { field, itemId, index, part } = error;
+  const entry = itemId ?? index;
   return [
+    ...(part === undefined
+      ? []
+      : [ownerKey(owner, entry === undefined ? `${field}.${part}` : `${field}.${entry}.${part}`)]),
     ...(itemId === undefined ? [] : [ownerKey(owner, `${field}.${itemId}`)]),
     ...(index === undefined ? [] : [ownerKey(owner, `${field}.${index}`)]),
     ownerKey(owner, field),
@@ -117,6 +133,9 @@ export const KapiQuestionnaireBuilder = ({
   readOnly = false,
   maxConditions,
   lists = NO_LISTS,
+  allowCustomList = false,
+  readOnlyTitle = false,
+  maxLengths,
   locale,
   locales = NO_LOCALES,
   preview: previewOptions,
@@ -130,16 +149,16 @@ export const KapiQuestionnaireBuilder = ({
   ...rest
 }: KapiQuestionnaireBuilderProps) => {
   const provided = useKapiLocale();
-  const tx = useMemo(() => withLabels(DEFAULT_QUESTIONNAIRE_BUILDER_LABELS, labels), [labels]);
+  const tx = useMemo(() => withBuilderLabels(labels), [labels]);
   const [chosenLocale, setChosenLocale] = useState<string | null>(null);
   const editing = chosenLocale ?? locale ?? locales[0]?.id ?? provided ?? "es";
   const text = useMemo(() => ({ locale: editing, base: locales[0]?.id }), [editing, locales]);
 
   const baseId = useId();
   const domId = useCallback((key: string) => `${baseId}-${fieldIdPart(key)}`, [baseId]);
-  const { request, forget } = useBuilderFocus(domId);
   const { announcement, announce } = useAnnouncement();
   const { can, dispatch, current, history } = useBuilderHistory(questionnaire, onChange);
+  const { request, forget } = useBuilderFocus(domId, () => history.current.present === questionnaire);
 
   const [opened, setOpened] = useState<KapiBuilderOwner | null>(null);
   const [startFolded] = useState<ReadonlySet<string>>(() =>
@@ -180,7 +199,7 @@ export const KapiQuestionnaireBuilder = ({
   // Lo que puede cambiar en cada render y `apply` lee al usarse, así no cambia con cada tecla.
   const [defaultCreateId] = useState(() => createBuilderIds());
   const latest = useRef({ createId: createId ?? defaultCreateId, locks, tx, readOnly });
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = { createId: createId ?? defaultCreateId, locks, tx, readOnly };
   });
   /** El campo donde se escribió algo que no llegó a ser un cambio: su Ctrl+Z es del navegador. */
@@ -206,7 +225,10 @@ export const KapiQuestionnaireBuilder = ({
       });
       if (say !== undefined) announce(say(change));
       const { focus } = change;
-      if (focus === null) return;
+      if (focus === null) {
+        forget();
+        return;
+      }
       reveal(focus);
       const owner = ownerOf(focus);
       const isNew =
@@ -216,10 +238,10 @@ export const KapiQuestionnaireBuilder = ({
           change.created.some((made) => made.kind === "section" && made.id === focus.sectionId));
       if (isNew && owner !== null) {
         setOpened(owner);
-        request({ keys: [ownerKey(owner, "title"), ownerKey(owner)] });
-      } else request({ stay: partOf(focus), keys: targetKeys(focus) });
+        request({ keys: [ownerKey(owner, "title"), ownerKey(owner)], edit: true });
+      } else request({ stay: partOf(focus), keys: targetKeys(focus), edit: true });
     },
-    [announce, current, dispatch, request, reveal]
+    [announce, current, dispatch, forget, request, reveal]
   );
 
   const travel = useCallback(
@@ -232,19 +254,19 @@ export const KapiQuestionnaireBuilder = ({
       const { focus } = history.current;
       const other = type === "undo" ? "root.redo" : "root.undo";
       if (focus === null) {
-        request({ keys: [], ifLost: [other, `root.${type}`] });
+        request({ keys: [], ifLost: [other, `root.${type}`], edit: true });
         return;
       }
       reveal(focus);
       const owner = ownerOf(focus);
       if (owner !== null && focus.kind !== owner.kind) setOpened(owner);
-      request({ stay: partOf(focus), keys: targetKeys(focus), ifLost: [other] });
+      request({ stay: partOf(focus), keys: targetKeys(focus), ifLost: [other], edit: true });
     },
     [announce, dispatch, history, request, reveal]
   );
 
   const openNow = useRef(openKey);
-  useEffect(() => {
+  useLayoutEffect(() => {
     openNow.current = openKey;
   });
   const toggle = useCallback(
@@ -299,9 +321,36 @@ export const KapiQuestionnaireBuilder = ({
       turn: arrival.turn + (fresh ? 1 : 0)
     });
   }
+  const offers = useMemo(() => offersFrom(hiddenProperties), [hiddenProperties]);
+  const longErrors = useMemo(
+    () =>
+      longTextErrors(questionnaire, maxLengths, (length, max, written) => {
+        const other = locales.length > 1 && written !== undefined && written !== editing;
+        return tx.textTooLong(
+          length,
+          max,
+          other ? (locales.find(({ id }) => id === written)?.label ?? written) : null
+        );
+      }).filter(
+        // Lo que no se ofrece tampoco se puede acortar aquí.
+        (error) => errorOwner(error) !== null || offers(`questionnaire.${error.field as "title"}`)
+      ),
+    [questionnaire, maxLengths, locales, editing, tx, offers]
+  );
+  // Escribiendo, el error aparece debajo del campo que ya tiene el foco: se dice una vez, al pasarse.
+  const longBefore = useRef(longErrors.length);
+  useEffect(() => {
+    const last = longErrors[longErrors.length - 1];
+    if (longErrors.length > longBefore.current && last !== undefined) announce(last.message);
+    longBefore.current = longErrors.length;
+  }, [announce, longErrors]);
   const shownErrors = useMemo(
-    () => withPositions(currentErrors(errors, arrival.questionnaire, questionnaire), questionnaire),
-    [errors, arrival.questionnaire, questionnaire]
+    () =>
+      withPositions(
+        withLongTexts(currentErrors(errors, arrival.questionnaire, questionnaire), longErrors),
+        questionnaire
+      ),
+    [errors, arrival.questionnaire, questionnaire, longErrors]
   );
   const attended = useRef(0);
   useEffect(() => {
@@ -319,7 +368,13 @@ export const KapiQuestionnaireBuilder = ({
     request({ keys: errorKeys(first) });
   }, [arrival, current, request, reveal]);
 
-  const summary = useMemo(() => summarizeQuestionnaire(questionnaire), [questionnaire]);
+  const summary = useMemo(() => {
+    const whole = summarizeQuestionnaire(questionnaire);
+    // Sin su campo, el título lo pone la app: que falte no se corrige aquí.
+    return offers("questionnaire.title")
+      ? whole
+      : { ...whole, issues: whole.issues.filter(({ path }) => path !== "title") };
+  }, [questionnaire, offers]);
   // El índice puede ir un paso atrás mientras se escribe.
   const indexSummary = useDeferredValue(summary);
   const indexErrors = useDeferredValue(shownErrors);
@@ -344,13 +399,26 @@ export const KapiQuestionnaireBuilder = ({
       questionnaire,
       text,
       types,
-      offers: offersFrom(hiddenProperties),
+      offers,
       locks,
       lists,
+      customList: allowCustomList,
+      maxLengths,
       maxConditions,
       errors: shownErrors
     }),
-    [questionnaire, text, types, hiddenProperties, locks, lists, maxConditions, shownErrors]
+    [
+      questionnaire,
+      text,
+      types,
+      offers,
+      locks,
+      lists,
+      allowCustomList,
+      maxLengths,
+      maxConditions,
+      shownErrors
+    ]
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -378,10 +446,18 @@ export const KapiQuestionnaireBuilder = ({
   };
 
   const rootErrors = errorsOf(null);
+  const looseErrors = rootErrors.filter(
+    ({ field }) => !((field === "title" || field === "description") && offers(`questionnaire.${field}`))
+  );
+  const rootHelp = (field: "title" | "description") => {
+    const near = nearLimit(readText(questionnaire[field], text), maxLengths?.[`questionnaire.${field}`]);
+    return near === null ? undefined : tx.textLength(near.length, near.max);
+  };
   const rootText = (field: "title" | "description") => ({
     id: domId(`root.${field}`),
     value: readText(questionnaire[field], text),
-    readOnly,
+    readOnly: readOnly || (field === "title" && readOnlyTitle),
+    help: rootHelp(field),
     error: rootErrors.find((error) => error.field === field)?.message,
     errorAnnounce: false,
     onChange: (event: { target: { value: string } }) => {
@@ -398,15 +474,19 @@ export const KapiQuestionnaireBuilder = ({
   const sections = summary.sections;
   const ids = idsOf(sectionsOf(questionnaire));
   const index = (onGo: (owner: KapiBuilderOwner) => void) => (
-    <BuilderIndex
-      summary={indexSummary}
-      errors={indexErrors}
-      text={text}
-      tx={tx}
-      openKey={openKey}
-      startFolded={indexFolded}
-      onGo={onGo}
-    />
+    // La columna le pone alto a lo que recibe y lo desliza por dentro. Una caja común deja al índice
+    // con su alto natural; el índice solo, que es flexible, encogía el buscador para que entrara el resto.
+    <KapiBox>
+      <BuilderIndex
+        summary={indexSummary}
+        errors={indexErrors}
+        text={text}
+        tx={tx}
+        openKey={openKey}
+        startFolded={indexFolded}
+        onGo={onGo}
+      />
+    </KapiBox>
   );
   const [indexFolded] = useState<ReadonlySet<string>>(
     () => new Set([...startFolded].map((sectionId) => ownerKey({ kind: "section", sectionId })))
@@ -455,8 +535,17 @@ export const KapiQuestionnaireBuilder = ({
                     onLocale={setChosenLocale}
                     onIndex={sections.length === 0 ? undefined : () => setIndexOpen(true)}
                   />
-                  <KapiInput label={tx.questionnaireTitle} {...rootText("title")} />
-                  {data.offers("questionnaire.description") && (
+                  {looseErrors.length > 0 && (
+                    <KapiAlert tone="danger" role="none" id={domId("root.alert")} tabIndex={-1}>
+                      {looseErrors.map((error, i) => (
+                        <KapiText key={i}>{error.message}</KapiText>
+                      ))}
+                    </KapiAlert>
+                  )}
+                  {offers("questionnaire.title") && (
+                    <KapiInput label={tx.questionnaireTitle} {...rootText("title")} />
+                  )}
+                  {offers("questionnaire.description") && (
                     <KapiTextarea
                       label={tx.questionnaireDescription}
                       autosize

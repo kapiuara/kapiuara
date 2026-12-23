@@ -4,6 +4,8 @@ import type { KapiQuestionnaireBuilderError } from "./builderErrorsLogic";
 import { ownerKey, useBuilderApi, useBuilderData } from "./builderContext";
 import { updateQuestion, updateSection } from "./structureLogic";
 import { readText, writeText } from "./textEditLogic";
+import { nearLimit } from "./textLimitsLogic";
+import type { KapiBuilderTextKind } from "./textLimitsLogic";
 import type { KapiBuilderOwner, KapiBuilderQuestionPatch, KapiBuilderSectionPatch } from "./types";
 
 /** Cuántas opciones o archivos: no hay medio. */
@@ -11,10 +13,21 @@ const WHOLE = new Set(["maxFiles"]);
 
 type Patch = KapiBuilderQuestionPatch & KapiBuilderSectionPatch;
 
+/** La ayuda de un texto cerca de su máximo: cuánto va escrito. */
+export const useTextLimit = () => {
+  const { tx } = useBuilderApi();
+  const { maxLengths } = useBuilderData();
+  return (kind: KapiBuilderTextKind, value: string): string | undefined => {
+    const near = nearLimit(value, maxLengths?.[kind]);
+    return near === null ? undefined : tx.textLength(near.length, near.max);
+  };
+};
+
 /** Lo que necesita un campo de una pregunta o de una sección: leer, escribir, su `id` y su error. */
 export const useOwnerFields = (owner: KapiBuilderOwner, holder: KapiFormQuestion | KapiFormSection) => {
   const { apply, domId, readOnly } = useBuilderApi();
   const { errors, text } = useBuilderData();
+  const limitHelp = useTextLimit();
   const record = holder as unknown as Record<string, unknown>;
 
   /** Cambia propiedades. Con `group`, escribir seguido es un solo paso para deshacer. */
@@ -35,14 +48,21 @@ export const useOwnerFields = (owner: KapiBuilderOwner, holder: KapiFormQuestion
     readOnly,
     idOf,
     errorsAt,
-    /** El error del campo entero, sin los de una opción o una condición. */
-    errorAt: (field: string): string | undefined =>
-      errorsAt(field).find((error) => error.itemId === undefined && error.index === undefined)?.message,
+    /** El error del campo entero, sin los de una opción, una condición o una de `parts`, que se ven en lo suyo. */
+    errorAt: (field: string, parts: readonly string[] = []): string | undefined =>
+      errorsAt(field).find(
+        ({ itemId, index, part }) =>
+          itemId === undefined && index === undefined && (part === undefined || !parts.includes(part))
+      )?.message,
+    /** El error de una parte del campo. */
+    partErrorAt: (field: string, part: string): string | undefined =>
+      errorsAt(field).find((error) => error.part === part)?.message,
     /** Las props de un texto del cuestionario, en el idioma que se edita. */
-    textProps: (field: string, { required = false } = {}) => ({
+    textProps: (field: string, kind: KapiBuilderTextKind, { required = false } = {}) => ({
       id: idOf(field),
       value: readText(record[field] as KapiFormText | undefined, text),
       readOnly,
+      help: limitHelp(kind, readText(record[field] as KapiFormText | undefined, text)),
       error: errorsAt(field)[0]?.message,
       errorAnnounce: false,
       onChange: (event: { target: { value: string } }) => {

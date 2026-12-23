@@ -32,6 +32,7 @@ import { summarizeQuestionnaire } from "./summaryLogic";
 import { readText } from "./textEditLogic";
 import { updateQuestion, updateSection } from "./structureLogic";
 import type { KapiBuilderOwner } from "./types";
+import { useTextLimit } from "./useOwnerFields";
 
 const choice = (options: readonly { value: string; label: string }[], value: string | undefined) =>
   value === undefined || value === "" || options.some((option) => option.value === value)
@@ -40,11 +41,13 @@ const choice = (options: readonly { value: string; label: string }[], value: str
 
 /** El control del valor, según con qué se compara. */
 const ValueField = ({
+  id,
   question,
   condition,
   error,
   onChange
 }: {
+  id: string;
   question: KapiFormQuestion;
   condition: KapiFormCondition;
   error: string | undefined;
@@ -52,15 +55,17 @@ const ValueField = ({
 }) => {
   const { tx, readOnly } = useBuilderApi();
   const { text } = useBuilderData();
+  const limitHelp = useTextLimit();
   const kind = conditionValueKind(question.type, condition.operator);
   const value = typeof condition.value === "string" ? condition.value : undefined;
-  const field = { label: tx.conditionValue, readOnly, error, errorAnnounce: false };
+  const field = { id, label: tx.conditionValue, readOnly, error, errorAnnounce: false };
   if (kind === "none") return null;
   if (kind === "text")
     return (
       <KapiInput
         {...field}
         value={value ?? ""}
+        help={limitHelp("condition.value", value ?? "")}
         onChange={(event) => onChange(event.target.value || undefined, true)}
       />
     );
@@ -142,10 +147,12 @@ export const ConditionsEditor = ({
   const problems = listConditionProblems(questionnaire).filter(
     ({ owner: holder }) => ownerKey(holder) === ownerKey(owner)
   );
-  const errorOf = (index: number | null) =>
+  /** El error de una condición: el de una parte, o el de la condición entera (`null`). */
+  const errorOf = (index: number | null, matches: (part: string | undefined) => boolean = () => true) =>
     errors.find(
       (error) =>
         error.field === "visibleIf" &&
+        matches(error.part) &&
         (error.index ?? null) === index &&
         (owner.kind === "question"
           ? error.questionId === owner.questionId
@@ -204,7 +211,11 @@ export const ConditionsEditor = ({
             const trouble = problems.find((problem) => problem.index === index)?.problem;
             const blank = trouble === "value" && !condition.value;
             const told = trouble === undefined || blank ? undefined : tx.conditionProblems[trouble];
-            const sent = errorOf(index);
+            const hasValue =
+              looked !== undefined && conditionValueKind(looked.type, condition.operator) !== "none";
+            const own = (part: string | undefined) => part === "operator" || (part === "value" && hasValue);
+            const sent = errorOf(index, (part) => !own(part));
+            const partKey = (part: string) => domId(ownerKey(owner, `visibleIf.${index}.${part}`));
             const place = trouble === "operator" ? "operator" : trouble === "value" ? "value" : "question";
             const operators = looked === undefined ? [] : listConditionOperators(looked.type);
             const at = { kind: "condition", owner, index } as const;
@@ -239,6 +250,7 @@ export const ConditionsEditor = ({
                       onChange={(question) => question !== null && change({ question })}
                     />
                     <KapiSelect
+                      id={partKey("operator")}
                       label={tx.conditionOperator}
                       placeholder={tx.choose}
                       options={operators.map((operator) => ({
@@ -247,7 +259,10 @@ export const ConditionsEditor = ({
                       }))}
                       value={operators.includes(condition.operator) ? condition.operator : null}
                       readOnly={readOnly}
-                      error={place === "operator" ? told : undefined}
+                      error={
+                        errorOf(index, (part) => part === "operator") ??
+                        (place === "operator" ? told : undefined)
+                      }
                       errorAnnounce={false}
                       onChange={(operator) =>
                         operator !== null && change({ operator: operator as KapiFormCondition["operator"] })
@@ -255,9 +270,12 @@ export const ConditionsEditor = ({
                     />
                     {looked !== undefined && (
                       <ValueField
+                        id={partKey("value")}
                         question={looked}
                         condition={condition}
-                        error={place === "value" ? told : undefined}
+                        error={
+                          errorOf(index, (part) => part === "value") ?? (place === "value" ? told : undefined)
+                        }
                         onChange={(value, typing) => change({ value }, typing ? "value" : undefined)}
                       />
                     )}

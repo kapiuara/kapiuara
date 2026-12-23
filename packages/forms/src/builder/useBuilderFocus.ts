@@ -9,36 +9,63 @@ export type FocusWish = {
   keys: readonly string[];
   /** Adónde va si no hay ninguno y el foco se perdió. */
   ifLost?: readonly string[] | undefined;
+  /** Es el foco de un cambio del cuestionario: se da cuando la app contesta, no antes. */
+  edit?: boolean | undefined;
+};
+
+type Pending = FocusWish & {
+  /** El dibujo que lo pidió. */
+  turn: number;
+  /** Dónde estaba el foco mientras la app no contestaba. */
+  from?: Element | undefined;
 };
 
 const usable = (element: Element | null): element is HTMLElement =>
   element instanceof HTMLElement && !element.matches(":disabled");
 
-export const useBuilderFocus = (domId: (key: string) => string) => {
-  const wish = useRef<FocusWish | null>(null);
-  const [, redraw] = useState(0);
+/** Da el foco a un campo o, si es un grupo que no lo toma, a su parte que sí. */
+const focusOn = (element: HTMLElement): void => {
+  element.focus();
+  if (document.activeElement !== element)
+    (
+      element.querySelector<HTMLElement>("[tabindex='0']") ??
+      element.querySelector<HTMLElement>("input:enabled, button:enabled")
+    )?.focus();
+};
+
+/** `answered` dice si la app ya contestó el último cambio, aplicándolo o trayendo otro cuestionario. */
+export const useBuilderFocus = (domId: (key: string) => string, answered: () => boolean) => {
+  const wish = useRef<Pending | null>(null);
+  const turns = useRef(0);
+  const [turn, setTurn] = useState(0);
 
   // Sin dependencias: mira en cada render hasta que el lugar exista.
   useEffect(() => {
     const wanted = wish.current;
-    if (wanted === null) return;
+    // Antes de dibujar un pedido nuevo, React corre los efectos pendientes del dibujo anterior (el del
+    // índice, que va un paso atrás): ése todavía no tiene el lugar, y el pedido no es suyo.
+    if (wanted === null || turn < wanted.turn) return;
     const find = (key: string) => document.getElementById(domId(key));
     const active = document.activeElement;
     const inPlace = usable(active) && active !== document.body;
-    if (wanted.stay !== undefined && inPlace && find(wanted.stay)?.contains(active) === true) {
-      wish.current = null;
+    if (wanted.edit === true && !answered()) {
+      if (inPlace) wanted.from ??= active;
       return;
     }
+    wish.current = null;
+    // Mientras la app contestaba, la persona se fue a otro lado.
+    if (wanted.from !== undefined && inPlace && active !== wanted.from) return;
+    if (wanted.stay !== undefined && inPlace && find(wanted.stay)?.contains(active) === true) return;
     const lost = inPlace ? [] : (wanted.ifLost ?? []);
     const target = [...wanted.keys, ...lost].map(find).find(usable);
-    if (target === undefined) return;
-    wish.current = null;
-    target.focus();
+    if (target !== undefined) focusOn(target);
+    else if (wanted.edit !== true) wish.current = wanted;
   });
 
   const request = useCallback((next: FocusWish) => {
-    wish.current = next;
-    redraw((n) => n + 1);
+    turns.current += 1;
+    wish.current = { ...next, turn: turns.current };
+    setTurn(turns.current);
   }, []);
   /** La persona ya hizo otra cosa: un pedido sin dar no le saca el foco. */
   const forget = useCallback(() => {

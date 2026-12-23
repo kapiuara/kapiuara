@@ -21,6 +21,13 @@ export type KapiQuestionnaireBuilderError = {
   itemId?: string | undefined;
   /** En `visibleIf`: la posición de la condición, desde 0. */
   index?: number | undefined;
+  /**
+   * La parte del campo que está mal, si tiene varias: `from`, `to`, `fromLabel` o `toLabel` en la
+   * `scale` de una matriz; `question`, `operator` o `value` en una condición (con `index`);
+   * `notApplicableLabel` en `repeatFor`; `image.src` o `image.alt` en una opción (con `itemId`). Sin
+   * ella, o si esa parte no está a la vista, el error se ve en el campo entero.
+   */
+  part?: string | undefined;
   /** El texto, ya escrito para la persona. */
   message: string;
 };
@@ -42,8 +49,7 @@ const holderOf = (questionnaire: KapiQuestionnaire, error: KapiQuestionnaireBuil
   return owner === null ? questionnaire : findOwner(questionnaire, owner);
 };
 
-/** Lo que mira un error: la opción o la condición que nombra, o la propiedad entera. */
-const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown => {
+const entryOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown => {
   const value = isRecord(holder) ? holder[error.field] : undefined;
   if (error.itemId !== undefined && Array.isArray(value))
     return value.find((item) => isRecord(item) && item["id"] === error.itemId);
@@ -51,6 +57,13 @@ const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown
     return listOf(value["conditions"] as unknown[] | undefined)[error.index];
   return value;
 };
+
+/** Lo que mira un error: la parte, la opción o la condición que nombra, o la propiedad entera. */
+const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown =>
+  (error.part ?? "")
+    .split(".")
+    .filter((key) => key !== "")
+    .reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), entryOf(holder, error));
 
 /**
  * Los errores que siguen vigentes: los de algo que existe y no cambió desde que llegaron. Corregir el

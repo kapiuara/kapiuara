@@ -1,9 +1,5 @@
-import type {
-  KapiBuilderListOption,
-  KapiBuilderLocks,
-  KapiQuestionnaire,
-  KapiQuestionnaireBuilderError
-} from "@kapiuara/forms";
+import type { KapiBuilderListOption, KapiBuilderLocks, KapiQuestionnaireBuilderError } from "../src/builder";
+import type { KapiQuestionnaire } from "@kapiuara/forms";
 
 const options = (...labels: string[]) => labels.map((label, i) => ({ id: `o${i + 1}`, label }));
 
@@ -145,5 +141,12 @@ export const LOCKS: KapiBuilderLocks = {
 /** Lo que devolvería un servidor al guardar. */
 export const ERRORS: KapiQuestionnaireBuilderError[] = [
   { questionId: "usos", field: "options", itemId: "o2", message: "Ya hay otra opción que dice lo mismo." },
-  { questionId: "aspectos", field: "title", message: "Es demasiado parecida a otra pregunta." }
+  { questionId: "aspectos", field: "title", message: "Es demasiado parecida a otra pregunta." },
+  {
+    questionId: "motivo",
+    field: "visibleIf",
+    index: 1,
+    part: "value",
+    message: "Esa opción se va a quitar: elige otra."
+  }
 ];
