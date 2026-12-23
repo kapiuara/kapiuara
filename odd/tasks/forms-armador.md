@@ -45,7 +45,7 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 - [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
 - [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
 - [x] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
-- [ ] B5 S15 i in ui — inline, with ui 2.58.0
+- [x] B5 S15 i in ui — inline, with ui 2.58.0 — PR 261
 - [ ] B6 second visual review: S16 — forms 0.9.0
 
 ## Log
