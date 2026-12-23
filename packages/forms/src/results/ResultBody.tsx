@@ -20,6 +20,7 @@ import {
   nextShown,
   pairById,
   sidesOfKind,
+  stackedLength,
   type DetailOf,
   type MatrixLine,
   type PresentDetail,
@@ -200,6 +201,7 @@ const MatrixBody = ({
             render: ({ label }) => label,
             secondary: lineDetail,
             wrap: true,
+            width: 200,
             sticky: true
           },
           ...columns.map((column): KapiTableColumn<MatrixLine> => ({
@@ -231,7 +233,7 @@ const MatrixBody = ({
         label: column.label,
         values: lines.map((line) => {
           const option = optionOf(line, column.id);
-          return option?.percentage ?? 0;
+          return option === undefined ? 0 : stackedLength(option, line.row);
         })
       }))}
       unit={(value) => `${value} %`}

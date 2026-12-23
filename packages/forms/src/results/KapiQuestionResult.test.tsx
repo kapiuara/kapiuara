@@ -132,6 +132,16 @@ describe("KapiQuestionResult · by type (S5)", () => {
     ]);
   });
 
+  it("matrix: a tiny last option is drawn although the rounded row adds up to more than 100", () => {
+    const options = [33.4, 33.4, 33.4, 0.1].map((value, i) => fx.option(`o${i}`, `O${i}`, 1, value));
+    const { container } = show({
+      ...fx.matrix,
+      total: { kind: "matrix", rows: [{ id: "f", label: "Fila", answers: 300, options }] },
+      cut: null
+    });
+    expect(container.querySelectorAll(".kapi-barchart__bar")).toHaveLength(4);
+  });
+
   it("matrix with more columns than colors: a table with every column", () => {
     show(fx.wideMatrix);
     const table = screen.getByRole("table", { name: fx.wideMatrix.title });

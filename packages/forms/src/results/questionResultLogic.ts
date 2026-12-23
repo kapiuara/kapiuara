@@ -124,6 +124,13 @@ export const matrixShape = (sides: readonly Sided<DetailOf<"matrix">>[]): Matrix
   };
 };
 
+/**
+ * El largo de un tramo de una barra apilada. Es geometría, no un dato a la vista: si el redondeo hace
+ * que la fila pase de 100, se ajusta, porque un tramo que empieza después del final no se dibuja.
+ */
+export const stackedLength = (option: KapiResultOption, row: KapiMatrixResultRow): number =>
+  (option.percentage / Math.max(100, percentageSum(row.options))) * 100;
+
 /** Una opción de un orden en un lado. */
 export type RankingLine = SideLine<KapiRankingResultItem>;
 

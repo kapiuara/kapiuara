@@ -18,7 +18,7 @@ Pide `@kapiuara/ui` 2.55.0. No cambia ningún tipo: la app no toca nada.
 - Resultados: un filtro que no entra en la barra se guarda en «Más filtros»; antes las acciones de la
   app bajaban solas a otro renglón.
 - El desplegable opcional se vacía sólo con «Borrar mi respuesta», como las demás preguntas; antes
-  mostraba también la X del campo.
+  mostraba también la X del campo. La tecla Retroceso ya no lo vacía.
 
 ## 0.5.0 — 2026-12-23
 
