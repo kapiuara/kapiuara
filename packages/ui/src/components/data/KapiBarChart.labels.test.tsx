@@ -44,6 +44,20 @@ describe("KapiBarChart horizontal: a value never straddles the end of its bar", 
     expect(room(container)!.querySelectorAll("b")).toHaveLength(6);
   });
 
+  it("a formatter that draws nothing reserves nothing", () => {
+    const container = render({ values: "all", formatValue: (value) => value > 50 && `${value} %` });
+    const texts = [...room(container)!.children].map((el) => el.getAttribute("data-text"));
+    expect(texts).toEqual(["62.5 %", "66.7 %", "100 %"]);
+  });
+
+  it("the room is a third of the plot at most, and a longer value wraps inside it", () => {
+    const plot = ".kapi :is(.kapi-barchart--room, .kapi-barchart--fit) .kapi-barchart__plot";
+    expect(prop(plot, "grid-template-columns")).toMatch(/fit-content\(33%\)$/);
+    const value = ".kapi .kapi-barchart--room .kapi-barchart__value";
+    expect(prop(value, "max-width")).toBe("calc(33cqi - var(--kapi-space-3))");
+    expect(prop(value, "white-space")).toBe("normal");
+  });
+
   it("lays the value after the whole bar: the gap does not give way over it", () => {
     const box = ".kapi .kapi-barchart--room .kapi-barchart__valuebox::before";
     expect(prop(box, "flex")).toBe("none");
@@ -55,8 +69,9 @@ describe("KapiBarChart horizontal: a value never straddles the end of its bar", 
       css.filter((rule) => rule.context === `@container (max-width: ${width})`).map((rule) => rule.selector);
     const tick = ".kapi .kapi-barchart--room .kapi-barchart__tick";
     expect(prop(".kapi .kapi-barchart--room .kapi-barchart__axis", "container-type")).toBe("inline-size");
-    expect(context("10rem")).toContain(
-      `${tick}:nth-child(even):not(.kapi-barchart__tick--end) .kapi-barchart__ticklabel`
+    // With three labels the one in the middle fits, so it stays.
+    expect(context("10rem")[0]?.replace(/\s+/g, " ")).toContain(
+      ":nth-child(2):has(+ .kapi-barchart__tick--end)"
     );
     expect(context("6rem")).toEqual([
       `${tick}:not(.kapi-barchart__tick--start, .kapi-barchart__tick--end) .kapi-barchart__ticklabel`

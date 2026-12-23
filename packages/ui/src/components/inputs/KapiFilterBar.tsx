@@ -212,6 +212,7 @@ const keepFocus = (root: HTMLElement, folded: boolean) => {
   // In the row the toggle is always there; with nothing to open, the sheet hides it.
   const opens = folded || !root.classList.contains("kapi-filterbar--no-more");
   const candidates = [
+    // Another clear button that is still there: the one in the panel, when the row had its own.
     ...within("clear"),
     ...within("pinned"),
     ...(folded ? [] : within("primary")),

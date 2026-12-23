@@ -401,7 +401,7 @@
   }
   :is(.kapi-barchart--room, .kapi-barchart--fit) .kapi-barchart__plot {
     display: grid;
-    grid-template-columns: var(--kapi-barchart-cattrack) minmax(0, 1fr) max-content;
+    grid-template-columns: var(--kapi-barchart-cattrack) minmax(0, 1fr) fit-content(33%);
     padding-inline: 0;
   }
   :is(.kapi-barchart--room, .kapi-barchart--fit) .kapi-barchart__axis {
@@ -451,15 +451,28 @@
     flex: none;
     width: calc(var(--kapi-chart-y) + var(--kapi-space-3));
   }
+  /* The room is a third of the plot at most: a long value in a narrow card left no bars. One that does
+     not fit in it goes on in another line, inside the same third (`cqi` is the width of the plot). */
+  .kapi-barchart--room .kapi-barchart__plot {
+    container-type: inline-size;
+  }
+  .kapi-barchart--room .kapi-barchart__value {
+    max-width: calc(33cqi - var(--kapi-space-3));
+    line-height: 1.1;
+    white-space: normal;
+  }
   /* The room takes its width from the plot, and on a phone the tick labels ran into each other. A narrow
-     axis writes every other one, and a very narrow one only its two ends; the lines all stay. The axis
+     axis writes every other one (three do fit), and a very narrow one only its two ends; the lines all stay. The axis
      is absolute, so its width never comes from its content and it can be a container. */
   .kapi-barchart--room .kapi-barchart__axis {
     container-type: inline-size;
   }
   @container (max-width: 10rem) {
     .kapi-barchart--room
-      .kapi-barchart__tick:nth-child(even):not(.kapi-barchart__tick--end)
+      .kapi-barchart__tick:nth-child(even):not(
+        .kapi-barchart__tick--end,
+        :nth-child(2):has(+ .kapi-barchart__tick--end)
+      )
       .kapi-barchart__ticklabel,
     .kapi-barchart--room
       .kapi-barchart__tick:nth-child(n + 5):has(+ .kapi-barchart__tick--end)

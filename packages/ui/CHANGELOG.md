@@ -14,7 +14,7 @@ Lo agregado no cambia nada sin sus props. Lo que se ve distinto sin tocar códig
 
 ### Cambiado
 
-- **`KapiBarChart` acostado, sin apilar:** el valor escrito va siempre entero después de la barra. En un contenedor angosto quedaba mitad adentro y mitad afuera. El área de barras se angosta para hacerle lugar, y con un eje muy angosto se ocultan algunos números del eje para que no se pisen.
+- **`KapiBarChart` acostado, sin apilar:** el valor escrito va siempre entero después de la barra. En un contenedor angosto quedaba mitad adentro y mitad afuera. El área de barras se angosta para hacerle lugar, hasta un tercio del gráfico; un texto más largo sigue en otra línea, y con un eje muy angosto se ocultan algunos números del eje para que no se pisen.
 
 ### Arreglado
 

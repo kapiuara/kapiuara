@@ -222,7 +222,7 @@ export const ChartsDemo = () => (
         values="all"
         axisLabel="Porcentaje de respuestas"
         unit={(n) => `${n} %`}
-        formatValue={(value) => `${decimal(value)} (157)`}
+        formatValue={(value) => `${decimal(value)} (157 respuestas)`}
       />
     </DemoCard>
   </DemoPage>

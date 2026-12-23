@@ -108,7 +108,8 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * Dónde termina el eje de valores. Sin esto sale del mayor valor, redondeado hacia arriba; pasarlo
    * sirve para un porcentaje, que siempre termina en 100 aunque sus partes redondeadas sumen 100,1, y
    * para que dos gráficos compartan la escala. Lo que se pasa del final se corta en el borde, y el
-   * texto sigue diciendo el valor. Con `diverging` es el final de cada lado. Un valor que no es mayor
+   * texto sigue diciendo el valor; en una pila, un segmento que empieza después del final no se dibuja
+   * y queda en la tabla. Con `diverging` es el final de cada lado. Un valor que no es mayor
    * que cero se ignora.
    */
   max?: number | undefined;
@@ -371,6 +372,8 @@ export function KapiBarChart({
           orden
             .filter((i) => labelled(n * categories.length + i))
             .map((i) => valueText(n, i, "label", barTickLabel))
+            // What React does not draw takes no room (`condition && text`).
+            .filter((text) => text != null && typeof text !== "boolean" && text !== "")
         )
       : [];
   const hasRoom = roomTexts.length > 0;
@@ -530,7 +533,7 @@ export function KapiBarChart({
                 typeof content === "object" ? (
                   <span key={i}>{content}</span>
                 ) : (
-                  <span key={i} data-text={String(content ?? "")} />
+                  <span key={i} data-text={String(content)} />
                 )
               )}
             </div>
