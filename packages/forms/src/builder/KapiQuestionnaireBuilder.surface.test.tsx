@@ -120,7 +120,7 @@ describe("builder: the initial value of skipping an element", () => {
     const { user, value } = setup(EMPTY_SECTION, { lists });
     await user.click(button("Editar: Sección 1: S"));
     await user.click(repeat());
-    expect(value().sections[0]!.repeatFor).toEqual({ list: "salas" });
+    expect(value().sections[0]!.repeatFor).toStrictEqual({ list: "salas" });
     expect(skip()).not.toBeChecked();
   });
 
