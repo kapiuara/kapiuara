@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.59.0 — 2026-12-23
+
+Lo agregado no cambia nada de lo que existe. Lo único que se ve distinto sin tocar código está en «Cambiado».
+
+### Agregado
+
+- **`KapiBlockEditor`**: editor de una lista de bloques (una plantilla de correo, una página). La app define los tipos (`types`: `label`, `icon`, `create`, `summary`, `render`) y dibuja los campos; el editor agrega al final o entre dos, abre, reordena, duplica y quita, con el foco y los anuncios resueltos, también si la app tarda en aplicar un cambio o lo rechaza. Quitar no pregunta: deja «Deshacer» en el lugar del bloque. Errores por bloque (`errors`), que abren y enfocan el primero nuevo; `openId`, `defaultOpenId` y `onOpenIdChange`; `max`, `createId`, `readOnly` y `disabled`. Un tipo desconocido se conserva y se muestra. Textos en la clave `blockEditor` (`DEFAULT_BLOCK_EDITOR_LABELS`). Tipos `KapiBlock`, `KapiBlockType`, `KapiBlockTypes`, `KapiBlockFields`, `KapiBlockContext`, `KapiBlockError`, `KapiBlockEditorProps`, `KapiBlockEditorLabels` y `KapiBlockEditorClassNames`.
+
+### Cambiado
+
+- **`KapiSplit stickySide`** mide el contenedor que scrollea (el `<main>` de `KapiAppFrame`, un panel) y toma su alto visible, en lugar del de la ventana; con la página como contenedor no cambia. Cuando otro ítem pasa a ser el actual (`aria-current` o `aria-selected`), la columna lo trae a la vista sin mover la página.
+
 ## 2.58.0 — 2026-12-23
 
 Lo agregado no cambia nada de lo que existe. Lo único que se ve distinto sin tocar código está en «Cambiado».

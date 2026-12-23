@@ -288,6 +288,18 @@ export type {
   KapiSettingsMatrixTitleElement,
   KapiSettingsMatrixValue
 } from "./KapiSettingsMatrix";
+export { KapiBlockEditor, DEFAULT_BLOCK_EDITOR_LABELS } from "./KapiBlockEditor";
+export type {
+  KapiBlock,
+  KapiBlockContext,
+  KapiBlockEditorClassNames,
+  KapiBlockEditorLabels,
+  KapiBlockEditorProps,
+  KapiBlockError,
+  KapiBlockFields,
+  KapiBlockType,
+  KapiBlockTypes
+} from "./KapiBlockEditor";
 export { KapiVariableText, DEFAULT_VARIABLE_TEXT_LABELS } from "./KapiVariableText";
 export type {
   KapiVariable,

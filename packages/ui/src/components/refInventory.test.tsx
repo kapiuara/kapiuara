@@ -148,6 +148,7 @@ const {
   KapiMatrix,
   KapiSettingsMatrix,
   KapiPushNotice,
+  KapiBlockEditor,
   KapiVariableText,
   KapiMailPreview,
   KapiVersionHistory,
@@ -337,6 +338,10 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiPushNotice: { render: (r) => <KapiPushNotice {...P} ref={r} status="off" />, tag: "DIV" },
+  KapiBlockEditor: {
+    render: (r) => <KapiBlockEditor {...P} ref={r} value={[]} onChange={() => {}} types={{}} />,
+    tag: "DIV"
+  },
   KapiVariableText: {
     render: (r) => <KapiVariableText {...P} ref={r} aria-label="Asunto" variables={[]} />,
     tag: "INPUT",

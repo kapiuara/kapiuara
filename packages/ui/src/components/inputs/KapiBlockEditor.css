@@ -1,0 +1,99 @@
+/* KapiBlockEditor · cada bloque es una tarjeta que se abre. La raíz es el contenedor: angosta, las flechas
+   dejan su lugar al título (mover sigue en el menú). */
+.kapi {
+  .kapi-blockeditor {
+    container: kapi-blockeditor / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-6);
+    min-width: 0;
+  }
+  .kapi-blockeditor:focus {
+    outline: none;
+  }
+  .kapi-blockeditor__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-blockeditor__item {
+    min-width: 0;
+    border-radius: var(--kapi-radius);
+  }
+  .kapi-blockeditor__header {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    padding: var(--kapi-space-2) var(--kapi-space-3) var(--kapi-space-2) var(--kapi-space-6);
+  }
+  .kapi-blockeditor__title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+    min-height: var(--kapi-ctl-h);
+  }
+  .kapi-blockeditor__icon {
+    display: inline-flex;
+    color: var(--kapi-muted);
+  }
+  .kapi-blockeditor__label {
+    font-weight: 700;
+  }
+  .kapi-blockeditor__summary {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--kapi-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-blockeditor__chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--kapi-muted);
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  [aria-expanded="true"] > .kapi-blockeditor__chevron {
+    transform: rotate(180deg);
+  }
+  .kapi-blockeditor__actions,
+  .kapi-blockeditor__moves {
+    display: flex;
+    flex: none;
+  }
+  .kapi-blockeditor__error {
+    padding: 0 var(--kapi-space-6) var(--kapi-space-4);
+    color: var(--kapi-danger);
+    font-size: var(--kapi-fs-caption);
+  }
+  .kapi-blockeditor__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-6);
+    min-width: 0;
+    margin: 0;
+    padding: var(--kapi-space-4) var(--kapi-space-6) var(--kapi-space-6);
+    border: 0;
+  }
+  .kapi-blockeditor__removed,
+  .kapi-blockeditor__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    color: var(--kapi-muted);
+  }
+  .kapi-blockeditor__removed {
+    padding-inline: var(--kapi-space-6);
+  }
+  @container kapi-blockeditor (max-width: 479px) {
+    .kapi-blockeditor__moves {
+      display: none;
+    }
+  }
+}

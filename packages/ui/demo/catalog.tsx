@@ -35,6 +35,7 @@ const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupD
 const SurveyDemo = view(() => import("./views/SurveyDemo"), "SurveyDemo");
 const SettingsMatrixDemo = view(() => import("./views/SettingsMatrixDemo"), "SettingsMatrixDemo");
 const VariableTextDemo = view(() => import("./views/VariableTextDemo"), "VariableTextDemo");
+const BlockEditorDemo = view(() => import("./views/BlockEditorDemo"), "BlockEditorDemo");
 const MailPreviewDemo = view(() => import("./views/MailPreviewDemo"), "MailPreviewDemo");
 const VersionHistoryDemo = view(() => import("./views/VersionHistoryDemo"), "VersionHistoryDemo");
 const SurveyGridsDemo = view(() => import("./views/SurveyGridsDemo"), "SurveyGridsDemo");
@@ -172,6 +173,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "encuesta-grillas", label: "Encuesta · grillas", render: () => <SurveyGridsDemo /> },
       { id: "matriz-preferencias", label: "Matriz de preferencias", render: () => <SettingsMatrixDemo /> },
       { id: "texto-variables", label: "Texto con variables", render: () => <VariableTextDemo /> },
+      { id: "editor-bloques", label: "Editor de bloques", render: () => <BlockEditorDemo /> },
       { id: "filas-repetibles", label: "Filas repetibles", render: () => <FormRowsDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },
