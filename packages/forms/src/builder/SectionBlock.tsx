@@ -22,10 +22,21 @@ type SectionBlockProps = {
   /** La clave de lo que está abierto (`ownerKey`), o `null`. */
   openKey: string | null;
   errors: readonly KapiQuestionnaireBuilderError[];
+  /** La tarjeta va dentro de otra (un panel del armador o una tarjeta de la app). */
+  nested: boolean;
 };
 
-/** Una sección: su encabezado con las acciones, sus propiedades y sus preguntas. */
-export const SectionBlock = ({ section, index, total, folded, text, openKey, errors }: SectionBlockProps) => {
+/** Una sección en su tarjeta: el encabezado con las acciones, sus propiedades y sus preguntas. */
+export const SectionBlock = ({
+  section,
+  index,
+  total,
+  folded,
+  text,
+  openKey,
+  errors,
+  nested
+}: SectionBlockProps) => {
   const { tx, readOnly, narrow, domId, apply, fold, toggle, ask, startPreview, sectionLevel } =
     useBuilderApi();
   const { sectionId, questions } = section;
@@ -70,13 +81,14 @@ export const SectionBlock = ({ section, index, total, folded, text, openKey, err
       ];
   const insertAt = (at: number) => () => ask({ kind: "add", sectionId, index: at });
   return (
-    <KapiStack as="section" aria-labelledby={domId(ownerKey(owner))}>
+    <KapiBox as="section" aria-labelledby={domId(ownerKey(owner))}>
       <SummaryCard
         id={domId(cardKey(owner))}
         toggleId={domId(ownerKey(owner))}
         level={sectionLevel}
         expanded={!folded}
         selected={editing}
+        nested={nested}
         title={
           <>
             {folded ? (
@@ -145,54 +157,60 @@ export const SectionBlock = ({ section, index, total, folded, text, openKey, err
             />
           </>
         }
+        below={
+          !folded && (
+            <KapiBox padX="md" padBottom="md">
+              <KapiStack density="compact">
+                {questions.length === 0 ? (
+                  <KapiText size="sm" muted>
+                    {tx.emptySection}
+                  </KapiText>
+                ) : (
+                  <KapiStack role="list" density="compact" aria-label={name}>
+                    {questions.map((question, i) => {
+                      const open =
+                        openKey === ownerKey({ kind: "question", questionId: question.questionId }) &&
+                        questions.findIndex((other) => other.questionId === question.questionId) === i;
+                      return (
+                        <KapiBox role="listitem" key={question.questionId || `#${i}`}>
+                          <QuestionCard
+                            sectionId={sectionId}
+                            sectionName={title}
+                            questionId={question.questionId}
+                            index={i}
+                            total={questions.length}
+                            number={question.number}
+                            title={readText(question.title, text)}
+                            type={question.type}
+                            required={question.required}
+                            conditional={question.conditional}
+                            toFix={fixes[i]!}
+                            open={open}
+                            issues={open ? question.issues : undefined}
+                          />
+                        </KapiBox>
+                      );
+                    })}
+                  </KapiStack>
+                )}
+                {!readOnly && (
+                  <KapiCluster>
+                    <KapiButton
+                      variant="outline"
+                      aria-label={tx.actionOn(tx.addQuestion, title)}
+                      onClick={insertAt(questions.length)}
+                    >
+                      {tx.addQuestion}
+                    </KapiButton>
+                  </KapiCluster>
+                )}
+              </KapiStack>
+            </KapiBox>
+          )
+        }
       >
         {editing && <SectionEditor sectionId={sectionId} issues={section.issues} />}
       </SummaryCard>
-      {!folded && (
-        <KapiStack density="compact">
-          {questions.length === 0 ? (
-            <KapiText muted>{tx.emptySection}</KapiText>
-          ) : (
-            <KapiStack role="list" density="compact" aria-label={name}>
-              {questions.map((question, i) => {
-                const open =
-                  openKey === ownerKey({ kind: "question", questionId: question.questionId }) &&
-                  questions.findIndex((other) => other.questionId === question.questionId) === i;
-                return (
-                  <KapiBox role="listitem" key={question.questionId || `#${i}`}>
-                    <QuestionCard
-                      sectionId={sectionId}
-                      sectionName={title}
-                      questionId={question.questionId}
-                      index={i}
-                      total={questions.length}
-                      number={question.number}
-                      title={readText(question.title, text)}
-                      type={question.type}
-                      required={question.required}
-                      conditional={question.conditional}
-                      toFix={fixes[i]!}
-                      open={open}
-                      issues={open ? question.issues : undefined}
-                    />
-                  </KapiBox>
-                );
-              })}
-            </KapiStack>
-          )}
-          {!readOnly && (
-            <KapiCluster>
-              <KapiButton
-                variant="outline"
-                aria-label={tx.actionOn(tx.addQuestion, title)}
-                onClick={insertAt(questions.length)}
-              >
-                {tx.addQuestion}
-              </KapiButton>
-            </KapiCluster>
-          )}
-        </KapiStack>
-      )}
-    </KapiStack>
+    </KapiBox>
   );
 };

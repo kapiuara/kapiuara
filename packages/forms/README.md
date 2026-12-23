@@ -957,6 +957,11 @@ const guardar = async () => {
   ninguna, no se ofrece repetir. Con `allowCustomList` se puede escribir además el nombre de otra. `maxConditions` pone un tope a las condiciones de una regla.
 - **Lo que ya no se puede cambiar** (`locks`): por pregunta, `{ fixes: ["type"], reason }` cuando ya
   tiene respuestas. El motivo se ve en la pantalla.
+- **Sobre qué se apoya** (`surface`): `"page"`, tarjetas sobre el fondo de la página; `"panels"`, el
+  índice en una tarjeta y el contenido en otra; `"nested"`, dentro de una tarjeta de tu app, sin
+  sombras. En los tres, donde el índice no entra al lado se abre en un panel. La vista previa no cambia.
+- **Saltear un elemento** (`defaultAllowNotApplicable`): con `true`, «Se puede saltear un elemento»
+  empieza prendido al activar la repetición de una sección. No toca las que ya se repiten.
 - **El título del cuestionario** se deja fijo con `readOnlyTitle`, o se esconde con
   `"questionnaire.title"` en `hiddenProperties` si tu app lo pide en otro lado.
 - **Largo máximo** (`maxLengths`): por clase de texto, `{ "question.title": 300, "option.label": 120 }`.

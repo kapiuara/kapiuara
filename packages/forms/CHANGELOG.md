@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/forms
 
+## 0.9.0 — 2026-12-23
+
+Todo es aditivo en la API: el modelo, el evaluador y el recorrido no cambian. Cambia cómo se ven el
+armador y los resultados.
+
+### Agregado
+
+- Armador: `surface` dice sobre qué se apoya. `"page"` (por defecto), tarjetas sobre el fondo;
+  `"panels"`, el índice en una tarjeta y el contenido en otra; `"nested"`, sin sombras, para ponerlo
+  dentro de una tarjeta de la app.
+- Armador: `defaultAllowNotApplicable`, cómo empieza «Se puede saltear un elemento» al activar la
+  repetición de una sección.
+
+### Cambiado
+
+- Armador: la tarjeta de una sección contiene sus preguntas, que ya no llevan sombra, y «Agregar
+  pregunta» al final. En una sección vacía, el aviso también va adentro.
+- Resultados: la nota del mínimo de respuestas va en la tarjeta «Respuestas», y el título de cada
+  sección, con sus cantidades, en una tarjeta. Los niveles de encabezado no cambian.
+
 ## 0.8.0 — 2026-12-23
 
 El armador pasa a su propia entrada. El modelo, el evaluador, el recorrido y los resultados no cambian.

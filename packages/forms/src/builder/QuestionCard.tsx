@@ -120,6 +120,7 @@ export const QuestionCard = memo(function QuestionCard({
       level={HEADING[sectionLevel]}
       expanded={open}
       selected={open}
+      nested
       title={name}
       kind={tx.types[type]?.name ?? type}
       marks={<Marks toFix={toFix} marks={[required && tx.required, conditional && tx.conditional]} />}

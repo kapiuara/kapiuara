@@ -31,6 +31,22 @@ describe("KapiQuestionnaireResults", () => {
     expect(screen.getByText("Las respuestas nuevas entran cada noche.")).toBeInTheDocument();
   });
 
+  it("the note about the minimum is inside the card of the answers", () => {
+    renderKapi(<KapiQuestionnaireResults {...base} />);
+    const card = screen.getByText("Respuestas").closest<HTMLElement>(".kapi-statcard");
+    expect(within(card!).getByText(/a partir de 5 respuestas/)).toBeInTheDocument();
+    expect(within(card!).getByText("128 incluidas · 3 pendientes")).toBeInTheDocument();
+  });
+
+  it("the heading of a section, its marks and its counts are inside a card, apart from the questions", () => {
+    renderKapi(<KapiQuestionnaireResults {...base} results={uncut} sectionLevel={3} />);
+    const heading = screen.getByRole("heading", { level: 3, name: "Sobre el uso" });
+    const card = heading.closest<HTMLElement>(".kapi-panelcard");
+    expect(within(card!).getByText("120 respuestas")).toBeInTheDocument();
+    expect(within(card!).getAllByRole("heading")).toEqual([heading]);
+    expect(screen.getAllByRole("heading", { level: 4 }).length).toBeGreaterThan(0);
+  });
+
   it("S1 · an open survey, without invitations, shows only its answers", () => {
     const participation = { ...fx.RESULTS.participation, invited: 0, responded: 0, percentage: 0 };
     renderKapi(<KapiQuestionnaireResults {...base} results={{ ...fx.RESULTS, participation }} />);

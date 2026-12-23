@@ -19,18 +19,23 @@ export const SummaryCard = ({
   level,
   expanded,
   selected,
+  nested,
   title,
   kind,
   marks,
   actions,
   onToggle,
-  children
+  children,
+  below
 }: {
+  /** El `id` del resumen con sus propiedades, sin lo de `below`. */
   id: string;
   toggleId: string;
   level: 2 | 3 | 4 | 5 | 6;
   expanded: boolean;
   selected: boolean;
+  /** Va dentro de otra tarjeta: sin sombra. */
+  nested: boolean;
   title: ReactNode;
   /** Qué es: el tipo de la pregunta, o cuántas tiene la sección. */
   kind: string;
@@ -39,9 +44,11 @@ export const SummaryCard = ({
   onToggle: () => void;
   /** Sus propiedades, si está abierta. */
   children?: ReactNode;
+  /** Lo que contiene, debajo de todo: las preguntas de una sección. */
+  below?: ReactNode;
 }) => (
-  <KapiCard id={id} flush bordered selected={selected}>
-    <KapiBox padX="md" padY="xs">
+  <KapiCard flush bordered nested={nested} selected={selected}>
+    <KapiBox id={id} padX="md" padY="xs">
       <KapiStack>
         <KapiCluster justify="between" density="compact" wrap={false}>
           <KapiBox grow shrink>
@@ -69,5 +76,6 @@ export const SummaryCard = ({
         {children}
       </KapiStack>
     </KapiBox>
+    {below}
   </KapiCard>
 );

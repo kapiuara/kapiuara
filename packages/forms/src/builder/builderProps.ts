@@ -76,6 +76,12 @@ export type KapiQuestionnaireBuilderProps = Omit<
    */
   allowCustomList?: boolean | undefined;
   /**
+   * Cómo empieza «Se puede saltear un elemento» al activar la repetición de una sección. Se puede
+   * cambiar después, y no toca lo que ya trae el cuestionario.
+   * @default false
+   */
+  defaultAllowNotApplicable?: boolean | undefined;
+  /**
    * El título del cuestionario se ve y no se cambia. Para no mostrarlo, `"questionnaire.title"` en
    * `hiddenProperties`.
    * @default false
@@ -92,6 +98,13 @@ export type KapiQuestionnaireBuilderProps = Omit<
   locales?: readonly KapiBuilderLocale[] | undefined;
   /** Cómo se ve la vista previa. */
   preview?: KapiBuilderPreviewOptions | undefined;
+  /**
+   * Sobre qué se apoya. `"page"`: las secciones son tarjetas sobre el fondo de la página. `"panels"`:
+   * el índice va en una tarjeta y el contenido en otra. `"nested"`: el armador va dentro de una
+   * tarjeta de la app, así que las suyas no llevan sombra.
+   * @default "page"
+   */
+  surface?: "page" | "panels" | "nested" | undefined;
   /** Acciones de la app (guardar, publicar), al final de la barra. */
   actions?: ReactNode;
   /**
