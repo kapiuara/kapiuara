@@ -7,3 +7,15 @@ export * from "./evaluateLogic";
 export * from "./textLogic";
 export * from "./shuffleLogic";
 export * from "./schemaLogic";
+// Del armador, lo que un backend necesita igual: crear ids válidos y describir errores y bloqueos.
+export { createBuilderIds } from "./builder/idLogic";
+export type { KapiBuilderIdsOptions } from "./builder/idLogic";
+export type { KapiQuestionnaireBuilderError } from "./builder/builderErrorsLogic";
+export type {
+  KapiBuilderCreateId,
+  KapiBuilderFixed,
+  KapiBuilderIdKind,
+  KapiBuilderIdRequest,
+  KapiBuilderLock,
+  KapiBuilderLocks
+} from "./builder/types";
