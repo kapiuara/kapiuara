@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (217)
+  // Componentes, contextos y constantes con prefijo Kapi (218)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -143,6 +143,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiNavPanel",
   "KapiNavRail",
   "KapiNotificationBell",
+  "KapiNotificationList",
   "KapiNumberStepper",
   "KapiOffcanvas",
   "KapiOffcanvasStack",
@@ -283,7 +284,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (109)
+  // Textos y valores por defecto (110)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -345,6 +346,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_MESSAGE_BUBBLE_LABELS",
   "DEFAULT_MODAL_LABELS",
   "DEFAULT_NOTIFICATION_BELL_LABELS",
+  "DEFAULT_NOTIFICATION_LIST_LABELS",
   "DEFAULT_NUMBER_STEPPER_LABELS",
   "DEFAULT_OFFCANVAS_LABELS",
   "DEFAULT_OFFLINE_BANNER_LABELS",
@@ -600,7 +602,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (913)
+  // Tipos y componentes con prefijo Kapi (921)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1063,8 +1065,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiNavBadgeValue",
   "KapiNavBadgeView",
   "KapiNotification",
+  "KapiNotificationAction",
   "KapiNotificationBellLabels",
   "KapiNotificationBellProps",
+  "KapiNotificationListLabels",
+  "KapiNotificationListProps",
+  "KapiNotificationListTitleElement",
+  "KapiNotificationReason",
+  "KapiNotificationSource",
+  "KapiNotificationTab",
   "KapiNumberStepperLabels",
   "KapiNumberStepperProps",
   "KapiNumberStepperBaseProps",
@@ -1443,6 +1452,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDividerClassNames",
   "KapiMasonryClassNames",
   "KapiNotificationBellClassNames",
+  "KapiNotificationListClassNames",
   "KapiScrollAreaClassNames",
   "KapiModalClassNames",
   "KapiPageHeaderClassNames",

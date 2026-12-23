@@ -44,6 +44,7 @@ const KEEPS_HEIGHT: Record<string, string[]> = {
   "components/layout/KapiCard.css": [".kapi-panelcard"],
   "components/layout/KapiDivider.css": [".kapi-divider"],
   "components/layout/KapiNotificationBell.css": [".kapi-bell"],
+  "components/layout/KapiNotificationList.css": [".kapi-notiflist"],
   "components/layout/KapiPageHeader.css": [".kapi-pageheader", ".kapi-pageheader__sentinel"],
   "components/navigation/contentShrink.css": [".kapi-accordion", ".kapi-tabs", ".kapi-tree--virtual"],
   "styles/kapi.css": [".kapi-sk"]

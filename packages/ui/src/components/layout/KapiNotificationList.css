@@ -1,0 +1,128 @@
+/* KapiNotificationList: la bandeja. Una superficie por día; el ítem está en notificationItem.css. */
+.kapi {
+  .kapi-notiflist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-10);
+    min-width: 0;
+  }
+  .kapi-notiflist:focus {
+    outline: none;
+  }
+  .kapi-notiflist__all {
+    padding-inline: var(--kapi-space-7);
+  }
+  .kapi-notiflist__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+  }
+  .kapi-notiflist__day {
+    margin: 0;
+    padding-inline-start: var(--kapi-space-1);
+    color: var(--kapi-ink-2);
+    font-size: var(--kapi-fs-md);
+    font-weight: 700;
+  }
+  .kapi-notiflist__list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+  }
+  .kapi-notiflist__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+    padding: var(--kapi-space-7) var(--kapi-space-8);
+  }
+  .kapi-notiflist__skeleton + .kapi-notiflist__skeleton,
+  .kapi-notiflist .kapi-bell__row + .kapi-bell__row {
+    border-top: 1px solid var(--kapi-border);
+  }
+  .kapi-notiflist__check {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--kapi-space-6);
+    padding-inline-start: var(--kapi-space-7);
+  }
+  .kapi-notiflist__more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-6);
+  }
+  .kapi-notiflist__more .kapi-alert {
+    align-self: stretch;
+  }
+
+  /* El ítem, en grande. */
+  .kapi-notiflist .kapi-bell__row {
+    border-radius: 0;
+  }
+  .kapi-notiflist .kapi-bell__content {
+    --kapi-bell-start: var(--kapi-space-7);
+  }
+  .kapi-notiflist .kapi-bell__item {
+    padding-block-start: var(--kapi-space-6);
+    padding-inline: var(--kapi-bell-start) var(--kapi-space-7);
+    border-radius: 0;
+  }
+  .kapi-notiflist .kapi-bell__itemtitle {
+    font-size: var(--kapi-fs-md);
+  }
+  /* Leída: también se distingue por el peso del título, no sólo por el color. */
+  .kapi-notiflist .kapi-bell__row:not(.is-unread) .kapi-bell__itemtitle {
+    font-weight: 500;
+  }
+  .kapi-notiflist .kapi-bell__desc {
+    font-size: var(--kapi-fs-base);
+  }
+  .kapi-notiflist .kapi-bell__date {
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-notiflist .kapi-bell__extra {
+    padding-inline-end: var(--kapi-space-7);
+  }
+}
+
+/* Con lugar, las acciones van siempre al final del renglón, haya motivo o no. */
+@container (min-width: 560px) {
+  .kapi .kapi-notiflist .kapi-bell__actions {
+    margin-inline-start: auto;
+  }
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  /* La etiqueta de la casilla es su área: 44px sin agrandar el cuadro. */
+  .kapi .kapi-notiflist__check .kapi-check,
+  .kapi .kapi-notiflist__all .kapi-check {
+    justify-content: center;
+    min-width: var(--kapi-tap);
+    min-height: var(--kapi-tap);
+  }
+  .kapi .kapi-notiflist__check {
+    padding-block: 0;
+    padding-inline-start: 0;
+  }
+  .kapi .kapi-notiflist__check + .kapi-bell__content {
+    --kapi-bell-start: var(--kapi-space-2);
+  }
+  .kapi .kapi-notiflist .kapi-bell__extra {
+    padding-inline-end: var(--kapi-space-3);
+  }
+  .kapi .kapi-notiflist__all {
+    padding-inline: var(--kapi-space-6);
+  }
+}
+
+/* Hijo directo del contenido de la cáscara: conserva su alto cuando la página desborda. */
+:where(.kapi .kapi-content > .kapi-notiflist) {
+  flex-shrink: 0;
+}

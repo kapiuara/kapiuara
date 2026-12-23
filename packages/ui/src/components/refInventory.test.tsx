@@ -115,6 +115,7 @@ const {
   KapiNavPanel,
   KapiNavRail,
   KapiNotificationBell,
+  KapiNotificationList,
   KapiNumberStepper,
   KapiPinInput,
   KapiOffcanvas,
@@ -1043,6 +1044,10 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiNotificationBell {...P} ref={r} items={[]} />,
     tag: "BUTTON",
     lands: { selector: "button" }
+  },
+  KapiNotificationList: {
+    render: (r) => <KapiNotificationList {...P} ref={r} items={[{ id: "a", title: "Aviso" }]} />,
+    tag: "DIV"
   },
   KapiAccessCard: {
     render: (r) => <KapiAccessCard {...P} ref={r} icon={null} title="Ir" href="/x" />,

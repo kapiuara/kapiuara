@@ -53,6 +53,7 @@ import type { KapiAccentPickerLabels } from "../inputs/KapiAccentPicker";
 import type { KapiAccountButtonLabels } from "../layout/KapiAccountButton";
 import type { KapiAppLauncherLabels } from "../layout/KapiAppLauncher";
 import type { KapiNotificationBellLabels } from "../layout/KapiNotificationBell";
+import type { KapiNotificationListLabels } from "../layout/KapiNotificationList";
 import type { KapiOffcanvasLabels } from "../overlays/KapiOffcanvas";
 import type { KapiPhotoViewLabels } from "../overlays/KapiPhotoView";
 import type { KapiShapeSheetLabels } from "../overlays/KapiShapeSheet";
@@ -167,6 +168,7 @@ export interface KapiLabelRegistry {
   messageBubble: KapiMessageBubbleLabels;
   modal: KapiModalLabels;
   notificationBell: KapiNotificationBellLabels;
+  notificationList: KapiNotificationListLabels;
   numberStepper: KapiNumberStepperLabels;
   pinInput: KapiPinInputLabels;
   passwordRequirements: KapiPasswordRequirementsLabels;
