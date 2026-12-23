@@ -171,7 +171,7 @@ const CUSTOM_LIST = " ";
 
 const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: KapiBuilderOwner }) => {
   const { tx } = useBuilderApi();
-  const { questionnaire, lists, customList, locks, text } = useBuilderData();
+  const { questionnaire, lists, customList, defaultAllowNotApplicable, locks, text } = useBuilderData();
   const limitHelp = useTextLimit();
   // Eligió «Otra lista» y está escribiendo: el nombre puede pasar por el de una conocida.
   const [writing, setWriting] = useState(false);
@@ -210,7 +210,12 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
         help={reason ?? (repeat === undefined ? error : undefined)}
         invalid={repeat === undefined && error !== undefined}
         onChange={(event) =>
-          event.target.checked ? patch({ list: lists[0]?.name ?? "" }) : fields.set({ repeatFor: undefined })
+          event.target.checked
+            ? patch({
+                list: lists[0]?.name ?? "",
+                allowNotApplicable: defaultAllowNotApplicable || undefined
+              })
+            : fields.set({ repeatFor: undefined })
         }
       />
       {repeat !== undefined && (
