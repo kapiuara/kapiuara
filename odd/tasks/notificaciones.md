@@ -19,8 +19,8 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 ## Tasks
 
 - [x] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0 — PR 259
-- [x] N2 settings matrix and push notice: S4, S5 — delegated (context backstop) — ui 2.57.0
-- [ ] N3 variables, mail preview and version history: S6–S8 — ui 2.58.0
+- [x] N2 settings matrix and push notice: S4, S5 — delegated (context backstop) — ui 2.57.0 — PR 260
+- [x] N3 variables, mail preview and version history: S6–S8 — delegated (context backstop) — ui 2.58.0
 - [ ] N4 block editor: S9 — ui 2.59.0
 
 ## Log
@@ -33,3 +33,5 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 - L6 (2026-12-23): ui 2.56.0 on npm. N2 written (RED: 43 of 44 tests against empty stubs). 561 visual checks pass, no existing component moved. The gzip ceiling of `kapi.css` goes from 61,000 to 63,600 (measured 61,770). Consumer: the preferences matrix is what unblocks it the most.
 - L7 (2026-12-23): native review of the N2 commit approved with 6 advisories; 5 fixed (mixed box after a click without effect and late focus of the push notice, both with a test seen failing first; `renderCell` with values that are not boolean, documented; shared track width). Left open: a custom cell does not get the lock and saving descriptions, because `KapiSelect` does not accept `aria-describedby`.
 - L8 (2026-12-23, consumer session): the matrix shape works for them. Push notice: the four states are enough, and «necesitamos que el aviso se pueda descartar (onDismiss)». Added as `onClose`, the name the library uses everywhere (RED seen first).
+- L9 (2026-12-23): ui 2.57.0 on npm, on the second attempt: the first CI run failed on two gates of `scripts/` that had not been run (`apiConventions`, `cssEspecificidad`). From now on every gate of `scripts/` runs before a push.
+- L10 (2026-12-23): N3 written. RED against stubs: 10 of 11 and 26 of 28 (variables), 13 of 14 (mail document), 30 of 31 (mail and history screens, mostly missing controls, so 12 mutations were run as well). In Chrome, 350 random keys gave the exact text and caret, and a hostile mail ran no script and asked nothing of the network. 572 visual checks pass; no baseline of an existing component moved. The one-row `KapiTextarea` (S15 i of `forms-armador`) goes in this version: its first rule beat the one of the chat composer, seen in the visual suite and fixed with `:where()`.

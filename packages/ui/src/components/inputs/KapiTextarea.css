@@ -5,8 +5,9 @@
      el tipo en el selector. Había un `.kapi-textarea { min-height: 76px }` que por eso nunca se aplicó;
      se quitó en vez de hacerlo efectivo, porque los 64px son los que todo el sistema viene mostrando.
      Si alguna vez hay que cambiar esa altura, se cambia ese 64px, donde viven las alturas de control. */
-  /* Una sola fila pide el alto de un renglón: con el piso de 64px quedaba media caja vacía. */
-  textarea.kapi-textarea[rows="1"] {
+  /* Una sola fila pide el alto de un renglón: con el piso de 64px quedaba media caja vacía. Con
+     `:where()` pesa lo justo para ganarle a ese piso y no a quien mide su propia caja (el chat). */
+  textarea.kapi-textarea:where([rows="1"]) {
     min-height: var(--kapi-ctl-h);
   }
   /* El selector lleva el tipo a propósito: `textarea.kapi-input` (kapi.css) declara `resize: vertical`
