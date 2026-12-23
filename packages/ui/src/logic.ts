@@ -87,6 +87,7 @@ export {
   reconcilePropsFormValues
 } from "./components/inputs/propsFormLogic";
 export { rankedIds } from "./components/inputs/rankListLogic";
+export { fillVariables, missingVariables, unknownVariables } from "./components/inputs/variableTextLogic";
 export { withLabels } from "./components/labelsLogic";
 export { NOTIFICATION_BELL_PLACEMENT } from "./components/layout/notificationBellLogic";
 export { DEFAULT_LINK_LABELS } from "./components/locale/linkLabels";

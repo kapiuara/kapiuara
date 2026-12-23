@@ -175,6 +175,7 @@ import { CHOICE_LIST_SLOTS } from "./inputs/choiceListSlots";
 import { ERROR_SUMMARY_SLOTS } from "./feedback/errorSummarySlots";
 import { MATRIX_SLOTS } from "./inputs/matrixSlots";
 import { SETTINGS_MATRIX_SLOTS } from "./inputs/settingsMatrixSlots";
+import { VARIABLE_TEXT_SLOTS } from "./inputs/variableTextSlots";
 import { RANK_LIST_SLOTS } from "./inputs/rankListSlots";
 import { REPEATER_SLOTS } from "./inputs/repeaterSlots";
 import { CONSTANT_SUM_SLOTS } from "./inputs/constantSumSlots";
@@ -197,6 +198,8 @@ import { FILE_ITEM_SLOTS } from "./display/fileItemSlots";
 import { FILE_VIEWER_SLOTS } from "./display/fileViewerSlots";
 import { STAT_SLOTS } from "./display/statSlots";
 import { TAG_SLOTS } from "./display/tagSlots";
+import { MAIL_PREVIEW_SLOTS } from "./display/mailPreviewSlots";
+import { VERSION_HISTORY_SLOTS } from "./display/versionHistorySlots";
 import { TIMELINE_SLOTS } from "./display/timelineSlots";
 import { TRUNCATE_SLOTS } from "./display/truncateSlots";
 
@@ -319,6 +322,9 @@ export const KAPI_SLOTS = {
   errorSummary: ERROR_SUMMARY_SLOTS.parts,
   matrix: MATRIX_SLOTS.parts,
   settingsMatrix: SETTINGS_MATRIX_SLOTS.parts,
+  mailPreview: MAIL_PREVIEW_SLOTS.parts,
+  versionHistory: VERSION_HISTORY_SLOTS.parts,
+  variableText: VARIABLE_TEXT_SLOTS.parts,
   rankList: RANK_LIST_SLOTS.parts,
   repeater: REPEATER_SLOTS.parts,
   constantSum: CONSTANT_SUM_SLOTS.parts,

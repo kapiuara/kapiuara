@@ -5,6 +5,10 @@
      el tipo en el selector. Había un `.kapi-textarea { min-height: 76px }` que por eso nunca se aplicó;
      se quitó en vez de hacerlo efectivo, porque los 64px son los que todo el sistema viene mostrando.
      Si alguna vez hay que cambiar esa altura, se cambia ese 64px, donde viven las alturas de control. */
+  /* Una sola fila pide el alto de un renglón: con el piso de 64px quedaba media caja vacía. */
+  textarea.kapi-textarea[rows="1"] {
+    min-height: var(--kapi-ctl-h);
+  }
   /* El selector lleva el tipo a propósito: `textarea.kapi-input` (kapi.css) declara `resize: vertical`
      y gana por especificidad (0,2,1) a cualquier clase suelta (0,2,0), así que como `.kapi-textarea--auto`
      a secas esta regla no hacía nada y el campo mostraba el agarre de redimensionar pese al `autosize`.
