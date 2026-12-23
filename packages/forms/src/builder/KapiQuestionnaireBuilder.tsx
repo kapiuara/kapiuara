@@ -393,11 +393,14 @@ export const KapiQuestionnaireBuilder = ({
   );
   /** El error al que llevó el botón la última vez: el próximo clic va al que sigue. */
   const visited = useRef<KapiQuestionnaireBuilderError | null>(null);
+  // Dos mensajes del mismo campo son una sola parada.
+  const stops = errorsInOrder(shownErrors, questionnaire).filter(
+    (error, i, all) => all.findIndex((other) => samePlace(other, error)) === i
+  );
   const goToNextError = () => {
-    const ordered = errorsInOrder(shownErrors, questionnaire);
     const last = visited.current;
-    const at = last === null ? -1 : ordered.findIndex((error) => samePlace(error, last));
-    const next = ordered[(at + 1) % ordered.length];
+    const at = last === null ? -1 : stops.findIndex((error) => samePlace(error, last));
+    const next = stops[(at + 1) % stops.length];
     if (next === undefined) return;
     visited.current = next;
     goTo(next);
@@ -437,7 +440,8 @@ export const KapiQuestionnaireBuilder = ({
       announce(place === null ? first.message : tx.errorIn(place, first.message));
       return;
     }
-    visited.current = first;
+    // Con su posición, como los que están a la vista: así el botón lo reconoce y sigue con el próximo.
+    visited.current = withPositions([first], current.current)[0] ?? null;
     goTo(first);
   }, [announce, arrival, current, goTo, placeOf, tx]);
 
@@ -578,7 +582,7 @@ export const KapiQuestionnaireBuilder = ({
         onUndo={() => travel("undo")}
         onRedo={() => travel("redo")}
         onLocale={setChosenLocale}
-        errorCount={shownErrors.length}
+        errorCount={stops.length}
         onGoToErrors={goToNextError}
         onIndex={sections.length === 0 ? undefined : () => setIndexOpen(true)}
       />
