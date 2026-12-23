@@ -148,6 +148,9 @@ const {
   KapiMatrix,
   KapiSettingsMatrix,
   KapiPushNotice,
+  KapiVariableText,
+  KapiMailPreview,
+  KapiVersionHistory,
   KapiRankList,
   KapiRepeater,
   KapiRepeaterCell,
@@ -334,6 +337,16 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiPushNotice: { render: (r) => <KapiPushNotice {...P} ref={r} status="off" />, tag: "DIV" },
+  KapiVariableText: {
+    render: (r) => <KapiVariableText {...P} ref={r} aria-label="Asunto" variables={[]} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiMailPreview: { render: (r) => <KapiMailPreview {...P} ref={r} html="<p>Hola</p>" />, tag: "DIV" },
+  KapiVersionHistory: {
+    render: (r) => <KapiVersionHistory {...P} ref={r} versions={[{ id: "1", label: "Versión 1" }]} />,
+    tag: "DIV"
+  },
   KapiRepeater: {
     render: (r) => (
       <KapiRepeater

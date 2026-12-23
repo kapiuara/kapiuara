@@ -34,6 +34,9 @@ const FieldErrorDemo = view(() => import("./views/FieldErrorDemo"), "FieldErrorD
 const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
 const SurveyDemo = view(() => import("./views/SurveyDemo"), "SurveyDemo");
 const SettingsMatrixDemo = view(() => import("./views/SettingsMatrixDemo"), "SettingsMatrixDemo");
+const VariableTextDemo = view(() => import("./views/VariableTextDemo"), "VariableTextDemo");
+const MailPreviewDemo = view(() => import("./views/MailPreviewDemo"), "MailPreviewDemo");
+const VersionHistoryDemo = view(() => import("./views/VersionHistoryDemo"), "VersionHistoryDemo");
 const SurveyGridsDemo = view(() => import("./views/SurveyGridsDemo"), "SurveyGridsDemo");
 const FormRowsDemo = view(() => import("./views/FormRowsDemo"), "FormRowsDemo");
 const DialogsDemo = view(() => import("./views/DialogsDemo"), "DialogsDemo");
@@ -168,6 +171,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "encuesta", label: "Encuesta", render: () => <SurveyDemo /> },
       { id: "encuesta-grillas", label: "Encuesta · grillas", render: () => <SurveyGridsDemo /> },
       { id: "matriz-preferencias", label: "Matriz de preferencias", render: () => <SettingsMatrixDemo /> },
+      { id: "texto-variables", label: "Texto con variables", render: () => <VariableTextDemo /> },
       { id: "filas-repetibles", label: "Filas repetibles", render: () => <FormRowsDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "etiquetas", label: "Etiquetas de texto", render: () => <TagInputDemo /> },
@@ -282,7 +286,9 @@ export const CATALOG: CatalogGroup[] = [
       { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
       { id: "barra-rangos", label: "Barra de rangos", render: () => <RangeBarDemo /> },
       { id: "nav-badge", label: "Badge de navegación", render: () => <NavBadgeDemo /> },
-      { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
+      { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> },
+      { id: "vista-correo", label: "Vista previa de un correo", render: () => <MailPreviewDemo /> },
+      { id: "historial-versiones", label: "Historial de versiones", render: () => <VersionHistoryDemo /> }
     ]
   },
   {

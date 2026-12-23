@@ -1,0 +1,51 @@
+.kapi {
+  .kapi-versions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-8);
+    min-width: 0;
+  }
+  .kapi-versions:focus,
+  .kapi-versions__content:focus {
+    outline: none;
+  }
+  .kapi-versions__title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-2) var(--kapi-space-4);
+  }
+  .kapi-versions__note {
+    margin-top: var(--kapi-space-2);
+    color: var(--kapi-ink);
+    overflow-wrap: anywhere;
+  }
+  .kapi-versions__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3);
+    margin-top: var(--kapi-space-4);
+  }
+  .kapi-versions__more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--kapi-space-6);
+  }
+  .kapi-versions__skeleton {
+    display: grid;
+    gap: var(--kapi-space-6);
+  }
+  .kapi-versions__sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--kapi-space-6);
+    margin-bottom: var(--kapi-space-8);
+  }
+  .kapi-versions__text {
+    font-size: var(--kapi-fs-body);
+    line-height: var(--kapi-lh-relaxed);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

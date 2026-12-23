@@ -164,6 +164,9 @@ export interface KapiLabelRegistry {
   loading: KapiLoadingLabels;
   matrix: import("../inputs/KapiMatrix").KapiMatrixLabels;
   settingsMatrix: import("../inputs/KapiSettingsMatrix").KapiSettingsMatrixLabels;
+  mailPreview: import("../display/KapiMailPreview").KapiMailPreviewLabels;
+  versionHistory: import("../display/KapiVersionHistory").KapiVersionHistoryLabels;
+  variableText: import("../inputs/KapiVariableText").KapiVariableTextLabels;
   rankList: import("../inputs/KapiRankList").KapiRankListLabels;
   constantSum: import("../inputs/KapiConstantSum").KapiConstantSumLabels;
   messageBubble: KapiMessageBubbleLabels;

@@ -1,0 +1,230 @@
+.kapi {
+  .kapi-vartext {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+  }
+  .kapi-vartext__box {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--kapi-ctl-h);
+    background: var(--kapi-card);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    font: 600 var(--kapi-fs-base) / 1.5 var(--kapi-font);
+    color: var(--kapi-ink);
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-vartext__box--multi {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: var(--kapi-radius-box);
+    line-height: 1.7;
+  }
+  .kapi-vartext__box:has(.kapi-vartext__control:focus) {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-ring);
+  }
+  .kapi-vartext__box--ok {
+    border-color: var(--kapi-success);
+  }
+  .kapi-vartext__box--ok:has(.kapi-vartext__control:focus) {
+    border-color: var(--kapi-success);
+    box-shadow: var(--kapi-ring-success);
+  }
+  .kapi-vartext__box--err {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-vartext__box--err:has(.kapi-vartext__control:focus) {
+    border-color: var(--kapi-danger);
+    box-shadow: var(--kapi-ring-danger);
+  }
+  .kapi-vartext__box.is-readonly {
+    background: var(--kapi-soft);
+    border-style: dashed;
+  }
+  .kapi-vartext__box.is-disabled {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+  }
+
+  /* El campo y su copia comparten la celda: la copia da el tamaño, así el campo nunca desplaza su
+     contenido por dentro y las fichas no se corren. En un renglón, el que se desplaza es este cuadro. */
+  .kapi-vartext__field {
+    flex: 1 1 auto;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
+    min-width: 0;
+    overflow-x: auto;
+    scroll-padding-inline: var(--kapi-space-6);
+    scrollbar-width: none;
+  }
+  .kapi-vartext__box--multi .kapi-vartext__field {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  /* Todo lo que mueve un carácter va igual en los dos. */
+  .kapi-vartext__marks,
+  .kapi-vartext__control {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    min-width: 100%;
+    margin: 0;
+    padding: 0 var(--kapi-space-6);
+    border: 0;
+    font: inherit;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: start;
+    text-indent: 0;
+    text-transform: none;
+    font-variant-ligatures: none;
+    font-kerning: none;
+    tab-size: 8;
+    white-space: pre;
+  }
+  .kapi-vartext__box--multi .kapi-vartext__marks,
+  .kapi-vartext__box--multi .kapi-vartext__control {
+    width: 100%;
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .kapi-vartext__marks {
+    display: flex;
+    align-items: center;
+    color: transparent;
+    pointer-events: none;
+    user-select: none;
+  }
+  .kapi-vartext__box--multi .kapi-vartext__marks {
+    display: block;
+  }
+  .kapi-vartext__control {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    appearance: none;
+    resize: none;
+    overflow: hidden;
+  }
+  .kapi-vartext__control::placeholder {
+    color: var(--kapi-muted-2);
+    font-weight: 400;
+  }
+  .kapi-vartext__control:disabled {
+    cursor: not-allowed;
+  }
+  /* Sin relleno ni borde: correrían el texto de la copia. El contorno se dibuja afuera. */
+  .kapi-vartext__chip {
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-primary-soft);
+    box-shadow: 0 0 0 1px var(--kapi-primary-border);
+    box-decoration-break: clone;
+  }
+  .kapi-vartext__chip--unknown {
+    background: var(--kapi-warning-bg);
+    box-shadow: none;
+    outline: 1.5px dashed var(--kapi-warning);
+  }
+
+  .kapi-vartext__bar {
+    flex: none;
+    display: flex;
+    padding-inline-end: var(--kapi-space-1);
+  }
+  .kapi-vartext__box--multi .kapi-vartext__bar {
+    padding: var(--kapi-space-1);
+    border-top: 1px solid var(--kapi-line);
+  }
+  .kapi-vartext__used,
+  .kapi-vartext__unknown {
+    font-size: var(--kapi-fs-xs);
+    line-height: var(--kapi-lh-normal);
+    color: var(--kapi-muted);
+    overflow-wrap: anywhere;
+  }
+  .kapi-vartext__unknown {
+    display: flex;
+    gap: var(--kapi-space-3);
+    color: var(--kapi-warning);
+    font-weight: 600;
+  }
+  .kapi-vartext__unknown > svg {
+    flex: none;
+    margin-top: var(--kapi-space-1);
+  }
+
+  .kapi-vartext__menu {
+    width: min(300px, calc(100vw - 36px));
+  }
+  .kapi-vartext__search {
+    padding-bottom: var(--kapi-space-3);
+  }
+  .kapi-vartext__list {
+    max-height: min(264px, 45dvh);
+    overflow-y: auto;
+  }
+  .kapi-vartext__list[hidden] {
+    display: none;
+  }
+  .kapi-vartext__grouplabel {
+    padding: var(--kapi-space-4) var(--kapi-space-4) var(--kapi-space-2);
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-vartext__option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--kapi-space-4);
+    padding: var(--kapi-space-3) var(--kapi-space-4);
+    border-radius: var(--kapi-radius-sm);
+    font-size: var(--kapi-fs-base);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .kapi-vartext__option.is-active {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-vartext__optlabel {
+    grid-column: 1;
+    font-weight: 600;
+  }
+  .kapi-vartext__optreq {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 700;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-vartext__optname,
+  .kapi-vartext__optexample {
+    grid-column: 1 / -1;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-vartext__optname {
+    font-family: var(--kapi-font-mono);
+  }
+  .kapi-vartext__empty {
+    padding: var(--kapi-space-5) var(--kapi-space-4);
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-muted);
+  }
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-vartext__option {
+    min-height: var(--kapi-tap);
+  }
+}

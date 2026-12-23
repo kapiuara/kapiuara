@@ -1,0 +1,104 @@
+.kapi {
+  .kapi-mailpreview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font-family: var(--kapi-font);
+  }
+  .kapi-mailpreview:focus {
+    outline: none;
+  }
+  .kapi-mailpreview:focus-visible {
+    box-shadow: var(--kapi-ring);
+  }
+  .kapi-mailpreview__header {
+    display: grid;
+    gap: var(--kapi-space-1);
+    padding: var(--kapi-space-6) var(--kapi-space-7);
+    border-bottom: 1px solid var(--kapi-line);
+    overflow-wrap: anywhere;
+  }
+  .kapi-mailpreview__subject {
+    font-size: var(--kapi-fs-lg);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .kapi-mailpreview__sender {
+    font-size: var(--kapi-fs-sm);
+    line-height: var(--kapi-lh-normal);
+    color: var(--kapi-muted);
+  }
+  .kapi-mailpreview__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-4);
+    padding: var(--kapi-space-4) var(--kapi-space-7);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-mailpreview__images {
+    padding: var(--kapi-space-4) var(--kapi-space-7);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-mailpreview__stage {
+    min-width: 0;
+  }
+  .kapi-mailpreview__stage--mail {
+    display: flex;
+    overflow-x: auto;
+    padding: var(--kapi-space-6);
+    background: var(--kapi-surface);
+  }
+  /* El correo no se puede medir desde afuera (no comparte origen): alto fijo, y se desplaza adentro. */
+  .kapi-mailpreview__frame {
+    flex: none;
+    height: var(--kapi-height-viewer);
+    margin-inline: auto;
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    /* La hoja en blanco del correo, que no sigue el tema de la app. */
+    color-scheme: light;
+    background: Canvas;
+  }
+  .kapi-mailpreview__frame--dark {
+    color-scheme: dark;
+  }
+  /* Con menos ancho que un correo de escritorio se desplaza el cuadro, para no mostrar el de celular. */
+  .kapi-mailpreview__frame--desktop {
+    width: 100%;
+    min-width: 640px;
+  }
+  .kapi-mailpreview__frame--phone {
+    width: 375px;
+    max-width: 100%;
+  }
+  .kapi-mailpreview__frame--inverted {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  .kapi-mailpreview__text {
+    max-height: var(--kapi-height-viewer);
+    overflow: auto;
+    padding: var(--kapi-space-7);
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-base);
+    line-height: var(--kapi-lh-relaxed);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .kapi-mailpreview__skeleton {
+    display: grid;
+    gap: var(--kapi-space-6);
+    padding: var(--kapi-space-10) var(--kapi-space-7);
+  }
+  .kapi-mailpreview__note {
+    padding: var(--kapi-space-4) var(--kapi-space-7);
+    border-top: 1px solid var(--kapi-line);
+    font-size: var(--kapi-fs-xs);
+    line-height: var(--kapi-lh-normal);
+    color: var(--kapi-muted);
+  }
+}
