@@ -142,7 +142,6 @@
   .kapi-setmatrix__cell > .kapi-switchfield {
     position: relative;
     display: flex;
-    align-items: center;
     justify-content: center;
     gap: 0;
     min-height: var(--kapi-ctl-h);
@@ -265,12 +264,12 @@
     .kapi-setmatrix__cell--custom {
       display: flex;
       flex-direction: row-reverse;
-      align-items: center;
       justify-content: space-between;
       gap: var(--kapi-space-6);
     }
     .kapi-setmatrix__cell--custom {
       flex-direction: row;
+      align-items: center;
       padding: var(--kapi-space-1) 0;
     }
     .kapi-setmatrix__control {

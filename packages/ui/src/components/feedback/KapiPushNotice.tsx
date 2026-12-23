@@ -2,13 +2,14 @@ import { Bell, BellOff, BellRing } from "lucide-react";
 import { useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { activeElementOf } from "../../hooks/ownerDocument";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiButton } from "../inputs/KapiButton";
 import { present } from "../inputs/inputLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
-import { KapiAlert, type KapiAlertProps, type KapiAlertTitleElement, type KapiAlertTone } from "./KapiAlert";
+import { KapiAlert, type KapiAlertTitleElement, type KapiAlertTone } from "./KapiAlert";
 import { PUSH_NOTICE_SLOTS } from "./pushNoticeSlots";
 import "./KapiPushNotice.css";
 
@@ -73,7 +74,7 @@ export type KapiPushNoticeProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** «Volver a comprobar», con `status="blocked"`. Sin esto no hay botón. */
   onRecheck?: (() => void) | undefined;
   /** Hace el aviso descartable, en cualquier estado: dibuja una X. La app lo desmonta y recuerda que se cerró. */
-  onClose?: KapiAlertProps["onClose"] | undefined;
+  onClose?: ((reason: KapiCloseReason) => void) | undefined;
   /**
    * Cómo desbloquearlo, con `status="blocked"`: p. ej. los pasos del navegador que detectó la app. Sin
    * la prop, unos pasos que valen para cualquiera (`labels.unblockHelp`); `null` no muestra nada.
