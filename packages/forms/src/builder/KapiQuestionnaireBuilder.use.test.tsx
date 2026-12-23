@@ -61,6 +61,21 @@ describe("builder: a list with a free name", () => {
     expect(screen.queryByRole("textbox", { name: "Nombre de la lista" })).toBeNull();
   });
 
+  it("writes a name that starts like a known one", async () => {
+    const { user, value } = setup(REPEATED, { lists, allowCustomList: true });
+    await user.click(button("Editar: Sección 1: S"));
+    await pick(user, "Lista", "Otra lista");
+    await user.type(field("Nombre de la lista"), "salas_noche");
+    expect(field("Nombre de la lista")).toHaveValue("salas_noche");
+    expect(value().sections[0]!.repeatFor?.list).toBe("salas_noche");
+    // Leaving the field with exactly a known name chooses that one.
+    await user.clear(field("Nombre de la lista"));
+    await user.type(field("Nombre de la lista"), "salas");
+    await user.tab();
+    expect(screen.queryByRole("textbox", { name: "Nombre de la lista" })).toBeNull();
+    expect(value().sections[0]!.repeatFor?.list).toBe("salas");
+  });
+
   it("an unknown name shows in its field, and one that can not be saved says why there", async () => {
     const { user } = setup(
       { ...REPEATED, sections: [{ ...REPEATED.sections[0]!, repeatFor: { list: "turnos" } }] },

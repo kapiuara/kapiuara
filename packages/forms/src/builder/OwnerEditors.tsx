@@ -173,7 +173,7 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
   const { tx } = useBuilderApi();
   const { questionnaire, lists, customList, locks, text } = useBuilderData();
   const limitHelp = useTextLimit();
-  // Eligió «Otra lista» y todavía no escribió su nombre.
+  // Eligió «Otra lista» y está escribiendo: el nombre puede pasar por el de una conocida.
   const [writing, setWriting] = useState(false);
   const fields = useOwnerFields(owner, section);
   const repeat = section.repeatFor ?? undefined;
@@ -185,7 +185,7 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
   };
   const options = lists.map(({ name, label }) => ({ value: name, label }));
   const known = options.some(({ value }) => value === repeat?.list);
-  const custom = customList && !known && (writing || Boolean(repeat?.list) || lists.length === 0);
+  const custom = customList && (writing || (!known && (Boolean(repeat?.list) || lists.length === 0)));
   if (customList) options.push({ value: CUSTOM_LIST, label: tx.customList });
   else if (repeat?.list && !known) options.push({ value: repeat.list, label: repeat.list });
   const badName = custom && Boolean(repeat?.list) && !isFormId(repeat?.list);
@@ -240,6 +240,9 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
               onChange={(event) => {
                 setWriting(true);
                 patch({ list: event.target.value }, "repeatFor");
+              }}
+              onBlur={() => {
+                if (known) setWriting(false);
               }}
             />
           )}
