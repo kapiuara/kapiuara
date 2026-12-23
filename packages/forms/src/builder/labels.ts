@@ -42,6 +42,10 @@ export type KapiQuestionnaireBuilderLabels = {
   noMatches: string;
   /** Cuántas cosas hay que corregir. */
   toFix: (count: number) => string;
+  /** Botón que lleva a los errores de la app, de a uno. */
+  goToErrors: (count: number) => string;
+  /** Aviso de un error que llegó mientras se escribía, con el lugar donde está. */
+  errorIn: (place: string, message: string) => string;
   /** Lo que se ve cuando no falta nada. */
   nothingToFix: string;
 
@@ -373,6 +377,8 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   searchIndex: "Buscar una pregunta",
   noMatches: "Ninguna pregunta coincide.",
   toFix: (count) => `${count} por corregir`,
+  goToErrors: (count) => (count === 1 ? "Ir al error" : `Ir a los errores (${count})`),
+  errorIn: (place, message) => `${place}: ${message}`,
   nothingToFix: "Nada por corregir",
 
   questionnaireTitle: "Título del cuestionario",

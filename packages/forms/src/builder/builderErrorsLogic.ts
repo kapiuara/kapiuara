@@ -103,11 +103,11 @@ export const bringsNewErrors = (
   before: readonly KapiQuestionnaireBuilderError[]
 ): boolean => errors.some((error) => !before.some((old) => sameJson(old, error)));
 
-/** El primer error en el orden del cuestionario: el suyo, el de una sección, los de sus preguntas. */
-export const firstError = (
+/** Los errores en el orden del cuestionario: los suyos, los de una sección, los de sus preguntas. */
+export const errorsInOrder = (
   errors: readonly KapiQuestionnaireBuilderError[],
   questionnaire: KapiQuestionnaire
-): KapiQuestionnaireBuilderError | undefined => {
+): readonly KapiQuestionnaireBuilderError[] => {
   const owners: (KapiBuilderOwner | null)[] = [null];
   for (const section of sectionsOf(questionnaire)) {
     if (!isRecord(section)) continue;
@@ -115,12 +115,14 @@ export const firstError = (
     for (const question of questionsOf(section))
       if (isRecord(question)) owners.push({ kind: "question", questionId: question.id });
   }
-  for (const owner of owners) {
-    const found = errors.find((error) => isErrorOf(error, owner));
-    if (found !== undefined) return found;
-  }
-  return undefined;
+  return owners.flatMap((owner) => errors.filter((error) => isErrorOf(error, owner)));
 };
+
+/** El primero en ese orden. */
+export const firstError = (
+  errors: readonly KapiQuestionnaireBuilderError[],
+  questionnaire: KapiQuestionnaire
+): KapiQuestionnaireBuilderError | undefined => errorsInOrder(errors, questionnaire)[0];
 
 /** Un problema de `validateQuestionnaire` por el campo donde está: `options[2].label` es `options`, 2. */
 export const issueField = (path: string): { field: string; index: number | null } => {

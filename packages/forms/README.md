@@ -948,8 +948,7 @@ const guardar = async () => {
 - **Deshacer y rehacer** cubren todo, también quitar una sección. Si la app pasa un cuestionario que
   no salió de `onChange` (lo recargó), el historial empieza de nuevo.
 - **Errores de la API** (`errors`): por pregunta o sección, y campo. Se abre la primera con error y
-  su campo toma el foco; si en ese momento la persona está escribiendo en un campo, sólo se anuncia y
-  se marca. Cada uno se oculta cuando su campo cambia. Si el campo tiene varias partes,
+  su campo toma el foco; si en ese momento la persona está escribiendo en un campo, sólo se anuncia, con el lugar donde está, y se marca: «Ir al error», en la barra, lleva a cada uno. Cada uno se oculta cuando su campo cambia. Si el campo tiene varias partes,
   `part` dice cuál: `{ questionId, field: "scale", part: "to" }` en una matriz,
   `{ questionId, field: "visibleIf", index: 0, part: "value" }` en una condición (o `"operator"`).
 - **Qué se ofrece.** `types` son los tipos disponibles, en orden. `hiddenProperties` esconde
