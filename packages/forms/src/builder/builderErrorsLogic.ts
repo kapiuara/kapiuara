@@ -1,0 +1,112 @@
+// Los errores que la app le pasa al armador: de quién son, cuáles siguen vigentes, cuál va primero y
+// cuántas cosas hay que corregir contando lo que ya encuentra `validateQuestionnaire`.
+import type { KapiFormSchemaIssue, KapiQuestionnaire } from "../model";
+import { findOwner, isRecord, listOf, questionsOf, sectionsOf } from "./draftLogic";
+import { sameJson } from "./historyLogic";
+import type { KapiBuilderOwner } from "./types";
+
+/**
+ * Un error de la app, por ejemplo el de una API que rechazó el cuestionario. Con `questionId` es de
+ * esa pregunta; sin él y con `sectionId`, de esa sección; sin ninguno, del cuestionario.
+ */
+export type KapiQuestionnaireBuilderError = {
+  /** El id de la pregunta. */
+  questionId?: string | undefined;
+  /** El id de la sección. */
+  sectionId?: string | undefined;
+  /** La propiedad del modelo: `title`, `options`, `min`, `visibleIf`, `repeatFor`… */
+  field: string;
+  /** En `options` y `rows`: el id de la opción o de la fila. */
+  itemId?: string | undefined;
+  /** En `visibleIf`: la posición de la condición, desde 0. */
+  index?: number | undefined;
+  /** El texto, ya escrito para la persona. */
+  message: string;
+};
+
+export const NO_ERRORS: readonly KapiQuestionnaireBuilderError[] = [];
+
+/** De quién es un error, o `null` si es del cuestionario. */
+export const errorOwner = (error: KapiQuestionnaireBuilderError): KapiBuilderOwner | null => {
+  if (error.questionId !== undefined) return { kind: "question", questionId: error.questionId };
+  return error.sectionId === undefined ? null : { kind: "section", sectionId: error.sectionId };
+};
+
+/** Si un error es de esa pregunta, de esa sección o (con `null`) del cuestionario. */
+export const isErrorOf = (error: KapiQuestionnaireBuilderError, owner: KapiBuilderOwner | null): boolean =>
+  sameJson(errorOwner(error), owner);
+
+const holderOf = (questionnaire: KapiQuestionnaire, error: KapiQuestionnaireBuilderError): unknown => {
+  const owner = errorOwner(error);
+  return owner === null ? questionnaire : findOwner(questionnaire, owner);
+};
+
+/** Lo que mira un error: la opción o la condición que nombra, o la propiedad entera. */
+const valueOf = (holder: unknown, error: KapiQuestionnaireBuilderError): unknown => {
+  const value = isRecord(holder) ? holder[error.field] : undefined;
+  if (error.itemId !== undefined && Array.isArray(value))
+    return value.find((item) => isRecord(item) && item["id"] === error.itemId);
+  if (error.index !== undefined && isRecord(value))
+    return listOf(value["conditions"] as unknown[] | undefined)[error.index];
+  return value;
+};
+
+/**
+ * Los errores que siguen vigentes: los de algo que existe y no cambió desde que llegaron. Corregir el
+ * campo lo oculta, y deshacer la corrección lo vuelve a mostrar.
+ */
+export const currentErrors = (
+  errors: readonly KapiQuestionnaireBuilderError[],
+  arrivedWith: KapiQuestionnaire,
+  now: KapiQuestionnaire
+): readonly KapiQuestionnaireBuilderError[] => {
+  if (errors.length === 0) return NO_ERRORS;
+  return errors.filter((error) => {
+    if (!isRecord(error)) return false;
+    const holder = holderOf(now, error);
+    if (holder === undefined) return false;
+    const before = holderOf(arrivedWith, error);
+    return before === holder || sameJson(valueOf(before, error), valueOf(holder, error));
+  });
+};
+
+/** Si una lista trae algún error que la anterior no tenía. */
+export const bringsNewErrors = (
+  errors: readonly KapiQuestionnaireBuilderError[],
+  before: readonly KapiQuestionnaireBuilderError[]
+): boolean => errors.some((error) => !before.some((old) => sameJson(old, error)));
+
+/** El primer error en el orden del cuestionario: el suyo, el de una sección, los de sus preguntas. */
+export const firstError = (
+  errors: readonly KapiQuestionnaireBuilderError[],
+  questionnaire: KapiQuestionnaire
+): KapiQuestionnaireBuilderError | undefined => {
+  const owners: (KapiBuilderOwner | null)[] = [null];
+  for (const section of sectionsOf(questionnaire)) {
+    if (!isRecord(section)) continue;
+    owners.push({ kind: "section", sectionId: section.id });
+    for (const question of questionsOf(section))
+      if (isRecord(question)) owners.push({ kind: "question", questionId: question.id });
+  }
+  for (const owner of owners) {
+    const found = errors.find((error) => isErrorOf(error, owner));
+    if (found !== undefined) return found;
+  }
+  return undefined;
+};
+
+/** Un problema de `validateQuestionnaire` por el campo donde está: `options[2].label` es `options`, 2. */
+export const issueField = (path: string): { field: string; index: number | null } => {
+  const field = /^[A-Za-z]*/.exec(path)?.[0] ?? "";
+  const index = /\[(\d+)\]/.exec(path)?.[1];
+  return { field, index: index === undefined ? null : Number(index) };
+};
+
+/** Cuántas cosas hay que corregir. Un campo con error de la app no se cuenta otra vez por lo que ya le falta. */
+export const countToFix = (
+  issues: readonly KapiFormSchemaIssue[],
+  errors: readonly KapiQuestionnaireBuilderError[]
+): number => {
+  const reported = new Set(errors.map((error) => error.field));
+  return errors.length + issues.filter((issue) => !reported.has(issueField(issue.path).field)).length;
+};
