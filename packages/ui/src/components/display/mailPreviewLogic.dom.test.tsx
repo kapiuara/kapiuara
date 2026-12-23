@@ -123,3 +123,84 @@ it("in simulated dark a blocked image is not inverted again, so its alternative 
   expect(css(false)).toContain('img[src^="data:" i]{filter:invert(1)');
   expect(css(true)).toContain("img,video{filter:invert(1)");
 });
+
+// jsdom does not let a control hide the members of its form, as browsers do: those were seen in Chrome.
+describe("buildMailDocument · names that hide the DOM", () => {
+  it.each([
+    "getAttribute",
+    "setAttribute",
+    "removeAttribute",
+    "attributes",
+    "hasAttribute",
+    "getAttributeNames"
+  ])("a control called %s does not break it nor keep what its form does", (name) => {
+    const { doc } = build(
+      `<form action="https://evil.example" target="_top" onsubmit="x()" href="https://evil.example"><input name="${name}"></form><p>Hola</p>`
+    );
+    const form = doc.querySelector("form")!;
+    const kept = Object.getOwnPropertyDescriptor(Element.prototype, "attributes")!.get!.call(form);
+    expect(Array.from(kept as NamedNodeMap, (attribute) => attribute.name).sort()).toEqual(["href", "title"]);
+    expect(doc.body.textContent).toContain("Hola");
+  });
+
+  it.each(["querySelectorAll", "querySelector", "head", "documentElement", "createElement", "body"])(
+    "an image or a form called %s does not hide the document",
+    (name) => {
+      const { doc } = build(`<img name="${name}"><form name="${name}"></form><p onclick="x()">Hola</p>`);
+      const find = (selector: string) => Document.prototype.querySelector.call(doc, selector);
+      expect(find("head > meta[http-equiv='Content-Security-Policy']")).not.toBeNull();
+      expect(find("p")!.outerHTML).toBe("<p>Hola</p>");
+    }
+  );
+});
+
+describe("buildMailDocument · cost", () => {
+  it.each([
+    ["spaces in a url", `p{background:url(${" ".repeat(200_000)}x)}`],
+    ["comments left open", "/*".repeat(100_000)],
+    ["many urls", "url( ".repeat(40_000)],
+    ["many imports", "@import ".repeat(25_000)],
+    ["many font faces", "@font-face{".repeat(20_000)]
+  ])("does not grow with the square of the size: %s", (_, css) => {
+    const from = performance.now();
+    build(`<style>${css}</style>`);
+    // The quadratic version took 41 s with this size.
+    expect(performance.now() - from).toBeLessThan(3000);
+  });
+});
+
+describe("buildMailDocument · unusual ways to ask for an image", () => {
+  it.each([
+    `<img src="http:evil.example/x.png">`,
+    `<img src="https:/evil.example/x.png">`,
+    `<img src="http:\\\\evil.example/x.png">`,
+    `<img src="\\\\evil.example/x.png">`,
+    `<img src="ht\ntps://evil.example/x.png">`,
+    `<img src=" \t//evil.example/x.png">`,
+    `<style>p{background:image-set("https://evil.example/x.png" 1x)}</style>`,
+    `<style>p{background:u\\72l(https://evil.example/x.png)}</style>`,
+    `<style>p{background:url(\\68 ttps://evil.example/x.png)}</style>`,
+    `<p style="background:image-set(/**/'//evil.example/x.png' 1x)">`
+  ])("sees %s", (html) => {
+    expect(build(html).hasRemoteImages).toBe(true);
+  });
+
+  it.each([
+    `<style>@import url(https://evil.example/x.css);p{color:red}</style>`,
+    `<style>@font-face{font-family:x;src:url(https://evil.example/x.woff2)}p{color:red}</style>`,
+    `<img src="data:image/png;base64,AAAA"><img src="cid:logo"><img src="/logo.png">`
+  ])("does not offer images when there are none: %s", (html) => {
+    expect(build(html).hasRemoteImages).toBe(false);
+  });
+
+  it("an address without protocol loads with https, also in the styles and in srcset", () => {
+    const { doc } = build(
+      `<img src="\\\\a.example/x.png" srcset="//a.example/1.png 1x, //a.example/2.png 2x"><p style="background:url('//a.example/3.png')">x</p>`,
+      { remoteImages: true }
+    );
+    const img = doc.querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("https://a.example/x.png");
+    expect(img.getAttribute("srcset")).toBe("https://a.example/1.png 1x, https://a.example/2.png 2x");
+    expect(doc.querySelector("p")!.getAttribute("style")).toContain("https://a.example/3.png");
+  });
+});

@@ -17,7 +17,7 @@ import {
 } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
-import { activeElementOf, docOf, winOf } from "../../hooks/ownerDocument";
+import { activeElementOf, computedStyleOf, docOf, winOf } from "../../hooks/ownerDocument";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiPopover } from "../overlays/KapiPopover";
@@ -202,6 +202,7 @@ export const KapiVariableText = ({
   classNames,
   ref,
   id,
+  dir,
   onFocus,
   onBlur,
   onKeyDown,
@@ -210,7 +211,9 @@ export const KapiVariableText = ({
   ...rest
 }: KapiVariableTextProps) => {
   const tx = useLabels("variableText", DEFAULT_VARIABLE_TEXT_LABELS, labels);
-  const [value, setValue, , resetValue] = useControllableState(valueProp, defaultValue ?? "", onChange);
+  const [text, setValue, , resetValue] = useControllableState(valueProp, defaultValue ?? "", onChange);
+  // Un `<input>` descarta los saltos de línea: las fichas se miden sobre lo mismo que muestra.
+  const value = multiline ? text : text.replace(/[\r\n]/g, "");
   const { invalid: ownInvalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   const own = useOwnField({
     id,
@@ -245,6 +248,15 @@ export const KapiVariableText = ({
   const triggerRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  /** Lo insertado al final de un renglón largo queda a la vista, con el cursor. */
+  const toEnd = useRef(false);
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    if (toEnd.current && field)
+      field.scrollLeft = (computedStyleOf(field)?.direction === "rtl" ? -1 : 1) * field.scrollWidth;
+    toEnd.current = false;
+  }, [value]);
   /** El cursor de un campo que nunca tuvo foco no dice nada: ahí se inserta al final. */
   const touched = useRef(false);
 
@@ -334,6 +346,7 @@ export const KapiVariableText = ({
       setNoRoom(true);
       return;
     }
+    toEnd.current = !multiline && end === el.value.length;
     typeInto(el, token, start, end);
   };
 
@@ -433,7 +446,7 @@ export const KapiVariableText = ({
           readOnly && "is-readonly"
         )}
       >
-        <div {...part("field")}>
+        <div {...part("field")} ref={fieldRef} dir={dir}>
           {/* El carácter de ancho cero le da alto al último renglón vacío, como en el campo. */}
           <div {...part("marks")} aria-hidden="true">
             <span>
