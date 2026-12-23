@@ -35,6 +35,13 @@ describe("errors from the app", () => {
     expect(currentErrors([OPTION], RICH, same)).toEqual([]);
   });
 
+  it("an error of a part that does not exist hides when its field changes", () => {
+    const unknown = { ...TITLE, field: "help", part: "nada" };
+    const fixed = updateQuestion(RICH, "uso", { help: "Otra" }).questionnaire;
+    expect(currentErrors([unknown], RICH, RICH)).toEqual([unknown]);
+    expect(currentErrors([unknown], RICH, fixed)).toEqual([]);
+  });
+
   it("ignores errors of something that does not exist", () => {
     expect(currentErrors([{ ...TITLE, questionId: "nada" }], RICH, RICH)).toEqual([]);
   });

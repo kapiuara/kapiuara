@@ -52,6 +52,17 @@ describe("KapiVariableText · plain text in and out", () => {
     expect(onChange).toHaveBeenLastCalledWith("Hola {{nombre}}!");
   });
 
+  it("in one line the chips sit on the text the input shows, without line breaks", () => {
+    renderKapi(<Text multiline={false} value={"Hola\n{{nombre}}"} />);
+    expect(field()).toHaveValue("Hola{{nombre}}");
+    expect(chips()[0]!.parentElement!.textContent).toBe("Hola{{nombre}}\u200b");
+  });
+
+  it("the direction reaches the text and its chips", () => {
+    renderKapi(<Text dir="rtl" value="{{nombre}}" />);
+    expect(field().closest("[dir='rtl']")).toContainElement(chips()[0]!);
+  });
+
   it("is a one-line input by default and a textarea with `multiline`", () => {
     const { rerender } = renderKapi(<Text multiline={false} />);
     expect(field().tagName).toBe("INPUT");

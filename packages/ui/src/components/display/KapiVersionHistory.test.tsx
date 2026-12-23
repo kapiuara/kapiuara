@@ -200,6 +200,22 @@ describe("KapiVersionHistory · restore", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("the question closes if that version becomes the current one or leaves the list", async () => {
+    const onRestore = vi.fn();
+    const { user, rerender } = renderKapi(<History onRestore={onRestore} />);
+    await user.click(button("Restaurar Versión 2"));
+    await screen.findByRole("dialog", { name: "¿Restaurar Versión 2?" });
+    rerender(<History onRestore={onRestore} currentId="v2" />);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    rerender(<History onRestore={onRestore} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(button("Restaurar Versión 1"));
+    await screen.findByRole("dialog", { name: "¿Restaurar Versión 1?" });
+    rerender(<History onRestore={onRestore} versions={VERSIONS.filter(({ id }) => id !== "v1")} />);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onRestore).not.toHaveBeenCalled();
+  });
+
   it("the focus does not fall on <body> when the restored one is now the current", async () => {
     const App = () => {
       const [currentId, setCurrentId] = useState("v3");

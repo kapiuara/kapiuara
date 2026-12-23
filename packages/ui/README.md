@@ -2974,6 +2974,10 @@ const faltan = missingVariables(texto, VARIABLES);
 - **Imágenes remotas:** apagadas por defecto, porque pueden ser un píxel de seguimiento. Si el correo las pide aparece un
   interruptor (`remoteImages`, `defaultRemoteImages`, `onRemoteImagesChange`). Las `data:` se ven siempre; las `cid:` y las
   de dirección relativa, nunca. Las fuentes remotas tampoco se cargan.
+- **Otro correo, otro `key`:** el permiso para cargar imágenes sigue puesto mientras cambia `html`, para poder editar con la
+  vista al lado. Si la pantalla pasa de un correo a otro, dale a cada uno su `key` y vuelve a preguntar.
+- **La política de la app también rige adentro:** un `srcdoc` hereda la suya. Con un `style-src` sin `'unsafe-inline'` el
+  correo se ve sin estilos, y `img-src` puede frenar las imágenes que la persona permitió.
 - **El modo oscuro es una simulación.** Si el correo trae reglas para `prefers-color-scheme: dark`, se aplican ésas; si no,
   se invierten los colores. Cada programa de correo hace lo suyo, y ninguno garantiza este resultado.
 - El iframe no se puede medir desde afuera: tiene un alto fijo y se desplaza adentro. En un ancho menor que 640px, la vista

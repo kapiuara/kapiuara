@@ -357,6 +357,14 @@ export function KapiVersionHistory<Id extends string = string>({
   };
   const close = () => setDialog((current) => current && { ...current, open: false });
 
+  // La lista cambió con la pregunta abierta: esa versión ya es la actual, o no está.
+  const outdated =
+    dialog?.kind === "restore" &&
+    dialog.open &&
+    !restoring.running &&
+    (dialog.version.id === currentId || !versions.some(({ id }) => id === dialog.version.id));
+  if (outdated) setDialog({ ...dialog, open: false });
+
   const restore = (version: KapiVersion<Id>) => {
     if (busy.current) return;
     busy.current = true;

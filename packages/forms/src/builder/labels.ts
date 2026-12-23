@@ -1,4 +1,6 @@
 // Los textos del armador. Español neutro, con tuteo. Un texto con números o nombres es una función.
+import { withLabels } from "@kapiuara/ui";
+import type { KapiLabelsOverride } from "@kapiuara/ui";
 import type { KapiFormOperator, KapiFormQuestionType, KapiFormSchemaIssueCode } from "../model";
 import type { KapiBuilderConditionTrouble } from "./conditionLogic";
 
@@ -268,6 +270,12 @@ export type KapiQuestionnaireBuilderLabels = {
   repeatList: string;
   /** Cómo nombrar al elemento en el título. */
   repeatHelp: string;
+  /** La opción que deja escribir el nombre de una lista que no está entre las conocidas. */
+  customList: string;
+  /** Rótulo de ese nombre. */
+  customListName: string;
+  /** Cómo tiene que ser: es también lo que se lee si no sirve. */
+  customListHelp: string;
   /** Interruptor: se puede saltear un elemento. */
   allowNotApplicable: string;
   /** Rótulo del texto de esa salida. */
@@ -280,6 +288,11 @@ export type KapiQuestionnaireBuilderLabels = {
    * la propiedad del modelo.
    */
   issue: (code: KapiFormSchemaIssueCode, detail: { field: string; position: number | null }) => string;
+
+  /** Cuánto va escrito, cerca del máximo. */
+  textLength: (length: number, max: number) => string;
+  /** Un texto que se pasó del máximo. `language` es el idioma del texto largo, si no es el que se edita. */
+  textTooLong: (length: number, max: number, language: string | null) => string;
 
   /** Título del estado sin secciones. */
   emptyTitle: string;
@@ -528,6 +541,9 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   repeat: "Repetir por cada elemento de una lista",
   repeatList: "Lista",
   repeatHelp: "Escribe {{element.label}} en el título para nombrar cada elemento.",
+  customList: "Otra lista",
+  customListName: "Nombre de la lista",
+  customListHelp: "Va en minúsculas, sin espacios ni tildes: letras, números y «_», hasta 40.",
   allowNotApplicable: "Se puede saltear un elemento",
   notApplicableLabel: "Texto para saltearlo",
 
@@ -543,6 +559,10 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
       return position === null ? "Revisa la condición." : `Revisa la condición ${position}.`;
     return ISSUES[code] ?? "Hay un dato que no se puede guardar así.";
   },
+
+  textLength: (length, max) => `${length} de ${max} caracteres`,
+  textTooLong: (length, max, language) =>
+    `${language === null ? "Tiene" : `${language}: tiene`} ${counted(length, "carácter", "caracteres")} y el máximo es ${max}.`,
 
   emptyTitle: "Todavía no hay preguntas",
   emptyDescription: "Empieza con una sección: cada una es un paso para quien responde.",
@@ -562,4 +582,35 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   previewDoneTitle: "Terminó la prueba",
   previewDoneDescription: "Las respuestas de la prueba no se guardaron.",
   previewExample: (position) => `Ejemplo ${position}`
+};
+
+type LabelTable = "types" | "operators" | "scalePresets" | "conditionProblems";
+
+/** Textos propios del armador: cada clave puede faltar, también dentro de una tabla. */
+export type KapiQuestionnaireBuilderLabelsOverride = KapiLabelsOverride<
+  Omit<KapiQuestionnaireBuilderLabels, LabelTable>
+> & {
+  /** Los tipos que cambian, y de cada uno, el nombre o la descripción. */
+  types?: { [T in KapiFormQuestionType]?: KapiLabelsOverride<KapiBuilderTypeLabel> | undefined } | undefined;
+} & {
+  [K in Exclude<LabelTable, "types">]?: KapiLabelsOverride<KapiQuestionnaireBuilderLabels[K]> | undefined;
+};
+
+/** Los textos por defecto con los de la app encima. */
+export const withBuilderLabels = (
+  labels: KapiQuestionnaireBuilderLabelsOverride | undefined
+): KapiQuestionnaireBuilderLabels => {
+  const defaults = DEFAULT_QUESTIONNAIRE_BUILDER_LABELS;
+  const { types, operators, scalePresets, conditionProblems, ...texts } = labels ?? {};
+  const named = Object.entries(defaults.types).map(([type, label]) => [
+    type,
+    withLabels(label, types?.[type as KapiFormQuestionType])
+  ]);
+  return {
+    ...withLabels<KapiQuestionnaireBuilderLabels>(defaults, texts),
+    types: Object.fromEntries(named) as KapiQuestionnaireBuilderLabels["types"],
+    operators: withLabels(defaults.operators, operators),
+    scalePresets: withLabels(defaults.scalePresets, scalePresets),
+    conditionProblems: withLabels(defaults.conditionProblems, conditionProblems)
+  };
 };

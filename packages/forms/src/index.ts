@@ -1,6 +1,12 @@
-// Barrel público: la lógica (lo mismo que `@kapiuara/forms/logic`) y el recorrido en React, que
-// dibuja un cuestionario con los controles de `@kapiuara/ui`.
-export * from "./logic";
+// Barrel público: la lógica, el recorrido y los resultados en React, con los controles de
+// `@kapiuara/ui`. El armador es otra entrada (`@kapiuara/forms/builder`): por eso no se reexporta
+// `./logic` entero, que trae además lo que un backend usa del armador.
+export * from "./model";
+export * from "./answerLogic";
+export * from "./evaluateLogic";
+export * from "./textLogic";
+export * from "./shuffleLogic";
+export * from "./schemaLogic";
 
 export { KapiQuestionnaireRunner } from "./runner/KapiQuestionnaireRunner";
 export type {
@@ -76,13 +82,3 @@ export type {
   KapiScaleResult,
   KapiTextResult
 } from "./results/types";
-export { KapiQuestionnaireBuilder } from "./builder/KapiQuestionnaireBuilder";
-export type {
-  KapiBuilderListOption,
-  KapiBuilderLocale,
-  KapiBuilderPreviewOptions,
-  KapiQuestionnaireBuilderProps
-} from "./builder/builderProps";
-export type { KapiBuilderTypeLabel, KapiQuestionnaireBuilderLabels } from "./builder/labels";
-export type { KapiBuilderProperty } from "./builder/propertiesLogic";
-export type { KapiBuilderConditionTrouble } from "./builder/conditionLogic";

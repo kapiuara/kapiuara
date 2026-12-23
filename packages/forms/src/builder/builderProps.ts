@@ -1,10 +1,10 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-import type { KapiLabelsOverride } from "@kapiuara/ui";
 import type { KapiFormListElement, KapiFormQuestionType, KapiQuestionnaire } from "../model";
 import type { KapiQuestionnaireRunnerProps } from "../runner/KapiQuestionnaireRunner";
 import type { KapiQuestionnaireBuilderError } from "./builderErrorsLogic";
-import type { KapiQuestionnaireBuilderLabels } from "./labels";
+import type { KapiQuestionnaireBuilderLabelsOverride } from "./labels";
 import type { KapiBuilderProperty } from "./propertiesLogic";
+import type { KapiBuilderMaxLengths } from "./textLimitsLogic";
 import type { KapiBuilderCreateId, KapiBuilderLocks } from "./types";
 
 /** Una lista de la app por la que se puede repetir una sección. */
@@ -28,7 +28,7 @@ export type KapiBuilderLocale = {
 /** Cómo se ve la vista previa: lo mismo que la app le pasa a su recorrido. */
 export type KapiBuilderPreviewOptions = Pick<
   KapiQuestionnaireRunnerProps,
-  "mode" | "questionSurface" | "renderQuestion" | "review" | "seed"
+  "cover" | "mode" | "questionSurface" | "renderQuestion" | "review" | "seed"
 > & {
   /** Textos propios del recorrido. */
   labels?: KapiQuestionnaireRunnerProps["labels"];
@@ -67,8 +67,25 @@ export type KapiQuestionnaireBuilderProps = Omit<
   readOnly?: boolean | undefined;
   /** Cuántas condiciones puede tener una regla. Sin valor, no hay máximo. */
   maxConditions?: number | undefined;
-  /** Las listas por las que se puede repetir una sección. Sin ninguna, no se ofrece repetir. */
+  /** Las listas por las que se puede repetir una sección. Sin ninguna, no se ofrece repetir (salvo con `allowCustomList`). */
   lists?: readonly KapiBuilderListOption[] | undefined;
+  /**
+   * Además de las de `lists`, se puede escribir el nombre de otra: una que sólo conoce el sistema que
+   * carga los datos.
+   * @default false
+   */
+  allowCustomList?: boolean | undefined;
+  /**
+   * El título del cuestionario se ve y no se cambia. Para no mostrarlo, `"questionnaire.title"` en
+   * `hiddenProperties`.
+   * @default false
+   */
+  readOnlyTitle?: boolean | undefined;
+  /**
+   * El largo máximo de cada clase de texto. No corta: lo que se pasa se conserva, su campo muestra
+   * el error y cuenta entre lo que hay que corregir.
+   */
+  maxLengths?: KapiBuilderMaxLengths | undefined;
   /** El idioma que se edita en los textos que tienen varios. Sin valor, el del `KapiLocaleProvider`, y sin él, `es`. */
   locale?: string | undefined;
   /** Con dos o más, el armador deja elegir en qué idioma se escribe. El primero es el de los textos simples. */
@@ -82,8 +99,8 @@ export type KapiQuestionnaireBuilderProps = Omit<
    * @default 2
    */
   sectionLevel?: 2 | 3 | 4 | 5 | undefined;
-  /** Textos propios. En los que son una tabla (`types`, `operators`) va la tabla entera. */
-  labels?: KapiLabelsOverride<KapiQuestionnaireBuilderLabels> | undefined;
+  /** Textos propios, por clave. En los que son una tabla (`types`, `operators`) alcanza con lo que cambia. */
+  labels?: KapiQuestionnaireBuilderLabelsOverride | undefined;
   /** Ref al elemento raíz. */
   ref?: Ref<HTMLElement> | undefined;
 };
