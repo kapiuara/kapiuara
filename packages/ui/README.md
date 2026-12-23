@@ -446,6 +446,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiNumberInput`** — Número que se escribe libre (importes, cantidades): coma o punto decimal, miles al salir del campo, sin flechas ni rueda, y selecciona todo al enfocar. Valor `number | null`. `decimals="auto"` conserva los decimales como se escribieron (sin ceros de relleno ni redondeo) y `clamp={false}` deja un número fuera de `min`/`max` como está, para mostrar el rango como error en vez de cambiar lo escrito. `align="start"` pone el número a la izquierda y `width` (`xs`…`full`, los anchos de `KapiField`) angosta sólo la caja, para una cantidad suelta en un formulario.
 - **`KapiMatrix`** — Grilla de preguntas: una fila por enunciado y una columna por opción, con una respuesta por fila o varias (`multiple`). Es una tabla real con radios o casillas nativos; en ancho angosto cada fila pasa a ser un bloque con sus opciones a la vista. `invalidRows` marca las filas que faltan. Cada columna acepta `description`, un texto bajo su rótulo (los extremos de una escala), que también se lee con cada opción; parte `columnDescription`.
 - **`KapiSettingsMatrix`** — Matriz de preferencias: filas (tipos de aviso) por columnas (canales), con un interruptor en cada celda. Filas por grupo con descripción, bloqueadas con su explicación o con un interruptor general, casillas para prender o apagar una columna o un grupo entero y celdas propias (`renderCell`). Ver «Matriz de preferencias».
+- **`KapiVariableText`** — Campo de texto con variables `{{nombre}}` dibujadas como fichas: se insertan desde una lista con buscador o escribiendo `{{`, y las desconocidas quedan marcadas. Entra y sale texto plano. Ver «Texto con variables».
 - **`KapiRepeater`** — Filas repetibles con totales: agregar y quitar filas con los mismos campos, foco y anuncios resueltos, y un pie alineado con su columna. Es la cáscara; los campos los dibuja `renderRow`.
 - **`KapiRepeaterCell`** — Celda de una fila de `KapiRepeater`: un campo cuyo rótulo es el de la columna.
 - **`KapiRepeaterTotal`** — Un total del pie de `KapiRepeater`, alineado con su columna cuando hay ancho.
@@ -607,6 +608,8 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
 - **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
 - **`KapiDiff`** — Diferencias entre dos textos, lado a lado o unificadas, con un **Myers propio** y sin dependencias. Muestra 3 líneas de contexto y resume el resto; `context={Infinity}` muestra todo.
+- **`KapiMailPreview`** — Vista previa de un correo: asunto, remitente y el HTML aislado, en ancho de escritorio o de celular, claro u oscuro, con su versión en texto. Ver «Vista previa de un correo».
+- **`KapiVersionHistory`** — Historial de versiones: quién, cuándo y qué cambió, con ver, comparar dos y restaurar con confirmación. Ver «Historial de versiones».
 - **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
 - **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
 - **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
@@ -2922,6 +2925,84 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 - `unblockHelp` reemplaza los pasos por defecto, que valen para cualquier navegador; `null` no muestra ninguno.
 - `loading` deja el botón ocupado con el foco; si el estado nuevo no tiene botón, el foco pasa al aviso.
 - El cambio de estado se anuncia como `status` y `error` como `alert`. Textos: clave `pushNotice`.
+
+## Texto con variables
+
+```tsx
+const VARIABLES: KapiVariable[] = [
+  { name: "nombre", label: "Nombre de la persona", group: "Persona", example: "Ana", required: true },
+  { name: "pedido", label: "Número de pedido", group: "Pedido", example: "1042" }
+];
+const faltan = missingVariables(texto, VARIABLES);
+
+<KapiVariableText
+  label="Mensaje"
+  multiline // sin esto es de un renglón, para un asunto
+  variables={VARIABLES}
+  value={texto} // "Hola {{nombre}}"
+  onChange={setTexto}
+  error={faltan.length > 0 && `Falta: ${faltan.map((v) => v.label).join(", ")}`}
+/>;
+```
+
+- La ficha muestra el nombre entre llaves, el mismo texto que se edita. El rótulo se ve en la lista y bajo el campo.
+- Escribir `{{` abre la lista y filtra con lo que sigue: flechas, Enter y Escape. El botón la abre con un buscador e
+  inserta donde estaba el cursor.
+- `{{ nombre }}`, con espacios, también se reconoce. El nombre se compara con mayúsculas.
+- Una desconocida lleva contorno punteado y un aviso atado al campo; no lo marca inválido. Eso, y qué hacer con
+  una obligatoria que falta, lo decide la app con `error` (`unknownVariables`, `missingVariables`).
+- `fillVariables(texto, VARIABLES, valores?)` arma una vista previa con los ejemplos. Devuelve texto plano: para
+  ponerlo en un HTML hay que escaparlo.
+- Con `maxLength`, una variable que no entra completa no se inserta. Textos: clave `variableText`.
+
+## Vista previa de un correo
+
+```tsx
+<KapiMailPreview
+  subject="Tu pedido está listo"
+  sender="Tienda <avisos@tienda.example>"
+  html={html} // documento entero o fragmento
+  text={texto} // opcional: la alternativa en texto plano
+  loading={armando}
+/>
+```
+
+- **Aislado:** el HTML se trata como hostil. Va en un iframe con `sandbox=""`, sin scripts ni acceso a la app, y con una
+  política que no deja pedir nada a la red. Los enlaces se ven, dicen su destino al pasar el puntero y no llevan a ningún
+  lado. Se quitan `svg`, `math`, formularios activos, hojas de estilo externas y marcos.
+- **Imágenes remotas:** apagadas por defecto, porque pueden ser un píxel de seguimiento. Si el correo las pide aparece un
+  interruptor (`remoteImages`, `defaultRemoteImages`, `onRemoteImagesChange`). Las `data:` se ven siempre; las `cid:` y las
+  de dirección relativa, nunca. Las fuentes remotas tampoco se cargan.
+- **Otro correo, otro `key`:** el permiso para cargar imágenes sigue puesto mientras cambia `html`, para poder editar con la
+  vista al lado. Si la pantalla pasa de un correo a otro, dale a cada uno su `key` y vuelve a preguntar.
+- **La política de la app también rige adentro:** un `srcdoc` hereda la suya. Con un `style-src` sin `'unsafe-inline'` el
+  correo se ve sin estilos, y `img-src` puede frenar las imágenes que la persona permitió.
+- **El modo oscuro es una simulación.** Si el correo trae reglas para `prefers-color-scheme: dark`, se aplican ésas; si no,
+  se invierten los colores. Cada programa de correo hace lo suyo, y ninguno garantiza este resultado.
+- El iframe no se puede medir desde afuera: tiene un alto fijo y se desplaza adentro. En un ancho menor que 640px, la vista
+  de escritorio se desplaza de costado.
+- Cada cambio de `html` vuelve a armar el iframe: mientras se escribe, conviene esperar una pausa. Textos: clave
+  `mailPreview`.
+
+## Historial de versiones
+
+```tsx
+<KapiVersionHistory
+  versions={versiones} // de la más nueva a la más vieja: { id, label, author, date, note }
+  currentId={actual}
+  loadText={(version, { signal }) => pedirTexto(version.id, signal)}
+  renderVersion={(version, texto) => <KapiMailPreview html={texto} />} // opcional
+  onRestore={(version) => restaurar(version.id)} // si la promesa falla, el diálogo queda abierto con el motivo
+  onLoadMore={cargarMas}
+  hasMore={quedan}
+  loadingMore={cargando}
+/>
+```
+
+- «Comparar» arranca contra la actual (o la anterior, si es la actual) y deja elegir las dos entre las cargadas.
+- Sin `loadText` no hay «Ver» ni «Comparar»; sin `onRestore` no hay «Restaurar». La actual no se restaura.
+- El mensaje de un fallo es el del `Error`; sin mensaje, `labels.restoreError`.
+- `loading`, `error`, `onRetry` y `emptyMessage`, como en `KapiNotificationList`. Textos: clave `versionHistory`.
 
 ## Pasos de un circuito
 

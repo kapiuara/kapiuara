@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -154,5 +157,17 @@ describe("KapiTextarea autosize", () => {
         restore();
       }
     });
+  });
+});
+
+// `:where()`: the chat composer sizes its own box and must win.
+// jsdom applies no CSS: the heights were measured in Chrome (42 px with a mouse, 44 px on touch).
+describe("KapiTextarea.css", () => {
+  it("one row asks for the height of a control, not for the 64 px of a box", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(join(here, "KapiTextarea.css"), "utf8");
+    expect(css).toMatch(
+      /textarea\.kapi-textarea:where\(\[rows="1"\]\)\s*\{\s*min-height: var\(--kapi-ctl-h\);/
+    );
   });
 });

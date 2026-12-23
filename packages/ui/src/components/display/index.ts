@@ -128,3 +128,19 @@ export { KapiHeadingAnchor, DEFAULT_HEADING_ANCHOR_LABELS } from "./KapiHeadingA
 export type { KapiHeadingAnchorLabels, KapiHeadingAnchorProps } from "./KapiHeadingAnchor";
 export { KapiPdfPage } from "./KapiPdfPage";
 export type { KapiPdfPageProps } from "./KapiPdfPage";
+export { KapiMailPreview, DEFAULT_MAIL_PREVIEW_LABELS } from "./KapiMailPreview";
+export type {
+  KapiMailPreviewClassNames,
+  KapiMailPreviewDevice,
+  KapiMailPreviewFormat,
+  KapiMailPreviewLabels,
+  KapiMailPreviewProps,
+  KapiMailPreviewScheme
+} from "./KapiMailPreview";
+export { KapiVersionHistory, DEFAULT_VERSION_HISTORY_LABELS } from "./KapiVersionHistory";
+export type {
+  KapiVersion,
+  KapiVersionHistoryClassNames,
+  KapiVersionHistoryLabels,
+  KapiVersionHistoryProps
+} from "./KapiVersionHistory";

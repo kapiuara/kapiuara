@@ -1,4 +1,4 @@
-import { act, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
@@ -82,6 +82,9 @@ import { KapiErrorSummary } from "./feedback/KapiErrorSummary";
 import { KapiSaveStatus } from "./feedback/KapiSaveStatus";
 import { KapiMatrix } from "./inputs/KapiMatrix";
 import { KapiSettingsMatrix } from "./inputs/KapiSettingsMatrix";
+import { KapiVariableText } from "./inputs/KapiVariableText";
+import { KapiMailPreview } from "./display/KapiMailPreview";
+import { KapiVersionHistory } from "./display/KapiVersionHistory";
 import { KapiPushNotice } from "./feedback/KapiPushNotice";
 import { KapiRankList } from "./inputs/KapiRankList";
 import { KapiConstantSum } from "./inputs/KapiConstantSum";
@@ -2273,6 +2276,87 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       }
     ]
   }),
+  variableText: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiVariableText
+            aria-label="Asunto"
+            variables={[{ name: "a", label: "Nombre", group: "Persona", example: "Ana", required: true }]}
+            defaultValue="{{a}} {{b}}"
+            classNames={m}
+          />
+        ),
+        after: async ({ user, findByRole }) => {
+          await user.click(await findByRole("button", { name: "Insertar variable" }));
+          await findByRole("listbox");
+        }
+      },
+      {
+        ui: <KapiVariableText aria-label="Asunto" variables={[]} classNames={m} />,
+        after: async ({ user, findByRole }) => {
+          await user.click(await findByRole("button", { name: "Insertar variable" }));
+          await screen.findByText("Sin resultados");
+        }
+      }
+    ]
+  }),
+  mailPreview: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiMailPreview
+            html='<img src="https://a.example/x.png">'
+            subject="Hola"
+            sender="Tienda"
+            scheme="dark"
+            classNames={m}
+          />
+        ),
+        // axe entra en cada iframe visible, y jsdom no le da una ventana al que está aislado.
+        after: ({ container }) => {
+          container.querySelector("iframe")!.hidden = true;
+        }
+      },
+      { ui: <KapiMailPreview text="Hola" classNames={m} /> },
+      { ui: <KapiMailPreview text="Hola" loading classNames={m} /> }
+    ]
+  }),
+  versionHistory: (m) => {
+    const props = {
+      versions: [
+        { id: "2", label: "Versión 2", author: "Ana", note: "Cambió el asunto" },
+        { id: "1", label: "Versión 1", author: "Luis" }
+      ],
+      currentId: "2",
+      loadText: () => "Hola",
+      onLoadMore: () => {},
+      classNames: m
+    };
+    // Los diálogos van a la primera raíz `.kapi`: se saca la que dejó vacía el render anterior.
+    const clean = () => document.querySelectorAll(".kapi:empty").forEach((el) => el.remove());
+    return {
+      renders: [
+        { ui: <KapiVersionHistory versions={[]} loading classNames={m} /> },
+        {
+          ui: <KapiVersionHistory {...props} />,
+          after: async ({ user }) => {
+            clean();
+            await user.click(screen.getByRole("button", { name: "Ver Versión 1" }));
+            await screen.findByText("Hola");
+          }
+        },
+        {
+          ui: <KapiVersionHistory {...props} />,
+          after: async ({ user }) => {
+            clean();
+            await user.click(screen.getByRole("button", { name: "Comparar Versión 1" }));
+            await screen.findByRole("combobox", { name: "Antes" });
+          }
+        }
+      ]
+    };
+  },
   pushNotice: (m) => ({
     renders: [{ ui: <KapiPushNotice status="blocked" error="Sin conexión." classNames={m} /> }]
   }),

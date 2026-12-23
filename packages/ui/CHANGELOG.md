@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.58.0 — 2026-12-23
+
+Lo agregado no cambia nada de lo que existe. Lo único que se ve distinto sin tocar código está en «Cambiado».
+
+### Agregado
+
+- **`KapiVariableText`**: campo de texto, de un renglón o con `multiline`, con variables `{{nombre}}` dibujadas como fichas. Entra y sale texto plano. Se insertan desde un botón con buscador o escribiendo `{{`, agrupadas (`KapiVariable`: `name`, `label`, `group`, `example`, `required`). Marca las desconocidas con un contorno y un aviso. Es un campo nativo: deshacer, acentos, pegar y selección son los del navegador. Textos en la clave `variableText` (`DEFAULT_VARIABLE_TEXT_LABELS`). Tipos `KapiVariableTextProps`, `KapiVariableTextLabels` y `KapiVariableTextClassNames`.
+- **`missingVariables`**, **`unknownVariables`** y **`fillVariables`**, también en `@kapiuara/ui/logic`: las obligatorias que faltan en un texto, las que no están en la lista, y el texto completado con los ejemplos o con valores propios.
+- **`KapiMailPreview`**: vista previa de un correo con asunto y remitente, en ancho de escritorio o de celular (`device`), claro u oscuro (`scheme`), y su alternativa en texto (`text`, `format`). El HTML va en un iframe sin scripts, sin acceso a la app y sin navegación. Las imágenes remotas no se cargan hasta pedirlas (`remoteImages`). Textos en la clave `mailPreview` (`DEFAULT_MAIL_PREVIEW_LABELS`). Tipos `KapiMailPreviewProps`, `KapiMailPreviewDevice`, `KapiMailPreviewScheme`, `KapiMailPreviewFormat`, `KapiMailPreviewLabels` y `KapiMailPreviewClassNames`.
+- **`KapiVersionHistory`**: historial de versiones (`KapiVersion`) con quién, cuándo, nota y la actual (`currentId`); ver una y comparar dos con `KapiDiff` (`loadText`, `renderVersion`), y restaurar con confirmación (`onRestore`), con el fallo dentro del diálogo. «Cargar más», carga, vacío y error. Textos en la clave `versionHistory` (`DEFAULT_VERSION_HISTORY_LABELS`). Tipos `KapiVersionHistoryProps`, `KapiVersionHistoryLabels` y `KapiVersionHistoryClassNames`.
+
+### Cambiado
+
+- Un `KapiTextarea` con `rows={1}` mide lo que un control, en lugar de 64 px.
+
 ## 2.57.0 — 2026-12-23
 
 Todo es aditivo.

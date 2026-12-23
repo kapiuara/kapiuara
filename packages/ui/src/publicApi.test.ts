@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (220)
+  // Componentes, contextos y constantes con prefijo Kapi (223)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -63,6 +63,9 @@ const PUBLIC_RUNTIME_API = [
   "KapiMatrix",
   "KapiSettingsMatrix",
   "KapiPushNotice",
+  "KapiVariableText",
+  "KapiMailPreview",
+  "KapiVersionHistory",
   "KapiRankList",
   "KapiSaveStatus",
   "KapiErrorSummary",
@@ -286,7 +289,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (112)
+  // Textos y valores por defecto (115)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -294,6 +297,9 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_MATRIX_LABELS",
   "DEFAULT_SETTINGS_MATRIX_LABELS",
   "DEFAULT_PUSH_NOTICE_LABELS",
+  "DEFAULT_VARIABLE_TEXT_LABELS",
+  "DEFAULT_MAIL_PREVIEW_LABELS",
+  "DEFAULT_VERSION_HISTORY_LABELS",
   "DEFAULT_RANK_LIST_LABELS",
   "DEFAULT_SAVE_STATUS_LABELS",
   "DEFAULT_ERROR_SUMMARY_LABELS",
@@ -434,10 +440,13 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (114)
+  // Helpers y lógica pura (117)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
+  "fillVariables",
+  "missingVariables",
+  "unknownVariables",
   "rankedIds",
   "validateConstantSum",
   "pivotData",
@@ -606,7 +615,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (937)
+  // Tipos y componentes con prefijo Kapi (951)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -662,6 +671,20 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPushNoticeLabels",
   "KapiPushNoticeProps",
   "KapiPushNoticeStatus",
+  "KapiVariable",
+  "KapiVariableTextClassNames",
+  "KapiVariableTextLabels",
+  "KapiVariableTextProps",
+  "KapiMailPreviewClassNames",
+  "KapiMailPreviewDevice",
+  "KapiMailPreviewFormat",
+  "KapiMailPreviewLabels",
+  "KapiMailPreviewProps",
+  "KapiMailPreviewScheme",
+  "KapiVersion",
+  "KapiVersionHistoryClassNames",
+  "KapiVersionHistoryLabels",
+  "KapiVersionHistoryProps",
   "KapiSettingsMatrixCell",
   "KapiSettingsMatrixCellId",
   "KapiSettingsMatrixChange",

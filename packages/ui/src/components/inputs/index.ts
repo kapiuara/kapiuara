@@ -288,6 +288,14 @@ export type {
   KapiSettingsMatrixTitleElement,
   KapiSettingsMatrixValue
 } from "./KapiSettingsMatrix";
+export { KapiVariableText, DEFAULT_VARIABLE_TEXT_LABELS } from "./KapiVariableText";
+export type {
+  KapiVariable,
+  KapiVariableTextClassNames,
+  KapiVariableTextLabels,
+  KapiVariableTextProps
+} from "./KapiVariableText";
+export { fillVariables, missingVariables, unknownVariables } from "./variableTextLogic";
 export { KapiRankList, DEFAULT_RANK_LIST_LABELS } from "./KapiRankList";
 export type {
   KapiRankListClassNames,
