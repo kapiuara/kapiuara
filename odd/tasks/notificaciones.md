@@ -18,7 +18,7 @@ Shape rules for all: controlled, no transport, no storage, no institution or pro
 
 ## Tasks
 
-- [x] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0
+- [x] N1 item, inbox and bell: S1–S3 — delegated (context backstop) — ui 2.56.0 — PR 259
 - [ ] N2 settings matrix and push notice: S4, S5 — ui 2.57.0
 - [ ] N3 variables, mail preview and version history: S6–S8 — ui 2.58.0
 - [ ] N4 block editor: S9 — ui 2.59.0
