@@ -23,6 +23,16 @@ export const openRoute = async (
     localStorage.setItem("kapi:theme", t);
     localStorage.setItem("kapi:motion", "reduced");
   }, theme);
+  // Un `iframe` va en su propia capa desde el principio. Sin esto Chromium decide en cada carga si lo
+  // que tiene al lado comparte capa con él, y lo que cae en un píxel fraccionario se suaviza de dos
+  // maneras: `light-inputs-editor-bloques` oscilaba por 2 píxeles (33 y 17 de 50 cargas; con esto, 50
+  // de 50). Tiene que ir antes de cargar: puesto después sigue oscilando. Va en la prueba y no en el
+  // componente porque es estabilidad de la foto, no algo que se vea.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("iframe { will-change: transform; }");
+    document.adoptedStyleSheets = [sheet];
+  });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   // `domcontentloaded` y no el `load` por defecto, que es «terminaron TODOS los subrecursos».
   // Esa espera no agrega ninguna garantía que las de abajo no den ya —tema aplicado, `main`
