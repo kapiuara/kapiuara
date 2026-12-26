@@ -69,10 +69,9 @@ Conviene nombrarlas porque son lo que hay que repetir, no lo que hay que trabar.
 - **Sombras violetas en claro, negro neutro en oscuro.** Es la decisión más inusual del sistema:
   casi todos usan sombras negras o grises en los dos esquemas. **Ojo con el paso de más que es fácil
   dar acá** —se dio en una versión previa de este documento—: que sea inusual no la vuelve la firma
-  de cada sistema. El violeta está escrito a mano en el token y no sigue al acento, así que es un
-  gris frío constante, y a la opacidad de `--kapi-shadow-card` (6%) no se percibe como violeta. Lo
-  distintivo es el ESQUEMA (teñida en claro, neutra en oscuro), no el tono. Ver `docs/pendientes.md`
-  punto 6, que propone derivarlas de `--kapi-ink` para que el tinte acompañe al marco.
+  de cada sistema. No sigue al acento sino a la tinta del marco (`--kapi-ink`, ver `CLAUDE.md`), y a la
+  opacidad de `--kapi-shadow-card` (6%) no se percibe como un color. Lo distintivo es el ESQUEMA
+  (teñida en claro, neutra en oscuro), no el tono.
 - **Una sombra con nombre por receta** (`--kapi-shadow-card`, `-dialog`, `-fab`…) en vez de una
   escala genérica. Una pantalla que usa la receta correcta se parece a las demás sin esfuerzo.
 - **La escala de radios** con `--kapi-radius` = 16px, y las formas derivadas.
