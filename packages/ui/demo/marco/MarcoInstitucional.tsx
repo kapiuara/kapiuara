@@ -287,7 +287,7 @@ const MarcoBiblioteca = ({ sistema, tema }: { sistema: MarcoSistema; tema: strin
       storageNamespace="marco-demo"
       rail={
         <KapiRail
-          brand={<Landmark size={20} aria-hidden="true" />}
+          brand={<Landmark size={20} role="img" aria-label={sistema.nombre} />}
           items={SECCIONES_BIBLIOTECA}
           activeId={actual}
           onSelect={setActual}
