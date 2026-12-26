@@ -7,12 +7,15 @@ import {
   KapiButton,
   KapiCluster,
   KapiNav,
+  KapiRail,
   KapiRoot,
   KapiText,
   type KapiAccentName,
   type KapiAccentSetting,
+  type KapiRailAccent,
   type KapiTheme
 } from "@kapiuara/ui";
+import { BookOpen, CalendarDays, Users } from "lucide-react";
 import { INSTITUCION_DEMO } from "../marco/institucion";
 import { SISTEMAS } from "../marco/sistemas";
 import { DemoCard } from "./DemoCard";
@@ -29,6 +32,13 @@ const SECCIONES = [
   { id: "ayuda", label: "Ayuda", href: "#" }
 ];
 
+const FORMAS_DEL_RAIL: KapiRailAccent[] = ["none", "stripe", "tonal"];
+const SECCIONES_RAIL = [
+  { id: "catalogo", label: "Catálogo", icon: <BookOpen size={21} /> },
+  { id: "agenda", label: "Agenda", icon: <CalendarDays size={21} /> },
+  { id: "socios", label: "Socios", icon: <Users size={21} />, pinned: "end" as const }
+];
+
 const Escudo = () => <span className="demo-marco__escudo" aria-hidden="true" />;
 
 export const MarcoInstitucionalDemo = () => (
@@ -36,7 +46,7 @@ export const MarcoInstitucionalDemo = () => (
     title="Marco institucional"
     subtitle="Lo común de la institución (estructura, tipografía, radios, neutros, barra superior y lugar del escudo) y lo propio de cada sistema: su color y la navegación que le resulte cómoda."
   >
-    <DemoCard title="Cuatro sistemas, un marco">
+    <DemoCard title="Cinco sistemas, un marco">
       <p className="kapi-muted" style={{ marginTop: 0 }}>
         La raíz lleva <code className="kapi-code">institution</code> (un preset que escribe la app: acá, una
         universidad inventada) y el color del sistema en <code className="kapi-code">accent</code>. Cada uno
@@ -72,6 +82,36 @@ export const MarcoInstitucionalDemo = () => (
             <KapiAppBar brand={<Escudo />} title={accent} accent="stripe" compact={false} />
           </KapiRoot>
         ))}
+      </div>
+    </DemoCard>
+
+    <DemoCard title="El color en el rail">
+      <KapiText muted>
+        Un sistema sin barra superior lleva su color en el rail, con las mismas formas:{" "}
+        <code className="kapi-code">accent=&quot;stripe&quot;</code> dibuja una franja en el borde y{" "}
+        <code className="kapi-code">accent=&quot;tonal&quot;</code> tiñe el fondo. En el celular el rail es la
+        barra inferior y la franja va arriba.
+      </KapiText>
+      <div className="demo-marco__muestras">
+        {ESQUEMAS.flatMap((theme) =>
+          FORMAS_DEL_RAIL.map((forma) => (
+            <KapiRoot
+              key={`${theme}-${forma}`}
+              institution={INSTITUCION_DEMO}
+              accent="green"
+              theme={theme}
+              className="demo-marco__muestra"
+            >
+              <KapiRail
+                aria-label={`Rail ${forma} · ${theme}`}
+                brand="B"
+                items={SECCIONES_RAIL}
+                activeId="catalogo"
+                accent={forma}
+              />
+            </KapiRoot>
+          ))
+        )}
       </div>
     </DemoCard>
 

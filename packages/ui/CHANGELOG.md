@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 2.60.0 — 2026-12-26
+
+Lo agregado no cambia nada de lo que existe: sin `accent`, el rail queda como estaba.
+
+### Agregado
+
+- **`KapiRail accent`** (también en `KapiNavRail`): el color del sistema en el rail, para reconocer en qué sistema estás cuando el marco no tiene barra superior. `"stripe"` dibuja una franja en el borde de inicio, y arriba en la barra inferior del celular; `"tonal"` tiñe el fondo y pasa el ítem activo al color de la tarjeta. Sale del `accent` de la raíz, como en `KapiAppBar`. Variables `--kapi-rail-accent`, `--kapi-rail-accent-size` y `--kapi-rail-tonal-bg`. Tipo `KapiRailAccent`.
+
 ## 2.59.0 — 2026-12-23
 
 Lo agregado no cambia nada de lo que existe. Lo único que se ve distinto sin tocar código está en «Cambiado».

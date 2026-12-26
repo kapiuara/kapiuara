@@ -27,7 +27,10 @@ import {
   KapiNavPanel,
   KapiNotificationBell,
   KapiPageHeader,
+  KapiRail,
+  KapiRailAccount,
   KapiRoot,
+  KapiShell,
   KapiSkipLink,
   useKapiNav,
   useKapiTheme,
@@ -38,7 +41,7 @@ import { INSTITUCION_DEMO } from "./institucion";
 import { SISTEMAS, type MarcoSistema } from "./sistemas";
 
 /*
- * «Marco institucional» a pantalla completa: el mismo marco para cuatro sistemas de una institución,
+ * «Marco institucional» a pantalla completa: el mismo marco para cinco sistemas de una institución,
  * cada uno con su color y su forma de navegar. Se abre con `?marco=<sistema>` (y `&tema=dark`);
  * `main.tsx` lo monta en lugar del catálogo, porque el marco ES la página y la barra inferior mira
  * el ancho de la ventana.
@@ -266,9 +269,43 @@ const MarcoDigesto = ({ sistema }: { sistema: MarcoSistema }) => {
   );
 };
 
+const SECCIONES_BIBLIOTECA = [
+  { id: "catalogo", label: "Catálogo", icon: <BookOpen size={21} /> },
+  { id: "prestamos", label: "Préstamos", icon: <FileText size={21} />, badge: 3, badgeLabel: "3 por vencer" },
+  { id: "agenda", label: "Agenda", icon: <CalendarDays size={21} /> },
+  { id: "socios", label: "Socios", icon: <Users size={21} /> }
+];
+
+/** Sin barra superior: la cáscara es la raíz y el color del sistema va en el rail. */
+const MarcoBiblioteca = ({ sistema, tema }: { sistema: MarcoSistema; tema: string | null }) => {
+  const [actual, setActual] = useState("catalogo");
+  const titulo = SECCIONES_BIBLIOTECA.find((s) => s.id === actual)?.label ?? "Catálogo";
+  return (
+    <KapiShell
+      institution={INSTITUCION_DEMO}
+      accent={sistema.accent}
+      storageNamespace="marco-demo"
+      rail={
+        <KapiRail
+          brand={<Landmark size={20} aria-hidden="true" />}
+          items={SECCIONES_BIBLIOTECA}
+          activeId={actual}
+          onSelect={setActual}
+          accent={sistema.rail}
+          footer={<KapiRailAccount user={USUARIO} open={false} onClick={() => undefined} />}
+        />
+      }
+    >
+      <TemaInicial tema={tema} />
+      <Pagina sistema={sistema} titulo={titulo} />
+    </KapiShell>
+  );
+};
+
 /** La pantalla entera de un sistema, con su raíz: institución común y el color propio. */
 export const MarcoInstitucional = ({ id, tema }: { id: string; tema: string | null }) => {
   const sistema = SISTEMAS.find((s) => s.id === id) ?? SISTEMAS[0]!;
+  if (sistema.forma === "rail") return <MarcoBiblioteca sistema={sistema} tema={tema} />;
   return (
     <KapiRoot fullscreen institution={INSTITUCION_DEMO} accent={sistema.accent} storageNamespace="marco-demo">
       <TemaInicial tema={tema} />

@@ -1664,6 +1664,10 @@ elige la navegación que le resulte cómoda.
   opcional en `nav`, herramientas en `actions` (`KapiNotificationBell`, `KapiAppLauncher`) y la cuenta en
   `account` (`KapiAccountButton`, con el menú anclado). `accent="stripe"` (franja) o `"tonal"` (fondo en
   tono) le pone el color del sistema; `maxWidth` acepta la misma escala que `contentWidth`.
+- **Sin barra superior**, el color del sistema va en el rail: `KapiRail` y `KapiNavRail` aceptan el mismo
+  `accent`. `"stripe"` es una franja en el borde (arriba en la barra inferior del celular) y `"tonal"` tiñe
+  el fondo. Con barra superior alcanza con el de ella. Se ajustan con `--kapi-rail-accent`,
+  `--kapi-rail-accent-size` y `--kapi-rail-tonal-bg`.
 
 ```tsx
 <KapiRoot fullscreen institution={MI_INSTITUCION} accent="teal">
@@ -1688,14 +1692,15 @@ elige la navegación que le resulte cómoda.
 ```
 
 Las combinaciones que se pueden armar, y que el demo muestra a pantalla completa (`?marco=portal`,
-`gestion`, `digesto`, `tramites`; vista «Estructura › Marco institucional»):
+`gestion`, `digesto`, `tramites`, `biblioteca`; vista «Estructura › Marco institucional»):
 
-| Sistema  | Arriba                | Al costado                                                       | Abajo (celular)            | Columna                     |
-| -------- | --------------------- | ---------------------------------------------------------------- | -------------------------- | --------------------------- |
-| Portal   | barra con secciones   | —                                                                | pestañas (`KapiBottomNav`) | `lg`, alineada con la barra |
-| Gestión  | barra con módulos     | `KapiNavPanel` (cajón en el celular)                             | módulos                    | `full`                      |
-| Digesto  | barra                 | `KapiNavPanel collapsedMode="mini"` (se pliega a tira de íconos) | —                          | `md`                        |
-| Trámites | barra, sin navegación | —                                                                | —                          | `md`                        |
+| Sistema    | Arriba                | Al costado                                                       | Abajo (celular)            | Columna                     |
+| ---------- | --------------------- | ---------------------------------------------------------------- | -------------------------- | --------------------------- |
+| Portal     | barra con secciones   | —                                                                | pestañas (`KapiBottomNav`) | `lg`, alineada con la barra |
+| Gestión    | barra con módulos     | `KapiNavPanel` (cajón en el celular)                             | módulos                    | `full`                      |
+| Digesto    | barra                 | `KapiNavPanel collapsedMode="mini"` (se pliega a tira de íconos) | —                          | `md`                        |
+| Trámites   | barra, sin navegación | —                                                                | —                          | `md`                        |
+| Biblioteca | —                     | `KapiRail` con `accent`                                          | el mismo rail              | `full`                      |
 
 En el celular la barra se compacta sola (`compact="auto"`: queda el escudo, las herramientas y el avatar)
 y su `nav` se esconde: si el sistema la necesita ahí, va en `bottomNav`. El lateral pasa a cajón, que se

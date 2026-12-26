@@ -617,7 +617,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (960)
+  // Tipos y componentes con prefijo Kapi (961)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1569,6 +1569,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiInstitutionColors",
   "KapiInstitutionPreset",
   "KapiAppBarAccent",
+  "KapiRailAccent",
   "KapiContentWidth",
   "KapiWidthName",
   "KapiControlSize",

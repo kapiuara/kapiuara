@@ -289,6 +289,53 @@
     transform: scale(0.95);
   }
 }
+
+/* El color del sistema (`accent`), como en `KapiAppBar`: una franja, que es una capa y no un borde (no
+   corre nada), o el fondo en tono. Teñido, el rail queda del color que tenía el ítem activo: el activo
+   pasa al de la tarjeta, y los demás a una tinta más firme para leerse sobre el tinte. */
+.kapi {
+  .kapi-rail[data-accent="stripe"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    width: var(--kapi-rail-accent-size, 3px);
+    background: var(--kapi-rail-accent, var(--kapi-mark));
+    pointer-events: none;
+  }
+  .kapi-rail[data-accent="tonal"] {
+    border-color: var(--kapi-primary-border);
+    background: var(--kapi-rail-tonal-bg, var(--kapi-primary-soft));
+  }
+  .kapi-rail[data-accent="tonal"] :is(.kapi-rail__item, .kapi-rail__more > .kapi-btn) {
+    color: var(--kapi-ink-2);
+  }
+  .kapi-rail[data-accent="tonal"]
+    :is(.kapi-rail__item--on, .kapi-rail__item--account, .kapi-rail__more--on > .kapi-btn) {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-rail[data-accent="tonal"]
+    :is(
+      .kapi-rail__indicator,
+      .kapi-rail__start .kapi-rail__item--on,
+      .kapi-rail__end .kapi-rail__item--on,
+      .kapi-rail__item--account
+    ) {
+    background: var(--kapi-card);
+  }
+  .kapi-rail[data-accent="tonal"] .kapi-rail__sep {
+    background: var(--kapi-primary-border);
+  }
+
+  @media (max-width: 768px) {
+    .kapi-rail[data-accent="stripe"]::before {
+      inset: 0 0 auto;
+      width: auto;
+      height: var(--kapi-rail-accent-size, 3px);
+    }
+  }
+}
 /* El ícono de un ítem del rail dentro del menú «Más»: el mismo nodo de la barra, llevado al tamaño de
    un ícono de menú (16px) sin importar con qué tamaño lo dibujó la app. */
 .kapi .kapi-rail__more-icon {
