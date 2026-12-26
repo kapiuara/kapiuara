@@ -46,6 +46,9 @@ describe("KapiRail accent", () => {
     setMediaMatches(() => true);
     const { container } = renderKapi(<KapiRail items={items} accent="stripe" />);
     expect(railOf(container).getAttribute("data-accent")).toBe("stripe");
+    // There the stripe runs along the top edge, the one that faces the content.
+    const phone = css.slice(css.lastIndexOf("@media (max-width: 768px)"));
+    expect(phone).toMatch(/\[data-accent="stripe"\]::before \{\s*inset: 0 0 auto;\s*width: auto;/);
   });
 
   it("reaches the rail drawn from a navigation tree", () => {
