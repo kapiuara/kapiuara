@@ -304,7 +304,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const { controlId, helpId } = own;
   const affixId = useId();

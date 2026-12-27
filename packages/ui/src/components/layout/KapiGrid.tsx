@@ -1,8 +1,14 @@
-import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
+import { useEffect, useRef, type CSSProperties, type HTMLAttributes, type Ref } from "react";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses } from "../rootProps";
 import { gridSpanStyle, normalizeColumns, stacksOnNarrow, type KapiBreakpoint } from "./gridSpanLogic";
-import { gridProps, type KapiGap, type KapiGridMin, type KapiLayoutDensity } from "./layoutPrimitives";
+import {
+  gridMin,
+  gridProps,
+  type KapiGap,
+  type KapiGridMin,
+  type KapiLayoutDensity
+} from "./layoutPrimitives";
 import { useGridBreakpoint } from "./useGridBreakpoint";
 import "./layout-primitives.css";
 import "./gridSpan.css";
@@ -38,6 +44,12 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * CSS siguen andando, en desuso.
    */
   min?: KapiGridMin | number | (string & {}) | undefined;
+  /**
+   * La última fila se reparte todo el ancho: con cinco tarjetas y lugar para cuatro, la quinta no queda
+   * sola con el resto vacío. Las de esa fila son más anchas que las de arriba. Sólo cuando las columnas salen de `min`, no con `cols` ni `columns`.
+   * @default false
+   */
+  fillLastRow?: boolean | undefined;
   /** Cantidad fija de columnas. Si se pasan `cols` y `min`, gana `cols`. */
   cols?: number | undefined;
   /**
@@ -100,6 +112,7 @@ export function KapiGrid({
   columnGap,
   density,
   min,
+  fillLastRow = false,
   cols,
   responsive = false,
   columns,
@@ -147,6 +160,7 @@ export function KapiGrid({
   }
   const fixedCols = cols !== undefined && Number.isFinite(cols) ? Math.floor(cols) : undefined;
   const stack = !responsive && stacksOnNarrow(fixedCols, stackOnNarrow);
+  const fluid = fillLastRow && fixedCols === undefined;
   const grid = (
     <div
       ref={refs}
@@ -155,16 +169,20 @@ export function KapiGrid({
         gap,
         rowGap,
         columnGap,
-        min,
+        min: fluid ? undefined : min,
         cols,
         responsive,
         className: joinClasses(
+          fluid && "kapi-gridx--fill-last",
           stack && "kapi-gridx--stack",
           alignControls && "kapi-gridx--align-controls",
           density && `kapi-gridx--${density}`,
           className
         ),
-        style
+        style:
+          fluid && min !== undefined
+            ? ({ "--kapi-grid-min": gridMin(min), ...style } as CSSProperties)
+            : style
       })}
     >
       {children}

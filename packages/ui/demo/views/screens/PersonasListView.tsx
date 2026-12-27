@@ -290,6 +290,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
               <KapiSelect
                 variant="chip"
                 aria-label="Filas por página"
+                searchable={false}
                 value={String(porPagina)}
                 options={PAGE_SIZE_OPTIONS}
                 onChange={(v) => v !== null && filtro(setPorPagina)(Number(v))}

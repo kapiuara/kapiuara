@@ -89,27 +89,28 @@ export const textareaClasses = ({
  * Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`). Works controlled or not.
  * With `autosize` it grows with its content, optionally up to `maxRows`.
  */
-export const KapiTextarea = ({
-  invalid: invalidProp,
-  status: statusProp,
-  label,
-  required,
-  help,
-  error,
-  fieldClassName,
-  helpPosition,
-  labelSize,
-  errorAnnounce,
-  autosize,
-  mono,
-  maxRows,
-  className,
-  id,
-  rows = 3,
-  onInput,
-  ref,
-  ...rest
-}: KapiTextareaFieldProps) => {
+export const KapiTextarea = (props: KapiTextareaFieldProps) => {
+  const {
+    invalid: invalidProp,
+    status: statusProp,
+    label,
+    required,
+    help,
+    error,
+    fieldClassName,
+    helpPosition,
+    labelSize,
+    errorAnnounce,
+    autosize,
+    mono,
+    maxRows,
+    className,
+    id,
+    rows = 3,
+    onInput,
+    ref,
+    ...rest
+  } = props;
   const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   const own = useOwnField({
     id,
@@ -122,7 +123,8 @@ export const KapiTextarea = ({
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const { controlId, helpId } = own;
   const innerRef = useRef<HTMLTextAreaElement | null>(null);

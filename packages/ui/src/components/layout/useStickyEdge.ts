@@ -1,9 +1,13 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { computedStyleOf, docOf, winOf } from "../../hooks/ownerDocument";
-import { onViewportChange } from "../../hooks/rafThrottle";
+import { onViewportChange, rafThrottle } from "../../hooks/rafThrottle";
+/* Las variables que escribe se registran ahí (`@property`, sin herencia). */
+import "./layout-primitives.css";
 
 /** Cuánto sube lo fijo para tocar el borde del contenedor: su relleno de arriba, en negativo. */
 const EDGE_VAR = "--kapi-sticky-edge";
+/** Lo mismo hacia abajo, para lo que se pega al pie. */
+const END_VAR = "--kapi-sticky-edge-end";
 /** Margen a cada lado hasta el borde del contenedor, si el elemento ocupa todo su ancho útil. */
 const GUTTER_VAR = "--kapi-sticky-gutter";
 /** Alto que necesita una pila `fill` cuyo contenido no entra (`layout-primitives.css`). */
@@ -20,7 +24,7 @@ export const scrollerOf = (el: Element): HTMLElement | null => {
 };
 
 /**
- * Lo que un elemento fijo arriba necesita y el CSS no puede saber:
+ * Lo que un elemento fijo necesita y el CSS no puede saber:
  *
  * - `position: sticky` se detiene en el RELLENO del contenedor que scrollea, no en su borde: por ese
  *   hueco se veía pasar el contenido, cortado. Acá se mide el relleno para que `top` lo descuente.
@@ -41,6 +45,7 @@ export const trackStickyEdge = (el: HTMLElement): (() => void) => {
     const put = (name: string, value: number) =>
       value === 0 ? el.style.removeProperty(name) : el.style.setProperty(name, `${value}px`);
     put(EDGE_VAR, -px(box?.paddingTop));
+    put(END_VAR, -px(box?.paddingBottom));
     const [left, right] = [px(box?.paddingLeft), px(box?.paddingRight)];
     const full = scroller !== null && Math.abs(scroller.clientWidth - left - right - el.offsetWidth) <= 1;
     put(GUTTER_VAR, full ? Math.min(left, right) : 0);
@@ -58,7 +63,9 @@ export const trackStickyEdge = (el: HTMLElement): (() => void) => {
 
   const stops = [onViewportChange(measure, { target: winOf(el) ?? undefined, events: "resize" })];
   if (typeof ResizeObserver !== "undefined") {
-    const sizes = new ResizeObserver(measure);
+    // En el cuadro siguiente: escribir acá cambia lo observado y el navegador avisa un «ResizeObserver loop».
+    const later = rafThrottle(measure);
+    const sizes = new ResizeObserver(later);
     const watch = () => {
       sizes.disconnect();
       if (scroller) sizes.observe(scroller);
@@ -66,7 +73,10 @@ export const trackStickyEdge = (el: HTMLElement): (() => void) => {
       if (stack) for (const child of Array.from(stack.children)) if (child !== el) sizes.observe(child);
     };
     watch();
-    stops.push(() => sizes.disconnect());
+    stops.push(() => {
+      sizes.disconnect();
+      later.cancel();
+    });
     if (stack && typeof MutationObserver !== "undefined") {
       const children = new MutationObserver(watch);
       children.observe(stack, { childList: true });
@@ -75,8 +85,7 @@ export const trackStickyEdge = (el: HTMLElement): (() => void) => {
   }
   return () => {
     for (const stop of stops) stop();
-    el.style.removeProperty(EDGE_VAR);
-    el.style.removeProperty(GUTTER_VAR);
+    for (const name of [EDGE_VAR, END_VAR, GUTTER_VAR]) el.style.removeProperty(name);
     stack?.style.removeProperty(REACH_VAR);
   };
 };

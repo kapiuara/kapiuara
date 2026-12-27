@@ -49,7 +49,9 @@ describe("KapiWizard · sticky", () => {
       { selector: string; props: Map<string, { value: string }> } | undefined;
     expect(rule?.selector).toContain(".kapi-wz__nav");
     expect(rule?.props.get("position")?.value.trim()).toBe("sticky");
-    expect(rule?.props.get("bottom")?.value.trim()).toBe("0");
+    expect(rule?.props.get("bottom")?.value.trim()).toBe(
+      "calc(var(--kapi-sticky-edge-end, 0px) + var(--kapi-bottomnav-space, 0px))"
+    );
     // Sin fondo, el contenido que le pasa por debajo se lee encimado con los botones.
     expect(rule?.props.get("background")?.value.trim()).toBe("var(--kapi-card)");
     expect(rule?.props.get("z-index")?.value.trim()).toBe("var(--kapi-z-sticky)");

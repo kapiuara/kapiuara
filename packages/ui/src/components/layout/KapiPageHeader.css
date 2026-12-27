@@ -292,7 +292,7 @@
     }
     /* Pegada, la banda llega a los bordes de la pantalla y su contenido no se corre: sin esto el botón
        del final tocaba el filo de la barra. El ancho del margen lo mide `useStickyEdge`. */
-    .kapi-pageheader--stuck:not(.kapi-pageheader--plain)::before {
+    .kapi-pageheader--stuck::before {
       content: "";
       position: absolute;
       z-index: -1;
@@ -341,6 +341,9 @@
     background: transparent;
     border-bottom-color: transparent;
     box-shadow: none;
+  }
+  .kapi-pageheader.kapi-pageheader--plain::before {
+    content: none;
   }
   /* Dentro de un marco engastado (`KapiAppFrame` / `KapiShell` con `surface="inset"`) el `default` en
      reposo pierde el relleno de banda. Ahí el contenido es una hoja con borde y relleno propios, y

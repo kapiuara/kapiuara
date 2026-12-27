@@ -31,6 +31,19 @@
     --kapi-ctl-h-lg: var(--kapi-tap);
   }
 
+  /* La letra de lo que se escribe: con menos de 16px, iOS acerca la página al tocar el campo y no la
+     vuelve a alejar. `.kapi.kapi` gana a los tamaños de cada control sin depender del orden de las
+     hojas. Los chips de una barra de filtros conservan su rótulo: ahí crece sólo
+     lo que se escribe. */
+  .kapi.kapi
+    :is(.kapi-input, .kapi-inputbox, .kapi-inputgroup, .kapi-taginput__box, .kapisel:not(.kapisel--chip)):not(
+      [class*="--xl"]
+    ),
+  .kapi.kapi
+    :is(input, textarea, select):not([type="checkbox"], [type="radio"], [class*="--xl"], [class*="--xl"] *) {
+    font-size: 16px;
+  }
+
   /* 1. Crecer */
   .kapi
     :is(
@@ -41,7 +54,8 @@
       .kapi-dp__nav,
       .kapi-dp__day,
       .kapi-tab,
-      .kapi-filterpill
+      .kapi-filterpill,
+      .kapi-slider__input
     ) {
     min-width: var(--kapi-tap);
     min-height: var(--kapi-tap);
@@ -72,6 +86,8 @@
       .kapisel__chip-x,
       .kapi-actcol__in button,
       .kapi-expandcol__btn,
+      .kapi-cell__copy,
+      .kapi-tree__dots,
       .kapi-cpanel__fold,
       .kapi-switch,
       .kapi-inputbox__reveal
@@ -92,8 +108,11 @@
       .kapisel__chip-x,
       .kapi-actcol__in button,
       .kapi-expandcol__btn,
+      .kapi-cell__copy,
+      .kapi-tree__dots,
       .kapi-cpanel__fold,
       .kapi-switch,
+      .kapi-seg__btn,
       .kapi-inputbox__reveal,
       .kapi-colresize,
       .kapi-ctxpanel__resize

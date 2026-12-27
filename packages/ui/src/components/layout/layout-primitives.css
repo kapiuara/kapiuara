@@ -22,6 +22,10 @@
   syntax: "*";
   inherits: false;
 }
+@property --kapi-sticky-edge-end {
+  syntax: "*";
+  inherits: false;
+}
 @property --kapi-sticky-gutter {
   syntax: "*";
   inherits: false;
@@ -107,6 +111,15 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: var(--kapi-gridx-gap, var(--kapi-space-8));
+    min-width: 0;
+  }
+  /* `fillLastRow`: en una grilla las columnas valen para todas las filas; en flex cada fila reparte lo suyo. */
+  .kapi-gridx--fill-last {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .kapi-gridx--fill-last > * {
+    flex: 1 1 min(100%, var(--kapi-grid-min, 220px));
     min-width: 0;
   }
   /* `alignControls`: cada celda de la grilla es independiente, así que una etiqueta que corta en dos

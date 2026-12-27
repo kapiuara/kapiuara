@@ -1,0 +1,11 @@
+/* «En el celular»: una caja con scroll propio y relleno, como el contenido de un marco de aplicación. */
+.pd-screen {
+  height: 560px;
+  overflow-y: auto;
+  padding: var(--kapi-space-8);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-lg);
+  background: var(--kapi-bg);
+}

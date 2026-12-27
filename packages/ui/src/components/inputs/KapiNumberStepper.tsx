@@ -146,33 +146,34 @@ export const DEFAULT_NUMBER_STEPPER_LABELS: KapiNumberStepperLabels = {
   increase: "Aumentar"
 };
 
-export const KapiNumberStepper = ({
-  value: valueProp,
-  defaultValue,
-  onChange,
-  allowEmpty = false,
-  min,
-  max,
-  step = 1,
-  size = "md",
-  invalid: invalidProp,
-  status: statusProp,
-  required,
-  label,
-  help,
-  error,
-  fieldClassName,
-  helpPosition,
-  labelSize,
-  errorAnnounce,
-  labels,
-  className,
-  classNames,
-  disabled,
-  readOnly: readOnlyProp,
-  id,
-  ...rest
-}: KapiNumberStepperProps) => {
+export const KapiNumberStepper = (props: KapiNumberStepperProps) => {
+  const {
+    value: valueProp,
+    defaultValue,
+    onChange,
+    allowEmpty = false,
+    min,
+    max,
+    step = 1,
+    size = "md",
+    invalid: invalidProp,
+    status: statusProp,
+    required,
+    label,
+    help,
+    error,
+    fieldClassName,
+    helpPosition,
+    labelSize,
+    errorAnnounce,
+    labels,
+    className,
+    classNames,
+    disabled,
+    readOnly: readOnlyProp,
+    id,
+    ...rest
+  } = props;
   const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
   // Una sola implementación para las dos formas: el valor interno es `number | null`, y `null` sólo
   // aparece con `allowEmpty` (sin él, nada en este componente lo produce).
@@ -197,7 +198,8 @@ export const KapiNumberStepper = ({
     readOnly: readOnlyProp,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const inputId = own.controlId ?? own.autoId;
   const { helpId } = own;

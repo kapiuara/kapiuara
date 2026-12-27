@@ -36,6 +36,19 @@
     text-align: start;
     border-radius: var(--kapi-radius-sm);
   }
+  /* En un teléfono un estado largo se salía de su borde: parte en renglones, sólo cuando no entra en su
+     lugar (`flex-shrink: 0`: no cede por tener un vecino). En una tabla que desplaza a lo ancho no: ahí
+     angostaría la columna. */
+  @media (max-width: 575px) {
+    .kapi-badge:where(:not(td *, .kapi-countdown)),
+    .kapi-badge:where(.kapi-table-shell--cards *) {
+      flex-shrink: 0;
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.2;
+      text-align: start;
+    }
+  }
   .kapi-badge--sm {
     gap: 5px;
     padding: 3px var(--kapi-space-4);

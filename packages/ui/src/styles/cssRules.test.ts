@@ -193,8 +193,12 @@ const BASE_DIR = join(SRC, "styles");
  * marco `.kapi-modal__head/__title/__sub/__x/__body/__foot` (lo comparte el offcanvas, que no importa
  * `KapiModal.css`), `.kapi-filterchip`, `.kapi-sk`, el spinner, los keyframes, la regla compartida
  * del indicador y las primitivas sin componente. Medido después: 51.431.
+ *
+ * Subido a 52.200 el 2026-12-27: `touch.css` lleva a 16px la letra de todo lo que se escribe (iOS acerca
+ * la página al tocar un campo con menos). Es de todos los campos a la vez, así que no tiene hoja propia.
+ * Medido después: 52.143.
  */
-const BASE_MAX_BYTES = 51_500;
+const BASE_MAX_BYTES = 52_200;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

@@ -1,4 +1,12 @@
-import { KapiBadge, KapiButton, KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "@kapiuara/ui";
+import {
+  KapiBadge,
+  KapiButton,
+  KapiCard,
+  KapiCardBody,
+  KapiCardFooter,
+  KapiCardHeader,
+  KapiGrid
+} from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
@@ -11,7 +19,7 @@ export const CardDemo = () => (
     subtitle="KapiCard por props (title/actions/footer) o por composición de sus piezas."
   >
     <SectionTitle>tone y toneMark · punto (por defecto), outline o stripe</SectionTitle>
-    <div className="kapi-row">
+    <KapiGrid min="sm">
       <KapiCard
         title="Deuda pendiente"
         titleAs="h3"
@@ -27,20 +35,20 @@ export const CardDemo = () => (
         Se acreditó la cuota de diciembre.
       </KapiCard>
       <KapiCard tone="info">Sin cabecera: el punto va en la esquina del final.</KapiCard>
-    </div>
+    </KapiGrid>
     <SectionTitle>bordered · línea fina</SectionTitle>
-    <div className="kapi-row">
+    <KapiGrid min="sm">
       <KapiCard title="Sin sombra" titleAs="h3" bordered>
         Línea fina alrededor.
       </KapiCard>
-    </div>
+    </KapiGrid>
     <SectionTitle>Elegible: selected con render de botón</SectionTitle>
-    <div className="kapi-row">
+    <KapiGrid min="sm">
       <KapiCard selected render={<button type="button" aria-current="true" />}>
         Resolución 12/2026 · abierta
       </KapiCard>
       <KapiCard render={<button type="button" />}>Resolución 13/2026</KapiCard>
-    </div>
+    </KapiGrid>
     <SectionTitle>Solo contenido</SectionTitle>
     <KapiCard>
       <p className="demo-doc">Card simple, sin cabecera ni pie.</p>

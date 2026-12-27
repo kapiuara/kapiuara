@@ -67,6 +67,18 @@ export const copyToClipboard = async (
   if (await copyText(String(value), from)) onCopy?.(value);
 };
 
+/** Ancho de una columna `flex`: todo lo que sobra, o su parte si hay varias (`flexShare`). */
+const FLEX_WIDTH = "var(--kapi-table-flex, 100%)";
+
+/**
+ * Lo que pone la tabla con varias columnas `flex`. Con 100% en cada una, el navegador le daba todo a la
+ * primera y dejaba a las otras en su mínimo.
+ */
+export const flexShare = (columns: readonly { flex?: boolean | undefined }[]): CSSProperties | undefined => {
+  const count = columns.filter((c) => c.flex).length;
+  return count > 1 ? ({ "--kapi-table-flex": `${100 / count}%` } as CSSProperties) : undefined;
+};
+
 /** Caja de la columna: sin override reproduce el comportamiento original. */
 export const columnBoxStyle = <T,>(
   c: KapiTableColumn<T>,
@@ -77,12 +89,12 @@ export const columnBoxStyle = <T,>(
   if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
   if (kind === "th")
     return {
-      width: c.flex ? "100%" : c.width,
+      width: c.flex ? FLEX_WIDTH : c.width,
       minWidth: c.width,
       maxWidth: c.sticky ? c.width : undefined
     };
   return {
-    width: c.sticky ? c.width : c.flex ? "100%" : undefined,
+    width: c.sticky ? c.width : c.flex ? FLEX_WIDTH : undefined,
     maxWidth: c.sticky ? c.width : undefined
   };
 };

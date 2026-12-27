@@ -115,6 +115,7 @@ const GrowDemo = view(() => import("./views/GrowDemo"), "GrowDemo");
 const AnnotationDemo = view(() => import("./views/AnnotationDemo"), "AnnotationDemo");
 const NavBadgeDemo = view(() => import("./views/NavBadgeDemo"), "NavBadgeDemo");
 const ResponsiveDemo = view(() => import("./views/ResponsiveDemo"), "ResponsiveDemo");
+const PhoneDemo = view(() => import("./views/PhoneDemo"), "PhoneDemo");
 const CollapsingHeaderDemo = view(() => import("./views/CollapsingHeaderDemo"), "CollapsingHeaderDemo");
 const RightPanelDemo = view(() => import("./views/RightPanelDemo"), "RightPanelDemo");
 const EdgeTabDemo = view(() => import("./views/EdgeTabDemo"), "EdgeTabDemo");
@@ -247,6 +248,7 @@ export const CATALOG: CatalogGroup[] = [
         render: () => <LayoutPrimitivesDemo />
       },
       { id: "responsive", label: "Responsive (mobile/tablet)", render: () => <ResponsiveDemo /> },
+      { id: "celular", label: "En el celular", render: () => <PhoneDemo /> },
       {
         id: "header-colapsable",
         label: "Header colapsable (scroll)",

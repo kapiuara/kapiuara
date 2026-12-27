@@ -128,6 +128,9 @@ export function usePlacement({
     left: placement?.left ?? 0,
     width: placement?.width,
     minWidth: placement?.minWidth,
+    // Con «reducir movimiento» toda propiedad transiciona 0.01ms: sin esto se veía un cuadro en la esquina
+    // de la pantalla antes de ir a su lugar. Ningún flotante ubicado así anima sus propiedades.
+    transitionProperty: "none",
     visibility: placement || !hideUntilPlaced ? undefined : "hidden"
   };
   return { placement, style, update };

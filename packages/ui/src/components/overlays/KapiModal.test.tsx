@@ -275,6 +275,19 @@ describe("KapiModal: por qué se cerró", () => {
     expect(onClose).toHaveBeenCalledWith("backdrop");
   });
 
+  it("el segundo clic de un doble clic, el que cae en el fondo, no lo cierra", () => {
+    const onClose = vi.fn();
+    const dialog = abrir(onClose).container.querySelector("dialog")!;
+    const press = (detail: number) => {
+      dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, detail }));
+      dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+    };
+    press(2);
+    expect(onClose).not.toHaveBeenCalled();
+    press(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("un handler sin parámetros sigue siendo válido y sigue funcionando", async () => {
     // La razón es aditiva: `() => void` es asignable a `(reason) => void`, así que nada de lo que
     // ya estaba escrito cambia.

@@ -27,6 +27,7 @@ import {
   cellLinkOf,
   columnBoxStyle,
   followRowLink,
+  flexShare,
   headerContent,
   rememberRowPointer,
   rowToneClass,
@@ -178,7 +179,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   keyField = "id" as K,
   getRowKey,
   ref,
-  maxHeight = "58vh",
+  maxHeight,
   fill = false,
   card = false,
   density = "default",
@@ -403,10 +404,11 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
           tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })
         )}
         tabIndex={0}
-        style={fill ? undefined : { maxHeight }}
+        style={fill || maxHeight === undefined ? undefined : { maxHeight }}
         onScroll={(e) => medirBordes(e.currentTarget)}
       >
         <table
+          style={flexShare(columns)}
           {...slot(
             DATA_TABLE_SLOTS,
             "table",

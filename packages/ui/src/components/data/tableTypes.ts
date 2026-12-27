@@ -41,7 +41,7 @@ type KapiTableColumnBase<T> = {
    * (`columnPinning` o `pinnedColumns`) es el valor inicial y las fijadas se juntan contra su borde.
    */
   sticky?: KapiTableSticky | undefined;
-  /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
+  /** Absorbe el ancho sobrante (permite wrap). Con varias, se lo reparten en partes iguales. */
   flex?: boolean | undefined;
   /**
    * Deja que la celda y el encabezado partan líneas, SIN absorber el ancho sobrante (eso es `flex`).
@@ -475,7 +475,10 @@ export type KapiTableProps<
    * de acá.
    */
   getRowKey?: KapiTableGetRowKey<T> | undefined;
-  /** Alto máximo del área con scroll. Se ignora con `fill`. */
+  /**
+   * Alto máximo del área con scroll. Por defecto `58vh`, y ninguno cuando la tabla se ve como tarjetas
+   * (`mobileCards`): ahí scrollea la página. Se ignora con `fill`.
+   */
   maxHeight?: CSSProperties["maxHeight"];
   /**
    * Ocupa el 100% del alto del padre (que debe tener alto definido): el área de filas se estira y
@@ -641,6 +644,11 @@ export type KapiTableProps<
   isRowSelectable?: ((row: T) => boolean) | undefined;
   /** Fila expandible: contenido que se muestra bajo la fila. Con `virtual`, sólo con `rowHeight="auto"`. */
   renderSubComponent?: ((row: T) => ReactNode) | undefined;
+  /**
+   * Con `renderSubComponent`: qué filas se pueden expandir (por defecto, todas). Las demás no llevan
+   * botón y conservan el lugar de la columna.
+   */
+  isRowExpandable?: ((row: T) => boolean) | undefined;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Filas expandidas al inicio sin controlar (sin `expandedIds`). */

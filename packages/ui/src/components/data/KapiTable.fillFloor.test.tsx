@@ -32,11 +32,14 @@ describe("KapiTable fill: minimum height", () => {
     expect(shell?.getAttribute("style")).toBeNull();
   });
 
-  it("without `fill` the floor is not written and `maxHeight` still caps the row area", () => {
+  it("without `fill` the floor is not written, and only an own `maxHeight` goes inline", () => {
     const { container } = renderKapi(<KapiTable columns={columns} rows={rows} minHeight={320} />);
     const shell = container.querySelector<HTMLElement>(".kapi-table-shell");
     expect(shell?.style.getPropertyValue("--kapi-table-fill-min")).toBe("");
-    expect(container.querySelector<HTMLElement>(".kapi-tablewrap")?.style.maxHeight).toBe("58vh");
+    // The default cap lives in the sheet, so the cards can drop it (`visual/phoneDefaults.spec.ts`).
+    expect(container.querySelector<HTMLElement>(".kapi-tablewrap")?.style.maxHeight).toBe("");
+    const own = renderKapi(<KapiTable columns={columns} rows={rows} maxHeight="30vh" />);
+    expect(own.container.querySelector<HTMLElement>(".kapi-tablewrap")?.style.maxHeight).toBe("30vh");
   });
 });
 

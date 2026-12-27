@@ -214,6 +214,8 @@
   }
   .kapisel__inputwrap {
     display: grid;
+    /* Al tacto el campo mide 16px y el valor del chip no: sin esto el valor quedaba más arriba que su rótulo. */
+    align-items: center;
     flex: 1 1 40px;
     min-width: 40px;
   }

@@ -7,6 +7,10 @@
   padding: 0;
   border: 0;
 }
+/* En una pila, un grupo con leyenda empieza otra parte: el espacio de los campos lo pegaba al de arriba. */
+.kapi .kapi-fieldset:has(> .kapi-fieldset__legend):where(.kapi-stackx > * + *) {
+  margin-block-start: var(--kapi-space-4);
+}
 .kapi .kapi-fieldset__legend {
   padding: 0;
   margin-bottom: var(--kapi-space-3);

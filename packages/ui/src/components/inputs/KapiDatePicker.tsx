@@ -223,42 +223,43 @@ const placeholderFor = (mode: KapiDatePickerMode, date: string): string =>
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
-const KapiDatePickerBase = ({
-  mode = "date",
-  value,
-  defaultValue,
-  onChange,
-  placeholder,
-  variant,
-  icon,
-  chipLabel: chipLabelProp,
-  label: labelProp,
-  size,
-  help,
-  error,
-  fieldClassName,
-  helpPosition,
-  labelSize,
-  errorAnnounce,
-  readOnly: readOnlyProp,
-  disabled = false,
-  id,
-  name,
-  className,
-  classNames,
-  style,
-  "aria-label": ariaLabel,
-  labels,
-  minuteStep = 1,
-  invalid,
-  required,
-  ref,
-  onBlur: onBlurProp,
-  weekStartsOn,
-  min,
-  onInputReject,
-  max
-}: KapiDatePickerProps) => {
+const KapiDatePickerBase = (props: KapiDatePickerProps) => {
+  const {
+    mode = "date",
+    value,
+    defaultValue,
+    onChange,
+    placeholder,
+    variant,
+    icon,
+    chipLabel: chipLabelProp,
+    label: labelProp,
+    size,
+    help,
+    error,
+    fieldClassName,
+    helpPosition,
+    labelSize,
+    errorAnnounce,
+    readOnly: readOnlyProp,
+    disabled = false,
+    id,
+    name,
+    className,
+    classNames,
+    style,
+    "aria-label": ariaLabel,
+    labels,
+    minuteStep = 1,
+    invalid,
+    required,
+    ref,
+    onBlur: onBlurProp,
+    weekStartsOn,
+    min,
+    onInputReject,
+    max
+  } = props;
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
   const locale = useKapiLocale();
   const tx = useLabels("calendar", localizedCalendarLabels(locale), labels);
@@ -287,7 +288,8 @@ const KapiDatePickerBase = ({
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
