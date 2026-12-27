@@ -149,3 +149,4 @@ export { deriveTheme } from "./hooks/themeDeriveLogic";
 export { KAPI_THEME_BOOT_SCRIPT, kapiThemeScript } from "./hooks/themeScript";
 export { checkToneFamilyContrast, defineToneFamilies } from "./hooks/toneFamilyLogic";
 export { VIEWPORT_INSET_BOTTOM_VAR, placementViewport } from "./hooks/viewportInsetLogic";
+export { buildXlsx, downloadXlsx } from "./hooks/xlsxLogic";

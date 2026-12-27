@@ -117,7 +117,7 @@ type KapiTableColumnBase<T> = {
   filterable?: boolean | undefined;
   /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */
   filterValue?: ((row: T) => KapiTableCellValue) | undefined;
-  /** Valor exportado al CSV (default: `copyValue` o `row[key]`). */
+  /** Valor exportado al CSV y a Excel (default: `copyValue` o `row[key]`). */
   csvValue?: ((row: T) => KapiTableCellValue) | undefined;
 };
 
@@ -253,6 +253,16 @@ export type KapiTableCsvOptions<T = never> = {
    * Sin esta opción, las filas filtradas y ordenadas que recibe la tabla.
    */
   rows?: ReadonlyArray<T> | (() => ReadonlyArray<T>) | undefined;
+};
+
+/** Opciones de `exportXlsx`. */
+export type KapiTableXlsxOptions<T = never> = Pick<KapiTableCsvOptions<T>, "rows"> & {
+  /** Nombre del archivo (se agrega `.xlsx` si falta). @default "tabla" */
+  fileName?: string | undefined;
+  /** Nombre de la hoja. @default "Datos" */
+  sheetName?: string | undefined;
+  /** No se pudo armar el archivo (p. ej. sin conexión al cargar el código). Sin ella, el error llega a la consola. */
+  onError?: ((error: unknown) => void) | undefined;
 };
 
 /** Lo común a toda condición del menú de selección. */
@@ -711,6 +721,11 @@ export type KapiTableProps<
    * de las opciones, para exportar todo cuando la tabla recibe solo una página).
    */
   exportCsv?: boolean | KapiTableCsvOptions<T> | undefined;
+  /**
+   * Botón "Exportar Excel": lo mismo que `exportCsv` en un `.xlsx`, con el encabezado fijo y en negrita. Los
+   * números, las fechas (`Date`) y los sí o no llegan como tales. El código se carga al apretarlo.
+   */
+  exportXlsx?: boolean | KapiTableXlsxOptions<T> | undefined;
   /**
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`. Las

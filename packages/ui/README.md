@@ -3602,6 +3602,31 @@ Con `manual` filtra el servidor. `rows` es la respuesta, cada filtro lleva sus `
 Para una lista que no es una tabla, `applyFilterTableQuery(filas, query, { filters, searchText })` y
 `filterTableOptions(filas, filtro)` aplican las mismas reglas.
 
+## Exportar a Excel
+
+En una tabla alcanza con `exportXlsx` (o `exportXlsx={{ fileName: "materias", rows: todas }}`). Exporta lo mismo que
+`exportCsv`: `csvValue` de la columna, `copyValue` o el campo. Un número o un `Date` llegan a Excel como tales.
+
+Para una planilla propia, `downloadXlsx(nombre, hojas)`. Una celda es un valor, o un objeto con su formato:
+
+```ts
+await downloadXlsx("ingresantes", [
+  {
+    name: "Por sede",
+    headerRows: 2, // en negrita y fijas al bajar
+    widths: [26],
+    rows: [
+      [{ value: "Sede", rowSpan: 2 }, { value: "2026", colSpan: 2, align: "center", fill: "#e9e9e9" }, null],
+      [null, "Total", "%"], // las celdas que tapa una unión van vacías
+      ["Norte", 120, { value: 0.25, format: "0%" }]
+    ]
+  }
+]);
+```
+
+`buildXlsx(hojas)` devuelve los bytes, también en Node desde `@kapiuara/ui/logic`. El texto entra siempre como
+texto: `"=1+1"` no se ejecuta y `"007"` conserva los ceros. No lee planillas, ni escribe fórmulas o imágenes.
+
 ## Búsqueda facetada y tabla paginada en el cliente
 
 `KapiFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos

@@ -2,7 +2,7 @@
    "Columnas" (mostrar y fijar). La tabla le pasa el estado; el panel abierto y su búsqueda viven acá. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
+import { ChevronDown, Columns3, Download, FileSpreadsheet, Loader2, RefreshCw, Search } from "lucide-react";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useDismiss } from "../../hooks/useDismiss";
 import { useFocusReturn } from "../../hooks/useFocusReturn";
@@ -68,6 +68,7 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   refreshing: boolean;
   /** Exportar CSV; sin ella no hay botón. */
   onExportCsv: (() => void) | undefined;
+  onExportXlsx: (() => void) | undefined;
   columns: ReadonlyArray<KapiTableColumn<T>>;
   columnToggle: boolean;
   columnPinning: boolean;
@@ -105,6 +106,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   refresh,
   refreshing,
   onExportCsv,
+  onExportXlsx,
   columns,
   columnToggle,
   columnPinning,
@@ -189,7 +191,15 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   /** El botón "Columnas" aparece si hay columnas para ocultar o si se pueden fijar. */
   const columnMenu = (columnToggle && hideableColumns.length > 0) || columnPinning;
   const hasActions = (toolbarActions?.length ?? 0) > 0;
-  if (!filterable && !hasContent(content) && !hasActions && !refresh && !onExportCsv && !columnMenu)
+  if (
+    !filterable &&
+    !hasContent(content) &&
+    !hasActions &&
+    !refresh &&
+    !onExportCsv &&
+    !onExportXlsx &&
+    !columnMenu
+  )
     return null;
 
   const bar = (
@@ -238,6 +248,12 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
         <button type="button" className="kapi-filterchip kapi-tabletools__chip--icon" onClick={onExportCsv}>
           <Download size={14} strokeWidth={2.2} />
           <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{text.exportCsv}</span>
+        </button>
+      )}
+      {onExportXlsx && (
+        <button type="button" className="kapi-filterchip kapi-tabletools__chip--icon" onClick={onExportXlsx}>
+          <FileSpreadsheet size={14} strokeWidth={2.2} />
+          <span {...slot(TABLE_SLOTS, "toolbarLabel", classNames, "kapi-strong")}>{text.exportXlsx}</span>
         </button>
       )}
       {columnMenu && (

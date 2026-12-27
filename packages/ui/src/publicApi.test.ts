@@ -444,7 +444,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (121)
+  // Helpers y lógica pura (123)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
@@ -464,6 +464,7 @@ const PUBLIC_RUNTIME_API = [
   "activeTocId",
   "bindField",
   "buildCsv",
+  "buildXlsx",
   "buttonClasses",
   "checkThemeContrast",
   "checkToneFamilyContrast",
@@ -485,6 +486,7 @@ const PUBLIC_RUNTIME_API = [
   "diffLines",
   "diffRows",
   "downloadBlob",
+  "downloadXlsx",
   "doubleTapScale",
   "fieldControlProps",
   "fileKind",
@@ -623,7 +625,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (971)
+  // Tipos y componentes con prefijo Kapi (976)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1357,6 +1359,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableColumnVisibility",
   "KapiTableColumnWidths",
   "KapiTableCsvOptions",
+  "KapiTableXlsxOptions",
   "KapiTableDataset",
   "KapiTableFilterLabels",
   "KapiTableFilterProps",
@@ -1506,6 +1509,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiWizardOrientation",
   "KapiWizardProps",
   "KapiWizardStep",
+  "KapiXlsxCell",
+  "KapiXlsxSheet",
+  "KapiXlsxStyledCell",
+  "KapiXlsxValue",
   "KapiAvatarGroupLabels",
   "KapiDir",
   "KapiLoadingLabels",
