@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## 2.63.0 — 2026-12-26
+## 2.63.0 — 2026-12-27
 
 ### Agregado
 
