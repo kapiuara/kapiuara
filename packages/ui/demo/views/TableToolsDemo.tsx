@@ -15,6 +15,7 @@ import {
 import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
+import { KapiDateRangePicker } from "../../src/components/inputs/KapiDateRangePicker";
 import { KapiFilterBar } from "../../src/components/inputs/KapiFilterBar";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
@@ -159,6 +160,23 @@ const RestoredSedeBar = () => {
     </div>
   );
 };
+
+const MANY_FILTERS = [
+  "Sede",
+  "Carrera",
+  "Plan",
+  "Materia",
+  "Año",
+  "Turno",
+  "Modalidad",
+  "Condición",
+  "Libro",
+  "Folio",
+  "Tribunal",
+  "Aula",
+  "Origen",
+  "Estado"
+];
 
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
@@ -549,6 +567,26 @@ export const TableToolsDemo = () => {
                   { id: "mias", label: "Mías" }
                 ]}
               />
+            </KapiFilterBar>
+          </DemoCard>
+          <DemoCard title='KapiFilterBar layout="grid" · muchos filtros'>
+            <p style={{ margin: "0 0 10px" }}>
+              Quedan a la vista los que entran en dos renglones; el resto pasa solo a «Más filtros».
+            </p>
+            <KapiFilterBar layout="grid" search={<KapiSearchChip placeholder="Buscar expediente…" />}>
+              {MANY_FILTERS.map((label) => (
+                <KapiSelect
+                  key={label}
+                  variant="chip"
+                  chipLabel={label}
+                  placeholder="Todas"
+                  options={[
+                    { value: "a", label: "Primera" },
+                    { value: "b", label: "Segunda" }
+                  ]}
+                />
+              ))}
+              <KapiDateRangePicker variant="chip" label="Fechas" />
             </KapiFilterBar>
           </DemoCard>
           <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">

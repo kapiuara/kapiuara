@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   filterBarChildActive,
+  filterBarGridColumns,
   filterBarGridRows,
   filterBarGridVisible,
   filterBarGroupWidth,
@@ -367,5 +368,32 @@ describe("filterBarGridVisible: «Más filtros» only when the filters pass two 
 
   it("without a measure (no columns) every filter stays", () => {
     expect(filterBarGridVisible({ ...grid, columns: 0, items: Array(20).fill(1) })).toBe(20);
+  });
+});
+
+describe("filterBarGridColumns: the page scrollbar does not flip the decision", () => {
+  it("keeps the fewest columns measured while only a scrollbar comes and goes", () => {
+    const wide = filterBarGridColumns(null, { width: 1152, columns: 5 });
+    const narrow = filterBarGridColumns(wide, { width: 1137, columns: 4 });
+    expect(narrow.columns).toBe(4);
+    expect(filterBarGridColumns(narrow, { width: 1152, columns: 5 })).toBe(narrow);
+  });
+
+  it("takes the new count once the width really changes", () => {
+    const at = { width: 1152, columns: 4 };
+    expect(filterBarGridColumns(at, { width: 1200, columns: 5 }).columns).toBe(5);
+    expect(filterBarGridColumns(at, { width: 700, columns: 3 }).columns).toBe(3);
+  });
+
+  it("a small real widening keeps the fewer columns: some filters stay stored, nothing flips", () => {
+    const at = { width: 1140, columns: 4 };
+    expect(filterBarGridColumns(at, { width: 1155, columns: 5 }).columns).toBe(4);
+  });
+
+  it("a slow resize gets there too: small steps do not move the reference", () => {
+    let at = { width: 1140, columns: 4 };
+    for (let width = 1142; width <= 1170; width += 2)
+      at = filterBarGridColumns(at, { width, columns: width >= 1152 ? 5 : 4 });
+    expect(at.columns).toBe(5);
   });
 });

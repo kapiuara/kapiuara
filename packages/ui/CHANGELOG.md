@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.66.1 — 2026-12-27
+
+### Arreglado
+
+- **`KapiFilterBar layout="grid"` tiraba la pantalla** («Maximum update depth exceeded») en algunos anchos de ventana: donde la grilla gana una columna, la barra de desplazamiento aparecía y desaparecía sin parar. Pasa desde la 2.29.
+
 ## 2.66.0 — 2026-12-27
 
 Cambia cómo se ven la cabecera y las tablas en el celular. Sólo hay que tocar código si una hoja o una prueba busca el calendario dentro del campo de fecha.

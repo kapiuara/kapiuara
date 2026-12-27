@@ -22,6 +22,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { FILTER_BAR_SLOTS } from "./filterBarSlots";
 import {
   filterBarChildActive,
+  filterBarGridColumns,
   filterBarGridVisible,
   filterBarGroupWidth,
   filterBarOverflow,
@@ -30,6 +31,7 @@ import {
   filterBarPlan,
   filterBarPriority,
   filterBarSettle,
+  type FilterBarColumns,
   type FilterBarLatch
 } from "./filterBarLogic";
 import { activeElementOf, computedStyleOf, docOf } from "../../hooks/ownerDocument";
@@ -359,10 +361,12 @@ export function KapiFilterBar({
   const [leadRest, setLeadRest] = useState<number | null>(null);
   // Los que no entran son menos de `minOverflow`: quedan todos y la fila se parte en renglones.
   const [wrap, setWrap] = useState(false);
-  // Grilla: columnas que abarca cada filtro (por posición) y con cuántas columnas se midieron. Como
-  // los anchos de la fila, los de los filtros guardados se recuerdan.
+  // Grilla: columnas que abarca cada filtro (por posición), lo último medido y lo medido con cada cantidad
+  // de columnas (el rango ocupa dos sólo si la grilla las tiene). Como los anchos de la fila, los de los
+  // filtros guardados se recuerdan.
   const itemSpans = useRef<number[]>([]);
-  const lastColumns = useRef(0);
+  const spansByColumns = useRef(new Map<number, number[]>());
+  const columnsRef = useRef<FilterBarColumns | null>(null);
   // Índice original de cada filtro guardado que el panel de la grilla tiene dibujado.
   const overflowIndexes = useRef<number[]>([]);
   // Índice original de cada filtro dibujado en la fila, en el orden del DOM.
@@ -382,19 +386,15 @@ export function KapiFilterBar({
         setVisible(n);
         return;
       }
-      const columns = gridColumnsOf(cells);
-      // Con otra cantidad de columnas una celda puede abarcar otra cosa (el rango ocupa dos sólo si
-      // la grilla las tiene): lo recordado no sirve.
-      if (columns !== lastColumns.current) {
-        lastColumns.current = columns;
-        itemSpans.current = [];
-      }
+      const measured = gridColumnsOf(cells);
+      const spans = spansByColumns.current.get(measured) ?? [];
+      spansByColumns.current.set(measured, spans);
       const read = (part: string, indexes: readonly number[]) =>
         cells
           .querySelectorAll(`:scope > .kapi-filterbar__${part} > .kapi-filterbar__item`)
           .forEach((el, i) => {
             const at = indexes[i];
-            if (at !== undefined) itemSpans.current[at] = spanOf(el);
+            if (at !== undefined) itemSpans.current[at] = spans[at] = spanOf(el);
           });
       read("primary", rowIndexes.current);
       read("more", overflowIndexes.current);
@@ -403,12 +403,18 @@ export function KapiFilterBar({
         setVisible(n);
         return;
       }
+      columnsRef.current = filterBarGridColumns(columnsRef.current, {
+        width: cells.offsetWidth,
+        columns: measured
+      });
+      const { columns } = columnsRef.current;
+      const known = spansByColumns.current.get(columns) ?? [];
       const pinnedCells = cells.querySelector(":scope > .kapi-filterbar__pinned");
       setVisible(
         filterBarGridVisible({
           columns,
           pinned: pinnedCells ? Array.from(pinnedCells.children, spanOf) : [],
-          items: itemSpans.current.slice(0, n),
+          items: itemSpans.current.slice(0, n).map((span, at) => known[at] ?? span),
           priority: priorityRef.current.slice(0, n),
           sizes: sizesRef.current,
           maxRows: FILTER_BAR_GRID_ROWS,
@@ -541,6 +547,7 @@ export function KapiFilterBar({
     lastActive.current = activeKey;
     itemWidths.current = [];
     itemSpans.current = [];
+    spansByColumns.current.clear();
     latchRef.current = null;
     setVisible(items.length);
     // Se mide de nuevo con la fila suelta: acotado, el filtro no muestra su ancho.
