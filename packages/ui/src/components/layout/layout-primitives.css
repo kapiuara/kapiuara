@@ -17,6 +17,19 @@
   syntax: "*";
   inherits: false;
 }
+/* Lo que mide `useStickyEdge` es de ese elemento: heredado, movería lo fijo o la pila de más adentro. */
+@property --kapi-sticky-edge {
+  syntax: "*";
+  inherits: false;
+}
+@property --kapi-sticky-gutter {
+  syntax: "*";
+  inherits: false;
+}
+@property --kapi-stackx-reach {
+  syntax: "*";
+  inherits: false;
+}
 /* El gap de las FILAS de una grilla con `rowGap`/`columnGap` (modos `responsive` y `columns`). No se
    hereda: una grilla anidada no debe leer el de la que la contiene. */
 @property --kapi-grid-row-gap {
@@ -48,7 +61,8 @@
    */
   .kapi-stackx--fill {
     flex: 1;
-    min-height: 0;
+    /* `--kapi-stackx-reach` lo pone una cabecera fija (`useStickyEdge`) cuando el contenido no entra. */
+    min-height: var(--kapi-stackx-reach, 0);
   }
   /*
    * EL FINAL DE UNA PÁGINA LARGA NO QUEDA PEGADO AL BORDE (2.29.1). Sin un hijo que llene, una página

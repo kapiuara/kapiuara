@@ -31,7 +31,7 @@ const rule = (selector: string) =>
 
 describe("a fill stack without a child that fills does not overflow the end of the page", () => {
   it("still shrinks (min-height: 0) so a fill table inside can scroll on its own", () => {
-    expect(rule(".kapi-stackx--fill")).toMatch(/min-height:\s*0;/);
+    expect(rule(".kapi-stackx--fill")).toMatch(/min-height:\s*var\(--kapi-stackx-reach, 0\);/);
   });
 
   it("ends with an in-flow marker shifted down that takes no room", () => {
