@@ -66,6 +66,9 @@ export const DEFAULT_RAIL_LABELS: KapiRailLabels = {
   account: "Cuenta"
 };
 
+/** Cómo lleva el rail el color del sistema: nada, una franja en el borde o el fondo entero en tono. */
+export type KapiRailAccent = "none" | "stripe" | "tonal";
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. `Id` se infiere de `items`. */
 /** Partes de `KapiRail` que acepta `classNames`: `root`, `brand`, `start`, `scroll`, `indicator`, `item`, `label`, `separator` y `end`. */
 export type KapiRailClassNames = KapiClassNames<"rail">;
@@ -103,6 +106,16 @@ export type KapiRailProps<Id extends string = string> = Omit<
    */
   variant?: KapiRailVariant | undefined;
   /**
+   * El color del sistema en el rail, para reconocer de un vistazo en qué sistema estás cuando el marco no
+   * tiene barra superior (si la tiene, va en el `accent` de `KapiAppBar`: con uno alcanza). `"stripe"`
+   * dibuja una franja en el borde de inicio, y arriba en la barra inferior del celular
+   * (`--kapi-rail-accent-size`, 3px); `"tonal"` tiñe el fondo (`--kapi-primary-soft`) y el ítem activo pasa
+   * al color de la tarjeta. Salen del `accent` de la raíz; se ajustan con `--kapi-rail-accent` y
+   * `--kapi-rail-tonal-bg`. `"none"` deja el rail neutro.
+   * @default "none"
+   */
+  accent?: KapiRailAccent | undefined;
+  /**
    * Cuántos ítems de la zona del medio muestra, como máximo, la barra inferior del celular; el resto va
    * al «Más». La guía de las barras inferiores es de 3 a 5 destinos: con más, cada pestaña queda tan
    * angosta que la etiqueta se corta. Con `bottomBarMax + 1` ítems o menos van todos (un «Más» que guarde
@@ -132,6 +145,7 @@ export const KapiRail = <Id extends string = string>({
   brand,
   footer,
   variant = "labeled",
+  accent = "none",
   bottomBarMax = RAIL_BOTTOM_BAR_MAX,
   "aria-label": ariaLabel,
   labels,
@@ -327,6 +341,7 @@ export const KapiRail = <Id extends string = string>({
       {...rest}
       ref={setNav}
       {...slot(RAIL_SLOTS, "root", classNames, railClasses({ variant }), className)}
+      {...(accent === "none" ? {} : { "data-accent": accent })}
       aria-label={ariaLabel ?? tx.navigation}
     >
       {brand !== undefined && <div {...slot(RAIL_SLOTS, "brand", classNames)}>{brand}</div>}
