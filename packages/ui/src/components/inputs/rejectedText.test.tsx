@@ -3,12 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { KapiModal } from "../overlays/KapiModal";
 import { KapiWizard } from "../navigation/KapiWizard";
+import { KapiField } from "./KapiField";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 
 type Events = {
   onChange?: () => void;
-  onInvalidChange?: (invalid: boolean) => void;
+  onInvalidChange?: (invalid: boolean, why?: "unmounted") => void;
   name?: string;
 };
 
@@ -72,7 +73,19 @@ describe.each(CASES)("a rejected text over a previous value ($kind)", ({ draw, w
     write(bad);
     fireEvent.blur(field());
     unmount();
-    expect(onInvalidChange.mock.lastCall).toEqual([false]);
+    expect(onInvalidChange.mock.lastCall).toEqual([false, "unmounted"]);
+  });
+
+  it("says why under a field without its own label, without mounting it again", () => {
+    render(draw({}));
+    const before = field();
+    write(bad);
+    fireEvent.blur(field());
+    expect(field()).toBe(before);
+    expect(screen.getByRole("alert")).toHaveTextContent("no es un valor válido");
+    expect(field()).toHaveAccessibleDescription(/no es un valor válido/);
+    write(good);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("Escape brings the value back", async () => {
@@ -184,4 +197,23 @@ it.each([true, false])("KapiWizard does not move on over a rejected text (asForm
   write("0930");
   await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
   expect(screen.getByText("Segundo paso")).toBeInTheDocument();
+});
+
+it("the reason is written once: not over the app's error, nor with `onInputReject`", () => {
+  const reject = () => {
+    write("25");
+    fireEvent.blur(field());
+  };
+  const picker = (p: { onInputReject?: () => void }) => <KapiDatePicker mode="time" aria-label="F" {...p} />;
+  const { unmount } = render(<KapiField error="Falta la hora">{picker({})}</KapiField>);
+  reject();
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  unmount();
+  const second = render(picker({ onInputReject: () => {} }));
+  reject();
+  expect(screen.queryByRole("alert")).toBeNull();
+  second.unmount();
+  render(<KapiDatePicker mode="time" label="F" />);
+  reject();
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
 });

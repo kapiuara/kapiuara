@@ -53,6 +53,7 @@ import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { formatIsoDate, parseIsoDate } from "./isoDateLogic";
+import { RejectionReason } from "./RejectionReason";
 import { useDateRejection, useRejectionNotice } from "./useDateRejection";
 import { DatePopover, tabIntoCalendar } from "./datePopover";
 import "./filterChip.css";
@@ -185,15 +186,17 @@ export type KapiDatePickerProps = {
   /**
    * Se llama cuando un texto tipeado no se acepta: `invalid` si no se entiende como fecha, `out-of-range`
    * si queda fuera de `min`/`max`. El texto queda a la vista marcado como inválido y el valor no cambia; con
-   * Escape vuelve el anterior. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, un
-   * campo con `label` o `help` lo escribe solo debajo, hasta el próximo cambio.
+   * Escape vuelve el anterior. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, el
+   * campo lo escribe solo debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
    * `true` cuando queda a la vista un texto que no se aceptó, `false` cuando se corrige o se descarta. El
    * valor sigue siendo el anterior: con `true`, no lo guardes. Un `<form>` sin `noValidate` ya frena el envío solo.
+   * Si el campo se desmonta con el texto sin corregir (otra página de una tabla, un paso anterior), el texto se
+   * pierde y llega `false` con `"unmounted"`: es el momento de avisarlo, si hace falta.
    */
-  onInvalidChange?: ((invalid: boolean) => void) | undefined;
+  onInvalidChange?: ((invalid: boolean, why?: "unmounted") => void) | undefined;
   /**
    * Último día elegible (se compara por día, también en `datetime`). En el calendario los posteriores
    * se ven deshabilitados y no se eligen; una fecha posterior tipeada no se acepta: queda a la vista, marcada como inválida.
@@ -312,11 +315,19 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
+  // Con un error ya escrito en el campo (el propio o el de un `KapiField` de la app), alcanza con ése.
+  const reasonId = useId();
+  const showReason = rejection.held && rejection.reason !== "" && !onInputReject && !field?.invalid;
   const hint = placeholder ?? placeholderFor(mode, pattern.placeholder);
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   // El borde rojo sale de la MISMA resolución que el `aria-invalid`: una sola regla, no dos.
-  const a11y = fieldControlProps(field, { id: inputId, invalid: rejection.held || invalid, required });
+  const a11y = fieldControlProps(field, {
+    id: inputId,
+    describedBy: showReason ? reasonId : undefined,
+    invalid: rejection.held || invalid,
+    required
+  });
 
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
@@ -505,6 +516,9 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
           {showCal ? <Calendar size={16} strokeWidth={1.9} /> : <Clock size={16} strokeWidth={1.9} />}
         </button>
       </div>
+      {showReason && (
+        <RejectionReason id={reasonId} text={rejection.reason} announce={errorAnnounce !== false} />
+      )}
       {name && <input type="hidden" name={name} value={formDateValue(sel, mode)} disabled={disabled} />}
 
       <DatePopover

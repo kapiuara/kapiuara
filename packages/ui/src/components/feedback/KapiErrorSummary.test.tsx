@@ -48,6 +48,19 @@ describe("KapiErrorSummary (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("a label that already ends in a sign is marked, so no colon follows it", () => {
+    renderKapi(
+      <KapiErrorSummary
+        errors={[
+          { id: "a", label: "¿Desde dónde respondes?", message: "Falta" },
+          { id: "b", label: "Nombre", message: "Falta" }
+        ]}
+      />
+    );
+    expect(screen.getByText("¿Desde dónde respondes?")).toHaveClass("kapi-error-summary__label--closed");
+    expect(screen.getByText("Nombre")).not.toHaveClass("kapi-error-summary__label--closed");
+  });
+
   it("a custom title replaces the default one and keeps the count", () => {
     renderKapi(<KapiErrorSummary errors={ERRORS.slice(0, 1)} title="No pudimos guardar" />);
     const region = screen.getByRole("alert");

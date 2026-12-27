@@ -1,6 +1,8 @@
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
+import { directionOf } from "../../hooks/directionLogic";
 import { usePlacement } from "../../hooks/usePlacement";
+import type { KapiPopoverRect } from "../overlays/popoverLogic";
 import { KapiOverlayPortal } from "../overlays/overlayPortal";
 import type { KapiSlotAttrs } from "../slotsLogic";
 
@@ -26,6 +28,23 @@ export const tabIntoCalendar = (
   if (!first) return;
   event.preventDefault();
   first.focus();
+};
+
+/**
+ * Contra qué se ubica el calendario: el campo y, si está mal, también su mensaje de abajo, para no taparlo. El
+ * mensaje cuenta sólo al abrir: si aparece con el calendario abierto, moverlo haría errar el clic en un día.
+ */
+const popAnchor = (field: HTMLElement | null): KapiPopoverRect | null => {
+  if (!field) return null;
+  const { top, bottom, left, right, width } = field.getBoundingClientRect();
+  const input = field.querySelector('input[aria-invalid="true"]');
+  const owner = field.closest(".kapi-field") ?? field.parentElement;
+  const ids = input?.getAttribute("aria-describedby")?.split(/\s+/) ?? [];
+  const bottoms = [...(owner?.querySelectorAll("[id]") ?? [])]
+    .filter((el) => ids.includes(el.id))
+    .map((el) => el.getBoundingClientRect().bottom);
+  const end = Math.max(bottom, ...bottoms);
+  return { top, bottom: end, left, right, width, height: end - top };
 };
 
 type DatePopoverProps = {
@@ -57,7 +76,8 @@ export const DatePopover = ({
 }: DatePopoverProps) => {
   const { placement, style } = usePlacement({
     open,
-    anchor: fieldRef,
+    anchor: () => popAnchor(fieldRef.current),
+    dir: directionOf(fieldRef.current),
     floatingRef: popRef,
     ...DATE_POP_PLACEMENT,
     hideUntilPlaced: false

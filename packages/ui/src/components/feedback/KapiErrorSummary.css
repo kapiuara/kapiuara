@@ -55,6 +55,10 @@
 .kapi-error-summary__label::after {
   content: ": ";
 }
+/* «¿Desde dónde respondes?»: ya trae su signo. */
+.kapi-error-summary__label--closed::after {
+  content: " ";
+}
 .kapi-error-summary__item {
   overflow-wrap: anywhere;
 }

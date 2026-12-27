@@ -391,6 +391,18 @@
   align-items: end;
   gap: var(--kapi-space-4);
 }
+/* Una fecha con su motivo debajo es más alta: alineados abajo, los demás filtros bajaban con el texto. */
+.kapi
+  .kapi-filterbar
+  :is(
+    .kapi-filterbar__main,
+    .kapi-filterbar__primary,
+    .kapi-filterbar__group,
+    .kapi-filterbar__more,
+    .kapi-filterbar__grid
+  ):has(.kapi-dp__reason) {
+  align-items: start;
+}
 .kapi .kapi-filterbar__grid:empty {
   display: none;
 }

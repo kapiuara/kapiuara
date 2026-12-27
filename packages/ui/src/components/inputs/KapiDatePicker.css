@@ -6,6 +6,12 @@
   .kapi-dp {
     position: relative;
   }
+  /* Parte en renglones al ancho del campo: no lo ensancha a él ni a la barra de filtros que lo mide. */
+  .kapi-dp__reason {
+    width: 0;
+    min-width: 100%;
+    margin-block-start: var(--kapi-space-2);
+  }
   /* En un portal, `fixed`: el lugar lo escribe el componente. Más alto que la pantalla, scrollea él. */
   .kapi-dp__pop {
     position: fixed;
@@ -300,6 +306,10 @@
   }
   /* El disparador deja de flotar sobre el campo y pasa a ser el último hijo del chip, como el
      chevron de KapiDropdown: dentro del chip el input ya no reserva el hueco de la derecha. */
+  /* La caja del chip es el campo: el `aria-invalid` está en el texto de adentro, que no tiene borde. */
+  .kapi-dp--chip .kapi-dp__field:has(> .kapi-dp__input[aria-invalid="true"]) {
+    border-color: var(--kapi-danger);
+  }
   .kapi-dp--chip .kapi-dp__toggle {
     position: static;
     transform: none;

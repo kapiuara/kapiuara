@@ -97,3 +97,17 @@ for (const width of [1280, 390]) {
     });
   });
 }
+
+test("con error, el calendario no tapa el mensaje", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openRoute(page, { group: "inputs", section: "validacion" }, "light");
+  const input = page.getByRole("textbox", { name: "Desde" });
+  const message = page.getByText("La fecha no puede ser pasada");
+  await input.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await input.click();
+  const pop = page.locator(".kapi-dp__pop");
+  await expectWhole(page, pop);
+  const [text, box] = [await message.boundingBox(), await pop.boundingBox()];
+  if (!text || !box) throw new Error("sin caja");
+  expect(box.y >= text.y + text.height || box.y + box.height <= text.y).toBe(true);
+});

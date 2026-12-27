@@ -273,7 +273,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--kapi-space-1);
-    max-width: 100%;
+    /* Deja lugar para el campo de al lado: con 100%, un nombre largo lo mandaba solo a otro renglón. */
+    max-width: calc(100% - 40px - var(--kapi-space-2));
     padding: var(--kapi-space-1) 3px var(--kapi-space-1) var(--kapi-space-4);
     border-radius: var(--kapi-radius-inner);
     background: var(--kapi-primary-soft);

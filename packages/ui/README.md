@@ -1305,11 +1305,13 @@ escribió contra la ventana existe el modo opt-in `viewport`:
 ## Columnas que parten líneas, angostas y de dos líneas (`wrap`, `tight`, `secondary`)
 
 Las celdas de `KapiTable` son `nowrap`: una columna de texto largo empuja la tabla más ancha que su
-caja. Tres opciones de columna hacen que una tabla ancha entre sin desplazarse de costado:
+caja. Estas opciones de columna deciden cómo entra una tabla ancha:
 
 - `wrap` deja que la celda y el encabezado partan líneas SIN absorber el ancho sobrante (eso es
   `flex`, pensada para una sola columna). Varias columnas pueden llevarlo y se reparten el lugar; con
   `width`, ese ancho pasa a ser el mínimo.
+- `flex` con `minWidth` (px) no baja de ese ancho aunque las demás lleven `width`: si no entra, la tabla se
+  desplaza a lo ancho.
 - `tight` recorta la sangría horizontal: para una columna de un ícono o un estado corto.
 - `secondary` dibuja una segunda línea apagada debajo del valor (el documento bajo el nombre). Una
   fila que devuelve `null` se dibuja como siempre.
@@ -4592,15 +4594,16 @@ const [desde, setDesde] = useState("2026-07-31"); // "" = vacío
   `new Date("2026-07-31")`: es medianoche UTC y en América cae el día anterior.
 
 Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el texto queda a la vista, marcado como inválido, y el campo lo explica debajo
-hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
-propios; dentro de un `KapiField` tuyo, o para decirlo de otra forma, está `onInputReject`, que apaga el aviso.
+hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Para decirlo de otra forma está `onInputReject`,
+que apaga el aviso.
 La hora se puede escribir sin el cero: `9:30` y `930` son `09:30`.
 
 El valor **no cambia** mientras tanto (`onChange` no se llama) y Escape lo vuelve a mostrar. Para que no se guarde
 creyendo que es lo escrito:
 
 - Un `<form>` nativo frena el envío solo, y `KapiWizard` no avanza de paso.
-- Con `noValidate`, o si guardas desde un botón suelto, usa `onInvalidChange`:
+- Con `noValidate`, o si guardas desde un botón suelto, usa `onInvalidChange`. Si el campo se desmonta con el texto
+  sin corregir, el texto se pierde y llega `false, "unmounted"`:
 
 ```tsx
 const [horaMal, setHoraMal] = useState(false);
