@@ -134,3 +134,16 @@ test("elegir un día después de escribir algo que no es una fecha no erra el cl
   await expect(input).toHaveValue(/^15\/\d\d\/\d{4}$/);
   await expect(page.locator(".kapi-dp__reason")).toHaveCount(0);
 });
+
+test("salir con Tab de un texto que no es una fecha deja el motivo a la vista", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openRoute(page, { group: "overlays", section: "popovers" }, "light");
+  const input = page.getByRole("textbox", { name: "Fecha de Álgebra" });
+  await input.scrollIntoViewIfNeeded();
+  await input.click();
+  await input.fill("45132026");
+  await expect(page.locator(".kapi-dp__pop")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".kapi-dp__reason")).toBeVisible();
+  await expect(page.locator(".kapi-dp__pop")).toHaveCount(0);
+});

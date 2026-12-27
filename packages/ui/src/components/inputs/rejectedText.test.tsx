@@ -217,3 +217,31 @@ it("the reason is written once: not over the app's error, nor with `onInputRejec
   reject();
   expect(screen.getAllByRole("alert")).toHaveLength(1);
 });
+
+it.each(CASES)("leaving with Tab closes the calendar only if the text is rejected ($kind)", async (c) => {
+  const { container } = render(c.draw({}));
+  const calendar = () => document.querySelector(".kapi-dp__pop");
+  const toggle = container.querySelector(".kapi-dp__toggle");
+  await userEvent.click(field());
+  write(c.good);
+  await userEvent.tab();
+  expect(toggle).toHaveFocus();
+  expect(calendar()).not.toBeNull();
+  write(c.bad);
+  await userEvent.tab();
+  expect(toggle).toHaveFocus();
+  expect(field()).toHaveValue(c.bad);
+  expect(calendar()).toBeNull();
+  // Se puede volver a abrir desde ahí mismo.
+  await userEvent.keyboard("{Enter}");
+  expect(calendar()).not.toBeNull();
+});
+
+it("Tab reports a rejected text once", async () => {
+  const onInputReject = vi.fn();
+  render(<KapiDatePicker aria-label="F" onInputReject={onInputReject} />);
+  await userEvent.click(field());
+  await userEvent.keyboard("4513");
+  await userEvent.tab();
+  expect(onInputReject).toHaveBeenCalledTimes(1);
+});
