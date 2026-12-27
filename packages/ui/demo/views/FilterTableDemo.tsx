@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Clock, Plus } from "lucide-react";
 import {
   KapiButton,
   KapiFilterTable,
@@ -30,7 +30,7 @@ const COLUMNS: KapiTableColumn<Course>[] = [
 ];
 
 const FILTERS: KapiFilterTableFilter<Course>[] = [
-  { id: "shift", label: "Turno", allLabel: "Todos" },
+  { id: "shift", label: "Turno", allLabel: "Todos", icon: <Clock size={14} /> },
   { id: "room", label: "Aula" },
   { id: "teacher", label: "Docente", allLabel: "Todos" }
 ];
@@ -118,6 +118,7 @@ export const FilterTableDemo = () => (
             Agregar
           </KapiButton>
         }
+        exportXlsx={{ fileName: "materias" }}
         pagination={{ mode: "client", defaultPageSize: 5 }}
         mobileCards
       />

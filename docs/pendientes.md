@@ -4,7 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.64.0).
+Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.65.0).
 
 ## Esperan un caso de uso
 
@@ -21,8 +21,8 @@ Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.64.0).
 
 ## Decisiones del dueño
 
-- **Exportar a Excel** y **editor de texto enriquecido:** cada uno pide sumar una dependencia, y la librería no
-  tiene ninguna. Hoy hay CSV en las tablas y `KapiBlockEditor`.
+- **Editor de texto enriquecido:** pide sumar una dependencia, y la librería no tiene ninguna. Hoy está
+  `KapiBlockEditor`.
 
 ## Mejoras
 

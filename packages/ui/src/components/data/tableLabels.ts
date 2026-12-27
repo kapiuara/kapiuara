@@ -67,6 +67,7 @@ export type KapiTableLabels = {
   /** Conector "N de M": contador del filtro y rango del footer ("1–10 de 42"). */
   of: string;
   exportCsv: string;
+  exportXlsx: string;
   /** Botón e ítem del menú contextual que recargan la tabla (`onRefresh`). */
   refresh: string;
   /** Botón de deshacer del aviso «ya extendida al dataset» (`dataset.onClear`). */
@@ -123,6 +124,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   filterAll: "Todas",
   of: "de",
   exportCsv: "Exportar CSV",
+  exportXlsx: "Exportar Excel",
   refresh: "Recargar",
   datasetClear: "Deshacer",
   datasetHint: "Seleccionaste las {n} de esta página.",

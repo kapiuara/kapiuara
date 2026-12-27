@@ -207,6 +207,7 @@ export function KapiFilterTable<T, K extends KapiTableKeyField<T> = KapiTableKey
         key={filter.id}
         variant="chip"
         chipLabel={filter.label}
+        icon={filter.icon}
         value={chosen}
         options={[{ value: "", label: filter.allLabel ?? text.all }, ...options]}
         // Lo que se estaba tipeando va en el mismo aviso que el filtro.

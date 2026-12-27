@@ -1,4 +1,5 @@
 /* La búsqueda y los filtros de `KapiFilterTable`, sin DOM. */
+import type { ReactNode } from "react";
 import type { KapiSelectOption } from "../inputs/selectLogic";
 import { filterTerms, readCell, rowMatchesFilter } from "./tableLogic";
 
@@ -16,6 +17,8 @@ export type KapiFilterTableFilter<T> = {
   id: string;
   /** Rótulo del filtro («Sede»). */
   label: string;
+  /** Ícono delante del rótulo (lucide-react). */
+  icon?: ReactNode;
   /** Valor de la fila; con una lista, la fila pasa si tiene el elegido. Vacío no suma opción. */
   value?: ((row: T) => string | number | readonly string[] | null | undefined) | undefined;
   /**

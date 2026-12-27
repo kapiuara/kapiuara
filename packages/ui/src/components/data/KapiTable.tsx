@@ -13,6 +13,7 @@ import {
 } from "react";
 import { RefreshCw } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
+import type { KapiXlsxValue } from "../../hooks/xlsxLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -90,6 +91,7 @@ import type {
   KapiTableContext,
   KapiTableActionHandler,
   KapiTableCsvOptions,
+  KapiTableXlsxOptions,
   KapiTableKey,
   KapiTableKeyField,
   KapiTablePagination,
@@ -114,6 +116,7 @@ export type {
   KapiTableActionItem,
   KapiTableAction,
   KapiTableCsvOptions,
+  KapiTableXlsxOptions,
   KapiTableSelectionPreset,
   KapiTableDataset,
   KapiTableFooterCell,
@@ -144,6 +147,17 @@ const DEFAULT_LOADING_ROWS = 5;
 const EMPTY_FILTER: KapiTableFilterState = { text: "", column: null };
 /** Lista vacía estable para el default de selección y expansión. */
 const NO_IDS: ReadonlyArray<never> = [];
+
+/** El valor de una celda como lo guarda Excel; otra cosa (una lista) va como texto, igual que en el CSV. */
+const toXlsxValue = (value: unknown): KapiXlsxValue =>
+  value === null ||
+  value === undefined ||
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean" ||
+  value instanceof Date
+    ? value
+    : String(value);
 
 /**
  * Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento
@@ -228,6 +242,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   filterDebounce = 300,
   filterColumnSelect = true,
   exportCsv,
+  exportXlsx,
   toolbar,
   toolbarActions,
   onRefresh,
@@ -662,20 +677,30 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* ---- exportar CSV: filas filtradas y ordenadas (o `rows` de las opciones), columnas visibles ---- */
   const csvOptions: KapiTableCsvOptions<T> = typeof exportCsv === "object" ? exportCsv : {};
-  const downloadCsv = () => {
-    const header = visibleColumns.map(csvHeaderOf);
-    const source = csvOptions.rows;
-    const csvRows = source === undefined ? sortedRows : typeof source === "function" ? source() : source;
-    const body = csvRows.map((r) =>
+  const exportBody = (source: KapiTableCsvOptions<T>["rows"]) =>
+    (source === undefined ? sortedRows : typeof source === "function" ? source() : source).map((r) =>
       visibleColumns.map((c) =>
         c.csvValue ? c.csvValue(r) : c.copyValue ? c.copyValue(r) : readCell(r, c.key)
       )
     );
+  const downloadCsv = () => {
+    const header = visibleColumns.map(csvHeaderOf);
+    const body = exportBody(csvOptions.rows);
     /* BOM: Excel abre el UTF-8 con acentos bien. */
     downloadBlob(
       new Blob([`\uFEFF${buildCsv(header, body, csvOptions.separator)}`], { type: "text/csv;charset=utf-8" }),
       csvFileName(csvOptions.fileName)
     );
+  };
+  const saveXlsx = async () => {
+    const options: KapiTableXlsxOptions<T> = typeof exportXlsx === "object" ? exportXlsx : {};
+    // Lo que se ve al apretar, no lo que haya cuando termine de cargar el módulo.
+    const header = visibleColumns.map(csvHeaderOf);
+    const body = exportBody(options.rows).map((line) => line.map(toXlsxValue));
+    const { downloadXlsx } = await import("../../hooks/xlsxLogic");
+    await downloadXlsx(options.fileName ?? "tabla", [
+      { name: options.sheetName ?? "Datos", headerRows: 1, rows: [header, ...body] }
+    ]);
   };
   const cards = mobileCards && !virtual;
 
@@ -877,6 +902,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         refresh={onRefresh ? refresh : undefined}
         refreshing={refreshing}
         onExportCsv={exportCsv ? downloadCsv : undefined}
+        onExportXlsx={exportXlsx ? () => void saveXlsx() : undefined}
         columns={columns}
         columnToggle={columnToggle}
         columnPinning={columnPinning}

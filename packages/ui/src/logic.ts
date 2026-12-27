@@ -17,7 +17,6 @@
 export { groupChatMessages } from "./components/chat/chatLogic";
 export { DIRECT_LABEL_MAX_BARS } from "./components/data/barChartLogic";
 export { applyColumnFilters } from "./components/data/columnFilterLogic";
-export { applyFilterTableQuery, filterTableOptions } from "./components/data/filterTableLogic";
 export { SEQ_STEPS } from "./components/data/heatmapLogic";
 export {
   groupPieSlices,
@@ -149,3 +148,4 @@ export { deriveTheme } from "./hooks/themeDeriveLogic";
 export { KAPI_THEME_BOOT_SCRIPT, kapiThemeScript } from "./hooks/themeScript";
 export { checkToneFamilyContrast, defineToneFamilies } from "./hooks/toneFamilyLogic";
 export { VIEWPORT_INSET_BOTTOM_VAR, placementViewport } from "./hooks/viewportInsetLogic";
+export { buildXlsx, downloadXlsx } from "./hooks/xlsxLogic";

@@ -106,6 +106,7 @@ export type {
   KapiTableClientPagination,
   KapiTableContext,
   KapiTableCsvOptions,
+  KapiTableXlsxOptions,
   KapiTableDataset,
   KapiTableFooterCell,
   KapiTableFooterRow,

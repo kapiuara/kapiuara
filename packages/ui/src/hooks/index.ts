@@ -108,6 +108,8 @@ export type {
 export { useObjectUrl } from "./useObjectUrl";
 export { downloadBlob, fileKind, fileNameFromContentDisposition, formatFileSize } from "./downloadLogic";
 export type { KapiFileKind } from "./downloadLogic";
+export { buildXlsx, downloadXlsx } from "./xlsxLogic";
+export type { KapiXlsxCell, KapiXlsxSheet, KapiXlsxStyledCell, KapiXlsxValue } from "./xlsxLogic";
 export { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 export {

@@ -38,6 +38,7 @@ const renderToolbar = (props: Partial<ToolbarProps> = {}) => {
       refresh={undefined}
       refreshing={false}
       onExportCsv={undefined}
+      onExportXlsx={undefined}
       columns={COLUMNS}
       columnToggle={false}
       columnPinning={false}
