@@ -357,8 +357,6 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   };
 
   const onBlur = () => {
-    // Ya se avisó por este texto: sigue ahí hasta que se corrija.
-    if (rejection.held) return;
     if (!text.trim()) {
       if (sel) commit(null);
       return;
@@ -371,7 +369,8 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
       if (sel) setText(formatValue(sel, mode, pattern));
       const reason = outOfRange ? "out-of-range" : "invalid";
       rejection.reject(text, reason);
-      onInputReject?.(text, reason);
+      // Se vuelve a mirar en cada salida (`min`/`max` pueden cambiar), pero se avisa una vez por texto.
+      if (!rejection.held) onInputReject?.(text, reason);
     } else {
       if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode, pattern));
       else commit(d);

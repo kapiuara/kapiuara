@@ -113,6 +113,26 @@ describe("KapiDatePicker: what is typed is not lost", () => {
     expect(field).not.toHaveAttribute("aria-invalid", "true");
   });
 
+  it.each([
+    ["KapiDatePicker", "25/10/2026"],
+    ["KapiDateRangePicker", "12/10/2026 – 25/10/2026"]
+  ])("%s takes a kept text once `max` allows it", (name, text) => {
+    const onChange = vi.fn();
+    const at = (day: number) => {
+      const props = { "aria-label": "Fecha", max: new Date(2026, 9, day), onChange };
+      return name === "KapiDatePicker" ? <KapiDatePicker {...props} /> : <KapiDateRangePicker {...props} />;
+    };
+    const { rerender } = render(at(20));
+    const field = screen.getByRole("textbox", { name: "Fecha" });
+    fireEvent.change(field, { target: { value: text } });
+    fireEvent.blur(field);
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    rerender(at(30));
+    fireEvent.blur(field);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(field).not.toHaveAttribute("aria-invalid", "true");
+  });
+
   it("KapiDateRangePicker keeps it too", () => {
     render(<KapiDateRangePicker aria-label="Período" />);
     const field = screen.getByRole("textbox", { name: "Período" });
