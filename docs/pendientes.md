@@ -4,7 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.65.0).
+Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.66.0).
 
 ## Esperan un caso de uso
 
@@ -31,7 +31,7 @@ Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.65.0).
 
 ## Peso del CSS
 
-`kapi.css` mide 63.470 bytes comprimido y su techo es 63.600 (`scripts/check-package.mjs`). El techo es
+`kapi.css` mide 63.736 bytes comprimido y su techo es 65.650 (`scripts/check-package.mjs`). El techo es
 una alarma: cuando entra un componente que lo justifica se sube ~3% sobre lo medido. Recortar no rinde,
 medido el 2026-12-26: unificar los textos ocultos ahorra 173 bytes, y sacar todos los anillos de foco
 propios, 466.

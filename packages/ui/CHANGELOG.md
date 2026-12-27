@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+## 2.66.0 — 2026-12-27
+
+Cambia cómo se ven la cabecera y las tablas en el celular. Sólo hay que tocar código si una hoja o una prueba busca el calendario dentro del campo de fecha.
+
+### Quitado (rompe)
+
+- El calendario de `KapiDatePicker` y `KapiDateRangePicker` ya no está dentro de `.kapi-dp`: va en un portal. Un selector `.kapi-dp .kapi-dp__pop` pasa a ser `.kapi-dp__pop`, y la clase `kapi-dp__pop--up` pasa a ser `data-side="top"`.
+
+### Cambiado
+
+- **`KapiPageHeader`: las acciones no cambian de lugar según el título.** Quedan arriba, a la altura de su primer renglón, y ya no al medio. Bajo 560px van arriba al final, en el renglón de `back` si lo hay, y el título abajo a todo lo ancho; antes iban debajo del título. La cabecera colapsada y `variant="hero"` siguen igual.
+- **`KapiTable` en tarjetas:** la casilla de «todos», «Ordenar» y las herramientas van en un solo renglón (eran dos). El ⋯ y la casilla de cada fila comparten renglón con el primer dato.
+- **`KapiFilterBar` en el celular, sin búsqueda:** el botón dice «Filtros» en vez de quedar en un ícono solo.
+
+- **El campo de fecha tiene un ancho mínimo**, donde la fecha y el botón se leen enteros aun en una celda angosta.
+- Al pasar con Tab a otro campo, el calendario se cierra.
+
+### Arreglado
+
+- **El calendario de los campos de fecha se veía cortado** dentro de una tabla con scroll, un modal o un panel. Ahora se dibuja por encima, sigue al campo al desplazar y siempre entra en la pantalla.
+- **`KapiSegmented` en una `KapiFilterBar` en grilla** dejaba su fondo vacío a la derecha: ahora los botones se reparten la celda.
+- `KapiWizard` y `KapiTour` llamaban a `scrollIntoView` sin comprobar que exista y rompían las pruebas con jsdom.
+
 ## 2.65.0 — 2026-12-27
 
 Lo agregado no cambia nada de lo que existe, y la librería sigue sin dependencias.
