@@ -117,7 +117,7 @@ describe("a typed date that is not accepted says why", () => {
       />
     );
     await typeAndLeave(user, "05082026");
-    expect(field()).toHaveValue("10/07/2026");
+    expect(field()).toHaveValue("05/08/2026");
     expect(screen.getByRole("alert")).toHaveTextContent("Elige una fecha del 01/07/2026 al 31/07/2026.");
     expect(field()).toBeInvalid();
     await typeAndLeave(user, "11072026");

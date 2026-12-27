@@ -87,15 +87,6 @@ describe("KapiDatePicker: what is typed is not lost", () => {
     expect(field).toHaveValue("09:15");
   });
 
-  it("with a previous value it goes back to it, as before", () => {
-    render(<KapiDatePicker mode="time" aria-label="Hora" defaultValue={new Date(2026, 0, 1, 8, 0)} />);
-    const field = screen.getByRole("textbox", { name: "Hora" });
-    fireEvent.change(field, { target: { value: "2575" } });
-    fireEvent.blur(field);
-    expect(field).toHaveValue("08:00");
-    expect(field).not.toHaveAttribute("aria-invalid", "true");
-  });
-
   it("`onInputReject` is told once for the same text, and a form reset empties it", async () => {
     const onInputReject = vi.fn();
     render(

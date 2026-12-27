@@ -1,5 +1,22 @@
 # Changelog — @kapiuara/ui
 
+## 2.68.0 — 2026-12-27
+
+### Cambiado
+
+- **`KapiDatePicker` y `KapiDateRangePicker`: un texto que no se acepta ya no vuelve solo al valor anterior.** Con 08:00 guardado, escribir «25» y tocar Guardar volvía a guardar 08:00 sin que se notara. Ahora «25» queda a la vista marcado como inválido, y Escape vuelve al valor anterior. `onChange` sigue sin llamarse.
+- Con un texto así, un `<form>` sin `noValidate` no se envía y `KapiWizard` no avanza: el foco va al campo.
+
+### Agregado
+
+- **`onInvalidChange(invalid)`** en los dos: avisa mientras haya un texto sin aceptar, para no guardar en un formulario con `noValidate` o sin `<form>`.
+
+### Arreglado
+
+- **Enter en esos campos enviaba el formulario con el valor anterior**, sin tomar lo recién escrito.
+- `KapiDatePicker mode="datetime"` con la hora a medio escribir («14/10/2026 25») guardaba las 00:00. Ahora es un texto inválido; la fecha sola sigue valiendo.
+- Pasar con Tab por una fecha guardada que está fuera de `min`/`max` ya no la marca como error.
+
 ## 2.67.1 — 2026-12-27
 
 ### Arreglado

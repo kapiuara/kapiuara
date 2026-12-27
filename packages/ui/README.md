@@ -426,8 +426,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiChecklist`** — Lista tildable con buscador, selección por tramo y teclado completo (patrón listbox múltiple): flechas/Home/End mueven, Espacio…
 - **`KapiCuitInput`** — CUIT/CUIL con máscara `20-12345678-9` y validación del dígito verificador.
 - **`KapiCurrencyInput`** — Importe en pesos con formato es-AR (`$ 1.234,56`): puntos de miles automáticos y coma decimal mientras se tipea; al salir del c…
-- **`KapiDatePicker`** — Date picker propio (sin librería): calendario + hora, dark-aware. `onInputReject(text, reason)` avisa cuando un texto tipeado no se acepta (`invalid` o `out-of-range` con `min`/`max`).
-- **`KapiDateRangePicker`** — Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`. `onInputReject(text, reason)` avisa cuando un rango tipeado no se acepta.
+- **`KapiDatePicker`** — Date picker propio (sin librería): calendario + hora, dark-aware. `onInputReject(text, reason)` avisa cuando un texto tipeado no se acepta (`invalid` o `out-of-range` con `min`/`max`); `onInvalidChange(invalid)`, mientras ese texto siga a la vista.
+- **`KapiDateRangePicker`** — Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`. `onInputReject(text, reason)` avisa cuando un rango tipeado no se acepta; `onInvalidChange(invalid)`, mientras ese texto siga a la vista.
 - **`KapiDniInput`** — DNI argentino con máscara `12.345.678` (7 u 8 dígitos).
 - **`KapiFacetedSearch`** — Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige una faceta y su valor; cada…
 - **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado). En una fila de filtros, `width` y `minWidth` toman el ancho del dato con nombre: `xs` 120 (un número), `sm` 160 (una fecha, un rol), `md` 240 (un nombre), `lg` 360px (una búsqueda), `full`; nunca pasan el ancho disponible. `labelSize` (`xs`…`xl`, `md` de entrada) escala juntos la etiqueta, el espacio hasta el control y la ayuda; lo aceptan también `KapiFieldset` y todo control con `label` o `legend` propio, salvo `KapiSlider` y `KapiChecklist`. Un campo anidado no lo hereda.
@@ -4591,11 +4591,23 @@ const [desde, setDesde] = useState("2026-07-31"); // "" = vacío
 - Fuera del campo, `parseIsoDate(texto, mode)` y `formatIsoDate(fecha, mode)` hacen la misma conversión. No uses
   `new Date("2026-07-31")`: es medianoche UTC y en América cae el día anterior.
 
-Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el campo vuelve al valor anterior y lo explica debajo
+Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el texto queda a la vista, marcado como inválido, y el campo lo explica debajo
 hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
 propios; dentro de un `KapiField` tuyo, o para decirlo de otra forma, está `onInputReject`, que apaga el aviso.
-Si no había valor anterior, lo escrito no se borra: queda a la vista marcado como inválido, siempre. La hora se puede
-escribir sin el cero: `9:30` y `930` son `09:30`.
+La hora se puede escribir sin el cero: `9:30` y `930` son `09:30`.
+
+El valor **no cambia** mientras tanto (`onChange` no se llama) y Escape lo vuelve a mostrar. Para que no se guarde
+creyendo que es lo escrito:
+
+- Un `<form>` nativo frena el envío solo, y `KapiWizard` no avanza de paso.
+- Con `noValidate`, o si guardas desde un botón suelto, usa `onInvalidChange`:
+
+```tsx
+const [horaMal, setHoraMal] = useState(false);
+
+<KapiDatePicker mode="time" label="Desde" value={desde} onChange={setDesde} onInvalidChange={setHoraMal} />
+<KapiButton onClick={() => !horaMal && guardar()}>Guardar</KapiButton>
+```
 
 `KapiDatePicker` sigue el mismo molde que `KapiSelect` (`value: Date | null`). `onBlur` de `KapiSelect`,
 `KapiDatePicker` y `KapiDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú

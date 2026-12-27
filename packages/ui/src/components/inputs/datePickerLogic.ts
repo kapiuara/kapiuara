@@ -55,7 +55,7 @@ export type KapiCalendarLabels = {
   weekdays: ReadonlyArray<string>;
   /** 7 nombres completos, lunes primero (nombre accesible de encabezados y días). */
   weekdayNames: ReadonlyArray<string>;
-  /** Error de un campo con `label` cuando lo tipeado no es una fecha y vuelve el valor anterior. */
+  /** Error de un campo con `label` cuando lo tipeado no es una fecha. */
   inputInvalid: (text: string) => string;
   /** Error de un campo con `label` cuando la fecha tipeada queda fuera de `min`/`max` (`""` sin ese tope). */
   inputOutOfRange: (min: string, max: string) => string;
@@ -502,7 +502,7 @@ const datePartsRegex = (pattern: KapiDatePattern): RegExp => {
 /**
  * Parsea el texto tipeado.
  * - `null`: texto vacío (borrar).
- * - `undefined`: texto inválido (el caller restaura el último valor válido).
+ * - `undefined`: texto inválido.
  * - `Date`: valor válido. En "time" parte de `current` (o `now`) y pisa sólo la hora.
  * Años de 2 dígitos se interpretan como 20xx; uno de 3 es inválido (a medio escribir). Rechaza fechas que desbordan
  * (31/02) y horas fuera de rango (25:00) en vez de normalizarlas en silencio.
@@ -541,7 +541,8 @@ export const parseText = (
 
   if (showTime) {
     if (!tm) {
-      if (!showCal) return undefined;
+      // La fecha sola vale (a las 00:00); con una hora a medio escribir detrás, no.
+      if (!dm || /\d/.test(s.slice(dm.index! + dm[0].length))) return undefined;
     } else {
       const hh = Number(tm[1]);
       const mm = Number(tm[2]);

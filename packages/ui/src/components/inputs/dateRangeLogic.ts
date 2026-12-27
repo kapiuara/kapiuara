@@ -160,7 +160,7 @@ export const parseRangeText = (
   const parts = s.split(new RegExp(`\\s*${rangeDash(pattern).source}\\s*`));
   if (parts.length !== 2) return undefined;
   // `parseText` distingue vacío (`null`) de impresentable (`undefined`): el vacío es la punta que se
-  // dejó abierta, el impresentable (`31/02/2026`, `1`) sigue siendo un borrador que se restaura.
+  // dejó abierta, el impresentable (`31/02/2026`, `1`) sigue siendo un texto que no se acepta.
   const a = parseText(parts[0]!, "date", null, new Date(), pattern);
   const b = parseText(parts[1]!, "date", null, new Date(), pattern);
   if (a && b) {
