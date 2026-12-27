@@ -4594,6 +4594,8 @@ const [desde, setDesde] = useState("2026-07-31"); // "" = vacío
 Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el campo vuelve al valor anterior y lo explica debajo
 hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
 propios; dentro de un `KapiField` tuyo, o para decirlo de otra forma, está `onInputReject`, que apaga el aviso.
+Si no había valor anterior, lo escrito no se borra: queda a la vista marcado como inválido, siempre. La hora se puede
+escribir sin el cero: `9:30` y `930` son `09:30`.
 
 `KapiDatePicker` sigue el mismo molde que `KapiSelect` (`value: Date | null`). `onBlur` de `KapiSelect`,
 `KapiDatePicker` y `KapiDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú

@@ -201,10 +201,10 @@ export type KapiDateRangePickerProps = {
    */
   min?: Date | undefined;
   /**
-   * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
-   * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
-   * persona el motivo a tu manera (un toast): sin ella, un campo con `label` o `help` lo escribe solo
-   * debajo, hasta el próximo cambio.
+   * Se llama cuando un texto tipeado no se acepta: `invalid` si no se entiende como fecha, `out-of-range`
+   * si queda fuera de `min`/`max`. El campo vuelve al último valor válido; si no había, el texto queda a la
+   * vista marcado como inválido. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, un
+   * campo con `label` o `help` lo escribe solo debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
@@ -291,7 +291,16 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
     chipLabel: chipLabelProp,
     label: labelProp
   });
-  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null));
+  const controlled = value !== undefined;
+  const [sel, setSel, , resetSel] = useControllableState<KapiDateRange>(
+    value === undefined ? undefined : validRange(value),
+    validRange(defaultValue ?? EMPTY_RANGE),
+    onChange
+  );
+  const rejection = useDateRejection(
+    !onInputReject && (fieldLabel != null || help != null),
+    !sel.from && !sel.to
+  );
   const own = useOwnField({
     id,
     label: fieldLabel,
@@ -311,12 +320,6 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
-  const controlled = value !== undefined;
-  const [sel, setSel, , resetSel] = useControllableState<KapiDateRange>(
-    value === undefined ? undefined : validRange(value),
-    validRange(defaultValue ?? EMPTY_RANGE),
-    onChange
-  );
   const [draft, setDraft] = useState<KapiDateRange>(sel);
   const [hover, setHover] = useState<Date | null>(null);
   const [text, setText] = useState(() => formatRange(sel, pattern));
@@ -327,6 +330,7 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
     useFormReset(() => {
       resetSel();
       rejection.clear();
+      setText(formatRange(controlled ? sel : validRange(defaultValue ?? EMPTY_RANGE), pattern));
     })
   );
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -338,7 +342,7 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
   const [syncedKey, setSyncedKey] = useState(key);
   const [syncedPattern, setSyncedPattern] = useState(pattern);
   if (syncedKey !== key || syncedPattern !== pattern) {
-    if (syncedKey !== key) rejection.clear();
+    rejection.clear();
     setSyncedKey(key);
     setSyncedPattern(pattern);
     setDraft(sel);
@@ -382,10 +386,11 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
     }
     // Una punta fuera de `min`/`max` vale como texto inválido: vuelve el último rango válido.
     if (parsed === undefined || !rangeInBounds(parsed, min, max)) {
-      setText(formatRange(sel, pattern));
+      if (sel.from || sel.to) setText(formatRange(sel, pattern));
       const reason = parsed === undefined ? "invalid" : "out-of-range";
       rejection.reject(text, reason);
-      onInputReject?.(text, reason);
+      // Se vuelve a mirar en cada salida (`min`/`max` pueden cambiar), pero se avisa una vez por texto.
+      if (!rejection.held) onInputReject?.(text, reason);
       return;
     }
     if (sameRange(parsed, sel)) setText(formatRange(parsed, pattern));
@@ -451,7 +456,7 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id: inputId, invalid, required })}
+          {...fieldControlProps(field, { id: inputId, invalid: rejection.held || invalid, required })}
           {...(chip ? { size: chipFieldSize(placeholder) } : {})}
           {...slot(
             DATE_RANGE_PICKER_SLOTS,

@@ -32,7 +32,7 @@ Not verifiable here: the on-screen keyboard (needs a real phone).
 - [x] T4 S4, S5, S6, S12 layout and badge — inline
 - [x] T5 S8, S11, S13, S15, S16 overlays and wizard — inline
 - [x] T6 S14 sweep at 360/390px — inline
-- [ ] T7 release 2.67.0 (changelog names every default that changes what is seen) — inline
+- [x] T7 release 2.67.0 (changelog names every default that changes what is seen) — inline
 
 ## Log
 

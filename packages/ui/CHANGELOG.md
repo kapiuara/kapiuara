@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 2.67.1 — 2026-12-27
+
+### Arreglado
+
+- **`KapiDatePicker` con hora perdía la que se escribía sin el cero:** «9:30» se mostraba «93:0» y se borraba al salir. Ahora `9:30` y `930` son `09:30`, también en `datetime`.
+- **`KapiDatePicker` y `KapiDateRangePicker` borraban un texto inválido** si el campo estaba vacío. Ahora queda a la vista marcado como inválido, hasta que se corrige. Con un valor anterior siguen volviendo a él.
+- Reiniciar el formulario también limpia lo que se había escrito sin confirmar en esos campos.
+
 ## 2.67.0 — 2026-12-27
 
 Cómoda en el celular sin configurar nada. Cambia cómo se ven varias pantallas angostas; ningún nombre se quita. Los ejemplos están en la demo, «En el celular».

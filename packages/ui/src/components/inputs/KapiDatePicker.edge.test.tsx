@@ -14,14 +14,15 @@ describe("parseText: año a medio escribir", () => {
 });
 
 describe("KapiDatePicker: bordes del valor (DOM)", () => {
-  it("un año a medio escribir (12/05/202) no se confirma: restaura el texto y no avisa", async () => {
+  it("un año a medio escribir (12/05/202) no se confirma: queda a la vista, inválido, y no avisa", async () => {
     const onChange = vi.fn();
     const { user } = renderKapi(<KapiDatePicker aria-label="Fecha" onChange={onChange} />);
     const input = screen.getByLabelText<HTMLInputElement>("Fecha");
     await user.type(input, "1205202");
     await user.tab();
     expect(onChange).not.toHaveBeenCalled();
-    expect(input.value).toBe("");
+    expect(input.value).toBe("12/05/202");
+    expect(input).toHaveAttribute("aria-invalid", "true");
   });
 
   it("KapiDateRangePicker tampoco confirma un año de 3 dígitos", async () => {

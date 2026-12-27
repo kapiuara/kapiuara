@@ -438,6 +438,24 @@ export const formDateValue = (d: Date | null | undefined, mode: KapiDatePickerMo
 };
 
 /**
+ * La hora mientras se escribe. Con separador, cada lado conserva lo suyo; sin él, los dígitos van de a dos.
+ * Una hora de una cifra se completa al escribir su separador, o sola si no puede ser otra cosa: ninguna
+ * empieza con 3 o más («930» es 09:30).
+ */
+const maskTime = (raw: string): string => {
+  const text = raw.replace(/^[^\d:]+/, "");
+  const split = /^(\d{0,2})\D+(\d*)/.exec(text);
+  if (split) {
+    const [hours, minutes] = [split[1]!, split[2]!.slice(0, 2)];
+    // «9:30» de una vez (pegado, o borrando el cero) queda como está: completarlo no dejaría borrar.
+    return `${minutes === "" && hours !== "" ? pad(Number(hours)) : hours}:${minutes}`;
+  }
+  const digits = text.replace(/\D/g, "");
+  const tt = (/^[3-9]/.test(digits) ? `0${digits}` : digits).slice(0, 4);
+  return tt.length > 2 || (tt.length === 2 && digits.length === 1) ? `${tt.slice(0, 2)}:${tt.slice(2)}` : tt;
+};
+
+/**
  * Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm` (o en el orden y
  * con el separador del patrón: `mm/dd/yyyy`, `yyyy/mm/dd`…).
  */
@@ -458,14 +476,11 @@ export const maskInput = (
       at += PART_SIZE[p];
     });
     if (hasTime(mode)) {
-      const tt = digits.slice(8, 12);
-      if (tt.length) out += ` ${tt.slice(0, 2)}`;
-      if (tt.length > 2) out += `:${tt.slice(2, 4)}`;
+      const time = maskTime((raw || "").replace(/^(?:\D*\d){0,8}/, ""));
+      if (digits.length >= 8 && time) out += ` ${time}`;
     }
   } else {
-    const tt = digits.slice(0, 4);
-    out = tt.slice(0, 2);
-    if (tt.length > 2) out += `:${tt.slice(2, 4)}`;
+    out = maskTime(raw || "");
   }
   return out;
 };
