@@ -6,45 +6,58 @@ import {
   normalizeText
 } from "../overlays/menuKeyboardLogic";
 
-export type KapiSelectOption<T = unknown> = {
-  value: string;
+/** Lo que puede valer una opción. Se compara por igualdad estricta: `1` y `"1"` son dos valores distintos. */
+export type KapiSelectPrimitive = string | number | boolean;
+
+export type KapiSelectOption<T = unknown, V extends KapiSelectPrimitive = string> = {
+  value: V;
   label: string;
   disabled?: boolean | undefined;
   data?: T | undefined;
 };
-export type KapiSelectGroup<T = unknown> = { label: string; options: KapiSelectOption<T>[] };
-export type KapiSelectEntry<T = unknown> = KapiSelectOption<T> | KapiSelectGroup<T>;
+export type KapiSelectGroup<T = unknown, V extends KapiSelectPrimitive = string> = {
+  label: string;
+  options: KapiSelectOption<T, V>[];
+};
+export type KapiSelectEntry<T = unknown, V extends KapiSelectPrimitive = string> =
+  KapiSelectOption<T, V> | KapiSelectGroup<T, V>;
 
-/** Valor público del select: `string` (simple), `string[]` (múltiple) o `null` (vacío). */
-export type KapiSelectValue = string | string[] | null;
+/** Valor público del select: uno (simple), un arreglo (múltiple) o `null` (vacío). */
+export type KapiSelectValue<V extends KapiSelectPrimitive = string> = V | V[] | null;
 /**
  * El valor tal como entra por las props: el arreglo puede ser de sólo lectura (`as const`). Nada lo
  * muta; lo que se emite por `onChange` es siempre un `KapiSelectValue` (arreglo nuevo y mutable).
  */
-export type KapiSelectValueInput = string | readonly string[] | null;
+export type KapiSelectValueInput<V extends KapiSelectPrimitive = string> = V | readonly V[] | null;
 
-export const isGroup = <T>(entry: KapiSelectEntry<T>): entry is KapiSelectGroup<T> =>
-  "options" in entry && Array.isArray(entry.options);
+/** Un valor como texto único, para una `key`: `1` y `"1"` no chocan. */
+export const selectValueKey = (value: KapiSelectPrimitive): string =>
+  typeof value === "string" ? value : `\u0000${typeof value}:${value}`;
+
+export const isGroup = <T, V extends KapiSelectPrimitive = string>(
+  entry: KapiSelectEntry<T, V>
+): entry is KapiSelectGroup<T, V> => "options" in entry && Array.isArray(entry.options);
 
 /** Minúsculas + sin diacríticos: "jose" matchea "José" (el de `menuKeyboardLogic`). */
 export { normalizeText };
 
 /** Aplana grupos en una lista de opciones (orden visual = orden de navegación por teclado). */
-export const flattenOptions = <T>(entries: readonly KapiSelectEntry<T>[]): KapiSelectOption<T>[] =>
-  entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
+export const flattenOptions = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[]
+): KapiSelectOption<T, V>[] => entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
 
 /**
  * Filtra por label (sin distinguir mayúsculas ni acentos). Los grupos conservan solo las opciones que
  * matchean y se descartan si quedan vacíos. Query vacía = sin filtro.
  */
-export const filterOptions = <T>(
-  entries: readonly KapiSelectEntry<T>[],
+export const filterOptions = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[],
   query: string
-): KapiSelectEntry<T>[] => {
+): KapiSelectEntry<T, V>[] => {
   const q = normalizeText(query.trim());
   if (!q) return [...entries];
-  const matches = (opt: KapiSelectOption<T>) => normalizeText(opt.label).includes(q);
-  const result: KapiSelectEntry<T>[] = [];
+  const matches = (opt: KapiSelectOption<T, V>) => normalizeText(opt.label).includes(q);
+  const result: KapiSelectEntry<T, V>[] = [];
   for (const entry of entries) {
     if (isGroup(entry)) {
       const options = entry.options.filter(matches);
@@ -72,45 +85,45 @@ export const nextActiveIndex = (current: number, dir: ActiveDirection, items: re
     "position"
   );
 
-/** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
-export const normalizeValue = (
-  value: KapiSelectValueInput | undefined,
+/** Normaliza el valor al modo del select: múltiple → arreglo, simple → el valor o `null`. */
+export const normalizeValue = <V extends KapiSelectPrimitive = string>(
+  value: KapiSelectValueInput<V> | undefined,
   multiple: boolean
-): KapiSelectValueInput => {
+): KapiSelectValueInput<V> => {
   if (multiple) {
     if (Array.isArray(value)) return value;
-    // `Array.isArray` no descarta un `readonly string[]` en la rama falsa: acá ya es un string.
-    return value == null ? [] : [value as string];
+    // `Array.isArray` no descarta un `readonly V[]` en la rama falsa: acá ya es un valor.
+    return value == null ? [] : [value as V];
   }
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
 };
 
 /** Valor resultante de elegir una opción: simple → la opción; múltiple → la agrega o la quita. */
-export const toggleValue = (
-  value: KapiSelectValueInput | undefined,
-  optionValue: string,
+export const toggleValue = <V extends KapiSelectPrimitive = string>(
+  value: KapiSelectValueInput<V> | undefined,
+  optionValue: V,
   multiple: boolean
-): KapiSelectValue => {
+): KapiSelectValue<V> => {
   if (!multiple) return optionValue;
-  const current = normalizeValue(value, true) as readonly string[];
+  const current = normalizeValue(value, true) as readonly V[];
   return current.includes(optionValue) ? current.filter((v) => v !== optionValue) : [...current, optionValue];
 };
 
 /** Opciones seleccionadas, en el orden del valor (así los chips respetan el orden de selección). */
-export const selectedOptions = <T>(
-  entries: readonly KapiSelectEntry<T>[],
-  value: KapiSelectValueInput | undefined
-): KapiSelectOption<T>[] => {
-  const wanted = normalizeValue(value, true) as readonly string[];
+export const selectedOptions = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[],
+  value: KapiSelectValueInput<V> | undefined
+): KapiSelectOption<T, V>[] => {
+  const wanted = normalizeValue(value, true) as readonly V[];
   if (wanted.length === 0) return [];
   // Índice por valor armado una vez (no un `find` por cada valor: con miles de opciones y de
   // seleccionadas era cuadrático). Con valores repetidos gana la primera opción, como `find`.
-  const byValue = new Map<string, KapiSelectOption<T>>();
+  const byValue = new Map<V, KapiSelectOption<T, V>>();
   for (const option of flattenOptions(entries)) {
     if (!byValue.has(option.value)) byValue.set(option.value, option);
   }
-  const result: KapiSelectOption<T>[] = [];
+  const result: KapiSelectOption<T, V>[] = [];
   for (const v of wanted) {
     const opt = byValue.get(v);
     if (opt) result.push(opt);
@@ -123,31 +136,33 @@ export const selectedOptions = <T>(
  * en el orden del valor: el control no se ve vacío mientras el formulario envía ese valor. La cadena
  * vacía no cuenta como valor. Con todos los valores conocidos devuelve la misma lista.
  */
-export const withUnknownValues = <T>(
-  selected: KapiSelectOption<T>[],
-  value: KapiSelectValueInput | undefined
-): KapiSelectOption<T>[] => {
-  const wanted = normalizeValue(value, true) as readonly string[];
+export const withUnknownValues = <T, V extends KapiSelectPrimitive = string>(
+  selected: KapiSelectOption<T, V>[],
+  value: KapiSelectValueInput<V> | undefined
+): KapiSelectOption<T, V>[] => {
+  const wanted = normalizeValue(value, true) as readonly V[];
   if (selected.length === wanted.length) return selected;
   const known = new Map(selected.map((option) => [option.value, option]));
-  const result: KapiSelectOption<T>[] = [];
+  const result: KapiSelectOption<T, V>[] = [];
   for (const v of wanted) {
     const option = known.get(v);
     // La cadena vacía es «sin valor» (`useState("")`, `defaultValues` de un formulario): no se inventa
     // una opción para ella, y el control sigue mostrando el placeholder.
     if (option) result.push(option);
-    else if (v !== "") result.push({ value: v, label: v });
+    else if (v !== "") result.push({ value: v, label: String(v) });
   }
   return result.length === selected.length ? selected : result;
 };
 
 /** `selectedOption` como lista: acepta una opción, varias o nada. */
-export const toOptionList = <T>(
-  option: KapiSelectOption<T> | readonly KapiSelectOption<T>[] | null | undefined
-): readonly KapiSelectOption<T>[] => {
+export const toOptionList = <T, V extends KapiSelectPrimitive = string>(
+  option: KapiSelectOption<T, V> | readonly KapiSelectOption<T, V>[] | null | undefined
+): readonly KapiSelectOption<T, V>[] => {
   if (option == null) return [];
   // `Array.isArray` no estrecha un arreglo de sólo lectura en la rama falsa.
-  return Array.isArray(option) ? (option as readonly KapiSelectOption<T>[]) : [option as KapiSelectOption<T>];
+  return Array.isArray(option)
+    ? (option as readonly KapiSelectOption<T, V>[])
+    : [option as KapiSelectOption<T, V>];
 };
 
 /**
@@ -156,20 +171,20 @@ export const toOptionList = <T>(
  * gana sobre la entregada, y una entregada que no es parte del valor se ignora. Sin nada que
  * completar devuelve la misma lista.
  */
-export const withSelectedOptions = <T>(
-  selected: KapiSelectOption<T>[],
-  value: KapiSelectValueInput | undefined,
-  supplied: readonly KapiSelectOption<T>[]
-): KapiSelectOption<T>[] => {
+export const withSelectedOptions = <T, V extends KapiSelectPrimitive = string>(
+  selected: KapiSelectOption<T, V>[],
+  value: KapiSelectValueInput<V> | undefined,
+  supplied: readonly KapiSelectOption<T, V>[]
+): KapiSelectOption<T, V>[] => {
   if (supplied.length === 0) return selected;
-  const wanted = normalizeValue(value, true) as readonly string[];
+  const wanted = normalizeValue(value, true) as readonly V[];
   if (selected.length === wanted.length) return selected;
   const known = new Map(selected.map((option) => [option.value, option]));
-  const extra = new Map<string, KapiSelectOption<T>>();
+  const extra = new Map<V, KapiSelectOption<T, V>>();
   for (const option of supplied) {
     if (!extra.has(option.value)) extra.set(option.value, option);
   }
-  const result: KapiSelectOption<T>[] = [];
+  const result: KapiSelectOption<T, V>[] = [];
   for (const v of wanted) {
     const option = known.get(v) ?? extra.get(v);
     if (option) result.push(option);
@@ -183,8 +198,8 @@ export const displayLabel = (selected: readonly { label: string }[], placeholder
 
 /** Índice activo al abrir el menú: la primera seleccionada habilitada, o el borde pedido. */
 export const initialActiveIndex = (
-  items: readonly KapiSelectOption<unknown>[],
-  selectedValues: readonly string[],
+  items: readonly KapiSelectOption<unknown, KapiSelectPrimitive>[],
+  selectedValues: readonly KapiSelectPrimitive[],
   edge: "selected" | "first" | "last" = "selected"
 ): number => {
   if (edge === "selected" && selectedValues.length > 0) {
@@ -201,7 +216,7 @@ export const initialActiveIndex = (
  * Con un solo carácter cicla desde la siguiente a `from`; con más, extiende el prefijo desde la actual.
  */
 export const findTypeaheadIndex = (
-  items: readonly KapiSelectOption<unknown>[],
+  items: readonly KapiSelectOption<unknown, KapiSelectPrimitive>[],
   buffer: string,
   from: number
 ): number =>
@@ -209,42 +224,56 @@ export const findTypeaheadIndex = (
     isDisabled: (i) => items[i]?.disabled === true
   });
 
-export type IndexedOption<T> = { option: KapiSelectOption<T>; index: number };
-export type IndexedRow<T> =
-  | { kind: "option"; key: string; item: IndexedOption<T> }
-  | { kind: "group"; key: string; label: string; items: IndexedOption<T>[] };
+export type IndexedOption<T, V extends KapiSelectPrimitive = string> = {
+  option: KapiSelectOption<T, V>;
+  index: number;
+};
+export type IndexedRow<T, V extends KapiSelectPrimitive = string> =
+  | { kind: "option"; key: string; item: IndexedOption<T, V> }
+  | { kind: "group"; key: string; label: string; items: IndexedOption<T, V>[] };
 
 /** Asigna a cada opción su índice en la lista aplanada, conservando la estructura de grupos para renderizar. */
-export const indexEntries = <T>(entries: readonly KapiSelectEntry<T>[]): IndexedRow<T>[] => {
+export const indexEntries = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[]
+): IndexedRow<T, V>[] => {
   let index = 0;
   return entries.map((entry, i) => {
     if (isGroup(entry)) {
       const items = entry.options.map((option) => ({ option, index: index++ }));
       return { kind: "group", key: `g${i}-${entry.label}`, label: entry.label, items };
     }
-    return { kind: "option", key: `o${i}-${entry.value}`, item: { option: entry, index: index++ } };
+    return {
+      kind: "option",
+      key: `o${i}-${selectValueKey(entry.value)}`,
+      item: { option: entry, index: index++ }
+    };
   });
 };
 
 /** Fila plana del menú virtual: el título de un grupo o una opción (con el grupo al que pertenece). */
-export type KapiSelectMenuRow<T> =
+export type KapiSelectMenuRow<T, V extends KapiSelectPrimitive = string> =
   | { kind: "header"; key: string; group: { key: string; label: string } }
-  | { kind: "option"; key: string; item: IndexedOption<T>; group: { key: string; label: string } | null };
+  | { kind: "option"; key: string; item: IndexedOption<T, V>; group: { key: string; label: string } | null };
 
 /**
  * Aplana las filas indexadas (y la de "Crear …", última) para virtualizar el menú: cada título de grupo y
  * cada opción es una fila medible. `rowOf[i]` es la fila de la opción `i` de la lista navegable.
  */
-export const flattenMenuRows = <T>(
-  rows: readonly IndexedRow<T>[],
-  createRow: KapiSelectOption<T> | null,
+export const flattenMenuRows = <T, V extends KapiSelectPrimitive = string>(
+  rows: readonly IndexedRow<T, V>[],
+  createRow: KapiSelectOption<T, V> | null,
   createIndex: number
-): { rows: KapiSelectMenuRow<T>[]; rowOf: number[] } => {
-  const out: KapiSelectMenuRow<T>[] = [];
+): { rows: KapiSelectMenuRow<T, V>[]; rowOf: number[] } => {
+  const out: KapiSelectMenuRow<T, V>[] = [];
   const rowOf: number[] = [];
-  const push = (item: IndexedOption<T>, group: { key: string; label: string } | null) => {
+  const push = (item: IndexedOption<T, V>, group: { key: string; label: string } | null) => {
     rowOf[item.index] = out.length;
-    out.push({ kind: "option", key: `${group ? `${group.key}/` : ""}${item.option.value}`, item, group });
+    out.push({
+      kind: "option",
+      key: `${group ? `${group.key}/` : ""}${selectValueKey(item.option.value)}`,
+      item,
+      group
+    });
   };
   rows.forEach((row) => {
     if (row.kind === "option") {

@@ -22,6 +22,7 @@ import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiAccentSetting } from "../../hooks/accentLogic";
+import { useReservedTokensWarning } from "../../hooks/useReservedTokensWarning";
 import { accentForRoot, composeBrandTheme, type KapiInstitutionPreset } from "../../hooks/institutionLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import {
@@ -131,6 +132,7 @@ export const useKapiRootWiring = ({
     () => composeBrandTheme({ institution, brandTheme, accent: chosen.accent }),
     [institution, brandTheme, chosen.accent]
   );
+  useReservedTokensWarning(brand);
   const rootStyle = useMemo(
     () => themeRootStyle(chosen.personal ? { ...themeState, accent: "" } : themeState, brand, toneFamilies),
     [themeState, chosen.personal, brand, toneFamilies]

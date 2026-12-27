@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { tokens } from "@kapiuara/tokens";
 import {
+  BRAND_RESERVED_PREFIXES,
   mergeThemeColors,
   NO_THEME_COLORS,
   parseStoredThemeColors,
+  reservedBrandTokens,
   resolveBrandTheme,
+  sanitizeBrandTokens,
   sanitizeThemeColors,
   serializeThemeColors
 } from "./themeColorsLogic";
@@ -66,5 +70,45 @@ describe("resolveBrandTheme", () => {
   it("una marca plana con una clave de color llamada como un esquema no existe: `light`/`dark` deciden", () => {
     // `light`/`dark` no son claves de color, así que su sola presencia elige la forma por esquema.
     expect(resolveBrandTheme({ dark: { ink: "#fff" } }, "light")).toBeUndefined();
+  });
+});
+
+describe("structural tokens are not the brand's", () => {
+  const brand = {
+    "--kapi-border": "#d9dee3",
+    "--kapi-radius-md": "4px",
+    "--kapi-shadow-card": "none",
+    "--kapi-z-modal": "5",
+    "--kapi-space-4": "20px",
+    "--kapi-ctl-h-sm": "20px",
+    "--kapi-tap": "10px",
+    "--kapi-width-md": "10px"
+  };
+
+  it("keeps colour, radii and shadows, and drops the layout", () => {
+    expect(sanitizeBrandTokens(brand)).toEqual({
+      "--kapi-border": "#d9dee3",
+      "--kapi-radius-md": "4px",
+      "--kapi-shadow-card": "none"
+    });
+  });
+
+  it("names the dropped ones", () => {
+    expect(reservedBrandTokens(brand)).toEqual([
+      "--kapi-z-modal",
+      "--kapi-space-4",
+      "--kapi-ctl-h-sm",
+      "--kapi-tap",
+      "--kapi-width-md"
+    ]);
+    expect(reservedBrandTokens(undefined)).toEqual([]);
+  });
+
+  it("every reserved prefix names a token that exists", () => {
+    for (const prefix of BRAND_RESERVED_PREFIXES)
+      expect(
+        Object.keys(tokens).some((name) => name.startsWith(prefix)),
+        prefix
+      ).toBe(true);
   });
 });

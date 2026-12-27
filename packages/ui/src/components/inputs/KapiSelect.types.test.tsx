@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { KapiSelect } from "./KapiSelect";
+import type { ComponentProps, Dispatch, SetStateAction } from "react";
+import { KapiSelect, type KapiSelectEntry, type KapiSelectProps, type KapiSelectPropsOf } from "./KapiSelect";
 
 // Test de tipos: lo verifica `tsc --noEmit` (pnpm typecheck). Los `@ts-expect-error` fallan
 // la compilación si el error que esperan deja de existir. Los elementos no se montan.
@@ -124,5 +125,117 @@ describe("KapiSelect async / creatable tipado por T", () => {
       <KapiSelect key="3" multiple options={options} allOption />
     ];
     expect(els).toHaveLength(3);
+  });
+});
+
+describe("KapiSelect · valores que no son texto", () => {
+  const years = [
+    { value: 2025, label: "2025" },
+    { value: 2026, label: "2026" }
+  ];
+
+  it("números: el tipo sale de `value` o de `onChange`, y sin ellos de las opciones", () => {
+    const setYear = (_v: number | null) => {};
+    const year = 2026 as number | null;
+    const els = [
+      <KapiSelect key="1" options={years} value={year} onChange={setYear} />,
+      <KapiSelect key="2" options={years} onChange={setYear} />,
+      <KapiSelect
+        key="3"
+        options={years}
+        onChange={(v) => {
+          expectTypeOf(v).toEqualTypeOf<number | null>();
+        }}
+      />,
+      <KapiSelect
+        key="4"
+        multiple
+        options={years}
+        defaultValue={[2025]}
+        onChange={(v) => {
+          expectTypeOf(v).toEqualTypeOf<number[]>();
+        }}
+      />
+    ];
+    expect(els).toHaveLength(4);
+  });
+
+  it("los setters de `useState` sirven sin casts, también con arreglos", () => {
+    const setYears: Dispatch<SetStateAction<number[]>> = () => {};
+    const setYear: Dispatch<SetStateAction<number | null>> = () => {};
+    const els = [
+      <KapiSelect key="1" multiple options={years} value={[2025] as number[]} onChange={setYears} />,
+      <KapiSelect key="2" options={years} value={null} onChange={setYear} />
+    ];
+    expect(els).toHaveLength(2);
+  });
+
+  it("`ComponentProps` sigue siendo el de los valores de texto", () => {
+    expectTypeOf<ComponentProps<typeof KapiSelect>["options"]>().toEqualTypeOf<
+      readonly KapiSelectEntry[] | undefined
+    >();
+  });
+
+  it("booleanos sin `value`", () => {
+    const el = (
+      <KapiSelect
+        options={[
+          { value: true, label: "Sí" },
+          { value: false, label: "No" }
+        ]}
+        defaultValue={false}
+        onChange={(v) => {
+          expectTypeOf(v).toEqualTypeOf<boolean | null>();
+        }}
+      />
+    );
+    expect(el).toBeTruthy();
+  });
+
+  it("booleanos y grupos", () => {
+    const setActive = (_v: boolean | null) => {};
+    const el = (
+      <KapiSelect
+        options={[
+          {
+            label: "Estado",
+            options: [
+              { value: true, label: "Activo" },
+              { value: false, label: "Inactivo" }
+            ]
+          }
+        ]}
+        value={null as boolean | null}
+        onChange={setActive}
+      />
+    );
+    expect(el).toBeTruthy();
+  });
+
+  it("no mezcla: opciones de número con un valor de texto", () => {
+    const setText = (_v: string | null) => {};
+    // @ts-expect-error las opciones son números y el valor es texto
+    const el = <KapiSelect options={years} value={"2026" as string} onChange={setText} />;
+    expect(el).toBeTruthy();
+  });
+
+  it("una unión literal sigue aceptando opciones `string`, y `renderOption` recibe el dato", () => {
+    type Estado = "abierto" | "cerrado";
+    const setEstado = (_v: Estado | null) => {};
+    const el = (
+      <KapiSelect
+        options={options}
+        value={"abierto" as Estado}
+        onChange={setEstado}
+        renderOption={(o) => o.value.toUpperCase()}
+      />
+    );
+    expect(el).toBeTruthy();
+  });
+
+  it("un envoltorio genérico de la app reenvía sus props", () => {
+    const Text = <V extends string>(props: KapiSelectProps<unknown, V>) => <KapiSelect {...props} />;
+    const Num = (props: KapiSelectPropsOf<number>) => <KapiSelect {...props} />;
+    expect([Text, Num]).toHaveLength(2);
   });
 });

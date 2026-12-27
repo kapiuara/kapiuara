@@ -7,25 +7,31 @@ import {
   toggleValue,
   type KapiSelectEntry,
   type KapiSelectOption,
+  type KapiSelectPrimitive,
   type KapiSelectValue,
   type KapiSelectValueInput
 } from "./selectLogic";
 
 /** Opciones conocidas por valor: así los seleccionados conservan su label aunque salgan de la lista. */
-export type KapiKnownOptions<T = unknown> = ReadonlyMap<string, KapiSelectOption<T>>;
+export type KapiKnownOptions<T = unknown, V extends KapiSelectPrimitive = string> = ReadonlyMap<
+  V,
+  KapiSelectOption<T, V>
+>;
 
-const sameOption = <T>(a: KapiSelectOption<T>, b: KapiSelectOption<T>): boolean =>
-  a === b || (a.label === b.label && a.disabled === b.disabled && a.data === b.data);
+const sameOption = <T, V extends KapiSelectPrimitive = string>(
+  a: KapiSelectOption<T, V>,
+  b: KapiSelectOption<T, V>
+): boolean => a === b || (a.label === b.label && a.disabled === b.disabled && a.data === b.data);
 
 /**
  * Suma las opciones de `entries` (aplanando grupos) a la caché; la versión nueva de un valor reemplaza a la
  * anterior. Sin cambios devuelve el mismo `Map` (un `setState` con él no re-renderiza).
  */
-export const mergeKnownOptions = <T>(
-  known: KapiKnownOptions<T>,
-  entries: readonly KapiSelectEntry<T>[]
-): KapiKnownOptions<T> => {
-  let next: Map<string, KapiSelectOption<T>> | null = null;
+export const mergeKnownOptions = <T, V extends KapiSelectPrimitive = string>(
+  known: KapiKnownOptions<T, V>,
+  entries: readonly KapiSelectEntry<T, V>[]
+): KapiKnownOptions<T, V> => {
+  let next: Map<V, KapiSelectOption<T, V>> | null = null;
   for (const option of flattenOptions(entries)) {
     const existing = (next ?? known).get(option.value);
     if (existing && sameOption(existing, option)) continue;
@@ -36,12 +42,12 @@ export const mergeKnownOptions = <T>(
 };
 
 /** Opciones seleccionadas resueltas desde la caché, en el orden del valor (los valores desconocidos se omiten). */
-export const selectedFromKnown = <T>(
-  known: KapiKnownOptions<T>,
-  value: KapiSelectValueInput | undefined
-): KapiSelectOption<T>[] => {
-  const result: KapiSelectOption<T>[] = [];
-  for (const v of normalizeValue(value, true) as readonly string[]) {
+export const selectedFromKnown = <T, V extends KapiSelectPrimitive = string>(
+  known: KapiKnownOptions<T, V>,
+  value: KapiSelectValueInput<V> | undefined
+): KapiSelectOption<T, V>[] => {
+  const result: KapiSelectOption<T, V>[] = [];
+  for (const v of normalizeValue(value, true) as readonly V[]) {
     const option = known.get(v);
     if (option) result.push(option);
   }
@@ -52,7 +58,10 @@ export const selectedFromKnown = <T>(
  * Ofrecer "Crear …": la búsqueda (sin espacios de borde) no está vacía y ninguna opción visible tiene
  * exactamente ese label (sin distinguir mayúsculas ni acentos).
  */
-export const showCreateOption = <T>(entries: readonly KapiSelectEntry<T>[], query: string): boolean => {
+export const showCreateOption = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[],
+  query: string
+): boolean => {
   const q = normalizeText(query.trim());
   if (!q) return false;
   return !flattenOptions(entries).some((option) => normalizeText(option.label.trim()) === q);
@@ -63,13 +72,13 @@ export const showCreateOption = <T>(entries: readonly KapiSelectEntry<T>[], quer
  * Si ya estaba devuelve una copia: el resultado se emite por `onChange` como arreglo mutable, y el de
  * entrada puede ser el `as const` del consumidor.
  */
-export const withCreated = (
-  value: KapiSelectValueInput | undefined,
-  createdValue: string,
+export const withCreated = <V extends KapiSelectPrimitive = string>(
+  value: KapiSelectValueInput<V> | undefined,
+  createdValue: V,
   multiple: boolean
-): KapiSelectValue => {
-  if (multiple && (normalizeValue(value, true) as readonly string[]).includes(createdValue)) {
-    return [...(normalizeValue(value, true) as readonly string[])];
+): KapiSelectValue<V> => {
+  if (multiple && (normalizeValue(value, true) as readonly V[]).includes(createdValue)) {
+    return [...(normalizeValue(value, true) as readonly V[])];
   }
   return toggleValue(value, createdValue, multiple);
 };
@@ -112,19 +121,19 @@ export const createLoadSequencer = (): KapiLoadSequencer => {
 export const CREATE_VALUE = "\u0000kapisel-create";
 
 /** Si la opción es la fila "Crear …" agregada por `menuItems`. */
-export const isCreateRow = (option: { value: string }): boolean => option.value === CREATE_VALUE;
+export const isCreateRow = (option: { value: KapiSelectPrimitive }): boolean => option.value === CREATE_VALUE;
 
 /**
  * Lista navegable del menú: las opciones aplanadas y, si `canCreate` y `showCreateOption` lo permiten, la fila
  * "Crear …" al final (con índice propio para teclado y `aria-activedescendant`). Única fuente de la regla.
  */
-export const menuItems = <T>(
-  entries: readonly KapiSelectEntry<T>[],
+export const menuItems = <T, V extends KapiSelectPrimitive = string>(
+  entries: readonly KapiSelectEntry<T, V>[],
   query: string,
   canCreate: boolean,
   createLabel: string
-): KapiSelectOption<T>[] => {
-  const items = flattenOptions(entries);
+): KapiSelectOption<T, V | string>[] => {
+  const items: KapiSelectOption<T, V | string>[] = flattenOptions(entries);
   return canCreate && showCreateOption(entries, query)
     ? [...items, { value: CREATE_VALUE, label: createLabel }]
     : items;

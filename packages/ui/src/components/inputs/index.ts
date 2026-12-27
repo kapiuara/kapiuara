@@ -88,6 +88,8 @@ export type {
   KapiSelectSize,
   KapiSelectVariant,
   KapiSelectOption,
+  KapiSelectPrimitive,
+  KapiSelectPropsOf,
   KapiSelectGroup,
   KapiSelectEntry
 } from "./KapiSelect";

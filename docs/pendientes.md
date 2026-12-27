@@ -4,20 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-26 (`@kapiuara/ui` 2.61.0).
-
-## Decisiones del dueño
-
-Ninguna es urgente ni frena a nadie.
-
-| Decisión                                 | Por qué hace falta decidir                                                                                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Qué es tema y qué es marca               | Si algo se reserva (la escala de radios, las recetas de sombra), alcanza con una lista de tokens no pisables: `KapiBrandTokens` ya filtra por prefijo |
-| `institution` obligatorio                | Hoy omitirlo es legal y nada avisa. Obligarlo rompe a quien no tiene marco institucional                                                              |
-| Una sola barra inferior                  | `KapiRail` en el celular y `KapiBottomNav` hacen lo mismo (`odd/tasks/familia-coherente.md`, T5)                                                      |
-| Valores que no son texto en `KapiSelect` | Cambia el tipo de `value` y de `onChange`                                                                                                             |
-
-El registro de qué color usa cada sistema no va acá: es de la institución, no de la librería.
+Verificado contra el código el 2026-12-26 (`@kapiuara/ui` 2.62.0).
 
 ## Esperan un caso de uso
 

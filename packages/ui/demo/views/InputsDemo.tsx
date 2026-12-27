@@ -57,9 +57,9 @@ const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map(
   value: g,
   label: g
 }));
-/* 5.000 legajos deterministas para el select virtual. */
-const LEGAJOS: KapiSelectOption[] = Array.from({ length: 5000 }, (_, i) => ({
-  value: `L${i + 1}`,
+/* 5.000 legajos deterministas para el select virtual, con el id numérico tal como vendría de una API. */
+const LEGAJOS: KapiSelectOption<unknown, number>[] = Array.from({ length: 5000 }, (_, i) => ({
+  value: i + 1,
   label: `Legajo ${String(i + 1).padStart(4, "0")}`
 }));
 

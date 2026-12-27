@@ -15,7 +15,9 @@ import {
   type IndexedOption,
   type IndexedRow,
   type KapiSelectMenuRow,
-  type KapiSelectOption
+  type KapiSelectOption,
+  type KapiSelectPrimitive,
+  selectValueKey
 } from "./selectLogic";
 import { useVirtualList } from "../../hooks/useVirtualList";
 import type { KapiSelectClassNames, KapiSelectRenderContext } from "./KapiSelect";
@@ -45,9 +47,9 @@ export type KapiSelectMenuProps<T> = {
   multiple: boolean;
   "aria-label": string | undefined;
   /** Opciones y grupos ya indexados en el orden de navegación. */
-  rows: IndexedRow<T>[];
+  rows: IndexedRow<T, KapiSelectPrimitive>[];
   /** Fila "Crear …", siempre última (`createIndex`). */
-  createRow: KapiSelectOption<T> | null;
+  createRow: KapiSelectOption<T, KapiSelectPrimitive> | null;
   createIndex: number;
   /** Con carga en curso la lista se oculta y solo queda el mensaje. */
   loading: boolean;
@@ -55,21 +57,23 @@ export type KapiSelectMenuProps<T> = {
   empty: boolean;
   message: ReactNode;
   active: number;
-  values: readonly string[];
-  renderOption: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  values: readonly KapiSelectPrimitive[];
+  renderOption:
+    | ((opt: KapiSelectOption<T, KapiSelectPrimitive>, context: KapiSelectRenderContext) => ReactNode)
+    | undefined;
   /** Texto buscado, para el contexto de `renderOption`. */
   query: string;
   /** Sólo dibuja las filas a la vista (ver `KapiSelect` `virtual`). */
   virtual: boolean;
   onHover: (index: number) => void;
-  onChoose: (option: KapiSelectOption<T>, shift: boolean) => void;
+  onChoose: (option: KapiSelectOption<T, KapiSelectPrimitive>, shift: boolean) => void;
 };
 
 type SelectOptionRowProps<T> = {
   /** Clases del consumidor para la opción y su marca (primitivas, para no romper el `memo`). */
   optionClass: string | undefined;
   checkClass: string | undefined;
-  option: KapiSelectOption<T>;
+  option: KapiSelectOption<T, KapiSelectPrimitive>;
   /** Índice en la lista navegable (el de `aria-activedescendant`). */
   index: number;
   id: string;
@@ -81,10 +85,12 @@ type SelectOptionRowProps<T> = {
   vindex: number | undefined;
   /** Total de opciones navegables, para `aria-setsize` (sólo en el menú virtual). */
   setSize: number | undefined;
-  renderOption: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  renderOption:
+    | ((opt: KapiSelectOption<T, KapiSelectPrimitive>, context: KapiSelectRenderContext) => ReactNode)
+    | undefined;
   query: string;
   onHover: (index: number) => void;
-  onChoose: (option: KapiSelectOption<T>, shift: boolean) => void;
+  onChoose: (option: KapiSelectOption<T, KapiSelectPrimitive>, shift: boolean) => void;
 };
 
 const SelectOptionRowInner = <T,>({
@@ -208,19 +214,20 @@ export const KapiSelectMenu = <T,>({
   });
   const hover = useCallback((index: number) => handlers.current.onHover(index), []);
   const choose = useCallback(
-    (option: KapiSelectOption<T>, shift: boolean) => handlers.current.onChoose(option, shift),
+    (option: KapiSelectOption<T, KapiSelectPrimitive>, shift: boolean) =>
+      handlers.current.onChoose(option, shift),
     []
   );
 
   /** Total de opciones navegables (con "Crear …"): `aria-setsize` del menú virtual. */
   const setSize = createIndex + 1;
-  const renderItem = ({ option, index }: IndexedOption<T>, vindex?: number) => {
+  const renderItem = ({ option, index }: IndexedOption<T, KapiSelectPrimitive>, vindex?: number) => {
     const create = option === createRow;
     // `query` sólo importa a `renderOption`: sin él no se pasa, y tipear no redibuja las filas que quedan.
     const custom = renderOption && !create ? renderOption : undefined;
     return (
       <SelectOptionRow<T>
-        key={`${option.value}-${index}`}
+        key={`${selectValueKey(option.value)}-${index}`}
         optionClass={classNames?.option}
         checkClass={classNames?.check}
         option={option}
@@ -241,7 +248,7 @@ export const KapiSelectMenu = <T,>({
 
   /** Ventana del menú virtual: las filas `[start, end)` reagrupadas en su `group`, entre dos rellenos. */
   const renderWindow = (
-    flat: KapiSelectMenuRow<T>[],
+    flat: KapiSelectMenuRow<T, KapiSelectPrimitive>[],
     start: number,
     end: number,
     padTop: number,

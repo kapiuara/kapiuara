@@ -29,9 +29,11 @@ import {
   type KapiSelectEntry,
   type KapiSelectGroup,
   type KapiSelectOption,
+  type KapiSelectPrimitive,
   type KapiSelectValue,
   type KapiSelectValueInput,
   SELECT_MENU_PLACEMENT,
+  selectValueKey,
   resolveChipLabel,
   toOptionList,
   withSelectedOptions,
@@ -75,7 +77,7 @@ import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize }
 const textTitle = (node: ReactNode): string | undefined =>
   typeof node === "string" ? node : typeof node === "number" ? String(node) : undefined;
 
-export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
+export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption, KapiSelectPrimitive };
 
 /** Lo que muestra un valor cuya opción todavía no se resolvió: neutro, nunca el valor (un id). */
 const UNRESOLVED_LABEL = "…";
@@ -89,8 +91,8 @@ export type KapiSelectClassNames = KapiClassNames<"select">;
 /** Cara del disparador: `field` (campo de formulario) o `chip` (chip compacto de una fila de filtros). */
 export type KapiSelectVariant = "field" | "chip";
 
-/** Modo simple (default): el valor es un `string` o `null` (vacío). */
-export type KapiSelectSingleProps<V extends string = string> = {
+/** Modo simple (default): el valor es el de una opción o `null` (vacío). */
+export type KapiSelectSingleProps<V extends KapiSelectPrimitive = string> = {
   /** Modo simple (`false` u omitido): un solo valor. */
   multiple?: false | undefined;
   /** Controlado. `null` = sin selección. */
@@ -110,7 +112,7 @@ export type KapiSelectSingleProps<V extends string = string> = {
 };
 
 /** Modo múltiple: el valor es siempre un arreglo (vacío = sin selección). */
-export type KapiSelectMultiProps<V extends string = string> = {
+export type KapiSelectMultiProps<V extends KapiSelectPrimitive = string> = {
   multiple: true;
   /** Controlado. */
   value?: readonly V[] | undefined;
@@ -123,23 +125,31 @@ export type KapiSelectMultiProps<V extends string = string> = {
 };
 
 /**
- * Props de `KapiSelect`. El tipo de `value` / `onChange` depende de `multiple`. `T` tipa
- * `option.data`; `V` permite estrechar el valor a una unión literal (se infiere de `value`/`onChange`).
+ * Props de `KapiSelect` con valores de texto. El tipo de `value` / `onChange` depende de `multiple`. `T`
+ * tipa `option.data`; `V` permite estrechar el valor a una unión literal (se infiere de `value`/`onChange`).
  */
 export type KapiSelectProps<T = unknown, V extends string = string> = KapiSelectBaseProps<T> &
   (KapiSelectSingleProps<V> | KapiSelectMultiProps<V>);
 
+/**
+ * Las mismas props para otro tipo de valor: `KapiSelectPropsOf<number>`. Es para tipar un envoltorio de la
+ * app; al usar `KapiSelect` el tipo se infiere. Todas las opciones de un select son del mismo tipo.
+ */
+export type KapiSelectPropsOf<V extends KapiSelectPrimitive, T = unknown> = KapiSelectBaseProps<T, V> &
+  (KapiSelectSingleProps<V> | KapiSelectMultiProps<V>);
+
 /** Props comunes a ambos modos. */
-export interface KapiSelectBaseProps<T = unknown> {
+export interface KapiSelectBaseProps<T = unknown, V extends KapiSelectPrimitive = string> {
   /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). Con `loadOptions`, lista inicial para la búsqueda vacía. */
-  options?: readonly KapiSelectEntry<T>[] | undefined;
+  options?: readonly KapiSelectEntry<T, V>[] | undefined;
   /**
    * Búsqueda remota: carga las opciones según lo tipeado (reemplaza al filtro local), tras `loadDelay`
    * ms sin teclas; se aborta con `signal` si queda vieja. Sin `options`, la búsqueda vacía también se
    * pide al abrir; si no trae nada, el menú muestra `labels.searchPrompt`.
    */
   loadOptions?:
-    ((query: string, context: { signal: AbortSignal }) => Promise<readonly KapiSelectEntry<T>[]>) | undefined;
+    | ((query: string, context: { signal: AbortSignal }) => Promise<readonly KapiSelectEntry<T, V>[]>)
+    | undefined;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
   loadDelay?: number | undefined;
   /**
@@ -156,9 +166,10 @@ export interface KapiSelectBaseProps<T = unknown> {
    * `loadOptions` la búsqueda vacía se sigue pidiendo. Con `multiple`, un arreglo. Una opción de la
    * lista con el mismo valor gana, y una que no es parte del valor se ignora.
    */
-  selectedOption?: KapiSelectOption<T> | readonly KapiSelectOption<T>[] | null | undefined;
+  selectedOption?: KapiSelectOption<T, V> | readonly KapiSelectOption<T, V>[] | null | undefined;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
-  onCreate?: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
+  onCreate?:
+    ((text: string) => KapiSelectOption<T, V> | void | Promise<KapiSelectOption<T, V> | void>) | undefined;
   /** Filtrar tipeando, también en el chip. `false` lo deja sin búsqueda. @default true */
   searchable?: boolean | undefined;
   /**
@@ -243,13 +254,13 @@ export interface KapiSelectBaseProps<T = unknown> {
    * `renderOption` de `KapiAutocomplete`; la forma de un solo argumento sigue valiendo. Equivale al
    * `renderLabel` de `KapiTree`: el texto de la opción (`label`) sigue nombrándola y buscándola.
    */
-  renderOption?: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  renderOption?: ((opt: KapiSelectOption<T, V>, context: KapiSelectRenderContext) => ReactNode) | undefined;
   /**
    * Contenido del disparador cerrado con valor, en lugar del texto de la opción (simple) o de los chips
    * (`multiple`). Recibe las opciones elegidas en orden; sin valor se ve el `placeholder` y no se llama.
    * El valor que oyen los lectores de pantalla sigue saliendo de los `label`.
    */
-  renderValue?: ((selected: readonly KapiSelectOption<T>[]) => ReactNode) | undefined;
+  renderValue?: ((selected: readonly KapiSelectOption<T, V>[]) => ReactNode) | undefined;
   /**
    * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
    * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
@@ -294,6 +305,14 @@ export interface KapiSelectBaseProps<T = unknown> {
 
 /** Separación entre el control y su menú, en px. */
 const MENU_GAP = 6;
+/** Las props vistas por dentro: cualquier primitivo. `V` sólo tipa el borde. */
+type KapiSelectInnerProps<T> = KapiSelectBaseProps<T, KapiSelectPrimitive> &
+  Omit<KapiSelectSingleProps<KapiSelectPrimitive>, "multiple" | "value" | "defaultValue"> & {
+    multiple?: boolean | undefined;
+    value?: KapiSelectValueInput<KapiSelectPrimitive> | undefined;
+    defaultValue?: KapiSelectValueInput<KapiSelectPrimitive> | undefined;
+  };
+
 /** `options` omitido: referencia estable (no invalida los memos en cada render). */
 const NO_OPTIONS: never[] = [];
 
@@ -393,10 +412,32 @@ export const DEFAULT_SELECT_LABELS: KapiSelectLabels = {
   all: "Todas"
 };
 
+/** Un select simple cuyas opciones son de tipo `K`. `defaultValue` no angosta a `V`: `1` no es sólo `1`. */
+type SingleOf<T, K extends KapiSelectPrimitive, V extends K> = KapiSelectBaseProps<T, K> &
+  Omit<KapiSelectSingleProps<V>, "defaultValue"> & { defaultValue?: K | null | undefined };
+type MultiOf<T, K extends KapiSelectPrimitive, V extends K> = KapiSelectBaseProps<T, K> &
+  Omit<KapiSelectMultiProps<V>, "defaultValue"> & { defaultValue?: readonly K[] | undefined };
+
+/**
+ * Una firma por tipo de valor, en orden. La primera es la de texto: ahí caen todos los usos sin números.
+ * Separadas y no una sola con `V extends string | number | boolean` porque con el setter de un `useState`
+ * TypeScript no infiere `V`, usa su límite, y ese límite tiene que ser el tipo de las opciones. La última
+ * no es genérica porque es la que lee `ComponentProps`.
+ */
+export interface KapiSelectComponent {
+  <T = unknown, V extends string = string>(props: KapiSelectProps<T, V>): ReactNode;
+  <T = unknown, V extends number = number>(props: SingleOf<T, number, V> | MultiOf<T, number, V>): ReactNode;
+  <T = unknown, V extends boolean = boolean>(
+    props: SingleOf<T, boolean, V> | MultiOf<T, boolean, V>
+  ): ReactNode;
+  (props: KapiSelectProps): ReactNode;
+}
+
+// Adentro el valor es cualquier primitivo; las firmas sólo tipan el borde.
 /** Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
-export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSelectProps<T, V>) => {
+export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
   const {
-    options = NO_OPTIONS as KapiSelectEntry<T>[],
+    options = NO_OPTIONS as KapiSelectEntry<T, KapiSelectPrimitive>[],
     loadOptions,
     loadDelay = 300,
     reloadKey,
@@ -443,14 +484,17 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   // El chip es un disparador de filtro: sin búsqueda salvo que se pida.
   const searchable = props.searchable ?? true;
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
-  const onChange = props.onChange as ((value: KapiSelectValue) => void) | undefined;
+  const onChange = props.onChange as ((value: KapiSelectValue<KapiSelectPrimitive>) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
   const placeholder = placeholderProp ?? tx.placeholder;
   // `allOption` sólo existe en el modo simple (la unión de props lo impide con `multiple`).
   const allOptionProp = multiple ? undefined : props.allOption;
   const withAll = allOptionProp !== undefined && allOptionProp !== false;
   const allLabel = typeof allOptionProp === "string" ? allOptionProp : tx.all;
-  const allEntry = useMemo<KapiSelectOption<T>>(() => ({ value: ALL_VALUE, label: allLabel }), [allLabel]);
+  const allEntry = useMemo<KapiSelectOption<T, KapiSelectPrimitive>>(
+    () => ({ value: ALL_VALUE, label: allLabel }),
+    [allLabel]
+  );
   // Con `loadOptions` y sin `options`, la búsqueda vacía carga: sumar "todas" ahí la cortaría.
   const sourceOptions = useMemo(
     () => (withAll && !(loadOptions && options.length === 0) ? [allEntry, ...options] : options),
@@ -496,11 +540,10 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
-  const [rawValue, commitRaw, , resetRawValue] = useControllableState<KapiSelectValueInput, KapiSelectValue>(
-    valueProp,
-    () => normalizeValue(defaultValue, multiple),
-    onChange
-  );
+  const [rawValue, commitRaw, , resetRawValue] = useControllableState<
+    KapiSelectValueInput<KapiSelectPrimitive>,
+    KapiSelectValue<KapiSelectPrimitive>
+  >(valueProp, () => normalizeValue(defaultValue, multiple), onChange);
 
   // Avisos de desarrollo: dos opciones con el mismo valor quedan las dos con `aria-selected`, y un
   // `value` sin `onChange` deja el select mudo. Ninguna de las dos decía nada hasta acá.
@@ -513,11 +556,15 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     disabled
   });
   // Con `allOption`, `null` se ve y se navega como la opción "todas"; elegirla emite `null`.
-  const commit = (next: KapiSelectValue) => commitRaw(withAll && next === ALL_VALUE ? null : next);
+  const commit = (next: KapiSelectValue<KapiSelectPrimitive>) =>
+    commitRaw(withAll && next === ALL_VALUE ? null : next);
   const normalized = normalizeValue(rawValue, multiple);
   const current = withAll && normalized === null ? ALL_VALUE : normalized;
   const isAll = current === ALL_VALUE;
-  const currentValues = useMemo(() => normalizeValue(current, true) as readonly string[], [current]);
+  const currentValues = useMemo(
+    () => normalizeValue(current, true) as readonly KapiSelectPrimitive[],
+    [current]
+  );
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -545,7 +592,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const typeahead = useTypeahead(TYPEAHEAD_MS);
   // Conjunto de los valores elegidos, armado una vez por valor (no un `includes` por opción).
   const currentSet = useMemo(() => new Set(currentValues), [currentValues]);
-  const optionRange = useRangeSelect<string>();
+  const optionRange = useRangeSelect<KapiSelectPrimitive>();
 
   const trimmed = query.trim();
   const showMenu = open && !disabled && !readOnly;
@@ -654,7 +701,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   // Tras elegir: simple cierra; múltiple sigue abierto con la búsqueda limpia para elegir otra.
-  const afterPick = (optionValue: string | null) => {
+  const afterPick = (optionValue: KapiSelectPrimitive | null) => {
     if (multiple) {
       setQuery("");
       setActiveIndex(
@@ -667,7 +714,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   /** Con `multiple`, Shift + click marca o desmarca el tramo desde la última opción alternada. */
-  const choose = (option: KapiSelectOption<T>, shift = false) => {
+  const choose = (option: KapiSelectOption<T, KapiSelectPrimitive>, shift = false) => {
     if (option.disabled) return;
     if (isCreateRow(option)) {
       creator.create(trimmed);
@@ -705,7 +752,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     afterPick(option.value);
   };
 
-  const removeValue = (optionValue: string) => commit(currentValues.filter((v) => v !== optionValue));
+  const removeValue = (optionValue: KapiSelectPrimitive) =>
+    commit(currentValues.filter((v) => v !== optionValue));
 
   const clearAll = () => {
     commit(multiple ? [] : null);
@@ -882,7 +930,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     () => new Set(isAll ? [] : selected.filter((opt) => !resolved.includes(opt)).map((opt) => opt.value)),
     [isAll, selected, resolved]
   );
-  const shownLabel = (opt: KapiSelectOption<T>) => (unresolved.has(opt.value) ? UNRESOLVED_LABEL : opt.label);
+  const shownLabel = (opt: KapiSelectOption<T, KapiSelectPrimitive>) =>
+    unresolved.has(opt.value) ? UNRESOLVED_LABEL : opt.label;
   // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto. Con un
   // valor sin resolver no se llama: recibiría el id como label.
   const customValue =
@@ -944,7 +993,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         {multiple &&
           customValue === null &&
           selected.map((opt) => (
-            <span key={opt.value} {...slot(SELECT_SLOTS, "tag", classNames)}>
+            <span key={selectValueKey(opt.value)} {...slot(SELECT_SLOTS, "tag", classNames)}>
               <span {...slot(SELECT_SLOTS, "tagLabel", classNames)}>{shownLabel(opt)}</span>
               <button
                 type="button"
@@ -1027,9 +1076,11 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
 
       {name &&
         (multiple ? (
-          currentValues.map((v) => <input key={v} type="hidden" name={name} value={v} />)
+          currentValues.map((v) => (
+            <input key={selectValueKey(v)} type="hidden" name={name} value={String(v)} />
+          ))
         ) : (
-          <input type="hidden" name={name} value={isAll ? "" : ((current as string | null) ?? "")} />
+          <input type="hidden" name={name} value={isAll || current === null ? "" : String(current)} />
         ))}
 
       {menuRoot && (
@@ -1061,4 +1112,4 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       )}
     </div>
   );
-};
+}) as unknown as KapiSelectComponent;
