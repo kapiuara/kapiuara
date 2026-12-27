@@ -29,7 +29,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("KapiFilterTable · local", () => {
   it("searches and filters its rows, says how many are left, and clears both", async () => {
-    const { user, container } = renderKapi(
+    const { user } = renderKapi(
       <KapiFilterTable columns={columns} rows={ROWS} filters={filters} aria-label="Personas" />
     );
     expect(names()).toHaveLength(5);
@@ -40,10 +40,16 @@ describe("KapiFilterTable · local", () => {
     await user.type(box(), "ana");
     await choose(user, "Norte");
     expect(names()).toEqual(["Ana Rossi"]);
-    expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getAllByRole("button", { name: /Limpiar filtros/ })[0]!);
     expect(names()).toHaveLength(5);
     expect(box()).toHaveValue("");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderKapi(
+      <KapiFilterTable columns={columns} rows={ROWS} filters={filters} aria-label="Personas" />
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it("tells nothing matches apart from no data", async () => {
@@ -94,6 +100,25 @@ describe("KapiFilterTable · local", () => {
     await user.click(screen.getAllByRole("button", { name: /Limpiar filtros/ })[0]!);
     expect(onClear).toHaveBeenCalledOnce();
   });
+
+  it("the app's own filter: empty means nothing matches, and `resetPageKey` goes back to page 1", () => {
+    const pagination = { mode: "client" as const, defaultPageSize: 2, defaultPage: 2 };
+    const { rerender } = renderKapi(
+      <KapiFilterTable columns={columns} rows={ROWS} pagination={pagination} resetPageKey="2025" />
+    );
+    expect(names()).toEqual(["Luis Díaz", "Eva Paz"]);
+    rerender(<KapiFilterTable columns={columns} rows={ROWS} pagination={pagination} resetPageKey="2026" />);
+    expect(names()).toEqual(["Ana Rossi", "Ana Pérez"]);
+    rerender(
+      <KapiFilterTable
+        columns={columns}
+        rows={[]}
+        emptyMessage="Sin datos"
+        extraFilters={{ children: <input aria-label="Año" />, activeCount: 1 }}
+      />
+    );
+    expect(screen.getByText("Nada coincide con la búsqueda o los filtros")).toBeInTheDocument();
+  });
 });
 
 describe("KapiFilterTable · manual", () => {
@@ -125,6 +150,18 @@ describe("KapiFilterTable · manual", () => {
     act(() => void vi.advanceTimersByTime(300));
     expect(onQueryChange).toHaveBeenCalledExactlyOnceWith({ search: "zzz", filters: {} });
     expect(names()).toHaveLength(5);
+  });
+
+  it("a query from outside drops what was still waiting", () => {
+    vi.useFakeTimers();
+    const onQueryChange = vi.fn();
+    const props = { manual: true, columns, rows: ROWS, onQueryChange };
+    const { rerender } = renderKapi(<KapiFilterTable {...props} query={{ search: "", filters: {} }} />);
+    fireEvent.change(box(), { target: { value: "zzz" } });
+    rerender(<KapiFilterTable {...props} query={{ search: "ana", filters: {} }} />);
+    expect(box()).toHaveValue("ana");
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(onQueryChange).not.toHaveBeenCalled();
   });
 
   it("a filter goes at once, with what was being typed", async () => {

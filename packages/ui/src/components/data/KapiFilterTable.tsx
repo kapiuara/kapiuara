@@ -61,7 +61,6 @@ export type KapiFilterTableProps<T, K extends KapiTableKeyField<T> = KapiTableKe
   | "manualFilter"
   | "filterDebounce"
   | "filterColumnSelect"
-  | "resetPageKey"
 > & {
   /** Los filtros, en orden de importancia. */
   filters?: readonly KapiFilterTableFilter<NoInfer<T>>[] | undefined;
@@ -91,7 +90,10 @@ export type KapiFilterTableProps<T, K extends KapiTableKeyField<T> = KapiTableKe
    * @default 1
    */
   minRows?: number | undefined;
-  /** Filtros propios de la app en la misma barra. */
+  /**
+   * Filtros propios de la app en la misma barra. Los aplica la app a `rows`; con paginación de cliente, su
+   * valor en `resetPageKey` hace que la tabla vuelva a la página 1.
+   */
   extraFilters?: KapiFilterTableExtraFilters | undefined;
   /** Acciones de la pantalla al final de la barra (agregar, importar). */
   barActions?: ReactNode;
@@ -150,12 +152,19 @@ export function KapiFilterTable<T, K extends KapiTableKeyField<T> = KapiTableKey
   }
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Un cambio de afuera también descarta lo que esperaba para salir: si no, lo pisaría.
+  const sent = useRef(query.search);
+  useEffect(() => {
+    if (sent.current !== query.search) clearTimeout(timer.current);
+    sent.current = query.search;
+  }, [query.search]);
   const latest = useRef({ query, setQuery });
   latest.current = { query, setQuery };
 
   const commit = (next: KapiFilterTableQuery) => {
     clearTimeout(timer.current);
     setEmitted(next.search);
+    sent.current = next.search;
     latest.current.setQuery(next);
   };
   const search = (value: string) => {
@@ -182,7 +191,7 @@ export function KapiFilterTable<T, K extends KapiTableKeyField<T> = KapiTableKey
   const extraCount = extraFilters?.activeCount ?? 0;
   const activeCount = countChosenFilters(filters, query) + extraCount;
   const searching = manual || active || draft !== "" || rows.length >= minRows || (loading && minRows <= 1);
-  const noneMatch = visible.length === 0 && (manual ? active || extraCount > 0 : rows.length > 0);
+  const noneMatch = visible.length === 0 && (rows.length > 0 || extraCount > 0 || (manual && active));
   const pagination = table.pagination;
   const count =
     manual && pagination && "total" in pagination && pagination.total !== undefined
@@ -236,7 +245,7 @@ export function KapiFilterTable<T, K extends KapiTableKeyField<T> = KapiTableKey
       <KapiTable<T, K>
         {...(table as KapiTableProps<T, K>)}
         rows={visible}
-        resetPageKey={JSON.stringify([query.search, query.filters])}
+        resetPageKey={JSON.stringify([query.search, query.filters, table.resetPageKey])}
         emptyMessage={
           noneMatch
             ? (noMatches ?? <KapiEmpty icon={<SearchX size={22} />} title={text.noMatches} />)

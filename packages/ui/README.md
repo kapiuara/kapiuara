@@ -3578,7 +3578,8 @@ kapi-rail__item--account">` armado a mano (esas clases son internas).
 - Las opciones salen de las filas. Un filtro que no separa nada (menos de dos valores) no se dibuja.
 - Vacía por los filtros dice «Nada coincide…» (`noMatches`); sin datos, `emptyMessage`.
 - `minRows={8}` guarda la barra en una tabla corta, y `keepRow` deja a la vista una fila que no coincide.
-- `extraFilters` suma a la barra un control propio (un rango de fechas), con su cuenta y su «Limpiar».
+- `extraFilters` suma a la barra un control propio (un rango de fechas), con su cuenta y su «Limpiar». Lo aplica la app a
+  `rows`; con paginación de cliente, pasa su valor en `resetPageKey` para volver a la página 1.
 
 Con `manual` filtra el servidor. `rows` es la respuesta, cada filtro lleva sus `options` y la app vuelve a la página 1:
 
