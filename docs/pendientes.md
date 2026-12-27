@@ -4,16 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-26 (`@kapiuara/ui` 2.62.0).
-
-## Dónde quedamos (2026-12-26)
-
-Publicado: `@kapiuara/ui` 2.62.0. **A medio camino: la 2.63.0**, en la rama `feat/fechas-iso`, sin PR ni publicar.
-
-- Hecho en la rama: fechas en texto (`valueType="iso"` en `KapiDatePicker` y `KapiDateRangePicker`,
-  `parseIsoDate`, `formatIsoDate`) y el motivo debajo del campo cuando una fecha tipeada no se acepta.
-- Para cerrarla: regresión visual con su sello (cambió el demo), PR, CI, tag `ui-v2.63.0` y aviso a los
-  sistemas, que pueden borrar sus envoltorios de fecha (hay cuatro en tres sistemas).
+Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.63.0).
 
 ## Lo que sigue, por orden
 
