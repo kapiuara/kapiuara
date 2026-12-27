@@ -221,22 +221,22 @@ describe("Popover del date picker: da vuelta sin lugar abajo", () => {
     });
   };
 
-  it("abajo con lugar: sin modificador", async () => {
+  it("abajo con lugar", async () => {
     stubLayout(100);
     const { user, container } = renderKapi(<Owner />);
     await openWithButton(user);
-    expect(container.querySelector(".kapi-dp__pop")).not.toHaveClass("kapi-dp__pop--up");
+    expect(container.querySelector(".kapi-dp__pop")).toHaveAttribute("data-side", "bottom");
   });
 
   it("pegado al borde inferior: abre hacia arriba (date y range)", async () => {
     stubLayout(window.innerHeight - 50);
     const { user, container, unmount } = renderKapi(<Owner />);
     await openWithButton(user);
-    expect(container.querySelector(".kapi-dp__pop")).toHaveClass("kapi-dp__pop--up");
+    expect(container.querySelector(".kapi-dp__pop")).toHaveAttribute("data-side", "top");
     unmount();
     const range = renderKapi(<KapiDateRangePicker aria-label="Rango" value={{ from: null, to: null }} />);
     await range.user.click(screen.getByRole("button", { name: "Abrir selector" }));
-    expect(range.container.querySelector(".kapi-dp__pop")).toHaveClass("kapi-dp__pop--up");
+    expect(range.container.querySelector(".kapi-dp__pop")).toHaveAttribute("data-side", "top");
   });
 });
 

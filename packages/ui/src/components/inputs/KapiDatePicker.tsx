@@ -54,7 +54,7 @@ import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { formatIsoDate, parseIsoDate } from "./isoDateLogic";
 import { useDateRejection } from "./useDateRejection";
-import { useDatePopSide } from "./useDatePopSide";
+import { DatePopover, tabIntoCalendar } from "./datePopover";
 import "./filterChip.css";
 import "./KapiDatePicker.css";
 import "./inputAutofill.css";
@@ -339,7 +339,7 @@ const KapiDatePickerBase = ({
   // tipeado se confirma en el `onBlur` del campo), y cada picker cerrado sumaba trabajo a todos los
   // `pointerdown` de la página. Sigue el estado `open` (no lo que se dibuja), así un picker que se
   // deshabilita abierto se cierra igual con el próximo clic afuera.
-  useOutsidePress(open, [rootRef], () => {
+  useOutsidePress(open, [rootRef, popRef], () => {
     const active = activeHTMLElementOf(rootRef.current);
     if (active && popRef.current?.contains(active)) active.blur();
     setOpen(false);
@@ -392,9 +392,6 @@ const KapiDatePickerBase = ({
 
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
 
-  // Motor único: el popover inline abre hacia arriba si abajo no entra.
-  const popSide = useDatePopSide(open && !disabled && !readOnly, fieldRef, popRef);
-
   return own.wrap(
     <div
       {...slot(
@@ -408,7 +405,10 @@ const KapiDatePickerBase = ({
       style={withControlSize(size, style)}
       ref={rootWithReset}
       onBlur={(e) => {
-        if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
+        if (!focusLeaves(e.relatedTarget, rootRef.current, popRef.current)) return;
+        // Tab a otro campo: el calendario no queda abierto encima de él.
+        if (e.relatedTarget) setOpen(false);
+        onBlurProp?.(e);
       }}
     >
       <div {...slot(DATE_PICKER_SLOTS, "field", classNames, chip && filterChipClasses(size))} ref={fieldRef}>
@@ -433,6 +433,11 @@ const KapiDatePickerBase = ({
             !chip && `kapi-input--${controlSizeName(size)}`,
             a11y["aria-invalid"] && "kapi-input--err"
           )}
+          style={
+            chip
+              ? undefined
+              : ({ "--kapi-dp-chars": placeholderFor(mode, pattern.placeholder).length } as CSSProperties)
+          }
           value={text}
           placeholder={hint}
           disabled={disabled}
@@ -465,6 +470,7 @@ const KapiDatePickerBase = ({
           disabled={disabled || readOnly}
           aria-label={tx.openPicker}
           aria-expanded={open}
+          onKeyDown={(e) => tabIntoCalendar(e, popRef)}
           onClick={() => (open ? setOpen(false) : openFromKeyboard())}
         >
           {showCal ? <Calendar size={16} strokeWidth={1.9} /> : <Clock size={16} strokeWidth={1.9} />}
@@ -472,125 +478,121 @@ const KapiDatePickerBase = ({
       </div>
       {name && <input type="hidden" name={name} value={formDateValue(sel, mode)} disabled={disabled} />}
 
-      {open && !disabled && !readOnly && (
-        <div
-          ref={popRef}
-          {...slot(DATE_PICKER_SLOTS, "popover", classNames, popSide === "top" && "kapi-dp__pop--up")}
-          onKeyDown={(e) => {
-            if (e.key !== "Escape") return;
-            e.preventDefault();
-            returnFocus();
-          }}
-        >
-          {showCal && (
-            <div {...slot(DATE_PICKER_SLOTS, "calendar", classNames)}>
-              <div {...slot(DATE_PICKER_SLOTS, "header", classNames)}>
-                <button
-                  type="button"
-                  {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
-                  aria-label={tx.prevMonth}
-                  onClick={() => shiftMonth(-1)}
-                >
-                  <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
-                </button>
-                <span {...slot(DATE_PICKER_SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
-                <button
-                  type="button"
-                  {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
-                  aria-label={tx.nextMonth}
-                  onClick={() => shiftMonth(1)}
-                >
-                  <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
-                </button>
-              </div>
-              <KapiCalendarGrid
-                slots={{
-                  grid: slot(DATE_PICKER_SLOTS, "grid", classNames),
-                  weekday: slot(DATE_PICKER_SLOTS, "weekday", classNames),
-                  day: slot(DATE_PICKER_SLOTS, "day", classNames)
+      <DatePopover
+        open={open && !disabled && !readOnly}
+        fieldRef={fieldRef}
+        popRef={popRef}
+        attrs={slot(DATE_PICKER_SLOTS, "popover", classNames)}
+        onEscape={returnFocus}
+      >
+        {showCal && (
+          <div {...slot(DATE_PICKER_SLOTS, "calendar", classNames)}>
+            <div {...slot(DATE_PICKER_SLOTS, "header", classNames)}>
+              <button
+                type="button"
+                {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
+                aria-label={tx.prevMonth}
+                onClick={() => shiftMonth(-1)}
+              >
+                <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
+              </button>
+              <span {...slot(DATE_PICKER_SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
+              <button
+                type="button"
+                {...slot(DATE_PICKER_SLOTS, "nav", classNames)}
+                aria-label={tx.nextMonth}
+                onClick={() => shiftMonth(1)}
+              >
+                <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
+              </button>
+            </div>
+            <KapiCalendarGrid
+              slots={{
+                grid: slot(DATE_PICKER_SLOTS, "grid", classNames),
+                weekday: slot(DATE_PICKER_SLOTS, "weekday", classNames),
+                day: slot(DATE_PICKER_SLOTS, "day", classNames)
+              }}
+              weekStartsOn={weekStartsOn}
+              view={view}
+              onViewChange={setView}
+              labels={tx}
+              focusTarget={sel}
+              focusRequest={focusRequest}
+              isSelected={(d) => sameDay(d, sel)}
+              dayClassName={(d) => sameDay(d, sel) && "kapi-dp__day--sel"}
+              onPick={pickDay}
+              min={min}
+              max={max}
+            />
+            <div {...slot(DATE_PICKER_SLOTS, "footer", classNames)}>
+              <button
+                type="button"
+                {...slot(DATE_PICKER_SLOTS, "link", classNames)}
+                onClick={() => {
+                  commit(null);
+                  setOpen(false);
                 }}
-                weekStartsOn={weekStartsOn}
-                view={view}
-                onViewChange={setView}
-                labels={tx}
-                focusTarget={sel}
-                focusRequest={focusRequest}
-                isSelected={(d) => sameDay(d, sel)}
-                dayClassName={(d) => sameDay(d, sel) && "kapi-dp__day--sel"}
-                onPick={pickDay}
-                min={min}
-                max={max}
-              />
-              <div {...slot(DATE_PICKER_SLOTS, "footer", classNames)}>
-                <button
-                  type="button"
-                  {...slot(DATE_PICKER_SLOTS, "link", classNames)}
-                  onClick={() => {
-                    commit(null);
-                    setOpen(false);
-                  }}
-                >
-                  {tx.clear}
-                </button>
-                <button
-                  type="button"
-                  {...slot(DATE_PICKER_SLOTS, "link", classNames)}
-                  disabled={!dayInBounds(new Date(), min, max)}
-                  onClick={() => {
-                    // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
-                    const d = new Date();
-                    d.setHours(0, 0, 0, 0);
-                    setView(d);
-                    pickDay(d);
-                  }}
-                >
-                  {tx.today}
-                </button>
+              >
+                {tx.clear}
+              </button>
+              <button
+                type="button"
+                {...slot(DATE_PICKER_SLOTS, "link", classNames)}
+                disabled={!dayInBounds(new Date(), min, max)}
+                onClick={() => {
+                  // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
+                  const d = new Date();
+                  d.setHours(0, 0, 0, 0);
+                  setView(d);
+                  pickDay(d);
+                }}
+              >
+                {tx.today}
+              </button>
+            </div>
+          </div>
+        )}
+        {showTime && (
+          <div {...slot(DATE_PICKER_SLOTS, "time", classNames)}>
+            <div {...slot(DATE_PICKER_SLOTS, "timeColumns", classNames)}>
+              <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
+                {HOURS.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    {...slot(
+                      DATE_PICKER_SLOTS,
+                      "timeOption",
+                      classNames,
+                      sel?.getHours() === h && "kapi-dp__time-opt--sel"
+                    )}
+                    onClick={() => pickTime(h, null)}
+                  >
+                    {pad(h)}
+                  </button>
+                ))}
+              </div>
+              <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
+                {minuteOptions(minuteStep, sel?.getMinutes()).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    {...slot(
+                      DATE_PICKER_SLOTS,
+                      "timeOption",
+                      classNames,
+                      sel?.getMinutes() === m && "kapi-dp__time-opt--sel"
+                    )}
+                    onClick={() => pickTime(null, m)}
+                  >
+                    {pad(m)}
+                  </button>
+                ))}
               </div>
             </div>
-          )}
-          {showTime && (
-            <div {...slot(DATE_PICKER_SLOTS, "time", classNames)}>
-              <div {...slot(DATE_PICKER_SLOTS, "timeColumns", classNames)}>
-                <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
-                  {HOURS.map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      {...slot(
-                        DATE_PICKER_SLOTS,
-                        "timeOption",
-                        classNames,
-                        sel?.getHours() === h && "kapi-dp__time-opt--sel"
-                      )}
-                      onClick={() => pickTime(h, null)}
-                    >
-                      {pad(h)}
-                    </button>
-                  ))}
-                </div>
-                <div {...slot(DATE_PICKER_SLOTS, "timeColumn", classNames)}>
-                  {minuteOptions(minuteStep, sel?.getMinutes()).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      {...slot(
-                        DATE_PICKER_SLOTS,
-                        "timeOption",
-                        classNames,
-                        sel?.getMinutes() === m && "kapi-dp__time-opt--sel"
-                      )}
-                      onClick={() => pickTime(null, m)}
-                    >
-                      {pad(m)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </DatePopover>
     </div>
   );
 };

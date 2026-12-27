@@ -6,10 +6,11 @@
   .kapi-dp {
     position: relative;
   }
+  /* En un portal, `fixed`: el lugar lo escribe el componente. Más alto que la pantalla, scrollea él. */
   .kapi-dp__pop {
-    position: absolute;
-    top: calc(100% + 6px);
-    inset-inline-start: 0;
+    position: fixed;
+    max-height: calc(100dvh - 2 * var(--kapi-space-4));
+    overflow-y: auto;
     z-index: var(--kapi-z-dropdown);
     background: var(--kapi-card);
     border: 1px solid var(--kapi-border);
@@ -19,11 +20,6 @@
     animation: kapi-pop var(--kapi-dur-fast) ease-out;
     display: flex;
     gap: var(--kapi-space-6);
-  }
-  /* Sin lugar abajo (lo decide el motor de posicionamiento): abre hacia arriba del campo. */
-  .kapi-dp__pop--up {
-    top: auto;
-    bottom: calc(100% + 6px);
   }
   .kapi-dp__cal {
     width: 250px;
@@ -168,6 +164,10 @@
   /* Dos clases: el `padding` de `.kapi-input--<size>` pisaría el hueco del botón según el orden de las hojas. */
   .kapi-dp__field .kapi-dp__input {
     padding-inline-end: var(--kapi-space-18);
+  }
+  /* La fecha entera y el botón se leen siempre: en una celda angosta quedaba «01/». */
+  .kapi-dp:not(.kapi-dp--chip) .kapi-dp__input {
+    min-width: calc(var(--kapi-dp-chars, 0) * 1ch + var(--kapi-space-18) + var(--kapi-space-10));
   }
   .kapi-dp__toggle {
     position: absolute;

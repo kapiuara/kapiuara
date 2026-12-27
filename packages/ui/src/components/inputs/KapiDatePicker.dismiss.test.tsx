@@ -69,7 +69,8 @@ describe("date pickers: el clic afuera sólo se escucha con el calendario abiert
     );
     await user.click(screen.getAllByRole("button", { name: "Abrir selector" })[3]!);
     expect(screen.getByRole("grid")).toBeInTheDocument();
-    expect(zoneChecksOnPress()).toBe(1);
+    // Una capa con dos zonas: el campo y su calendario, que va en un portal.
+    expect(zoneChecksOnPress()).toBe(2);
     expect(screen.queryByRole("grid")).toBeNull();
     expect(zoneChecksOnPress()).toBe(0);
   });
