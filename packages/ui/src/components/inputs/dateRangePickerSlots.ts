@@ -17,6 +17,7 @@ export const DATE_RANGE_PICKER_SLOTS = defineSlots("dateRangePicker", {
   label: "kapi-dp__label",
   input: "kapi-dp__input",
   toggle: "kapi-dp__toggle",
+  reason: "kapi-dp__reason",
   popover: "kapi-dp__pop",
   calendar: "kapi-dp__cal",
   header: "kapi-dp__head",

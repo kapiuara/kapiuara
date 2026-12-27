@@ -540,7 +540,12 @@ const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
         </button>
       </div>
       {showReason && (
-        <RejectionReason id={reasonId} text={rejection.reason} announce={errorAnnounce !== false} />
+        <RejectionReason
+          id={reasonId}
+          text={rejection.reason}
+          announce={errorAnnounce !== false}
+          attrs={slot(DATE_RANGE_PICKER_SLOTS, "reason", classNames, "kapi-help kapi-help--err")}
+        />
       )}
       {name && (
         <>

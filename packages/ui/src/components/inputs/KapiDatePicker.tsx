@@ -517,7 +517,12 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
         </button>
       </div>
       {showReason && (
-        <RejectionReason id={reasonId} text={rejection.reason} announce={errorAnnounce !== false} />
+        <RejectionReason
+          id={reasonId}
+          text={rejection.reason}
+          announce={errorAnnounce !== false}
+          attrs={slot(DATE_PICKER_SLOTS, "reason", classNames, "kapi-help kapi-help--err")}
+        />
       )}
       {name && <input type="hidden" name={name} value={formDateValue(sel, mode)} disabled={disabled} />}
 

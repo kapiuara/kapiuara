@@ -5,6 +5,7 @@
 ### Agregado
 
 - **`onInvalidChange`** en los campos de fecha recibe `false, "unmounted"` si el campo se desmonta con un texto sin corregir (otra página de una tabla, «Atrás» en `KapiWizard`). Antes llegaba `false`, igual que al corregirlo.
+- **Parte `reason`** en los `classNames` de `KapiDatePicker` y `KapiDateRangePicker`: el motivo que se escribe debajo de un campo sin `label`.
 
 ### Cambiado
 
