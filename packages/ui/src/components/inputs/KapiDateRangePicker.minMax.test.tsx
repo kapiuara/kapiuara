@@ -43,7 +43,8 @@ describe("KapiDateRangePicker min/max", () => {
     await user.type(field(), "1210202625102026");
     await user.tab();
     expect(onChange).not.toHaveBeenCalled();
-    expect(field()).toHaveValue("");
+    expect(field()).toHaveAttribute("aria-invalid", "true");
+    await user.clear(field());
     await user.type(field(), "1210202615102026");
     await user.tab();
     expect(onChange).toHaveBeenCalledWith({ from: new Date(2026, 9, 12), to: new Date(2026, 9, 15) });

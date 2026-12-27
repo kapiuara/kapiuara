@@ -183,10 +183,10 @@ export type KapiDatePickerProps = {
    */
   min?: Date | undefined;
   /**
-   * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
-   * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
-   * persona el motivo a tu manera (un toast): sin ella, un campo con `label` o `help` lo escribe solo
-   * debajo, hasta el próximo cambio.
+   * Se llama cuando un texto tipeado no se acepta: `invalid` si no se entiende como fecha, `out-of-range`
+   * si queda fuera de `min`/`max`. El campo vuelve al último valor válido; si no había, el texto queda a la
+   * vista marcado como inválido. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, un
+   * campo con `label` o `help` lo escribe solo debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
@@ -276,7 +276,14 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     chipLabel: chipLabelProp,
     label: labelProp
   });
-  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null));
+  const controlled = value !== undefined;
+  // Un `Invalid Date` vale como vacío: su `getTime()` es NaN y la sincronización de abajo no cerraría.
+  const [sel, setSel, , resetSel] = useControllableState<Date | null>(
+    value === undefined ? undefined : validDateOrNull(value),
+    validDateOrNull(defaultValue ?? null),
+    onChange
+  );
+  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null), sel === null);
   const own = useOwnField({
     id,
     label: fieldLabel,
@@ -297,16 +304,9 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   // El borde rojo sale de la MISMA resolución que el `aria-invalid`: una sola regla, no dos.
-  const a11y = fieldControlProps(field, { id: inputId, invalid, required });
+  const a11y = fieldControlProps(field, { id: inputId, invalid: rejection.held || invalid, required });
 
   const [open, setOpen] = useState(false);
-  const controlled = value !== undefined;
-  // Un `Invalid Date` vale como vacío: su `getTime()` es NaN y la sincronización de abajo no cerraría.
-  const [sel, setSel, , resetSel] = useControllableState<Date | null>(
-    value === undefined ? undefined : validDateOrNull(value),
-    validDateOrNull(defaultValue ?? null),
-    onChange
-  );
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -315,6 +315,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     useFormReset(() => {
       resetSel();
       rejection.clear();
+      setText(formatValue(controlled ? sel : validDateOrNull(defaultValue ?? null), mode, pattern));
     })
   );
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -327,7 +328,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   const [syncedMode, setSyncedMode] = useState(mode);
   const [syncedPattern, setSyncedPattern] = useState(pattern);
   if (syncedKey !== valueKey || syncedMode !== mode || syncedPattern !== pattern) {
-    if (syncedKey !== valueKey) rejection.clear();
+    rejection.clear();
     setSyncedKey(valueKey);
     setSyncedMode(mode);
     setSyncedPattern(pattern);
@@ -356,6 +357,8 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   };
 
   const onBlur = () => {
+    // Ya se avisó por este texto: sigue ahí hasta que se corrija.
+    if (rejection.held) return;
     if (!text.trim()) {
       if (sel) commit(null);
       return;
@@ -365,7 +368,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     const outOfRange = parsed != null && showCal && !dayInBounds(parsed, min, max);
     const d = outOfRange ? undefined : parsed;
     if (d === undefined) {
-      setText(formatValue(sel, mode, pattern));
+      if (sel) setText(formatValue(sel, mode, pattern));
       const reason = outOfRange ? "out-of-range" : "invalid";
       rejection.reject(text, reason);
       onInputReject?.(text, reason);
