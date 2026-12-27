@@ -191,6 +191,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   onSortChange,
   manualSort = false,
   pagination,
+  resetPageKey = "",
   dataset,
   loading = false,
   stale = false,
@@ -397,7 +398,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   );
   // Filtro nuevo → página 1 ya en este render (sin dibujar un instante la página vieja); el efecto de
   // abajo confirma el cambio y avisa.
-  const filterKey = `${activeFilter.column ?? ""}\u0000${activeFilter.text}`;
+  const filterKey = `${activeFilter.column ?? ""}\u0000${activeFilter.text}\u0000${resetPageKey}`;
   const pagedFilterKey = useRef(filterKey);
   const filterChanged = clientPaging !== undefined && pagedFilterKey.current !== filterKey;
   const clientView = useMemo(

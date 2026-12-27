@@ -104,6 +104,7 @@ const CanvasFormDemo = view(() => import("./views/CanvasFormDemo"), "CanvasFormD
 const LayoutPrimitivesDemo = view(() => import("./views/LayoutPrimitivesDemo"), "LayoutPrimitivesDemo");
 const CommandPaletteDemo = view(() => import("./views/CommandPaletteDemo"), "CommandPaletteDemo");
 const TableToolsDemo = view(() => import("./views/TableToolsDemo"), "TableToolsDemo");
+const FilterTableDemo = view(() => import("./views/FilterTableDemo"), "FilterTableDemo");
 const TableSelectionDemo = view(() => import("./views/TableSelectionDemo"), "TableSelectionDemo");
 const TableBulkDemo = view(() => import("./views/TableBulkDemo"), "TableBulkDemo");
 const TableFillDemo = view(() => import("./views/TableFillDemo"), "TableFillDemo");
@@ -189,6 +190,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "tabla", label: "Tabla", render: () => <DataDemo /> },
       { id: "tabla-totales", label: "Tabla: totales y celdas combinadas", render: () => <SheetDemo /> },
+      { id: "tabla-filtros", label: "Tabla: buscador y filtros", render: () => <FilterTableDemo /> },
       { id: "tabla-tools", label: "Tabla: columnas y resize", render: () => <TableToolsDemo /> },
       { id: "tabla-seleccion", label: "Tabla: selección por rango", render: () => <TableSelectionDemo /> },
       { id: "tabla-masivas", label: "Tabla: acciones masivas", render: () => <TableBulkDemo /> },

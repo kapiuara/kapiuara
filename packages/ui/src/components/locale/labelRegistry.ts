@@ -5,6 +5,7 @@ import type { KapiEventCalendarLabels } from "../data/KapiEventCalendar";
 import type { KapiHeatmapLabels } from "../data/KapiHeatmap";
 import type { KapiPivotLabels } from "../data/KapiPivot";
 import type { KapiColumnPickerLabels } from "../data/KapiColumnPicker";
+import type { KapiFilterTableLabels } from "../data/KapiFilterTable";
 import type { KapiSparklineLabels } from "../data/KapiSparkline";
 import type { KapiTableLabels } from "../data/KapiTable";
 import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
@@ -154,6 +155,7 @@ export interface KapiLabelRegistry {
   heatmap: KapiHeatmapLabels;
   pivot: KapiPivotLabels;
   columnPicker: KapiColumnPickerLabels;
+  filterTable: KapiFilterTableLabels;
   copyButton: KapiCopyButtonLabels;
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;

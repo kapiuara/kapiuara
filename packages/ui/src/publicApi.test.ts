@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (224)
+  // Componentes, contextos y constantes con prefijo Kapi (225)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -118,6 +118,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiFileViewer",
   "KapiFilterBar",
   "KapiFilterChips",
+  "KapiFilterTable",
   "KapiGrid",
   "KapiHeadingAnchor",
   "KapiEventCalendar",
@@ -290,7 +291,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (116)
+  // Textos y valores por defecto (117)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -345,6 +346,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILE_VIEWER_LABELS",
   "DEFAULT_FILTER_BAR_LABELS",
   "DEFAULT_FILTER_CHIPS_LABELS",
+  "DEFAULT_FILTER_TABLE_LABELS",
   "DEFAULT_EVENT_CALENDAR_LABELS",
   "DEFAULT_HEATMAP_LABELS",
   "DEFAULT_PIVOT_LABELS",
@@ -442,7 +444,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (119)
+  // Helpers y lógica pura (121)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
@@ -454,6 +456,7 @@ const PUBLIC_RUNTIME_API = [
   "pivotData",
   "cleanPivotValue",
   "applyColumnFilters",
+  "applyFilterTableQuery",
   "deriveNav",
   "findNavPath",
   "firstLeaf",
@@ -487,6 +490,7 @@ const PUBLIC_RUNTIME_API = [
   "fileKind",
   "fileNameFromContentDisposition",
   "filterRows",
+  "filterTableOptions",
   "filterSearchColumns",
   "formatCuit",
   "formatCurrency",
@@ -619,7 +623,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (966)
+  // Tipos y componentes con prefijo Kapi (971)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1024,6 +1028,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFilterBarProps",
   "KapiFilterChipsLabels",
   "KapiFilterChipsProps",
+  "KapiFilterTableExtraFilters",
+  "KapiFilterTableFilter",
+  "KapiFilterTableLabels",
+  "KapiFilterTableProps",
+  "KapiFilterTableQuery",
   "KapiFontKey",
   "KapiFrameScheduler",
   "KapiGap",
