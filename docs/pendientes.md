@@ -6,14 +6,6 @@ del 2026-12-26. Al cerrar un punto se borra de acá.
 
 Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.64.0).
 
-## Lo que sigue, por orden
-
-Sale de mirar el código de los sistemas que usan la librería.
-
-1. **Diagrama de flujo con volúmenes** (el grosor de la línea es la cantidad). Un solo sistema lo dibujó a mano.
-2. **`docs/roadmap-app-de-gestion.md` está viejo:** marca como faltantes cosas que ya existen (la dona es
-   `KapiPieChart`; también hay tabla dinámica, `KapiPivot`). Actualizarlo o borrarlo.
-
 ## Esperan un caso de uso
 
 - **`KapiEdgeTab` tapa contenido y no reserva su espacio.** Ninguna app lo usa. No puede copiar a
@@ -21,6 +13,16 @@ Sale de mirar el código de los sistemas que usan la librería.
   hereda hacia abajo, nunca hacia arriba (`docs/integracion.md`). La variante anclada al rail está
   descartada: duplicaría el botón de reabrir del panel.
 - **Página con la tabla al alto restante.** Falta una pantalla concreta que fije cabecera, filtros y pie.
+- **Diagrama de flujo con volúmenes** (el grosor de la línea es la cantidad). Un solo sistema lo dibujó, en
+  130 líneas propias: entra cuando lo pida un segundo.
+- **Pedidos viejos de una migración, sin nadie que los espere hoy:** `KapiTabs` con aspecto `underline`,
+  `KapiToc` con un contenedor de scroll propio, `KapiStack`/`KapiCluster` con `render`, `KapiBadge` con sólo
+  borde, `copyText` público y un interruptor de tema suelto.
+
+## Decisiones del dueño
+
+- **Exportar a Excel** y **editor de texto enriquecido:** cada uno pide sumar una dependencia, y la librería no
+  tiene ninguna. Hoy hay CSV en las tablas y `KapiBlockEditor`.
 
 ## Mejoras
 

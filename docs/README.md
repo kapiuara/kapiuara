@@ -25,7 +25,6 @@ marca qué ya está hecho.
 ## Lo que viene
 
 - [`pendientes.md`](./pendientes.md) — lo que falta en la librería: decisiones, casos de uso y mejoras. Corto a propósito.
-- [`roadmap-app-de-gestion.md`](./roadmap-app-de-gestion.md) — qué le pide a la librería migrar una app de gestión (y un portal, una wiki y un digesto), con la cobertura al día.
 - [`../packages/ui/docs/huecos-migracion-mantine.md`](../packages/ui/docs/huecos-migracion-mantine.md) — huecos que deja migrar un front de Mantine a kapiuara.
 - [`identidad.md`](./identidad.md#lo-que-falta) — lo que falta para que la identidad se vea en uso real.
 
