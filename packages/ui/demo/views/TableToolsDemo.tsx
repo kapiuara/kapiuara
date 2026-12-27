@@ -160,6 +160,23 @@ const RestoredSedeBar = () => {
   );
 };
 
+const MANY_FILTERS = [
+  "Sede",
+  "Carrera",
+  "Plan",
+  "Materia",
+  "Año",
+  "Turno",
+  "Modalidad",
+  "Condición",
+  "Libro",
+  "Folio",
+  "Tribunal",
+  "Aula",
+  "Origen",
+  "Estado"
+];
+
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
@@ -549,6 +566,25 @@ export const TableToolsDemo = () => {
                   { id: "mias", label: "Mías" }
                 ]}
               />
+            </KapiFilterBar>
+          </DemoCard>
+          <DemoCard title='KapiFilterBar layout="grid" · muchos filtros'>
+            <p style={{ margin: "0 0 10px" }}>
+              Quedan a la vista los que entran en dos renglones; el resto pasa solo a «Más filtros».
+            </p>
+            <KapiFilterBar layout="grid" search={<KapiSearchChip placeholder="Buscar expediente…" />}>
+              {MANY_FILTERS.map((label) => (
+                <KapiSelect
+                  key={label}
+                  variant="chip"
+                  chipLabel={label}
+                  placeholder="Todas"
+                  options={[
+                    { value: "a", label: "Primera" },
+                    { value: "b", label: "Segunda" }
+                  ]}
+                />
+              ))}
             </KapiFilterBar>
           </DemoCard>
           <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">

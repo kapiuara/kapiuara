@@ -157,6 +157,23 @@ export type FilterBarGridInput = {
   extra?: number | undefined;
 };
 
+/** Ancho y columnas con que se decidió la grilla. */
+export type FilterBarColumns = { width: number; columns: number };
+
+/** Más que cualquier barra de desplazamiento: un cambio de ancho menor puede ser sólo eso. */
+const SCROLLBAR_MAX = 24;
+
+/**
+ * Las columnas con que se decide cuántos filtros quedan a la vista. Guardar filtros cambia el alto de la
+ * página, y el alto pone o saca la barra de desplazamiento: en el ancho justo donde la grilla gana una
+ * columna, decidir con las del momento alternaba en cada render hasta que React cortaba («Maximum update
+ * depth exceeded»). Mientras el ancho no cambie más que esa barra, valen las MENOS que se midieron.
+ */
+export function filterBarGridColumns(last: FilterBarColumns | null, now: FilterBarColumns): FilterBarColumns {
+  if (last === null || Math.abs(now.width - last.width) > SCROLLBAR_MAX) return now;
+  return now.columns < last.columns ? { width: last.width, columns: now.columns } : last;
+}
+
 /**
  * Cuántos filtros de la grilla quedan a la vista (los primeros en prioridad): todos mientras entren
  * en `maxRows` renglones con los fijos, y si no los que entran; lo que sobra pasa a «Más filtros»
