@@ -33,13 +33,16 @@ export const DEFAULT_ERROR_SUMMARY_LABELS: KapiErrorSummaryLabels = {
   count: (count) => (count === 1 ? "Hay 1 error." : `Hay ${count} errores.`)
 };
 
+/** Un texto que ya termina en un signo no lleva «:» detrás. */
+const endsClosed = (label: ReactNode): boolean => typeof label === "string" && /[?!.:…]\s*$/.test(label);
+
 /** Un error del resumen. */
 export type KapiErrorSummaryItem = {
   /** Id del campo con el error (o del elemento a enfocar). Si es un grupo (`<fieldset>`), se enfoca su primer control. */
   id: string;
   /** Mensaje del error. */
   message: ReactNode;
-  /** Nombre del campo, antes del mensaje. */
+  /** Nombre del campo, antes del mensaje. Lleva «:» detrás, salvo que ya termine en un signo (`?`, `!`, `.`, `:`). */
   label?: ReactNode;
 };
 
@@ -136,7 +139,16 @@ export const KapiErrorSummary = ({
               onClick={(event) => select(event, error.id)}
             >
               {error.label != null && error.label !== false && (
-                <span {...slot(ERROR_SUMMARY_SLOTS, "label", classNames)}>{error.label}</span>
+                <span
+                  {...slot(
+                    ERROR_SUMMARY_SLOTS,
+                    "label",
+                    classNames,
+                    endsClosed(error.label) && "kapi-error-summary__label--closed"
+                  )}
+                >
+                  {error.label}
+                </span>
               )}
               <span {...slot(ERROR_SUMMARY_SLOTS, "message", classNames)}>{error.message}</span>
             </a>

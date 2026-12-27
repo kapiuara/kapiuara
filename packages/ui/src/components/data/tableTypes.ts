@@ -91,7 +91,10 @@ type KapiTableColumnBase<T> = {
   hideable?: boolean | undefined;
   /** Se puede redimensionar arrastrando el borde. Default: el valor de `resizableColumns`. */
   resizable?: boolean | undefined;
-  /** Ancho mínimo (px) al redimensionar. Default 60. */
+  /**
+   * Ancho mínimo (px) al redimensionar. Default 60. Con `flex` vale siempre: si las demás columnas no dejan ese
+   * lugar, la tabla se desplaza a lo ancho en vez de aplastarla.
+   */
   minWidth?: number | undefined;
   /**
    * Acota la celda a N líneas y recorta con elipsis lo que sobra. Sin esto, una celda larga estira

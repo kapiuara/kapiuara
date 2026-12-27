@@ -1,5 +1,25 @@
 # Changelog — @kapiuara/ui
 
+## 2.69.0 — 2026-12-27
+
+### Agregado
+
+- **`onInvalidChange`** en los campos de fecha recibe `false, "unmounted"` si el campo se desmonta con un texto sin corregir (otra página de una tabla, «Atrás» en `KapiWizard`). Antes llegaba `false`, igual que al corregirlo.
+- **Parte `reason`** en los `classNames` de `KapiDatePicker` y `KapiDateRangePicker`: el motivo que se escribe debajo de un campo sin `label`.
+
+### Cambiado
+
+- **Un campo de fecha sin `label`** (un chip, uno con `aria-label` o dentro de un `KapiField`) también escribe debajo por qué no aceptó lo escrito. Antes sólo se ponía rojo. Con `onInputReject` lo sigue diciendo la app.
+- **`KapiTable`, una columna `flex` con `minWidth`** lo respeta siempre, no sólo al redimensionar. Antes, varias columnas con `width` la dejaban en el ancho de su palabra más larga. Si no entra, la tabla se desplaza a lo ancho.
+
+### Arreglado
+
+- **`KapiDatePicker` y `KapiDateRangePicker`:** al volver a un campo con error, el calendario se abre debajo del mensaje y no encima.
+- **Un campo de fecha como chip** inválido se marca con el borde rojo, y en `KapiFilterBar` los demás filtros quedan a su altura.
+- **`KapiSegmented`** inválido se marca con el borde rojo, como `KapiScale` y las opciones. Sólo se veía el mensaje.
+- **`KapiSelect multiple`:** una sola opción de nombre largo dejaba un segundo renglón vacío en un campo angosto.
+- **`KapiErrorSummary`** ya no agrega «:» a un nombre que termina en un signo («¿Desde dónde respondes?:»).
+
 ## 2.68.0 — 2026-12-27
 
 ### Cambiado

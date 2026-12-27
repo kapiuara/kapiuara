@@ -2818,6 +2818,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             expect(container.querySelector('[data-slot="datePicker-popover"]')).not.toBeNull()
           );
         }
+      },
+      {
+        // Un texto que no se acepta, en un campo sin `label`: el motivo se escribe debajo.
+        ui: <KapiDatePicker aria-label="Fecha" classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.type(within(container).getByLabelText("Fecha"), "99");
+          await user.tab();
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="datePicker-reason"]')).not.toBeNull()
+          );
+        }
       }
     ]
   }),
@@ -2838,6 +2849,17 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           await user.click(within(container).getByRole("button", { name: "Abrir selector" }));
           await waitFor(() =>
             expect(container.querySelector('[data-slot="dateRangePicker-open-ended"]')).not.toBeNull()
+          );
+        }
+      },
+      {
+        // Un texto que no se acepta, en un campo sin `label`: el motivo se escribe debajo.
+        ui: <KapiDateRangePicker aria-label="Fecha" classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.type(within(container).getByLabelText("Fecha"), "99");
+          await user.tab();
+          await waitFor(() =>
+            expect(container.querySelector('[data-slot="dateRangePicker-reason"]')).not.toBeNull()
           );
         }
       }

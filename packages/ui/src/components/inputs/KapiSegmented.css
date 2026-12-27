@@ -21,6 +21,10 @@
     overflow: visible;
     position: relative;
   }
+  /* `box-shadow` y no `border`: marcarlo no cambia su tamaño. */
+  .kapi-seg[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--kapi-danger);
+  }
   /* Segmented: pill blanco con sombra suave. */
   .kapi-seg__indicator {
     border-radius: var(--kapi-radius-sm);

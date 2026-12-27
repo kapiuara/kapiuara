@@ -91,7 +91,8 @@ export const columnBoxStyle = <T,>(
   if (kind === "th")
     return {
       width: c.flex ? FLEX_WIDTH : c.width,
-      minWidth: c.width,
+      // Sin `minWidth`, varias columnas con `width` dejan a la `flex` en lo que mide su palabra más larga.
+      minWidth: c.flex && c.minWidth !== undefined ? Math.max(c.width ?? 0, c.minWidth) : c.width,
       maxWidth: c.sticky ? c.width : undefined
     };
   return {

@@ -36,12 +36,12 @@ export const useDateRejection = ({ active, tx, min, max, pattern }: UseDateRejec
 
 /**
  * Le cuenta al formulario que el campo tiene un texto sin aceptar: al nativo con `setCustomValidity`, que
- * frena el envío, y a la app con `onInvalidChange`. Al desmontarse el campo, deja de estar inválido.
+ * frena el envío, y a la app con `onInvalidChange`, también si el campo se desmonta con el texto sin corregir.
  */
 export const useRejectionNotice = (
   inputRef: RefObject<HTMLInputElement | null>,
   { held, reason }: { held: boolean; reason: string },
-  onInvalidChange: ((invalid: boolean) => void) | undefined
+  onInvalidChange: ((invalid: boolean, why?: "unmounted") => void) | undefined
 ) => {
   const notify = useRef(onInvalidChange);
   useEffect(() => {
@@ -54,9 +54,17 @@ export const useRejectionNotice = (
     input.setCustomValidity(reason || input.value);
     return () => input.setCustomValidity("");
   }, [inputRef, held, reason]);
+  const told = useRef(false);
   useEffect(() => {
-    if (!held) return;
-    notify.current?.(true);
-    return () => notify.current?.(false);
+    if (told.current === held) return;
+    told.current = held;
+    notify.current?.(held);
   }, [held]);
+  useEffect(
+    () => () => {
+      if (told.current) notify.current?.(false, "unmounted");
+      told.current = false;
+    },
+    []
+  );
 };

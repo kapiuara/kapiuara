@@ -10,6 +10,8 @@ import { defineSlots } from "../slotsLogic";
  * `label` sólo existe en la variante chip (en un campo la etiqueta la dibuja el `KapiField`), y
  * `time`/`timeColumns`/`timeColumn`/`timeOption` sólo con `mode="time"` o `"datetime"`.
  *
+ * `reason` es el motivo de un texto que no se aceptó: sólo existe si el campo no tiene `label` propio.
+ *
  * `link` son los dos botones del pie («Borrar» y «Hoy»): misma clase, misma función, se distinguen
  * por su texto.
  */
@@ -19,6 +21,7 @@ export const DATE_PICKER_SLOTS = defineSlots("datePicker", {
   label: "kapi-dp__label",
   input: "kapi-dp__input",
   toggle: "kapi-dp__toggle",
+  reason: "kapi-dp__reason",
   popover: "kapi-dp__pop",
   calendar: "kapi-dp__cal",
   header: "kapi-dp__head",
