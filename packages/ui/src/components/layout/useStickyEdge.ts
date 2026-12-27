@@ -37,9 +37,16 @@ export const scrollerOf = (el: Element): HTMLElement | null => {
 export const trackStickyEdge = (el: HTMLElement): (() => void) => {
   const parent = el.parentElement;
   const stack = parent?.classList.contains("kapi-stackx--fill") ? parent : null;
-  const scroller = scrollerOf(el);
+  // Se busca en cada medición: al cruzar un corte de ancho puede pasar a scrollear la ventana, o al revés.
+  let scroller = scrollerOf(el);
+  let onScroller = () => {};
 
   const measure = () => {
+    const now = scrollerOf(el);
+    if (now !== scroller) {
+      scroller = now;
+      onScroller();
+    }
     const px = (value: string | undefined) => parseFloat(value ?? "") || 0;
     const box = scroller ? computedStyleOf(scroller) : null;
     const put = (name: string, value: number) =>
@@ -73,6 +80,7 @@ export const trackStickyEdge = (el: HTMLElement): (() => void) => {
       if (stack) for (const child of Array.from(stack.children)) if (child !== el) sizes.observe(child);
     };
     watch();
+    onScroller = watch;
     stops.push(() => {
       sizes.disconnect();
       later.cancel();

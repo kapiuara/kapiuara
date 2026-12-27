@@ -389,16 +389,18 @@ export function KapiFilterBar({
       const measured = gridColumnsOf(cells);
       const spans = spansByColumns.current.get(measured) ?? [];
       spansByColumns.current.set(measured, spans);
-      const read = (part: string, indexes: readonly number[]) =>
+      const read = (part: string, indexes: readonly number[], floor: boolean) =>
         cells
           .querySelectorAll(`:scope > .kapi-filterbar__${part} > .kapi-filterbar__item`)
           .forEach((el, i) => {
             const at = indexes[i];
-            // Lo más que abarcó con estas columnas: una medida que baja al cambiar de lugar no lo devuelve.
-            if (at !== undefined) itemSpans.current[at] = spans[at] = Math.max(spans[at] ?? 1, spanOf(el));
+            if (at === undefined) return;
+            // En el panel, nunca menos que en la fila: una medida que baja al guardarlo lo devolvería a la fila.
+            const span = Math.max(spanOf(el), floor ? (spans[at] ?? 1) : 1);
+            itemSpans.current[at] = spans[at] = span;
           });
-      read("primary", rowIndexes.current);
-      read("more", overflowIndexes.current);
+      read("primary", rowIndexes.current, false);
+      read("more", overflowIndexes.current, true);
       // Un filtro que nunca se midió: se muestran todos una vez para medirlo.
       if (itemSpans.current.filter((span) => span !== undefined).length < n) {
         setVisible(n);

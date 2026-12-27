@@ -57,7 +57,9 @@ describe("KapiTable flex", () => {
       .style.getPropertyValue("--kapi-table-flex");
 
   it("several `flex` columns share the leftover; one keeps it all", () => {
-    expect(share([true, false])).toBe("");
+    // Written too: a table inside another one would inherit the share of the outer table.
+    expect(share([true, false])).toBe("100%");
+    expect(share([false, false])).toBe("");
     expect(share([true, true, false])).toBe("50%");
   });
 });

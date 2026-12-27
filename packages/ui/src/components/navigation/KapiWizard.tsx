@@ -270,7 +270,6 @@ export const KapiWizard = <Id extends string = string>({
   const paneRef = useRef<HTMLElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
-  useStickyEdge(navRef, sticky);
   /* El índice en vivo y un contador de corridas: una validación asíncrona puede resolver cuando el
      usuario ya se movió de paso, y ese resultado no tiene que empujar el wizard a ningún lado. */
   const runId = useRef(0);
@@ -286,6 +285,8 @@ export const KapiWizard = <Id extends string = string>({
   liveStep.current = i;
   const current = steps[i];
   const stepKey = current?.id ?? i;
+  // Sin pasos (todavía cargan) no hay barra que medir: se mide cuando aparece.
+  useStickyEdge(navRef, sticky && current !== undefined);
 
   // The state behind the screen is brought in line (and the consumer told) once per relocation.
   useLayoutEffect(() => {

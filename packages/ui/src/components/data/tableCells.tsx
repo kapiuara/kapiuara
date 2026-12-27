@@ -72,11 +72,12 @@ const FLEX_WIDTH = "var(--kapi-table-flex, 100%)";
 
 /**
  * Lo que pone la tabla con varias columnas `flex`. Con 100% en cada una, el navegador le daba todo a la
- * primera y dejaba a las otras en su mínimo.
+ * primera y dejaba a las otras en su mínimo. Con una sola también se escribe: una tabla adentro de otra
+ * heredaría la parte de la de afuera.
  */
 export const flexShare = (columns: readonly { flex?: boolean | undefined }[]): CSSProperties | undefined => {
   const count = columns.filter((c) => c.flex).length;
-  return count > 1 ? ({ "--kapi-table-flex": `${100 / count}%` } as CSSProperties) : undefined;
+  return count > 0 ? ({ "--kapi-table-flex": `${100 / count}%` } as CSSProperties) : undefined;
 };
 
 /** Caja de la columna: sin override reproduce el comportamiento original. */
