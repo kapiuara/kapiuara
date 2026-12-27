@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { KapiBadge, KapiCluster, KapiInput, KapiStack, KapiText, KapiTree } from "@kapiuara/ui";
 import type { KapiTreeNode } from "@kapiuara/ui";
-import { countToFix, isErrorOf } from "./builderErrorsLogic";
+import { countToFix, isErrorOf, issueField } from "./builderErrorsLogic";
 import type { KapiQuestionnaireBuilderError } from "./builderErrorsLogic";
 import { ownerKey } from "./builderContext";
 import type { KapiQuestionnaireBuilderLabels } from "./labels";
@@ -76,6 +76,18 @@ export const BuilderIndex = memo(function BuilderIndex({
     return [{ id, label, children, data: { owner, toFix } }];
   });
   const sectionIds = nodes.map(({ id }) => id);
+  const rootErrors = errors.filter((error) => isErrorOf(error, null));
+  // Una sección vacía ya dice que le faltan preguntas: el cuestionario no lo repite ni lo cuenta otra vez.
+  const someEmpty = summary.sections.some(({ issues }) => issues.some(({ code }) => code === "no_questions"));
+  const rootIssues = summary.issues.filter(({ code }) => !(someEmpty && code === "no_answerable_question"));
+  const sum = nodes.reduce((acc, node) => acc + (node.data?.toFix ?? 0), countToFix(rootIssues, rootErrors));
+  // Lo del cuestionario entero no es de ninguna sección: sin decirlo, el total no cerraba con el índice.
+  const rootTexts = rootIssues.flatMap(({ code, path }) => {
+    const { field, index } = issueField(path);
+    if (rootErrors.some((error) => error.field === field)) return [];
+    const message = tx.issue(code, { field, position: index === null ? null : index + 1 });
+    return [field === "title" ? tx.errorIn(tx.questionnaireTitle, message) : message];
+  });
   return (
     <KapiStack density="compact">
       {all > SEARCH_FROM && (
@@ -120,16 +132,17 @@ export const BuilderIndex = memo(function BuilderIndex({
           }
         />
       )}
-      <KapiText size="sm" muted>
-        {(() => {
-          const total = countToFix(
-            summary.issues,
-            errors.filter((error) => isErrorOf(error, null))
-          );
-          const sum = nodes.reduce((acc, node) => acc + (node.data?.toFix ?? 0), total);
-          return wanted !== "" ? null : sum === 0 ? tx.nothingToFix : tx.toFix(sum);
-        })()}
-      </KapiText>
+      {wanted === "" && (
+        <KapiText size="sm" muted>
+          {sum === 0 ? tx.nothingToFix : tx.toFix(sum)}
+        </KapiText>
+      )}
+      {wanted === "" &&
+        [...new Set(rootTexts)].map((message) => (
+          <KapiText key={message} size="sm" muted>
+            {message}
+          </KapiText>
+        ))}
     </KapiStack>
   );
 });

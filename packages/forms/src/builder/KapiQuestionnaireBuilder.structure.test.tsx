@@ -35,6 +35,21 @@ describe("builder: summary cards and one question open at a time", () => {
     ).toEqual(["Escribe el título.", "Agrega al menos dos opciones."]);
   });
 
+  it("an empty section is counted once, and the index says what the questionnaire itself lacks", () => {
+    setup({ ...SMALL, title: "", sections: [{ id: "s", title: "", questions: [] }] });
+    expect(screen.getByRole("tree", { name: "Índice" })).toHaveTextContent("2");
+    expect(screen.getByText("3 por corregir")).toBeInTheDocument();
+    expect(screen.getByText("Título del cuestionario: Escribe el título.")).toBeInTheDocument();
+    expect(screen.queryByText("Agrega al menos una pregunta para responder.")).toBeNull();
+  });
+
+  it("with a title, the index and the empty section show the same number", () => {
+    setup({ ...SMALL, sections: [{ id: "s", title: "", questions: [] }] });
+    expect(screen.getByRole("tree", { name: "Índice" })).toHaveTextContent("2");
+    expect(screen.getAllByText("2 por corregir").length).toBeGreaterThan(0);
+    expect(screen.queryByText("3 por corregir")).toBeNull();
+  });
+
   it("opens one question at a time and closes it from its title", async () => {
     const { user } = setup(SMALL);
     await user.click(button("1. Uso"));

@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/forms
 
+## 0.10.2 — 2026-12-27
+
+### Corregido
+
+- Armador: el total del índice no coincidía con el de las secciones. Una sección vacía ya no se cuenta dos
+  veces, y debajo del total se lee lo que falta en el cuestionario mismo («Título del cuestionario: Escribe
+  el título.»).
+
 ## 0.10.1 — 2026-12-27
 
 ### Corregido
