@@ -1,5 +1,36 @@
 # Changelog — @kapiuara/ui
 
+## 2.67.0 — 2026-12-27
+
+Cómoda en el celular sin configurar nada. Cambia cómo se ven varias pantallas angostas; ningún nombre se quita. Los ejemplos están en la demo, «En el celular».
+
+### Cambiado
+
+- **La letra de lo que se escribe mide 16px** en pantallas táctiles o de hasta 768px. Con menos, iOS acerca la página al tocar un campo.
+- **`KapiTable mobileCards` y `KapiDataTable mobileCards`:** en tarjetas ya no hay tope de alto (`58vh`), se desplaza la página. Con `maxHeight` propio sigue igual. Con `fill`, en una tableta el área de filas mide al menos 28rem (o el 70% de la ventana); antes entraba una tarjeta.
+- **`KapiDescriptionList columns`** pone menos columnas cuando cada una quedaría con menos de 12rem (`--kapi-dl-col-min`).
+- **`KapiBadge`:** hasta 575px de ventana, un texto largo parte en renglones en vez de salirse. En las filas de una tabla sigue en uno.
+- **`KapiFieldset` con `legend`** deja más espacio arriba dentro de un `KapiStack`.
+- **`KapiWizard sticky`:** los botones llegan al borde del contenedor; en un teléfono, `navVariant="floating"` también. Un paso más alto que la pantalla empieza por el principio, no por el final.
+- **`KapiTable`, varias columnas `flex`:** se reparten el ancho que sobra. Antes se lo llevaba la primera.
+- **Un control con la prop `error` y sin `label`** tiene siempre su envoltorio `.kapi-field`, aunque `error` venga vacío.
+- **`.kapi-prose`:** en un teléfono, una tabla ancha se desplaza sola en vez de correr la página.
+- Miden 44px al tacto el botón de copiar de una celda, los botones de `KapiSegmented`, el menú de `KapiTree` y `KapiSlider`.
+
+### Agregado
+
+- **`KapiTable isRowExpandable`:** qué filas se expanden.
+- **`KapiGrid fillLastRow`:** con `min`, la última fila ocupa todo el ancho en vez de dejar una tarjeta sola.
+
+### Arreglado
+
+- **`KapiFilterBar layout="grid"` seguía tirando la pantalla al abrir «Más filtros»** («Maximum update depth exceeded») cuando un rango de fechas quedaba en el borde del segundo renglón. En el panel, el rango ahora ocupa dos columnas, como en la fila.
+- **`KapiAppBar`:** un trayecto corto en `nav` tocaba la búsqueda entre 769 y 1100px. Ahora cede primero la búsqueda.
+- **Un campo sin `label` perdía el foco y lo escrito** cuando aparecía su `error`.
+- **`KapiPageHeader sticky`, `KapiToolbar sticky` y `KapiSplit stickySide`** quedaban corridos por el relleno del contenedor y se veía texto por encima; en un `KapiStack fill`, además, se iban a mitad de camino.
+- **Un doble clic en el botón que abre un modal** lo abría y lo cerraba.
+- Con «reducir movimiento», los menús y ventanas flotantes aparecían un instante en la esquina de la pantalla.
+
 ## 2.66.1 — 2026-12-27
 
 ### Arreglado

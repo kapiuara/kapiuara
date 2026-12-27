@@ -19,7 +19,7 @@ for (const open of [false, true])
     page.on("pageerror", (error) => errors.push(error.message.slice(0, 80)));
     await openRoute(page, { group: "data", section: "tabla-tools" }, "light");
     await page.getByRole("tab", { name: "Servidor y volumen" }).click();
-    const bar = page.locator(".kapi-filterbar--grid").filter({ hasText: "Condición" });
+    const bar = page.locator(".kapi-filterbar--grid").filter({ hasText: "Materia" });
     if (open) await bar.getByRole("button", { name: /Más filtros/ }).click();
 
     const swept = await bar.evaluate(async (el) => {
@@ -60,3 +60,32 @@ for (const open of [false, true])
     expect(swept.crashed).toBeNull();
     expect(errors).toEqual([]);
   });
+
+/*
+ * Un rango ocupa dos columnas en la fila y, en el panel, ocupaba una: el que no entraba en el segundo
+ * renglón pasaba al panel, ahí «entraba», volvía a la fila, y así hasta que se caía la pantalla.
+ */
+test("abrir «Más filtros» con un rango en el borde del segundo renglón no entra en bucle", async ({
+  page
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message.slice(0, 80)));
+  await openRoute(page, { group: "data", section: "tabla-tools" }, "light");
+  await page.getByRole("tab", { name: "Servidor y volumen" }).click();
+  const bar = page.locator(".kapi-filterbar--grid").filter({ hasText: "Materia" });
+  const toggle = bar.getByRole("button", { name: /Más filtros/ });
+  const range = bar.locator(".kapi-filterbar__item").filter({ has: page.locator(".kapi-dp--range") });
+  const seen: number[] = [];
+  for (const width of [620, 820, 940, 1000, 1060, 1120, 1180]) {
+    await bar.evaluate((el, w) => {
+      el.parentElement!.style.width = `${w}px`;
+    }, width);
+    await toggle.click();
+    await expect(range).toHaveCSS("grid-column-start", "span 2");
+    if ((await bar.locator(".kapi-filterbar__more .kapi-dp--range").count()) > 0) seen.push(width);
+    await toggle.click();
+  }
+  // Sin un ancho donde el rango pase al panel, la prueba no probaría nada.
+  expect(seen.length).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});

@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import {
+  KapiCluster,
   KapiAvatar,
   KapiButton,
   KapiComment,
@@ -211,14 +212,14 @@ export const DisplayDemo = () => {
         </KapiFlowFrame>
       </DemoCard>
       <DemoCard title="KapiImageFrame · vista previa de un logo">
-        <div className="kapi-row">
+        <KapiCluster>
           <KapiImageFrame src={LOGO_DEMO} alt="Logo de ejemplo" />
           <KapiImageFrame src={LOGO_DEMO} alt="" width={96} height={96} position="center" />
           <KapiImageFrame alt="" />
-        </div>
+        </KapiCluster>
       </DemoCard>
       <DemoCard title="KapiBadge plain · estado en línea">
-        <div className="kapi-row">
+        <KapiCluster>
           <KapiBadge variant="plain" tone="success" dot>
             Vigente
           </KapiBadge>
@@ -231,7 +232,7 @@ export const DisplayDemo = () => {
           <KapiBadge variant="plain" tone="info" icon={<Check />}>
             Firma electrónica
           </KapiBadge>
-        </div>
+        </KapiCluster>
       </DemoCard>
       <KapiTabs items={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
       {tab === "stat" && (

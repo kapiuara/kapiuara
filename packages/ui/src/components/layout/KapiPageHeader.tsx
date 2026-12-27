@@ -7,6 +7,7 @@ import { maxTransitionMs } from "../overlays/dialogUtils";
 import { pageHeaderActionsInView, pageHeaderBox } from "./pageHeaderLogic";
 import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
+import { useStickyEdge } from "./useStickyEdge";
 import "./KapiPageHeader.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -298,6 +299,7 @@ export function KapiPageHeader({
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);
   const headerRefs = useMergedRefs(headerRef, ref);
+  useStickyEdge(headerRef, sticky);
   const heightsRef = useRef<KapiPageHeaderHeights>({ expanded: 0, collapsed: 0 });
   const isCollapsedRef = useRef(isCollapsed);
   isCollapsedRef.current = isCollapsed;

@@ -1,5 +1,7 @@
-import type { HTMLAttributes, Ref } from "react";
+import { useRef, type HTMLAttributes, type Ref } from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { joinClasses } from "../rootProps";
+import { useStickyEdge } from "./useStickyEdge";
 import "./KapiToolbar.css";
 
 /** Atributos nativos (`aria-label`, `id`, `data-*`…) van al `role="toolbar"`. */
@@ -33,10 +35,13 @@ export type KapiToolbarProps = HTMLAttributes<HTMLDivElement> & {
  * ```
  */
 export function KapiToolbar({ floating = false, sticky = false, className, ref, ...rest }: KapiToolbarProps) {
+  const own = useRef<HTMLDivElement | null>(null);
+  const refs = useMergedRefs(own, ref);
+  useStickyEdge(own, sticky);
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={refs}
       role="toolbar"
       className={joinClasses(
         "kapi-toolbar",

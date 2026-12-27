@@ -71,6 +71,8 @@ type TableRowProps<T, Id> = {
   rangeSelect: boolean;
   selectable: boolean;
   expandable: boolean;
+  /** Esta fila se puede expandir (`isRowExpandable`): sin eso, la celda queda vacía. */
+  canExpand: boolean;
   rowHeight: number | undefined;
   /** Tabla virtual de alto variable: índice que se mide (`data-vindex` en la fila y su subfila). */
   virtualIndex?: number | undefined;
@@ -113,6 +115,7 @@ function TableRowImpl<T, Id>({
   rangeSelect,
   selectable,
   expandable,
+  canExpand,
   rowHeight,
   virtualIndex,
   columns,
@@ -204,19 +207,21 @@ function TableRowImpl<T, Id>({
         )}
         {expandable && (
           <td className="kapi-expandcol">
-            <button
-              type="button"
-              {...slots.expandButton}
-              aria-label={text.expandRow}
-              aria-expanded={open}
-              onClick={() => handlers.toggleExpanded(id)}
-            >
-              {open ? (
-                <ChevronDown size={16} strokeWidth={2} />
-              ) : (
-                <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} />
-              )}
-            </button>
+            {canExpand && (
+              <button
+                type="button"
+                {...slots.expandButton}
+                aria-label={text.expandRow}
+                aria-expanded={open}
+                onClick={() => handlers.toggleExpanded(id)}
+              >
+                {open ? (
+                  <ChevronDown size={16} strokeWidth={2} />
+                ) : (
+                  <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} />
+                )}
+              </button>
+            )}
           </td>
         )}
         {columns.map((c, i) =>

@@ -17,7 +17,7 @@
 /* Fija arriba de lo que scrollea. Suelta ocupa el ancho y tapa lo que pasa por debajo. */
 .kapi .kapi-toolbar.kapi-toolbar--sticky {
   position: sticky;
-  top: var(--kapi-toolbar-top, 0px);
+  top: calc(var(--kapi-toolbar-top, 0px) + var(--kapi-sticky-edge, 0px));
   z-index: var(--kapi-z-sticky);
 }
 .kapi .kapi-toolbar.kapi-toolbar--sticky:not(.kapi-toolbar--floating) {

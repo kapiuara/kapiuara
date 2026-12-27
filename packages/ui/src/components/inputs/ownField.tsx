@@ -32,6 +32,12 @@ export type OwnFieldOptions = {
   status?: KapiFieldStatus | undefined;
   readOnly?: boolean | undefined;
   fieldClassName?: string | undefined;
+  /**
+   * El control recibe `error`, aunque ahora venga vacío (`"error" in props`): el envoltorio existe desde el
+   * principio. Si apareciera con el primer mensaje, el control se montaría de nuevo y perdería el foco y
+   * lo escrito. Dentro de un `KapiField` no: el campo es ése.
+   */
+  takesError?: boolean | undefined;
 };
 
 export type OwnField = {
@@ -66,7 +72,8 @@ export const useOwnField = ({
   invalid,
   status: statusProp,
   readOnly,
-  fieldClassName
+  fieldClassName,
+  takesError = false
 }: OwnFieldOptions): OwnField => {
   const context = useKapiField();
   const autoId = useId();
@@ -81,7 +88,7 @@ export const useOwnField = ({
    * envoltorio y la clase se descartaba en silencio, así que la prop a veces no hacía nada y el
    * consumidor no se enteraba. Pedir estilar el envoltorio es pedir que el envoltorio exista.
    */
-  const wraps = label != null || present(help) || fieldClassName != null;
+  const wraps = label != null || present(help) || fieldClassName != null || (takesError && context === null);
   const controlId = id ?? (wraps ? autoId : context?.controlId);
   const helpId = present(help) ? `${controlId}-help` : undefined;
   /* Con error Y ayuda se dibujan los DOS, así que el control describe a los dos: `aria-describedby`

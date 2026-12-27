@@ -188,40 +188,41 @@ export const tagInputClasses = ({
  * texto vacío quita la última. `validate`, `maxTags` y los duplicados rechazan con un mensaje y dejan el
  * texto para corregirlo.
  */
-export function KapiTagInput({
-  value,
-  defaultValue = [],
-  onChange,
-  validate,
-  maxTags,
-  allowDuplicates,
-  caseSensitive,
-  placeholder,
-  disabled = false,
-  size = "md",
-  name,
-  id,
-  invalid,
-  required,
-  label,
-  help,
-  error: errorProp,
-  fieldClassName,
-  helpPosition,
-  labelSize,
-  errorAnnounce,
-  readOnly: readOnlyProp,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledBy,
-  "aria-describedby": ariaDescribedBy,
-  onBlur,
-  ref,
-  labels,
-  className,
-  classNames,
-  onClick,
-  ...rest
-}: KapiTagInputProps) {
+export function KapiTagInput(props: KapiTagInputProps) {
+  const {
+    value,
+    defaultValue = [],
+    onChange,
+    validate,
+    maxTags,
+    allowDuplicates,
+    caseSensitive,
+    placeholder,
+    disabled = false,
+    size = "md",
+    name,
+    id,
+    invalid,
+    required,
+    label,
+    help,
+    error: errorProp,
+    fieldClassName,
+    helpPosition,
+    labelSize,
+    errorAnnounce,
+    readOnly: readOnlyProp,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    onBlur,
+    ref,
+    labels,
+    className,
+    classNames,
+    onClick,
+    ...rest
+  } = props;
   const tx = useLabels("tagInput", DEFAULT_TAG_INPUT_LABELS, labels);
   const own = useOwnField({
     id,
@@ -234,7 +235,8 @@ export function KapiTagInput({
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);

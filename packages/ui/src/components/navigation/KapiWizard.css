@@ -185,6 +185,7 @@
     color: var(--kapi-ink);
   }
   .kapi-wz__pane {
+    scroll-margin-top: var(--kapi-scroll-offset);
     animation: kapi-fade-up var(--kapi-dur-base) ease;
   }
   /* El título del paso (`titleAs`): un tamaño solo, sea cual sea el nivel del encabezado. */
@@ -252,7 +253,9 @@
    */
   .kapi-wz--sticky .kapi-wz__nav {
     position: sticky;
-    bottom: 0;
+    /* Hasta el borde de lo que scrollea (`useStickyEdge`): en el relleno del contenedor se veía el campo
+       siguiente. La barra inferior del marco, fija, ocupa parte de ese relleno: queda arriba de ella. */
+    bottom: calc(var(--kapi-sticky-edge-end, 0px) + var(--kapi-bottomnav-space, 0px));
     z-index: var(--kapi-z-sticky);
     /* Clavada al borde, la barra flota sobre el contenido que le pasa por debajo: sin fondo se
        leerían los dos encimados. Mismo fondo que las otras dos barras sticky de la librería
@@ -282,6 +285,14 @@
     border-top: 0;
     border-radius: var(--kapi-radius-xl);
     box-shadow: var(--kapi-shadow-sm);
+  }
+  /* En un teléfono no flota: el hueco de abajo dejaba ver el campo siguiente. */
+  @media (max-width: 575px) {
+    .kapi-wz--sticky.kapi-wz--nav-floating .kapi-wz__nav {
+      bottom: calc(var(--kapi-sticky-edge-end, 0px) + var(--kapi-bottomnav-space, 0px));
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
   }
 
   /* Con el selector hijo: la base de `.kapi-wz__steps` está en otra hoja y no se depende del orden. */

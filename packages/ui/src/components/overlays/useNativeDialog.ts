@@ -178,7 +178,8 @@ export const useBackdropClose = (onClose: (() => void) | undefined) => {
     onClick: (e: MouseEvent<HTMLDialogElement>) => {
       const hit = pressedOnBackdrop.current && e.target === e.currentTarget;
       pressedOnBackdrop.current = false;
-      if (hit) onClose?.();
+      // El segundo clic de un doble clic en el botón que lo abrió cae en el fondo: no es para cerrar.
+      if (hit && e.detail < 2) onClose?.();
     }
   };
 };

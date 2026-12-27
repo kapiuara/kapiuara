@@ -2,8 +2,23 @@
 .kapi {
   .kapi-dl {
     display: grid;
-    grid-template-columns: repeat(var(--kapi-dl-cols, 1), minmax(0, 1fr));
-    gap: var(--kapi-space-7) var(--kapi-space-12);
+    /* Hasta `columns` columnas, y menos cuando cada una quedaría con menos de `--kapi-dl-col-min`: en un
+       teléfono es una sola. El medio píxel evita que el redondeo se coma una columna. */
+    --kapi-dl-gap: var(--kapi-space-12);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--kapi-dl-col-min, 12rem),
+            (100% - (var(--kapi-dl-cols, 1) - 1) * var(--kapi-dl-gap)) / var(--kapi-dl-cols, 1) - 0.5px
+          )
+        ),
+        1fr
+      )
+    );
+    gap: var(--kapi-space-7) var(--kapi-dl-gap);
     margin: 0;
   }
   .kapi-dl__item {

@@ -517,7 +517,8 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);

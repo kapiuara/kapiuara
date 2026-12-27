@@ -221,7 +221,12 @@ export function KapiAnnotation({
             {...slot(ANNOTATION_SLOTS, "pop", classNames)}
             data-side={pos?.side ?? "bottom"}
             data-interactive={interactive ? "" : undefined}
-            style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? undefined : "hidden" }}
+            style={{
+              top: pos?.top ?? 0,
+              left: pos?.left ?? 0,
+              transitionProperty: "none",
+              visibility: pos ? undefined : "hidden"
+            }}
             tabIndex={interactive ? -1 : undefined}
             onMouseEnter={interactive ? clearTimer : undefined}
             onMouseLeave={interactive ? hideSoon : undefined}

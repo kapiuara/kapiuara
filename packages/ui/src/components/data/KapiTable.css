@@ -382,6 +382,10 @@
   min-height: var(--kapi-table-fill-min, calc(var(--kapi-tap) * 5));
   overflow: auto;
 }
+/* Sin `maxHeight` propio. Va acá y no en línea para que las tarjetas puedan soltarlo (abajo). */
+:where(.kapi .kapi-table-shell:not(.kapi-table-shell--fill)) > .kapi-tablewrap {
+  max-height: 58vh;
+}
 .kapi .kapi-table-shell--fill > .kapi-tablefoot,
 .kapi .kapi-table-shell--fill > .kapi-tabletools {
   flex: none;
@@ -1033,6 +1037,20 @@
   }
 }
 @container kapi-table (max-width: 599px) {
+  /* Tarjetas: scrollea la página. Con el tope de una tabla quedaba un scroll dentro de otro. */
+  :where(.kapi) .kapi-table-shell--cards:not(.kapi-table-shell--fill) > .kapi-tablewrap {
+    max-height: none;
+  }
+  /* Con `fill` y fuera de un teléfono el piso de cinco renglones es una tarjeta sola: entran dos. */
+  @media (min-width: 576px) {
+    .kapi .kapi-table-shell--cards.kapi-table-shell--fill > .kapi-tablewrap {
+      min-height: var(--kapi-table-fill-min, min(28rem, 70dvh));
+    }
+  }
+  /* Una fila que no se expande: sin botón, la celda no ocupa lugar en la tarjeta. */
+  .kapi .kapi-table-shell--cards td.kapi-expandcol:empty {
+    display: none;
+  }
   .kapi .kapi-table-shell--cards .kapi-cardsort {
     display: flex;
   }

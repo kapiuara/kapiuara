@@ -74,6 +74,7 @@ import {
   ariaSortOf,
   cellClass,
   columnBoxStyle,
+  flexShare,
   headerContent,
   skeletonBar,
   stateRow,
@@ -173,7 +174,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   rows,
   keyField = "id" as K,
   getRowKey,
-  maxHeight = "58vh",
+  maxHeight,
   fill = false,
   minHeight,
   caption,
@@ -218,6 +219,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   emptyMessage,
   loadingMessage,
   isRowSelectable,
+  isRowExpandable,
   renderSubComponent,
   expandedIds,
   defaultExpandedIds,
@@ -978,11 +980,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         )}
         ref={ref}
         tabIndex={0}
-        style={fill ? undefined : { maxHeight }}
+        style={fill || maxHeight === undefined ? undefined : { maxHeight }}
         onScroll={onScroll}
       >
         <table
           ref={tableRef}
+          style={flexShare(visibleColumns)}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           {...slot(
@@ -1046,6 +1049,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                 // `getRowKey` el consumidor eligió calcularla, que es justo la salida que la prop da.
                 const id = claveDe(r) as Id;
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
+                const canExpand = expandable && (isRowExpandable?.(r) ?? true);
                 const position = pageOffset + start + i + 1;
                 return (
                   <TableRow<T, Id>
@@ -1057,7 +1061,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     selectLabel={
                       selectable ? rowSelectLabel(r, visibleColumns, position, text, rowLabel) : ""
                     }
-                    open={expandable && expanded.has(id)}
+                    open={canExpand && expanded.has(id)}
+                    canExpand={canExpand}
                     canSelect={canSelect}
                     clickSelect={selectable && rowSelect && canSelect}
                     clickable={onRowClick !== undefined}

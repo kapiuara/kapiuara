@@ -169,6 +169,14 @@
 }
 
 /* Celular: el mismo corte que el shell (`SHELL_MOBILE_QUERY`). */
+/* Entre la navegación y la búsqueda cede primero la búsqueda, hasta un ancho donde todavía se escribe. Cediendo
+   a la par, un trayecto corto quedaba más angosto que su texto y tocaba el campo. */
+@media (min-width: 769px) {
+  .kapi .kapi-appbar[data-compact="auto"] .kapi-appbar__nav + .kapi-appbar__search {
+    flex-shrink: calc(var(--kapi-appbar-yield) * 1000);
+    min-width: clamp(var(--kapi-tap), 100% - 46rem, 12rem);
+  }
+}
 @media (max-width: 768px) {
   .kapi .kapi-appbar[data-compact="auto"] {
     padding-inline: var(--kapi-space-4);

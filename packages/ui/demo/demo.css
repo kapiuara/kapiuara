@@ -108,8 +108,10 @@ body,
   align-items: stretch;
   max-width: 560px;
 }
-.demo-ig-sizes .kapi-sizes__row {
-  flex-wrap: nowrap;
+@media (min-width: 576px) {
+  .demo-ig-sizes .kapi-sizes__row {
+    flex-wrap: nowrap;
+  }
 }
 
 /* Referencia de props (views/PropsReferenceDemo.tsx): tabla generada desde el código TS. */
@@ -217,6 +219,7 @@ body,
 
 .kapi .demo-play__fixed {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: var(--kapi-space-2);
   font-size: var(--kapi-fs-caption);

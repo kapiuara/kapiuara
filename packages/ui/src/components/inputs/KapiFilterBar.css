@@ -401,6 +401,9 @@
   .kapi-filterbar__grid
   > :is(.kapi-filterbar__pinned, .kapi-filterbar__primary, .kapi-filterbar__more) {
   display: contents;
+  /* Sin caja no hay ancho que consultar: si el panel fuera el contenedor, el rango medía una columna ahí y
+     dos en la fila, y el filtro iba y venía entre los dos sin parar. Consulta a la grilla. */
+  container-type: normal;
 }
 .kapi .kapi-filterbar__grid .kapi-filterbar__item {
   min-width: 0;

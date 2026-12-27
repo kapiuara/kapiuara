@@ -192,6 +192,10 @@ const GRID_MIN: Readonly<Record<KapiGridMin, string>> = {
   lg: "340px"
 };
 
+/** `min` de `KapiGrid` como largo CSS. */
+export const gridMin = (min: KapiGridMin | number | (string & {})): string =>
+  typeof min === "number" ? `${min}px` : (GRID_MIN[min as KapiGridMin] ?? min);
+
 export const gridColumns = (
   cols?: number,
   min?: KapiGridMin | number | (string & {})
@@ -200,8 +204,7 @@ export const gridColumns = (
     return `repeat(${Math.floor(cols)}, minmax(0, 1fr))`;
   }
   if (min === undefined) return undefined;
-  const m = typeof min === "number" ? `${min}px` : (GRID_MIN[min as KapiGridMin] ?? min);
-  return `repeat(auto-fit, minmax(min(100%, ${m}), 1fr))`;
+  return `repeat(auto-fit, minmax(min(100%, ${gridMin(min)}), 1fr))`;
 };
 
 export const gridProps = ({

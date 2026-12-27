@@ -237,40 +237,41 @@ export type KapiDateRangePickerIsoProps = Omit<
 
 const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;
 
-const KapiDateRangePickerBase = ({
-  value,
-  defaultValue,
-  onChange,
-  placeholder: placeholderProp,
-  variant,
-  icon,
-  chipLabel: chipLabelProp,
-  label: labelProp,
-  size,
-  help,
-  error,
-  fieldClassName,
-  helpPosition,
-  labelSize,
-  errorAnnounce,
-  readOnly: readOnlyProp,
-  disabled = false,
-  id,
-  name,
-  className,
-  classNames,
-  style,
-  "aria-label": ariaLabel,
-  labels,
-  invalid,
-  required,
-  ref,
-  onBlur: onBlurProp,
-  weekStartsOn,
-  min,
-  onInputReject,
-  max
-}: KapiDateRangePickerProps) => {
+const KapiDateRangePickerBase = (props: KapiDateRangePickerProps) => {
+  const {
+    value,
+    defaultValue,
+    onChange,
+    placeholder: placeholderProp,
+    variant,
+    icon,
+    chipLabel: chipLabelProp,
+    label: labelProp,
+    size,
+    help,
+    error,
+    fieldClassName,
+    helpPosition,
+    labelSize,
+    errorAnnounce,
+    readOnly: readOnlyProp,
+    disabled = false,
+    id,
+    name,
+    className,
+    classNames,
+    style,
+    "aria-label": ariaLabel,
+    labels,
+    invalid,
+    required,
+    ref,
+    onBlur: onBlurProp,
+    weekStartsOn,
+    min,
+    onInputReject,
+    max
+  } = props;
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
   // defaults tal cual (objeto estable).
   const locale = useKapiLocale();
@@ -302,7 +303,8 @@ const KapiDateRangePickerBase = ({
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);

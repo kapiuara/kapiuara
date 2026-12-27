@@ -1,17 +1,9 @@
 import { useCallback, type RefCallback } from "react";
-import { computedStyleOf, docOf, winOf } from "../../hooks/ownerDocument";
+import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 import { onViewportChange } from "../../hooks/rafThrottle";
+import { scrollerOf, scrollsY, trackStickyEdge } from "./useStickyEdge";
 
 const MAX_VAR = "--kapi-split-side-max";
-const scrollsY = (el: Element): boolean => /auto|scroll|overlay/.test(computedStyleOf(el).overflowY);
-
-/** El contenedor que scrollea alrededor de `el`, o `null` si es la ventana. */
-const scrollerOf = (el: Element): HTMLElement | null => {
-  const doc = docOf(el);
-  for (let at = el.parentElement; at && at !== doc?.body; at = at.parentElement)
-    if (at !== doc?.documentElement && scrollsY(at)) return at;
-  return null;
-};
 
 /** El ítem actual: `aria-current`, o el elegido de un árbol o una lista. */
 const currentOf = (side: Element): Element | null =>
@@ -42,7 +34,7 @@ export const useStickySide = (active: boolean): RefCallback<HTMLDivElement> =>
   useCallback(
     (side: HTMLDivElement | null) => {
       if (!active || !side) return undefined;
-      const stops: (() => void)[] = [];
+      const stops: (() => void)[] = [trackStickyEdge(side)];
 
       const scroller = scrollerOf(side);
       if (scroller) {

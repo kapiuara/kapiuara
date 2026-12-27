@@ -9,9 +9,6 @@
   /* En un portal, `fixed`: el lugar lo escribe el componente. Más alto que la pantalla, scrollea él. */
   .kapi-dp__pop {
     position: fixed;
-    /* Con «reducir movimiento» toda propiedad transiciona 0.01ms: sin esto se veía un cuadro en la esquina
-       de la pantalla antes de ir a su lugar. */
-    transition-property: none;
     max-height: calc(100dvh - 2 * var(--kapi-space-4));
     overflow-y: auto;
     z-index: var(--kapi-z-dropdown);

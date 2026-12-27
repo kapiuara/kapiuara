@@ -242,7 +242,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     fieldClassName,
     helpPosition,
     labelSize,
-    errorAnnounce
+    errorAnnounce,
+    takesError: "error" in props
   });
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const controlId = own.controlId ?? own.autoId;

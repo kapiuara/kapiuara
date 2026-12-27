@@ -12,6 +12,8 @@ import {
 import "./KapiWizard.css";
 import type { KapiCloseReason } from "../closeReason";
 import { useControllableState } from "../../hooks/useControllableState";
+import { winOf } from "../../hooks/ownerDocument";
+import { scrollerOf, useStickyEdge } from "../layout/useStickyEdge";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
@@ -191,6 +193,13 @@ const ICON = { size: 15, strokeWidth: 2.2 } as const;
 // Sólo `undefined` cae al label: un `null` explícito sigue sin renderizar nada.
 const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === undefined ? fallback : prop);
 
+/** ¿Se ve el comienzo de `el`, y entra lo que sigue sin que haga falta su final? */
+const startsInView = (el: Element): boolean => {
+  const { top, bottom } = el.getBoundingClientRect();
+  const box = scrollerOf(el)?.getBoundingClientRect();
+  return top >= (box?.top ?? 0) && bottom <= (box?.bottom ?? winOf(el)?.innerHeight ?? Infinity);
+};
+
 /**
  * Form por pasos, inline (para modal, metelo dentro de un modal). Sólo se retrocede por click
  * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar". `hideCancel`,
@@ -260,6 +269,7 @@ export const KapiWizard = <Id extends string = string>({
   const titleId = useId();
   const paneRef = useRef<HTMLElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const navRef = useRef<HTMLDivElement | null>(null);
   /* El índice en vivo y un contador de corridas: una validación asíncrona puede resolver cuando el
      usuario ya se movió de paso, y ese resultado no tiene que empujar el wizard a ningún lado. */
   const runId = useRef(0);
@@ -275,6 +285,8 @@ export const KapiWizard = <Id extends string = string>({
   liveStep.current = i;
   const current = steps[i];
   const stepKey = current?.id ?? i;
+  // Sin pasos (todavía cargan) no hay barra que medir: se mide cuando aparece.
+  useStickyEdge(navRef, sticky && current !== undefined);
 
   // The state behind the screen is brought in line (and the consumer told) once per relocation.
   useLayoutEffect(() => {
@@ -294,7 +306,11 @@ export const KapiWizard = <Id extends string = string>({
     const target = titleRef.current ?? paneRef.current;
     if (!target) return;
     target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ block: "nearest", behavior: prefersReducedMotion(target) ? "auto" : "smooth" });
+    // El comienzo del paso, no lo más cercano: con un paso más alto que la pantalla, eso era su final.
+    target.scrollIntoView?.({
+      block: startsInView(target) ? "nearest" : "start",
+      behavior: prefersReducedMotion(target) ? "auto" : "smooth"
+    });
   }, [stepKey, focusOnStepChange]);
 
   if (!current) return null;
@@ -351,7 +367,7 @@ export const KapiWizard = <Id extends string = string>({
   };
 
   const nav = (
-    <div {...slot(WIZARD_SLOTS, "nav", classNames)}>
+    <div ref={navRef} {...slot(WIZARD_SLOTS, "nav", classNames)}>
       {showLeft && (
         <KapiButton
           onClick={i === 0 ? () => onClose?.("cancel") : () => go(i - 1)}

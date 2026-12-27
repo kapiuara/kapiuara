@@ -60,7 +60,9 @@
   /* Recorta sólo mientras anima: el contenido que sobra durante el achique no se asoma, pero un
      `overflow: hidden` permanente cortaría un menú o popover abierto desde `actions`. */
   .kapi-pageheader--animating {
-    overflow: hidden;
+    /* A los costados no: ahí sigue la banda de la barra fija en el celular. */
+    overflow-x: visible;
+    overflow-y: clip;
   }
   /* Mientras se miden los dos altos naturales no puede animar NADA, ni el header ni sus hijos: la
      transición del `font-size` vive en el `<h1>`, así que un `style.transition = "none"` en el
@@ -72,7 +74,10 @@
   }
   .kapi-pageheader--sticky {
     position: sticky;
-    top: 0;
+    /* Hasta el borde de lo que scrollea, no hasta su relleno: por ese hueco se veía pasar el contenido. */
+    top: var(--kapi-sticky-edge, 0px);
+    /* La medida no se hereda, y la banda es un `::before`: esta sí. */
+    --kapi-pageheader-gutter: var(--kapi-sticky-gutter, 0px);
     z-index: var(--kapi-z-sticky);
   }
   .kapi-pageheader__main {
@@ -212,7 +217,11 @@
   .kapi-pageheader--collapsed .kapi-pageheader__meta {
     display: none;
   }
-  /* responsive: el header es contenedor; bajo 560px las acciones bajan y el título se achica. */
+  .kapi-pageheader--collapsed > .kapi-pageheader__back {
+    align-self: center;
+    margin-block-start: 0;
+  }
+  /* responsive: el header es contenedor; bajo 560px las acciones van arriba y el título se achica. */
   .kapi-pageheader--cq {
     container: kapi-pageheader / inline-size;
     flex-wrap: wrap;
@@ -281,6 +290,16 @@
       > .kapi-pageheader__actions {
       flex-basis: auto;
     }
+    /* Pegada, la banda llega a los bordes de la pantalla y su contenido no se corre: sin esto el botón
+       del final tocaba el filo de la barra. El ancho del margen lo mide `useStickyEdge`. */
+    .kapi-pageheader--stuck::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 calc(-1 * var(--kapi-pageheader-gutter, 0px)) -1px;
+      border-bottom: 1px solid var(--kapi-border);
+      background: var(--kapi-card);
+    }
     /* En la barra con acciones el título manda: el chip de estado vuelve al desplegarse. Sin acciones
        hay lugar y lo que acompaña al título (un avatar) se queda. */
     .kapi-pageheader--collapsed.kapi-pageheader--cq:has(
@@ -322,6 +341,9 @@
     background: transparent;
     border-bottom-color: transparent;
     box-shadow: none;
+  }
+  .kapi-pageheader.kapi-pageheader--plain::before {
+    content: none;
   }
   /* Dentro de un marco engastado (`KapiAppFrame` / `KapiShell` con `surface="inset"`) el `default` en
      reposo pierde el relleno de banda. Ahí el contenido es una hoja con borde y relleno propios, y
