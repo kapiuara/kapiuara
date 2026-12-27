@@ -6,9 +6,28 @@ import type { KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
  * Token values a brand pins by name: `{ "--kapi-border": "#d9dee3" }`. They win over what
  * `deriveTheme` computes from the base colours, because both are written inline on the root and an
  * inline value can only be beaten by another inline value (a stylesheet would need `!important`).
- * Keys that do not start with `--kapi-` and empty values are ignored.
+ * Keys that do not start with `--kapi-` and empty values are ignored, and so are the structural ones
+ * (`BRAND_RESERVED_PREFIXES`): a brand sets colour, type, radii and shadows, never the layout.
  */
 export type KapiBrandTokens = Partial<Record<`--kapi-${string}`, string>>;
+
+/** Layers, spacing, control and touch heights, widths: moving one breaks components, it does not brand them. */
+export const BRAND_RESERVED_PREFIXES = [
+  "--kapi-z-",
+  "--kapi-space-",
+  "--kapi-ctl-h",
+  "--kapi-tap",
+  "--kapi-width-",
+  "--kapi-height-",
+  "--kapi-row-y",
+  "--kapi-rail-bar-h"
+] as const;
+
+const isReserved = (key: string): boolean => BRAND_RESERVED_PREFIXES.some((prefix) => key.startsWith(prefix));
+
+/** The reserved tokens a brand tries to pin, to warn about them in development. */
+export const reservedBrandTokens = (tokens: unknown): string[] =>
+  typeof tokens === "object" && tokens !== null ? Object.keys(tokens).filter(isReserved) : [];
 
 /** The brand colours of one scheme (or of both, in the flat form), plus the derived tokens it pins. */
 export type KapiBrandColors = KapiThemeColors & {
@@ -118,12 +137,12 @@ export const resolveBrandTheme = (
   return brand as KapiBrandColors;
 };
 
-/** The brand's pinned tokens, keeping only `--kapi-*` keys with a non-empty string value. */
+/** The brand's pinned tokens: `--kapi-*` keys that are not reserved, with a non-empty string value. */
 export const sanitizeBrandTokens = (tokens: unknown): KapiBrandTokens => {
   if (typeof tokens !== "object" || tokens === null || Array.isArray(tokens)) return {};
   const out: KapiBrandTokens = {};
   for (const [key, value] of Object.entries(tokens as Record<string, unknown>)) {
-    if (!key.startsWith("--kapi-") || typeof value !== "string" || !value.trim()) continue;
+    if (!key.startsWith("--kapi-") || isReserved(key) || typeof value !== "string" || !value.trim()) continue;
     out[key as `--kapi-${string}`] = value.trim();
   }
   return out;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { KapiSelectOption } from "./selectLogic";
+import type { KapiSelectOption, KapiSelectPrimitive } from "./selectLogic";
 
 export type UseSelectCreateResult = {
   /** Hay una promesa de `onCreate` en curso: no se puede crear otra. */
@@ -23,8 +23,15 @@ export const useSelectCreate = <T>({
   onSettled,
   open
 }: {
-  onCreate: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
-  onSettled: (created: KapiSelectOption<T> | void, text: string) => void;
+  onCreate:
+    | ((
+        text: string
+      ) =>
+        | KapiSelectOption<T, KapiSelectPrimitive>
+        | void
+        | Promise<KapiSelectOption<T, KapiSelectPrimitive> | void>)
+    | undefined;
+  onSettled: (created: KapiSelectOption<T, KapiSelectPrimitive> | void, text: string) => void;
   open: boolean;
 }): UseSelectCreateResult => {
   const [creating, setCreating] = useState(false);

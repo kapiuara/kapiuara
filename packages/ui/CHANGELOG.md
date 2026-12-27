@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.62.0 — 2026-12-26
+
+### Agregado
+
+- **`KapiSelect` acepta números y booleanos** como `value` de las opciones, además de texto, y `onChange` los devuelve tal cual: ya no hace falta `String(id)` de ida y `Number(v)` de vuelta. Con opciones de texto no cambia nada, ni los tipos. Tipos `KapiSelectPrimitive` y `KapiSelectPropsOf<number>`, este último para un envoltorio de la app.
+
+### Cambiado
+
+- **`tokens` de una marca o de una institución** ya no fija los de estructura: capas, espacios, altos de control y anchos y altos de la cáscara. Se ignoran, con un aviso en desarrollo. Colores, letra, radios y sombras siguen igual.
+
 ## 2.61.0 — 2026-12-26
 
 Lo agregado no cambia nada de lo que existe. Lo que se ve o se anuncia distinto sin tocar código está en «Arreglado».

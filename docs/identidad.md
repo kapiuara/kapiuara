@@ -78,9 +78,9 @@ Conviene nombrarlas porque son lo que hay que repetir, no lo que hay que trabar.
 - **El rumbo visual que salió de Gestión**, que es el que define cómo se ven hoy las pantallas
   del demo.
 
-Si alguna vez se decide reservar dos o tres como marca, el camino existe y es chico:
-`KapiBrandTokens` filtra por prefijo, así que una lista de tokens no pisables es un filtro y un
-test. Pero es una decisión del dueño, no una consecuencia de este documento.
+Ninguna de ésas se reserva: una marca puede cambiar colores, letra, radios y sombras. Lo que no puede
+fijar, desde la 2.62.0, es la estructura (capas, espacios, altos de control y táctiles, anchos de la
+cáscara), porque moverla no da identidad y rompe componentes: `BRAND_RESERVED_PREFIXES`.
 
 ---
 

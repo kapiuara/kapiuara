@@ -1660,6 +1660,11 @@ elige la navegación que le resulte cómoda.
   Con un router, pasale `scrollKey={location.pathname}`: al cambiar de pantalla el marco lleva su
   contenido arriba. Sin eso, como el `<main>` es el que scrollea y el router sólo resetea la
   ventana, la página nueva se abre a la altura en que quedó la anterior.
+- **Qué barra inferior usar en el celular.** Con `KapiRail` o `KapiNavRail`, ninguna: el rail ya se vuelve barra
+  inferior solo. `KapiBottomNav` es para una app **sin rail** (un portal con las secciones arriba). Nunca las dos.
+- **`institution` es opcional.** Sin ella la app usa el marco de la librería, y es una elección válida: un sistema con
+  su propio `brandTheme`, o que todavía no tiene marco institucional. Pasala cuando varios sistemas tengan que verse
+  de la misma familia.
 - **La barra superior** es `KapiAppBar`: escudo y nombre del sistema en `brand`/`title`, navegación
   opcional en `nav`, herramientas en `actions` (`KapiNotificationBell`, `KapiAppLauncher`) y la cuenta en
   `account` (`KapiAccountButton`, con el menú anclado). `accent="stripe"` (franja) o `"tonal"` (fondo en
@@ -2259,6 +2264,25 @@ creación de opciones.
   opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
   conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
+
+### Select: números y booleanos como valor
+
+El `value` de una opción puede ser texto, número o booleano, y `onChange` lo devuelve tal cual: un id numérico no
+necesita `String(id)` al armar las opciones ni `Number(v)` al recibirlo.
+
+```tsx
+<KapiSelect
+  label="Sede"
+  options={sedes.map((s) => ({ value: s.id, label: s.nombre }))}
+  value={sede} // number | null
+  onChange={setSede}
+/>
+```
+
+- `0` y `false` son valores; «sin selección» es sólo `null`. En un texto, `""` sigue contando como vacío.
+- Se compara por igualdad estricta: con opciones de número, un `value="7"` no elige nada (y no compila).
+- Todas las opciones de un select son del mismo tipo. Un envoltorio de la app se tipa con
+  `KapiSelectPropsOf<number>`; `KapiSelectProps` sigue siendo el de texto. En un `<form>`, con `name`, viajan como texto.
 
 ### Select: contenido propio de opciones y valor
 
@@ -4077,6 +4101,10 @@ const MARCA: KapiBrandTheme = {
   Un token que la marca no deriva (porque no fijaste el color base del que sale) sigue pudiéndose pisar con CSS.
 - **Precedencia:** derivado < `tokens` de la marca < lo que mueve la persona (`setAccent`, `setCustomTheme`,
   `setRadii`, `setFont`). Un token que la persona no tocó sigue siendo el de la marca.
+- **Lo que una marca no puede fijar:** las capas (`--kapi-z-*`), los espacios (`--kapi-space-*`), los altos de control
+  (`--kapi-ctl-h*`, `--kapi-tap`) y los anchos y altos de la cáscara (`--kapi-width-*`, `--kapi-height-*`,
+  `--kapi-row-y`, `--kapi-rail-bar-h`). Mover uno no da identidad: rompe componentes. Se ignora, con un
+  aviso en desarrollo. La densidad se cambia con `density`.
 - Las claves que no empiezan con `--kapi-` y los valores vacíos se ignoran. No hay validación de contraste:
   `checkThemeContrast` mide el tema resuelto.
 
