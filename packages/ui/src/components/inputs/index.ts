@@ -104,11 +104,19 @@ export type {
   KapiDatePickerVariant
 } from "./datePickerLogic";
 export type { KapiCalendarClassNames, KapiCalendarProps } from "./KapiCalendar";
-export type { KapiDatePickerClassNames, KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
+export { formatIsoDate, parseIsoDate } from "./isoDateLogic";
+export type { KapiIsoDateRange } from "./isoDateLogic";
+export type {
+  KapiDatePickerClassNames,
+  KapiDatePickerIsoProps,
+  KapiDatePickerProps,
+  KapiDatePickerMode
+} from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";
 export type {
   KapiDateRange,
   KapiDateRangePickerClassNames,
+  KapiDateRangePickerIsoProps,
   KapiDateRangePickerProps,
   KapiDateRangePickerLabels
 } from "./KapiDateRangePicker";

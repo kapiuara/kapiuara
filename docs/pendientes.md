@@ -6,6 +6,28 @@ del 2026-12-26. Al cerrar un punto se borra de acá.
 
 Verificado contra el código el 2026-12-26 (`@kapiuara/ui` 2.62.0).
 
+## Dónde quedamos (2026-12-26)
+
+Publicado: `@kapiuara/ui` 2.62.0. **A medio camino: la 2.63.0**, en la rama `feat/fechas-iso`, sin PR ni publicar.
+
+- Hecho en la rama: fechas en texto (`valueType="iso"` en `KapiDatePicker` y `KapiDateRangePicker`,
+  `parseIsoDate`, `formatIsoDate`) y el motivo debajo del campo cuando una fecha tipeada no se acepta.
+- Para cerrarla: regresión visual con su sello (cambió el demo), PR, CI, tag `ui-v2.63.0` y aviso a los
+  sistemas, que pueden borrar sus envoltorios de fecha (hay cuatro en tres sistemas).
+
+## Lo que sigue, por orden
+
+Sale de mirar el código de los sistemas que usan la librería.
+
+1. **Tabla con buscador y filtros propios.** Un sistema la envuelve en 67 archivos: buscador arriba, filtros
+   cuyas opciones salen de las filas y «nada coincide» aparte de «no hay datos». `KapiTable` ya filtra por
+   texto; faltan los filtros por columna y encontrar las palabras en cualquier orden.
+2. **Grupo de tarjetas para elegir una.** Con `KapiCheckCard` cada app arma el grupo, el `name` y la conversión
+   del valor a texto.
+3. **Diagrama de flujo con volúmenes** (el grosor de la línea es la cantidad). Un solo sistema lo dibujó a mano.
+4. **`docs/roadmap-app-de-gestion.md` está viejo:** marca como faltantes cosas que ya existen (la dona es
+   `KapiPieChart`; también hay tabla dinámica, `KapiPivot`). Actualizarlo o borrarlo.
+
 ## Esperan un caso de uso
 
 - **`KapiEdgeTab` tapa contenido y no reserva su espacio.** Ninguna app lo usa. No puede copiar a

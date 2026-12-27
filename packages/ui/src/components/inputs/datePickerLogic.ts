@@ -55,6 +55,10 @@ export type KapiCalendarLabels = {
   weekdays: ReadonlyArray<string>;
   /** 7 nombres completos, lunes primero (nombre accesible de encabezados y días). */
   weekdayNames: ReadonlyArray<string>;
+  /** Error de un campo con `label` cuando lo tipeado no es una fecha y vuelve el valor anterior. */
+  inputInvalid: (text: string) => string;
+  /** Error de un campo con `label` cuando la fecha tipeada queda fuera de `min`/`max` (`""` sin ese tope). */
+  inputOutOfRange: (min: string, max: string) => string;
 };
 
 export const DEFAULT_CALENDAR_LABELS: KapiCalendarLabels = {
@@ -65,7 +69,14 @@ export const DEFAULT_CALENDAR_LABELS: KapiCalendarLabels = {
   today: "Hoy",
   months: MESES,
   weekdays: WEEKDAYS,
-  weekdayNames: WEEKDAY_NAMES
+  weekdayNames: WEEKDAY_NAMES,
+  inputInvalid: (text) => `«${text}» no es un valor válido.`,
+  inputOutOfRange: (min, max) =>
+    min && max
+      ? `Elige una fecha del ${min} al ${max}.`
+      : min
+        ? `Elige una fecha desde el ${min}.`
+        : `Elige una fecha hasta el ${max}.`
 };
 
 /** Nombres del calendario que dependen del locale. */

@@ -57,6 +57,8 @@ import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize }
 import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
+import { formatIsoRange, parseIsoDate, parseIsoRange, type KapiIsoDateRange } from "./isoDateLogic";
+import { useDateRejection } from "./useDateRejection";
 import { useDatePopSide } from "./useDatePopSide";
 import "./filterChip.css";
 import "./KapiDatePicker.css";
@@ -90,6 +92,12 @@ export const DEFAULT_DATE_RANGE_LABELS: KapiDateRangePickerLabels = {
 };
 
 export type KapiDateRangePickerProps = {
+  /**
+   * En qué hablan `value`, `defaultValue`, `onChange`, `min` y `max`: `"date"`, objetos `Date`; `"iso"`, el
+   * texto que mandan las APIs (ver `KapiDateRangePickerIsoProps`).
+   * @default "date"
+   */
+  valueType?: "date" | undefined;
   /**
    * Rango actual (`from`/`to`); con él el campo es controlado: elegir o tipear sólo avisa con
    * `onChange` y el campo muestra lo que diga `value`.
@@ -195,7 +203,8 @@ export type KapiDateRangePickerProps = {
   /**
    * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
    * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
-   * persona el motivo (un `error` del campo, un toast).
+   * persona el motivo a tu manera (un toast): sin ella, un campo con `label` o `help` lo escribe solo
+   * debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
@@ -205,27 +214,30 @@ export type KapiDateRangePickerProps = {
   max?: Date | undefined;
 };
 
+/**
+ * Las props con `valueType="iso"`: cada punta es texto `yyyy-mm-dd`, y una punta abierta es `""`. Al
+ * entrar también vale `null` o un ISO con hora, del que se toma el día.
+ */
+export type KapiDateRangePickerIsoProps = Omit<
+  KapiDateRangePickerProps,
+  "valueType" | "value" | "defaultValue" | "onChange" | "min" | "max"
+> & {
+  valueType: "iso";
+  /** Rango actual; con él el campo es controlado. */
+  value?: { from: string | null | undefined; to: string | null | undefined } | undefined;
+  /** Valor inicial sin controlar. */
+  defaultValue?: { from: string | null | undefined; to: string | null | undefined } | undefined;
+  /** Se llama con el rango completo, con una sola punta (la otra en `""`) o con las dos en `""`. */
+  onChange?: ((value: KapiIsoDateRange) => void) | undefined;
+  /** Primer día elegible; `""` o `null` = sin tope. */
+  min?: string | null | undefined;
+  /** Último día elegible; `""` o `null` = sin tope. */
+  max?: string | null | undefined;
+};
+
 const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;
 
-/**
- * Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`. En el calendario, el
- * primer click marca el inicio y el segundo el fin (en cualquier orden; el hover previsualiza). También
- * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo).
- *
- * LAS DOS PUNTAS SON INDEPENDIENTES: emite el rango completo, una sola punta («desde el 10 en
- * adelante», «hasta el 10») o vacío. Exigir las dos es VALIDACIÓN y la hace la app, que la anuncia
- * con `required` e `invalid` (propios o del `KapiField`), igual que en cualquier otro campo; el control reporta
- * lo que la persona expresó y nunca lo descarta por su cuenta.
- *
- * Una punta sola se emite siempre por una acción EXPLÍCITA —los dos botones del pie, o el separador
- * tipeado—, porque un primer click no puede saber si querés una punta o dos. Por eso son dos
- * botones y no uno, y por eso cerrar con un borrador a medias restaura el último rango: ahí la
- * persona no dijo cuál de las dos puntas dejaba abierta. Teclado igual que
- * `KapiDatePicker` (grilla compartida `KapiCalendarGrid`): Enter/Espacio marcan cada punta.
- * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
- * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
- */
-export const KapiDateRangePicker = ({
+const KapiDateRangePickerBase = ({
   value,
   defaultValue,
   onChange,
@@ -278,11 +290,12 @@ export const KapiDateRangePicker = ({
     chipLabel: chipLabelProp,
     label: labelProp
   });
+  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null));
   const own = useOwnField({
     id,
     label: fieldLabel,
     help,
-    error,
+    error: error ?? rejection.message(tx, min, max, pattern),
     required,
     invalid,
     readOnly: readOnlyProp,
@@ -345,6 +358,7 @@ export const KapiDateRangePicker = ({
   // Controlado, borrador y texto vuelven al valor del padre; si el padre lo actualiza, la
   // sincronización de arriba pone el nuevo en el próximo render.
   const commit = (r: KapiDateRange) => {
+    rejection.clear();
     setSel(r);
     const shown = controlled ? sel : r;
     setDraft(shown);
@@ -352,6 +366,7 @@ export const KapiDateRangePicker = ({
   };
 
   const onBlur = () => {
+    rejection.clear();
     const parsed = parseRangeText(text, pattern);
     if (parsed === null) {
       if (sel.from || sel.to) commit(EMPTY_RANGE);
@@ -360,7 +375,9 @@ export const KapiDateRangePicker = ({
     // Una punta fuera de `min`/`max` vale como texto inválido: vuelve el último rango válido.
     if (parsed === undefined || !rangeInBounds(parsed, min, max)) {
       setText(formatRange(sel, pattern));
-      onInputReject?.(text, parsed === undefined ? "invalid" : "out-of-range");
+      const reason = parsed === undefined ? "invalid" : "out-of-range";
+      rejection.reject(text, reason);
+      onInputReject?.(text, reason);
       return;
     }
     if (sameRange(parsed, sel)) setText(formatRange(parsed, pattern));
@@ -586,3 +603,59 @@ export const KapiDateRangePicker = ({
     </div>
   );
 };
+
+/** `valueType="iso"`: traduce en el borde; adentro el campo trabaja con `Date`. */
+const KapiDateRangePickerIso = ({
+  value,
+  defaultValue,
+  onChange,
+  min,
+  max,
+  valueType: _,
+  ...rest
+}: KapiDateRangePickerIsoProps) => {
+  const from = value?.from;
+  const to = value?.to;
+  const range = useMemo(() => parseIsoRange(from, to), [from, to]);
+  const first = useMemo(() => parseIsoDate(min) ?? undefined, [min]);
+  const last = useMemo(() => parseIsoDate(max) ?? undefined, [max]);
+  return (
+    <KapiDateRangePickerBase
+      {...rest}
+      value={value === undefined ? undefined : range}
+      defaultValue={defaultValue && parseIsoRange(defaultValue.from, defaultValue.to)}
+      onChange={onChange && ((next) => onChange(formatIsoRange(next)))}
+      min={first}
+      max={last}
+    />
+  );
+};
+
+/** Con `valueType="iso"` habla en texto; sin ella, en `Date`. La última firma es la que lee `ComponentProps`. */
+export interface KapiDateRangePickerComponent {
+  (props: KapiDateRangePickerIsoProps): ReactNode;
+  (props: KapiDateRangePickerProps): ReactNode;
+}
+
+/**
+ * Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`. En el calendario, el
+ * primer click marca el inicio y el segundo el fin (en cualquier orden; el hover previsualiza). También
+ * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo).
+ *
+ * LAS DOS PUNTAS SON INDEPENDIENTES: emite el rango completo, una sola punta («desde el 10 en
+ * adelante», «hasta el 10») o vacío. Exigir las dos es VALIDACIÓN y la hace la app, que la anuncia
+ * con `required` e `invalid` (propios o del `KapiField`), igual que en cualquier otro campo; el control reporta
+ * lo que la persona expresó y nunca lo descarta por su cuenta.
+ *
+ * Una punta sola se emite siempre por una acción EXPLÍCITA —los dos botones del pie, o el separador
+ * tipeado—, porque un primer click no puede saber si querés una punta o dos. Por eso son dos
+ * botones y no uno, y por eso cerrar con un borrador a medias restaura el último rango: ahí la
+ * persona no dijo cuál de las dos puntas dejaba abierta. Teclado igual que
+ * `KapiDatePicker` (grilla compartida `KapiCalendarGrid`): Enter/Espacio marcan cada punta.
+ * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
+ * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
+ */
+export const KapiDateRangePicker: KapiDateRangePickerComponent = (
+  props: KapiDateRangePickerProps | KapiDateRangePickerIsoProps
+) =>
+  props.valueType === "iso" ? <KapiDateRangePickerIso {...props} /> : <KapiDateRangePickerBase {...props} />;

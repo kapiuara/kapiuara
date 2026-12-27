@@ -62,6 +62,7 @@ export { KAPI_CHOICE_OTHER, validateChoice } from "./components/inputs/choiceLis
 export { sumOf as constantSumOf, validateConstantSum } from "./components/inputs/constantSumLogic";
 export { DEFAULT_CALENDAR_LABELS, DEFAULT_DATE_PATTERN } from "./components/inputs/datePickerLogic";
 export { parseDateRangeValue } from "./components/inputs/facetedSearchLogic";
+export { formatIsoDate, parseIsoDate } from "./components/inputs/isoDateLogic";
 export {
   cuitCheckDigit,
   formatCuit,
