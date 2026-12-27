@@ -162,7 +162,7 @@ export const ResponsiveDemo = () => {
         <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
           <KapiStack gap={12}>
             <p className="rd-note">
-              Mismo marco: <code>KapiPageHeader</code> (bajo 560px las acciones bajan),{" "}
+              Mismo marco: <code>KapiPageHeader</code> (bajo 560px las acciones van arriba),{" "}
               <code>KapiGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
               <code>KapiCard responsive</code> (bajo 360px apila header y pie).
             </p>

@@ -59,7 +59,7 @@ import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { formatIsoRange, parseIsoDate, parseIsoRange, type KapiIsoDateRange } from "./isoDateLogic";
 import { useDateRejection } from "./useDateRejection";
-import { useDatePopSide } from "./useDatePopSide";
+import { DatePopover, tabIntoCalendar } from "./datePopover";
 import "./filterChip.css";
 import "./KapiDatePicker.css";
 import "./inputAutofill.css";
@@ -356,7 +356,7 @@ const KapiDateRangePickerBase = ({
   // tipeado se confirma en el `onBlur` del campo), y cada picker cerrado sumaba trabajo a todos los
   // `pointerdown` de la página. Sigue el estado `open` (no lo que se dibuja), así un picker que se
   // deshabilita abierto se cierra igual con el próximo clic afuera.
-  useOutsidePress(open, [rootRef], () => {
+  useOutsidePress(open, [rootRef, popRef], () => {
     const active = activeHTMLElementOf(rootRef.current);
     if (active && popRef.current?.contains(active)) active.blur();
     close();
@@ -414,9 +414,6 @@ const KapiDateRangePickerBase = ({
   // Sin un único día elegido no hay punta que dejar abierta: los botones no se dibujan.
   const openDay = openEndedDay(draft);
 
-  // Motor único: el popover inline abre hacia arriba si abajo no entra.
-  const popSide = useDatePopSide(open && !disabled && !readOnly, fieldRef, popRef);
-
   return own.wrap(
     <div
       {...slot(
@@ -431,7 +428,10 @@ const KapiDateRangePickerBase = ({
       style={withControlSize(size, style)}
       ref={rootWithReset}
       onBlur={(e) => {
-        if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
+        if (!focusLeaves(e.relatedTarget, rootRef.current, popRef.current)) return;
+        // Tab a otro campo: el calendario no queda abierto encima de él.
+        if (e.relatedTarget) close();
+        onBlurProp?.(e);
       }}
     >
       <div
@@ -458,6 +458,9 @@ const KapiDateRangePickerBase = ({
             "kapi-input",
             !chip && `kapi-input--${controlSizeName(size)}`
           )}
+          style={
+            chip ? undefined : ({ "--kapi-dp-chars": rangePlaceholder(pattern).length } as CSSProperties)
+          }
           value={text}
           placeholder={placeholder}
           disabled={disabled}
@@ -490,6 +493,7 @@ const KapiDateRangePickerBase = ({
           disabled={disabled || readOnly}
           aria-label={tx.openPicker}
           aria-expanded={open}
+          onKeyDown={(e) => tabIntoCalendar(e, popRef)}
           onClick={() => (open ? close() : openFromKeyboard())}
         >
           <Calendar size={16} strokeWidth={1.9} />
@@ -512,103 +516,100 @@ const KapiDateRangePickerBase = ({
         </>
       )}
 
-      {open && !disabled && !readOnly && (
-        <div
-          ref={popRef}
-          {...slot(DATE_RANGE_PICKER_SLOTS, "popover", classNames, popSide === "top" && "kapi-dp__pop--up")}
-          onKeyDown={(e) => {
-            if (e.key !== "Escape") return;
-            e.preventDefault();
-            close();
-            returnFocus();
-          }}
-        >
-          <div {...slot(DATE_RANGE_PICKER_SLOTS, "calendar", classNames)}>
-            <div {...slot(DATE_RANGE_PICKER_SLOTS, "header", classNames)}>
-              <button
-                type="button"
-                {...slot(DATE_RANGE_PICKER_SLOTS, "nav", classNames)}
-                aria-label={tx.prevMonth}
-                onClick={() => shiftMonth(-1)}
-              >
-                <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
-              </button>
-              <span {...slot(DATE_RANGE_PICKER_SLOTS, "title", classNames)}>
-                {monthTitle(view, tx.months)}
-              </span>
-              <button
-                type="button"
-                {...slot(DATE_RANGE_PICKER_SLOTS, "nav", classNames)}
-                aria-label={tx.nextMonth}
-                onClick={() => shiftMonth(1)}
-              >
-                <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
-              </button>
-            </div>
-            <KapiCalendarGrid
-              slots={{
-                grid: slot(DATE_RANGE_PICKER_SLOTS, "grid", classNames),
-                weekday: slot(DATE_RANGE_PICKER_SLOTS, "weekday", classNames),
-                day: slot(DATE_RANGE_PICKER_SLOTS, "day", classNames)
+      <DatePopover
+        open={open && !disabled && !readOnly}
+        fieldRef={fieldRef}
+        popRef={popRef}
+        attrs={slot(DATE_RANGE_PICKER_SLOTS, "popover", classNames, "kapi-dp--range")}
+        onEscape={() => {
+          close();
+          returnFocus();
+        }}
+        onTabOut={close}
+      >
+        <div {...slot(DATE_RANGE_PICKER_SLOTS, "calendar", classNames)}>
+          <div {...slot(DATE_RANGE_PICKER_SLOTS, "header", classNames)}>
+            <button
+              type="button"
+              {...slot(DATE_RANGE_PICKER_SLOTS, "nav", classNames)}
+              aria-label={tx.prevMonth}
+              onClick={() => shiftMonth(-1)}
+            >
+              <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
+            </button>
+            <span {...slot(DATE_RANGE_PICKER_SLOTS, "title", classNames)}>{monthTitle(view, tx.months)}</span>
+            <button
+              type="button"
+              {...slot(DATE_RANGE_PICKER_SLOTS, "nav", classNames)}
+              aria-label={tx.nextMonth}
+              onClick={() => shiftMonth(1)}
+            >
+              <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
+            </button>
+          </div>
+          <KapiCalendarGrid
+            slots={{
+              grid: slot(DATE_RANGE_PICKER_SLOTS, "grid", classNames),
+              weekday: slot(DATE_RANGE_PICKER_SLOTS, "weekday", classNames),
+              day: slot(DATE_RANGE_PICKER_SLOTS, "day", classNames)
+            }}
+            weekStartsOn={weekStartsOn}
+            view={view}
+            onViewChange={setView}
+            labels={tx}
+            focusTarget={draft.from}
+            focusRequest={focusRequest}
+            isSelected={(d) => rangeDayState(d, draft, null) !== null}
+            dayClassName={(d) => {
+              const state = rangeDayState(d, draft, picking ? hover : null);
+              const edge = state === "start" || state === "end" || state === "single";
+              return [edge && "kapi-dp__day--sel", state && `kapi-dp__day--${state}`]
+                .filter(Boolean)
+                .join(" ");
+            }}
+            onPick={pickDay}
+            min={min}
+            max={max}
+            onDayHover={(d) => {
+              if (d === null) setHover(null);
+              else if (picking) setHover(d);
+            }}
+          />
+          <div {...slot(DATE_RANGE_PICKER_SLOTS, "footer", classNames)}>
+            <button
+              type="button"
+              {...slot(DATE_RANGE_PICKER_SLOTS, "link", classNames)}
+              onClick={() => {
+                commit(EMPTY_RANGE);
+                setOpen(false);
               }}
-              weekStartsOn={weekStartsOn}
-              view={view}
-              onViewChange={setView}
-              labels={tx}
-              focusTarget={draft.from}
-              focusRequest={focusRequest}
-              isSelected={(d) => rangeDayState(d, draft, null) !== null}
-              dayClassName={(d) => {
-                const state = rangeDayState(d, draft, picking ? hover : null);
-                const edge = state === "start" || state === "end" || state === "single";
-                return [edge && "kapi-dp__day--sel", state && `kapi-dp__day--${state}`]
-                  .filter(Boolean)
-                  .join(" ");
-              }}
-              onPick={pickDay}
-              min={min}
-              max={max}
-              onDayHover={(d) => {
-                if (d === null) setHover(null);
-                else if (picking) setHover(d);
-              }}
-            />
-            <div {...slot(DATE_RANGE_PICKER_SLOTS, "footer", classNames)}>
+            >
+              {tx.clear}
+            </button>
+            <span {...slot(DATE_RANGE_PICKER_SLOTS, "hint", classNames)} aria-live="polite">
+              {picking ? tx.pickEnd : tx.pickStart}
+            </span>
+          </div>
+          {openDay && (
+            <div {...slot(DATE_RANGE_PICKER_SLOTS, "openEnded", classNames)}>
               <button
                 type="button"
                 {...slot(DATE_RANGE_PICKER_SLOTS, "link", classNames)}
-                onClick={() => {
-                  commit(EMPTY_RANGE);
-                  setOpen(false);
-                }}
+                onClick={() => confirmOpen({ from: openDay, to: null })}
               >
-                {tx.clear}
+                {tx.openEnd}
               </button>
-              <span {...slot(DATE_RANGE_PICKER_SLOTS, "hint", classNames)} aria-live="polite">
-                {picking ? tx.pickEnd : tx.pickStart}
-              </span>
+              <button
+                type="button"
+                {...slot(DATE_RANGE_PICKER_SLOTS, "link", classNames)}
+                onClick={() => confirmOpen({ from: null, to: openDay })}
+              >
+                {tx.openStart}
+              </button>
             </div>
-            {openDay && (
-              <div {...slot(DATE_RANGE_PICKER_SLOTS, "openEnded", classNames)}>
-                <button
-                  type="button"
-                  {...slot(DATE_RANGE_PICKER_SLOTS, "link", classNames)}
-                  onClick={() => confirmOpen({ from: openDay, to: null })}
-                >
-                  {tx.openEnd}
-                </button>
-                <button
-                  type="button"
-                  {...slot(DATE_RANGE_PICKER_SLOTS, "link", classNames)}
-                  onClick={() => confirmOpen({ from: null, to: openDay })}
-                >
-                  {tx.openStart}
-                </button>
-              </div>
-            )}
-          </div>
+          )}
         </div>
-      )}
+      </DatePopover>
     </div>
   );
 };

@@ -3,6 +3,10 @@ import { Download, Filter, Minus, Plus } from "lucide-react";
 import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
 import { KapiToolbar, KapiToolbarSeparator } from "../../src/components/layout/KapiToolbar";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiDatePicker } from "../../src/components/inputs/KapiDatePicker";
+import { KapiDateRangePicker } from "../../src/components/inputs/KapiDateRangePicker";
+import { KapiModal } from "../../src/components/overlays/KapiModal";
+import { KapiTable } from "../../src/components/data/KapiTable";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
 import { KapiPopover } from "../../src/components/overlays/KapiPopover";
 import type { KapiPopoverAlign, KapiPopoverSide } from "../../src/components/overlays/popoverLogic";
@@ -12,6 +16,41 @@ import { KapiTooltip } from "../../src/components/overlays/KapiTooltip";
 import { KapiViewport } from "../../src/components/overlays/KapiViewport";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+
+const EXAMS = ["Álgebra", "Anatomía", "Bioquímica", "Contabilidad", "Derecho civil"].map((name, id) => ({
+  id,
+  name
+}));
+
+/** El calendario entero a la vista desde una caja que recorta: una tabla con scroll y un modal. */
+const ClippedDates = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <KapiTable
+        aria-label="Mesas"
+        maxHeight={180}
+        rows={EXAMS}
+        columns={[
+          { key: "name", label: "Materia" },
+          {
+            key: "date",
+            label: "Fecha",
+            width: 90,
+            render: (row) => <KapiDatePicker aria-label={`Fecha de ${row.name}`} />
+          }
+        ]}
+      />
+      <p>
+        <KapiButton onClick={() => setOpen(true)}>Fechas en un modal</KapiButton>
+      </p>
+      <KapiModal open={open} title="Período" size="sm" onClose={() => setOpen(false)}>
+        <KapiDatePicker label="Cierre" mode="datetime" />
+        <KapiDateRangePicker label="Inscripción" />
+      </KapiModal>
+    </>
+  );
+};
 
 const PopoverExample = ({
   side,
@@ -268,6 +307,10 @@ export const PopoversDemo = () => {
         >
           Haz click fuera o presiona Escape para cerrar.
         </KapiShapeSheet>
+      </DemoCard>
+
+      <DemoCard title="Fechas dentro de una tabla y de un modal">
+        <ClippedDates />
       </DemoCard>
     </DemoPage>
   );

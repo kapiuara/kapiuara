@@ -316,8 +316,12 @@
   .kapi .kapi-filterbar__label {
     display: none;
   }
-  /* «Filtros» queda en el ícono y el contador; la palabra sigue nombrando al botón. */
-  .kapi .kapi-filterbar__label-short {
+  .kapi .kapi-filterbar--no-search .kapi-filterbar__label-short {
+    display: inline;
+  }
+  /* «Filtros» queda en el ícono y el contador; la palabra sigue nombrando al botón. Sin búsqueda al lado
+     hay lugar, y un ícono solo en la barra no decía qué era. */
+  .kapi .kapi-filterbar:not(.kapi-filterbar--no-search) .kapi-filterbar__label-short {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -360,6 +364,11 @@
 }
 .kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapisel--chip.kapi-filterchip {
   width: 100%;
+}
+/* Un segmentado llena la celda con sus botones: estirado, su fondo sobraba a la derecha del último. */
+.kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapi-seg__btn {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 /* A group in a cell: its filters share the cell in equal parts, side by side. */
 .kapi .kapi-filterbar :is(.kapi-filterbar__more, .kapi-filterbar__grid) .kapi-filterbar__group > * {

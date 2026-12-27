@@ -16,6 +16,7 @@ import { downloadBlob } from "../../hooks/downloadLogic";
 import type { KapiXlsxValue } from "../../hooks/xlsxLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useNarrowerThan } from "../../hooks/useNarrowerThan";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
@@ -147,6 +148,9 @@ const DEFAULT_LOADING_ROWS = 5;
 const EMPTY_FILTER: KapiTableFilterState = { text: "", column: null };
 /** Lista vacía estable para el default de selección y expansión. */
 const NO_IDS: ReadonlyArray<never> = [];
+
+/** Bajo este ancho cada fila es una tarjeta: el de `@container kapi-table` en `KapiTable.css`. */
+const CARDS_WIDTH = 600;
 
 /** El valor de una celda como lo guarda Excel; otra cosa (una lista) va como texto, igual que en el CSV. */
 const toXlsxValue = (value: unknown): KapiXlsxValue =>
@@ -708,6 +712,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     }
   };
   const cards = mobileCards && !virtual;
+  const narrow = useNarrowerThan(shellEl, CARDS_WIDTH, cards);
 
   const openRowMenu = (e: MouseEvent<HTMLButtonElement>, row: T) => {
     if (!rowMenu) return;
@@ -842,20 +847,50 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* «Ordenar por» del modo tarjeta. Con selección va en la celda del «seleccionar todo» de la
      cabecera: en tarjeta esa celda era un renglón con un checkbox solo, debajo del orden. */
-  const cardSort = cards ? (
-    <TableCardSort
-      columns={visibleColumns}
-      sort={activeSort}
-      onSortChange={commitSort}
-      text={text}
-      slots={{
-        root: slot(TABLE_SLOTS, "cardSort", classNames),
-        label: slot(TABLE_SLOTS, "cardSortLabel", classNames),
-        select: slot(TABLE_SLOTS, "cardSortSelect", classNames),
-        direction: slot(TABLE_SLOTS, "cardSortDirection", classNames)
-      }}
-    />
+  // Sin columnas que ordenar no hay control: como nodo vacío abría un renglón de herramientas sin nada.
+  const cardSort =
+    cards && visibleColumns.some((column) => column.sortable) ? (
+      <TableCardSort
+        columns={visibleColumns}
+        sort={activeSort}
+        onSortChange={commitSort}
+        text={text}
+        slots={{
+          root: slot(TABLE_SLOTS, "cardSort", classNames),
+          label: slot(TABLE_SLOTS, "cardSortLabel", classNames),
+          select: slot(TABLE_SLOTS, "cardSortSelect", classNames),
+          direction: slot(TABLE_SLOTS, "cardSortDirection", classNames)
+        }}
+      />
+    ) : null;
+
+  const selectAll = selectable ? (
+    <>
+      <label className="kapi-check kapi-check--block">
+        <input
+          type="checkbox"
+          checked={headerState === "all"}
+          ref={(el) => {
+            if (el) el.indeterminate = headerState === "some";
+          }}
+          onChange={() => commitSelection(toggleAllIds(sel, allIds))}
+          aria-label={text.selectAll}
+        />
+      </label>
+      {hasPresets && (
+        <KapiMenuButton label={null} aria-label={text.selectMatching} variant="ghost" items={presetItems} />
+      )}
+    </>
   ) : null;
+  /* Angosta y sin acoplar, lo de arriba de las tarjetas es UN renglón: el «seleccionar todo», el orden y las
+     herramientas. Se mide, y no se dibuja dos veces con CSS: serían dos casillas con el mismo nombre. */
+  const cardTools =
+    cards && narrow && !toolsDock && (selectAll || cardSort) ? (
+      <>
+        {selectAll && <div className="kapi-cardselect kapi-cbcol">{selectAll}</div>}
+        {cardSort}
+      </>
+    ) : null;
 
   // The floor of a filling table travels as a variable: the sheet owns the rule and its default.
   const fillFloor =
@@ -887,6 +922,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {bulkActionsPlacement === "top" && bulkBar}
       <KapiTableToolbar
         dock={toolsDock}
+        cardTools={cardTools}
         classNames={classNames}
         text={text}
         filterable={filterable}
@@ -927,7 +963,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           locale={formatLocale}
         />
       )}
-      {cards && !selectable && cardSort}
+      {cards && !selectable && !cardTools && cardSort}
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
@@ -959,30 +995,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           {caption != null && caption !== false && <caption className="kapi-sr-only">{caption}</caption>}
           <thead>
             <tr>
-              {selectable && (
+              {selectable && !cardTools && (
                 <th
                   className={`is-sticky kapi-cbcol${hasPresets ? " kapi-cbcol--presets" : ""}`}
                   style={{ insetInlineStart: 0 }}
                 >
-                  <label className="kapi-check kapi-check--block">
-                    <input
-                      type="checkbox"
-                      checked={headerState === "all"}
-                      ref={(el) => {
-                        if (el) el.indeterminate = headerState === "some";
-                      }}
-                      onChange={() => commitSelection(toggleAllIds(sel, allIds))}
-                      aria-label={text.selectAll}
-                    />
-                  </label>
-                  {hasPresets && (
-                    <KapiMenuButton
-                      label={null}
-                      aria-label={text.selectMatching}
-                      variant="ghost"
-                      items={presetItems}
-                    />
-                  )}
+                  {selectAll}
                   {cardSort}
                 </th>
               )}

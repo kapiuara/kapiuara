@@ -370,7 +370,7 @@ describe("contrato de campo: KapiDatePicker (DOM)", () => {
     await user.click(screen.getByRole("textbox", { name: /Fecha/ }));
     await user.tab();
     await user.tab();
-    expect(document.activeElement?.closest(".kapi-dp")).not.toBeNull();
+    expect(document.activeElement?.closest(".kapi-dp__pop")).not.toBeNull();
     expect(onBlur).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Otro" }));
     expect(onBlur).toHaveBeenCalledTimes(1);
@@ -407,7 +407,7 @@ describe("contrato de campo: KapiDateRangePicker (DOM)", () => {
     await user.click(screen.getByRole("textbox", { name: "Periodo" }));
     await user.tab();
     await user.tab();
-    expect(document.activeElement?.closest(".kapi-dp")).not.toBeNull();
+    expect(document.activeElement?.closest(".kapi-dp__pop")).not.toBeNull();
     expect(onBlur).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Otro" }));
     expect(onBlur).toHaveBeenCalledTimes(1);

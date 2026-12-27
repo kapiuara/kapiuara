@@ -187,8 +187,11 @@ if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
  *
  * 2.59.0 (2026-12-23): `index.js` mide 10.448 y pasa el techo por 48 bytes. Es el índice de exports:
  * entra `KapiBlockEditor` con sus textos. El techo sube a 10.760 (~3% sobre 10.448).
+ *
+ * 2.66.0 (2026-12-27): `kapi.css` mide 63.736 y pasa el techo por 136 bytes. Entran las reglas de
+ * celular de `KapiPageHeader` y de `KapiTable` en tarjetas. Techo a 65.650 (~3% sobre 63.736).
  */
-const TECHOS_GZIP = { "dist/kapi.css": 63_600, "dist/index.js": 10_760 };
+const TECHOS_GZIP = { "dist/kapi.css": 65_650, "dist/index.js": 10_760 };
 
 const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
   const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
