@@ -15,6 +15,7 @@ import {
 import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
+import { KapiDateRangePicker } from "../../src/components/inputs/KapiDateRangePicker";
 import { KapiFilterBar } from "../../src/components/inputs/KapiFilterBar";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiSelect } from "../../src/components/inputs/KapiSelect";
@@ -585,6 +586,7 @@ export const TableToolsDemo = () => {
                   ]}
                 />
               ))}
+              <KapiDateRangePicker variant="chip" label="Fechas" />
             </KapiFilterBar>
           </DemoCard>
           <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">

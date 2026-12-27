@@ -385,6 +385,11 @@ describe("filterBarGridColumns: the page scrollbar does not flip the decision", 
     expect(filterBarGridColumns(at, { width: 700, columns: 3 }).columns).toBe(3);
   });
 
+  it("a small real widening keeps the fewer columns: some filters stay stored, nothing flips", () => {
+    const at = { width: 1140, columns: 4 };
+    expect(filterBarGridColumns(at, { width: 1155, columns: 5 }).columns).toBe(4);
+  });
+
   it("a slow resize gets there too: small steps do not move the reference", () => {
     let at = { width: 1140, columns: 4 };
     for (let width = 1142; width <= 1170; width += 2)
