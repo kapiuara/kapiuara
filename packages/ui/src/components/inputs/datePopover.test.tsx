@@ -1,6 +1,8 @@
 import { screen } from "@testing-library/react";
+import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiPopover } from "../overlays/KapiPopover";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 
@@ -43,6 +45,46 @@ describe.each(pickers)("calendar popup of %s", (_name, picker) => {
     expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
     expect(screen.queryByRole("grid")).toBeNull();
   });
+});
+
+it.each(pickers)(
+  "Tab leaves the calendar of %s when the field is the last control",
+  async (_name, picker) => {
+    const { user } = renderKapi(
+      <>
+        <button type="button">Antes</button>
+        {picker}
+      </>
+    );
+    await user.click(screen.getByRole("button", { name: "Abrir selector" }));
+    const pop = screen.getByRole("grid").closest<HTMLElement>(".kapi-dp__pop")!;
+    for (let i = 0; i < 6 && pop.isConnected; i++) await user.tab();
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Campo" })).not.toHaveFocus();
+  }
+);
+
+it("picking a day inside a popover does not close the popover", async () => {
+  const onClose = vi.fn();
+  const onChange = vi.fn();
+  const Panel = () => {
+    const anchor = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <button ref={anchor} type="button">
+          Filtros
+        </button>
+        <KapiPopover open anchorRef={anchor} onClose={onClose} aria-label="Filtros">
+          <KapiDatePicker aria-label="Campo" onChange={onChange} />
+        </KapiPopover>
+      </>
+    );
+  };
+  const { user } = renderKapi(<Panel />);
+  await user.click(screen.getByRole("button", { name: "Abrir selector" }));
+  await user.click(screen.getAllByRole("gridcell", { name: /15/ })[0]!);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 it("moving into the calendar is not leaving the field", async () => {

@@ -458,6 +458,9 @@ const KapiDateRangePickerBase = ({
             "kapi-input",
             !chip && `kapi-input--${controlSizeName(size)}`
           )}
+          style={
+            chip ? undefined : ({ "--kapi-dp-chars": rangePlaceholder(pattern).length } as CSSProperties)
+          }
           value={text}
           placeholder={placeholder}
           disabled={disabled}
@@ -522,6 +525,7 @@ const KapiDateRangePickerBase = ({
           close();
           returnFocus();
         }}
+        onTabOut={close}
       >
         <div {...slot(DATE_RANGE_PICKER_SLOTS, "calendar", classNames)}>
           <div {...slot(DATE_RANGE_PICKER_SLOTS, "header", classNames)}>

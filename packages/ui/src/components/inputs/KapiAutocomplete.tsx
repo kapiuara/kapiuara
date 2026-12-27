@@ -298,9 +298,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   useEffect(() => {
     if (!open || active < 0) return;
     const el = listRef.current?.children[active];
-    if (el instanceof HTMLElement && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ block: "nearest" });
-    }
+    el?.scrollIntoView?.({ block: "nearest" });
   }, [open, active]);
 
   const showEmpty = open && !loading && visible.length === 0;

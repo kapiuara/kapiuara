@@ -149,7 +149,7 @@ const PaletteDialog = ({
   useEffect(() => {
     if (!activeCommand) return;
     const el = listRef.current?.querySelector<HTMLElement>(`[data-cmd-id="${CSS.escape(activeCommand.id)}"]`);
-    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest" });
+    el?.scrollIntoView?.({ block: "nearest" });
   }, [activeCommand]);
 
   const choose = (command: KapiCommand) => {

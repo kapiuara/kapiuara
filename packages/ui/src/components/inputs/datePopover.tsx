@@ -36,6 +36,8 @@ type DatePopoverProps = {
   attrs: KapiSlotAttrs;
   /** Cierra y devuelve el foco al campo. */
   onEscape: () => void;
+  /** Tab después del último control: cierra sin mover el foco. */
+  onTabOut: () => void;
   children: ReactNode;
 };
 
@@ -44,7 +46,15 @@ type DatePopoverProps = {
  * (dentro del `<dialog>` si hay uno), así no lo recorta el `overflow` de una tabla, un modal o un panel.
  * No se oculta mientras se mide: el foco entra al abrir y un elemento oculto no puede recibirlo.
  */
-export const DatePopover = ({ open, fieldRef, popRef, attrs, onEscape, children }: DatePopoverProps) => {
+export const DatePopover = ({
+  open,
+  fieldRef,
+  popRef,
+  attrs,
+  onEscape,
+  onTabOut,
+  children
+}: DatePopoverProps) => {
   const { placement, style } = usePlacement({
     open,
     anchor: fieldRef,
@@ -62,11 +72,13 @@ export const DatePopover = ({ open, fieldRef, popRef, attrs, onEscape, children 
     }
     if (event.key !== "Tab") return;
     /* En el DOM el calendario queda al final de la raíz, pero se recorre como si siguiera al botón del campo:
-       al salir por una punta el foco pasa por ese botón. Hacia adelante, el Tab nativo sigue desde ahí. */
+       al salir por una punta el foco pasa por ese botón. Hacia adelante, el Tab nativo sigue desde ahí con el
+       calendario ya cerrado: abierto, si el campo es lo último de la raíz, volvía a entrar en él. */
     const list = focusables(popRef.current);
     const edge = event.shiftKey ? list[0] : list[list.length - 1];
     if (event.target !== edge) return;
     if (event.shiftKey) event.preventDefault();
+    else onTabOut();
     fieldRef.current?.querySelector<HTMLElement>(".kapi-dp__toggle")?.focus();
   };
 

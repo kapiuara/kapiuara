@@ -14,7 +14,7 @@ Cambia cómo se ven la cabecera y las tablas en el celular. Sólo hay que tocar 
 - **`KapiTable` en tarjetas:** la casilla de «todos», «Ordenar» y las herramientas van en un solo renglón (eran dos). El ⋯ y la casilla de cada fila comparten renglón con el primer dato.
 - **`KapiFilterBar` en el celular, sin búsqueda:** el botón dice «Filtros» en vez de quedar en un ícono solo.
 
-- **El campo de fecha tiene un ancho mínimo**, donde la fecha y el botón se leen enteros aun en una celda angosta.
+- **El campo de fecha tiene un ancho mínimo**, donde la fecha (o el rango) y el botón se leen enteros aun en una celda angosta.
 - Al pasar con Tab a otro campo, el calendario se cierra.
 
 ### Arreglado

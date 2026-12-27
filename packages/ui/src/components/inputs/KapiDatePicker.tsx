@@ -484,6 +484,7 @@ const KapiDatePickerBase = ({
         popRef={popRef}
         attrs={slot(DATE_PICKER_SLOTS, "popover", classNames)}
         onEscape={returnFocus}
+        onTabOut={() => setOpen(false)}
       >
         {showCal && (
           <div {...slot(DATE_PICKER_SLOTS, "calendar", classNames)}>

@@ -57,7 +57,11 @@ for (const width of [1280, 390]) {
         if (!a || !b) throw new Error("sin caja");
         return Math.round(b.y > a.y ? b.y - (a.y + a.height) : a.y - (b.y + b.height));
       };
+      // Abre al lado del campo desde el primer cuadro (lo que falta es su animación, de unos píxeles).
+      expect(Math.abs((await gap()) - 6)).toBeLessThan(20);
+      await pop.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       const before = await gap();
+      expect(before).toBe(6);
       const moved = await input.evaluate((el) => {
         const y = el.getBoundingClientRect().top;
         let box = el.closest(".kapi-tablewrap")?.parentElement ?? null;
@@ -80,6 +84,16 @@ for (const width of [1280, 390]) {
         await expect(page.locator(".kapi-dp__pop")).toHaveCount(0);
         await expect(dialog).toBeVisible();
       }
+      // «Inscripción» es lo último del modal: Tab sale del calendario en vez de volver a entrar.
+      const last = dialog.getByRole("textbox", { name: "Inscripción" });
+      await last.press("ArrowDown");
+      await expect(page.locator(".kapi-dp__pop")).toBeVisible();
+      for (let i = 0; i < 6 && (await page.locator(".kapi-dp__pop").count()) > 0; i++)
+        await page.keyboard.press("Tab");
+      await expect(page.locator(".kapi-dp__pop")).toHaveCount(0);
+      // Un rango pide el ancho de sus dos fechas.
+      const min = await last.evaluate((el) => parseFloat(getComputedStyle(el).minWidth));
+      expect(min).toBeGreaterThan(200);
     });
   });
 }

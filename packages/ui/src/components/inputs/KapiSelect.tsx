@@ -786,7 +786,7 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
   useEffect(() => {
     if (!showMenu || active < 0) return;
     const el = menuRef.current?.querySelector<HTMLElement>(`[data-kapisel-index="${active}"]`);
-    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest" });
+    el?.scrollIntoView?.({ block: "nearest" });
   }, [showMenu, active]);
 
   const handleWrapMouseDown = (event: MouseEvent<HTMLDivElement>) => {
