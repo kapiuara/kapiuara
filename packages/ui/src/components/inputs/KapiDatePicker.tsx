@@ -53,7 +53,7 @@ import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { formatIsoDate, parseIsoDate } from "./isoDateLogic";
-import { useDateRejection } from "./useDateRejection";
+import { useDateRejection, useRejectionNotice } from "./useDateRejection";
 import { DatePopover, tabIntoCalendar } from "./datePopover";
 import "./filterChip.css";
 import "./KapiDatePicker.css";
@@ -179,19 +179,24 @@ export type KapiDatePickerProps = {
   weekStartsOn?: KapiWeekday | undefined;
   /**
    * Primer día elegible (se compara por día, también en `datetime`). En el calendario los anteriores
-   * se ven deshabilitados y no se eligen; una fecha anterior tipeada no se acepta (vuelve la última válida).
+   * se ven deshabilitados y no se eligen; una fecha anterior tipeada no se acepta: queda a la vista, marcada como inválida.
    */
   min?: Date | undefined;
   /**
    * Se llama cuando un texto tipeado no se acepta: `invalid` si no se entiende como fecha, `out-of-range`
-   * si queda fuera de `min`/`max`. El campo vuelve al último valor válido; si no había, el texto queda a la
-   * vista marcado como inválido. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, un
+   * si queda fuera de `min`/`max`. El texto queda a la vista marcado como inválido y el valor no cambia; con
+   * Escape vuelve el anterior. Para mostrarle a la persona el motivo a tu manera (un toast): sin ella, un
    * campo con `label` o `help` lo escribe solo debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
+   * `true` cuando queda a la vista un texto que no se aceptó, `false` cuando se corrige o se descarta. El
+   * valor sigue siendo el anterior: con `true`, no lo guardes. Un `<form>` sin `noValidate` ya frena el envío solo.
+   */
+  onInvalidChange?: ((invalid: boolean) => void) | undefined;
+  /**
    * Último día elegible (se compara por día, también en `datetime`). En el calendario los posteriores
-   * se ven deshabilitados y no se eligen; una fecha posterior tipeada no se acepta (vuelve la última válida).
+   * se ven deshabilitados y no se eligen; una fecha posterior tipeada no se acepta: queda a la vista, marcada como inválida.
    */
   max?: Date | undefined;
 };
@@ -258,6 +263,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     weekStartsOn,
     min,
     onInputReject,
+    onInvalidChange,
     max
   } = props;
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
@@ -283,12 +289,18 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     validDateOrNull(defaultValue ?? null),
     onChange
   );
-  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null), sel === null);
+  const rejection = useDateRejection({
+    active: !onInputReject && (fieldLabel != null || help != null),
+    tx,
+    min,
+    max,
+    pattern
+  });
   const own = useOwnField({
     id,
     label: fieldLabel,
     help,
-    error: error ?? rejection.message(tx, min, max, pattern),
+    error: error ?? rejection.message,
     required,
     invalid,
     readOnly: readOnlyProp,
@@ -321,6 +333,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
+  useRejectionNotice(inputRef, rejection, onInvalidChange);
 
   // Sincroniza con el valor durante el render (patrón recomendado por React, sin efecto ni parpadeo).
   const valueKey = sel ? sel.getTime() : null;
@@ -356,23 +369,31 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     setText(formatValue(controlled ? sel : d, mode, pattern));
   };
 
-  const onBlur = () => {
+  // Descarta lo escrito sin aceptar y muestra otra vez el valor.
+  const restore = () => {
+    rejection.clear();
+    setText(formatValue(sel, mode, pattern));
+  };
+
+  // Al salir del campo y con Enter, que envía el formulario sin sacar el foco.
+  const confirmText = () => {
+    // Sin tocar no hay nada que aceptar: un valor guardado fuera de `min`/`max` no es un error de quien pasa.
+    if (!rejection.held && text === formatValue(sel, mode, pattern)) return;
     if (!text.trim()) {
       if (sel) commit(null);
       return;
     }
     const parsed = parseText(text, mode, sel, new Date(), pattern);
-    // Fuera de `min`/`max` vale como inválida: vuelve la última fecha válida. En "time" no hay día que comparar.
+    // Fuera de `min`/`max` vale como inválida. En "time" no hay día que comparar.
     const outOfRange = parsed != null && showCal && !dayInBounds(parsed, min, max);
     const d = outOfRange ? undefined : parsed;
     if (d === undefined) {
-      if (sel) setText(formatValue(sel, mode, pattern));
       const reason = outOfRange ? "out-of-range" : "invalid";
       rejection.reject(text, reason);
       // Se vuelve a mirar en cada salida (`min`/`max` pueden cambiar), pero se avisa una vez por texto.
       if (!rejection.held) onInputReject?.(text, reason);
     } else {
-      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode, pattern));
+      if (d && sel && d.getTime() === sel.getTime()) restore();
       else commit(d);
       if (d) setView(d);
     }
@@ -448,20 +469,24 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
           readOnly={readOnly || undefined}
           aria-label={ariaLabel}
           autoComplete="off"
+          data-rejected={rejection.held || undefined}
           inputMode="numeric"
           onChange={(e) => {
             rejection.clear();
             setText(maskInput(e.target.value, mode, pattern));
           }}
           onFocus={readOnly ? undefined : openFromFocus}
-          onBlur={onBlur}
+          onBlur={confirmText}
           onKeyDown={(e) => {
             // Con el calendario abierto, Escape es de esta capa: no llega al modal que la contiene.
-            if (e.key === "Escape" && open) {
+            // Con un texto sin aceptar también: descarta el texto y no cierra el modal.
+            if (e.key === "Escape" && (open || rejection.held)) {
               e.preventDefault();
               e.stopPropagation();
               setOpen(false);
+              if (rejection.held) restore();
             }
+            if (e.key === "Enter" && !readOnly) confirmText();
             if (e.key === "ArrowDown" && showCal && !readOnly) {
               e.preventDefault();
               openFromKeyboard();

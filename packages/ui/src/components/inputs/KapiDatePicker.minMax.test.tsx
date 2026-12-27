@@ -83,12 +83,12 @@ describe("KapiDatePicker min/max", () => {
     await user.type(field(), "05102026");
     await user.tab();
     expect(onChange).not.toHaveBeenCalled();
-    expect(field()).toHaveValue("15/10/2026");
+    expect(field()).toHaveValue("05/10/2026");
     await user.clear(field());
     await user.type(field(), "25102026");
     await user.tab();
     expect(onChange).not.toHaveBeenCalled();
-    expect(field()).toHaveValue("15/10/2026");
+    expect(field()).toHaveValue("25/10/2026");
     await user.clear(field());
     await user.type(field(), "18102026");
     await user.tab();

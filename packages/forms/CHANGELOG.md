@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/forms
 
+## 0.10.1 — 2026-12-27
+
+### Corregido
+
+- Recorrido: con `@kapiuara/ui` 2.68 o posterior, una fecha escrita que no es válida no deja avanzar. Antes
+  se seguía con la respuesta anterior. El foco va a la pregunta.
+
 ## 0.10.0 — 2026-12-23
 
 ### Agregado

@@ -80,7 +80,7 @@ describe("KapiDateRangePicker (DOM)", () => {
     expect(field()).toHaveValue("01/10/2026 – 05/10/2026");
   });
 
-  it("tipear un rango lo emite al salir del campo; texto inválido vuelve al anterior", async () => {
+  it("tipear un rango lo emite al salir del campo; texto inválido queda a la vista sin avisar", async () => {
     const onChange = vi.fn();
     const { user } = renderKapi(<Owner onChange={onChange} />);
     await user.click(field());
@@ -92,7 +92,7 @@ describe("KapiDateRangePicker (DOM)", () => {
     await user.clear(field());
     await user.type(field(), "99");
     await user.click(screen.getByRole("button", { name: "Afuera" }));
-    expect(field()).toHaveValue("01/10/2026 – 10/10/2026");
+    expect(field()).toHaveValue("99");
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 

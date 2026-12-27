@@ -99,7 +99,10 @@ export type KapiWizardProps<Id extends string = string> = Omit<HTMLAttributes<HT
   classNames?: KapiWizardClassNames | undefined;
   /** Ref al `<div>` raíz del asistente. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
+  /**
+   * Pasos, en orden; cada uno con título, contenido y `validate` opcional. Con una fecha escrita que su campo
+   * no aceptó, el paso no avanza y el foco va a ella.
+   */
   steps: readonly KapiWizardStep<Id>[];
   /** Disposición del indicador de pasos. */
   orientation?: KapiWizardOrientation | undefined;
@@ -345,6 +348,12 @@ export const KapiWizard = <Id extends string = string>({
 
   const advance = () => {
     if (pending || blocked || loading) return; // un segundo click no dispara otra validación
+    // Una fecha escrita que no se aceptó: `validate` no la ve, porque el valor sigue siendo el anterior.
+    const rejected = paneRef.current?.querySelector<HTMLElement>("input[data-rejected]:not(:disabled)");
+    if (rejected) {
+      rejected.focus();
+      return;
+    }
     const result = current.validate ? current.validate() : true;
     if (!isThenable(result)) {
       apply(i, Boolean(result));

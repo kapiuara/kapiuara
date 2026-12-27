@@ -12,7 +12,7 @@ const typeAndLeave = (field: HTMLElement, text: string) => {
 };
 
 describe("aviso al rechazar una fecha tipeada (`onInputReject`)", () => {
-  it("KapiDatePicker avisa `out-of-range` con el texto tipeado y vuelve a la última fecha válida", () => {
+  it("KapiDatePicker avisa `out-of-range` con el texto tipeado, que queda a la vista", () => {
     const onInputReject = vi.fn();
     renderKapi(
       <KapiDatePicker
@@ -26,7 +26,7 @@ describe("aviso al rechazar una fecha tipeada (`onInputReject`)", () => {
     const field = screen.getByRole("textbox", { name: "Fecha" });
     typeAndLeave(field, "25/10/2026");
     expect(onInputReject).toHaveBeenCalledWith("25/10/2026", "out-of-range");
-    expect(field).toHaveValue("15/10/2026");
+    expect(field).toHaveValue("25/10/2026");
   });
 
   it("KapiDatePicker avisa `invalid` con un texto que no es una fecha", () => {

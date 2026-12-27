@@ -76,6 +76,7 @@ describe("parseText", () => {
     expect(parseText("18", "time", null, NOW)).toBeUndefined();
   });
   it("datetime sin hora queda a las 00:00", () => {
+    expect(parseText("14/10/2026 25", "datetime", null, NOW)).toBeUndefined();
     expect(parseText("14/10/2026", "datetime", null, NOW)).toEqual(new Date(2026, 9, 14, 0, 0));
     expect(parseText("14/10/2026 08:05", "datetime", null, NOW)).toEqual(new Date(2026, 9, 14, 8, 5));
   });
