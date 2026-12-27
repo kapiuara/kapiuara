@@ -697,10 +697,15 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     // Lo que se ve al apretar, no lo que haya cuando termine de cargar el módulo.
     const header = visibleColumns.map(csvHeaderOf);
     const body = exportBody(options.rows).map((line) => line.map(toXlsxValue));
-    const { downloadXlsx } = await import("../../hooks/xlsxLogic");
-    await downloadXlsx(options.fileName ?? "tabla", [
-      { name: options.sheetName ?? "Datos", headerRows: 1, rows: [header, ...body] }
-    ]);
+    try {
+      const { downloadXlsx } = await import("../../hooks/xlsxLogic");
+      await downloadXlsx(options.fileName ?? "tabla", [
+        { name: options.sheetName ?? "Datos", headerRows: 1, rows: [header, ...body] }
+      ]);
+    } catch (error) {
+      if (!options.onError) throw error;
+      options.onError(error);
+    }
   };
   const cards = mobileCards && !virtual;
 

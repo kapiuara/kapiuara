@@ -6,7 +6,7 @@ Lo agregado no cambia nada de lo que existe, y la librería sigue sin dependenci
 
 ### Agregado
 
-- **Exportar a Excel: `exportXlsx`** en `KapiTable` y `KapiFilterTable`. Baja un `.xlsx` con las filas filtradas y ordenadas y las columnas visibles, el encabezado fijo y en negrita, y los números y las fechas como tales. Recibe `fileName`, `sheetName` y `rows`, y el código se carga al apretar el botón. Texto `exportXlsx` de `table`.
+- **Exportar a Excel: `exportXlsx`** en `KapiTable` y `KapiFilterTable`. Baja un `.xlsx` con las filas filtradas y ordenadas y las columnas visibles, el encabezado fijo y en negrita, y los números y las fechas como tales. Recibe `fileName`, `sheetName`, `rows` y `onError`, y el código se carga al apretar el botón. Texto `exportXlsx` de `table`.
 - **`buildXlsx` y `downloadXlsx`**, para una planilla propia: varias hojas, negrita, fondo, borde, alineación, formatos (`0%`), celdas unidas y anchos. También en `@kapiuara/ui/logic`.
 - **`icon`** en los filtros de `KapiFilterTable`.
 

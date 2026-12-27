@@ -58,6 +58,15 @@ describe("exportXlsx", () => {
     expect([file, sheets[0]!.name, sheets[0]!.rows.length]).toEqual(["personas", "Personas", 5]);
   });
 
+  it("tells the app when the file could not be made", async () => {
+    const failure = new Error("offline");
+    vi.mocked(downloadXlsx).mockRejectedValueOnce(failure);
+    const onError = vi.fn();
+    const { user } = renderKapi(<KapiTable columns={[columns[0]!]} rows={rows} exportXlsx={{ onError }} />);
+    await press(user);
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledExactlyOnceWith(failure));
+  });
+
   it("in KapiFilterTable saves only the rows that match; a filter shows its icon", async () => {
     const { user } = renderKapi(
       <KapiFilterTable

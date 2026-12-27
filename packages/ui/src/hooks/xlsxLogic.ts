@@ -48,16 +48,22 @@ const isStyled = (cell: KapiXlsxCell): cell is KapiXlsxStyledCell =>
   typeof cell === "object" && cell !== null && !(cell instanceof Date);
 const toStyled = (cell: KapiXlsxCell): KapiXlsxStyledCell => (isStyled(cell) ? cell : { value: cell });
 
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+
 /** Texto para XML. Un carácter de control o medio par sustituto harían que Excel diga que el archivo está dañado. */
 const xml = (text: string): string =>
   text
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
-    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
+    .replace(CONTROL, "")
+    // Sin lookbehind: un Safari anterior al 16.4 no podría ni leer el módulo.
+    .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (m) => (m.length === 2 ? m : "\uFFFD"))
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+
+/** Excel lee `_x0041_` como «A»: se escapa el primer guion bajo para que quede tal cual. */
+const cellText = (text: string): string => xml(text.replace(/_(?=x[0-9a-f]{4}_)/gi, "_x005F_"));
 
 /** Letra de una columna desde 0: `A`, `Z`, `AA`. */
 export const xlsxColumn = (index: number): string => {
@@ -69,15 +75,11 @@ export const xlsxColumn = (index: number): string => {
 
 /** Días desde el 30/12/1899 con la hora local; `null` antes de marzo de 1900, que Excel no cuenta bien. */
 export const xlsxDate = (date: Date): number | null => {
-  const local = Date.UTC(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes(),
-    date.getSeconds()
-  );
-  const serial = (local - Date.UTC(1899, 11, 30)) / 86_400_000;
+  // `Date.UTC` lee un año 26 como 1926: el año se pone aparte.
+  const local = new Date(0);
+  local.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+  local.setUTCHours(date.getHours(), date.getMinutes(), date.getSeconds());
+  const serial = (local.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000;
   return serial >= 61 ? serial : null;
 };
 
@@ -88,11 +90,11 @@ export const xlsxSheetNames = (names: readonly (string | undefined)[]): string[]
   const used = new Set<string>();
   return names.map((name, i) => {
     const clean = (name ?? "")
+      .replace(CONTROL, "")
       .replace(/[:\\/?*[\]]/g, " ")
       .trim()
-      .replace(/^'+|'+$/g, "")
       .slice(0, 31)
-      .trim();
+      .replace(/^[\s']+|[\s']+$/g, "");
     const base = clean || `Hoja ${i + 1}`;
     let out = base;
     for (let n = 2; used.has(out.toLowerCase()); n++) {
@@ -206,7 +208,7 @@ const sheetXml = (sheet: KapiXlsxSheet, styles: ReturnType<typeof styleBook>): s
       if (typeof value === "number" && Number.isFinite(value)) return `${open}><v>${value}</v></c>`;
       if (typeof value === "boolean") return `${open} t="b"><v>${value ? 1 : 0}</v></c>`;
       if (typeof value === "string" && value !== "") {
-        return `${open} t="inlineStr"><is><t xml:space="preserve">${xml(value.slice(0, MAX_TEXT))}</t></is></c>`;
+        return `${open} t="inlineStr"><is><t xml:space="preserve">${cellText(value.slice(0, MAX_TEXT))}</t></is></c>`;
       }
       return style ? `${open}/>` : "";
     });

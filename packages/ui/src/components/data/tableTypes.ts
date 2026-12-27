@@ -261,6 +261,8 @@ export type KapiTableXlsxOptions<T = never> = Pick<KapiTableCsvOptions<T>, "rows
   fileName?: string | undefined;
   /** Nombre de la hoja. @default "Datos" */
   sheetName?: string | undefined;
+  /** No se pudo armar el archivo (p. ej. sin conexión al cargar el código). Sin ella, el error llega a la consola. */
+  onError?: ((error: unknown) => void) | undefined;
 };
 
 /** Lo común a toda condición del menú de selección. */

@@ -51,6 +51,11 @@ describe("buildXlsx", () => {
     expect(xml).toContain(`>${"x".repeat(32_767)}<`);
   });
 
+  it("a text that looks like an Excel escape stays as it is", async () => {
+    const { xml } = await sheet([["_x0041_x0042_ a_x1"]]);
+    expect(xml).toContain(">_x005F_x0041_x005F_x0042_ a_x1<");
+  });
+
   it("dates keep the local day, with the hour only when there is one", async () => {
     const { xml, styles } = await sheet([
       [new Date(2026, 6, 31), new Date(2026, 6, 31, 12), new Date(1850, 0, 2)]
@@ -61,6 +66,9 @@ describe("buildXlsx", () => {
     expect(styles).toContain('formatCode="dd/mm/yyyy"');
     expect(styles).toContain('formatCode="dd/mm/yyyy hh:mm"');
     expect(xlsxDate(new Date(1900, 2, 1))).toBe(61);
+    const typo = new Date(2026, 6, 31);
+    typo.setFullYear(26);
+    expect(xlsxDate(typo)).toBeNull();
   });
 
   it("the header is bold and frozen, and spans merge", async () => {
@@ -114,6 +122,14 @@ it("sheet names fit Excel's rules without repeating", () => {
     "x",
     "z".repeat(31),
     `${"Z".repeat(27)} (2)`
+  ]);
+});
+
+it("a cut or hidden character does not leave a name Excel rejects", () => {
+  expect(xlsxSheetNames([`${"a".repeat(30)}'b`, "Sede", "Se\u0001de"])).toEqual([
+    "a".repeat(30),
+    "Sede",
+    "Sede (2)"
   ]);
 });
 
