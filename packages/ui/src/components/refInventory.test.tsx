@@ -187,6 +187,7 @@ const {
   KapiStat,
   KapiSteps,
   KapiSwitch,
+  KapiFilterTable,
   KapiTable,
   KapiTableFilter,
   KapiTabPanel,
@@ -650,6 +651,12 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiSeriesSwatch: { render: (r) => <KapiSeriesSwatch {...P} ref={r} series={1} />, tag: "SPAN" },
+  KapiFilterTable: {
+    render: (r) => (
+      <KapiFilterTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
+    ),
+    tag: "DIV"
+  },
   KapiTable: {
     render: (r) => (
       <KapiTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />

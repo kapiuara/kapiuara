@@ -498,6 +498,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
 - **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
 - **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
+- **`KapiFilterTable`** — `KapiTable` con buscador y filtros arriba: `filters` (`{ id, label, value? }`), cuyas opciones salen de las filas, o las del servidor con `manual`, `options` y `onQueryChange`. Ver «Tabla con buscador y filtros».
 - **`KapiFilterBar`** — Barra de filtros de un listado en UNA superficie: `search` adelante, los filtros principales a la vista (`children`), el resto detrás de «Más filtros» (`more`, se abre dentro de la misma barra), `activeCount` + `onClear` para el contador y «Limpiar filtros», y `actions` al final. En un teléfono quedan a la vista la búsqueda y el botón «Filtros». **`pinned`** lleva los filtros obligatorios de contexto (p. ej. Carrera y Plan, sin los que el listado no muestra nada): van después de la búsqueda y se ven en todo ancho, también en el teléfono, fuera de «Filtros». **Regla de prioridad de la fila (2.20.0):** la búsqueda conserva un ancho mínimo (16rem, lo que pide un placeholder largo) y crece; siguen los `pinned`; «Limpiar filtros» y las `actions` quedan al final de la primera fila, alineadas a la derecha; los `children` entran en orden mientras quepan y los que no caben pasan al panel de «Más filtros» (el botón aparece aunque no haya `more`), en vez de bajar a un segundo renglón desordenado. La barra se mide a sí misma (no la ventana), así que vale igual en un panel angosto. Si bajar de renglón es inevitable (una barra más angosta que búsqueda + acciones), los renglones se apilan desde arriba y cada uno centra lo suyo. Un filtro que pasa al panel se vuelve a montar ahí: con filtros controlados no se pierde nada. **2.21.0:** cada `pinned` toma el ancho de su rótulo y su valor y nunca se encoge hasta perderlo (antes un `KapiField minWidth` al lado dejaba otro select en «Plan: |»); en ancho de escritorio el contenedor `pinned` no tiene caja propia (`display: contents`), así que su parte de `classNames` no pinta fondo ni borde ahí. Una barra dentro de otra avisa en desarrollo: usa una sola y pásale `search`, `more` y `actions`. **2.22.0:** en un teléfono la barra es UNA fila: la búsqueda, «Filtros» en su ícono con el contador, y de las `actions` la última (pon la principal al final) en su ícono, con las demás detrás de un menú ⋯ («Más acciones»). Una `KapiTable` sin filtro propio puesta justo después de la barra acopla sus herramientas («Columnas», CSV, `toolbar`) al final de la fila (`dockTools`, ver `KapiTable`). Un chip mide su rótulo y su valor (un `KapiField minWidth` alrededor ya no lo ensancha) y lleva el valor entero en `title`. **2.25.0:** un filtro con valor no se esconde detrás de «Más filtros»: los `children` activos piden su lugar en la fila antes que los vacíos (una sede que la app restauró al volver queda a la vista, no como «Más filtros 1»). La fila y el panel conservan el orden dado; la prioridad sólo decide quién queda afuera. «Activo» se lee de las props, sin cambiar la app: el elemento (o uno adentro, hasta tres niveles, como un `KapiField` alrededor del select) trae `value` puesto (no `undefined`, `null`, `""`, `false`, `[]` ni un rango `{ from: null, to: null }`) o `checked`. Un control con un valor por defecto siempre puesto (un segmentado en «Todos») cuenta como activo. **2.25.2:** el primero en prioridad, si tiene valor, queda siempre a la vista: si no entra junto a la búsqueda a su mínimo, la búsqueda cede su mínimo (`kapi-filterbar--tight`) en vez de dejar la fila sin filtros; poner o vaciar un filtro vuelve a medir la fila sin montar la pantalla. **2.28.0:** la barra no oscila: para un mismo ancho cada disposición de la fila se prueba una vez, y si las mediciones vuelven a una ya probada queda fija en la que entra hasta que cambie el ancho, los filtros o las fuentes. Un fragmento en los `children` cuenta como un filtro por hijo. **2.29.0 · `layout="grid"`** (opt-in; `"row"` sigue siendo el default): la anatomía es arriba la búsqueda (crece) y las `actions` al final, cada una en su zona; abajo TODOS los filtros a la vista (`pinned` primero, después los `children`) en columnas del mismo ancho (`repeat(auto-fill, minmax(min(100%, var(--kapi-filterbar-col, 14rem)), 1fr))`), cada control al ancho de su celda con el valor cortado con «…»; y al final de los filtros «Más filtros» (sólo con `more`, que se abre en las mismas columnas) y «Limpiar». Nada se mide ni se esconde por ancho, y el botón de filtros nunca queda entre los filtros y las acciones. Partes nuevas `grid` y `gridEnd`. En los dos `layout`, el panel abierto de «Más filtros» es una grilla del mismo ancho de columna, y en un teléfono cada filtro va en su renglón, a lo ancho (como un `row`/`col` de una columna). Las acciones van como botones sueltos: la barra ya junta en el ⋯ del teléfono las que no entran; un `KapiMenuButton` entre ellas es un error de uso (dentro del ⋯ se aplana en sus ítems y avisa en desarrollo).
 - **`KapiFilterBarGroup`** — Agrupa filtros de un `KapiFilterBar` que no se separan (un rango de fechas): se mueven juntos entre la fila y «Más filtros».
 - **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
@@ -3555,6 +3556,51 @@ kapi-rail__item--account">` armado a mano (esas clases son internas).
   }
 />
 ```
+
+## Tabla con buscador y filtros
+
+`KapiFilterTable` es `KapiTable` con la barra incluida. Acepta las mismas props que la tabla, menos las de su filtro propio.
+
+```tsx
+<KapiFilterTable
+  columns={columnas}
+  rows={materias}
+  searchPlaceholder="Buscar materia o docente"
+  filters={[
+    { id: "turno", label: "Turno", allLabel: "Todos" },
+    { id: "sede", label: "Sede", value: (m) => m.sede?.nombre }
+  ]}
+  searchText={(m) => m.codigo} // lo que un `render` muestra y no es el valor de una columna
+  emptyMessage="Todavía no hay materias"
+/>
+```
+
+- Las opciones salen de las filas. Un filtro que no separa nada (menos de dos valores) no se dibuja.
+- Vacía por los filtros dice «Nada coincide…» (`noMatches`); sin datos, `emptyMessage`.
+- `minRows={8}` guarda la barra en una tabla corta, y `keepRow` deja a la vista una fila que no coincide.
+- `extraFilters` suma a la barra un control propio (un rango de fechas), con su cuenta y su «Limpiar». Lo aplica la app a
+  `rows`; con paginación de cliente, pasa su valor en `resetPageKey` para volver a la página 1.
+
+Con `manual` filtra el servidor. `rows` es la respuesta, cada filtro lleva sus `options` y la app vuelve a la página 1:
+
+```tsx
+<KapiFilterTable
+  manual
+  columns={columnas}
+  rows={data.items}
+  filters={[{ id: "turno", label: "Turno", options: turnos }]}
+  query={query} // { search, filters: { turno: "noche" } }
+  onQueryChange={(q) => {
+    setQuery(q);
+    setPage(1);
+  }}
+  stale={isFetching}
+  pagination={{ page, pageSize: 20, total: data.total, onPageChange: setPage }}
+/>
+```
+
+Para una lista que no es una tabla, `applyFilterTableQuery(filas, query, { filters, searchText })` y
+`filterTableOptions(filas, filtro)` aplican las mismas reglas.
 
 ## Búsqueda facetada y tabla paginada en el cliente
 

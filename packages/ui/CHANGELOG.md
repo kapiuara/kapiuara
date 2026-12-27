@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.64.0 — 2026-12-27
+
+Lo agregado no cambia nada de lo que existe.
+
+### Agregado
+
+- **`KapiFilterTable`**: una `KapiTable` con buscador y filtros arriba, en un solo componente. Encuentra las palabras en cualquier orden y columna, saca las opciones de cada filtro de las propias filas, vuelve a la página 1 al filtrar y dice «Nada coincide con la búsqueda o los filtros» aparte de no tener datos. Con `manual` filtra el servidor: avisa con `onQueryChange`, con espera mientras se escribe. `keepRow` deja siempre a la vista una fila, y `minRows` guarda la barra en las tablas cortas. Textos en la clave `filterTable`.
+- **`applyFilterTableQuery` y `filterTableOptions`**: las mismas reglas para una lista que no es una tabla, también en `@kapiuara/ui/logic`.
+- **`KapiTable resetPageKey`**: con paginación de cliente y filtros propios de la app, vuelve a la página 1 cuando cambia ese texto.
+
 ## 2.63.0 — 2026-12-27
 
 ### Agregado

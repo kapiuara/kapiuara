@@ -68,6 +68,14 @@ export type {
   KapiColumnTextOperator
 } from "./columnFilterLogic";
 // Data · tablas…
+export { KapiFilterTable, DEFAULT_FILTER_TABLE_LABELS } from "./KapiFilterTable";
+export type {
+  KapiFilterTableExtraFilters,
+  KapiFilterTableLabels,
+  KapiFilterTableProps
+} from "./KapiFilterTable";
+export { applyFilterTableQuery, filterTableOptions } from "./filterTableLogic";
+export type { KapiFilterTableFilter, KapiFilterTableQuery } from "./filterTableLogic";
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export {
   KapiSheet,

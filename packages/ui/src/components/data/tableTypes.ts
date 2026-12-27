@@ -599,6 +599,11 @@ export type KapiTableProps<
    */
   pagination?: KapiTablePagination | KapiTableClientPagination | undefined;
   /**
+   * Con `pagination={{ mode: "client" }}` y filtros que resuelve la app: un texto que los identifica. Al
+   * cambiar, la tabla vuelve a la página 1, como con su propio filtro.
+   */
+  resetPageKey?: string | undefined;
+  /**
    * Ofrece extender la selección al dataset completo (modelo Gmail): con todo lo que la tabla tiene
    * seleccionado y más filas afuera, aparece una franja «Seleccionaste las 10 de esta página» con la
    * acción «Seleccionar las 1.234 del total». Aceptar es un modo, no una lista de ids: la tabla sólo
