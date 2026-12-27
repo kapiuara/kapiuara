@@ -1,5 +1,4 @@
 /* La búsqueda y los filtros de `KapiFilterTable`, sin DOM. */
-import type { ReactNode } from "react";
 import type { KapiSelectOption } from "../inputs/selectLogic";
 import { filterTerms, readCell, rowMatchesFilter } from "./tableLogic";
 
@@ -11,14 +10,12 @@ export type KapiFilterTableQuery = {
 
 export const EMPTY_FILTER_TABLE_QUERY: KapiFilterTableQuery = { search: "", filters: {} };
 
-/** Un filtro de una sola elección. */
-export type KapiFilterTableFilter<T> = {
+/** Un filtro de una sola elección, sin su ícono: un tipo de React acá sacaría este módulo de `/logic`. */
+export type FilterTableChoice<T> = {
   /** Clave en `query.filters`. Sin `value`, también el campo de la fila que se compara. */
   id: string;
   /** Rótulo del filtro («Sede»). */
   label: string;
-  /** Ícono delante del rótulo (lucide-react). */
-  icon?: ReactNode;
   /** Valor de la fila; con una lista, la fila pasa si tiene el elegido. Vacío no suma opción. */
   value?: ((row: T) => string | number | readonly string[] | null | undefined) | undefined;
   /**
@@ -32,7 +29,7 @@ export type KapiFilterTableFilter<T> = {
   secondary?: boolean | undefined;
 };
 
-type RowFilter<T> = Pick<KapiFilterTableFilter<T>, "id" | "value">;
+type RowFilter<T> = Pick<FilterTableChoice<T>, "id" | "value">;
 
 const filterValues = <T>(row: T, filter: RowFilter<T>): string[] => {
   const raw = filter.value ? filter.value(row) : readCell(row, filter.id);
@@ -73,7 +70,7 @@ export const setQueryFilter = (
  */
 export const filterTableOptions = <T>(
   rows: readonly T[],
-  filter: KapiFilterTableFilter<T>,
+  filter: FilterTableChoice<T>,
   chosen?: string,
   locale?: string
 ): KapiSelectOption[] => {

@@ -16,7 +16,7 @@ import {
   filterTableOptions,
   isQueryActive,
   setQueryFilter,
-  type KapiFilterTableFilter,
+  type FilterTableChoice,
   type KapiFilterTableQuery
 } from "./filterTableLogic";
 import { KapiTable } from "./KapiTable";
@@ -39,6 +39,12 @@ export const DEFAULT_FILTER_TABLE_LABELS: KapiFilterTableLabels = {
   all: "Todas",
   noMatches: "Nada coincide con la búsqueda o los filtros",
   results: (count) => (count === 1 ? "1 resultado" : `${count} resultados`)
+};
+
+/** Un filtro de una sola elección. */
+export type KapiFilterTableFilter<T> = FilterTableChoice<T> & {
+  /** Ícono delante del rótulo (lucide-react). */
+  icon?: ReactNode;
 };
 
 /** Filtros propios de la app en la misma barra (un rango de fechas, un catálogo que busca en la API). */

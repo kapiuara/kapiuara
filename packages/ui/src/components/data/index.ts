@@ -70,12 +70,13 @@ export type {
 // Data · tablas…
 export { KapiFilterTable, DEFAULT_FILTER_TABLE_LABELS } from "./KapiFilterTable";
 export type {
+  KapiFilterTableFilter,
   KapiFilterTableExtraFilters,
   KapiFilterTableLabels,
   KapiFilterTableProps
 } from "./KapiFilterTable";
 export { applyFilterTableQuery, filterTableOptions } from "./filterTableLogic";
-export type { KapiFilterTableFilter, KapiFilterTableQuery } from "./filterTableLogic";
+export type { KapiFilterTableQuery } from "./filterTableLogic";
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export {
   KapiSheet,

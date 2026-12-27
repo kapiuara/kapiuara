@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiFilterTable } from "./KapiFilterTable";
-import type { KapiFilterTableFilter, KapiFilterTableQuery } from "./filterTableLogic";
+import type { KapiFilterTableQuery } from "./filterTableLogic";
+import type { KapiFilterTableFilter } from "./KapiFilterTable";
 
 type Row = { id: number; name: string; site: string };
 const ROWS: Row[] = ["Ana Rossi", "Ana Pérez", "Luis Díaz", "Eva Paz", "Hugo Sosa"].map((name, i) => ({
