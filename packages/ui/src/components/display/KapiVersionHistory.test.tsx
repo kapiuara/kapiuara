@@ -140,6 +140,17 @@ describe("KapiVersionHistory · compare", () => {
       expect(within(dialog).getByRole("region", { name: "Diferencias" })).toHaveTextContent("Agregada:dos")
     );
   });
+
+  it("a side that leaves the list while comparing keeps its name and its text", async () => {
+    const { user, rerender } = renderKapi(<History />);
+    await user.click(button("Comparar Versión 1"));
+    const { dialog, before, after } = await sides();
+    await within(dialog).findByRole("region", { name: "Diferencias" });
+    rerender(<History versions={VERSIONS.slice(1)} currentId="v2" />);
+    expect(before.closest(".kapisel")).toHaveTextContent("Versión 1");
+    expect(after.closest(".kapisel")).toHaveTextContent("Versión 3");
+    expect(within(dialog).getByRole("region", { name: "Diferencias" })).toHaveTextContent("Agregada:tres");
+  });
 });
 
 describe("KapiVersionHistory · restore", () => {

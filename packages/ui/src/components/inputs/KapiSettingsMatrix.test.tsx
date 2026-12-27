@@ -395,6 +395,35 @@ describe("KapiSettingsMatrix · custom cell", () => {
     await user.click(screen.getByRole("button", { name: "Tarea asignada, Campanita" }));
     expect(onChange).toHaveBeenCalledTimes(1);
   });
+
+  it("says why it is off, like the switch of the other cells", () => {
+    renderKapi(
+      <KapiSettingsMatrix
+        rows={[
+          { id: "ready", label: "Pedido listo" },
+          { id: "late", label: "Demorado", locked: true, lockedReason: "Lo exige la norma" },
+          { id: "news", label: "Novedades", hasSwitch: true }
+        ]}
+        columns={[{ id: "sms", label: "SMS", description: "Sin saldo", disabled: true }]}
+        defaultValue={{}}
+        saving={[{ rowId: "ready", columnId: "sms" }]}
+        renderCell={(c) => <input {...c.controlProps} />}
+      />
+    );
+    const of = (name: string) => screen.getByRole("textbox", { name });
+    expect(of("Pedido listo, SMS")).toHaveAccessibleDescription("Sin saldo Guardando");
+    expect(of("Demorado, SMS")).toHaveAccessibleDescription("Lo exige la norma Sin saldo");
+    expect(of("Novedades, SMS")).toHaveAccessibleDescription(/ Sin saldo$/);
+  });
+
+  it("without a reason, it has no description", () => {
+    renderKapi(
+      <Matrix renderCell={(c) => (c.row.id === "ready" ? <input {...c.controlProps} /> : undefined)} />
+    );
+    expect(screen.getByRole("textbox", { name: "Pedido listo, Campanita" })).not.toHaveAttribute(
+      "aria-describedby"
+    );
+  });
 });
 
 /* jsdom does not lay out: the rules are checked in the source and the result in a real browser. */

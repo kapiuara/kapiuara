@@ -521,7 +521,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom… Las que no entran pasan a un botón «Más ▾» al final, y la activa siempre queda en la fila; con `wrap` bajan de renglón, y con `overflow="scroll"` la tira scrollea de costado con un botón de chevrón en cada borde con más pestañas (ver «Pestañas que no entran: `overflow`»).
 - **`KapiEdgeTab`** — Marcador anclado al borde de la ventana, siempre visible. `side` lógico (`start`/`end`), resuelto por el CSS con `inset-inline-*`. No se desplaza en hover: lo prohíbe el invariante de `motionLifts.test.ts`; cambia la sombra.
 - **`KapiToc`** — Índice de la página con seguimiento del scroll. Un solo juego de listeners (`onViewportChange`), no un observer por título; `activeId` lo deja controlado para que mande el router. `sticky` lo pega a `offset` px del borde con scroll propio si es largo; con puntero grueso cada enlace llega a `--kapi-tap`.
-- **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
+- **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante. Con `searchable`, un buscador arriba.
 - **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal). En un contenedor angosto (menos de 560px en horizontal, por container query; el celular en vertical) la lista de pasos se reemplaza por una cabecera compacta: «Paso 2 de 6 · Datos personales» y una barra de avance. La plantilla sale de `labels.stepOf` (`"Paso {current} de {total}"`).
 - **`KapiPrevNext`** — Enlaces a la página anterior y la siguiente al pie de un documento, con el título de cada una.
 
@@ -591,7 +591,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiStack`** — Pila vertical (flex column). `as` dibuja otro contenedor: `as="ul"` es una lista con el espaciado de la pila. `minHeight` reserva un alto mínimo (gana sobre el `min-height: 0` de `fill`).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 - **`KapiSplitFallback`** — Lo que se muestra dentro del contenido de un `KapiSplit` cuando la columna lateral se apiló (el botón «Filtros» que la abre).
-- **`KapiToolbar`** — Fila de controles (`role="toolbar"`); con `floating`, una píldora encima de lo que controla.
+- **`KapiToolbar`** — Fila de controles (`role="toolbar"`); con `floating`, una píldora encima de lo que controla; con `sticky`, queda fija arriba al scrollear.
 - **`KapiToolbarSeparator`** — Línea vertical entre grupos de una `KapiToolbar`.
 - **`KapiVisible`** — Muestra u oculta algo según el ancho (`below`/`above` un breakpoint) o en papel (`print="only"`/`"hide"`), sin CSS en la app.
 
@@ -620,7 +620,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
 - **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide. `break="all"` parte una URL o un hash en cualquier carácter (en una celda de tabla, donde `overflow-wrap` no baja el ancho mínimo); `break="word"` sólo la palabra que no entra. `mono` lo pasa a la familia monoespaciada sin el fondo ni el recuadro de `as="code"` (una cita normativa, un hash). `keepLineBreaks` respeta los saltos de línea del texto (`white-space: pre-line`), para un texto publicado con sus renglones. `leading` toma el interlineado de la escala `--kapi-lh-*`: `tight`, `normal`, `relaxed` o `loose` (1.8, la lectura larga de un texto normativo).
-- **`KapiTimeline`** — Línea de tiempo vertical (historial).
+- **`KapiTimeline`** — Línea de tiempo vertical (historial). Si la lista puede cambiar por arriba, pasale `id` a cada ítem: así no se vuelven a crear los que ya estaban.
 - **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla. `as` (`"p"`, `"div"`, `"span"`, `"legend"`) da el aspecto de título a algo que no es un encabezado. `size="5xl"` (36px, `--kapi-fs-5xl`) es el tamaño de exhibición de una portada; ningún nivel lo trae por defecto.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 - **`KapiVisuallyHidden`** — Texto que sólo recibe quien usa un lector de pantalla. No es esconderlo: `display: none` y `visibility: hidden` lo sacan también del árbol de accesibilidad, así que nadie lo recibe; esto lo recorta a un píxel y lo deja en el árbol. Para lo contrario —decoración que el lector NO debe anunciar— va `aria-hidden`, no esto.
@@ -2493,7 +2493,8 @@ su nombre accesible y la bajada y el estado su descripción.
   la fila y no la deja tocar.
 - `searchable` suma un buscador que filtra por título y bajada (o `searchText`) en todos los grupos,
   sin distinguir acentos ni mayúsculas, y avisa `labels.noResults` si no queda nada (clave
-  `actionList` del locale). Para listas cortas no hace falta.
+  `actionList` del locale). Para listas cortas no hace falta. `autoFocusSearch` lo abre
+  con el foco, para una lista dentro de un panel o un diálogo.
 - Para accesos que se ven como tarjetas sueltas en una grilla va `KapiAccessCard`.
 
 ## Árbol de navegación: `wrap`, `guides`, `strongRoots` y `markSelected`
@@ -2506,6 +2507,8 @@ su nombre accesible y la bajada y el estado su descripción.
 - `guides` dibuja una línea por grupo bajo el chevron del padre. No aplica con `virtual` (lista plana).
 - `strongRoots` pone el primer nivel en seminegrita y tinta plena; el nodo seleccionado conserva su estilo.
 - `markSelected` suma una barra primaria al inicio del resaltado del seleccionado.
+- `searchable` pone un buscador arriba: deja lo que coincide con sus ancestros abiertos, y al borrarlo vuelve lo que
+  estaba abierto. Busca en el `label` de los nodos ya cargados; con `loadChildren`, los que faltan no aparecen.
 - Con puntero grueso las filas ya miden `--kapi-tap` (44px): no hace falta subirlas desde la app.
 
 Son clases modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`, `--mark-selected`): no hace falta
@@ -2888,7 +2891,8 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 - **Grupos:** el `group` de la fila es un id de `groups`, que da título y orden; sin `groups`, es el título. Las filas
   sin grupo van primero.
 - **Celda propia:** `renderCell` recibe `{ row, column, value, onChange, saving, controlProps }`. `controlProps` trae el
-  `aria-label` («Pedido listo, Correo») y `disabled`. Si devuelve `undefined`, queda el interruptor, que
+  `aria-label` («Pedido listo, Correo»), `disabled` y, si hay algo que explicar (fila bloqueada, guardando), el
+  `aria-describedby`. Si devuelve `undefined`, queda el interruptor, que
   escribe `true` o `false`: con valores que no son booleanos, dibuja todas las celdas. El tipo de la celda sale de
   `value` o `defaultValue`.
 
@@ -3198,6 +3202,9 @@ PDF). Para la barra de una tabla están las props `toolbar` y `toolbarActions` d
   <KapiIconButton aria-label="Descargar" icon={<Download />} />
 </KapiToolbar>
 ```
+
+En un editor largo, `sticky` la deja fija arriba de lo que scrollea, con el fondo de la página. Si ya hay algo
+fijo encima, bajala con `--kapi-toolbar-top`.
 
 ### Disparador de búsqueda: `KapiSearchTrigger`
 

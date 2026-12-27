@@ -24,4 +24,11 @@ describe("KapiToolbar", () => {
     );
     expect(screen.getByRole("toolbar")).toHaveClass("kapi-toolbar", "kapi-toolbar--floating");
   });
+
+  it("`sticky` la fija arriba, y sin ella no lleva la clase", () => {
+    const { rerender } = renderKapi(<KapiToolbar aria-label="Editor" />);
+    expect(screen.getByRole("toolbar")).not.toHaveClass("kapi-toolbar--sticky");
+    rerender(<KapiToolbar aria-label="Editor" sticky />);
+    expect(screen.getByRole("toolbar")).toHaveClass("kapi-toolbar", "kapi-toolbar--sticky");
+  });
 });

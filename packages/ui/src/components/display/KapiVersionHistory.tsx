@@ -247,18 +247,24 @@ const CompareBody = <Id extends string>({
   versions,
   currentId
 }: BodyProps<Id> & { versions: readonly KapiVersion<Id>[]; currentId: Id | undefined }) => {
-  const [pair, setPair] = useState(() =>
-    comparedPair(
+  // Se guardan las versiones y no sus ids: una elegida puede salir de la lista mientras se compara.
+  const [pair, setPair] = useState(() => {
+    const ids = comparedPair(
       versions.map((v) => v.id),
       version.id,
       currentId
-    )
+    );
+    const find = (id: Id) => versions.find((v) => v.id === id) ?? version;
+    return { before: find(ids.before), after: find(ids.after) };
+  });
+  const shown = (v: KapiVersion<Id>) => versions.find(({ id }) => id === v.id) ?? v;
+  const before = useVersionText(shown(pair.before), loadText);
+  const after = useVersionText(shown(pair.after), loadText);
+  const gone = [pair.before, pair.after].filter(
+    (v, index, both) =>
+      !versions.some(({ id }) => id === v.id) && both.findIndex(({ id }) => id === v.id) === index
   );
-  // Una elegida puede salir de la lista mientras se compara.
-  const find = (id: Id) => versions.find((v) => v.id === id) ?? version;
-  const before = useVersionText(find(pair.before), loadText);
-  const after = useVersionText(find(pair.after), loadText);
-  const options = versions.map((v) => ({
+  const options = [...versions, ...gone].map((v) => ({
     value: v.id,
     label: v.id === currentId ? `${v.label} (${labels.current})` : v.label
   }));
@@ -266,8 +272,11 @@ const CompareBody = <Id extends string>({
     <KapiSelect
       label={labels[key]}
       options={options}
-      value={pair[key]}
-      onChange={(id) => id !== null && setPair({ ...pair, [key]: id as Id })}
+      value={pair[key].id}
+      onChange={(id) => {
+        const chosen = [...versions, ...gone].find((v) => v.id === id);
+        if (chosen) setPair({ ...pair, [key]: chosen });
+      }}
     />
   );
   return (
@@ -319,7 +328,7 @@ export function KapiVersionHistory<Id extends string = string>({
   const now = nowProp ?? new Date();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const rootRefs = useMergedRefs(rootRef, ref);
-  // Una versión nueva corre las filas y vuelve a crear sus botones: el foco sigue en el mismo, por nombre.
+  // Si la app cambia una versión por otra equivalente se vuelven a crear sus botones: el foco sigue por nombre.
   const focused = useRef<{ el: HTMLElement; name: string } | null>(null);
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -468,6 +477,7 @@ export function KapiVersionHistory<Id extends string = string>({
     const isCurrent = version.id === currentId;
     const canRestore = onRestore !== undefined && !isCurrent;
     return {
+      id: version.id,
       tone: isCurrent ? ("primary" as const) : ("muted" as const),
       text: (
         <span {...part("title")} data-menu-index={index}>
@@ -480,8 +490,7 @@ export function KapiVersionHistory<Id extends string = string>({
         </span>
       ),
       date: (
-        // La línea de tiempo numera sus filas: sin clave propia, un botón enfocado pasaría a otra versión.
-        <div key={version.id} data-version={version.id}>
+        <div data-version={version.id}>
           <div {...part("meta")}>{meta(version)}</div>
           {present(version.note) && <div {...part("note")}>{version.note}</div>}
           {(loadText !== undefined || canRestore) && (

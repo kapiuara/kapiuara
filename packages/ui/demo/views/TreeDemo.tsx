@@ -223,6 +223,7 @@ export const TreeDemo = () => {
           <KapiTree
             aria-label="Sedes y oficinas"
             nodes={BIG_TREE}
+            searchable
             defaultExpandedIds={BIG_TREE_OPEN}
             virtual
             maxHeight={320}

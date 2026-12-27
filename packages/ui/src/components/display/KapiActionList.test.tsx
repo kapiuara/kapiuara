@@ -85,4 +85,12 @@ describe("KapiActionList", () => {
     );
     expect(screen.getByRole("searchbox", { name: "Search actions" })).toBeInTheDocument();
   });
+
+  it("`autoFocusSearch` starts in the search field; without it nothing takes the focus", () => {
+    const { unmount } = renderKapi(<KapiActionList groups={GROUPS} searchable />);
+    expect(document.body).toHaveFocus();
+    unmount();
+    renderKapi(<KapiActionList groups={GROUPS} searchable autoFocusSearch />);
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+  });
 });

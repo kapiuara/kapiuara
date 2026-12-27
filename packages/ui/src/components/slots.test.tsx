@@ -894,6 +894,20 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
               classNames={m}
             />
           )
+        },
+        {
+          // El buscador, y el aviso de que nada coincide.
+          ui: (
+            <KapiTree
+              aria-label="Unidades"
+              nodes={[{ id: "fac", label: "Facultades" }]}
+              searchable
+              classNames={m}
+            />
+          ),
+          after: async ({ user, container }) => {
+            await user.type(within(container).getByRole("searchbox"), "zzz");
+          }
         }
       ]
     };

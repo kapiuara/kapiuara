@@ -100,6 +100,8 @@ export type KapiBlockEditorLabels = {
   /** También el texto a la vista junto a «Deshacer». */
   removed: (block: string) => string;
   restored: (block: string) => string;
+  /** Un error que llegó mientras se escribía en otro lado: dice en qué bloque está. */
+  errorIn: (block: string, message: string) => string;
   /** Por qué no se puede agregar. */
   limit: (max: number) => string;
   empty: string;
@@ -124,6 +126,7 @@ export const DEFAULT_BLOCK_EDITOR_LABELS: KapiBlockEditorLabels = {
   moved: (type, place, total) => `${type}: lugar ${place} de ${total}`,
   removed: (block) => `Se quitó ${block}`,
   restored: (block) => `Se recuperó ${block}`,
+  errorIn: (block, message) => `${block}: ${message}`,
   limit: (max) => `Llegaste al máximo de ${max} bloques`,
   empty: "Todavía no hay bloques",
   emptyHint: "Agrega el primero para empezar."
@@ -257,7 +260,7 @@ export function KapiBlockEditor<B extends KapiBlock>({
     const { message } = errors.find(({ blockId }) => blockId === id)!;
     // Una validación que tarda llega mientras se escribe en otro lado: mover el foco partiría el texto.
     if (active?.matches(TEXT_FIELD)) {
-      say(message);
+      say(tx.errorIn(tx.block(labelOf(block), value.indexOf(block) + 1), message));
       return;
     }
     request({

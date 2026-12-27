@@ -98,4 +98,14 @@ describe("KapiTimeline · link, ícono y marcador propio", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("con `id`, un ítem nuevo arriba no vuelve a crear los que ya estaban", () => {
+    const old = { id: "v1", text: "Iniciado", date: <input aria-label="Nota" /> };
+    const { getByLabelText, rerender } = renderKapi(<KapiTimeline items={[old]} />);
+    const input = getByLabelText("Nota");
+    input.focus();
+    rerender(<KapiTimeline items={[{ id: "v2", text: "Firmado" }, old]} />);
+    expect(getByLabelText("Nota")).toBe(input);
+    expect(input).toHaveFocus();
+  });
 });
