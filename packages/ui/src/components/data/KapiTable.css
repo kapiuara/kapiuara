@@ -1036,6 +1036,25 @@
   .kapi .kapi-table-shell--cards .kapi-cardsort {
     display: flex;
   }
+  /* En el renglón de las herramientas (`cardTools`): la casilla al principio y el orden antes de los
+     botones. Con orden elegido el select toma lo que queda; su rótulo sale, el nombre lo lleva él. */
+  .kapi .kapi-table-shell--cards > .kapi-tabletools > .kapi-cardsort {
+    flex: 1 1 8rem;
+    padding: 0;
+  }
+  .kapi .kapi-table-shell--cards > .kapi-tabletools > .kapi-cardsort.is-idle {
+    flex: none;
+  }
+  .kapi .kapi-table-shell--cards > .kapi-tabletools > .kapi-cardsort:not(.is-idle) > .kapi-cardsort__label {
+    display: none;
+  }
+  .kapi .kapi-table-shell--cards > .kapi-tabletools > .kapi-cardselect {
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: auto;
+    margin-inline-end: auto;
+  }
   /* Dentro de un `KapiCard flush` nada separaba las tarjetas del borde: el «Ordenar» y cada fila
      tocaban el contorno. El shell `card` ya trae ese aire; acá lo toman sus hijos (el shell es el
      contenedor de la query y no puede estilarse a sí mismo). */
@@ -1258,6 +1277,19 @@
       flex: 1 1 0;
       justify-content: flex-start;
       text-align: start !important;
+    }
+    /* Con ⋯ o casilla y sin título, el primer dato comparte ese renglón con su rótulo: si no, quedaban
+       solos en un renglón vacío arriba de la tarjeta. */
+    .kapi-table2
+      tbody
+      tr:has(> :is(td.kapi-actcol, td.kapi-cbcol)):not(:has(> td.kapi-cardhead))
+      > td:nth-child(1 of [data-col]):not(
+        :has(> :is(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn)):not(
+          :has(> :not(.kapi-btn:not(.kapi-btn--link), .kapi-menubtn))
+        )
+      ) {
+      order: -2;
+      flex: 1 1 0;
     }
     /* La cabecera es el título de la tarjeta: sin el «COLUMNA» de los campos (le comía ~76px). */
     .kapi-table2 tbody tr td.kapi-cardhead[data-label]::before {

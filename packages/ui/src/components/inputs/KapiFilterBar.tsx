@@ -676,7 +676,14 @@ export function KapiFilterBar({
           FILTER_BAR_SLOTS,
           "root",
           classNames,
-          [className, "kapi-filterbar--grid", open && "is-open"].filter(Boolean).join(" ")
+          [
+            className,
+            "kapi-filterbar--grid",
+            open && "is-open",
+            search == null && "kapi-filterbar--no-search"
+          ]
+            .filter(Boolean)
+            .join(" ")
         )}
       >
         <div {...slot(FILTER_BAR_SLOTS, "main", classNames)}>
@@ -739,6 +746,7 @@ export function KapiFilterBar({
         [
           className,
           open && "is-open",
+          search == null && "kapi-filterbar--no-search",
           !hasPanel && "kapi-filterbar--no-more",
           tight && "kapi-filterbar--tight",
           wrap && "kapi-filterbar--wrap"

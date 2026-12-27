@@ -170,7 +170,7 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   scrollRoot?: Element | null | undefined;
   /**
    * Se adapta al ancho de su contenedor (container queries, `container: kapi-pageheader`): bajo
-   * 560px las acciones pasan debajo del título y el título se achica. Default `true`.
+   * 560px las acciones pasan arriba del título (al lado de `back`, si hay) y el título se achica. Default `true`.
    */
   responsive?: boolean | undefined;
 };

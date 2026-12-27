@@ -78,6 +78,8 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   onPinnedChange: (next: KapiTableColumnPinning) => void;
   /** Lugar de herramientas de un `KapiFilterBar` vecino: con él, la barra se dibuja ahí (portal). */
   dock?: HTMLElement | null | undefined;
+  /** En tarjetas, el «seleccionar todo» y el orden: comparten el renglón de las herramientas. */
+  cardTools?: ReactNode;
 };
 
 /* `null`, `undefined` y los booleanos no dibujan nada en React, así que tampoco abren la zona de
@@ -115,7 +117,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   pinned,
   onPinnedChange,
   classNames,
-  dock
+  dock,
+  cardTools
 }: KapiTableToolbarProps<T, K>) {
   /* ---- panel "Columnas": buscador común a las listas, foco al abrir y al cerrar ---- */
   const [toggleOpen, setToggleOpen] = useState(false);
@@ -198,7 +201,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
     !refresh &&
     !onExportCsv &&
     !onExportXlsx &&
-    !columnMenu
+    !columnMenu &&
+    !hasContent(cardTools)
   )
     return null;
 
@@ -216,6 +220,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
           labels={text}
         />
       )}
+      {cardTools}
       {content}
       {toolbarActions?.map((action) => (
         <ToolbarAction

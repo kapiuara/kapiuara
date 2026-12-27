@@ -12,6 +12,13 @@ import { FILTER_BAR_PHONE_QUERY, KapiFilterBar } from "./KapiFilterBar";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
 
 describe("KapiFilterBar", () => {
+  it("without a search the phone button keeps its word", () => {
+    const { container, rerender } = render(<KapiFilterBar>x</KapiFilterBar>);
+    expect(container.querySelector(".kapi-filterbar")).toHaveClass("kapi-filterbar--no-search");
+    rerender(<KapiFilterBar search={<input aria-label="Buscar" />}>x</KapiFilterBar>);
+    expect(container.querySelector(".kapi-filterbar")).not.toHaveClass("kapi-filterbar--no-search");
+  });
+
   it("is a labelled group with the primary filters in view and the rest behind a toggle", async () => {
     render(
       <KapiFilterBar more={<button type="button">Folio</button>}>

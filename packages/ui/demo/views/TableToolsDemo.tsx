@@ -541,6 +541,14 @@ export const TableToolsDemo = () => {
                 defaultValue="todos"
                 options={[{ value: "todos", label: "Todos los turnos" }]}
               />
+              <KapiSegmented
+                aria-label="Mesas"
+                defaultValue="todas"
+                items={[
+                  { id: "todas", label: "Todas" },
+                  { id: "mias", label: "Mías" }
+                ]}
+              />
             </KapiFilterBar>
           </DemoCard>
           <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">
