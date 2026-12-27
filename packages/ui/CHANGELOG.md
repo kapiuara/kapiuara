@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.69.1 — 2026-12-27
+
+### Arreglado
+
+- **`KapiDatePicker` y `KapiDateRangePicker`:** al salir con Tab de un texto que no se acepta, el calendario se cierra y deja ver el motivo. Con un texto válido Tab sigue llevando al calendario.
+
 ## 2.69.0 — 2026-12-27
 
 ### Agregado

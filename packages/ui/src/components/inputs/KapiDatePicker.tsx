@@ -386,13 +386,13 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
     setText(formatValue(sel, mode, pattern));
   };
 
-  // Al salir del campo y con Enter, que envía el formulario sin sacar el foco.
-  const confirmText = () => {
+  // Al salir del campo y con Enter, que envía el formulario sin sacar el foco. Devuelve si el texto se aceptó.
+  const confirmText = (): boolean => {
     // Sin tocar no hay nada que aceptar: un valor guardado fuera de `min`/`max` no es un error de quien pasa.
-    if (!rejection.held && text === formatValue(sel, mode, pattern)) return;
+    if (!rejection.held && text === formatValue(sel, mode, pattern)) return true;
     if (!text.trim()) {
       if (sel) commit(null);
-      return;
+      return true;
     }
     const parsed = parseText(text, mode, sel, new Date(), pattern);
     // Fuera de `min`/`max` vale como inválida. En "time" no hay día que comparar.
@@ -403,11 +403,12 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
       rejection.reject(text, reason);
       // Se vuelve a mirar en cada salida (`min`/`max` pueden cambiar), pero se avisa una vez por texto.
       if (!rejection.held) onInputReject?.(text, reason);
-    } else {
-      if (d && sel && d.getTime() === sel.getTime()) restore();
-      else commit(d);
-      if (d) setView(d);
+      return false;
     }
+    if (d && sel && d.getTime() === sel.getTime()) restore();
+    else commit(d);
+    if (d) setView(d);
+    return true;
   };
 
   const pickDay = (date: Date) => {
@@ -487,7 +488,7 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
             setText(maskInput(e.target.value, mode, pattern));
           }}
           onFocus={readOnly ? undefined : openFromFocus}
-          onBlur={confirmText}
+          onBlur={() => void confirmText()}
           onKeyDown={(e) => {
             // Con el calendario abierto, Escape es de esta capa: no llega al modal que la contiene.
             // Con un texto sin aceptar también: descarta el texto y no cierra el modal.
@@ -498,6 +499,8 @@ const KapiDatePickerBase = (props: KapiDatePickerProps) => {
               if (rejection.held) restore();
             }
             if (e.key === "Enter" && !readOnly) confirmText();
+            // Tab pasa por el botón del campo, con el calendario abierto; con un texto rechazado taparía el motivo.
+            if (e.key === "Tab" && open && !confirmText()) setOpen(false);
             if (e.key === "ArrowDown" && showCal && !readOnly) {
               e.preventDefault();
               openFromKeyboard();
