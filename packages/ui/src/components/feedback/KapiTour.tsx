@@ -146,7 +146,7 @@ export const KapiTour = ({
       setBox(null);
       return undefined;
     }
-    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    el.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     const upd = () => setBox(highlightBox(el.getBoundingClientRect()));
     upd();
     const view = winOf(el);

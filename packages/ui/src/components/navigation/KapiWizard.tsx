@@ -294,7 +294,7 @@ export const KapiWizard = <Id extends string = string>({
     const target = titleRef.current ?? paneRef.current;
     if (!target) return;
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion(target) ? "auto" : "smooth" });
+    target.scrollIntoView?.({ block: "nearest", behavior: prefersReducedMotion(target) ? "auto" : "smooth" });
   }, [stepKey, focusOnStepChange]);
 
   if (!current) return null;
