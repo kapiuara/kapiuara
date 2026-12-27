@@ -11,6 +11,8 @@ it("a flex column keeps its `minWidth`; without flex it is only for resizing", (
   expect(box({ flex: true }).minWidth).toBeUndefined();
   expect(box({ minWidth: 220 }).minWidth).toBeUndefined();
   expect(box({ width: 100, minWidth: 60 }).minWidth).toBe(100);
+  expect(box({ flex: true, width: 100, minWidth: 220 }).minWidth).toBe(220);
+  expect(box({ flex: true, width: 300, minWidth: 220 }).minWidth).toBe(300);
 });
 
 it("a resized width wins", () => {

@@ -31,8 +31,8 @@ export const tabIntoCalendar = (
 };
 
 /**
- * Contra qué se ubica el calendario: el campo y, si está mal, también su mensaje de abajo, para no taparlo. El
- * mensaje cuenta sólo al abrir: si aparece con el calendario abierto, moverlo haría errar el clic en un día.
+ * Contra qué se ubica el calendario: el campo y, si está mal, también su mensaje de abajo, para no taparlo. Que el
+ * mensaje aparezca no lo reubica (no se observa el campo): moverlo haría errar el clic en un día.
  */
 const popAnchor = (field: HTMLElement | null): KapiPopoverRect | null => {
   if (!field) return null;

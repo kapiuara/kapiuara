@@ -111,3 +111,26 @@ test("con error, el calendario no tapa el mensaje", async ({ page }) => {
   if (!text || !box) throw new Error("sin caja");
   expect(box.y >= text.y + text.height || box.y + box.height <= text.y).toBe(true);
 });
+
+test("elegir un día después de escribir algo que no es una fecha no erra el clic", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openRoute(page, { group: "overlays", section: "popovers" }, "light");
+  const input = page.getByRole("textbox", { name: "Fecha de Álgebra" });
+  await input.scrollIntoViewIfNeeded();
+  await input.click();
+  await input.fill("45132026");
+  const pop = page.locator(".kapi-dp__pop");
+  await expectWhole(page, pop);
+  const day = await pop.locator(".kapi-dp__day", { hasText: /^15$/ }).boundingBox();
+  const before = await pop.boundingBox();
+  if (!day) throw new Error("sin caja");
+  await page.mouse.move(day.x + day.width / 2, day.y + day.height / 2);
+  // Apretar saca el foco del campo: ahí aparece el motivo, antes de soltar.
+  await page.mouse.down();
+  await expect(page.locator(".kapi-dp__reason")).toBeVisible();
+  await page.waitForTimeout(100);
+  expect(await pop.boundingBox()).toEqual(before);
+  await page.mouse.up();
+  await expect(input).toHaveValue(/^15\/\d\d\/\d{4}$/);
+  await expect(page.locator(".kapi-dp__reason")).toHaveCount(0);
+});
