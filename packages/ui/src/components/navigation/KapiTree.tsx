@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
-import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronRight, MoreHorizontal, Search } from "lucide-react";
 import {
   flattenVisible,
   isExpandable,
@@ -21,6 +21,7 @@ import {
   needsChildren,
   TREE_KEYS,
   resolveTabStop,
+  searchTree,
   toggleSelectedId,
   moveSibling,
   treeKeyAction,
@@ -45,6 +46,8 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiAsyncResourceContext } from "../../hooks/useAsyncResource";
 import { KapiButton } from "../inputs/KapiButton";
+import { KapiInput } from "../inputs/KapiInput";
+import { foldSearchText } from "../groupSearchLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 
@@ -64,6 +67,11 @@ export type KapiTreeLabels = {
   rename: string;
   /** Nombre accesible del botón de acciones de un nodo. `{label}` es el nombre del nodo. */
   actions: string;
+  /** Nombre accesible del buscador (`searchable`). */
+  search: string;
+  searchPlaceholder: string;
+  /** Lo que se ve y se anuncia cuando nada coincide. */
+  noResults: string;
 };
 
 export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
@@ -72,7 +80,10 @@ export const DEFAULT_TREE_LABELS: KapiTreeLabels = {
   retry: "Reintentar",
   moved: "{label}: posición {n} de {total}",
   rename: "Nuevo nombre",
-  actions: "Acciones de {label}"
+  actions: "Acciones de {label}",
+  search: "Buscar",
+  searchPlaceholder: "Buscar…",
+  noResults: "Ningún elemento coincide."
 };
 
 /**
@@ -146,6 +157,12 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
    */
   renderLabel?: ((node: KapiTreeNode<T, Id>) => ReactNode) | undefined;
+  /**
+   * Buscador arriba del árbol: deja los nodos cuyo `label` coincide, sin distinguir acentos ni mayúsculas, con
+   * sus ancestros abiertos. Al borrarlo vuelve lo que estaba abierto: lo que se abre o se cierra buscando no
+   * llama a `onExpandedIdsChange`. Busca entre los nodos ya cargados, y mientras tanto no se reordena.
+   */
+  searchable?: boolean | undefined;
   /** Textos fijos (clave `tree`). */
   labels?: KapiLabelsOverride<KapiTreeLabels> | undefined;
   /** Ref al `<ul role="tree">`. */
@@ -206,6 +223,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   onSelectedIdsChange,
   multiple = false,
   renderLabel,
+  searchable = false,
   labels,
   virtual = false,
   maxHeight = VIRTUAL_VIEW_HEIGHT,
@@ -225,7 +243,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   type Node = KapiTreeNode<T, Id>;
   const tx = useLabels("tree", DEFAULT_TREE_LABELS, labels);
   const uid = useId();
-  const [expanded, commitExpanded] = useControllableState<readonly Id[], Id[]>(
+  const [keptExpanded, commitKept] = useControllableState<readonly Id[], Id[]>(
     expandedIds,
     () => defaultExpandedIds ?? [],
     onExpandedIdsChange
@@ -324,7 +342,23 @@ export function KapiTree<T = unknown, Id extends string = string>({
 
   // Los hijos cargados y el `loading` entran al árbol antes de aplanarlo, así el render no distingue de
   // dónde salieron (ver `withLoadedChildren`).
-  const resolved = useMemo(() => withLoadedChildren(nodes, loads), [nodes, loads]);
+  const loaded = useMemo(() => withLoadedChildren(nodes, loads), [nodes, loads]);
+  /* `searchable`: el árbol pasa a ser el filtrado, con sus propios abiertos (los que muestran cada
+     coincidencia, hasta que la persona abre o cierra uno). Los de la app no se tocan. */
+  const [query, setQuery] = useState("");
+  const [searchExpanded, setSearchExpanded] = useState<readonly Id[] | null>(null);
+  const searching = searchable && foldSearchText(query) !== "";
+  const found = useMemo(
+    () => (searching ? searchTree(loaded, query) : { nodes: loaded, openIds: [] }),
+    [loaded, query, searching]
+  );
+  const resolved = found.nodes;
+  const expanded = searching ? (searchExpanded ?? found.openIds) : keptExpanded;
+  const search = (next: string) => {
+    setQuery(next);
+    setSearchExpanded(null);
+    setMoved("");
+  };
   const visible = useMemo(() => flattenVisible(resolved, expanded), [resolved, expanded]);
   const tabStop = resolveTabStop(nodes, visible, focusId, selected);
   // Índice visible de cada nodo: los ids del DOM salen de acá (un `node.id` con espacios rompería
@@ -336,7 +370,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
 
   /** Aplica los expandidos y pide los hijos de los nodos abiertos que todavía no los tienen. */
   const setExpanded = (next: Id[], opened: Node[]) => {
-    commitExpanded(next);
+    if (searching) setSearchExpanded(next);
+    else commitKept(next);
     // `loadChildren` gana: con las dos puestas, un consumidor que está migrando dispararía dos cargas.
     opened.filter(needsChildren).forEach((n) => (loadChildren ? startLoad(n) : onExpand?.(n)));
   };
@@ -412,7 +447,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
        ninguna de las diez teclas del patrón las usa. Si no hay movimiento posible (el borde del
        nivel, un nodo deshabilitado, o nadie pidió reordenar) no se llama a `preventDefault` y el
        atajo sigue siendo de la app. */
-    if (onReorder && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    if (onReorder && !searching && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       const delta = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
       const node = delta === 0 || tabStop === null ? undefined : byId.get(tabStop)?.node;
       /* Se BUSCA sobre `resolved` y se ENTREGA sin el `loading` de la proyección: las dos cosas, y
@@ -739,10 +774,36 @@ export function KapiTree<T = unknown, Id extends string = string>({
       return index === undefined || (index >= list.start && index < list.end);
     })();
 
+  const nothing = searching && visible.length === 0;
+
   return (
     <>
+      {searchable && (
+        <div {...slot(TREE_SLOTS, "search", classNames)}>
+          <KapiInput
+            type="search"
+            size="sm"
+            aria-label={tx.search}
+            placeholder={tx.searchPlaceholder}
+            spellCheck={false}
+            startIcon={<Search />}
+            clearable
+            value={query}
+            onChange={(event) => search(event.target.value)}
+            onClear={() => search("")}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowDown" || tabStop === null) return;
+              event.preventDefault();
+              focusNode(tabStop);
+            }}
+          />
+        </div>
+      )}
+      {nothing && <p {...slot(TREE_SLOTS, "empty", classNames)}>{tx.noResults}</p>}
+      {/* Sin coincidencias se oculta y no se desmonta: la ventana de `virtual` mide este elemento. */}
       <ul
         {...rest}
+        {...(nothing ? { hidden: true } : {})}
         role="tree"
         aria-multiselectable={multiple || undefined}
         ref={virtual ? mergedRef : ref}
@@ -770,7 +831,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
           válidos de `role="tree"` son `treeitem` y `group`. `position: absolute` la saca del flujo,
           así no se vuelve un ítem del flex o del grid del consumidor. */}
       <span className="kapi-tree__sr" aria-live="polite">
-        {moved}
+        {nothing ? tx.noResults : moved}
       </span>
       {actionsAt !== null && (
         <KapiContextMenu

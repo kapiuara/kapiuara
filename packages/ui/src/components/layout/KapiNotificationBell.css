@@ -125,7 +125,7 @@
 }
 
 @media (pointer: coarse), (max-width: 768px) {
-  .kapi .kapi-bell__foot--split .kapi-bell__link {
+  .kapi :is(.kapi-bell__head, .kapi-bell__foot--split) .kapi-bell__link {
     min-height: var(--kapi-tap);
   }
 }

@@ -150,8 +150,11 @@ export type KapiSettingsMatrixCell<
   onChange: (value: Cell) => void;
   /** La celda está en `saving`: el giro ya lo dibuja la matriz. */
   saving: boolean;
-  /** Para pasar al control: su nombre («Fila, Columna») y si está deshabilitado. */
-  controlProps: { "aria-label": string; disabled: boolean };
+  /**
+   * Para pasar al control: su nombre («Fila, Columna»), si está deshabilitado y, cuando hay algo que decir
+   * (fila bloqueada o apagada, columna deshabilitada, guardando), la descripción que lo cuenta.
+   */
+  controlProps: { "aria-label": string; disabled: boolean; "aria-describedby"?: string | undefined };
 };
 
 /** Atributos nativos (`id`, `data-*`…) van al contenedor; `aria-label` y `aria-labelledby`, a la tabla. */
@@ -298,9 +301,25 @@ export const KapiSettingsMatrix = <
   const savingKeys = new Set(saving?.map((c) => cellKey(c.rowId, c.columnId)));
   const isOff = (row: Row) => row.hasSwitch === true && !enabledRows.includes(row.id as RowId);
 
+  const allRowsId = `${baseId}-all`;
+  const columnLabelId = (index: number) => `${baseId}-c${index}`;
+
+  /** Lo que explica el estado de una celda: igual en el interruptor y en una celda propia. */
+  const describedBy = (row: Row, key: string, index: number, cellSaving: boolean) => {
+    const column = columns[index]!;
+    return joinIds(
+      row.locked && `${key}-lock`,
+      isOff(row) && `${key}-off`,
+      column.disabled && present(column.description) && `${columnLabelId(index)}-desc`,
+      cellSaving && `${key}c${index}-saving`
+    );
+  };
+
   const modelOf = (
     row: KapiSettingsMatrixRow<RowId, ColId, GroupId>,
-    column: KapiSettingsMatrixColumn<ColId>
+    column: KapiSettingsMatrixColumn<ColId>,
+    key: string,
+    index: number
   ): CellModel => {
     const id = { rowId: row.id, columnId: column.id };
     const cellSaving = savingKeys.has(cellKey(row.id, column.id));
@@ -308,6 +327,7 @@ export const KapiSettingsMatrix = <
       disabled || row.locked === true || row.disabled === true || column.disabled === true || isOff(row);
     const model = { ...id, content: undefined, disabled: cellDisabled, saving: cellSaving };
     if (row.unavailable?.includes(column.id)) return { ...model, kind: "unavailable" };
+    const describedby = describedBy(row, key, index, cellSaving);
     const content = renderCell?.({
       row,
       column,
@@ -318,19 +338,20 @@ export const KapiSettingsMatrix = <
       saving: cellSaving,
       controlProps: {
         "aria-label": `${nodeText(row.label) || row.id}, ${nodeText(column.label) || column.id}`,
-        disabled: cellDisabled
+        disabled: cellDisabled,
+        ...(describedby !== undefined && { "aria-describedby": describedby })
       }
     });
     return content === undefined ? { ...model, kind: "switch" } : { ...model, kind: "custom", content };
   };
 
-  const sections = groupSettingsRows(rows, groups).map((section) => ({
+  const sections = groupSettingsRows(rows, groups).map((section, sectionIndex) => ({
     ...section,
-    rows: section.rows.map((row) => ({ row, cells: columns.map((column) => modelOf(row, column)) }))
+    rows: section.rows.map((row, rowIndex) => {
+      const key = `${baseId}-g${sectionIndex}r${rowIndex}`;
+      return { row, key, cells: columns.map((column, index) => modelOf(row, column, key, index)) };
+    })
   }));
-
-  const allRowsId = `${baseId}-all`;
-  const columnLabelId = (index: number) => `${baseId}-c${index}`;
 
   /** La casilla que abarca varias celdas; `null` si ninguna se puede llegar a cambiar. */
   const bulkBox = (
@@ -467,12 +488,7 @@ export const KapiSettingsMatrix = <
                   disabled={cell.disabled}
                   aria-disabled={cell.saving || undefined}
                   aria-labelledby={`${labelId} ${cellId}`}
-                  aria-describedby={joinIds(
-                    lockId,
-                    offId,
-                    column.disabled && heads[index]?.descriptionId,
-                    savingId
-                  )}
+                  aria-describedby={describedBy(row, key, index, cell.saving)}
                   onChange={(event) => {
                     if (!cell.saving) change([cell], event.target.checked as Cell);
                   }}
@@ -557,7 +573,7 @@ export const KapiSettingsMatrix = <
                   )}
                 </tr>
               )}
-              {section.rows.map(({ row, cells }, rowIndex) => renderRow(row, cells, `${key}r${rowIndex}`))}
+              {section.rows.map(({ row, cells, key: rowKey }) => renderRow(row, cells, rowKey))}
             </tbody>
           );
         })}

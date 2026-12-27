@@ -77,6 +77,8 @@ type KapiActionListOwnProps<Id extends string> = {
    * mayúsculas y avisa `labels.noResults` si no queda ninguna. Para listas largas.
    */
   searchable?: boolean | undefined;
+  /** El buscador empieza con el foco: para una lista que se abre a pedido (un panel, un diálogo). Sólo con `searchable`. */
+  autoFocusSearch?: boolean | undefined;
   /** Nivel de encabezado de los títulos de grupo, para el esquema de la página. @default "h3" */
   groupTitleAs?: KapiActionListTitleElement | undefined;
   /** Textos fijos (clave `actionList`: `search`, `searchPlaceholder`, `noResults`). */
@@ -125,6 +127,7 @@ export function KapiActionList<Id extends string = string>(props: KapiActionList
     groups,
     onSelect,
     searchable = false,
+    autoFocusSearch = false,
     groupTitleAs = "h3",
     labels,
     className,
@@ -153,6 +156,7 @@ export function KapiActionList<Id extends string = string>(props: KapiActionList
           aria-label={text.search}
           placeholder={text.searchPlaceholder}
           spellCheck={false}
+          autoFocus={autoFocusSearch}
           startIcon={<Search />}
           clearable
           value={query}

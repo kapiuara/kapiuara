@@ -11,6 +11,11 @@ export type KapiToolbarProps = HTMLAttributes<HTMLDivElement> & {
    * página de un visor de PDF, una imagen). Sin esto, sólo una fila de controles.
    */
   floating?: boolean | undefined;
+  /**
+   * Queda fija arriba del contenedor que scrollea, con el fondo de la página (con `floating`, el suyo). Si
+   * hay algo fijo encima, baja con `--kapi-toolbar-top`.
+   */
+  sticky?: boolean | undefined;
 };
 
 /**
@@ -27,13 +32,18 @@ export type KapiToolbarProps = HTMLAttributes<HTMLDivElement> & {
  * </KapiToolbar>
  * ```
  */
-export function KapiToolbar({ floating = false, className, ref, ...rest }: KapiToolbarProps) {
+export function KapiToolbar({ floating = false, sticky = false, className, ref, ...rest }: KapiToolbarProps) {
   return (
     <div
       {...rest}
       ref={ref}
       role="toolbar"
-      className={joinClasses("kapi-toolbar", floating && "kapi-toolbar--floating", className)}
+      className={joinClasses(
+        "kapi-toolbar",
+        floating && "kapi-toolbar--floating",
+        sticky && "kapi-toolbar--sticky",
+        className
+      )}
     />
   );
 }

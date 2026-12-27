@@ -1,5 +1,24 @@
 # Changelog — @kapiuara/ui
 
+## 2.61.0 — 2026-12-26
+
+Lo agregado no cambia nada de lo que existe. Lo que se ve o se anuncia distinto sin tocar código está en «Arreglado».
+
+### Agregado
+
+- **`KapiToolbar sticky`**: la barra queda fija arriba de lo que scrollea, con el fondo de la página. `--kapi-toolbar-top` la baja si ya hay algo fijo encima.
+- **`KapiTree searchable`**: un buscador arriba del árbol, que deja lo que coincide con sus ancestros abiertos y al borrarlo vuelve a lo que estaba abierto.
+- **`KapiActionList autoFocusSearch`**: el buscador empieza con el foco, para una lista que se abre en un panel o un diálogo.
+- **`KapiTimelineItem.id`**: con él, un ítem nuevo arriba no vuelve a crear los que ya estaban, que perdían el foco y lo escrito.
+- **`errorIn`** en los textos de `KapiBlockEditor`.
+
+### Arreglado
+
+- **`KapiBlockEditor`**: un error que llega mientras se escribe en otro lado se anuncia con su bloque («Botón, bloque 2: Falta la dirección»).
+- **`KapiVersionHistory`**: una versión que sale de la lista mientras se compara conserva su nombre y su texto; quedaba en «…».
+- **`KapiSettingsMatrix`**: `controlProps` de una celda propia trae `aria-describedby` cuando hay algo que explicar (fila bloqueada o apagada, columna deshabilitada, guardando), igual que el interruptor.
+- **`KapiNotificationBell`**: «Marcar todas como leídas» llega al alto táctil en el celular.
+
 ## 2.60.0 — 2026-12-26
 
 Lo agregado no cambia nada de lo que existe: sin `accent`, el rail queda como estaba.

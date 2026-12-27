@@ -10,6 +10,8 @@ import { defineSlots } from "../slotsLogic";
  * `toggle` es el área clickeable del chevron y `chevron` el ícono: el área es más grande que el ícono a
  * propósito, para que llegue al mínimo táctil, así que son dos cosas distintas de retocar.
  *
+ * `search` envuelve al buscador (`searchable`) y `empty` es el aviso de que nada coincide: van fuera del `<ul>`.
+ *
  * Las partes de edición (`retry`, `rename`, `actions`) sólo se dibujan cuando su prop está puesta; declararlas
  * igual es lo que deja a un consumidor ajustarlas sin esperar a que aparezcan.
  */
@@ -24,5 +26,7 @@ export const TREE_SLOTS = defineSlots("tree", {
   spinner: "kapi-tree__spinner",
   retry: "kapi-tree__retry",
   rename: "kapi-tree__rename",
-  actions: "kapi-tree__dots"
+  actions: "kapi-tree__dots",
+  search: "kapi-tree__search",
+  empty: "kapi-tree__empty"
 } as const);

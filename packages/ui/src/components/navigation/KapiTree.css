@@ -20,6 +20,18 @@
     /* El motor ancla el scroll al medir; el anclaje del navegador lo compensaría dos veces. */
     overflow-anchor: none;
   }
+  .kapi-tree[hidden] {
+    display: none;
+  }
+  .kapi-tree__search {
+    margin-block-end: var(--kapi-space-4);
+  }
+  .kapi-tree__empty {
+    margin: 0;
+    padding: var(--kapi-space-4);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-body);
+  }
   .kapi-tree__pad {
     flex: none;
   }

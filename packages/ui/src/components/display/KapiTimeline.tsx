@@ -18,6 +18,11 @@ import { TIMELINE_SLOTS } from "./timelineSlots";
 export type KapiTimelineClassNames = KapiClassNames<"timeline">;
 
 export type KapiTimelineItem = {
+  /**
+   * Identidad del ítem, única en la lista. Pasala si la lista puede cambiar por arriba o por el medio: sin
+   * ella se usa el lugar, y un ítem nuevo arriba vuelve a crear los demás (pierden el foco y lo escrito).
+   */
+  id?: string | undefined;
   /** Qué pasó. */
   text: ReactNode;
   /** Cuándo pasó; se dibuja apagado debajo del texto. */
@@ -59,7 +64,7 @@ export function KapiTimeline({ items, className, classNames, ...rest }: KapiTime
       {items.map((it, i) => {
         const look = needsToneResolver(it.tone) ? resolveTone(it.tone) : undefined;
         return (
-          <li key={i} {...slot(TIMELINE_SLOTS, "item", classNames)}>
+          <li key={it.id ?? i} {...slot(TIMELINE_SLOTS, "item", classNames)}>
             <div {...slot(TIMELINE_SLOTS, "rail", classNames)} aria-hidden>
               {it.marker ?? (
                 <span

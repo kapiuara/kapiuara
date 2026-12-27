@@ -1237,7 +1237,9 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     spinner: "kapi-tree__spinner",
     retry: "kapi-tree__retry",
     rename: "kapi-tree__rename",
-    actions: "kapi-tree__dots"
+    actions: "kapi-tree__dots",
+    search: "kapi-tree__search",
+    empty: "kapi-tree__empty"
   },
   accordion: {
     root: "kapi-accordion",

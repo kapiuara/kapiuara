@@ -1,4 +1,5 @@
 // Lógica pura de KapiTree (sin React): se testea acá, no en el markup.
+import { foldSearchText } from "../groupSearchLogic";
 import { findTypeaheadMatch } from "../overlays/menuKeyboardLogic";
 
 /**
@@ -197,6 +198,30 @@ export const moveSibling = <T, Id extends string>(
     return null;
   };
   return enNivel(nodes, null);
+};
+
+/**
+ * El árbol con sólo lo que coincide con `query` (en `label`, sin distinguir acentos ni mayúsculas) y sus
+ * ancestros, y los ids que hay que abrir para verlo. Un nodo que coincide conserva todos sus hijos: ocultar
+ * los que no coinciden haría creer que no están. Sin consulta devuelve los mismos nodos.
+ */
+export const searchTree = <T, Id extends string>(
+  nodes: readonly KapiTreeNode<T, Id>[],
+  query: string
+): { nodes: readonly KapiTreeNode<T, Id>[]; openIds: Id[] } => {
+  const needle = foldSearchText(query);
+  const openIds: Id[] = [];
+  if (needle === "") return { nodes, openIds };
+  const walk = (list: readonly KapiTreeNode<T, Id>[]): KapiTreeNode<T, Id>[] =>
+    list.flatMap((node) => {
+      const at = openIds.length;
+      const below = walk(node.children ?? []);
+      // El padre va antes que lo que se abrió adentro.
+      if (below.length > 0) openIds.splice(at, 0, node.id);
+      if (foldSearchText(node.label).includes(needle)) return [node];
+      return below.length > 0 ? [{ ...node, children: below }] : [];
+    });
+  return { nodes: walk(nodes), openIds };
 };
 
 /** Aplana el árbol en el orden visual: sólo entran los hijos de nodos expandidos (con todos sus ancestros abiertos). */

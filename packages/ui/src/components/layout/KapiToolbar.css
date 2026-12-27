@@ -14,6 +14,17 @@
   background: var(--kapi-card);
   box-shadow: var(--kapi-shadow-xs);
 }
+/* Fija arriba de lo que scrollea. Suelta ocupa el ancho y tapa lo que pasa por debajo. */
+.kapi .kapi-toolbar.kapi-toolbar--sticky {
+  position: sticky;
+  top: var(--kapi-toolbar-top, 0px);
+  z-index: var(--kapi-z-sticky);
+}
+.kapi .kapi-toolbar.kapi-toolbar--sticky:not(.kapi-toolbar--floating) {
+  display: flex;
+  padding-block: var(--kapi-space-3);
+  background: var(--kapi-bg);
+}
 /* El separador ocupa el alto de la fila menos un margen: no fija un alto propio. */
 .kapi .kapi-toolbar__separator {
   align-self: stretch;

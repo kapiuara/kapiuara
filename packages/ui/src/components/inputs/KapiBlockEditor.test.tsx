@@ -376,7 +376,8 @@ describe("KapiBlockEditor with an app that answers late or never", () => {
     await user.click(text);
     update({ errors: [{ blockId: "b", message: "Falta la dirección" }] });
     expect(text).toHaveFocus();
-    expect(status()).toContain("Falta la dirección");
+    // Nothing moved, so the message alone would not say where it is.
+    expect(status()).toBe("Botón, bloque 2: Falta la dirección");
     expect(screen.getByText("Falta la dirección", { selector: "[data-slot] div" })).toBeInTheDocument();
   });
 

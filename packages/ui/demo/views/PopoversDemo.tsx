@@ -195,6 +195,23 @@ export const PopoversDemo = () => {
         </KapiToolbar>
       </DemoCard>
 
+      <DemoCard title="KapiToolbar sticky · barra de un editor largo">
+        <div
+          role="region"
+          aria-label="Documento"
+          tabIndex={0}
+          style={{ height: 180, overflowY: "auto", background: "var(--kapi-bg)" }}
+        >
+          <KapiToolbar sticky aria-label="Controles del editor">
+            <KapiIconButton aria-label="Quitar" icon={<Minus size={16} />} />
+            <KapiIconButton aria-label="Agregar" icon={<Plus size={16} />} />
+          </KapiToolbar>
+          {Array.from({ length: 8 }, (_, i) => (
+            <p key={i}>Párrafo {i + 1}: la barra sigue a la vista mientras se recorre el documento.</p>
+          ))}
+        </div>
+      </DemoCard>
+
       <DemoCard title="Visor con zoom (KapiViewport)">
         <KapiViewport
           contentWidth={320}
