@@ -574,7 +574,7 @@ export const TableToolsDemo = () => {
               Quedan a la vista los que entran en dos renglones; el resto pasa solo a «Más filtros».
             </p>
             <KapiFilterBar layout="grid" search={<KapiSearchChip placeholder="Buscar expediente…" />}>
-              {MANY_FILTERS.map((label) => (
+              {MANY_FILTERS.slice(0, 7).map((label) => (
                 <KapiSelect
                   key={label}
                   variant="chip"
@@ -586,7 +586,20 @@ export const TableToolsDemo = () => {
                   ]}
                 />
               ))}
+              {/* Octavo a propósito: con cuatro columnas ocupa dos y no entra en el segundo renglón. */}
               <KapiDateRangePicker variant="chip" label="Fechas" />
+              {MANY_FILTERS.slice(7).map((label) => (
+                <KapiSelect
+                  key={label}
+                  variant="chip"
+                  chipLabel={label}
+                  placeholder="Todas"
+                  options={[
+                    { value: "a", label: "Primera" },
+                    { value: "b", label: "Segunda" }
+                  ]}
+                />
+              ))}
             </KapiFilterBar>
           </DemoCard>
           <DemoCard title="KapiFilterBar · un filtro restaurado en una barra justa">

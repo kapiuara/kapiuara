@@ -242,7 +242,10 @@ describe("KapiFilterBar · grid: «Más filtros» only when the filters pass two
     vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) => {
       const style = real(el, pseudo);
       const columns = el.classList.contains("kapi-filterbar__grid") ? "200px 200px 200px" : "";
-      const span = el.querySelector("[data-span]")?.getAttribute("data-span");
+      const wide = el.querySelector("[data-span]");
+      const span =
+        (el.closest(".kapi-filterbar__more") && wide?.getAttribute("data-span-panel")) ||
+        wide?.getAttribute("data-span");
       return new Proxy(style, {
         get: (target, key) => {
           if (key === "gridTemplateColumns") return columns;
@@ -319,6 +322,22 @@ describe("KapiFilterBar · grid: «Más filtros» only when the filters pass two
     const { container } = render(bar(many(9), { pinned: filter("Carrera") }));
     expect(names(container.querySelector(".kapi-filterbar__pinned"))).toEqual(["Carrera"]);
     expect(inView(container)).toEqual(many(5));
+  });
+
+  it("a filter that measures less in the panel than in the row stays in the panel", async () => {
+    // F6 takes two columns in the row, where it does not fit, and one in the panel, where it would.
+    const { container } = render(
+      <KapiFilterBar layout="grid" search={<input aria-label="Buscar" />}>
+        {many(5).map(filter)}
+        <button type="button" data-span="2" data-span-panel="1">
+          F6
+        </button>
+        {["F7", "F8", "F9"].map(filter)}
+      </KapiFilterBar>
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    expect(inView(container)).toEqual(many(5));
+    expect(names(container.querySelector(".kapi-filterbar__more"))).toEqual(["F6", "F7", "F8", "F9"]);
   });
 
   it("a group of two columns at the end of the second row moves whole", async () => {

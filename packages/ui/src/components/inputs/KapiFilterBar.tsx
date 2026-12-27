@@ -394,7 +394,8 @@ export function KapiFilterBar({
           .querySelectorAll(`:scope > .kapi-filterbar__${part} > .kapi-filterbar__item`)
           .forEach((el, i) => {
             const at = indexes[i];
-            if (at !== undefined) itemSpans.current[at] = spans[at] = spanOf(el);
+            // Lo más que abarcó con estas columnas: una medida que baja al cambiar de lugar no lo devuelve.
+            if (at !== undefined) itemSpans.current[at] = spans[at] = Math.max(spans[at] ?? 1, spanOf(el));
           });
       read("primary", rowIndexes.current);
       read("more", overflowIndexes.current);
