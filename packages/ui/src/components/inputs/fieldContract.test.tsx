@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { createRef, useState } from "react";
+import { createRef, useState, type ComponentType } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
@@ -417,7 +417,7 @@ describe("contrato de campo: KapiDateRangePicker (DOM)", () => {
 describe("contrato de campo: revisión (DOM)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  const pickers = [
+  const pickers: { title: string; Picker: ComponentType<{ "aria-label": string; onBlur: () => void }> }[] = [
     { title: "KapiDatePicker", Picker: KapiDatePicker },
     { title: "KapiDateRangePicker", Picker: KapiDateRangePicker }
   ];

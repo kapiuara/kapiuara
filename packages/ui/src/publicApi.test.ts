@@ -442,7 +442,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (117)
+  // Helpers y lógica pura (119)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
@@ -498,6 +498,7 @@ const PUBLIC_RUNTIME_API = [
   "formatDuration",
   "formatFileSize",
   "formatHex",
+  "formatIsoDate",
   "formatPercent",
   "formatRelativeTime",
   "groupChatMessages",
@@ -519,6 +520,7 @@ const PUBLIC_RUNTIME_API = [
   "parseColor",
   "parseCurrency",
   "parseDateRangeValue",
+  "parseIsoDate",
   "placePopover",
   "prefersReducedMotion",
   "rafThrottle",
@@ -617,7 +619,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (963)
+  // Tipos y componentes con prefijo Kapi (966)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -943,10 +945,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDataTableProps",
   "KapiDatePart",
   "KapiDatePattern",
+  "KapiDatePickerIsoProps",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
   "KapiDatePickerVariant",
   "KapiDateRange",
+  "KapiDateRangePickerIsoProps",
   "KapiDateRangePickerLabels",
   "KapiDateRangePickerProps",
   "KapiDensity",
@@ -1068,6 +1072,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiImageViewerProps",
   "KapiIconButtonProps",
   "KapiIconTileProps",
+  "KapiIsoDateRange",
   "KapiImageFramePosition",
   "KapiImageFrameProps",
   "KapiIconTileSize",

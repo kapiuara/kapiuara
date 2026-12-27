@@ -4503,6 +4503,27 @@ const { register, formState: { errors } } = useForm<Alta>();
 />
 ```
 
+**Fechas como las manda la API.** Con `valueType="iso"`, `KapiDatePicker` y `KapiDateRangePicker` hablan en texto
+(`value`, `defaultValue`, `onChange`, `min`, `max`) y no hace falta convertir a `Date` ni de vuelta:
+
+```tsx
+const [desde, setDesde] = useState("2026-07-31"); // "" = vacío
+
+<KapiDatePicker valueType="iso" label="Desde" value={desde} onChange={setDesde} min={apertura} />
+<KapiDateRangePicker valueType="iso" label="Período" value={{ from, to }} onChange={setPeriodo} />
+```
+
+- El texto es el de un input nativo: `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`, en hora local y sin
+  zona. Al entrar también valen `null`, los segundos y un ISO completo; de una fecha con hora se toma el día escrito.
+- Con `mode="datetime"` un texto con zona (`…Z`) se muestra en hora local y **sale sin zona**: si tu API la
+  necesita, agregala al guardar.
+- Fuera del campo, `parseIsoDate(texto, mode)` y `formatIsoDate(fecha, mode)` hacen la misma conversión. No uses
+  `new Date("2026-07-31")`: es medianoche UTC y en América cae el día anterior.
+
+Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el campo vuelve al valor anterior y lo explica debajo
+hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
+propios; dentro de un `KapiField` tuyo, o para decirlo de otra forma, está `onInputReject`, que apaga el aviso.
+
 `KapiDatePicker` sigue el mismo molde que `KapiSelect` (`value: Date | null`). `onBlur` de `KapiSelect`,
 `KapiDatePicker` y `KapiDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú
 o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con la lista vía

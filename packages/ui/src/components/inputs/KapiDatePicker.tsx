@@ -52,6 +52,8 @@ import { controlSizeName, withControlSize, type KapiControlSize, type KapiSize }
 import { filterChipClasses } from "./filterChipLogic";
 import { slot } from "../slotsLogic";
 import { useCalendarFocus } from "./useCalendarFocus";
+import { formatIsoDate, parseIsoDate } from "./isoDateLogic";
+import { useDateRejection } from "./useDateRejection";
 import { useDatePopSide } from "./useDatePopSide";
 import "./filterChip.css";
 import "./KapiDatePicker.css";
@@ -65,6 +67,12 @@ export type { KapiDatePickerMode };
 export type KapiDatePickerClassNames = KapiClassNames<"datePicker">;
 
 export type KapiDatePickerProps = {
+  /**
+   * En qué hablan `value`, `defaultValue`, `onChange`, `min` y `max`: `"date"`, objetos `Date`; `"iso"`, el
+   * texto que mandan las APIs (ver `KapiDatePickerIsoProps`).
+   * @default "date"
+   */
+  valueType?: "date" | undefined;
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
   mode?: KapiDatePickerMode | undefined;
   /**
@@ -177,7 +185,8 @@ export type KapiDatePickerProps = {
   /**
    * Se llama cuando un texto tipeado no se acepta y el campo vuelve al último valor válido: `invalid`
    * si no se entiende como fecha, `out-of-range` si queda fuera de `min`/`max`. Para mostrarle a la
-   * persona el motivo (un `error` del campo, un toast).
+   * persona el motivo a tu manera (un toast): sin ella, un campo con `label` o `help` lo escribe solo
+   * debajo, hasta el próximo cambio.
    */
   onInputReject?: ((text: string, reason: "invalid" | "out-of-range") => void) | undefined;
   /**
@@ -187,23 +196,34 @@ export type KapiDatePickerProps = {
   max?: Date | undefined;
 };
 
+/**
+ * Las props con `valueType="iso"`: texto `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`, en hora
+ * local y sin zona, como un input nativo. Vacío es `""`; al entrar también vale `null`.
+ */
+export type KapiDatePickerIsoProps = Omit<
+  KapiDatePickerProps,
+  "valueType" | "value" | "defaultValue" | "onChange" | "min" | "max"
+> & {
+  valueType: "iso";
+  /** Valor actual; con él (incluidos `""` y `null`, «vacío») el campo es controlado. */
+  value?: string | null | undefined;
+  /** Valor inicial sin controlar. */
+  defaultValue?: string | null | undefined;
+  /** Se llama al elegir, tipear (al salir del campo) o borrar. `""` = vacío. */
+  onChange?: ((value: string) => void) | undefined;
+  /** Primer día elegible (`yyyy-mm-dd`); `""` o `null` = sin tope. */
+  min?: string | null | undefined;
+  /** Último día elegible (`yyyy-mm-dd`); `""` o `null` = sin tope. */
+  max?: string | null | undefined;
+};
+
 /** Placeholder por modo: el molde de la fecha del locale (`dd/mm/aaaa`), la hora o las dos. */
 const placeholderFor = (mode: KapiDatePickerMode, date: string): string =>
   mode === "time" ? "hh:mm" : mode === "datetime" ? `${date} hh:mm` : date;
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
-/**
- * Date picker propio (sin librería): calendario + hora, dark-aware.
- * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
- * Controlado con `value` (incluido `null`) o sin controlar con `defaultValue`. Cuando cambia el valor
- * (desde afuera o elegido sin controlar), el texto, la selección y el mes visible se sincronizan.
- * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;
- * Escape cierra y devuelve el foco al campo.
- * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
- * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
- */
-export const KapiDatePicker = ({
+const KapiDatePickerBase = ({
   mode = "date",
   value,
   defaultValue,
@@ -255,11 +275,12 @@ export const KapiDatePicker = ({
     chipLabel: chipLabelProp,
     label: labelProp
   });
+  const rejection = useDateRejection(!onInputReject && (fieldLabel != null || help != null));
   const own = useOwnField({
     id,
     label: fieldLabel,
     help,
-    error,
+    error: error ?? rejection.message(tx, min, max, pattern),
     required,
     invalid,
     readOnly: readOnlyProp,
@@ -287,7 +308,13 @@ export const KapiDatePicker = ({
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
-  const rootWithReset = useMergedRefs<HTMLDivElement>(rootRef, useFormReset(resetSel));
+  const rootWithReset = useMergedRefs<HTMLDivElement>(
+    rootRef,
+    useFormReset(() => {
+      resetSel();
+      rejection.clear();
+    })
+  );
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
@@ -298,6 +325,7 @@ export const KapiDatePicker = ({
   const [syncedMode, setSyncedMode] = useState(mode);
   const [syncedPattern, setSyncedPattern] = useState(pattern);
   if (syncedKey !== valueKey || syncedMode !== mode || syncedPattern !== pattern) {
+    if (syncedKey !== valueKey) rejection.clear();
     setSyncedKey(valueKey);
     setSyncedMode(mode);
     setSyncedPattern(pattern);
@@ -320,6 +348,7 @@ export const KapiDatePicker = ({
   // Controlado, el texto vuelve al valor del padre; si el padre lo actualiza, la sincronización de
   // arriba pone el nuevo en el próximo render.
   const commit = (d: Date | null) => {
+    rejection.clear();
     setSel(d);
     setText(formatValue(controlled ? sel : d, mode, pattern));
   };
@@ -335,7 +364,9 @@ export const KapiDatePicker = ({
     const d = outOfRange ? undefined : parsed;
     if (d === undefined) {
       setText(formatValue(sel, mode, pattern));
-      onInputReject?.(text, outOfRange ? "out-of-range" : "invalid");
+      const reason = outOfRange ? "out-of-range" : "invalid";
+      rejection.reject(text, reason);
+      onInputReject?.(text, reason);
     } else {
       if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode, pattern));
       else commit(d);
@@ -409,7 +440,10 @@ export const KapiDatePicker = ({
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskInput(e.target.value, mode, pattern))}
+          onChange={(e) => {
+            rejection.clear();
+            setText(maskInput(e.target.value, mode, pattern));
+          }}
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
@@ -560,3 +594,49 @@ export const KapiDatePicker = ({
     </div>
   );
 };
+
+/** `valueType="iso"`: traduce en el borde; adentro el campo trabaja con `Date`. */
+const KapiDatePickerIso = ({
+  value,
+  defaultValue,
+  onChange,
+  min,
+  max,
+  valueType: _,
+  ...rest
+}: KapiDatePickerIsoProps) => {
+  const mode = rest.mode ?? "date";
+  const date = useMemo(() => parseIsoDate(value, mode), [value, mode]);
+  const first = useMemo(() => parseIsoDate(min) ?? undefined, [min]);
+  const last = useMemo(() => parseIsoDate(max) ?? undefined, [max]);
+  return (
+    <KapiDatePickerBase
+      {...rest}
+      value={value === undefined ? undefined : date}
+      defaultValue={parseIsoDate(defaultValue, mode)}
+      onChange={onChange && ((next) => onChange(formatIsoDate(next, mode)))}
+      min={first}
+      max={last}
+    />
+  );
+};
+
+/** Con `valueType="iso"` habla en texto; sin ella, en `Date`. La última firma es la que lee `ComponentProps`. */
+export interface KapiDatePickerComponent {
+  (props: KapiDatePickerIsoProps): ReactNode;
+  (props: KapiDatePickerProps): ReactNode;
+}
+
+/**
+ * Date picker propio (sin librería): calendario + hora, dark-aware.
+ * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
+ * Controlado con `value` (incluido `null`) o sin controlar con `defaultValue`. Cuando cambia el valor
+ * (desde afuera o elegido sin controlar), el texto, la selección y el mes visible se sincronizan.
+ * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;
+ * Escape cierra y devuelve el foco al campo.
+ * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
+ * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
+ */
+export const KapiDatePicker: KapiDatePickerComponent = (
+  props: KapiDatePickerProps | KapiDatePickerIsoProps
+) => (props.valueType === "iso" ? <KapiDatePickerIso {...props} /> : <KapiDatePickerBase {...props} />);
