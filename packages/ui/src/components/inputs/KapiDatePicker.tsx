@@ -308,7 +308,13 @@ const KapiDatePickerBase = ({
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
-  const rootWithReset = useMergedRefs<HTMLDivElement>(rootRef, useFormReset(resetSel));
+  const rootWithReset = useMergedRefs<HTMLDivElement>(
+    rootRef,
+    useFormReset(() => {
+      resetSel();
+      rejection.clear();
+    })
+  );
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
@@ -319,6 +325,7 @@ const KapiDatePickerBase = ({
   const [syncedMode, setSyncedMode] = useState(mode);
   const [syncedPattern, setSyncedPattern] = useState(pattern);
   if (syncedKey !== valueKey || syncedMode !== mode || syncedPattern !== pattern) {
+    if (syncedKey !== valueKey) rejection.clear();
     setSyncedKey(valueKey);
     setSyncedMode(mode);
     setSyncedPattern(pattern);
@@ -347,7 +354,6 @@ const KapiDatePickerBase = ({
   };
 
   const onBlur = () => {
-    rejection.clear();
     if (!text.trim()) {
       if (sel) commit(null);
       return;
@@ -434,7 +440,10 @@ const KapiDatePickerBase = ({
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskInput(e.target.value, mode, pattern))}
+          onChange={(e) => {
+            rejection.clear();
+            setText(maskInput(e.target.value, mode, pattern));
+          }}
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {

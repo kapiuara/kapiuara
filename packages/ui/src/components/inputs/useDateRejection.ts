@@ -4,8 +4,8 @@ import { formatValue, type KapiCalendarLabels, type KapiDatePattern } from "./da
 type RejectReason = "invalid" | "out-of-range";
 
 /**
- * El motivo por el que el campo volvió al valor anterior, para mostrarlo como su error hasta el próximo
- * cambio. Sólo si el campo dibuja su propio envoltorio (`active`): sin él no hay dónde escribirlo.
+ * El motivo por el que el campo volvió al valor anterior, para mostrarlo como su error hasta que se
+ * vuelve a escribir o cambia el valor. Sólo si el campo dibuja su propio envoltorio (`active`): sin él no hay dónde escribirlo.
  */
 export const useDateRejection = (active: boolean) => {
   const [rejected, setRejected] = useState<{ text: string; reason: RejectReason } | null>(null);

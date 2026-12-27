@@ -1,5 +1,5 @@
-import { screen } from "@testing-library/react";
-import { useState, type ComponentProps } from "react";
+import { screen, waitFor } from "@testing-library/react";
+import { useState, type ComponentProps, type ComponentType } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiDatePicker, type KapiDatePickerProps } from "./KapiDatePicker";
@@ -73,6 +73,23 @@ describe('valueType="iso"', () => {
     expect(onChange).toHaveBeenLastCalledWith({ from: "2026-07-01", to: "2026-07-05" });
   });
 
+  it("a time with seconds does not change by entering and leaving the field", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiDatePicker
+        valueType="iso"
+        mode="datetime"
+        label="Inicio"
+        value="2026-07-31T11:05:30.250Z"
+        onChange={onChange}
+      />
+    );
+    await user.click(field());
+    await user.tab();
+    expect(field()).not.toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("types: `Date` stays the default", () => {
     <KapiDatePicker onChange={(d) => expectTypeOf(d).toEqualTypeOf<Date | null>()} />;
     <KapiDatePicker valueType="iso" onChange={(d) => expectTypeOf(d).toEqualTypeOf<string>()} />;
@@ -112,6 +129,42 @@ describe("a typed date that is not accepted says why", () => {
     const { user } = renderKapi(<KapiDateRangePicker label="Período" />);
     await typeAndLeave(user, "99/99/2026");
     expect(screen.getByRole("alert")).toHaveTextContent("no es un valor válido");
+  });
+
+  it.each([
+    ["date", KapiDatePicker],
+    ["range", KapiDateRangePicker]
+  ] as [string, ComponentType<{ label: string }>][])(
+    "stays after leaving again without typing, and goes away on typing (%s)",
+    async (_name, Picker) => {
+      const { user } = renderKapi(<Picker label="Fecha" />);
+      await typeAndLeave(user, "99999999");
+      await user.click(field());
+      await user.tab();
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      await user.type(field(), "1");
+      expect(screen.queryByRole("alert")).toBeNull();
+    }
+  );
+
+  it("goes away when the value changes from outside or the form is reset", async () => {
+    const { user, rerender } = renderKapi(
+      <KapiDatePicker valueType="iso" label="Fecha" value="2026-07-10" />
+    );
+    await typeAndLeave(user, "99999999");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    rerender(<KapiDatePicker valueType="iso" label="Fecha" value="2026-07-20" />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    rerender(
+      <form>
+        <KapiDateRangePicker label="Fecha" />
+        <button type="reset">Vaciar</button>
+      </form>
+    );
+    await typeAndLeave(user, "99999999");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Vaciar" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 
   it("the app's error wins, and `onInputReject` leaves it to the app", async () => {

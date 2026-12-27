@@ -31,7 +31,10 @@ export const parseIsoDate = (
   if (!day) return null;
   if (mode === "datetime" && ZONE.test(raw)) {
     const instant = new Date(raw.replace(" ", "T"));
-    return Number.isNaN(instant.getTime()) ? null : instant;
+    if (Number.isNaN(instant.getTime())) return null;
+    // El campo llega hasta los minutos: con segundos, salir sin tocar nada contaría como un cambio.
+    instant.setSeconds(0, 0);
+    return instant;
   }
   const [year, month, date] = [Number(day[1]), Number(day[2]) - 1, Number(day[3])];
   const out = new Date(2000, 0, 1);

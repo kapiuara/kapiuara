@@ -4521,7 +4521,7 @@ const [desde, setDesde] = useState("2026-07-31"); // "" = vacío
   `new Date("2026-07-31")`: es medianoche UTC y en América cae el día anterior.
 
 Si lo tipeado no es una fecha o queda fuera de `min`/`max`, el campo vuelve al valor anterior y lo explica debajo
-hasta el próximo cambio («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
+hasta que se vuelve a escribir o cambia el valor («Elige una fecha del 01/07/2026 al 31/07/2026.»). Lo hace un picker con `label` o `help`
 propios; dentro de un `KapiField` tuyo, o para decirlo de otra forma, está `onInputReject`, que apaga el aviso.
 
 `KapiDatePicker` sigue el mismo molde que `KapiSelect` (`value: Date | null`). `onBlur` de `KapiSelect`,

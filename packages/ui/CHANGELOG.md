@@ -4,12 +4,12 @@
 
 ### Agregado
 
-- **`KapiDatePicker` y `KapiDateRangePicker` con `valueType="iso"`**: `value`, `onChange`, `min` y `max` son el texto de la API (`"2026-07-31"`, `"08:30"`), sin convertir a `Date` ni de vuelta. Vacío es `""`. Sin la prop, todo sigue en `Date`. Tipos `KapiDatePickerIsoProps`, `KapiDateRangePickerIsoProps` y `KapiIsoDateRange`.
+- **`KapiDatePicker` y `KapiDateRangePicker` con `valueType="iso"`**: `value`, `onChange`, `min` y `max` son el texto de la API (`"2026-07-31"`, `"08:30"`), sin convertir a `Date` ni de vuelta. Vacío es `""`. Sin la prop, todo sigue en `Date`. Un arreglo que mezcla los dos selectores (`[KapiDatePicker, KapiDateRangePicker]`) necesita su tipo escrito para dibujarlos. Tipos `KapiDatePickerIsoProps`, `KapiDateRangePickerIsoProps` y `KapiIsoDateRange`.
 - **`parseIsoDate` y `formatIsoDate`**: la misma conversión, para usar fuera del campo. Lee el día escrito, sin correrse por el huso horario.
 
 ### Cambiado
 
-- **Una fecha tipeada que no se acepta ahora dice por qué.** El campo volvía al valor anterior sin explicación; con `label` o `help` muestra el motivo debajo hasta el próximo cambio. Con `onInputReject` lo sigue resolviendo la app. Textos `inputInvalid` e `inputOutOfRange` de `calendar`.
+- **Una fecha tipeada que no se acepta ahora dice por qué.** El campo volvía al valor anterior sin explicación; con `label` o `help` muestra el motivo debajo hasta que se vuelve a escribir o cambia el valor. Con `onInputReject` lo sigue resolviendo la app. Textos `inputInvalid` e `inputOutOfRange` de `calendar`.
 
 ## 2.62.0 — 2026-12-26
 
