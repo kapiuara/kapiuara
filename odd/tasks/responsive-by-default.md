@@ -19,19 +19,23 @@ Delivery: one PR for ui 2.67.0, split if it grows past review size. Tests: focus
 - S12 `KapiBadge` with a long text does not leave its border at 390px.
 - S13 Overlays placed without `hideUntilPlaced` do not flash at the corner under reduced motion (fixed for the date pickers in 2.66.0).
 - S14 Review of the remaining components at 360-390px: nothing overflows or clips its text, overlays fit whole on screen.
+- S15 `KapiWizard`: moving to a step taller than the window leaves its END in view; the start of the step must stay on top (seen at 1360 and 390px).
+- S16 `KapiInput` without `label`: showing `error` remounts the input, which loses focus and what is being typed. Showing or hiding `error` must not change the tree of the input.
 
 Not verifiable here: the on-screen keyboard (needs a real phone).
 
 ## Tasks
 
-- [ ] T1 S1, S7 touch text and targets — inline
-- [ ] T2 S2, S3 sticky elements in the frame — inline
-- [ ] T3 S9, S10 table — inline
-- [ ] T4 S4, S5, S6, S12 layout and badge — inline
-- [ ] T5 S8, S11, S13 overlays and wizard — inline
-- [ ] T6 S14 sweep at 360/390px — inline
+- [x] T1 S1, S7 touch text and targets — inline
+- [x] T2 S2, S3 sticky elements in the frame — inline
+- [x] T3 S9, S10 table — inline
+- [x] T4 S4, S5, S6, S12 layout and badge — inline
+- [x] T5 S8, S11, S13, S15, S16 overlays and wizard — inline
+- [x] T6 S14 sweep at 360/390px — inline
 - [ ] T7 release 2.67.0 (changelog names every default that changes what is seen) — inline
 
 ## Log
 
 - L1 2026-12-27, request relayed by session ucu-0a: «El usuario pidió esto como regla de la librería: que sea responsive por defecto y que en el celular todo sea cómodo, sin que cada sistema tenga que configurarlo.» The specs come from its measurements of a real system on ui 2.62.
+- L2 2026-12-27, evidence: `visual/phoneDefaults.spec.ts` (7 cases, Chromium 390px touch); sweep of the 118 demo routes at 390px (no field under 16px; the overflows left were demo rows and loose prose tables, fixed) and of the overlay routes at 360px (nothing leaves the screen). Fill tables and own scrollers inside `KapiStack fill` measured at 390/820/1360: no second scroll.
+- L3 2026-12-27, reported by session ucu-0a on 2.66.1: opening «Más filtros» on a real bar still looped at 1360–1550px. Cause: the date range measured two columns in the row and one in the panel (`display: contents` cannot be a size container). Reproduced in vitest and Chromium without the fix; both pass with it. Also reported: `KapiAppBar` path touching the search at 1100px, measured and fixed.
