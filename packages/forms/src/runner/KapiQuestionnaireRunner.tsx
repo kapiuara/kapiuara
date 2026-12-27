@@ -735,6 +735,14 @@ export const KapiQuestionnaireRunner = ({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Una fecha escrita que no se aceptó: el evaluador no la ve, porque la respuesta sigue siendo la anterior.
+    const rejected = Array.from(event.currentTarget.querySelectorAll("input")).find(
+      (input) => input.validity.customError && !input.disabled
+    );
+    if (rejected) {
+      rejected.focus();
+      return;
+    }
     next();
   };
 
