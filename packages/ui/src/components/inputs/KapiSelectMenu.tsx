@@ -333,11 +333,10 @@ export const KapiSelectMenu = <T,>({
           )}
         {!flatRows && createRow && renderItem({ option: createRow, index: createIndex })}
       </ul>
-      {message != null && message !== false && message !== "" && (
-        <div {...slot(SELECT_SLOTS, "status", classNames)} role="status" aria-live="polite">
-          {message}
-        </div>
-      )}
+      {/* Montado siempre: un lector de pantalla anuncia el cambio de texto, no una región que aparece llena. */}
+      <div {...slot(SELECT_SLOTS, "status", classNames)} role="status" aria-live="polite">
+        {message}
+      </div>
     </div>,
     root
   );
