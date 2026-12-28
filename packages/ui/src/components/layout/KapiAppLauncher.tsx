@@ -22,6 +22,7 @@ import { navLinkProps } from "../navigation/navLinkLogic";
 import { KapiEmpty } from "../feedback/KapiEmpty";
 import { KapiSpinner } from "../feedback/KapiSpinner";
 import { KapiPopover } from "../overlays/KapiPopover";
+import { FallbackImage } from "../FallbackImage";
 import { renderSlot, type KapiRender } from "../renderSlot";
 import { slot } from "../slotsLogic";
 import {
@@ -39,9 +40,9 @@ export type KapiAppLauncherItem<Id extends string = string> = {
   id: Id;
   /** Nombre visible de la app, debajo del ícono. */
   label: string;
-  /** Ícono (lucide-react o el logo como nodo). Con `image` no se usa. */
+  /** Ícono (lucide-react o el logo como nodo). Con `image` sólo se usa si la imagen no carga. */
   icon?: ReactNode;
-  /** URL del logo; se dibuja como `<img alt="">` (el nombre lo da `label`). Gana sobre `icon`. */
+  /** URL del logo; se dibuja como `<img alt="">` (el nombre lo da `label`). Gana sobre `icon`; si no carga, va `icon` o la inicial. */
   image?: string | undefined;
   /** Destino nativo: el tile es un `<a href>` que navega con carga completa. */
   href?: string | undefined;
@@ -260,19 +261,16 @@ export function KapiAppLauncher<Id extends string = string>({
       onSelect?.(item.id, event);
       closeAndReturn();
     };
+    // Sin ícono ni logo, la inicial: un tile vacío con sólo el nombre no se reconoce de un vistazo.
+    const icon = item.icon ?? (
+      <span {...slot(APP_LAUNCHER_SLOTS, "initial", classNames)}>
+        {item.label.trim().charAt(0).toUpperCase()}
+      </span>
+    );
     const content = (
       <>
         <span {...slot(APP_LAUNCHER_SLOTS, "icon", classNames)} aria-hidden="true">
-          {/* Sin ícono ni logo, la inicial: un tile vacío con sólo el nombre no se reconoce de un vistazo. */}
-          {item.image ? (
-            <img src={item.image} alt="" />
-          ) : (
-            (item.icon ?? (
-              <span {...slot(APP_LAUNCHER_SLOTS, "initial", classNames)}>
-                {item.label.trim().charAt(0).toUpperCase()}
-              </span>
-            ))
-          )}
+          {item.image ? <FallbackImage src={item.image} fallback={icon} /> : icon}
         </span>
         <span {...slot(APP_LAUNCHER_SLOTS, "label", classNames)}>{item.label}</span>
         {item.unavailable && <span {...slot(APP_LAUNCHER_SLOTS, "dot", classNames)} aria-hidden="true" />}
