@@ -31,6 +31,13 @@
     --kapi-ctl-h-lg: var(--kapi-tap);
   }
 
+  /* En el celular no hay letra de menos de 12px. */
+  .kapi {
+    --kapi-fs-3xs: 12px;
+    --kapi-fs-2xs: 12px;
+    --kapi-fs-caption: 12px;
+  }
+
   /* La letra de lo que se escribe: con menos de 16px, iOS acerca la página al tocar el campo y no la
      vuelve a alejar. `.kapi.kapi` gana a los tamaños de cada control sin depender del orden de las
      hojas. Los chips de una barra de filtros conservan su rótulo: ahí crece sólo
@@ -90,7 +97,8 @@
       .kapi-tree__dots,
       .kapi-cpanel__fold,
       .kapi-switch,
-      .kapi-inputbox__reveal
+      .kapi-inputbox__reveal,
+      .kapi-inputbox__clear
     ) {
     position: relative;
   }
@@ -114,6 +122,7 @@
       .kapi-switch,
       .kapi-seg__btn,
       .kapi-inputbox__reveal,
+      .kapi-inputbox__clear,
       .kapi-colresize,
       .kapi-ctxpanel__resize
     )::before {

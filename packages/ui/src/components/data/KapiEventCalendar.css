@@ -346,3 +346,14 @@
     }
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-evcal__mini-title {
+    position: relative;
+  }
+  .kapi .kapi-evcal__mini-title::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - var(--kapi-tap) / 2));
+  }
+}

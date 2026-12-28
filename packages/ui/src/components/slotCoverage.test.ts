@@ -1623,6 +1623,17 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     icon: "kapi-seg__ico",
     count: "kapi-seg__n"
   },
+  rangeSlider: {
+    head: "kapi-slider__head",
+    label: "kapi-slider__label",
+    value: "kapi-slider__value",
+    track: "kapi-slider__range",
+    input: "kapi-slider__input",
+    marks: "kapi-slider__marks",
+    mark: "kapi-slider__mark",
+    ends: "kapi-slider__ends",
+    end: "kapi-slider__end"
+  },
   slider: {
     head: "kapi-slider__head",
     value: "kapi-slider__value",

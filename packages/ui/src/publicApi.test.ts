@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (226)
+  // Componentes, contextos y constantes con prefijo Kapi (227)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -214,6 +214,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiSplitFallback",
   "KapiShortcutsHelp",
   "KapiSkeleton",
+  "KapiRangeSlider",
   "KapiSlider",
   "KapiSparkline",
   "KapiSpinner",
@@ -292,7 +293,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (118)
+  // Textos y valores por defecto (119)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -307,6 +308,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_RANK_LIST_LABELS",
   "DEFAULT_SAVE_STATUS_LABELS",
   "DEFAULT_ERROR_SUMMARY_LABELS",
+  "DEFAULT_RANGE_SLIDER_LABELS",
   "DEFAULT_SLIDER_LABELS",
   "DEFAULT_ACCOUNT_BUTTON_LABELS",
   "DEFAULT_APP_LAUNCHER_LABELS",
@@ -630,7 +632,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (986)
+  // Tipos y componentes con prefijo Kapi (990)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -889,6 +891,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiScalePoint",
   "KapiScaleProps",
   "KapiShapeSheetClassNames",
+  "KapiRangeSliderLabels",
   "KapiSliderLabels",
   "KapiSplitModalClassNames",
   "KapiTableAction",
@@ -1321,6 +1324,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSheetRowProps",
   "KapiShellProps",
   "KapiSkeletonProps",
+  "KapiNumberRange",
+  "KapiRangeSliderProps",
   "KapiSliderProps",
   "KapiSliderTone",
   "KapiSlidingIndicatorBox",
@@ -1489,6 +1494,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRatingClassNames",
   "KapiSearchChipClassNames",
   "KapiSegmentedClassNames",
+  "KapiRangeSliderClassNames",
   "KapiSliderClassNames",
   "KapiSwitchClassNames",
   "KapiTagInputClassNames",

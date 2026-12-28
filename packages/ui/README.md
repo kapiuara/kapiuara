@@ -456,6 +456,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
 - **`KapiSegmented`** — Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex, flechas con vuelta, Home/End; l…
 - **`KapiSelect`** — Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA.
+- **`KapiRangeSlider`** — Deslizador de dos pulgares para un rango «desde–hasta»: `value={[20, 60]}`, `onChange([desde, hasta])`. Se toca cualquier punto de la pista y va el pulgar más cercano; no se cruzan. `onChangeEnd` avisa al soltar: ahí va la consulta a la API. Con `name` viajan `name.from` y `name.to`. `step`, `marks`, `formatValue`, `startLabel` y `endLabel` son los de `KapiSlider`.
 - **`KapiSlider`** — Deslizador. `step={10}` lo mueve de 10 en 10 y `marks` muestra cada paso con su número (`marks={20}`, uno cada 20). `startLabel`/`endLabel` rotulan los extremos; con `value`/`defaultValue` en `null` queda **sin responder** (sin valor marcado, `aria-valuetext` «Sin responder») hasta la primera interacción.
 - **`KapiSwitch`** — Interruptor (`.kapi-switch`).
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.

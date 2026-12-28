@@ -195,6 +195,7 @@ export interface KapiLabelRegistry {
   repeater: import("../inputs/KapiRepeater").KapiRepeaterLabels;
   pushNotice: import("../feedback/KapiPushNotice").KapiPushNoticeLabels;
   saveStatus: import("../feedback/KapiSaveStatus").KapiSaveStatusLabels;
+  rangeSlider: import("../inputs/KapiRangeSlider").KapiRangeSliderLabels;
   slider: import("../inputs/KapiSlider").KapiSliderLabels;
   scrollArea: KapiScrollAreaLabels;
   searchChip: KapiSearchChipLabels;

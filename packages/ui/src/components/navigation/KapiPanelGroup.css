@@ -94,3 +94,9 @@
     }
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-panelgroup__head {
+    min-height: var(--kapi-tap);
+  }
+}

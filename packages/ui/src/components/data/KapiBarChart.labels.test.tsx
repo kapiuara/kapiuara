@@ -73,7 +73,7 @@ describe("KapiBarChart horizontal: a value never straddles the end of its bar", 
     expect(context("10rem")[0]?.replace(/\s+/g, " ")).toContain(
       ":nth-child(2):has(+ .kapi-barchart__tick--end)"
     );
-    expect(context("6rem")).toEqual([
+    expect(context("7rem")).toEqual([
       `${tick}:not(.kapi-barchart__tick--start, .kapi-barchart__tick--end) .kapi-barchart__ticklabel`
     ]);
   });

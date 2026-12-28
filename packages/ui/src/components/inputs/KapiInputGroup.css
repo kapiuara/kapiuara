@@ -103,6 +103,11 @@
     width: auto;
     min-width: 0;
   }
+  /* El ancho en % saca de la cuenta el que el navegador le da a un campo (unos 20 caracteres): sin él, el
+     grupo medía más que un celular y estiraba la página. */
+  .kapi-inputgroup > .kapi-inputbox > .kapi-inputbox__control {
+    width: 100%;
+  }
   .kapi-inputgroup > .kapisel {
     width: auto;
     max-width: 50%;

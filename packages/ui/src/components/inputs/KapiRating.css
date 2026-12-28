@@ -70,3 +70,16 @@
     cursor: default;
   }
 }
+
+/* Con el dedo, cada estrella se toca en 44px de alto y con más aire al lado; el dibujo no crece. */
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-rating--interactive {
+    gap: var(--kapi-space-3);
+  }
+  .kapi .kapi-rating--interactive .kapi-rating__star::before {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc(50% - var(--kapi-tap) / 2));
+    inset-inline: calc(var(--kapi-space-3) / -2);
+  }
+}

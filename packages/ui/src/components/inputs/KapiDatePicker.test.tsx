@@ -419,6 +419,9 @@ describe("El chip no mueve a KapiCalendar (comparte las clases kapi-dp__*)", () 
   // 0.40.0 la base del calendario compartido vive en esta hoja (antes en styles/kapi.css), así que
   // sus reglas de siempre (cabecera, grilla, días) también están en la lista: no son nuevas.
   const REACHING_CALENDAR = [
+    // On a phone: seven days fit in 360px and the weekday letters follow the 12px floor.
+    ".kapi .kapi-dp__wd",
+    ".kapi.kapi .kapi-dp__day",
     ".kapi-dp__day:focus-visible, .kapi-dp__nav:focus-visible, .kapi-dp__link:focus-visible, .kapi-dp__time-opt:focus-visible",
     ".kapi-dp__cal",
     ".kapi-dp__day",

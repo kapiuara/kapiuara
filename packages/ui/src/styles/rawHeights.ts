@@ -67,6 +67,8 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/navigation/KapiWizard.css::.kapi-wz__num": "glyph",
   "components/feedback/KapiFab.css::.kapi-fab-main": "fixed-geometry",
   "components/feedback/KapiFab.css::.kapi-fab-act__btn": "fixed-geometry",
+  "components/inputs/KapiRangeSlider.css::.kapi-slider__range": "form-glyph",
+  "components/inputs/KapiRangeSlider.css::.kapi-slider__range::before": "form-glyph",
   "components/inputs/KapiSlider.css::.kapi-slider__input": "form-glyph",
   "components/inputs/KapiSlider.css::.kapi-slider__mark::before": "form-glyph",
   "components/inputs/KapiSlider.css::.kapi-slider__input::-webkit-slider-runnable-track": "form-glyph",

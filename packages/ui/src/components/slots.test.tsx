@@ -92,6 +92,7 @@ import { KapiConstantSum } from "./inputs/KapiConstantSum";
 import { KapiSearchChip } from "./inputs/KapiSearchChip";
 import { KapiSegmented } from "./inputs/KapiSegmented";
 import { KapiAccentPicker } from "./inputs/KapiAccentPicker";
+import { KapiRangeSlider } from "./inputs/KapiRangeSlider";
 import { KapiSlider } from "./inputs/KapiSlider";
 import { KapiSwitch } from "./inputs/KapiSwitch";
 import { KapiTagInput } from "./inputs/KapiTagInput";
@@ -2593,6 +2594,23 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
               { id: "b", label: "Todos", icon: <span>•</span> }
             ]}
             defaultValue="a"
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  rangeSlider: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiRangeSlider
+            label="Horas"
+            showValue
+            defaultValue={[20, 60]}
+            marks={20}
+            startLabel="Pocas"
+            endLabel="Muchas"
             classNames={m}
           />
         )

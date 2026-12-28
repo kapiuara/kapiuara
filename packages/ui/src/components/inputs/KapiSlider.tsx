@@ -9,6 +9,7 @@ import {
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./KapiSlider.css";
+import { SliderEnds, SliderMarks, type SliderPart } from "./SliderParts";
 import { clampToStep, percentOf, sliderKeyValue, sliderMarks } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -223,7 +224,7 @@ export const KapiSlider = ({
   const hasHead = label != null || showValue;
   const valueText = unanswered ? tx.unanswered : formatValue ? formatValue(current) : undefined;
   const markValues = sliderMarks(marks, range);
-  const hasEnds = startLabel != null || endLabel != null;
+  const part: SliderPart = (name, ...extra) => slot(SLIDER_SLOTS, name, classNames, ...extra);
   const startId = startLabel != null ? `${inputId}-start` : undefined;
   const endId = endLabel != null ? `${inputId}-end` : undefined;
   const describedByIds = [a11y["aria-describedby"], startId, endId].filter(Boolean).join(" ") || undefined;
@@ -292,41 +293,14 @@ export const KapiSlider = ({
         onKeyDown={handleKeyDown}
         onPointerUp={handlePointerUp}
       />
-      {/* Ocultas al lector de pantalla: el rango ya dice su valor, su mínimo y su máximo. */}
-      {markValues.length > 0 && (
-        <div
-          {...slot(SLIDER_SLOTS, "marks", classNames, markValues.length > 7 && "kapi-slider__marks--many")}
-          aria-hidden="true"
-        >
-          {markValues.map((mark) => {
-            const at = percentOf(mark, min, max);
-            const edge = at === 0 ? "kapi-slider__mark--start" : at === 100 && "kapi-slider__mark--end";
-            return (
-              <span
-                key={mark}
-                {...slot(SLIDER_SLOTS, "mark", classNames, edge)}
-                style={{ insetInlineStart: `${at}%` }}
-              >
-                <span>{formatValue ? formatValue(mark) : mark}</span>
-              </span>
-            );
-          })}
-        </div>
-      )}
-      {hasEnds && (
-        <div {...slot(SLIDER_SLOTS, "ends", classNames)}>
-          {startLabel != null && (
-            <span id={startId} {...slot(SLIDER_SLOTS, "end", classNames, "kapi-slider__end--start")}>
-              {startLabel}
-            </span>
-          )}
-          {endLabel != null && (
-            <span id={endId} {...slot(SLIDER_SLOTS, "end", classNames, "kapi-slider__end--end")}>
-              {endLabel}
-            </span>
-          )}
-        </div>
-      )}
+      <SliderMarks values={markValues} min={min} max={max} formatValue={formatValue} part={part} />
+      <SliderEnds
+        start={startLabel}
+        end={endLabel}
+        startId={`${inputId}-start`}
+        endId={`${inputId}-end`}
+        part={part}
+      />
     </div>
   );
 };

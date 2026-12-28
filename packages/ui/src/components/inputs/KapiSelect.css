@@ -521,3 +521,9 @@
     animation: none;
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapisel__clear::before {
+    inset: min(0px, calc(50% - var(--kapi-tap) / 2));
+  }
+}
