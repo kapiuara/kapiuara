@@ -129,6 +129,7 @@ import { KapiSparkline } from "./data/KapiSparkline";
 import { KapiHeatmap } from "./data/KapiHeatmap";
 import { KapiPivot } from "./data/KapiPivot";
 import { KapiColumnPicker } from "./data/KapiColumnPicker";
+import { KapiConditionBuilder } from "./data/KapiConditionBuilder";
 import { KapiToastContainer } from "./feedback/KapiToastContainer";
 import { kapiToast, toastStore } from "./feedback/toastStore";
 import { KapiFab } from "./feedback/KapiFab";
@@ -571,6 +572,19 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         }
       },
       { ui: <KapiPivot data={[]} dimensions={[]} measures={[]} classNames={m} /> }
+    ]
+  }),
+  conditionBuilder: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiConditionBuilder
+            columns={[{ key: "a", label: "A", type: "text" }]}
+            defaultValue={[{ id: "1", join: "and", column: "a", op: "contains", value: "x" }]}
+            classNames={m}
+          />
+        )
+      }
     ]
   }),
   columnPicker: (m) => ({

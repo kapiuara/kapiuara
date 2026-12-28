@@ -126,6 +126,7 @@ import { SERIES_SWATCH_SLOTS } from "./data/seriesSwatchSlots";
 import { SPARKLINE_SLOTS } from "./data/sparklineSlots";
 import { HEATMAP_SLOTS } from "./data/heatmapSlots";
 import { PIVOT_SLOTS } from "./data/pivotSlots";
+import { CONDITION_BUILDER_SLOTS } from "./data/conditionBuilderSlots";
 import { COLUMN_PICKER_SLOTS } from "./data/columnPickerSlots";
 import { TOAST_SLOTS } from "./feedback/toastSlots";
 import { FAB_SLOTS } from "./feedback/fabSlots";
@@ -272,6 +273,7 @@ export const KAPI_SLOTS = {
   heatmap: HEATMAP_SLOTS.parts,
   pivot: PIVOT_SLOTS.parts,
   columnPicker: COLUMN_PICKER_SLOTS.parts,
+  conditionBuilder: CONDITION_BUILDER_SLOTS.parts,
   toast: TOAST_SLOTS.parts,
   fab: FAB_SLOTS.parts,
   edgetab: EDGE_TAB_SLOTS.parts,

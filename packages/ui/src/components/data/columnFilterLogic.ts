@@ -65,6 +65,14 @@ export const toIsoDay = (value: unknown): string | null => {
   return /^\d{4}-\d{2}-\d{2}/.exec(text(value))?.[0] ?? null;
 };
 
+/** La fecha local de un `YYYY-MM-DD`, o `null` si no lo es. */
+export const fromIsoDay = (value: unknown): Date | null => {
+  const day = toIsoDay(value);
+  if (!day) return null;
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y!, m! - 1, d!);
+};
+
 type Test = (value: unknown) => boolean;
 
 const TEXT_TESTS: Record<

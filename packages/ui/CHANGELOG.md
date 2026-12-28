@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## 2.74.0 — 2026-12-28
+
+### Agregado
+
+- **`KapiConditionBuilder`:** filtro avanzado por filas. Cada condición es columna, comparación y valor, unida a la anterior
+  con «y» u «o»; se agregan las que hagan falta (`max` pone un tope). Las comparaciones y el control del valor salen del
+  tipo de la columna: `text`, `number`, `date`, `options` o `boolean`. Las unidas con «o» forman un grupo, y abajo se lee en
+  palabras qué se está filtrando (`summary={false}` lo saca). En el celular cada condición se acomoda en renglones.
+- **`applyConditions` y `completeConditions`,** también en `@kapiuara/ui/logic`: la primera filtra las filas; la segunda da
+  las condiciones que filtran, para contarlas en el botón que abre el armador.
+- **`KapiColumnPicker` `addPlacement`:** `start` deja «Agregar columna» en su propia línea, arriba, y no se corre al agregar;
+  `none` no lo dibuja. Por defecto sigue al final (`end`).
+
 ## 2.73.0 — 2026-12-28
 
 ### Agregado

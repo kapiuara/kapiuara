@@ -181,6 +181,20 @@ describe("KapiColumnPicker", () => {
     expect(screen.getByText("Nota, lugar 3 de 4")).toBeInTheDocument();
   });
 
+  it("`addPlacement`: al final, primero en su línea o sin dibujar", () => {
+    const order = (placement: KapiColumnPickerProps["addPlacement"]) => {
+      const { container, unmount } = setup(ALL.slice(0, 2), { addPlacement: placement });
+      const root = container.querySelector(".kapi-colpicker")!;
+      const add = screen.queryByRole("combobox", { name: "Agregar columna" });
+      const at = add && [...root.children].findIndex((child) => child.contains(add));
+      unmount();
+      return at;
+    };
+    expect(order(undefined)).toBe(1);
+    expect(order("start")).toBe(0);
+    expect(order("none")).toBeNull();
+  });
+
   describe("arrastre", () => {
     const original = document.elementFromPoint;
     afterEach(() => {

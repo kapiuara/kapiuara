@@ -1,0 +1,70 @@
+/*
+ * Armador de condiciones. Angosto: la unión y la columna en un renglón, la comparación y el valor en los suyos, con
+ * el botón de quitar al costado. Con ancho, todo en un renglón. El contenedor de la consulta es la raíz.
+ */
+.kapi {
+  .kapi-conditions {
+    container: kapi-conditions / inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .kapi-conditions__row {
+    display: grid;
+    grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--kapi-space-3) var(--kapi-space-4);
+    min-inline-size: 0;
+  }
+  .kapi-conditions__join,
+  .kapi-conditions__column,
+  .kapi-conditions__operator,
+  .kapi-conditions__value {
+    min-inline-size: 0;
+  }
+  .kapi-conditions__operator,
+  .kapi-conditions__value {
+    grid-column: 1 / -1;
+  }
+  .kapi-conditions__first {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--kapi-ctl-h);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-conditions__range {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--kapi-space-3);
+  }
+  /* Dos números entran lado a lado también en el celular; dos fechas necesitan más. */
+  .kapi-conditions__range--number {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .kapi-conditions__summary {
+    margin: var(--kapi-space-4) 0 0;
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* El botón de quitar va al costado de su condición, no en un renglón propio. */
+.kapi .kapi-conditions .kapi-repeater__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--kapi-ctl-h);
+  align-items: start;
+}
+.kapi .kapi-conditions .kapi-repeater__row > .kapi-repeater__remove {
+  align-self: start;
+}
+
+@container kapi-conditions (min-width: 640px) {
+  .kapi .kapi-conditions__row {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .kapi .kapi-conditions__operator,
+  .kapi .kapi-conditions__value {
+    grid-column: auto;
+  }
+}

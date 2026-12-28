@@ -91,8 +91,8 @@ export const ColumnPickerDemo = () => {
           }))}
         />
       </DemoCard>
-      <DemoCard title="Sin columnas elegidas">
-        <KapiColumnPicker columns={COLUMNAS} />
+      <DemoCard title="«Agregar columna» en su propia línea (addPlacement start)">
+        <KapiColumnPicker columns={COLUMNAS} addPlacement="start" />
       </DemoCard>
     </DemoPage>
   );
