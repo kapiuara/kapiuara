@@ -49,13 +49,39 @@ describe("KapiTree revealSelected", () => {
     expect(scrolled()).toBe(0);
   });
 
-  it("waits for the node to be drawn, unless the person opens something first", async () => {
+  it("waits for the node to be drawn", () => {
     measure();
-    const { rerender, user } = renderKapi(<Panel revealSelected selectedIds={["alta"]} />);
+    const { rerender } = renderKapi(<Panel revealSelected selectedIds={["alta"]} />);
     expect(scrolled()).toBe(0);
     rerender(<Panel revealSelected selectedIds={["alta"]} expandedIds={["gestion", "cambios", "portal"]} />);
     expect(scrolled()).toBe(130);
-    expect(user).toBeDefined();
+  });
+
+  it("stops waiting when the person opens or closes something", async () => {
+    measure();
+    const { user } = renderKapi(<Panel revealSelected selectedIds={["alta"]} />);
+    await user.click(item("Cambios").querySelector(".kapi-tree__toggle")!);
+    await user.click(item("Portal").querySelector(".kapi-tree__toggle")!);
+    expect(names()).toContain("Alta");
+    expect(scrolled()).toBe(0);
+  });
+
+  it("with `multiple`, unselecting a node does not jump to another selected one", () => {
+    measure();
+    const { rerender } = renderKapi(<Panel revealSelected multiple selectedIds={["gestion", "ayuda"]} />);
+    expect(scrolled()).toBe(130);
+    rerender(<Panel revealSelected multiple selectedIds={["gestion"]} />);
+    expect(scrolled()).toBe(130);
+    rerender(<Panel revealSelected multiple selectedIds={["gestion", "inicio"]} />);
+    expect(scrolled()).toBe(40);
+  });
+
+  it("with `virtual`, scrolls the list to a node that was not drawn", () => {
+    const many = Array.from({ length: 300 }, (_, i) => ({ id: `n${i}`, label: `Nodo ${i}` }));
+    renderKapi(
+      <KapiTree aria-label="V" nodes={many} virtual maxHeight={300} revealSelected selectedIds={["n250"]} />
+    );
+    expect(screen.getByRole("tree").scrollTop).toBeGreaterThan(1000);
   });
 
   it("shows the selected node again when the search is cleared", async () => {

@@ -550,10 +550,13 @@ export function KapiTree<T = unknown, Id extends string = string>({
 
   /* `revealSelected`: el último elegido queda pendiente hasta que está dibujado. */
   const revealId = revealSelected ? (selected.at(-1) ?? null) : null;
+  const lastReveal = useRef<{ id: Id | null; selected: readonly Id[] }>({ id: null, selected: [] });
   useLayoutEffect(() => {
-    revealPending.current = revealId;
-  }, [revealId]);
-  useLayoutEffect(() => {
+    const before = lastReveal.current;
+    lastReveal.current = { id: revealId, selected };
+    // Si ya estaba elegido, pasó a ser el último porque se desmarcó otro: la lista no se mueve.
+    if (revealId !== before.id)
+      revealPending.current = revealId !== null && before.selected.includes(revealId) ? null : revealId;
     const id = revealPending.current;
     const index = id === null ? undefined : byId.get(id)?.index;
     if (id === null || index === undefined) return;
