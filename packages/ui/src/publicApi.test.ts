@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (225)
+  // Componentes, contextos y constantes con prefijo Kapi (226)
   "KapiRepeater",
   "KapiRepeaterCell",
   "KapiRepeaterTotal",
@@ -126,6 +126,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiPivot",
   "KapiPieChart",
   "KapiColumnPicker",
+  "KapiConditionBuilder",
   "KapiHighlight",
   "KapiIconButton",
   "KapiIconTile",
@@ -291,7 +292,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (117)
+  // Textos y valores por defecto (118)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -351,6 +352,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_HEATMAP_LABELS",
   "DEFAULT_PIVOT_LABELS",
   "DEFAULT_COLUMN_PICKER_LABELS",
+  "DEFAULT_CONDITION_BUILDER_LABELS",
   "DEFAULT_HEADING_ANCHOR_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
@@ -444,7 +446,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (124)
+  // Helpers y lógica pura (126)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
@@ -456,6 +458,8 @@ const PUBLIC_RUNTIME_API = [
   "pivotData",
   "cleanPivotValue",
   "applyColumnFilters",
+  "applyConditions",
+  "completeConditions",
   "applyFilterTableQuery",
   "deriveNav",
   "findNavPath",
@@ -626,7 +630,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (978)
+  // Tipos y componentes con prefijo Kapi (986)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1054,7 +1058,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiColumnFilter",
   "KapiColumnNumberFilter",
   "KapiColumnOptionsFilter",
+  "KapiColumnPickerAddPlacement",
   "KapiColumnPickerClassNames",
+  "KapiCondition",
+  "KapiConditionBuilderClassNames",
+  "KapiConditionBuilderLabels",
+  "KapiConditionBuilderProps",
+  "KapiConditionColumn",
+  "KapiConditionColumnType",
+  "KapiConditionOperator",
   "KapiColumnPickerColumn",
   "KapiColumnPickerItem",
   "KapiColumnPickerLabels",

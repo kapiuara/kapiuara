@@ -7,6 +7,10 @@
     gap: var(--kapi-space-3);
     min-width: 0;
   }
+  .kapi-colpicker--add-start {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .kapi-colpicker__list {
     display: flex;
     flex-wrap: wrap;

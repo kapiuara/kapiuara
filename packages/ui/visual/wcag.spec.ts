@@ -33,7 +33,7 @@ const TODAS = readCatalogRoutes();
  * `KapiToc` medían 18px contra los 24 que pide 2.5.8, y su ruta (`fundamentos/documentacion`) nunca
  * cayó en la muestra. Lo encontró una app real, no el gate. Una ruta que ya falló entra acá.
  */
-const SIEMPRE = new Set(["fundamentos/documentacion"]);
+const SIEMPRE = new Set(["fundamentos/documentacion", "estructura/notificaciones"]);
 const clave = (r: { group: string; section: string }) => `${r.group}/${r.section}`;
 
 const ROUTES = TODAS.filter((r) => r.group === "pantallas").concat(

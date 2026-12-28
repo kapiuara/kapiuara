@@ -50,6 +50,7 @@ export type {
 } from "./pivotLogic";
 export { KapiColumnPicker, DEFAULT_COLUMN_PICKER_LABELS } from "./KapiColumnPicker";
 export type {
+  KapiColumnPickerAddPlacement,
   KapiColumnPickerClassNames,
   KapiColumnPickerLabels,
   KapiColumnPickerProps
@@ -67,6 +68,19 @@ export type {
   KapiColumnTextFilter,
   KapiColumnTextOperator
 } from "./columnFilterLogic";
+export { KapiConditionBuilder, DEFAULT_CONDITION_BUILDER_LABELS } from "./KapiConditionBuilder";
+export type {
+  KapiConditionBuilderClassNames,
+  KapiConditionBuilderLabels,
+  KapiConditionBuilderProps
+} from "./KapiConditionBuilder";
+export { applyConditions, completeConditions } from "./conditionLogic";
+export type {
+  KapiCondition,
+  KapiConditionColumn,
+  KapiConditionColumnType,
+  KapiConditionOperator
+} from "./conditionLogic";
 // Data · tablas…
 export { KapiFilterTable, DEFAULT_FILTER_TABLE_LABELS } from "./KapiFilterTable";
 export type {

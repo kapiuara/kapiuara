@@ -96,6 +96,7 @@ const {
   KapiHeatmap,
   KapiPivot,
   KapiColumnPicker,
+  KapiConditionBuilder,
   KapiHighlight,
   KapiIconButton,
   KapiIconTile,
@@ -631,6 +632,10 @@ const entries: Record<string, Entry> = {
   },
   KapiColumnPicker: {
     render: (r) => <KapiColumnPicker {...P} ref={r} columns={[]} />,
+    tag: "DIV"
+  },
+  KapiConditionBuilder: {
+    render: (r) => <KapiConditionBuilder {...P} ref={r} columns={[]} />,
     tag: "DIV"
   },
   KapiSparkline: { render: (r) => <KapiSparkline {...P} ref={r} values={[1, 2]} />, tag: "SPAN" },

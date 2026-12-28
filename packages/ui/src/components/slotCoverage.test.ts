@@ -172,6 +172,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
   "kapi-fieldpop__title": "el nombre del campo arriba de lo que abre el chip. La marca visible es `panel`",
   "kapi-fieldpop__hint": "la ayuda del filtro dentro de `panel`",
   "kapi-fieldpop__actions": "acomoda los botones de `panel`, que son `KapiButton` con su propio `data-slot`",
+  "kapi-conditions__first": "el «Donde» de la primera condición, dentro de `join`",
+  "kapi-conditions__range": "acomoda los campos Desde y Hasta dentro de `value`",
   "kapi-colpicker__range": "acomoda los campos Desde y Hasta dentro de `panel`",
   "kapi-pivot__body":
     "la grilla de dos columnas: existe porque un contenedor no puede responder a su propia `@container`",
@@ -1031,6 +1033,15 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     scroll: "kapi-pivot__scroll",
     table: "kapi-pivot__table",
     empty: "kapi-pivot__empty"
+  },
+  conditionBuilder: {
+    root: "kapi-conditions",
+    row: "kapi-conditions__row",
+    join: "kapi-conditions__join",
+    column: "kapi-conditions__column",
+    operator: "kapi-conditions__operator",
+    value: "kapi-conditions__value",
+    summary: "kapi-conditions__summary"
   },
   columnPicker: {
     root: "kapi-colpicker",

@@ -274,7 +274,7 @@ it("no pierde exports en silencio", () => {
   /* El barril se deriva: un `import type` de React en un módulo de lógica lo saca entero, y todo lo demás
      queda verde (pasó con `filterTableLogic`). Si el número baja, algo se fue de `/logic` y rompe afuera. */
   const nombres = [...conjuntoDelArchivo(readFileSync(join(SRC, "logic.ts"), "utf8")).values()].flat();
-  expect(nombres).toHaveLength(147);
+  expect(nombres).toHaveLength(149);
   expect(nombres).toEqual(
     expect.arrayContaining(["applyFilterTableQuery", "filterTableOptions", "buildXlsx"])
   );

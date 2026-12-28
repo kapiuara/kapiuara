@@ -12,10 +12,12 @@ import { KapiSelect } from "../inputs/KapiSelect";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiClassNames } from "../slotCatalog";
+import { joinClasses } from "../rootProps";
 import { slot } from "../slotsLogic";
 import {
   cleanColumnItems,
   columnFilterTest,
+  fromIsoDay,
   moveColumnItem,
   toIsoDay,
   type KapiColumnFilter,
@@ -99,12 +101,8 @@ const SUMMARY_MAX = 3;
 const OPTIONS_COLLAPSE = 50;
 const ZONE = "columns";
 
-const toDate = (value: string | undefined): Date | null => {
-  const day = toIsoDay(value);
-  if (!day) return null;
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y!, m! - 1, d!);
-};
+/** Dónde va «Agregar columna» en `KapiColumnPicker`. */
+export type KapiColumnPickerAddPlacement = "start" | "end" | "none";
 
 /** Atributos nativos (`id`, `data-*`…) van al contenedor. */
 export type KapiColumnPickerProps = Omit<
@@ -119,6 +117,11 @@ export type KapiColumnPickerProps = Omit<
   defaultValue?: readonly KapiColumnPickerItem[] | undefined;
   /** Al agregar, quitar, reordenar o filtrar. */
   onChange?: ((value: KapiColumnPickerItem[]) => void) | undefined;
+  /**
+   * Dónde va «Agregar columna»: `end` después de la última elegida; `start` en su propia línea arriba, así no se corre
+   * al agregar; `none` no lo dibuja, para una app que agrega desde otro lado. @default "end"
+   */
+  addPlacement?: KapiColumnPickerAddPlacement | undefined;
   /** Textos propios (clave `columnPicker`). */
   labels?: KapiLabelsOverride<KapiColumnPickerLabels> | undefined;
   /** Clases por parte; se suman a las propias. */
@@ -137,6 +140,7 @@ export function KapiColumnPicker({
   value: valueProp,
   defaultValue = NO_ITEMS,
   onChange,
+  addPlacement = "end",
   labels,
   classNames,
   className,
@@ -180,7 +184,7 @@ export function KapiColumnPicker({
   });
 
   const day = (value: string | undefined) => {
-    const date = toDate(value);
+    const date = fromIsoDay(value);
     return date ? new Intl.DateTimeFormat(locale, { dateStyle: "short" }).format(date) : undefined;
   };
   const summaryOf = ({ type, options = [] }: KapiColumnPickerColumn, filter?: KapiColumnFilter) => {
@@ -261,8 +265,36 @@ export function KapiColumnPicker({
   });
 
   const left = columns.filter((c) => !items.some((i) => i.key === c.key));
+  const add = (
+    <KapiSelect
+      variant="chip"
+      size="sm"
+      icon={<Plus size={14} />}
+      searchable
+      disabled={left.length === 0}
+      aria-label={tx.add}
+      placeholder={tx.add}
+      options={left.map((c) => ({ value: c.key, label: c.label }))}
+      value={null}
+      onChange={(key) => {
+        if (key === null) return;
+        setStatus(tx.moved(columnOf(key).label, items.length + 1, items.length + 1));
+        setItems([...items, { key }]);
+      }}
+    />
+  );
   return (
-    <div {...rest} ref={rootRefs} {...slot(COLUMN_PICKER_SLOTS, "root", classNames, className)}>
+    <div
+      {...rest}
+      ref={rootRefs}
+      {...slot(
+        COLUMN_PICKER_SLOTS,
+        "root",
+        classNames,
+        joinClasses(addPlacement === "start" && "kapi-colpicker--add-start", className)
+      )}
+    >
+      {addPlacement === "start" && add}
       <div
         {...slot(COLUMN_PICKER_SLOTS, "list", classNames)}
         role="group"
@@ -275,22 +307,7 @@ export function KapiColumnPicker({
           <span {...slot(COLUMN_PICKER_SLOTS, "empty", classNames, "kapi-muted")}>{tx.empty}</span>
         )}
       </div>
-      <KapiSelect
-        variant="chip"
-        size="sm"
-        icon={<Plus size={14} />}
-        searchable
-        disabled={left.length === 0}
-        aria-label={tx.add}
-        placeholder={tx.add}
-        options={left.map((c) => ({ value: c.key, label: c.label }))}
-        value={null}
-        onChange={(key) => {
-          if (key === null) return;
-          setStatus(tx.moved(columnOf(key).label, items.length + 1, items.length + 1));
-          setItems([...items, { key }]);
-        }}
-      />
+      {addPlacement === "end" && add}
       <span className="kapi-sr-only" role="status">
         {status}
       </span>
@@ -416,7 +433,7 @@ const FilterEditor = ({
                 ) : (
                   <KapiDatePicker
                     size="sm"
-                    value={typeof at === "string" ? toDate(at) : null}
+                    value={typeof at === "string" ? fromIsoDay(at) : null}
                     onChange={(date) => setEnd(end, toIsoDay(date) ?? undefined)}
                   />
                 )}

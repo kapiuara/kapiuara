@@ -1,6 +1,7 @@
 import { useCallback, type RefCallback } from "react";
 import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 import { onViewportChange } from "../../hooks/rafThrottle";
+import { revealInScroller } from "../../hooks/revealInScroller";
 import { scrollerOf, scrollsY, trackStickyEdge } from "./useStickyEdge";
 
 const MAX_VAR = "--kapi-split-side-max";
@@ -10,18 +11,11 @@ const currentOf = (side: Element): Element | null =>
   side.querySelector('[aria-current]:not([aria-current="false"])') ??
   side.querySelector('[aria-selected="true"]');
 
-/**
- * Trae `item` a la vista scrolleando sólo lo que hay entre él y `side`. `scrollIntoView` no sirve:
- * mueve también la página.
- */
+/** Trae `item` a la vista scrolleando sólo lo que hay entre él y `side`. */
 const reveal = (item: Element, side: Element): void => {
   for (let at = item.parentElement; at && side.contains(at); at = at.parentElement) {
     if (at.scrollHeight <= at.clientHeight || !scrollsY(at)) continue;
-    const { top, bottom } = item.getBoundingClientRect();
-    const box = at.getBoundingClientRect();
-    if (top < box.top) at.scrollTop += top - box.top;
-    // Un ítem más alto que la caja se ve desde su comienzo.
-    else if (bottom > box.bottom) at.scrollTop += Math.min(bottom - box.bottom, top - box.top);
+    revealInScroller(item, at);
   }
 };
 

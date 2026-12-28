@@ -473,7 +473,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiEventCalendar`** — Calendario de eventos: un mes con lo que pasa cada día, y una lista del mismo mes.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiPivot`** — Tabla dinámica: los campos se reparten en Filas, Columnas, Medidas y Filtros, arrastrando o con el teclado, y la tabla suma con subtotales y total. Tocar un encabezado ordena, y un botón esconde los campos. `pivotData` hace la misma cuenta sin la tabla.
-- **`KapiColumnPicker`** — Elegir las columnas de un listado, ordenarlas y filtrarlas en el mismo lugar, con un chip por columna. `applyColumnFilters` aplica el resultado a las filas.
+- **`KapiColumnPicker`** — Elegir las columnas de un listado, ordenarlas y filtrarlas en el mismo lugar, con un chip por columna. `applyColumnFilters` aplica el resultado a las filas. `addPlacement="start"` deja «Agregar columna» en su propia línea, arriba.
+- **`KapiConditionBuilder`** — Filtro avanzado por filas: columna, comparación y valor, unidas con «y» u «o». Las comparaciones y el control del valor salen del tipo de la columna (`text`, `number`, `date`, `options`, `boolean`). `applyConditions(filas, condiciones, columnas)` devuelve las filas que cumplen y `completeConditions(condiciones, columnas).length` cuántas están filtrando, para el botón que lo abre. Las condiciones son objetos planos: se guardan como JSON.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
 - **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página). En `variant="numbered"`, sin `siblings` la tira suelta sola los vecinos de la página actual en una pantalla angosta (≤767px).
 - **`KapiPieChart`** — Gráfico de torta o anillo (`variant="donut"`, con el total al centro): cómo se reparte un total entre pocas partes. Cada porción toma `--kapi-series-N` en orden y de la novena en adelante se suman en «Otros»; los porcentajes suman 100 y la vista de tabla es la misma de los otros gráficos. `legend={false}` saca la leyenda cuando la pantalla ya lista las partes.
@@ -2569,6 +2570,10 @@ enSeccion)` da la rama donde se ve una página, para seguirla cuando cambia la d
   derecha también entra. Escape, o la flecha izquierda en el primer nivel, vuelve.
 - Al entrar, el foco va al primer elemento; al volver, al nodo del que se salió. Un `branchId` que cambia la app no
   mueve el foco.
+- `searchScope="all"` busca en todo el árbol aunque haya una rama abierta: cada coincidencia sale con su camino, elegirla
+  abre la rama donde está y borrar la búsqueda la muestra. Por defecto (`"branch"`) busca en la rama abierta.
+- `revealSelected` (con ramas o sin ellas) corre la lista hasta el nodo elegido al montar y cuando cambia la selección. Mueve
+  sólo el panel donde scrollea, nunca la página, y no abre lo que está cerrado.
 - Es optativo: sin `opensAsBranch` el árbol es el de siempre. Con `branchBelow={300}` se adapta solo: entra de a una
   rama cuando su lugar mide menos de 300 px y, si se ensancha, vuelve al árbol completo con esa rama desplegada.
 - Los demás nodos se despliegan como siempre; una hoja nunca es una rama. El buscador busca dentro de la rama abierta.
