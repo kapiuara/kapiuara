@@ -97,6 +97,15 @@ describe("KapiRangeSlider", () => {
     expect(values()).toEqual([30, 50]);
   });
 
+  it("pressing both thumbs together focuses the one with room to move", () => {
+    measure();
+    setup({ defaultValue: [50, 50] });
+    fireEvent.pointerDown(track(), x(50));
+    fireEvent.pointerUp(track(), x(50));
+    expect(to()).toHaveFocus();
+    expect(values()).toEqual([50, 50]);
+  });
+
   it("in RTL it counts from the right", () => {
     measure();
     renderKapi(

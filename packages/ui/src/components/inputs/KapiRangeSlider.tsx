@@ -213,7 +213,11 @@ export const KapiRangeSlider = ({
     const at = valueAtOffset(offset, rect.width, range);
     if (now.thumb === null) {
       now.thumb = nearestThumb(now.value, at);
-      if (now.thumb === null) return;
+      if (now.thumb === null) {
+        // Juntos y sin moverse todavía: el foco va al que tiene lugar para moverse, así siguen las flechas.
+        inputs.current[now.value[1] < max ? 1 : 0]?.focus({ preventScroll: true });
+        return;
+      }
     }
     inputs.current[now.thumb]?.focus({ preventScroll: true });
     const next = moveThumb(now.value, now.thumb, at);
