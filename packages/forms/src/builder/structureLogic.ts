@@ -27,6 +27,7 @@ import {
 import { acceptsField, isQuestionType, requiredFields } from "./fieldsLogic";
 import { nextId } from "./idLogic";
 import { moveLockReason, repeatLockReason } from "./lockLogic";
+import { lastOfNest, nestSections } from "../nestLogic";
 import type {
   KapiBuilderChange,
   KapiBuilderCreated,
@@ -110,7 +111,9 @@ export const duplicateSection = (
   });
   const copies = new Map(created.slice(1).map((item) => [item.copiedFrom ?? "", item.id]));
   const own = questions.map((question) => renameReferences(question, copies) as typeof question);
-  const next = insertAt(sections, index + 1, [{ ...section, id, questions: own }]);
+  const next = insertAt(sections, lastOfNest(nestSections(sections), index) + 1, [
+    { ...section, id, questions: own }
+  ]);
   return changed(withSections(questionnaire, next), sectionTarget(id), created);
 };
 

@@ -15,10 +15,11 @@ import {
   KapiTextarea
 } from "@kapiuara/ui";
 import type { KapiFormQuestion, KapiFormQuestionType, KapiFormRepeat, KapiFormSection } from "../model";
+import { nestSections } from "../nestLogic";
 import { isErrorOf, issueField } from "./builderErrorsLogic";
 import { ownerKey, useBuilderApi, useBuilderData } from "./builderContext";
 import { ConditionsEditor } from "./ConditionsEditor";
-import { findQuestion, findSection } from "./draftLogic";
+import { findQuestion, findSection, sectionsOf } from "./draftLogic";
 import { isFormId } from "./idLogic";
 import { repeatLockReason, typeLockReason } from "./lockLogic";
 import { drawnQuestionFields, drawnSectionFields } from "./propertiesLogic";
@@ -199,6 +200,15 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
     "repeatFor",
     repeat?.allowNotApplicable === true ? ["notApplicableLabel"] : []
   );
+  // La sección de antes que la puede contener, si la app dijo que esta lista depende de la de aquella.
+  const sections = sectionsOf(questionnaire);
+  const link = lists.find((list) => list.name === repeat?.list)?.within;
+  const outer = nestSections(sections)
+    [sections.indexOf(section)]?.open.map((i) => sections[i])
+    .findLast((before) => before?.repeatFor?.list === link?.list);
+  const within = repeat?.within ?? undefined;
+  const outerList =
+    outer?.repeatFor?.list ?? findSection(questionnaire, within?.section ?? "")?.repeatFor?.list ?? "";
   const skipText = readText(repeat?.notApplicableLabel, text);
   return (
     <KapiStack>
@@ -235,8 +245,8 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
                 if (list === null) return;
                 setWriting(list === CUSTOM_LIST);
                 if (list === CUSTOM_LIST) setAsked((times) => times + 1);
-                if (list !== CUSTOM_LIST) patch({ list });
-                else if (!custom) patch({ list: "" });
+                if (list !== CUSTOM_LIST) patch({ list, within: undefined });
+                else if (!custom) patch({ list: "", within: undefined });
               }}
             />
           )}
@@ -257,6 +267,23 @@ const RepeatFields = ({ section, owner }: { section: KapiFormSection; owner: Kap
               onBlur={() => {
                 if (known) setWriting(false);
               }}
+            />
+          )}
+          {(within !== undefined || (link !== undefined && outer !== undefined)) && (
+            <KapiSwitch
+              id={fields.idOf("repeatFor.within")}
+              label={tx.repeatWithin(lists.find(({ name }) => name === outerList)?.label ?? outerList)}
+              help={tx.repeatWithinHelp}
+              checked={within !== undefined}
+              disabled={fields.readOnly}
+              onChange={(event) =>
+                patch({
+                  within:
+                    event.target.checked && link !== undefined && outer !== undefined
+                      ? { section: outer.id, key: link.key }
+                      : undefined
+                })
+              }
             />
           )}
           <KapiSwitch

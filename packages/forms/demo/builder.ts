@@ -131,7 +131,7 @@ export const LISTS: KapiBuilderListOption[] = [
       { id: "lectura", label: "Sala de lectura" }
     ]
   },
-  { name: "talleres", label: "Talleres" }
+  { name: "talleres", label: "Talleres", within: { list: "salas", key: "sala" } }
 ];
 
 export const LOCKS: KapiBuilderLocks = {

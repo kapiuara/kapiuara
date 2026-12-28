@@ -102,8 +102,19 @@ export const previewLists = (
   const all: KapiFormLists = { ...lists };
   for (const section of sectionsOf(questionnaire)) {
     const name = section.repeatFor?.list;
-    if (name !== undefined && (all[name] ?? []).length === 0)
-      all[name] = [1, 2].map((n) => ({ id: `example_${n}`, label: example(n) }));
+    if (name === undefined || (all[name] ?? []).length > 0) continue;
+    const within = section.repeatFor?.within ?? undefined;
+    const outer = findSection(questionnaire, within?.section ?? "")?.repeatFor?.list;
+    const parents = outer === undefined || outer === name ? [] : (all[outer] ?? []);
+    // Dentro de otra, un ejemplo por cada elemento que la contiene: si no, no se vería ninguno.
+    all[name] =
+      within === undefined || parents.length === 0
+        ? [1, 2].map((n) => ({ id: `example_${n}`, label: example(n) }))
+        : parents.map(({ id }, i) => ({
+            id: `example_${i + 1}`,
+            label: example(i + 1),
+            context: { [within.key]: id }
+          }));
   }
   return all;
 };

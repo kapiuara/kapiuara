@@ -15,6 +15,11 @@ export type KapiBuilderListOption = {
   label: string;
   /** Elementos para la vista previa. Sin ellos se usan dos de ejemplo. */
   elements?: readonly KapiFormListElement[] | undefined;
+  /**
+   * De qué otra lista depende: `{ list: "materias", key: "materia" }` dice que cada elemento trae en
+   * `context.materia` el id del suyo. Con esto se ofrece preguntar esta lista dentro de aquella.
+   */
+  within?: { list: string; key: string } | undefined;
 };
 
 /** Un idioma en que se escriben los textos. */

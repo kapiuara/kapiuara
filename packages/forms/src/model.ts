@@ -299,10 +299,23 @@ export const KAPI_FORM_OPERATORS_BY_TYPE: Record<KapiFormQuestionType, readonly 
   info: []
 };
 
+/** Qué une a los elementos de una sección repetida con los de otra que la contiene. */
+export type KapiFormRepeatWithin = {
+  /** El id de la sección repetida que la contiene: la de justo antes, u otra que ya va dentro de ella. */
+  section: string;
+  /** El dato del elemento (`context`) que trae el id del elemento que lo contiene. */
+  key: string;
+};
+
 /** Repetir una sección por cada elemento de una lista que da la app. */
 export type KapiFormRepeat = {
   /** El nombre de la lista, tal como la app la pasa en `KapiFormLists`. */
   list: string;
+  /**
+   * La pone dentro de otra sección repetida: después de cada elemento de aquella van los de esta que
+   * le corresponden. Sin esto, van todos juntos en el lugar de la sección.
+   */
+  within?: KapiFormRepeatWithin | undefined;
   /** Ofrece saltear un elemento («no aplica»). */
   allowNotApplicable?: boolean | undefined;
   /** Cómo se llama esa salida. */
@@ -417,7 +430,10 @@ export type KapiFormListElement = {
   id: string;
   /** El texto que ve la persona. */
   label: string;
-  /** Datos del elemento que la app quiere conservar junto a las respuestas. El evaluador no los usa. */
+  /**
+   * Datos del elemento que la app quiere conservar junto a las respuestas. El evaluador sólo mira el
+   * que nombra `repeatFor.within.key`.
+   */
   context?: Record<string, string> | undefined;
 };
 
@@ -546,6 +562,7 @@ export type KapiFormSchemaIssueCode =
   | "duplicate_id"
   | "reserved_id"
   | "invalid_list_name"
+  | "invalid_within"
   | "missing_title"
   | "missing_label"
   | "missing_statement"
