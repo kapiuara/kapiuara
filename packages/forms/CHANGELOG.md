@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/forms
 
+## 0.11.1 — 2026-12-28
+
+### Corregido
+
+- Armador: al cambiar la lista de una sección que contiene a otra, la de adentro quedaba apuntando a la lista anterior y sus
+  preguntas no se veían nunca. Ahora vuelve a ser una sección repetida común.
+- Vista previa: la sección de adentro no aparecía si la app daba elementos de ejemplo para una sola de las dos listas.
+
 ## 0.11.0 — 2026-12-28
 
 ### Agregado

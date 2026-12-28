@@ -72,6 +72,26 @@ describe("KapiQuestionnaireRunner · a repeated section inside another", () => {
     }
   });
 
+  it("skipping a course takes its teachers out of the walk, and undoing it brings them back", async () => {
+    const [course, teacher] = COURSES.sections;
+    const skippable = {
+      ...COURSES,
+      sections: [{ ...course!, repeatFor: { list: "materias", allowNotApplicable: true } }, teacher!]
+    };
+    const { user } = renderKapi(
+      <KapiQuestionnaireRunner questionnaire={skippable} lists={LISTS} cover={false} onSubmit={() => {}} />
+    );
+    const skip = () => screen.getByRole("checkbox", { name: "No corresponde" });
+    expect(screen.getByText("Paso 1 de 6")).toBeInTheDocument();
+    await user.click(skip());
+    expect(screen.getByText("Paso 1 de 4")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Materia Física" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Anterior" }));
+    await user.click(skip());
+    expect(screen.getByText("Paso 1 de 6")).toBeInTheDocument();
+  });
+
   it("opens at a saved step", () => {
     renderKapi(
       <KapiQuestionnaireRunner

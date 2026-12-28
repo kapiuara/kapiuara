@@ -5,6 +5,7 @@ import { KAPI_FORM_OTHER_ID } from "../model";
 import type {
   KapiFormAnswers,
   KapiFormCondition,
+  KapiFormListElement,
   KapiFormLists,
   KapiFormMode,
   KapiFormQuestion,
@@ -102,19 +103,28 @@ export const previewLists = (
   const all: KapiFormLists = { ...lists };
   for (const section of sectionsOf(questionnaire)) {
     const name = section.repeatFor?.list;
-    if (name === undefined || (all[name] ?? []).length > 0) continue;
+    if (name === undefined) continue;
+    const given = all[name] ?? [];
     const within = section.repeatFor?.within ?? undefined;
     const outer = findSection(questionnaire, within?.section ?? "")?.repeatFor?.list;
     const parents = outer === undefined || outer === name ? [] : (all[outer] ?? []);
-    // Dentro de otra, un ejemplo por cada elemento que la contiene: si no, no se vería ninguno.
-    all[name] =
-      within === undefined || parents.length === 0
-        ? [1, 2].map((n) => ({ id: `example_${n}`, label: example(n) }))
-        : parents.map(({ id }, i) => ({
-            id: `example_${i + 1}`,
-            label: example(i + 1),
-            context: { [within.key]: id }
-          }));
+    const count = given.length === 0 && within !== undefined && parents.length > 0 ? parents.length : 2;
+    const elements: KapiFormListElement[] =
+      given.length > 0
+        ? given
+        : Array.from({ length: count }, (_, i) => ({ id: `example_${i + 1}`, label: example(i + 1) }));
+    all[name] = elements;
+    if (within === undefined || parents.length === 0) continue;
+    const isGiven = (list: string | undefined) => list !== undefined && (lists[list] ?? []).length > 0;
+    // Con las dos listas de la app no se toca nada: si no coinciden, el error es de sus datos y se tiene que ver.
+    if (isGiven(name) && isGiven(outer)) continue;
+    const ids = new Set<string | undefined>(parents.map(({ id }) => id));
+    if (elements.some(({ context }) => ids.has(context?.[within.key]))) continue;
+    // Ninguno apunta a uno que esté (alguna de las dos listas es de ejemplo): se reparten, para que se vean.
+    all[name] = elements.map((element, i) => ({
+      ...element,
+      context: { ...element.context, [within.key]: parents[i % parents.length]!.id }
+    }));
   }
   return all;
 };
