@@ -99,13 +99,13 @@ describe("KapiPanelList con títulos de grupo", () => {
     expect(container.querySelectorAll(".kapi-ctxlist__indicator")).toHaveLength(1);
   });
 
-  it("el título que no es el primero lleva margen superior de un token; el primero no", () => {
+  it("el título que no es el primero, o que sigue a otra lista, lleva margen superior de un token; el primero no", () => {
     const css = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), "../navigation/ctxList.css"),
       "utf8"
     );
     expect(css).toMatch(
-      /\.kapi-ctxlist > :not\(\.kapi-ctxlist__indicator\) ~ \.kapi-ct\s*\{\s*margin-block-start: var\(--kapi-space-\d+\);/
+      /\.kapi-ctxlist > :not\(\.kapi-ctxlist__indicator\) ~ \.kapi-ct,\s*\.kapi-ctxlist \+ \.kapi-ctxlabel\s*\{\s*margin-block-start: var\(--kapi-space-\d+\);/
     );
   });
 });
