@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/forms
 
+## 0.11.0 — 2026-12-28
+
+### Agregado
+
+- **Una sección repetida dentro de otra:** `repeatFor.within: { section, key }` pone, después de cada elemento de una sección
+  repetida, los de otra que le corresponden (cada materia seguida de sus docentes). Los pasos, la numeración, los errores y el
+  avance siguen ese orden. Sin `within`, todo queda igual. Un backend que valide los mismos cuestionarios tiene que sumar los
+  casos de `testdata/logic/nested.json`.
+- `validateQuestionnaire`: código `invalid_within`, cuando la sección no va justo después de la que la contiene.
+- Armador: `lists[].within: { list, key }` dice que una lista depende de otra, y ofrece "Dentro de cada elemento de…".
+
+### Corregido
+
+- Armador: "Solo lectura", sin tilde.
+
 ## 0.10.3 — 2026-12-28
 
 ### Cambiado

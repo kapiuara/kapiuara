@@ -194,6 +194,13 @@ export const DEMO_QUESTIONNAIRE: KapiQuestionnaire = {
       ]
     },
     {
+      id: "por_taller",
+      title: "Taller {{element.label}}",
+      description: "Los talleres de cada sala se preguntan después de ella.",
+      repeatFor: { list: "talleres", within: { section: "por_sala", key: "sala" } },
+      questions: [{ id: "volverias", type: "yes_no", title: "¿Volverías al taller {{element.label}}?" }]
+    },
+    {
       id: "cierre",
       title: "Para terminar",
       questions: [
@@ -214,5 +221,9 @@ export const DEMO_LISTS: KapiFormLists = {
   salas: [
     { id: "infantil", label: "Infantil" },
     { id: "silenciosa", label: "Silenciosa" }
+  ],
+  talleres: [
+    { id: "cuentos", label: "Cuentos", context: { sala: "infantil" } },
+    { id: "dibujo", label: "Dibujo", context: { sala: "infantil" } }
   ]
 };

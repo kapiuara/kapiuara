@@ -32,6 +32,7 @@ const EXPECTED_COUNTS: Record<string, number> = {
   "extras.json": 16,
   "file.json": 14,
   "matrix.json": 2,
+  "nested.json": 7,
   "repeated.json": 8,
   "unicode.json": 9,
   "values.json": 49

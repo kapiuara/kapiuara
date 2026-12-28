@@ -4,6 +4,7 @@
 // Las reglas están fijadas por los casos de `testdata/logic`, que también corre cualquier backend
 // que valide los mismos cuestionarios. Cambiar algo acá es cambiar primero un caso.
 import { checkFormAnswer } from "./answerLogic";
+import { nestSections } from "./nestLogic";
 import { readOwn, writeOwn } from "./own";
 import { lowerFormText, trimFormSpace } from "./unicodeLogic";
 import type {
@@ -124,6 +125,7 @@ const passes = (
  * - Una pregunta oculta no se exige, y lo respondido en algo oculto se descarta.
  * - Una respuesta inválida no se guarda y no cuenta para las reglas de lo que viene después.
  * - Una sección repetida se evalúa una vez por elemento de su lista; sin lista, no se muestra.
+ * - Una sección repetida dentro de otra va después de cada elemento que la contiene, con los suyos.
  * - El resultado no depende de ninguna mezcla: sale siempre en el orden del cuestionario.
  */
 export const evaluateQuestionnaire = (
@@ -170,15 +172,18 @@ export const evaluateQuestionnaire = (
     visible.push(item);
   };
 
-  for (const section of sections) {
+  const nest = nestSections(sections);
+  /** Una sección en su lugar. `parentId` es el elemento que la contiene, si va dentro de otra. */
+  const place = (section: KapiFormSection, index: number, parentId: string | null): void => {
     // La regla de una sección nunca lee dentro de una sección repetida: sólo las respuestas generales.
-    if (!passes(section.visibleIf, questions, general, null)) continue;
+    if (!passes(section.visibleIf, questions, general, null)) return;
     const repeat = section.repeatFor;
     if (repeat === undefined || repeat === null) {
       walk(section, null, answers.answers ?? {}, general);
-      continue;
+      return;
     }
     for (const element of readOwn(lists, repeat.list) ?? []) {
+      if (parentId !== null && readOwn(element.context, repeat.within?.key ?? "") !== parentId) continue;
       const given = readOwn(readOwn(answers.repeated, section.id), element.id);
       let kept: KapiFormRepeatedAnswers = {};
       if (given?.notApplicable === true && repeat.allowNotApplicable === true) {
@@ -196,8 +201,16 @@ export const evaluateQuestionnaire = (
         writeOwn(cleaned.repeated, section.id, ofSection);
       }
       writeOwn(ofSection, element.id, kept);
+      // Lo que va dentro de un elemento salteado tampoco se pregunta.
+      if (kept.notApplicable === true) continue;
+      sections.forEach((inner, i) => {
+        if (nest[i]?.parent === index) place(inner, i, element.id);
+      });
     }
-  }
+  };
+  sections.forEach((section, i) => {
+    if (nest[i]?.parent === null) place(section, i, null);
+  });
   return { visible, errors, cleaned, numbering };
 };
 

@@ -208,6 +208,35 @@ comparten `id`, `title`, `help`, `required` y `visibleIf`.
 la app (`KapiFormLists`: `{ areas: [{ id, label }] }`). El paquete no sabe qué son esos elementos.
 Con `allowNotApplicable`, la persona puede saltear un elemento.
 
+**Una dentro de otra.** Con `within`, después de cada elemento de una sección repetida van los de otra que
+le corresponden: cada materia seguida de sus docentes. Las dos listas llegan planas, y `key` es el dato de
+`context` que trae el id del elemento que lo contiene.
+
+```ts
+const secciones = [
+  { id: "materia", title: "{{element.label}}", repeatFor: { list: "materias" }, questions: [] },
+  {
+    id: "docente",
+    title: "{{element.label}}",
+    repeatFor: { list: "docentes", within: { section: "materia", key: "materia" } },
+    questions: []
+  }
+];
+const listas: KapiFormLists = {
+  materias: [{ id: "m1", label: "Álgebra" }],
+  docentes: [{ id: "ana-m1", label: "Ana", context: { materia: "m1" } }]
+};
+```
+
+- El orden de los pasos, los números, los errores y el avance salen de ahí. Un elemento sin ninguno adentro
+  sigue de largo, y uno que apunta a un id que no existe no se muestra.
+- Lo que va dentro de un elemento salteado, o de una sección oculta, no se pregunta ni se guarda.
+- Los ids no se repiten en una lista: quien está en dos materias va dos veces, con dos ids.
+- Las respuestas se guardan igual que siempre, por sección y elemento.
+- La de adentro va justo después de la que la contiene, o de otra que también va adentro. En cualquier otro
+  lugar da `invalid_within` al publicar y se recorre como una sección repetida común.
+- Una condición de adentro no mira las respuestas del elemento que la contiene.
+
 ### Respuestas
 
 ```ts
@@ -390,6 +419,7 @@ Lo que devuelve `validateQuestionnaire` en `code` (`KapiFormSchemaIssueCode`). L
 | `scale_and_options`        | Una matriz con `scale` y con `options`.                                        |
 | `multiple_needs_options`   | Una matriz `multiple` con `scale`.                                             |
 | `invalid_combine`          | Una regla cuyo `combine` no es `all` ni `any`.                                 |
+| `invalid_within`           | `repeatFor.within` nombra una sección que no se repite o no está justo antes.  |
 | `no_conditions`            | Una regla sin condiciones.                                                     |
 | `unknown_question`         | Una condición que mira una pregunta que no existe o que viene después.         |
 | `other_repeated_section`   | Una condición que mira dentro de una sección repetida desde afuera.            |
@@ -954,7 +984,7 @@ const guardar = async () => {
 - **Qué se ofrece.** `types` son los tipos disponibles, en orden. `hiddenProperties` esconde
   propiedades que tu backend no soporta (`"option.fixed"`, `"matrix.multiple"`); si el cuestionario ya
   trae una, se conserva mientras la pregunta la admita (una matriz con escala no lleva `multiple`). `lists` son las listas por las que se puede repetir una sección: sin
-  ninguna, no se ofrece repetir. Con `allowCustomList` se puede escribir además el nombre de otra. `maxConditions` pone un tope a las condiciones de una regla.
+  ninguna, no se ofrece repetir. Con `allowCustomList` se puede escribir además el nombre de otra. Si una lista depende de otra, `within: { list, key }` en su ítem ofrece preguntarla dentro de aquella. `maxConditions` pone un tope a las condiciones de una regla.
 - **Lo que ya no se puede cambiar** (`locks`): por pregunta, `{ fixes: ["type"], reason }` cuando ya
   tiene respuestas. El motivo se ve en la pantalla.
 - **Sobre qué se apoya** (`surface`): `"page"`, tarjetas sobre el fondo de la página; `"panels"`, el

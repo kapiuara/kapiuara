@@ -274,6 +274,10 @@ export type KapiQuestionnaireBuilderLabels = {
   repeatList: string;
   /** Cómo nombrar al elemento en el título. */
   repeatHelp: string;
+  /** Interruptor: va dentro de la sección repetida de antes. Recibe el nombre de la lista de aquella. */
+  repeatWithin: (list: string) => string;
+  /** Qué hace ese interruptor. */
+  repeatWithinHelp: string;
   /** La opción que deja escribir el nombre de una lista que no está entre las conocidas. */
   customList: string;
   /** Rótulo de ese nombre. */
@@ -353,6 +357,8 @@ const ISSUES: Partial<Record<KapiFormSchemaIssueCode, string>> = {
   scale_and_options: "Las columnas son una escala u opciones, no las dos cosas.",
   multiple_needs_options: "Sólo se pueden elegir varias por fila si las columnas son opciones.",
   invalid_list_name: "Elige la lista por la que se repite.",
+  invalid_within:
+    "Tiene que ir justo después de la sección que la contiene, y esa sección tiene que repetirse.",
   pipe_forward: "Un texto cita una respuesta que se da después o en otra sección repetida.",
   unknown_pipe: "Un texto cita una pregunta que no existe.",
   element_outside_repeated: '"{{element.label}}" sólo sirve en una sección que se repite.',
@@ -370,7 +376,7 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   foldAll: "Plegar todo",
   unfoldAll: "Desplegar todo",
   language: "Idioma de los textos",
-  readOnly: "Sólo lectura",
+  readOnly: "Solo lectura",
 
   index: "Índice",
   openIndex: "Índice",
@@ -547,6 +553,8 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   repeat: "Repetir por cada elemento de una lista",
   repeatList: "Lista",
   repeatHelp: "Escribe {{element.label}} en el título para nombrar cada elemento.",
+  repeatWithin: (list) => `Dentro de cada elemento de "${list}"`,
+  repeatWithinHelp: "Después de cada uno se preguntan los que le corresponden.",
   customList: "Otra lista",
   customListName: "Nombre de la lista",
   customListHelp: 'Va en minúsculas, sin espacios ni tildes: letras, números y "_", hasta 40.',

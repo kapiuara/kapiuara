@@ -24,6 +24,7 @@ import type {
   KapiFormText,
   KapiQuestionnaire
 } from "./model";
+import { nestSections } from "./nestLogic";
 import { KAPI_FORM_ELEMENT_TOKEN, listPipeTokens } from "./textLogic";
 import { trimFormSpace } from "./unicodeLogic";
 
@@ -164,6 +165,7 @@ type Earlier = { question: KapiFormQuestion; repeated: string | null; sectionInd
  * - lo que pide cada tipo: opciones, filas, una escala entre 0 y 10, un total, límites coherentes;
  * - reglas que miran una pregunta ANTERIOR, con una comparación que sirve para su tipo y un valor
  *   posible; una pregunta de una sección repetida sólo se puede mirar desde esa misma sección;
+ * - una sección dentro de otra (`repeatFor.within`) va justo después de ella, y las dos se repiten;
  * - plantillas `{{id}}` que nombran una pregunta anterior, y `{{element.label}}` sólo dentro de
  *   una sección repetida;
  * - una sección que mezcla sus preguntas no puede tener reglas ni plantillas entre ellas; las
@@ -343,6 +345,8 @@ export const validateQuestionnaire = (
   let total = 0;
   let answerable = 0;
 
+  const nest = nestSections(sections.map((s) => (isRecord(s) ? (s as KapiFormSection) : undefined)));
+
   sections.forEach((entry, i) => {
     const path = `sections[${i}]`;
     if (!isRecord(entry)) return add(path, "not_an_object");
@@ -355,6 +359,8 @@ export const validateQuestionnaire = (
     if (strict) {
       if (isBlankText(section.title)) add(`${path}.title`, "missing_title");
       if (questions.length === 0) add(`${path}.questions`, "no_questions");
+      const within = section.repeatFor?.within ?? null;
+      if (within !== null && nest[i]?.parent === null) add(`${path}.repeatFor.within`, "invalid_within");
       // La regla de una sección no puede mirar dentro de una sección repetida, tampoco de la propia.
       checkRule(`${path}.visibleIf`, section.visibleIf, null);
     }

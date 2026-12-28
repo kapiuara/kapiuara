@@ -16,7 +16,7 @@ Cada archivo es una lista de casos, uno por línea:
 | --------------- | ------------------------------------------------------------------------------- |
 | `name`          | Lo que el caso prueba. No se repite dentro de un archivo.                       |
 | `questionnaire` | Un cuestionario publicable (`KapiQuestionnaire`, `schemaVersion: 1`).           |
-| `lists`         | Las listas que da la app, por nombre: `{ id, label }`. Opcional.                |
+| `lists`         | Las listas que da la app, por nombre: `{ id, label, context }`. Opcional.       |
 | `input`         | Lo que mandó la persona: `answers` y `repeated` (`KapiFormAnswers`).            |
 | `visible`       | Cada pregunta visible, en orden: `p1`, o `p1@elemento` en una sección repetida. |
 | `errors`        | Los errores esperados, en orden: `p1:required`, o `p1@elemento:required`.       |
@@ -38,9 +38,10 @@ mismo. Un elemento de una sección repetida que no dejó ninguna respuesta váli
 | `extras.json`       |    16 | Ordenar con máximo, fechas con límites, matriz múltiple, mezcla y textos. |
 | `unicode.json`      |     9 | Recortar y comparar textos como Go: espacios de Unicode y minúsculas.     |
 | `matrix.json`       |     2 | Una matriz obligatoria a medias, y qué da volver a evaluar lo limpio.     |
+| `nested.json`       |     7 | Una sección repetida dentro de otra (`repeatFor.within`).                 |
 
-Son 155 casos. Los 144 de los primeros siete archivos son los de la 0.1.0 y no cambian nunca;
-`unicode.json` y `matrix.json` llegaron en la 0.2.0.
+Son 162 casos. Los 144 de los primeros siete archivos son los de la 0.1.0 y no cambian nunca;
+`unicode.json` y `matrix.json` llegaron en la 0.2.0, y `nested.json` en la 0.11.0.
 
 El test `src/contract.test.ts` fija esas cantidades: un caso que desaparece lo pone en rojo.
 
