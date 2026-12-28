@@ -234,9 +234,7 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
 const DEFERRED_ELEMENTS: Readonly<Record<string, string>> = {
   "kapi-rail__avatar": "avatar del ítem de cuenta (`KapiRailAccount`, componente sin convertir)",
   "kapi-rail__more":
-    "es la clase del envoltorio de `KapiMenuButton`, que no reenvía `data-*` ni `classNames`: sale cuando lo haga",
-  "kapi-facets__empty":
-    'el aviso de «sin resultados» / «cargando» del desplegable de `KapiFacetedSearch`. Es retocable y tiene CSS propio, pero NO se puede declarar todavía: sólo existe cuando el menú no tiene ninguna opción, y en ese estado el `role="listbox"` del desplegable queda sin hijos y axe falla con `aria-required-children`. Es un defecto previo del componente, no del catálogo, así que el fixture de la parte no se puede escribir sin arrastrar ese arreglo'
+    "es la clase del envoltorio de `KapiMenuButton`, que no reenvía `data-*` ni `classNames`: sale cuando lo haga"
 };
 
 /** Archivos sin convertir que usan clases de partes ya declaradas por otro componente (se comparten). */
@@ -1354,7 +1352,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     option: "kapi-facets__opt",
     count: "kapi-facets__count",
     facet: "kapi-facets__facet",
-    hint: "kapi-facets__hint"
+    hint: "kapi-facets__hint",
+    status: "kapi-facets__empty"
   },
   fileUpload: {
     root: "kapi-upload-wrap",

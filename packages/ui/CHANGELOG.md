@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.70.0 — 2026-12-27
+
+### Agregado
+
+- **Parte `status`** en los `classNames` de `KapiFacetedSearch`: el aviso del menú cuando carga, falla o no hay opciones.
+
+### Cambiado
+
+- **`KapiSelect variant="chip"` con búsqueda** mide lo que su valor, con un mínimo para escribir. Reservaba unos 180px aunque el valor fuera «25», y en una fila de filtros entraban menos. No cambia de ancho al abrirlo ni al buscar.
+
+### Arreglado
+
+- **`KapiFacetedSearch`:** «Buscando…», «Sin opciones» y el error de carga se anuncian a los lectores de pantalla, y el menú ya no deja una lista vacía.
+
 ## 2.69.1 — 2026-12-27
 
 ### Arreglado

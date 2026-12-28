@@ -2121,6 +2121,16 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         }
       },
       {
+        // Un texto que ninguna opción tiene: el aviso ocupa el lugar de la lista.
+        ui: <KapiFacetedSearch facets={FACETS} chips={[]} onText={() => {}} classNames={m} />,
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector("input")!);
+          await user.click(within(container).getByText("Estado"));
+          await user.type(container.querySelector("input")!, "zzz");
+          await waitFor(() => expect(within(container).getByRole("status")).toBeInTheDocument());
+        }
+      },
+      {
         ui: <KapiFacetedSearch facets={DATE_FACETS} chips={[]} onText={() => {}} classNames={m} />,
         after: async ({ user, container }) => {
           await user.click(container.querySelector("input")!);

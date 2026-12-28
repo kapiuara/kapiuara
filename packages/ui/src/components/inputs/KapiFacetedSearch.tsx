@@ -225,6 +225,10 @@ export function KapiFacetedSearch({
   /* Con una faceta de texto y el campo vacío no hay nada que ofrecer: el menú queda cerrado. */
   const showMenu = open && !dating && !(textFacet && items.length === 0);
 
+  const failed = !loading && Boolean(fresh?.error);
+  // El aviso que ocupa el lugar de las opciones; `null` si hay alguna.
+  const status = loading ? tx.loading : failed ? tx.loadError : items.length === 0 ? tx.empty : null;
+
   const focusInput = () => requestAnimationFrame(() => inputRef.current?.focus());
   const reset = () => {
     setInput("");
@@ -466,77 +470,83 @@ export function KapiFacetedSearch({
         anchorRef={barRef}
         onClose={() => setOpen(false)}
         matchAnchorWidth
-        role="listbox"
-        id={listId}
-        aria-label={
-          pending ? (awaitingOperator ? `${pending.label}: ${tx.pickOperator}` : pending.label) : tx.input
-        }
+        role="group"
         closeOnEscape={false}
         restoreFocus={false}
         className="kapi-facets__menu"
       >
-        {loading && <div className="kapi-facets__empty">{tx.loading}</div>}
-        {!loading && fresh?.error && (
-          <div className="kapi-facets__empty kapi-facets__empty--err">{tx.loadError}</div>
+        {status !== null && (
+          <div
+            {...slot(FACETED_SEARCH_SLOTS, "status", classNames, failed && "kapi-facets__empty--err")}
+            role="status"
+          >
+            {status}
+          </div>
         )}
-        {!loading && !fresh?.error && items.length === 0 && (
-          <div className="kapi-facets__empty">{tx.empty}</div>
-        )}
-        {!loading &&
-          !fresh?.error &&
-          items.map((item, i) => (
-            <div
-              key={
-                item.type === "facet"
-                  ? `f-${item.facet.key}`
-                  : item.type === "option"
-                    ? `o-${item.option.value}`
-                    : item.type === "operator"
-                      ? `op-${item.operator}`
-                      : "t"
-              }
-              id={optionId(i)}
-              role="option"
-              aria-selected={i === active}
-              aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
-              {...slot(
-                FACETED_SEARCH_SLOTS,
-                "option",
-                classNames,
-                i === active && "kapi-facets__opt--active"
-              )}
-              onMouseDown={(e) => e.preventDefault()}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => select(item)}
-            >
-              {item.type === "text" ? (
-                <span>
-                  {tx.searchFor} “{item.text}”
-                </span>
-              ) : item.type === "operator" ? (
-                <span>{operatorText[item.operator]}</span>
-              ) : item.type === "option" ? (
-                <>
-                  <span>{item.option.label}</span>
-                  {item.option.count !== undefined && (
-                    <span {...slot(FACETED_SEARCH_SLOTS, "count", classNames)} aria-hidden="true">
-                      {item.option.count}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span>
-                  <span {...slot(FACETED_SEARCH_SLOTS, "facet", classNames)}>{item.facet.label}</span>
-                  {item.facet.kind !== "flag" && (
-                    <span {...slot(FACETED_SEARCH_SLOTS, "hint", classNames)}>
-                      {" "}
-                      · {item.facet.kind === "text" ? tx.typeValue : tx.pickValue}
-                    </span>
-                  )}
-                </span>
-              )}
-            </div>
-          ))}
+        {/* Va aparte del aviso, y oculto sin opciones: un listbox vacío es inválido para un lector de pantalla. */}
+        <div
+          role="listbox"
+          id={listId}
+          aria-label={
+            pending ? (awaitingOperator ? `${pending.label}: ${tx.pickOperator}` : pending.label) : tx.input
+          }
+          hidden={status !== null}
+        >
+          {status === null &&
+            items.map((item, i) => (
+              <div
+                key={
+                  item.type === "facet"
+                    ? `f-${item.facet.key}`
+                    : item.type === "option"
+                      ? `o-${item.option.value}`
+                      : item.type === "operator"
+                        ? `op-${item.operator}`
+                        : "t"
+                }
+                id={optionId(i)}
+                role="option"
+                aria-selected={i === active}
+                aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
+                {...slot(
+                  FACETED_SEARCH_SLOTS,
+                  "option",
+                  classNames,
+                  i === active && "kapi-facets__opt--active"
+                )}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => select(item)}
+              >
+                {item.type === "text" ? (
+                  <span>
+                    {tx.searchFor} “{item.text}”
+                  </span>
+                ) : item.type === "operator" ? (
+                  <span>{operatorText[item.operator]}</span>
+                ) : item.type === "option" ? (
+                  <>
+                    <span>{item.option.label}</span>
+                    {item.option.count !== undefined && (
+                      <span {...slot(FACETED_SEARCH_SLOTS, "count", classNames)} aria-hidden="true">
+                        {item.option.count}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span>
+                    <span {...slot(FACETED_SEARCH_SLOTS, "facet", classNames)}>{item.facet.label}</span>
+                    {item.facet.kind !== "flag" && (
+                      <span {...slot(FACETED_SEARCH_SLOTS, "hint", classNames)}>
+                        {" "}
+                        · {item.facet.kind === "text" ? tx.typeValue : tx.pickValue}
+                      </span>
+                    )}
+                  </span>
+                )}
+              </div>
+            ))}
+        </div>
       </KapiPopover>
     </div>
   );

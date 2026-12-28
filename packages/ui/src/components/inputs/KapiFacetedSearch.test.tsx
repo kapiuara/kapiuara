@@ -442,3 +442,35 @@ describe("operadores de la faceta", () => {
     });
   });
 });
+
+describe("menú sin opciones", () => {
+  const open = async (loadOptions: () => Promise<{ value: string; label: string }[]>) => {
+    const facets = [{ key: "sede", label: "Sede", kind: "list" as const, loadOptions, apply: () => {} }];
+    const view = renderKapi(
+      <KapiFacetedSearch
+        facets={facets}
+        chips={[]}
+        onText={() => {}}
+        loadDelay={0}
+        classNames={{ status: "mio" }}
+      />
+    );
+    await view.user.click(combo());
+    await view.user.click(screen.getByRole("option", { name: /Sede/ }));
+    return view;
+  };
+
+  it.each([
+    ["cargando", () => new Promise<never>(() => {}), "Buscando…"],
+    ["vacío", async () => [], "Sin opciones"],
+    ["con error", async () => Promise.reject(new Error("x")), "No se pudieron cargar los valores"]
+  ])("%s: lo anuncia y no deja un listbox vacío", async (_, load, text) => {
+    const { container } = await open(load);
+    const status = await screen.findByText(text);
+    expect(status).toHaveAttribute("role", "status");
+    expect(status).toHaveClass("mio");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(document.getElementById(combo().getAttribute("aria-controls")!)).not.toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

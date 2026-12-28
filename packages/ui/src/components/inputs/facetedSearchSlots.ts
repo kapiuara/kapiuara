@@ -8,7 +8,7 @@ import { defineSlots } from "../slotsLogic";
  * que el menú puede dibujar.
  *
  * El desplegable (`kapi-facets__menu`) NO es una parte: lo dibuja un `KapiPopover`, que no reenvía
- * `data-*`. Y el aviso de vacío (`kapi-facets__empty`) queda en `DEFERRED_ELEMENTS`, con su motivo.
+ * `data-*`. `status` es el aviso que ocupa el lugar de las opciones: cargando, error o sin opciones.
  */
 export const FACETED_SEARCH_SLOTS = defineSlots("facetedSearch", {
   root: "kapi-facets",
@@ -19,5 +19,6 @@ export const FACETED_SEARCH_SLOTS = defineSlots("facetedSearch", {
   option: "kapi-facets__opt",
   count: "kapi-facets__count",
   facet: "kapi-facets__facet",
-  hint: "kapi-facets__hint"
+  hint: "kapi-facets__hint",
+  status: "kapi-facets__empty"
 } as const);

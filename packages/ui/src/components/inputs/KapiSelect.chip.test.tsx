@@ -321,8 +321,8 @@ describe("KapiSelect chip con búsqueda", () => {
     const at = css.indexOf(".kapisel--chip .kapisel__input {");
     expect(at).toBeGreaterThan(-1);
     const rule = css.slice(at, css.indexOf("}", at));
-    expect(rule).toContain("contain: inline-size;");
-    expect(rule).toContain("min-width: 0;");
+    expect(rule).toContain("width: 0;");
+    expect(rule).toContain("min-width: 100%;");
     // `field-sizing: content` hacía crecer el chip letra a letra al tipear.
     expect(css).not.toMatch(/field-sizing:\s*content;/);
   });
