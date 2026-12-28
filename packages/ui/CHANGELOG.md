@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.70.2 — 2026-12-28
+
+### Arreglado
+
+- **`KapiAppLauncher` y `KapiProductCard`, imagen que no carga:** en vez de una ficha vacía o la imagen rota se ve el ícono o la inicial (en la card, `logo` cae primero a `symbol`). Si cambia la dirección, se intenta de nuevo.
+
 ## 2.70.1 — 2026-12-28
 
 ### Arreglado

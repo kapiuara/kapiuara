@@ -6,6 +6,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiRender } from "../renderSlot";
+import { FallbackImage } from "../FallbackImage";
 import { slot } from "../slotsLogic";
 import type { KapiFamilyTone } from "../tone";
 import { KapiCard, KapiCardAction } from "./KapiCard";
@@ -35,7 +36,8 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
   meta?: ReactNode;
   /**
    * URL del logo completo, dibujado en el área de medios con proporción fija. Es decorativo
-   * (`alt=""`): el nombre ya está en texto. Cómo entra en el área lo decide `mediaFit`.
+   * (`alt=""`): el nombre ya está en texto. Si no carga, va lo que iría sin `logo`.
+   * Cómo entra en el área lo decide `mediaFit`.
    */
   logo?: string | undefined;
   /**
@@ -46,7 +48,8 @@ export type KapiProductCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title" 
   mediaFit?: "contain" | "cover" | undefined;
   /**
    * URL de la imagen del símbolo (el isotipo de la app) dibujada DENTRO del recuadro de color
-   * cuando no hay `logo`, en lugar de `icon`. Decorativa (`alt=""`). Gana sobre `icon`.
+   * cuando no hay `logo`, en lugar de `icon`. Decorativa (`alt=""`). Gana sobre `icon`;
+   * si no carga, va `icon` o la inicial.
    */
   symbol?: string | undefined;
   /** Ícono (lucide-react) en un recuadro de color cuando no hay `logo` ni `symbol`. Sin nada va la inicial. */
@@ -164,6 +167,21 @@ export function KapiProductCard({
     productCardClasses({ unavailable, logoOnly, className })
   );
 
+  const glyph = icon ?? productInitial(name);
+  const tile = (
+    <KapiIconTile
+      tone={tone}
+      size="lg"
+      icon={
+        symbol !== undefined ? (
+          <FallbackImage {...slot(PRODUCT_CARD_SLOTS, "symbol", classNames)} src={symbol} fallback={glyph} />
+        ) : (
+          glyph
+        )
+      }
+    />
+  );
+
   return (
     <KapiCard
       {...rest}
@@ -177,23 +195,13 @@ export function KapiProductCard({
         aria-hidden="true"
       >
         {logo !== undefined ? (
-          <img
+          <FallbackImage
             {...slot(PRODUCT_CARD_SLOTS, "logo", classNames, cover && "kapi-productcard__logo--cover")}
             src={logo}
-            alt=""
+            fallback={tile}
           />
         ) : (
-          <KapiIconTile
-            tone={tone}
-            size="lg"
-            icon={
-              symbol !== undefined ? (
-                <img {...slot(PRODUCT_CARD_SLOTS, "symbol", classNames)} src={symbol} alt="" />
-              ) : (
-                (icon ?? productInitial(name))
-              )
-            }
-          />
+          tile
         )}
       </div>
       <div {...slot(PRODUCT_CARD_SLOTS, "body", classNames)}>
