@@ -106,5 +106,8 @@ describe("builder: a repeated section inside another", () => {
     // The app's own links are not touched when any of them works.
     const both = { ...own, materias: [{ id: "real", label: "Real" }] };
     expect(previewLists(asked, both, String)).toEqual(both);
+    // Nor when none does: hiding it here would hide a mistake in the app's data.
+    const wrong = { ...own, materias: [{ id: "otra", label: "Otra" }] };
+    expect(previewLists(asked, wrong, String)).toEqual(wrong);
   });
 });

@@ -115,6 +115,9 @@ export const previewLists = (
         : Array.from({ length: count }, (_, i) => ({ id: `example_${i + 1}`, label: example(i + 1) }));
     all[name] = elements;
     if (within === undefined || parents.length === 0) continue;
+    const isGiven = (list: string | undefined) => list !== undefined && (lists[list] ?? []).length > 0;
+    // Con las dos listas de la app no se toca nada: si no coinciden, el error es de sus datos y se tiene que ver.
+    if (isGiven(name) && isGiven(outer)) continue;
     const ids = new Set<string | undefined>(parents.map(({ id }) => id));
     if (elements.some(({ context }) => ids.has(context?.[within.key]))) continue;
     // Ninguno apunta a uno que esté (alguna de las dos listas es de ejemplo): se reparten, para que se vean.
