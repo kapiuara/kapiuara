@@ -4272,7 +4272,7 @@ declare module "@kapiuara/ui" {
   de toda la app (`bg`, `card`, `ink`) y adivinarlas sale mal, acá es un solo acento y adaptarlo conserva el
   significado. La asimetría está explicada entera arriba, en `brandTheme`.
 - **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText`, `KapiTitle`, `KapiTag`,
-  `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation`, `KapiSlider`, `KapiSparkline`,
+  `KapiIconTile`, `KapiStat`, `KapiProgress`, `KapiAnnotation`, `KapiSlider`, `KapiRangeSlider`, `KapiSparkline`,
   `KapiAvatar`, `KapiAvatarGroup`, `KapiTimeline`, `KapiSegmented`, `KapiAccessCard`,
   `KapiNav` y `KapiNavBadge`. Los demás componentes con `tone` lo **rechazan** al compilar.
 - **Dónde NO valen, y no es una tarea pendiente**: hay tres `tone` que no son un color, sino un
