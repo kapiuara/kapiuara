@@ -14,7 +14,7 @@
 - **En el celular no hay letra de menos de 12px** en rótulos de tablas, gráficos, insignias y barra inferior: los tokens
   `--kapi-fs-3xs`, `--kapi-fs-2xs` y `--kapi-fs-caption` valen 12px con el dedo o hasta 768px de ancho. En escritorio no cambia nada.
 - **Más fácil de tocar en el celular:** la «×» de los campos, del select y de los chips, las estrellas y caritas, el nombre de un
-  archivo, los grupos del panel y los botones de la tabla dinámica se tocan en 44px. El dibujo queda igual.
+  archivo, los grupos del panel y los títulos que ordenan la tabla dinámica se tocan en 44px de alto. El dibujo queda igual.
 
 ### Arreglado
 

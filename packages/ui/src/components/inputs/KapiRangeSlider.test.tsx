@@ -128,6 +128,18 @@ describe("KapiRangeSlider", () => {
     expect(values()).toEqual([20, 60]);
   });
 
+  it("stops if it gets disabled in the middle of a drag", () => {
+    measure();
+    const slider = (disabled: boolean) => (
+      <KapiRangeSlider aria-label="Horas" defaultValue={[20, 60]} disabled={disabled} />
+    );
+    const { rerender } = renderKapi(slider(false));
+    fireEvent.pointerDown(track(), x(80));
+    rerender(slider(true));
+    fireEvent.pointerMove(track(), x(95));
+    expect(values()).toEqual([20, 80]);
+  });
+
   it("a second finger does not take over the drag", () => {
     measure();
     const { onChangeEnd } = setup();

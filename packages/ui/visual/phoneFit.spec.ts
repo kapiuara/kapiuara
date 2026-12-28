@@ -50,7 +50,8 @@ for (const [selector, group, section] of [
   [".kapi-rating__star", "inputs", "encuesta"],
   [".kapi-file__name--btn", "display", "adjuntos-comentarios"],
   [".kapi-panelgroup__head", "estructura", "panel-group"],
-  [".kapi-pivot__sort", "data", "tabla-dinamica"]
+  [".kapi-pivot__sort", "data", "tabla-dinamica"],
+  [".kapisel__clear", "fundamentos", "playground"]
 ] as const)
   test(`360px · 44px touch area · ${selector}`, async ({ page }) => {
     await openRoute(page, { group, section }, "light");

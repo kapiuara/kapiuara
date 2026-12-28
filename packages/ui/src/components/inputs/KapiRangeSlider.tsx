@@ -207,7 +207,7 @@ export const KapiRangeSlider = ({
 
   const pointerTo = (e: PointerEvent<HTMLDivElement>) => {
     const now = drag.current;
-    if (now?.pointerId !== e.pointerId) return;
+    if (!editable || now?.pointerId !== e.pointerId) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const offset = directionOf(e.currentTarget) === "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
     const at = valueAtOffset(offset, rect.width, range);

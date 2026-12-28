@@ -89,7 +89,8 @@
 /* Con el dedo el nombre se toca en toda su franja. El margen negativo devuelve ese alto: la fila no crece. */
 @media (pointer: coarse), (max-width: 768px) {
   .kapi .kapi-file__name--btn {
-    padding-block: var(--kapi-space-6);
-    margin-block: calc(-1 * var(--kapi-space-6));
+    position: relative;
+    padding-block: var(--kapi-space-8);
+    margin-block: calc(-1 * var(--kapi-space-8));
   }
 }
