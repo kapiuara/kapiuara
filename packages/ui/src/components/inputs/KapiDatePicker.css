@@ -15,7 +15,7 @@
   /* En un portal, `fixed`: el lugar lo escribe el componente. Más alto que la pantalla, scrollea él. */
   .kapi-dp__pop {
     position: fixed;
-    max-height: calc(100dvh - 2 * var(--kapi-space-4));
+    max-height: var(--kapi-float-max, calc(100dvh - 16px));
     overflow-y: auto;
     z-index: var(--kapi-z-dropdown);
     background: var(--kapi-card);

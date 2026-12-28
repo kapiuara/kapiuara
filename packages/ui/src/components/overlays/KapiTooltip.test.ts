@@ -3,6 +3,7 @@ import {
   estimateTooltipWidth,
   physicalTooltipSide,
   resolveTooltipSide,
+  tooltipShift,
   tooltipAnchor,
   tooltipDescribedBy
 } from "./KapiTooltip";
@@ -116,5 +117,23 @@ describe("physicalTooltipSide", () => {
     expect(physicalTooltipSide("left", "rtl")).toBe("left");
     expect(physicalTooltipSide("top", "rtl")).toBe("top");
     expect(physicalTooltipSide("bottom", "ltr")).toBe("bottom");
+  });
+});
+
+describe("narrow screens", () => {
+  it("goes above when it fits on neither side, or below when there is no room above", () => {
+    const bar = { left: 93, right: 338 };
+    expect(resolveTooltipSide("right", { ...bar, top: 380, bottom: 420 }, "Pasivo: 99,754%", 369, 780)).toBe(
+      "top"
+    );
+    expect(resolveTooltipSide("right", { ...bar, top: 20, bottom: 60 }, "Pasivo: 99,754%", 369, 780)).toBe(
+      "bottom"
+    );
+  });
+  it("shifts a centered bubble back into the window, and leaves the ones that fit", () => {
+    expect(tooltipShift(30, 200, 360)).toBe(78); // 100 + 8 - 30
+    expect(tooltipShift(340, 200, 360)).toBe(-88); // 360 - 8 - 100 - 340
+    expect(tooltipShift(180, 200, 360)).toBe(0);
+    expect(tooltipShift(180, 344, 360)).toBe(0);
   });
 });

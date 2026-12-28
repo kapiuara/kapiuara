@@ -148,7 +148,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
      sin medir: el real ya viene recortado). El panel se portalea a la raíz `.kapi` con `position:
      fixed` atado al borde del botón (`columnsPanelPosition`): absoluto dentro de la barra lo recortaba
      el `overflow` de una tarjeta o de un split, y abierto hacia arriba quedaba una franja blanca. */
-  const { placement: columnsPlacement } = usePlacement({
+  const { placement: columnsPlacement, maxHeight: columnsRoom } = usePlacement({
     open: toggleOpen,
     anchor: columnsButtonRef,
     floatingRef: columnsPanelRef,
@@ -166,7 +166,9 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
     const button = columnsButtonRef.current;
     const r = side ? button?.getBoundingClientRect() : undefined;
     if (!side || !button || !r) return;
-    setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport(button).height));
+    // El piso de `columnsPanelMaxHeight` no entra con el teclado del celular abierto: manda el lugar que hay.
+    const comfortable = columnsPanelMaxHeight(side, r, placementViewport(button).height);
+    setColumnsMaxHeight(Math.min(comfortable, columnsRoom ?? comfortable));
     // La caja de `position: fixed` es la ventana sin sus barras de scroll (jsdom no tiene layout: 0).
     const root = docOf(button)?.documentElement;
     const view = winOf(button) ?? window;
@@ -175,7 +177,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
       height: root?.clientHeight || view.innerHeight
     };
     setColumnsPosition(columnsPanelPosition(side, r, box, computedStyleOf(button).direction === "rtl"));
-  }, [columnsPlacement]);
+  }, [columnsPlacement, columnsRoom]);
   const openColumnsPanel = () => setToggleOpen(true);
   // Raíz `.kapi` del botón (tema, densidad, dirección): ahí va el panel, fuera de todo overflow.
   const columnsRoot = toggleOpen ? resolveKapiRoot(columnsWrapRef.current) : null;

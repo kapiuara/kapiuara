@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 2.71.1 — 2026-12-28
+
+### Arreglado
+
+- **Con el teclado del celular abierto, nada queda tapado.** Listas, calendarios, menús y popovers se ubican y se achican según lo que de verdad se ve (`visualViewport`), con scroll propio, y se acomodan de nuevo cuando el teclado aparece, se cierra o la página se corre. `KapiModal`, `KapiSplitModal`, `KapiOffcanvas`, `KapiCommandPalette` y el panel de `KapiFab` terminan donde empieza el teclado, con su pie a la vista. No hay que configurar nada.
+- **`KapiTooltip` siempre entra en la pantalla,** también en los gráficos: si no hay lugar a los costados va arriba o abajo, se corre hacia adentro con la flecha en su lugar y, si es más largo que la pantalla, ocupa varias líneas.
+- **`KapiRail` y `KapiNavRail` como barra inferior:** un `footer` que sólo informa (la versión del sistema) ya no se dibuja en el celular y los ítems usan todo el ancho. Uno con algo para tocar, como `KapiRailAccount`, se sigue viendo. Parte nueva `footer` en `classNames`.
+
 ## 2.71.0 — 2026-12-28
 
 ### Nuevo

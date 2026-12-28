@@ -797,7 +797,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     item: "kapi-rail__item",
     label: "kapi-rail__label",
     separator: "kapi-rail__sep",
-    end: "kapi-rail__end"
+    end: "kapi-rail__end",
+    footer: "kapi-rail__footer"
   },
   authLayout: {
     root: "kapi-auth",

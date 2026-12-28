@@ -44,7 +44,12 @@
     min-height: 0;
     max-width: 100%;
     max-height: 86vh;
-    max-height: 86dvh;
+    max-height: min(
+      86dvh,
+      calc(
+        100dvh - 2 * var(--kapi-space-12) - var(--kapi-keyboard-top, 0px) - var(--kapi-keyboard-bottom, 0px)
+      )
+    );
     background: var(--kapi-card);
     border-radius: var(--kapi-radius-surface);
     box-shadow: var(--kapi-shadow-modal);
@@ -77,12 +82,15 @@
     .kapi-splitmodal__aside {
       order: -1;
       max-height: 38vh;
-      max-height: 38dvh;
+      max-height: calc((100dvh - var(--kapi-keyboard-top, 0px) - var(--kapi-keyboard-bottom, 0px)) * 0.38);
     }
     .kapi-splitmodal--left > .kapi-modal,
     .kapi-splitmodal--right > .kapi-modal {
       max-height: calc(100vh - 48px - 38vh - var(--kapi-split-gap));
-      max-height: calc(100dvh - 48px - 38dvh - var(--kapi-split-gap));
+      max-height: calc(
+        (100dvh - var(--kapi-keyboard-top, 0px) - var(--kapi-keyboard-bottom, 0px)) * 0.62 - 48px -
+          var(--kapi-split-gap)
+      );
       min-height: 0;
       flex: 1 1 auto;
     }

@@ -21,7 +21,8 @@
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 0;
+  /* El panel termina donde empieza el teclado del celular (`trackKeyboard`), con su pie a la vista. */
+  padding: var(--kapi-keyboard-top, 0px) 0 var(--kapi-keyboard-bottom, 0px);
   border: 0;
   background: transparent;
   color: inherit;

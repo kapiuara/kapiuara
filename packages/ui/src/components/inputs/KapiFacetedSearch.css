@@ -47,7 +47,7 @@
     min-width: 160px;
   }
   .kapi-facets__menu {
-    max-height: 260px;
+    max-height: min(260px, var(--kapi-float-max, 100dvh));
     padding: var(--kapi-space-2);
   }
   .kapi-facets__opt {

@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   placePopover,
+  popoverMaxHeight,
   samePlacement,
   type KapiPlacePopoverOptions,
   type KapiPopoverAnchor,
@@ -35,6 +36,8 @@ export type UsePlacementOptions = KapiPlacePopoverOptions & {
 export type UsePlacementResult = {
   /** `null` hasta la primera medición (y con `open` en false). */
   placement: KapiPopoverPlacement | null;
+  /** Alto (px) que entra en su lado de lo visible; también en `style`, como `--kapi-float-max`. */
+  maxHeight: number | null;
   /** `top`/`left`/`width`/`minWidth` listos para `position: fixed`; oculto hasta medir. */
   style: CSSProperties;
   /** Recalcula ya (p. ej. si cambió el contenido sin cambiar de tamaño observable). */
@@ -62,6 +65,7 @@ export function usePlacement({
   ...place
 }: UsePlacementOptions): UsePlacementResult {
   const [placement, setPlacement] = useState<KapiPopoverPlacement | null>(null);
+  const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const cfg = useRef({ anchor, floatingRef, estimate, measure, place });
   useLayoutEffect(() => {
     cfg.current = { anchor, floatingRef, estimate, measure, place };
@@ -82,7 +86,9 @@ export function usePlacement({
     // Sin `dir` explícito, el del ancla en el DOM (o el del flotante): en RTL inicio/fin se espejan.
     const dir = opts.dir ?? directionOf(typeof a === "function" ? el : a.current);
     const node = typeof a === "function" ? el : a.current;
-    const next = placePopover(target, size, placementViewport(node), { ...opts, dir });
+    const viewport = placementViewport(node);
+    const next = placePopover(target, size, viewport, { ...opts, dir });
+    setMaxHeight(popoverMaxHeight(target, next.side, viewport, opts));
     setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
   }, []);
 
@@ -107,6 +113,7 @@ export function usePlacement({
   useLayoutEffect(() => {
     if (!open || !enabled) {
       setPlacement(null);
+      setMaxHeight(null);
       return;
     }
     update();
@@ -131,7 +138,9 @@ export function usePlacement({
     // Con «reducir movimiento» toda propiedad transiciona 0.01ms: sin esto se veía un cuadro en la esquina
     // de la pantalla antes de ir a su lugar. Ningún flotante ubicado así anima sus propiedades.
     transitionProperty: "none",
-    visibility: placement || !hideUntilPlaced ? undefined : "hidden"
+    visibility: placement || !hideUntilPlaced ? undefined : "hidden",
+    // El CSS de cada flotante lo usa de techo y scrollea adentro: `dvh` no descuenta el teclado del celular.
+    ...(maxHeight === null ? null : { "--kapi-float-max": `${maxHeight}px` })
   };
-  return { placement, style, update };
+  return { placement, maxHeight, style, update };
 }

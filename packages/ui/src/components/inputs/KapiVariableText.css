@@ -170,7 +170,7 @@
     padding-bottom: var(--kapi-space-3);
   }
   .kapi-vartext__list {
-    max-height: min(264px, 45dvh);
+    max-height: min(264px, 45dvh, calc(var(--kapi-float-max, 100dvh) - 72px));
     overflow-y: auto;
   }
   .kapi-vartext__list[hidden] {

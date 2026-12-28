@@ -13,14 +13,22 @@
     justify-content: center;
     z-index: var(--kapi-z-modal);
     padding: var(--kapi-space-12);
+    /* Centra en lo visible: el teclado del celular tapa el resto (`trackKeyboard`). */
+    padding-block: calc(var(--kapi-space-12) + var(--kapi-keyboard-top, 0px))
+      calc(var(--kapi-space-12) + var(--kapi-keyboard-bottom, 0px));
   }
   .kapi-modal {
     position: relative;
     width: 760px;
     max-width: 100%;
-    /* `vh` de respaldo; `dvh` sigue a la barra de URL y al teclado en móviles. */
+    /* `vh` de respaldo; `dvh` sigue a la barra de URL, pero no al teclado: ése se descuenta aparte. */
     max-height: 86vh;
-    max-height: 86dvh;
+    max-height: min(
+      86dvh,
+      calc(
+        100dvh - 2 * var(--kapi-space-12) - var(--kapi-keyboard-top, 0px) - var(--kapi-keyboard-bottom, 0px)
+      )
+    );
     background: var(--kapi-card);
     border-radius: var(--kapi-radius-surface);
     box-shadow: var(--kapi-shadow-modal);
@@ -36,7 +44,7 @@
   }
   .kapi-modal--full {
     position: fixed;
-    inset: 0;
+    inset: var(--kapi-keyboard-top, 0px) 0 var(--kapi-keyboard-bottom, 0px);
     width: auto;
     height: auto;
     max-width: none;

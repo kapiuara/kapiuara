@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
@@ -54,6 +54,24 @@ describe("KapiTooltip: el envoltorio no cambia el layout del disparador", () => 
     fireEvent.mouseEnter(boton);
     expect(wrapper.style.getPropertyValue("--kapi-tip-x")).toBe("74px");
     expect(wrapper.style.getPropertyValue("--kapi-tip-y")).toBe("120px");
+  });
+
+  it("el lado cambia junto con la posición, sin esperar al render (no se ve un cuadro corrido)", async () => {
+    const { container } = renderKapi(
+      <KapiTooltip label="Volvería a usarla">
+        <button type="button" aria-label="Dato" />
+      </KapiTooltip>
+    );
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    const boton = screen.getByRole("button", { name: "Dato" });
+    boton.getBoundingClientRect = () => rect(60, 200, window.innerWidth - 80, 40);
+    await act(async () => {
+      boton.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, relatedTarget: document.body }));
+      // Todavía dentro de `act`: React no volvió a renderizar.
+      expect(wrapper.style.getPropertyValue("--kapi-tip-y")).not.toBe("");
+      expect(wrapper).toHaveAttribute("data-side", "top");
+    });
+    expect(wrapper).toHaveAttribute("data-side", "top");
   });
 
   it("con texto suelto el envoltorio conserva su caja (es el disparador)", () => {

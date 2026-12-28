@@ -64,6 +64,8 @@ export const rafThrottle = <A extends unknown[]>(
 export type ViewportEventTarget = {
   addEventListener: (type: string, fn: () => void, options: AddEventListenerOptions) => void;
   removeEventListener: (type: string, fn: () => void, options: EventListenerOptions) => void;
+  /** El área visible: lo único que cambia al abrir el teclado del celular. */
+  visualViewport?: Omit<ViewportEventTarget, "visualViewport"> | null | undefined;
 };
 
 export type ViewportChangeOptions = {
@@ -137,7 +139,7 @@ const createViewportHub = (scheduler: FrameScheduler | undefined): ViewportHub =
 
 /**
  * Corre `fn` a lo sumo una vez por frame ante cualquier scroll (fase de captura: también los
- * scrollers anidados) o resize. Los listeners son pasivos (nunca llaman a preventDefault).
+ * scrollers anidados) o resize, también los del área visible (el teclado del celular). Los listeners son pasivos (nunca llaman a preventDefault).
  * Devuelve el cleanup: da de baja a `fn` y, si era el último suscriptor, saca los listeners y cancela
  * el frame pendiente. Pensado para reubicar overlays posicionados con coordenadas de viewport.
  *
@@ -159,22 +161,33 @@ export const onViewportChange = (fn: () => void, options: ViewportChangeOptions 
   }
   const shared = hub;
   const list = hubs;
+  const visual = target.visualViewport;
   const subscriber: ViewportSubscriber = { fn, resizeOnly: options.events === "resize" };
   if (!subscriber.resizeOnly) {
-    if (shared.scrollers === 0) target.addEventListener("scroll", shared.onScroll, SCROLL_OPTIONS);
+    if (shared.scrollers === 0) {
+      target.addEventListener("scroll", shared.onScroll, SCROLL_OPTIONS);
+      visual?.addEventListener("scroll", shared.onScroll, RESIZE_OPTIONS);
+    }
     shared.scrollers += 1;
   }
-  if (shared.subscribers.size === 0) target.addEventListener("resize", shared.onResize, RESIZE_OPTIONS);
+  if (shared.subscribers.size === 0) {
+    target.addEventListener("resize", shared.onResize, RESIZE_OPTIONS);
+    visual?.addEventListener("resize", shared.onResize, RESIZE_OPTIONS);
+  }
   shared.subscribers.add(subscriber);
 
   return () => {
     if (!shared.subscribers.delete(subscriber)) return;
     if (!subscriber.resizeOnly) {
       shared.scrollers -= 1;
-      if (shared.scrollers === 0) target.removeEventListener("scroll", shared.onScroll, { capture: true });
+      if (shared.scrollers === 0) {
+        target.removeEventListener("scroll", shared.onScroll, { capture: true });
+        visual?.removeEventListener("scroll", shared.onScroll, {});
+      }
     }
     if (shared.subscribers.size > 0) return;
     target.removeEventListener("resize", shared.onResize, {});
+    visual?.removeEventListener("resize", shared.onResize, {});
     shared.run.cancel();
     shared.resized = false;
     const index = list.indexOf(shared);

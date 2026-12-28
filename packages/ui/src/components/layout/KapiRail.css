@@ -16,8 +16,13 @@
     gap: var(--kapi-space-2);
     min-height: 0;
   }
-  .kapi-rail > * {
+  .kapi-rail > *,
+  .kapi-rail__footer > * {
     flex-shrink: 0;
+  }
+  /* No es una caja: lo que trae el pie se acomoda como hijo directo del rail. */
+  .kapi-rail__footer {
+    display: contents;
   }
   /* Zonas: marca + `pinned: "start"` arriba y `pinned: "end"` + footer abajo quedan fijas; sólo la del
      medio scrollea (y empuja la zona de abajo al fondo). */
@@ -144,6 +149,10 @@
       padding-top: 0;
     }
     .kapi-rail__brand {
+      display: none;
+    }
+    /* Un pie que sólo informa (la versión del sistema) no va en la barra: ese lugar es de los ítems. */
+    .kapi-rail__footer:not(:has(a, button, input, select, [role="button"], [tabindex])) {
       display: none;
     }
     /* Cada ítem parte de su ancho natural (la etiqueta entera, en una línea) con el piso táctil como mínimo, y

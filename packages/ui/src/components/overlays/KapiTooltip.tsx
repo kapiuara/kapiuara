@@ -120,7 +120,7 @@ export const estimateTooltipWidth = (label: ReactNode): number =>
 
 /**
  * Lado final del tooltip (auto-flip) con el motor `placePopover`: se respeta el lado pedido salvo que
- * la burbuja (tamaño estimado) no entre; entonces va al opuesto. Pura: recibe el rect del disparador y
+ * la burbuja (su `width` medido o, si falta, el estimado) no entre; entonces va al opuesto. Pura: recibe el rect del disparador y
  * el viewport (sin `bottom`/`left` se toman `top`/`right`; sin alto de viewport, abajo siempre entra).
  */
 export const resolveTooltipSide = (
@@ -128,7 +128,8 @@ export const resolveTooltipSide = (
   rect: Pick<DOMRect, "top" | "right"> & Partial<Pick<DOMRect, "bottom" | "left">>,
   label: ReactNode,
   viewportWidth: number,
-  viewportHeight = Number.POSITIVE_INFINITY
+  viewportHeight = Number.POSITIVE_INFINITY,
+  width = estimateTooltipWidth(label)
 ): TooltipPhysicalSide => {
   const bottom = rect.bottom ?? rect.top;
   const left = rect.left ?? rect.right;
@@ -141,9 +142,13 @@ export const resolveTooltipSide = (
     height: bottom - rect.top
   };
   const vertical = prefer === "top" || prefer === "bottom";
+  const need = width + BUBBLE_GAP;
+  // En una pantalla angosta puede no entrar a ningún costado: arriba, o abajo si tampoco hay lugar.
+  if (!vertical && rect.right + need > viewportWidth && left - need < 0)
+    return rect.top >= BUBBLE_HEIGHT ? "top" : "bottom";
   return placePopover(
     anchor,
-    { width: estimateTooltipWidth(label), height: BUBBLE_HEIGHT },
+    { width, height: BUBBLE_HEIGHT },
     { width: viewportWidth, height: viewportHeight },
     { side: prefer, offset: vertical ? 0 : BUBBLE_GAP, flip: "if-overflow", shift: false }
   ).side;
@@ -192,6 +197,17 @@ export const tooltipAnchor = (
     { ...TOOLTIP_POINT_PLACEMENT, side, offset: vertical ? VERTICAL_GAP : SIDE_GAP }
   );
   return { x: left, y: top };
+};
+
+/** Margen mínimo de la burbuja al borde de la ventana. El `max-width` del CSS deja el mismo a cada lado. */
+const EDGE_MARGIN = 8;
+
+/** Cuánto correr una burbuja centrada en `x` para que entre en la ventana. */
+export const tooltipShift = (x: number, width: number, viewportWidth: number): number => {
+  const half = width / 2;
+  const min = half + EDGE_MARGIN;
+  const max = viewportWidth - half - EDGE_MARGIN;
+  return max < min ? viewportWidth / 2 - x : Math.min(Math.max(x, min), max) - x;
 };
 
 /** `el.matches(selector)` sin romper donde el selector no existe (navegador viejo, jsdom): `null`. */
@@ -301,17 +317,25 @@ export const KapiTooltip = ({
     if (!anchor || !host) return;
     const rect = anchor.getBoundingClientRect();
     const vp = placementViewport(anchor);
+    const width = bubbleRef.current?.offsetWidth ?? 0;
     const next = resolveTooltipSide(
       physicalTooltipSide(prefer, resolveDirection(anchor, providerDir)),
       rect,
       label,
       vp.width,
-      vp.height
+      vp.height,
+      width || undefined
     );
     const { x, y } = tooltipAnchor(next, rect);
     // Las variables van al envoltorio, que es quien contiene a la burbuja en las dos formas.
-    host.style.setProperty("--kapi-tip-x", `${Math.round(x)}px`);
+    // Arriba o abajo se corre para no salirse; la flecha descuenta lo corrido y sigue mirando al disparador.
+    const vertical = next === "top" || next === "bottom";
+    const shift = vertical && width > 0 ? Math.round(tooltipShift(x, width, vp.width)) : 0;
+    host.style.setProperty("--kapi-tip-shift", `${shift}px`);
+    host.style.setProperty("--kapi-tip-x", `${Math.round(x) + shift}px`);
     host.style.setProperty("--kapi-tip-y", `${Math.round(y)}px`);
+    // El estado llega al DOM recién en el próximo render: el lado va ya, junto con su posición.
+    host.dataset.side = next;
     setSide(next);
   };
   const placeRef = useRef(place);
@@ -340,8 +364,9 @@ export const KapiTooltip = ({
     // vez y `label`/`prefer` no están en las dependencias de ese efecto, así que siguen viendo el
     // `place` del render en que se colgaron: con el closure viejo, cambiar la etiqueta medía el
     // ancho de la anterior y podía elegir el lado equivocado. `placeRef` existe para esto.
-    placeRef.current();
+    // Primero se muestra: oculta no tiene ancho que medir. Las dos cosas pasan antes del paint.
     showBubble(true);
+    placeRef.current();
   };
 
   const activate = (via: "hover" | "focus") => {
@@ -384,8 +409,8 @@ export const KapiTooltip = ({
       // que rearmar en cada corrida hacía que una etiqueta que se actualiza sola volviera a mostrar
       // un tooltip que la persona ya había descartado con Escape.
       if (!abiertoAntes.current) setDismissed(false);
-      place();
       showBubble(true);
+      place();
     } else showBubble(false);
     abiertoAntes.current = open;
     // `label` entra porque cambia el ancho estimado y con él el lado elegido.

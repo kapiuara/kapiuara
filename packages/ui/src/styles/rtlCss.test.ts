@@ -38,7 +38,8 @@ const KEPT_PHYSICAL: Record<string, { reason: string; decls: readonly string[] }
       "border-right-color: var(--kapi-tip-bg)",
       "left: 100%",
       "border-left-color: var(--kapi-tip-bg)",
-      "left: 50%"
+      "left: 50%",
+      "left: calc(50% - var(--kapi-tip-shift, 0px))"
     ]
   },
   "styles/touch.css": {
