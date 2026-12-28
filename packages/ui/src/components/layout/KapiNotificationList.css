@@ -49,8 +49,11 @@
     flex: none;
     align-items: center;
     justify-content: center;
+  }
+  /* El relleno es de la etiqueta: toda la celda tilda. El del final la separa del botón de la notificación (2.5.8). */
+  .kapi-notiflist__check .kapi-check {
     padding-block: var(--kapi-space-6);
-    padding-inline-start: var(--kapi-space-7);
+    padding-inline: var(--kapi-space-7) var(--kapi-space-3);
   }
   .kapi-notiflist__more {
     display: flex;
@@ -68,6 +71,9 @@
   }
   .kapi-notiflist .kapi-bell__content {
     --kapi-bell-start: var(--kapi-space-7);
+  }
+  .kapi-notiflist .kapi-notiflist__check + .kapi-bell__content {
+    --kapi-bell-start: calc(var(--kapi-space-7) - var(--kapi-space-3));
   }
   .kapi-notiflist .kapi-bell__item {
     padding-block-start: var(--kapi-space-6);
@@ -107,11 +113,10 @@
     min-width: var(--kapi-tap);
     min-height: var(--kapi-tap);
   }
-  .kapi .kapi-notiflist__check {
-    padding-block: 0;
-    padding-inline-start: 0;
+  .kapi .kapi-notiflist__check .kapi-check {
+    padding: 0;
   }
-  .kapi .kapi-notiflist__check + .kapi-bell__content {
+  .kapi .kapi-notiflist .kapi-notiflist__check + .kapi-bell__content {
     --kapi-bell-start: var(--kapi-space-2);
   }
   .kapi .kapi-notiflist .kapi-bell__extra {

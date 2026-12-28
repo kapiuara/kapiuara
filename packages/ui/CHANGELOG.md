@@ -17,6 +17,11 @@
 - **`KapiTree` `searchScope="all"`:** con una rama abierta, el buscador busca en todo el árbol. Cada coincidencia sale con su
   camino y elegirla abre la rama donde está. Sin la prop, sigue buscando en la rama abierta.
 
+### Arreglado
+
+- **`KapiNotificationList` `selectable`:** la casilla quedaba pegada al botón de la notificación y era fácil abrirla sin querer.
+  Ahora toda su celda tilda y tiene aire hasta el botón; el texto no se mueve.
+
 ## 2.73.0 — 2026-12-28
 
 ### Agregado
