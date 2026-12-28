@@ -244,3 +244,19 @@
     }
   }
 }
+
+/* Con el dedo se tocan 44px; el dibujo y la fila no crecen. */
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi :is(.kapi-pivot__toggle, .kapi-pivot__sort) {
+    position: relative;
+  }
+  .kapi :is(.kapi-pivot__toggle, .kapi-pivot__sort)::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - var(--kapi-tap) / 2));
+  }
+  /* El de cada fila no sale de su fila: tocaría la de al lado. */
+  .kapi .kapi-pivot__toggle.kapi-pivot__toggle::before {
+    inset-block: -6px;
+  }
+}

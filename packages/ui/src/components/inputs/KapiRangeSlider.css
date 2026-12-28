@@ -1,0 +1,65 @@
+/* KapiRangeSlider: dos pulgares sobre una pista. El resto es de KapiSlider.css. */
+.kapi {
+  .kapi-slider__label {
+    font-weight: 700;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
+  }
+  /* Toda la franja se toca, no sólo el pulgar: el puntero lo atiende la pista y los rangos nativos quedan
+     para el teclado y el lector de pantalla. `pan-y` deja desplazar la página con el dedo encima. */
+  .kapi-slider__range {
+    position: relative;
+    height: 22px;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .kapi-slider__range::before {
+    --kapi-slider-a: calc(9px + (100% - 18px) * var(--kapi-slider-from, 0));
+    --kapi-slider-b: calc(9px + (100% - 18px) * var(--kapi-slider-to, 1));
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - 3px);
+    height: 6px;
+    border-radius: var(--kapi-radius-pill);
+    background: linear-gradient(
+      calc(90deg * var(--kapi-inline-sign, 1)),
+      var(--kapi-border) var(--kapi-slider-a),
+      var(--kapi-slider-tone) var(--kapi-slider-a) var(--kapi-slider-b),
+      var(--kapi-border) var(--kapi-slider-b)
+    );
+  }
+  .kapi-slider__range > .kapi-slider__input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* El que se está moviendo va arriba: con los dos juntos se ve cuál es. */
+  .kapi-slider__range > .kapi-slider__input:focus {
+    z-index: 1;
+  }
+  .kapi-slider__range > .kapi-slider__input::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+  .kapi-slider__range > .kapi-slider__input::-moz-range-track,
+  .kapi-slider__range > .kapi-slider__input::-moz-range-progress {
+    background: transparent;
+  }
+  .kapi-slider__range:has(:disabled) {
+    cursor: not-allowed;
+  }
+  .kapi-slider__range:has(:disabled)::before {
+    opacity: 0.5;
+  }
+  .kapi-slider__range:has([aria-readonly="true"]) {
+    cursor: default;
+  }
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-slider__range {
+    height: var(--kapi-tap);
+  }
+}

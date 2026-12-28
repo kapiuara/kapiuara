@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
+import { ChartTableWrap } from "./ChartTableWrap";
 import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -204,7 +205,7 @@ export function KapiHeatmap({
   const hasData = (r: number, c: number): boolean => Number.isFinite(valueAt(r, c));
 
   const table = () => (
-    <div {...slot(HEATMAP_SLOTS, "tablewrap", classNames)}>
+    <ChartTableWrap {...slot(HEATMAP_SLOTS, "tablewrap", classNames)} label={text.tableView}>
       <table {...slot(HEATMAP_SLOTS, "table", classNames)}>
         <thead>
           <tr>
@@ -237,7 +238,7 @@ export function KapiHeatmap({
           ))}
         </tbody>
       </table>
-    </div>
+    </ChartTableWrap>
   );
 
   return (

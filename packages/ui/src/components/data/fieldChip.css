@@ -117,3 +117,9 @@
     gap: var(--kapi-space-3);
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-fieldchip__remove {
+    min-width: var(--kapi-tap);
+  }
+}

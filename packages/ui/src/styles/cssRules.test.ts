@@ -197,8 +197,11 @@ const BASE_DIR = join(SRC, "styles");
  * Subido a 52.200 el 2026-12-27: `touch.css` lleva a 16px la letra de todo lo que se escribe (iOS acerca
  * la página al tocar un campo con menos). Es de todos los campos a la vez, así que no tiene hoja propia.
  * Medido después: 52.143.
+ *
+ * Subido a 52.400 el 2026-12-28: `touch.css` lleva a 12px los tres tokens de letra más chicos en el celular.
+ * Vale para todos los componentes a la vez. Medido después: 52.397.
  */
-const BASE_MAX_BYTES = 52_200;
+const BASE_MAX_BYTES = 52_400;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

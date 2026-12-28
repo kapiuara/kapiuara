@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 2.75.0 — 2026-12-28
+
+### Agregado
+
+- **`KapiRangeSlider`:** deslizador de dos pulgares para un rango «desde–hasta» (`value={[20, 60]}`). Se toca cualquier punto
+  de la pista y va el pulgar más cercano; no se cruzan. `step={10}` lo mueve de 10 en 10, `marks` muestra los números,
+  `onChangeEnd` avisa al soltar (el momento de consultar la API) y con `name` viajan `name.from` y `name.to`. Con el teclado y
+  el lector de pantalla son dos controles, «Desde» y «Hasta». Los textos van en la clave `rangeSlider`.
+
+### Cambiado
+
+- **En el celular no hay letra de menos de 12px** en rótulos de tablas, gráficos, insignias y barra inferior: los tokens
+  `--kapi-fs-3xs`, `--kapi-fs-2xs` y `--kapi-fs-caption` valen 12px con el dedo o hasta 768px de ancho. En escritorio no cambia nada.
+- **Más fácil de tocar en el celular:** la «×» de los campos y del select, las estrellas y caritas, el nombre de un
+  archivo, los grupos del panel y los títulos que ordenan la tabla dinámica se tocan en 44px de alto. El dibujo queda igual.
+
+### Arreglado
+
+- El calendario entra en un celular de 360px: los siete días se salían de la tarjeta.
+- `KapiInputGroup` con un campo de texto y un botón ya no estira la página en el celular.
+- `KapiTag` con un texto largo dentro de una fila se recorta en vez de salirse.
+- La tabla de datos de los gráficos y del mapa de calor se recorre con el teclado cuando no entra a lo ancho.
+- El valor de `KapiSlider` no se parte en dos renglones.
+
 ## 2.74.0 — 2026-12-28
 
 ### Agregado

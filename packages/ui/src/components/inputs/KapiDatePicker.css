@@ -331,3 +331,14 @@
     visibility: hidden;
   }
 }
+
+/* Siete días por semana: en 360px de ancho no entran a 44px, y el calendario se salía de su tarjeta. El
+   alto sigue siendo el del dedo. `.kapi.kapi`: gana al piso de `touch.css` sin depender del orden. */
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi.kapi .kapi-dp__day {
+    min-width: 0;
+  }
+  .kapi .kapi-dp__wd {
+    font-size: var(--kapi-fs-3xs);
+  }
+}

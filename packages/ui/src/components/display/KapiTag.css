@@ -4,6 +4,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--kapi-space-3);
+    min-width: 0;
     max-width: 100%;
     padding: 5px 11px;
     border: 1px solid transparent;

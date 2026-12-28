@@ -188,6 +188,7 @@ import { SEGMENTED_SLOTS } from "./inputs/segmentedSlots";
 import { ACCENT_PICKER_SLOTS } from "./inputs/accentPickerSlots";
 import { FILTER_BAR_SLOTS } from "./inputs/filterBarSlots";
 import { TURNSTILE_SLOTS } from "./inputs/turnstileSlots";
+import { RANGE_SLIDER_SLOTS } from "./inputs/rangeSliderSlots";
 import { SLIDER_SLOTS } from "./inputs/sliderSlots";
 import { SWITCH_SLOTS } from "./inputs/switchSlots";
 import { TAG_INPUT_SLOTS } from "./inputs/tagInputSlots";
@@ -336,6 +337,7 @@ export const KAPI_SLOTS = {
   saveStatus: SAVE_STATUS_SLOTS.parts,
   searchChip: SEARCH_CHIP_SLOTS.parts,
   segmented: SEGMENTED_SLOTS.parts,
+  rangeSlider: RANGE_SLIDER_SLOTS.parts,
   slider: SLIDER_SLOTS.parts,
   switch: SWITCH_SLOTS.parts,
   tagInput: TAG_INPUT_SLOTS.parts,

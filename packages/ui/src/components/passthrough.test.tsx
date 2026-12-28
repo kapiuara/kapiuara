@@ -89,6 +89,7 @@ import { KapiCollapsiblePanelStripItem } from "./navigation/KapiCollapsiblePanel
 import { KapiInput } from "./inputs/KapiInput";
 import { KapiTextarea } from "./inputs/KapiTextarea";
 import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
+import { KapiRangeSlider } from "./inputs/KapiRangeSlider";
 import { KapiSlider } from "./inputs/KapiSlider";
 import { KapiButton } from "./inputs/KapiButton";
 import { KapiCheckbox } from "./inputs/KapiCheckbox";
@@ -819,6 +820,7 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
     ["KapiInput", <KapiInput key="x" {...native} aria-label="A" />, "INPUT"],
     ["KapiTextarea", <KapiTextarea key="x" {...native} aria-label="A" />, "TEXTAREA"],
     ["KapiNumberStepper", <KapiNumberStepper key="x" {...native} value={1} onChange={() => {}} />, "INPUT"],
+    ["KapiRangeSlider", <KapiRangeSlider key="x" {...native} aria-label="A" />, "DIV"],
     ["KapiSlider", <KapiSlider key="x" {...native} value={1} onChange={() => {}} aria-label="A" />, "INPUT"],
     [
       "KapiButton",

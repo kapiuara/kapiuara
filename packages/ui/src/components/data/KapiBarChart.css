@@ -480,7 +480,7 @@
       display: none;
     }
   }
-  @container (max-width: 6rem) {
+  @container (max-width: 7rem) {
     .kapi-barchart--room
       .kapi-barchart__tick:not(.kapi-barchart__tick--start, .kapi-barchart__tick--end)
       .kapi-barchart__ticklabel {

@@ -179,6 +179,13 @@ export { KapiTextarea } from "./KapiTextarea";
 export type { KapiTextareaFieldProps } from "./KapiTextarea";
 export { KapiSlider, DEFAULT_SLIDER_LABELS } from "./KapiSlider";
 export type { KapiSliderClassNames, KapiSliderLabels, KapiSliderProps, KapiSliderTone } from "./KapiSlider";
+export { KapiRangeSlider, DEFAULT_RANGE_SLIDER_LABELS } from "./KapiRangeSlider";
+export type {
+  KapiNumberRange,
+  KapiRangeSliderClassNames,
+  KapiRangeSliderLabels,
+  KapiRangeSliderProps
+} from "./KapiRangeSlider";
 export { KapiNumberStepper, DEFAULT_NUMBER_STEPPER_LABELS } from "./KapiNumberStepper";
 export type {
   KapiNumberStepperBaseProps,

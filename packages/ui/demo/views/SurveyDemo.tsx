@@ -8,6 +8,7 @@ import { KapiNumberInput } from "../../src/components/inputs/KapiNumberInput";
 import { KapiField } from "../../src/components/inputs/KapiField";
 import { KapiRating } from "../../src/components/inputs/KapiRating";
 import { KapiScale } from "../../src/components/inputs/KapiScale";
+import { KapiRangeSlider } from "../../src/components/inputs/KapiRangeSlider";
 import { KapiSlider } from "../../src/components/inputs/KapiSlider";
 import { KapiErrorSummary, type KapiErrorSummaryItem } from "../../src/components/feedback/KapiErrorSummary";
 import { KapiStack } from "../../src/components/layout/KapiStack";
@@ -115,6 +116,16 @@ export const SurveyDemo = () => {
             marks
             startLabel="Nada"
             endLabel="Una hora o más"
+          />
+          <KapiRangeSlider
+            label="¿En qué horario te queda mejor?"
+            showValue
+            defaultValue={[10, 16]}
+            min={8}
+            max={20}
+            step={2}
+            marks
+            formatValue={(h) => `${h} h`}
           />
         </KapiStack>
       </DemoCard>

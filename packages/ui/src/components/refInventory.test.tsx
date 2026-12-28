@@ -180,6 +180,7 @@ const {
   KapiShortcutsHelp,
   KapiSkeleton,
   KapiSpinner,
+  KapiRangeSlider,
   KapiSlider,
   KapiSparkline,
   KapiSplitModal,
@@ -474,6 +475,10 @@ const entries: Record<string, Entry> = {
     render: (r) => <KapiTextarea {...P} ref={r} aria-label="A" />,
     tag: "TEXTAREA",
     lands: "id"
+  },
+  KapiRangeSlider: {
+    render: (r) => <KapiRangeSlider {...P} ref={r} aria-label="A" />,
+    tag: "DIV"
   },
   KapiSlider: {
     render: (r) => <KapiSlider {...P} ref={r} aria-label="A" value={1} onChange={noop} />,

@@ -6,6 +6,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 // la card, así que el color solo no alcanza para leer un gráfico: cada forma nueva tiene que
 // traer su tabla, y si cada una la escribiera por su cuenta, la primera que se olvide deja un
 // gráfico ilegible sin que nada lo note.
+import { ChartTableWrap } from "./ChartTableWrap";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
@@ -285,7 +286,7 @@ export const KapiChartFrame = ({
   const toggle = view !== "both";
 
   const table = () => (
-    <div {...slot(slots, "tablewrap", classNames)}>
+    <ChartTableWrap {...slot(slots, "tablewrap", classNames)} label={text.tableView}>
       <table {...slot(slots, "table", classNames)}>
         <thead>
           <tr>
@@ -331,7 +332,7 @@ export const KapiChartFrame = ({
               ))}
         </tbody>
       </table>
-    </div>
+    </ChartTableWrap>
   );
 
   return (
