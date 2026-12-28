@@ -222,6 +222,11 @@
     font-size: var(--kapi-fs-base);
     color: var(--kapi-muted);
   }
+  /* Vacío sigue montado para anunciar su texto, pero sin ocupar lugar ni sumar el `gap` del contenedor. */
+  .kapi-vartext__empty:empty {
+    position: absolute;
+    padding: 0;
+  }
 }
 @media (pointer: coarse), (max-width: 768px) {
   .kapi .kapi-vartext__option {

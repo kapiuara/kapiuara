@@ -139,7 +139,7 @@ describe("KapiNav groups", () => {
     await user.type(box, "zzz");
     expect(screen.getByRole("status")).toHaveTextContent("Ninguna sección coincide.");
     await user.clear(box);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.getAllByRole("list")).toHaveLength(3);
   });
 

@@ -60,6 +60,11 @@
     font-size: var(--kapi-fs-base);
     color: var(--kapi-muted);
   }
+  /* Vacío sigue montado para anunciar su texto, pero sin ocupar lugar ni sumar el `gap` del contenedor. */
+  .kapi-ac__status:empty {
+    position: absolute;
+    padding: 0;
+  }
 }
 @keyframes kapi-ac-in {
   from {

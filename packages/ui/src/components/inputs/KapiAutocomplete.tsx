@@ -475,11 +475,10 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
                 );
               })}
             </ul>
-            {(loading || showEmpty) && (
-              <div {...slot(AUTOCOMPLETE_SLOTS, "status", classNames)} role="status" aria-live="polite">
-                {loading ? loadingText : noResultsText}
-              </div>
-            )}
+            {/* Montado siempre: se anuncia el texto que cambia, no una región que aparece ya escrita. */}
+            <div {...slot(AUTOCOMPLETE_SLOTS, "status", classNames)} role="status" aria-live="polite">
+              {loading ? loadingText : showEmpty ? noResultsText : null}
+            </div>
           </div>,
           menuRoot
         )}

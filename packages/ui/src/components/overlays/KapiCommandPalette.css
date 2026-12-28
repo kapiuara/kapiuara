@@ -120,6 +120,11 @@
     font-weight: 700;
     color: var(--kapi-muted);
   }
+  /* Vacío sigue montado para anunciar su texto, pero sin ocupar lugar ni sumar el `gap` del contenedor. */
+  .kapi-cmdk__empty:empty {
+    position: absolute;
+    padding: 0;
+  }
   .kapi-cmdk__foot {
     padding: 9px var(--kapi-space-8);
     border-top: 1px solid var(--kapi-border);

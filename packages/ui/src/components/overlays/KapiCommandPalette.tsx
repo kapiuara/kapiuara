@@ -306,18 +306,17 @@ const PaletteDialog = ({
         El aviso de "sin resultados" va FUERA del listbox, no adentro. Un `role="listbox"` sólo
         admite `option` y `group` como hijos, así que un `role="status"` adentro es marcado
         inválido: lo reporta axe como `aria-required-children`. El listbox se sigue dibujando
-        vacío para que el `aria-controls` del campo nunca apunte a un id que no existe.
+        vacío para que el `aria-controls` del campo nunca apunte a un id que no existe. Y está
+        montado siempre: se anuncia el texto que cambia, no una región que aparece ya escrita.
       */}
       {loading !== undefined && (
         <span role="status" aria-live="polite" className="kapi-sr-only">
           {busy ? tx.searching : ""}
         </span>
       )}
-      {visibleGroups.length === 0 && !loading && !busy && (
-        <div {...slot(SLOTS, "empty", classNames)} role="status">
-          {emptyLabel}
-        </div>
-      )}
+      <div {...slot(SLOTS, "empty", classNames)} role="status">
+        {visibleGroups.length === 0 && !loading && !busy ? emptyLabel : null}
+      </div>
       {footerHint && <div {...slot(SLOTS, "footer", classNames)}>{footerHint}</div>}
     </dialog>,
     root

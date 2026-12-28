@@ -494,9 +494,10 @@ function NavGroups<Id extends string>({
           </div>
         );
       })}
-      {searchable && searching && shown.length === 0 && (
+      {/* Montado siempre: se anuncia el texto que cambia, no una región que aparece ya escrita. */}
+      {searchable && (
         <p {...slot(NAV_SLOTS, "empty", classNames)} role="status">
-          {text.noResults}
+          {searching && shown.length === 0 ? text.noResults : null}
         </p>
       )}
     </>

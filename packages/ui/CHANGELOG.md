@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/ui
 
+## 2.70.1 — 2026-12-28
+
+### Arreglado
+
+- **«Sin resultados» en `KapiNav`, `KapiActionList`, `KapiCommandPalette`, `KapiAutocomplete` y la lista de `KapiVariableText`:** la región del aviso está desde antes de buscar y sólo cambia su texto. Los lectores de pantalla podían saltearlo si aparecía ya escrito. En pantalla se ve igual.
+
 ## 2.70.0 — 2026-12-27
 
 ### Agregado
