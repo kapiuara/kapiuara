@@ -93,4 +93,9 @@
     color: var(--kapi-muted);
     font-size: var(--kapi-fs-sm);
   }
+  /* Vacío sigue montado para anunciar su texto, pero sin ocupar lugar ni sumar el `gap` del contenedor. */
+  .kapi-actionlist__empty:empty {
+    position: absolute;
+    padding: 0;
+  }
 }

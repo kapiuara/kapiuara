@@ -226,9 +226,10 @@ export function KapiActionList<Id extends string = string>(props: KapiActionList
           </section>
         );
       })}
-      {searchable && searching && shown.length === 0 && (
+      {/* Montado siempre: se anuncia el texto que cambia, no una región que aparece ya escrita. */}
+      {searchable && (
         <p {...slot(ACTION_LIST_SLOTS, "empty", classNames)} role="status">
-          {text.noResults}
+          {searching && shown.length === 0 ? text.noResults : null}
         </p>
       )}
     </div>

@@ -91,11 +91,10 @@ export const VariableList = ({
           )
         )}
       </div>
-      {groups.length === 0 && (
-        <div {...part("empty")} role="status">
-          {labels.noResults}
-        </div>
-      )}
+      {/* Montado siempre: se anuncia el texto que cambia, no una región que aparece ya escrita. */}
+      <div {...part("empty")} role="status">
+        {groups.length === 0 ? labels.noResults : null}
+      </div>
     </div>
   );
 };
