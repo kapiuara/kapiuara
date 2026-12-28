@@ -4,10 +4,12 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.70.0).
+Verificado contra el código el 2026-12-28 (`@kapiuara/ui` 2.70.1).
 
 ## Esperan un caso de uso
 
+- **Editor de texto enriquecido:** el dueño decidió no agregarlo (2026-12-28): ningún sistema lo pide y sumaría
+  la primera dependencia de la librería. Está `KapiBlockEditor`.
 - **`KapiEdgeTab` tapa contenido y no reserva su espacio.** Ninguna app lo usa. No puede copiar a
   `KapiContextSlot`, que publica una variable que lee la cáscara: se usa suelto, y una variable CSS
   hereda hacia abajo, nunca hacia arriba (`docs/integracion.md`). La variante anclada al rail está
@@ -19,14 +21,8 @@ Verificado contra el código el 2026-12-27 (`@kapiuara/ui` 2.70.0).
   `KapiToc` con un contenedor de scroll propio, `KapiStack`/`KapiCluster` con `render`, `KapiBadge` con sólo
   borde, `copyText` público y un interruptor de tema suelto.
 
-## Decisiones del dueño
-
-- **Editor de texto enriquecido:** pide sumar una dependencia, y la librería no tiene ninguna. Hoy está
-  `KapiBlockEditor`.
-
 ## Mejoras
 
-- **El teclado del celular no se probó en un teléfono real:** si tapa el campo o los botones fijos al pie.
 - **El header mide mutando el DOM** en los cambios reales (`odd/tasks/el-header-mide-mutando-el-dom.md`).
   Pide rediseñar el cálculo del alto colapsado.
 
