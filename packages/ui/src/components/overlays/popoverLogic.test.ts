@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";
+import {
+  isOutsidePopover,
+  placePopover,
+  popoverMaxHeight,
+  samePlacement,
+  shiftIntoView
+} from "./popoverLogic";
 
 const vp = { width: 1000, height: 800 };
 const anchor = { top: 100, bottom: 130, left: 200, right: 300, width: 100, height: 30 };
@@ -163,5 +169,39 @@ describe("isOutsidePopover", () => {
   it("nodos nulos se ignoran; target nulo no es afuera", () => {
     expect(isOutsidePopover("x" as never, [null, inside])).toBe(true);
     expect(isOutsidePopover(null, [inside])).toBe(false);
+  });
+});
+
+describe("placePopover with the keyboard open (viewport.top)", () => {
+  const visible = { width: 390, height: 440, top: 100 };
+  const field = { top: 300, bottom: 320, left: 20, right: 220, width: 200, height: 20 };
+  it("measures the room above from the visible top", () => {
+    // 200 above, 120 below: neither fits 264, above has more.
+    expect(placePopover(field, { width: 200, height: 264 }, visible).side).toBe("top");
+    expect(placePopover({ ...field, top: 150, bottom: 170 }, { width: 200, height: 264 }, visible).side).toBe(
+      "bottom"
+    );
+  });
+  it("never leaves the visible area, even if the anchor did", () => {
+    const hidden = { ...field, top: 700, bottom: 720 };
+    const { top } = placePopover(hidden, { width: 200, height: 150 }, visible);
+    expect(top).toBeGreaterThanOrEqual(100);
+    expect(top + 150).toBeLessThanOrEqual(440);
+  });
+});
+
+describe("popoverMaxHeight", () => {
+  const vp = { width: 390, height: 780 };
+  const field = { top: 300, bottom: 320, left: 20, right: 220, width: 200, height: 20 };
+  it("is the room on its side, or the whole visible height when it may cover the anchor", () => {
+    expect(popoverMaxHeight(field, "bottom", vp)).toBe(780 - 320 - 6 - 8);
+    expect(popoverMaxHeight(field, "top", vp)).toBe(300 - 6 - 8);
+    expect(popoverMaxHeight(field, "bottom", vp, { shift: "both" })).toBe(780 - 16);
+    expect(popoverMaxHeight(field, "right", vp)).toBe(780 - 16);
+    expect(popoverMaxHeight(null, "bottom", vp)).toBe(780 - 16);
+  });
+  it("discounts the top hidden by the keyboard and keeps a usable minimum", () => {
+    expect(popoverMaxHeight(field, "top", { ...vp, height: 440, top: 100 })).toBe(200 - 14);
+    expect(popoverMaxHeight(field, "bottom", { ...vp, height: 340 })).toBe(96);
   });
 });

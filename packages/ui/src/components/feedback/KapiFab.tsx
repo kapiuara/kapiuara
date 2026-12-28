@@ -24,7 +24,8 @@ import {
 import { useKapiRoot } from "../../hooks/kapiRoot";
 import { useDismiss } from "../../hooks/useDismiss";
 import { onViewportChange } from "../../hooks/rafThrottle";
-import { placementViewport } from "../../hooks/viewportInsetLogic";
+import { trackKeyboard } from "../../hooks/trackKeyboard";
+import { layoutViewport, placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
 import { resolveDirection } from "../../hooks/directionLogic";
@@ -158,16 +159,23 @@ export const KapiFab = ({
   const wrapRef = useRef<HTMLDivElement>(null);
   const wrapRefs = useMergedRefs(wrapRef, ref);
   const dragged = useRef(false);
+  // Dónde lo soltó la persona: vuelve ahí cuando la ventana o el teclado le devuelven el lugar.
+  const dropped = useRef<FabPosition | null>(null);
   const root = useKapiRoot();
   const providerDir = useKapiDir();
   const speed = !hasPanel && actions.length > 0;
 
-  const clampNow = useCallback((p: FabPosition): FabPosition => {
-    const el = wrapRef.current;
-    if (!el) return p;
-    const r = el.getBoundingClientRect();
-    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport(el));
-  }, []);
+  const clampNow = useCallback(
+    (p: FabPosition): FabPosition => {
+      const el = wrapRef.current;
+      if (!el) return p;
+      const r = el.getBoundingClientRect();
+      // Sólo con el panel abierto le cede lugar al teclado del celular; cerrado, se queda donde está.
+      const viewport = open && hasPanel ? placementViewport(el) : layoutViewport(el);
+      return clampFabPosition(p, { width: r.width, height: r.height }, viewport);
+    },
+    [open, hasPanel]
+  );
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
   const onLayerKeyDown = useDismiss(open, {
@@ -181,6 +189,11 @@ export const KapiFab = ({
       if (inside) mainRef.current?.focus();
     }
   });
+
+  useEffect(() => {
+    const el = panelRef.current;
+    return open && hasPanel && el ? trackKeyboard(el) : undefined;
+  }, [open, hasPanel]);
 
   // Al abrir el panel, el foco va a su primer control (o al panel mismo).
   useEffect(() => {
@@ -214,7 +227,7 @@ export const KapiFab = ({
       () => {
         setPos((p) => {
           if (!p) return p;
-          const next = clampNow(p);
+          const next = clampNow(dropped.current ?? p);
           return next.x === p.x && next.y === p.y ? p : next;
         });
         measurePlacement(true);
@@ -233,7 +246,8 @@ export const KapiFab = ({
       if (isDragMove(dx, dy)) start.moved = true;
       if (start.moved) {
         setDragging(true);
-        setPos(clampNow({ x: start.x + dx, y: start.y + dy }));
+        dropped.current = clampNow({ x: start.x + dx, y: start.y + dy });
+        setPos(dropped.current);
       }
     };
     // La ventana del FAB (la del iframe, si vive en uno): ahí llegan los pointermove del arrastre.

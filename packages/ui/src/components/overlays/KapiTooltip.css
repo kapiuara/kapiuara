@@ -17,7 +17,10 @@
     font-size: var(--kapi-fs-xs);
     padding: var(--kapi-space-3) var(--kapi-space-5);
     border-radius: var(--kapi-radius-sm);
-    white-space: nowrap;
+    /* Una línea mientras entre; más larga que la pantalla (el celular), en varias. */
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    overflow-wrap: break-word;
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--kapi-dur-fast) ease;
@@ -91,10 +94,9 @@
   .kapi-tip[data-open]:not([data-dismissed]) .kapi-tip__bubble {
     opacity: 1;
   }
-  /* Varias líneas: el default es `nowrap` porque un tooltip de ícono es corto. */
+  /* Varias líneas: angosta para leerse como párrafo; el default es una sola línea. */
   .kapi-tip__bubble--multiline {
-    white-space: normal;
-    max-width: 280px;
+    max-width: min(280px, calc(100vw - 16px));
     text-wrap: pretty;
   }
 }
@@ -133,13 +135,13 @@
 }
 .kapi .kapi-tip[data-side="top"] .kapi-tip__bubble--arrow::after {
   top: 100%;
-  left: 50%;
+  left: calc(50% - var(--kapi-tip-shift, 0px));
   transform: translateX(-50%);
   border-top-color: var(--kapi-tip-bg);
 }
 .kapi .kapi-tip[data-side="bottom"] .kapi-tip__bubble--arrow::after {
   bottom: 100%;
-  left: 50%;
+  left: calc(50% - var(--kapi-tip-shift, 0px));
   transform: translateX(-50%);
   border-bottom-color: var(--kapi-tip-bg);
 }

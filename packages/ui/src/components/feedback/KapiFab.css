@@ -133,13 +133,22 @@
   cursor: grabbing;
 }
 
+/* Con su panel abierto sube por encima del teclado del celular (`trackKeyboard`), que tapa la barra del pie. */
+.kapi .kapi-fab-wrap--be:has(> .kapi-fab-panel),
+.kapi .kapi-fab-wrap--bs:has(> .kapi-fab-panel) {
+  bottom: calc(26px + max(var(--kapi-viewport-inset-bottom, 0px), var(--kapi-keyboard-bottom, 0px)));
+}
 /* Panel propio del FAB (`panel`): flota junto al botón sin moverlo (absoluto respecto del contenedor),
    hacia arriba o abajo y alineado al borde que indica la clase de lugar. */
 .kapi .kapi-fab-panel {
   position: absolute;
   width: var(--kapi-fab-panel-w, 340px);
   max-width: calc(100vw - 32px);
-  max-height: min(70vh, 560px);
+  max-height: min(
+    70vh,
+    560px,
+    calc(100dvh - 110px - var(--kapi-keyboard-top, 0px) - var(--kapi-keyboard-bottom, 0px))
+  );
   display: flex;
   flex-direction: column;
   background: var(--kapi-card);

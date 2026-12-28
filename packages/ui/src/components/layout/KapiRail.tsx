@@ -97,7 +97,8 @@ export type KapiRailProps<Id extends string = string> = Omit<
   brand?: ReactNode;
   /**
    * Zona inferior (cuenta, tema…). Se pega al fondo del rail y siempre queda fija. Para la cuenta, usa
-   * `KapiRailAccount` (sigue la variante del rail) junto a tu `KapiAccountMenu`.
+   * `KapiRailAccount` (sigue la variante del rail) junto a tu `KapiAccountMenu`. En la barra inferior del
+   * celular sólo se ve si trae algo para tocar: un texto (la versión del sistema) le quitaría lugar a los ítems.
    */
   footer?: ReactNode;
   /**
@@ -389,7 +390,9 @@ export const KapiRail = <Id extends string = string>({
       </div>
       {zones.end.length > 0 && <div {...slot(RAIL_SLOTS, "end", classNames)}>{renderEntries(zones.end)}</div>}
       {footer !== undefined && (
-        <RailVariantContext.Provider value={variant}>{footer}</RailVariantContext.Provider>
+        <div {...slot(RAIL_SLOTS, "footer", classNames)}>
+          <RailVariantContext.Provider value={variant}>{footer}</RailVariantContext.Provider>
+        </div>
       )}
     </nav>
   );

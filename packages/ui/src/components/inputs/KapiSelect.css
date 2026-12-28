@@ -378,6 +378,10 @@
   .kapisel__menu {
     position: fixed;
     box-sizing: border-box;
+    /* La lista cede cuando el menú no entra en lo visible (el teclado del celular): scrollea ella. */
+    display: flex;
+    flex-direction: column;
+    max-height: var(--kapi-float-max, none);
     z-index: var(--kapi-z-dropdown);
     padding: var(--kapi-space-3);
     border-radius: var(--kapi-radius-lg);
@@ -423,6 +427,7 @@
     padding: 0;
   }
   .kapisel__list {
+    min-height: 0;
     max-height: 264px;
     overflow-y: auto;
   }

@@ -59,7 +59,7 @@
 .kapi-menubtn__menu {
   min-width: 220px;
   max-height: min(70vh, 480px);
-  max-height: min(70dvh, 480px);
+  max-height: min(70dvh, 480px, var(--kapi-float-max, 100dvh));
   overflow-y: auto;
 }
 .kapi-ctxmenu__header {
@@ -134,12 +134,12 @@
    sin forma de llegar. Va antes de `--sub`, que fija un tope propio con la misma especificidad. */
 .kapi-ctxmenu {
   max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - 16px);
+  max-height: var(--kapi-float-max, calc(100dvh - 16px));
   overflow-y: auto;
 }
 .kapi-ctxmenu--sub {
   min-width: 200px;
   max-height: min(70vh, 480px);
-  max-height: min(70dvh, 480px);
+  max-height: min(70dvh, 480px, var(--kapi-float-max, 100dvh));
   overflow-y: auto;
 }

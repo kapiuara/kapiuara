@@ -1951,6 +1951,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         ui: (
           <KapiRail
             brand={<span>Logo</span>}
+            footer={<span>Pie</span>}
             activeId="b"
             classNames={m}
             items={[

@@ -187,7 +187,7 @@ const ContextMenuList = ({
 
   // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
   // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.
-  const { placement, update } = usePlacement({
+  const { placement, maxHeight, update } = usePlacement({
     open: true,
     anchor: () => ({ x, y }),
     floatingRef: menuRef,
@@ -217,7 +217,14 @@ const ContextMenuList = ({
         id={id}
         className={joinClasses("kapi-ctxmenu", className)}
         classNames={classNames}
-        style={{ ...style, left, top, width: MENU_WIDTH, transitionProperty: "none" }}
+        style={{
+          ...style,
+          left,
+          top,
+          width: MENU_WIDTH,
+          transitionProperty: "none",
+          ...(maxHeight === null ? null : { "--kapi-float-max": `${maxHeight}px` })
+        }}
         aria-label={ariaLabel ?? tx.menu}
         items={items}
         focusRequest={1}

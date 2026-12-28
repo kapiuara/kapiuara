@@ -10,5 +10,6 @@ export const RAIL_SLOTS = defineSlots("rail", {
   item: "kapi-rail__item",
   label: "kapi-rail__label",
   separator: "kapi-rail__sep",
-  end: "kapi-rail__end"
+  end: "kapi-rail__end",
+  footer: "kapi-rail__footer"
 } as const);

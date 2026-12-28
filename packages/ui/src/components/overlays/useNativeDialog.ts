@@ -10,6 +10,7 @@ import {
 } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { computedStyleOf } from "../../hooks/ownerDocument";
+import { trackKeyboard } from "../../hooks/trackKeyboard";
 import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { createScrollLock, isTrappedDialog, type DismissResolved } from "./dialogUtils";
@@ -118,11 +119,13 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
     // Registro de modales abiertos: los toasts se mudan adentro del de arriba (ver modalStack).
     const release = modalStack.push(el);
     const unlock = lockScroll ? bodyScrollLockOf(el.ownerDocument).acquire() : undefined;
+    const releaseKeyboard = trackKeyboard(el);
     el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       // Antes de cerrar: lo que vive adentro prestado (los toasts) sale mientras sigue conectado.
       release();
       unlock?.();
+      releaseKeyboard();
       closeDialog(el);
       restoreFocus();
     };

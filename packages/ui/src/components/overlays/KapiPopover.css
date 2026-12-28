@@ -5,7 +5,7 @@
     z-index: var(--kapi-z-popover, 1800);
     box-sizing: border-box;
     max-width: calc(100vw - 16px);
-    max-height: calc(100dvh - 16px);
+    max-height: var(--kapi-float-max, calc(100dvh - 16px));
     overflow: auto;
     padding: var(--kapi-space-4);
     border: 1px solid var(--kapi-border);

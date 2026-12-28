@@ -12,6 +12,8 @@ export type KapiPopoverRect = {
   height: number;
 };
 export type KapiPopoverSize = { width: number; height: number };
+/** Lo visible de la ventana: `height` es el borde inferior y `top` el superior (con el teclado abierto). */
+type PopoverViewport = KapiPopoverSize & { top?: number | undefined };
 /** Ancla puntual (p. ej. la posición del click derecho). */
 export type KapiPopoverPoint = { x: number; y: number };
 /** Rect, punto o `null` (sin ancla: se usa `fallback`). */
@@ -82,9 +84,9 @@ const OPPOSITE: Record<KapiPopoverSide, KapiPopoverSide> = {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/** Acota `value` a `[margin, viewport - size - margin]`; si no entra, queda en `margin`. */
-export const shiftIntoView = (value: number, size: number, viewport: number, margin = 8): number =>
-  clamp(value, margin, Math.max(viewport - size - margin, margin));
+/** Acota `value` a `[from + margin, viewport - size - margin]`; si no entra, queda en `from + margin`. */
+export const shiftIntoView = (value: number, size: number, viewport: number, margin = 8, from = 0): number =>
+  clamp(value, from + margin, Math.max(viewport - size - margin, from + margin));
 
 /**
  * Normaliza un ancla a rect (un punto es un rect de 0×0). Se distingue por `top`: un `DOMRect`
@@ -99,11 +101,11 @@ const toRect = (anchor: KapiPopoverRect | KapiPopoverPoint): KapiPopoverRect =>
 const safeWidth = (w: number) => (Number.isFinite(w) && w > 0 ? w : 0);
 
 /** Espacio libre del ancla al borde del viewport en ese lado. */
-const roomOn = (side: KapiPopoverSide, a: KapiPopoverRect, vp: KapiPopoverSize) =>
+const roomOn = (side: KapiPopoverSide, a: KapiPopoverRect, vp: PopoverViewport) =>
   side === "bottom"
     ? vp.height - a.bottom
     : side === "top"
-      ? a.top
+      ? a.top - (vp.top ?? 0)
       : side === "right"
         ? vp.width - a.right
         : a.left;
@@ -137,7 +139,7 @@ const mirror = (a: KapiPopoverAlign): KapiPopoverAlign => (a === "start" ? "end"
 export function placePopover(
   anchor: KapiPopoverAnchor,
   popover: KapiPopoverSize,
-  viewport: KapiPopoverSize,
+  viewport: PopoverViewport,
   {
     side = "bottom",
     align = "start",
@@ -153,6 +155,7 @@ export function placePopover(
 ): KapiPopoverPlacement {
   const rect = anchor ? toRect(anchor) : null;
   const vertical = side === "top" || side === "bottom";
+  const from = viewport.top ?? 0;
 
   // Ancho efectivo y lo que se informa como width/minWidth.
   let boxWidth = popover.width;
@@ -209,10 +212,23 @@ export function placePopover(
   const crossSize = vertical ? box.width : box.height;
   const mainSize = vertical ? box.height : box.width;
   const crossPos = shift
-    ? shiftIntoView(cross, crossSize, vertical ? viewport.width : viewport.height, margin)
+    ? shiftIntoView(
+        cross,
+        crossSize,
+        vertical ? viewport.width : viewport.height,
+        margin,
+        vertical ? 0 : from
+      )
     : cross;
-  if (shift === "both")
-    mainPos = shiftIntoView(mainPos, mainSize, vertical ? viewport.height : viewport.width, margin);
+  // Con el teclado abierto el ancla puede quedar tapada: el popover no se va con ella.
+  if (shift === "both" || (vertical && viewport.top !== undefined))
+    mainPos = shiftIntoView(
+      mainPos,
+      mainSize,
+      vertical ? viewport.height : viewport.width,
+      margin,
+      vertical ? from : 0
+    );
 
   const top = vertical ? mainPos : crossPos;
   const left = vertical ? crossPos : mainPos;
@@ -227,6 +243,32 @@ export function placePopover(
   if (minWidth !== undefined) out.minWidth = minWidth;
   return out;
 }
+
+/** Piso del alto máximo: dos opciones de una lista. Con menos no se puede elegir nada. */
+const MIN_MAX_HEIGHT = 96;
+
+/**
+ * Alto máximo del popover para no salirse de lo visible, en el lado que eligió `placePopover`: el lugar que
+ * deja el ancla en ese lado o, si puede taparla (`shift: "both"`, a los costados o sin ancla), todo el alto.
+ */
+export const popoverMaxHeight = (
+  anchor: KapiPopoverAnchor,
+  side: KapiPopoverSide,
+  viewport: PopoverViewport,
+  { offset = 6, margin = 8, shift = true }: Pick<KapiPlacePopoverOptions, "offset" | "margin" | "shift"> = {}
+): number => {
+  const from = viewport.top ?? 0;
+  let room = viewport.height - from - margin * 2;
+  if (anchor && shift !== "both" && (side === "top" || side === "bottom")) {
+    const rect = toRect(anchor);
+    const beside =
+      side === "bottom"
+        ? viewport.height - Math.max(rect.bottom, from)
+        : Math.min(rect.top, viewport.height) - from;
+    room = Math.min(room, beside - offset - margin);
+  }
+  return Math.max(MIN_MAX_HEIGHT, Math.floor(room));
+};
 
 /** ¿Dos ubicaciones son iguales? (guarda de igualdad para no re-renderizar en loop). */
 export const samePlacement = (a: KapiPopoverPlacement | null, b: KapiPopoverPlacement | null): boolean =>
