@@ -108,6 +108,48 @@
   .kapi-slider--unanswered .kapi-slider__input::-moz-range-progress {
     background: transparent;
   }
+  /* Marcas: cada una es un punto sin ancho sobre el recorrido del centro del pulgar (9px a cada lado). */
+  .kapi-slider__marks {
+    position: relative;
+    height: calc(5px + 1.6em);
+    margin: calc(-1 * var(--kapi-space-4)) 9px 0;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+  }
+  .kapi-slider__mark {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 0;
+    white-space: nowrap;
+  }
+  .kapi-slider__mark::before {
+    content: "";
+    flex: none;
+    width: 2px;
+    height: 5px;
+    background: var(--kapi-muted-2);
+  }
+  /* Los números de las puntas no se salen de la pista. */
+  .kapi-slider__mark--start > span {
+    align-self: flex-start;
+    margin-inline-start: -9px;
+  }
+  .kapi-slider__mark--end > span {
+    align-self: flex-end;
+    margin-inline-end: -9px;
+  }
+  @container (max-width: 420px) {
+    .kapi-slider__marks--many > .kapi-slider__mark:nth-child(even) > span {
+      display: none;
+    }
+  }
+  .kapi-slider--disabled .kapi-slider__marks {
+    opacity: 0.5;
+  }
   /* Rótulos de los extremos: cada uno ocupa a lo sumo su mitad y se parte en líneas (400 px). */
   .kapi-slider__ends {
     display: flex;

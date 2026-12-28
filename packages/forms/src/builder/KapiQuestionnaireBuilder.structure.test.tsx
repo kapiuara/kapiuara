@@ -150,7 +150,7 @@ describe("builder: question actions", () => {
     expect(outline(value())[0]).toBe("uno: motivo nombre");
     expect(JSON.stringify(value())).not.toContain("visibleIf");
     expect(button("1. Motivo")).toHaveFocus();
-    expect(status()).toHaveTextContent("Se quitó «1. Uso» y 2 condiciones que la miraban.");
+    expect(status()).toHaveTextContent('Se quitó "1. Uso" y 2 condiciones que la miraban.');
   });
 });
 

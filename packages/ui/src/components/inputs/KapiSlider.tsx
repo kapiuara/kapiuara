@@ -9,7 +9,7 @@ import {
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import "./KapiSlider.css";
-import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
+import { clampToStep, percentOf, sliderKeyValue, sliderMarks } from "./sliderLogic";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { nativeFieldProps, resolveReadOnly, type KapiFieldHelpPosition } from "./fieldLogic";
@@ -52,6 +52,12 @@ export type KapiSliderProps = Omit<
   max?: number | undefined;
   /** Paso entre valores. */
   step?: number | undefined;
+  /**
+   * Marcas con su número bajo la pista: `true` pone una por `step`, y un número, una cada tanto
+   * (`step={5} marks={20}`). El número pasa por `formatValue`. Si son muchas y no hay ancho, se escribe
+   * una de por medio. Con un paso chico usa el número: `true` dibujaría una marca por valor.
+   */
+  marks?: boolean | number | undefined;
   /** Color of the filled track and the thumb. */
   tone?: KapiSliderTone | KapiFamilyTone | undefined;
   /**
@@ -149,6 +155,7 @@ export const KapiSlider = ({
   min = 0,
   max = 100,
   step = 1,
+  marks,
   tone,
   label,
   help,
@@ -215,6 +222,7 @@ export const KapiSlider = ({
   const style = { "--kapi-slider-pct": `${percentOf(current, min, max)}%` } as CSSProperties;
   const hasHead = label != null || showValue;
   const valueText = unanswered ? tx.unanswered : formatValue ? formatValue(current) : undefined;
+  const markValues = sliderMarks(marks, range);
   const hasEnds = startLabel != null || endLabel != null;
   const startId = startLabel != null ? `${inputId}-start` : undefined;
   const endId = endLabel != null ? `${inputId}-end` : undefined;
@@ -284,6 +292,27 @@ export const KapiSlider = ({
         onKeyDown={handleKeyDown}
         onPointerUp={handlePointerUp}
       />
+      {/* Ocultas al lector de pantalla: el rango ya dice su valor, su mínimo y su máximo. */}
+      {markValues.length > 0 && (
+        <div
+          {...slot(SLIDER_SLOTS, "marks", classNames, markValues.length > 7 && "kapi-slider__marks--many")}
+          aria-hidden="true"
+        >
+          {markValues.map((mark) => {
+            const at = percentOf(mark, min, max);
+            const edge = at === 0 ? "kapi-slider__mark--start" : at === 100 && "kapi-slider__mark--end";
+            return (
+              <span
+                key={mark}
+                {...slot(SLIDER_SLOTS, "mark", classNames, edge)}
+                style={{ insetInlineStart: `${at}%` }}
+              >
+                <span>{formatValue ? formatValue(mark) : mark}</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
       {hasEnds && (
         <div {...slot(SLIDER_SLOTS, "ends", classNames)}>
           {startLabel != null && (

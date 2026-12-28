@@ -110,8 +110,11 @@ export const SurveyDemo = () => {
             label="¿Cuánto tiempo esperaste? (minutos)"
             showValue
             defaultValue={null}
+            max={60}
+            step={10}
+            marks
             startLabel="Nada"
-            endLabel="Más de una hora"
+            endLabel="Una hora o más"
           />
         </KapiStack>
       </DemoCard>

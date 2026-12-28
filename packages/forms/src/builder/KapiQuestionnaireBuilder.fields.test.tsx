@@ -157,8 +157,8 @@ describe("builder: properties of each type", () => {
 
   it("single choice: Other with its text, a dropdown and shuffling", async () => {
     const { user, asked } = await open(CHOICE);
-    await user.click(toggle("Agregar «Otro»"));
-    await user.type(field("Texto de «Otro»"), "Otra");
+    await user.click(toggle('Agregar "Otro"'));
+    await user.type(field('Texto de "Otro"'), "Otra");
     await user.click(toggle("Mostrar en una lista desplegable"));
     await user.click(toggle("Mezclar las opciones"));
     expect(asked()).toMatchObject({

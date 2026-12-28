@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToStep, percentOf, sliderKeyValue } from "./sliderLogic";
+import { clampToStep, percentOf, sliderKeyValue, sliderMarks } from "./sliderLogic";
 
 const R = { min: 0, max: 100, step: 10 };
 
@@ -53,4 +53,21 @@ describe("sliderKeyValue", () => {
     expect(sliderKeyValue("End", 50, R)).toBe(100);
   });
   it("ignores other keys", () => expect(sliderKeyValue("a", 0, R)).toBeNull());
+});
+
+describe("sliderMarks", () => {
+  it("one per step with `true`, or one every that much", () => {
+    expect(sliderMarks(true, { min: 0, max: 60, step: 10 })).toEqual([0, 10, 20, 30, 40, 50, 60]);
+    expect(sliderMarks(50, { min: 0, max: 100, step: 10 })).toEqual([0, 50, 100]);
+  });
+  it("keeps decimals clean and never passes max", () => {
+    expect(sliderMarks(0.1, { min: 0, max: 0.3, step: 0.1 })).toEqual([0, 0.1, 0.2, 0.3]);
+    expect(sliderMarks(10, { min: 5, max: 30, step: 5 })).toEqual([5, 15, 25]);
+  });
+  it("none without `marks` or with an impossible range", () => {
+    expect(sliderMarks(undefined, R)).toEqual([]);
+    expect(sliderMarks(0, R)).toEqual([]);
+    expect(sliderMarks(true, { min: 0, max: 100, step: 0 })).toEqual([]);
+    expect(sliderMarks(true, { min: 10, max: 10, step: 1 })).toEqual([]);
+  });
 });

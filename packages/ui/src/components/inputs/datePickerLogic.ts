@@ -70,7 +70,7 @@ export const DEFAULT_CALENDAR_LABELS: KapiCalendarLabels = {
   months: MESES,
   weekdays: WEEKDAYS,
   weekdayNames: WEEKDAY_NAMES,
-  inputInvalid: (text) => `«${text}» no es un valor válido.`,
+  inputInvalid: (text) => `"${text}" no es un valor válido.`,
   inputOutOfRange: (min, max) =>
     min && max
       ? `Elige una fecha del ${min} al ${max}.`

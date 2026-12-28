@@ -90,7 +90,7 @@ describe("KapiPushNotice · in progress and error", () => {
     const { user } = renderKapi(<KapiPushNotice status="off" loading onActivate={onActivate} />);
     const button = screen.getByRole("button", { name: "Activar" });
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByText(/elige «Permitir»/)).toBeInTheDocument();
+    expect(screen.getByText(/elige "Permitir"/)).toBeInTheDocument();
     await user.click(button);
     expect(onActivate).not.toHaveBeenCalled();
   });

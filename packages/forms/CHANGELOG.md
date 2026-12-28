@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/forms
 
+## 0.10.3 — 2026-12-28
+
+### Cambiado
+
+- **Comillas comunes en los textos visibles:** «Otro» pasa a "Otro", y lo mismo al quitar un elemento y en las ayudas del armador. Una prueba que espere el texto anterior hay que actualizarla.
+
 ## 0.10.2 — 2026-12-27
 
 ### Corregido

@@ -1610,6 +1610,8 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     head: "kapi-slider__head",
     value: "kapi-slider__value",
     input: "kapi-slider__input",
+    marks: "kapi-slider__marks",
+    mark: "kapi-slider__mark",
     ends: "kapi-slider__ends",
     end: "kapi-slider__end"
   },
