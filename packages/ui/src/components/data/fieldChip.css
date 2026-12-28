@@ -122,4 +122,14 @@
   .kapi .kapi-fieldchip__remove {
     min-width: var(--kapi-tap);
   }
+  /* El borde del chip le saca 1px arriba y abajo a lo que se toca: el área llega hasta el borde. */
+  .kapi .kapi-fieldchip :is(.kapi-fieldchip__label, .kapi-fieldchip__remove) {
+    position: relative;
+  }
+  .kapi .kapi-fieldchip :is(.kapi-fieldchip__label, .kapi-fieldchip__remove)::before {
+    content: "";
+    position: absolute;
+    inset-block: -1px;
+    inset-inline: 0;
+  }
 }
