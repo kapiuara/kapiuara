@@ -176,8 +176,21 @@ export const updateSection = (
     const reason = repeatLockReason(questionnaire, sectionId, options.locks);
     if (reason !== null) return refuse(questionnaire, "locked", reason);
   }
-  return changed(withSections(questionnaire, replaceAt(sections, index, next)), null);
+  const updated = replaceAt(sections, index, next);
+  // Con otra lista, lo que va adentro apunta a elementos que ya no están y no se preguntaría nunca:
+  // vuelve a ser una sección repetida común.
+  const moved = section.repeatFor?.list !== next.repeatFor?.list && isRepeated(next);
+  return changed(withSections(questionnaire, moved ? updated.map(leaveNest(sectionId)) : updated), null);
 };
+
+/** Saca de `outerId` a la sección que va directamente dentro de ella. */
+const leaveNest =
+  (outerId: string) =>
+  (section: KapiFormSection): KapiFormSection => {
+    if (!isRecord(section) || section.repeatFor?.within?.section !== outerId) return section;
+    const { within: _, ...repeatFor } = section.repeatFor;
+    return { ...section, repeatFor };
+  };
 
 /** Dónde y de qué tipo es una pregunta nueva. */
 export type KapiBuilderNewQuestion = {

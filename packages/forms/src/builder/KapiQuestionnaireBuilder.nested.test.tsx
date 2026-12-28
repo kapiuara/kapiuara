@@ -56,6 +56,23 @@ describe("builder: a repeated section inside another", () => {
     expect(value().sections[1]!.repeatFor).toStrictEqual({ list: "materias" });
   });
 
+  it("changing the list of the outer section takes the inner one out: its elements point to the old list", async () => {
+    const { user, value } = setup(form(COURSE, NESTED), {
+      lists: [...lists, { name: "sedes", label: "Sedes" }]
+    });
+    await user.click(button("Editar: Sección 1: Materia"));
+    await user.click(screen.getByRole("combobox", { name: "Lista" }));
+    await user.click(screen.getByRole("option", { name: "Sedes" }));
+    expect(value().sections.map((s) => s.repeatFor)).toStrictEqual([{ list: "sedes" }, { list: "docentes" }]);
+  });
+
+  it("any other change to the outer section keeps the inner one", async () => {
+    const { user, value } = setup(form(COURSE, NESTED), { lists });
+    await user.click(button("Editar: Sección 1: Materia"));
+    await user.click(screen.getByRole("switch", { name: "Se puede saltear un elemento" }));
+    expect(value().sections[1]!.repeatFor).toEqual({ list: "docentes", within: WITHIN });
+  });
+
   it("copying the outer section leaves the copy after everything it holds", () => {
     const { questionnaire } = duplicateSection(form(COURSE, NESTED, section("f", "Fin")), "m");
     expect(questionnaire.sections.map(({ title }) => title)).toEqual([
@@ -73,5 +90,21 @@ describe("builder: a repeated section inside another", () => {
     expect(
       evaluateQuestionnaire(asked, { answers: {} }, filled).visible.map(({ sectionId }) => sectionId)
     ).toEqual(["m", "d", "m", "d"]);
+  });
+
+  it("the preview shows the inner section when the app only gives elements for its list", () => {
+    const own = {
+      docentes: [
+        { id: "ana", label: "Ana", context: { materia: "real" } },
+        { id: "luz", label: "Luz" }
+      ]
+    };
+    const asked = form(COURSE, NESTED);
+    const seen = (lists: ReturnType<typeof previewLists>) =>
+      evaluateQuestionnaire(asked, { answers: {} }, lists).visible.map((item) => item.elementId);
+    expect(seen(previewLists(asked, own, String))).toEqual(["example_1", "ana", "example_2", "luz"]);
+    // The app's own links are not touched when any of them works.
+    const both = { ...own, materias: [{ id: "real", label: "Real" }] };
+    expect(previewLists(asked, both, String)).toEqual(both);
   });
 });
