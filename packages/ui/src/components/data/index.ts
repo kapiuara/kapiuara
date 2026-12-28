@@ -100,6 +100,7 @@ export { KapiDataTable } from "./KapiDataTable";
 export type { KapiDataTableClassNames, KapiDataTableProps } from "./KapiDataTable";
 export type {
   KapiTableCellValue,
+  KapiTableCardSpot,
   KapiTableColumn,
   KapiTableAction,
   KapiTableActionHandler,

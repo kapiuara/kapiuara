@@ -96,6 +96,45 @@ const COLUMNS: KapiTableColumn<Persona>[] = [
   { key: "observaciones", label: "Observaciones", flex: true, minWidth: 160 }
 ];
 
+type Asiento = {
+  numero: number;
+  libro: string | null;
+  fecha: string;
+  estado: string;
+  debe: string;
+  haber: string;
+  detalle: string;
+};
+const ASIENTOS: Asiento[] = [
+  {
+    numero: 4757,
+    libro: null,
+    fecha: "27/12/2026",
+    estado: "En proceso",
+    debe: "1.250.000,00",
+    haber: "1.250.000,00",
+    detalle: "Pago a proveedores de la semana"
+  },
+  {
+    numero: 4756,
+    libro: "312",
+    fecha: "26/12/2026",
+    estado: "Cerrado",
+    debe: "84.300,50",
+    haber: "84.300,50",
+    detalle: ""
+  }
+];
+const ASIENTO_COLUMNS: KapiTableColumn<Asiento>[] = [
+  { key: "libro", label: "Nº libro", width: 90 },
+  { key: "numero", label: "Número", width: 90, card: "title", render: (r) => `Asiento ${r.numero}` },
+  { key: "fecha", label: "Fecha", width: 110 },
+  { key: "debe", label: "Debe", width: 120, align: "end" },
+  { key: "haber", label: "Haber", width: 120, align: "end" },
+  { key: "estado", label: "Estado", width: 110, cardOrder: -1 },
+  { key: "detalle", label: "Detalle", flex: true, card: "full" }
+];
+
 const SHORT_COLUMNS: KapiTableColumn<Persona>[] = [
   { key: "expediente", label: "Expediente", width: 110, sticky: true, sortable: true },
   { key: "nombre", label: "Nombre", width: 180, sortable: true },
@@ -687,6 +726,18 @@ export const TableToolsDemo = () => {
               }}
               maxHeight="30vh"
             />
+          </DemoCard>
+          <DemoCard title="Tarjetas compactas en el celular (mobileCards compact, card y cardOrder)">
+            <div style={{ maxWidth: 340 }}>
+              <KapiTable
+                keyField="numero"
+                columns={ASIENTO_COLUMNS}
+                rows={ASIENTOS}
+                mobileCards="compact"
+                rowMenu={() => [{ label: "Ver", onClick: () => {} }]}
+                maxHeight="none"
+              />
+            </div>
           </DemoCard>
           <DemoCard title="Filtro sobre la tabla virtual (5.000 filas)">
             <KapiTable

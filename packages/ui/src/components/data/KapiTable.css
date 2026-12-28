@@ -1267,7 +1267,7 @@
     /* Con expansor, la primera celda de datos es la cabecera de la tarjeta: comparte el renglón con
        el checkbox, las acciones y el chevron, en ese orden, con el chevron siempre al final (haya o no
        ⋯ en la fila). Sin esto el chevron quedaba solo arriba a la izquierda, en un renglón propio.
-       El chevron va con `order: 0`, como los datos, pero está antes que ellos en el DOM: queda
+       El chevron va con `order: 0` y los datos bastante después (`cardOrder`): queda
        después de las acciones (-1) y antes de la segunda celda, que baja de renglón. */
     .kapi-table2 tbody tr td.kapi-cbcol {
       order: -3;
@@ -1381,6 +1381,86 @@
     .kapi-table2 tbody tr.kapi-table-staterow > td {
       text-align: center !important;
     }
+  }
+}
+/* Lugar de cada columna en la tarjeta (`card`, `cardOrder`) y tarjeta compacta (`mobileCards="compact"`). */
+@container kapi-table (max-width: 599px) {
+  .kapi .kapi-table-shell--cards .kapi-table2 tbody {
+    /* La cabecera usa de -3 a 0 (casilla, título, acciones, chevron): los datos van después, y entre ellos
+       decide `cardOrder`. */
+    tr td:where([data-col]) {
+      order: calc(100 + var(--kapi-card-order, 0));
+    }
+    tr td.is-card-hidden {
+      display: none;
+    }
+    /* Corta el renglón entre la cabecera y los datos: sin esto, media tarjeta entraba al lado del título y
+       le dejaba una letra por renglón. */
+    tr:not(.kapi-subrow, .kapi-table-staterow)::after {
+      content: "";
+      order: 50;
+      flex: 0 0 100%;
+      height: 0;
+    }
+    /* Media tarjeta: la base es la mitad, pero no menos que su contenido, así un dato largo toma su propio
+       renglón en vez de partirse. El rótulo va arriba. */
+    tr td.is-card-half {
+      flex: 1 1 50%;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      align-self: stretch;
+      row-gap: var(--kapi-space-1);
+      column-gap: var(--kapi-space-2);
+      min-width: fit-content !important;
+      text-align: start !important;
+    }
+    tr td.is-card-half[data-label]::before {
+      /* `width: 0` + `min-width: 100%`: ocupa su renglón sin sumarse al ancho mínimo de la celda. */
+      flex: 1 1 100%;
+      width: 0;
+      min-width: 100%;
+      max-width: none;
+    }
+  }
+  .kapi .kapi-table-shell--cards-compact .kapi-table2 tbody tr {
+    padding-block: var(--kapi-space-2);
+  }
+  .kapi
+    .kapi-table-shell--cards-compact
+    .kapi-table2
+    tbody
+    tr
+    td[data-col]:not(.kapi-cardhead, .is-card-full) {
+    flex: 1 1 50%;
+    align-content: flex-start;
+    align-self: stretch;
+    column-gap: var(--kapi-space-2);
+    min-width: fit-content !important;
+  }
+  .kapi .kapi-table-shell--cards-compact .kapi-table2 tbody tr td[data-col]:not(.kapi-cardhead) {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--kapi-space-2);
+    text-align: start !important;
+  }
+  .kapi
+    .kapi-table-shell--cards-compact
+    .kapi-table2
+    tbody
+    tr
+    td[data-col]:not(.kapi-cardhead)[data-label]::before {
+    flex: 1 1 100%;
+    width: 0;
+    min-width: 100%;
+    max-width: none;
+  }
+  .kapi .kapi-table-shell--cards-compact .kapi-table2 tbody tr td.kapi-cardhead {
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-md);
+    font-weight: 700;
+  }
+  .kapi .kapi-table-shell--cards-compact .kapi-table2 tbody tr td.is-empty:not(.kapi-cardhead) {
+    display: none;
   }
 }
 /* Tarjeta angosta (un teléfono): el rótulo va arriba, en su renglón, y el valor toma todo el ancho.

@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
 import {
   actColClass,
   bodyCell,
+  cardTitleKey,
   cellLinkOf,
   followRowLink,
   rememberRowPointer,
@@ -77,6 +78,8 @@ type TableRowProps<T, Id> = {
   /** Tabla virtual de alto variable: índice que se mide (`data-vindex` en la fila y su subfila). */
   virtualIndex?: number | undefined;
   columns: ReadonlyArray<KapiTableColumn<T>>;
+  /** `mobileCards="compact"`: la primera columna es el título si ninguna lo pide. */
+  compactCards: boolean;
   layout: StickyLayout;
   widths: KapiTableColumnWidths;
   text: KapiTableLabels;
@@ -119,6 +122,7 @@ function TableRowImpl<T, Id>({
   rowHeight,
   virtualIndex,
   columns,
+  compactCards,
   layout,
   widths,
   text,
@@ -137,6 +141,7 @@ function TableRowImpl<T, Id>({
   const clickSelect = clickSelectProp && !clickable;
   /* Sólo se calcula si alguna columna pide `colSpan`: una tabla común no paga un arreglo por fila. */
   const spans = columns.some((c) => c.colSpan) ? rowColSpans(columns, r) : undefined;
+  const titleKey = cardTitleKey(columns, expandable || compactCards);
   const linked = href !== undefined;
   /* `onRowClick` manda; si no está, una fila con enlace lo sigue. En los dos casos, nunca al cerrar
      una selección de texto ni desde un menú portaleado (`rowClickFires`). */
@@ -238,7 +243,7 @@ function TableRowImpl<T, Id>({
                 slots.cell,
                 spans?.[i],
                 c.key === linkKey ? cellLinkOf(href, handlers.navigate ?? undefined) : undefined,
-                expandable && i === 0
+                c.key === titleKey
               )
         )}
         {hasActions && (

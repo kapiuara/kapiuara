@@ -1,5 +1,20 @@
 # Changelog — @kapiuara/ui
 
+## 2.73.0 — 2026-12-28
+
+### Agregado
+
+- **Tarjetas más bajas en el celular.** `mobileCards="compact"` en `KapiTable` y `KapiDataTable`: dos datos por renglón
+  cuando los dos entran (uno largo toma el suyo entero), la primera columna de título y sin los datos vacíos (`null`,
+  `""` o una raya; el `0` se muestra). `mobileCards` a secas sigue igual.
+- **Cada columna dice su lugar en la tarjeta**, sin cambiar la tabla ancha: `card: "title" | "half" | "full" | "hidden"`
+  y `cardOrder` (menor va antes). Tipo nuevo: `KapiTableCardSpot`.
+
+### Arreglado
+
+- `KapiPanelLabel` después de una lista de un panel lleva el mismo aire arriba que entre dos grupos: el título quedaba
+  pegado a la lista anterior.
+
 ## 2.72.0 — 2026-12-28
 
 ### Agregado

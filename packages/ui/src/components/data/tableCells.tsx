@@ -16,7 +16,7 @@ import {
   type KapiTableSortState
 } from "./tableLogic";
 import type { KapiTableLabels } from "./tableLabels";
-import type { KapiTableColumn } from "./tableTypes";
+import type { KapiTableCardSpot, KapiTableColumn } from "./tableTypes";
 import { copyText } from "../inputs/copyLogic";
 import type { KapiSlotAttrs } from "../slotsLogic";
 import { winOf } from "../../hooks/ownerDocument";
@@ -148,9 +148,31 @@ export type CellLink = {
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
+/** Lo que muestra la celda, antes de su enlace, su recorte y su segunda línea. */
+const cellValueOf = <T,>(c: KapiTableColumn<T>, r: T): ReactNode =>
+  c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+
+/** Un dato vacío: nada, o la raya con la que muchas columnas lo escriben. El cero no lo es. */
+const isEmptyValue = (value: ReactNode): boolean =>
+  value === null ||
+  value === undefined ||
+  typeof value === "boolean" ||
+  (typeof value === "string" && /^\s*[-–—]?\s*$/.test(value));
+
+/** Columna que encabeza la tarjeta: la que lo pide o, donde hace falta un título, la primera. */
+export const cardTitleKey = (
+  columns: ReadonlyArray<{ key: string; card?: KapiTableCardSpot | undefined }>,
+  fallback: boolean
+): string | undefined =>
+  (
+    columns.find((c) => c.card === "title") ??
+    (fallback ? columns.find((c) => c.card !== "hidden") : undefined)
+  )?.key;
+
 export const renderCell = <T,>(
   c: KapiTableColumn<T>,
   r: T,
+  value: ReactNode,
   text: Pick<KapiTableLabels, "copy">,
   onCopy: ((value: unknown) => void) | undefined,
   /** Partes del componente público dueño de la tabla. */
@@ -158,7 +180,6 @@ export const renderCell = <T,>(
   /** Enlace de la fila, sólo en la celda principal. Envuelve el valor, no la segunda línea ni el copiar. */
   link?: CellLink
 ): ReactNode => {
-  const value = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
   /* Un `<a href>` de verdad: Ctrl/Cmd/clic del medio abren otra pestaña sin JS, y el lector de
      pantalla lo anuncia como enlace. El clic simple lo puede tomar un router (`onRowNavigate`). */
   const crudo = link ? (
@@ -310,10 +331,12 @@ export const bodyCell = <T,>(
   colSpan?: number,
   /** Enlace de la fila (`getRowHref`), sólo en la celda principal. */
   link?: CellLink,
-  /** Primera celda de datos de una fila con expansor: en tarjeta comparte renglón con el chevron. */
+  /** Título de la tarjeta (`cardTitleKey`): va arriba, sin rótulo, con la casilla, las acciones y el chevron. */
   cardHead = false
 ) => {
   const indent = indentLevel(c, row);
+  const value = cellValueOf(c, row);
+  const spot = cardHead || c.card === "title" ? undefined : c.card;
   return (
     <td
       key={c.key}
@@ -323,17 +346,20 @@ export const bodyCell = <T,>(
         cellClass(c, i, layout),
         isBoundedColumn(c, widths) && "is-bounded",
         cardHead && "kapi-cardhead",
+        spot && `is-card-${spot}`,
+        isEmptyValue(value) && isEmptyValue(c.secondary?.(row)) && "is-empty",
         indent > 0 && "is-indented"
       )}
       style={{
         ...stickyInset(i, layout),
         ...columnBoxStyle(c, "td", widths),
         textAlign: c.align,
-        ...(indent > 0 && ({ "--kapi-cell-indent": indent } as CSSProperties))
+        ...(indent > 0 && ({ "--kapi-cell-indent": indent } as CSSProperties)),
+        ...(c.cardOrder !== undefined && ({ "--kapi-card-order": c.cardOrder } as CSSProperties))
       }}
       data-label={columnText(c)}
     >
-      {renderCell(c, row, text, onCopy, slots, link)}
+      {renderCell(c, row, value, text, onCopy, slots, link)}
     </td>
   );
 };
