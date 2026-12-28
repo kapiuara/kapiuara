@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/ui
 
+## 2.75.1 — 2026-12-28
+
+### Arreglado
+
+- **Chips de campo de la tabla dinámica y del selector de columnas:** en el celular, el nombre y la «×» se tocan en 44px de
+  alto; el borde del chip los dejaba en 42.
+
 ## 2.75.0 — 2026-12-28
 
 ### Agregado
