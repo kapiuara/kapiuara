@@ -3933,6 +3933,22 @@ y un botón que invierte la dirección), no con una píldora por columna. La opc
 `labels.sortIdle`, «Ordenar», con el select encima; su nombre accesible sigue siendo «Ordenar por»); con orden
 muestra la columna elegida y la dirección. Vale igual en `KapiTable` y en `KapiDataTable`; en ancho ordena la cabecera.
 
+`mobileCards="compact"` arma tarjetas más bajas: dos datos por renglón cuando los dos entran (uno largo toma el suyo
+entero), la primera columna de título y sin los datos vacíos (`null`, `""` o una raya; el `0` se muestra). Con cualquiera
+de los dos modos, cada columna puede decir su lugar, sin cambiar la tabla ancha:
+
+```tsx
+const columns: KapiTableColumn<Asiento>[] = [
+  { key: "numero", label: "Número", card: "title" }, // el encabezado de la tarjeta
+  { key: "estado", label: "Estado", cardOrder: -1 }, // antes que los demás
+  { key: "detalle", label: "Detalle", card: "full" }, // sola en su renglón
+  { key: "interno", label: "Id", card: "hidden" } // sólo en la tabla
+];
+```
+
+`card: "half"` comparte renglón también sin `compact`. `cardOrder` es sólo visual: el lector de pantalla sigue el orden de
+las columnas.
+
 En una tarjeta angosta (la tabla bajo 400px de ancho) el rótulo de cada campo va arriba, en su renglón, y el
 valor toma todo el ancho; más ancha, rótulo y valor van lado a lado y el rótulo se encoge antes que el valor.
 

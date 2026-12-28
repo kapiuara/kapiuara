@@ -23,6 +23,7 @@ import {
   actColClass,
   ariaSortOf,
   bodyCell,
+  cardTitleKey,
   cellClass,
   cellLinkOf,
   columnBoxStyle,
@@ -130,8 +131,9 @@ export type KapiDataTableProps<
   /**
    * Debajo de 600px de ancho, cada fila se muestra como una tarjeta con "columna: valor". Las columnas
    * ordenables se ordenan con un único «Ordenar por» (select + botón de dirección) arriba de las tarjetas.
+   * `"compact"`: dos datos por renglón cuando entran, la primera columna de título y sin los datos vacíos.
    */
-  mobileCards?: boolean | undefined;
+  mobileCards?: boolean | "compact" | undefined;
   /** Textos fijos (comparte la clave `table` del locale con `KapiTable`). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
   /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
@@ -354,6 +356,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
     </tr>
   ));
 
+  const titleKey = cardTitleKey(columns, mobileCards === "compact");
+
   return (
     <div
       ref={ref}
@@ -368,6 +372,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
           card && "kapi-table-shell--card",
           fill && "kapi-table-shell--fill",
           mobileCards && "kapi-table-shell--cards",
+          mobileCards === "compact" && "kapi-table-shell--cards-compact",
           stale && "kapi-table-shell--stale",
           staleBar && "kapi-table-shell--busy",
           className
@@ -469,7 +474,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
                         onCopy,
                         cellSlots,
                         undefined,
-                        c.key === linkKey ? cellLinkOf(href, onRowNavigate) : undefined
+                        c.key === linkKey ? cellLinkOf(href, onRowNavigate) : undefined,
+                        c.key === titleKey
                       )
                     )}
                     {hasActions && (

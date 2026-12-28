@@ -22,6 +22,9 @@ import type {
 /** Valor primitivo de una celda para copiar, filtrar o exportar (`null`/`undefined` = vacío). */
 export type KapiTableCellValue = string | number | boolean | Date | null | undefined;
 
+/** Lugar de una columna en la tarjeta de `mobileCards` (`card` de la columna). */
+export type KapiTableCardSpot = "title" | "half" | "full" | "hidden";
+
 /** Lo común a toda columna de `KapiTable<T>` (todo salvo `key` y `render`). */
 type KapiTableColumnBase<T> = {
   /** Encabezado de la columna. */
@@ -122,6 +125,16 @@ type KapiTableColumnBase<T> = {
   filterValue?: ((row: T) => KapiTableCellValue) | undefined;
   /** Valor exportado al CSV y a Excel (default: `copyValue` o `row[key]`). */
   csvValue?: ((row: T) => KapiTableCellValue) | undefined;
+  /**
+   * Con `mobileCards`, qué lugar toma en la tarjeta: `title` es el encabezado (sin rótulo), `half` comparte renglón
+   * con otro dato si los dos entran, `full` va sola en el suyo y `hidden` no se muestra. No cambia la tabla.
+   */
+  card?: KapiTableCardSpot | undefined;
+  /**
+   * Con `mobileCards`, orden del dato en la tarjeta: menor va antes, y sin valor es 0 (`-1` lo adelanta a todos).
+   * Es sólo visual: un lector de pantalla sigue el orden de las columnas.
+   */
+  cardOrder?: number | undefined;
 };
 
 /**
@@ -741,9 +754,10 @@ export type KapiTableProps<
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`. Las
    * columnas ordenables se ordenan con un único «Ordenar por» (select + botón de dirección) arriba de
-   * las tarjetas, no con una píldora por columna.
+   * las tarjetas, no con una píldora por columna. `"compact"` arma tarjetas más bajas: dos datos por renglón
+   * cuando entran, la primera columna de título y sin los datos vacíos (`null`, `""` o una raya).
    */
-  mobileCards?: boolean | undefined;
+  mobileCards?: boolean | "compact" | undefined;
 } & KapiTableRowHooks<T>;
 
 /**

@@ -111,6 +111,7 @@ import { TableCardSort } from "./tableCardSort";
 export { DEFAULT_TABLE_LABELS } from "./tableLabels";
 export type {
   KapiTableCellValue,
+  KapiTableCardSpot,
   KapiTableClassNames,
   KapiTableColumn,
   KapiTableContext,
@@ -713,7 +714,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       options.onError(error);
     }
   };
-  const cards = mobileCards && !virtual;
+  const cards = mobileCards !== false && !virtual;
   const narrow = useNarrowerThan(shellEl, CARDS_WIDTH, cards);
 
   const openRowMenu = (e: MouseEvent<HTMLButtonElement>, row: T) => {
@@ -914,6 +915,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           card && "kapi-table-shell--card",
           fill && "kapi-table-shell--fill",
           cards && "kapi-table-shell--cards",
+          cards && mobileCards === "compact" && "kapi-table-shell--cards-compact",
           stale && "kapi-table-shell--stale",
           staleBar && "kapi-table-shell--busy",
           className
@@ -1057,6 +1059,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     row={r}
                     id={id}
                     index={start + i}
+                    compactCards={cards && mobileCards === "compact"}
                     selected={sel.has(id)}
                     selectLabel={
                       selectable ? rowSelectLabel(r, visibleColumns, position, text, rowLabel) : ""
