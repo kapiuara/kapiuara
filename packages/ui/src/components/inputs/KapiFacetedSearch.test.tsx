@@ -456,8 +456,10 @@ describe("menú sin opciones", () => {
       />
     );
     await view.user.click(combo());
+    const region = screen.getByRole("status");
+    expect(region).toBeEmptyDOMElement();
     await view.user.click(screen.getByRole("option", { name: /Sede/ }));
-    return view;
+    return { ...view, region };
   };
 
   it.each([
@@ -465,9 +467,10 @@ describe("menú sin opciones", () => {
     ["vacío", async () => [], "Sin opciones"],
     ["con error", async () => Promise.reject(new Error("x")), "No se pudieron cargar los valores"]
   ])("%s: lo anuncia y no deja un listbox vacío", async (_, load, text) => {
-    const { container } = await open(load);
+    const { container, region } = await open(load);
     const status = await screen.findByText(text);
-    expect(status).toHaveAttribute("role", "status");
+    // La misma región de antes, con otro texto: es lo que un lector de pantalla anuncia.
+    expect(status).toBe(region);
     expect(status).toHaveClass("mio");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(document.getElementById(combo().getAttribute("aria-controls")!)).not.toBeNull();

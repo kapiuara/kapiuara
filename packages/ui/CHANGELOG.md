@@ -13,6 +13,7 @@
 ### Arreglado
 
 - **`KapiFacetedSearch`:** «Buscando…», «Sin opciones» y el error de carga se anuncian a los lectores de pantalla, y el menú ya no deja una lista vacía.
+- **`KapiSelect`:** el aviso del menú está desde que se abre y sólo cambia su texto. Los lectores de pantalla podían saltearlo si aparecía ya escrito.
 
 ## 2.69.1 — 2026-12-27
 

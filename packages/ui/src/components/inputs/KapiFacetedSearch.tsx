@@ -475,14 +475,13 @@ export function KapiFacetedSearch({
         restoreFocus={false}
         className="kapi-facets__menu"
       >
-        {status !== null && (
-          <div
-            {...slot(FACETED_SEARCH_SLOTS, "status", classNames, failed && "kapi-facets__empty--err")}
-            role="status"
-          >
-            {status}
-          </div>
-        )}
+        {/* Montado siempre: un lector de pantalla anuncia el cambio de texto, no una región que aparece llena. */}
+        <div
+          {...slot(FACETED_SEARCH_SLOTS, "status", classNames, failed && "kapi-facets__empty--err")}
+          role="status"
+        >
+          {status}
+        </div>
         {/* Va aparte del aviso, y oculto sin opciones: un listbox vacío es inválido para un lector de pantalla. */}
         <div
           role="listbox"

@@ -481,6 +481,9 @@
     font-size: var(--kapi-fs-base);
     color: var(--kapi-muted);
   }
+  .kapisel__status:empty {
+    padding: 0;
+  }
 }
 
 @keyframes kapisel-in-bottom {
