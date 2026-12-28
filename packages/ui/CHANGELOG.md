@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.72.0 — 2026-12-28
+
+### Agregado
+
+- **`KapiTree` `opensAsBranch`:** en los nodos que digas se entra en vez de desplegarlos. El árbol muestra sólo esa rama, con su nombre de título y un botón «Volver a …». Es optativo: sin la prop, el árbol es el de siempre. Controlable con `branchId` / `defaultBranchId` / `onBranchIdChange`; `treeBranchOf(nodes, id, opensAsBranch)` da la rama donde se ve una página. Textos `back`, `backToStart` y `opensBranch`; partes `branch`, `back` y `title`.
+- **`KapiTree` `branchBelow`:** entra de a una rama sólo cuando el panel mide menos de esos px; si se ensancha, vuelve al árbol completo.
+- **`KapiTree` `maxIndent`:** cuántos niveles corren hacia adentro.
+
+### Cambiado
+
+- **`KapiTree wrap` en pantalla angosta:** un nombre de un renglón queda centrado en su fila, como en el celular.
+- **`KapiTree`, sangría con tope:** después de tres niveles los nodos quedan alineados. Hasta el cuarto nivel se ve igual que antes. `maxIndent={Infinity}` lo deja sin tope.
+- **`KapiTree`, nombres largos:** con `wrap` se cortan entre palabras; una fecha o una versión que no entra termina en «…» en vez de partirse. Todo nombre cortado se lee entero al pasar el mouse o enfocar el nodo.
+
 ## 2.71.1 — 2026-12-28
 
 ### Arreglado

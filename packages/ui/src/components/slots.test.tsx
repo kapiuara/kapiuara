@@ -852,6 +852,18 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       renders: [
         // Expandido: raíz, grupo, nodo, fila, chevron y etiqueta, más el spinner del que carga.
         { ui: <KapiTree aria-label="Unidades" nodes={NODOS} defaultExpandedIds={["fac"]} classNames={m} /> },
+        // Dentro de una rama: el encabezado con volver y su nombre.
+        {
+          ui: (
+            <KapiTree
+              aria-label="Unidades"
+              nodes={NODOS}
+              opensAsBranch={() => true}
+              defaultBranchId="fac"
+              classNames={m}
+            />
+          )
+        },
         {
           // El botón de reintentar sólo existe después de que una carga falle.
           ui: (

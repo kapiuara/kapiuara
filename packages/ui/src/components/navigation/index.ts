@@ -94,7 +94,8 @@ export { KapiAccordion } from "./KapiAccordion";
 export type { KapiAccordionClassNames, KapiAccordionItem, KapiAccordionProps } from "./KapiAccordion";
 export { KapiTree, DEFAULT_TREE_LABELS } from "./KapiTree";
 export type { KapiTreeClassNames, KapiTreeLabels, KapiTreeProps } from "./KapiTree";
-export type { KapiTreeNode, KapiTreeReorderDetail } from "./treeLogic";
+export { treeBranchOf } from "./treeLogic";
+export type { KapiTreeNode, KapiTreeOpensAsBranch, KapiTreeReorderDetail } from "./treeLogic";
 export { KapiFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./KapiFilterChips";
 export type {
   KapiFilterChipsClassNames,

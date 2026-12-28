@@ -147,6 +147,8 @@ const NOT_A_SLOT: Readonly<Record<string, string>> = {
     "clase vestigial: no la estiliza NINGÚN CSS del paquete. El grupo lo dibuja `KapiInputGroup`, que ya recibe su propio `className`",
   "kapi-tree__sr":
     "texto sólo para lectores de pantalla (el estado de carga, el error de un nodo y la región viva de los movimientos); retocarlo rompería el recorte que lo mantiene invisible",
+  "kapi-tree__back-text": "texto del botón, dentro de `back`",
+  "kapi-tree__error": "párrafo del error de una rama, dentro de `empty`",
   "kapi-tree__pad":
     "relleno de la virtualización: dos `<li aria-hidden>` con el alto en px que reservan el espacio de los nodos que no se dibujan; retocarlo desalinea el scroll",
   "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo",
@@ -1238,7 +1240,10 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     rename: "kapi-tree__rename",
     actions: "kapi-tree__dots",
     search: "kapi-tree__search",
-    empty: "kapi-tree__empty"
+    empty: "kapi-tree__empty",
+    branch: "kapi-tree__branch",
+    back: "kapi-tree__back",
+    title: "kapi-tree__title"
   },
   accordion: {
     root: "kapi-accordion",

@@ -104,6 +104,7 @@ export { deriveNav, findNavPath, firstLeaf, matchNavId } from "./components/navi
 export { PANEL_GROUP_COUNT_MAX } from "./components/navigation/panelGroupLogic";
 export { tabId } from "./components/navigation/tabsLogic";
 export { activeTocId, isAtBottom, visibleTocItems } from "./components/navigation/tocLogic";
+export { treeBranchOf } from "./components/navigation/treeLogic";
 export { placePopover } from "./components/overlays/popoverLogic";
 export {
   VIEWPORT_IDENTITY,

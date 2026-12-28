@@ -32,6 +32,67 @@
     color: var(--kapi-muted);
     font-size: var(--kapi-fs-body);
   }
+  .kapi-tree__error {
+    margin: 0 0 var(--kapi-space-4);
+  }
+  /* Encabezado de una rama abierta (`opensAsBranch`): volver y, debajo, su nombre. */
+  .kapi-tree__branch {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-block-end: var(--kapi-space-2);
+  }
+  .kapi-tree__back,
+  .kapi-tree__title {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-height: var(--kapi-ctl-h-sm);
+    padding: var(--kapi-space-1) var(--kapi-space-4);
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .kapi-tree__back {
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+  .kapi-tree__back > svg {
+    flex: none;
+  }
+  .kapi-tree__back-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-tree__title {
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-md);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .kapi-tree__back:hover,
+  .kapi-tree__title:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-tree__back:hover {
+    color: var(--kapi-ink);
+  }
+  .kapi-tree__title--selected,
+  .kapi-tree__title--selected:hover {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-tree__back:focus-visible,
+  .kapi-tree__title:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
   .kapi-tree__pad {
     flex: none;
   }
@@ -53,7 +114,9 @@
    * geometría.
    */
   .kapi-tree__row {
-    --kapi-tree-indent: calc((var(--kapi-tree-level, 1) - 1) * var(--kapi-space-9));
+    --kapi-tree-indent: calc(
+      min(var(--kapi-tree-level, 1) - 1, var(--kapi-tree-max-indent, 3)) * var(--kapi-space-9)
+    );
     position: relative;
     /* Acota el `z-index: -1` del resaltado a la fila: sin esto se iría detrás del fondo del panel. */
     isolation: isolate;
@@ -188,9 +251,10 @@
     align-items: flex-start;
   }
   .kapi-tree--wrap .kapi-tree__label {
-    overflow: visible;
     white-space: normal;
-    overflow-wrap: anywhere;
+    /* Corta entre palabras. Una que no entra ni sola (una fecha, una versión) no se parte: termina en «…» y el
+       nombre entero sale al pasar o enfocar. */
+    overflow-wrap: normal;
     line-height: 1.35;
     /* Centra el primer renglón contra el alto del chevron (`--kapi-space-11`). */
     padding-block: calc((var(--kapi-space-11) - 1.35em) / 2);
@@ -200,7 +264,10 @@
   .kapi-tree--guides .kapi-tree__group {
     position: relative;
   }
-  .kapi-tree--guides .kapi-tree__group::before {
+  .kapi-tree--guides .kapi-tree__group--flat::before {
+    display: none;
+  }
+  .kapi-tree--guides .kapi-tree__group:not(.kapi-tree__group--flat)::before {
     content: "";
     position: absolute;
     inset-block: 2px;
@@ -210,9 +277,9 @@
     border-inline-start: 1px solid var(--kapi-line);
     pointer-events: none;
   }
-  /* Con puntero grueso la fila ya mide `--kapi-tap` (touch.css sube `--kapi-ctl-h-sm`): un renglón
+  /* Con puntero grueso o pantalla angosta la fila ya mide `--kapi-tap` (touch.css sube `--kapi-ctl-h-sm`): un renglón
      solo queda centrado en esa altura en vez de pegado arriba. */
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (max-width: 768px) {
     .kapi-tree--wrap .kapi-tree__row {
       align-items: center;
     }

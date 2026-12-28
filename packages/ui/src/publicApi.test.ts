@@ -444,7 +444,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (123)
+  // Helpers y lógica pura (124)
   "validateChoice",
   "constantSumOf",
   "matrixUnansweredRows",
@@ -559,6 +559,7 @@ const PUBLIC_RUNTIME_API = [
   "toggleWithRange",
   "placementViewport",
   "tourStorageKey",
+  "treeBranchOf",
   "visibleTocItems",
   "withLabels",
   "directionOf",
@@ -625,7 +626,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (976)
+  // Tipos y componentes con prefijo Kapi (977)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1480,6 +1481,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTagInputClassNames",
   "KapiTreeReorderDetail",
   "KapiTreeNode",
+  "KapiTreeOpensAsBranch",
   "KapiTreeProps",
   "KapiTurnstileAppearance",
   "KapiTurnstileClassNames",
