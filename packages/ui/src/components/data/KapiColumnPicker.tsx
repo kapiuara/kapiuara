@@ -88,7 +88,7 @@ export const DEFAULT_COLUMN_PICKER_LABELS: KapiColumnPickerLabels = {
   number: "Número",
   from: "Desde",
   to: "Hasta",
-  quote: (text) => `«${text}»`,
+  quote: (text) => `"${text}"`,
   selectedCount: (count) => `${count} elegidas`,
   moved: (column, position, total) => `${column}, lugar ${position} de ${total}`
 };

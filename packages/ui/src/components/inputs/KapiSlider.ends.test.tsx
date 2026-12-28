@@ -146,3 +146,29 @@ describe("KapiSlider with a number (unchanged)", () => {
     expect(wrapper(container)).not.toHaveClass("kapi-slider--unanswered");
   });
 });
+
+describe("KapiSlider marks", () => {
+  it("draws one number per step, formatted and hidden from screen readers; the value only lands on steps", () => {
+    const onChange = vi.fn();
+    const { container } = renderKapi(
+      <KapiSlider
+        label="Espera"
+        max={30}
+        step={10}
+        marks
+        formatValue={(v) => `${v} min`}
+        onChange={onChange}
+      />
+    );
+    const marks = container.querySelector(".kapi-slider__marks")!;
+    expect(marks).toHaveAttribute("aria-hidden", "true");
+    expect(Array.from(marks.children, (m) => m.textContent)).toEqual(["0 min", "10 min", "20 min", "30 min"]);
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "20" } });
+    expect(onChange).toHaveBeenLastCalledWith(20);
+  });
+
+  it("draws none by default", () => {
+    const { container } = renderKapi(<KapiSlider label="Espera" step={10} />);
+    expect(container.querySelector(".kapi-slider__marks")).toBeNull();
+  });
+});

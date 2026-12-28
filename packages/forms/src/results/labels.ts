@@ -107,7 +107,7 @@ export const DEFAULT_QUESTIONNAIRE_RESULTS_LABELS: KapiQuestionnaireResultsLabel
   rankingAverage: "Posición promedio",
   rankingFirst: "Veces en primer lugar",
 
-  otherTexts: "Lo que escribieron en «Otro»",
+  otherTexts: 'Lo que escribieron en "Otro"',
   textsShown: (shown, total) => `${number.format(shown)} de ${counted(total, "respuesta", "respuestas")}`,
   valuesShown: (shown, total) => `${number.format(shown)} de ${counted(total, "valor", "valores")}`,
   showMore: "Mostrar más",

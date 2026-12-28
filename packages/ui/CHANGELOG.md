@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.71.0 — 2026-12-28
+
+### Nuevo
+
+- **`KapiSlider` `marks`:** marcas con su número bajo la pista. `step={10} marks` pone una por paso y `marks={20}`, una cada 20. Pasan por `formatValue`; si son muchas y no hay ancho, se escribe una de por medio. Partes nuevas `marks` y `mark` en `classNames`.
+
+### Cambiado
+
+- **Comillas comunes en los textos visibles:** «25» pasa a "25" en el aviso de fecha inválida (`KapiDatePicker`, `KapiDateRangePicker`), en los filtros de `KapiColumnPicker` y en `KapiPushNotice`. Una prueba que espere el texto anterior hay que actualizarla.
+
 ## 2.70.2 — 2026-12-28
 
 ### Arreglado

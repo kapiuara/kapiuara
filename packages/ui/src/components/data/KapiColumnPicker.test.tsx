@@ -41,7 +41,7 @@ describe("KapiColumnPicker", () => {
     expect([...list.querySelectorAll("[data-field-key]")].map((c) => c.textContent)).toEqual([
       "Ciclo lectivo: 2026, 2027",
       "Nota: desde 4",
-      "Nombre: contiene «ana»",
+      'Nombre: contiene "ana"',
       "Alta: 1/3/26 – 31/3/26"
     ]);
     expect(await axe(container)).toHaveNoViolations();

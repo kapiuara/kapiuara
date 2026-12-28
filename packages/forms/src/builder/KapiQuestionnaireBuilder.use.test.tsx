@@ -263,7 +263,7 @@ describe("builder: the longest text", () => {
       "Opción 1",
       "Dirección de la imagen",
       "Qué se ve en la imagen",
-      "Texto de «Otro»"
+      'Texto de "Otro"'
     ])
       expect(field(name), name).toHaveAccessibleDescription("Tiene 3 caracteres y el máximo es 2.");
     expect(field("Opción 2")).not.toBeInvalid();

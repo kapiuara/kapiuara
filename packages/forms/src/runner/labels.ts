@@ -242,7 +242,7 @@ export const DEFAULT_QUESTIONNAIRE_LABELS: Omit<KapiQuestionnaireLabels, keyof F
           ? `Elige un valor hasta ${max}.`
           : "Elige un valor dentro del rango.",
   errorOption: "Elige una de las opciones.",
-  errorOther: "Escribe tu respuesta en «Otro».",
+  errorOther: 'Escribe tu respuesta en "Otro".',
   errorCount: (min, max) =>
     min !== undefined && max !== undefined
       ? min === max

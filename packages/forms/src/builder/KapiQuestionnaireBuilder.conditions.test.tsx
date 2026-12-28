@@ -120,7 +120,7 @@ describe("builder: conditions", () => {
       sections: [{ id: "s", title: "S", questions: [WATCHED[5]!, { ...WATCHED[0]!, visibleIf }] }]
     });
     await user.click(button("1. Una"));
-    await user.click(screen.getByRole("switch", { name: "Agregar «Otro»" }));
+    await user.click(screen.getByRole("switch", { name: 'Agregar "Otro"' }));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("1 condición mira esto");
     await user.click(within(dialog).getByRole("button", { name: "Quitar" }));

@@ -19,6 +19,19 @@ export const clampToStep = (value: number, { min, max, step }: SliderRange): num
   return Math.min(fixed, max);
 };
 
+/** Values that carry a mark: from `min`, one every `marks` (every `step` with `true`). `max` only if it falls on one. */
+export const sliderMarks = (
+  marks: boolean | number | undefined,
+  { min, max, step }: SliderRange
+): number[] => {
+  const every = marks === true ? step : marks || 0;
+  if (!(every > 0) || max <= min) return [];
+  const precision = Math.max(decimals(every), decimals(min));
+  // The tiny margin keeps the last mark when the division leaves float noise (0.3 / 0.1).
+  const count = Math.floor((max - min) / every + 1e-9);
+  return Array.from({ length: count + 1 }, (_, i) => Number((min + i * every).toFixed(precision)));
+};
+
 /** Position of `value` within [min, max] as a 0..100 percentage (drives the track fill). */
 export const percentOf = (value: number, min: number, max: number): number => {
   if (max <= min) return 0;

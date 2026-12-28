@@ -42,7 +42,7 @@ export type KapiPushNoticeLabels = {
 export const DEFAULT_PUSH_NOTICE_LABELS: KapiPushNoticeLabels = {
   offTitle: "Las notificaciones están desactivadas en este navegador",
   offDescription: "Actívalas para recibir avisos aunque no tengas la página abierta.",
-  activating: "Si el navegador te pide permiso, elige «Permitir».",
+  activating: 'Si el navegador te pide permiso, elige "Permitir".',
   onTitle: "Las notificaciones están activadas en este navegador",
   onDescription: "Recibirás avisos aunque no tengas la página abierta.",
   blockedTitle: "El navegador bloquea las notificaciones de este sitio",

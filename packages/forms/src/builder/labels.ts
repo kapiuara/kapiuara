@@ -355,7 +355,7 @@ const ISSUES: Partial<Record<KapiFormSchemaIssueCode, string>> = {
   invalid_list_name: "Elige la lista por la que se repite.",
   pipe_forward: "Un texto cita una respuesta que se da después o en otra sección repetida.",
   unknown_pipe: "Un texto cita una pregunta que no existe.",
-  element_outside_repeated: "«{{element.label}}» sólo sirve en una sección que se repite.",
+  element_outside_repeated: '"{{element.label}}" sólo sirve en una sección que se repite.',
   shuffle_breaks_order: "No se pueden mezclar: una pregunta depende de otra de esta sección."
 };
 
@@ -428,7 +428,7 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
     info: { name: "Texto informativo", description: "Se lee y no se responde." }
   },
 
-  removeTitle: (name) => `¿Quitar «${name}»?`,
+  removeTitle: (name) => `¿Quitar "${name}"?`,
   removeMessage: (questions, conditions) =>
     [
       questions > 0 &&
@@ -447,8 +447,8 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   itemMoved: (position, total) => `Movida al lugar ${position} de ${total}.`,
   removed: (name, conditions) =>
     conditions === 0
-      ? `Se quitó «${name}».`
-      : `Se quitó «${name}» y ${counted(conditions, "condición que la miraba", "condiciones que la miraban")}.`,
+      ? `Se quitó "${name}".`
+      : `Se quitó "${name}" y ${counted(conditions, "condición que la miraba", "condiciones que la miraban")}.`,
   tooManyQuestions: "El cuestionario ya tiene el máximo de preguntas.",
 
   type: "Tipo",
@@ -482,9 +482,9 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   columnsOptions: "Opciones",
   columnsScale: "Una escala",
   multiplePerRow: "Se pueden elegir varias por fila",
-  other: "Agregar «Otro»",
+  other: 'Agregar "Otro"',
   otherName: "Otro",
-  otherLabel: "Texto de «Otro»",
+  otherLabel: 'Texto de "Otro"',
   dropdown: "Mostrar en una lista desplegable",
   shuffleOptions: "Mezclar las opciones",
   shuffleQuestions: "Mezclar las preguntas",
@@ -549,7 +549,7 @@ export const DEFAULT_QUESTIONNAIRE_BUILDER_LABELS: KapiQuestionnaireBuilderLabel
   repeatHelp: "Escribe {{element.label}} en el título para nombrar cada elemento.",
   customList: "Otra lista",
   customListName: "Nombre de la lista",
-  customListHelp: "Va en minúsculas, sin espacios ni tildes: letras, números y «_», hasta 40.",
+  customListHelp: 'Va en minúsculas, sin espacios ni tildes: letras, números y "_", hasta 40.',
   allowNotApplicable: "Se puede saltear un elemento",
   notApplicableLabel: "Texto para saltearlo",
 

@@ -2582,6 +2582,7 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
             label="Zoom"
             showValue
             defaultValue={40}
+            marks={20}
             startLabel="Poco"
             endLabel="Mucho"
             classNames={m}
