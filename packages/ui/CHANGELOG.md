@@ -12,6 +12,10 @@
   las condiciones que filtran, para contarlas en el botón que abre el armador.
 - **`KapiColumnPicker` `addPlacement`:** `start` deja «Agregar columna» en su propia línea, arriba, y no se corre al agregar;
   `none` no lo dibuja. Por defecto sigue al final (`end`).
+- **`KapiTree` `revealSelected`:** al montar y cuando cambia la selección, la lista se corre hasta el nodo elegido si no está a
+  la vista. Mueve sólo el panel donde scrollea, nunca la página.
+- **`KapiTree` `searchScope="all"`:** con una rama abierta, el buscador busca en todo el árbol. Cada coincidencia sale con su
+  camino y elegirla abre la rama donde está. Sin la prop, sigue buscando en la rama abierta.
 
 ## 2.73.0 — 2026-12-28
 

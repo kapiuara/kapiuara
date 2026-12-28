@@ -2570,6 +2570,10 @@ enSeccion)` da la rama donde se ve una página, para seguirla cuando cambia la d
   derecha también entra. Escape, o la flecha izquierda en el primer nivel, vuelve.
 - Al entrar, el foco va al primer elemento; al volver, al nodo del que se salió. Un `branchId` que cambia la app no
   mueve el foco.
+- `searchScope="all"` busca en todo el árbol aunque haya una rama abierta: cada coincidencia sale con su camino, elegirla
+  abre la rama donde está y borrar la búsqueda la muestra. Por defecto (`"branch"`) busca en la rama abierta.
+- `revealSelected` (con ramas o sin ellas) corre la lista hasta el nodo elegido al montar y cuando cambia la selección. Mueve
+  sólo el panel donde scrollea, nunca la página, y no abre lo que está cerrado.
 - Es optativo: sin `opensAsBranch` el árbol es el de siempre. Con `branchBelow={300}` se adapta solo: entra de a una
   rama cuando su lugar mide menos de 300 px y, si se ensancha, vuelve al árbol completo con esa rama desplegada.
 - Los demás nodos se despliegan como siempre; una hoja nunca es una rama. El buscador busca dentro de la rama abierta.

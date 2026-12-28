@@ -49,6 +49,8 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useVirtualList } from "../../hooks/useVirtualList";
 import { useNarrowerThan } from "../../hooks/useNarrowerThan";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { revealInScroller } from "../../hooks/revealInScroller";
+import { scrollerOf } from "../layout/useStickyEdge";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiAsyncResourceContext } from "../../hooks/useAsyncResource";
@@ -181,6 +183,17 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    */
   searchable?: boolean | undefined;
   /**
+   * Con `searchable` y una rama abierta (`opensAsBranch`), dónde busca: `branch` en esa rama; `all` en todo el árbol,
+   * con el camino de cada coincidencia. Elegir un resultado abre la rama donde está, y borrar la búsqueda la muestra.
+   * @default "branch"
+   */
+  searchScope?: "branch" | "all" | undefined;
+  /**
+   * Al montar y cuando cambia la selección, corre la lista hasta el nodo elegido si no está a la vista. Mueve sólo el
+   * panel donde scrollea, nunca la página, y no abre lo que está cerrado: espera a que el nodo se dibuje.
+   */
+  revealSelected?: boolean | undefined;
+  /**
    * Nodos en los que se entra en vez de desplegarlos: el árbol muestra sólo esa rama, con su nombre de título y
    * un botón para volver. Elegir uno lo selecciona y entra. `level` cuenta desde la raíz: `(_, level) => level === 1`
    * abre así cada sección. Los demás nodos se despliegan como siempre; una hoja nunca es una rama.
@@ -237,6 +250,7 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   markSelected?: boolean | undefined;
 };
 
+const NO_IDS: ReadonlySet<string> = new Set();
 /** Alto estimado de un nodo del árbol virtual (una línea, `--kapi-ctl-h-sm` + separación), en px. */
 const VIRTUAL_NODE_ESTIMATE = 37;
 /** Alto visible de respaldo del árbol virtual mientras no se pudo medir. */
@@ -264,6 +278,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
   multiple = false,
   renderLabel,
   searchable = false,
+  searchScope = "branch",
+  revealSelected = false,
   opensAsBranch: opensAsBranchProp,
   branchBelow,
   branchId: branchIdProp,
@@ -414,16 +430,20 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const loaded = useMemo(() => withLoadedChildren(nodes, loads), [nodes, loads]);
   /* `searchable`: el árbol pasa a ser el filtrado, con sus propios abiertos (los que muestran cada
      coincidencia, hasta que la persona abre o cierra uno). Los de la app no se tocan. */
-  const branch = useMemo(
-    () => (opensAsBranch ? branchView(loaded, branchId, opensAsBranch) : null),
-    [loaded, branchId, opensAsBranch]
-  );
-  /* Con una rama abierta, el árbol que se dibuja, se recorre y se busca es el de sus hijos. */
-  const shown = useMemo(() => (branch ? (branch.node.children ?? []) : loaded), [branch, loaded]);
-  const branchIds = useMemo(() => branchIdsOf(loaded, opensAsBranch), [loaded, opensAsBranch]);
   const [query, setQuery] = useState("");
   const [searchExpanded, setSearchExpanded] = useState<readonly Id[] | null>(null);
   const searching = searchable && foldSearchText(query) !== "";
+  /* Buscando en todo el árbol no hay rama a la vista: se dibuja entero, con las ramas desplegadas en su lugar. */
+  const searchingAll = searching && searchScope === "all" && opensAsBranch !== undefined;
+  const openBranch = useMemo(
+    () => (opensAsBranch ? branchView(loaded, branchId, opensAsBranch) : null),
+    [loaded, branchId, opensAsBranch]
+  );
+  const branch = searchingAll ? null : openBranch;
+  /* Con una rama abierta, el árbol que se dibuja, se recorre y se busca es el de sus hijos. */
+  const shown = useMemo(() => (branch ? (branch.node.children ?? []) : loaded), [branch, loaded]);
+  const allBranchIds = useMemo(() => branchIdsOf(loaded, opensAsBranch), [loaded, opensAsBranch]);
+  const branchIds = searchingAll ? NO_IDS : allBranchIds;
   const found = useMemo(
     () => (searching ? searchTree(shown, query) : { nodes: shown, openIds: [] }),
     [shown, query, searching]
@@ -438,6 +458,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const search = (next: string) => {
     setQuery(next);
     setSearchExpanded(null);
+    // De vuelta en la lista completa, el elegido puede haber quedado lejos.
+    if (foldSearchText(next) === "") revealPending.current = revealId;
     setMoved("");
   };
   const visible = useMemo(() => flattenVisible(resolved, expanded), [resolved, expanded]);
@@ -450,7 +472,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
   );
 
   /** Aplica los expandidos y pide los hijos de los nodos abiertos que todavía no los tienen. */
+  const revealPending = useRef<Id | null>(null);
   const setExpanded = (next: Id[], opened: Node[]) => {
+    // Abrir o cerrar algo es estar mirando otra cosa: ya no se lleva la lista hasta el elegido.
+    revealPending.current = null;
     if (searching) setSearchExpanded(next);
     else commitKept(next);
     // `loadChildren` gana: con las dos puestas, un consumidor que está migrando dispararía dos cargas.
@@ -490,7 +515,13 @@ export function KapiTree<T = unknown, Id extends string = string>({
   /** Elegir un nodo de la lista; en una rama, además, se entra. */
   const activate = (node: Node) => {
     select(node);
-    if (!node.disabled && branchIds.has(node.id)) enterBranch(node);
+    if (node.disabled) return;
+    if (allBranchIds.has(node.id)) enterBranch(node);
+    else if (searchingAll && opensAsBranch) {
+      const home = treeBranchOf(loaded, node.id, opensAsBranch);
+      branchSelection.current = node.id;
+      if (home !== branchId) commitBranch(home);
+    }
   };
 
   /* ---- virtualización: ventana sobre los nodos visibles (motor compartido: useVirtualList) ---- */
@@ -515,6 +546,25 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (!el) return;
     pendingFocus.current = null;
     el.focus();
+  });
+
+  /* `revealSelected`: el último elegido queda pendiente hasta que está dibujado. */
+  const revealId = revealSelected ? (selected.at(-1) ?? null) : null;
+  useLayoutEffect(() => {
+    revealPending.current = revealId;
+  }, [revealId]);
+  useLayoutEffect(() => {
+    const id = revealPending.current;
+    const index = id === null ? undefined : byId.get(id)?.index;
+    if (id === null || index === undefined) return;
+    revealPending.current = null;
+    if (virtual) {
+      list.scrollToIndex(index);
+      return;
+    }
+    const row = items.current.get(id);
+    const scroller = row && scrollerOf(row);
+    if (scroller) revealInScroller(row, scroller);
   });
 
   const focusNode = (id: string) => {
@@ -587,12 +637,12 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const loadBranch = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     loadBranch.current = () => {
-      if (!branch || !needsChildren(branch.node)) return;
-      if (loadChildren) startLoad(branch.node);
-      else onExpand?.(branch.node);
+      if (!openBranch || !needsChildren(openBranch.node)) return;
+      if (loadChildren) startLoad(openBranch.node);
+      else onExpand?.(openBranch.node);
     };
   });
-  const openBranchId = branch?.node.id ?? null;
+  const openBranchId = openBranch?.node.id ?? null;
   useEffect(() => {
     if (openBranchId !== null) loadBranch.current();
   }, [openBranchId]);
@@ -976,8 +1026,32 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const titleId = `${uid}-title`;
   const branchFailed = branch !== null && loads.get(branch.node.id)?.status === "error";
 
+  const searchField = searchable && (
+    <div {...slot(TREE_SLOTS, "search", classNames)}>
+      <KapiInput
+        type="search"
+        size="sm"
+        aria-label={tx.search}
+        placeholder={tx.searchPlaceholder}
+        spellCheck={false}
+        startIcon={<Search />}
+        clearable
+        value={query}
+        onChange={(event) => search(event.target.value)}
+        onClear={() => search("")}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" || tabStop === null) return;
+          event.preventDefault();
+          focusNode(tabStop);
+        }}
+      />
+    </div>
+  );
+
   return (
     <>
+      {/* Buscando en todo el árbol el encabezado de la rama se va: el buscador, arriba, no se mueve. */}
+      {searchScope === "all" && searchField}
       {branch && (
         <TreeBranchHeader
           classNames={classNames}
@@ -990,27 +1064,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
           onTitle={() => select(branch.node)}
         />
       )}
-      {searchable && (
-        <div {...slot(TREE_SLOTS, "search", classNames)}>
-          <KapiInput
-            type="search"
-            size="sm"
-            aria-label={tx.search}
-            placeholder={tx.searchPlaceholder}
-            spellCheck={false}
-            startIcon={<Search />}
-            clearable
-            value={query}
-            onChange={(event) => search(event.target.value)}
-            onClear={() => search("")}
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowDown" || tabStop === null) return;
-              event.preventDefault();
-              focusNode(tabStop);
-            }}
-          />
-        </div>
-      )}
+      {searchScope === "branch" && searchField}
       {branch?.node.loading && <p {...slot(TREE_SLOTS, "empty", classNames)}>{tx.loading}</p>}
       {branchFailed && branch && (
         <div {...slot(TREE_SLOTS, "empty", classNames)}>
