@@ -178,9 +178,12 @@ export const KapiRangeSlider = ({
   const family = useToneLook("KapiRangeSlider", tone);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   /* El arrastre en curso: qué pulgar (`null` si los dos están juntos y todavía no se movió) y hasta dónde va. */
-  const drag = useRef<{ thumb: RangeThumb | null; value: KapiNumberRange; start: KapiNumberRange } | null>(
-    null
-  );
+  const drag = useRef<{
+    thumb: RangeThumb | null;
+    value: KapiNumberRange;
+    start: KapiNumberRange;
+    pointerId: number;
+  } | null>(null);
   const editable = !disabled && !readOnly;
   const labelId = `${baseId}-label`;
   const a11y = fieldControlProps(own.field, {
@@ -204,7 +207,7 @@ export const KapiRangeSlider = ({
 
   const pointerTo = (e: PointerEvent<HTMLDivElement>) => {
     const now = drag.current;
-    if (now === null) return;
+    if (now?.pointerId !== e.pointerId) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const offset = directionOf(e.currentTarget) === "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
     const at = valueAtOffset(offset, rect.width, range);
@@ -217,16 +220,21 @@ export const KapiRangeSlider = ({
     change(next, now.value);
     now.value = next;
   };
-  const release = () => {
+  /** Termina el arrastre de ese puntero; otro dedo apoyado en la pista no cuenta. */
+  const finish = (e: PointerEvent<HTMLDivElement>) => {
     const now = drag.current;
+    if (now?.pointerId !== e.pointerId) return null;
     drag.current = null;
+    return now;
+  };
+  const release = (e: PointerEvent<HTMLDivElement>) => {
+    const now = finish(e);
     if (now !== null && !sameRange(now.value, now.start)) onChangeEnd?.(now.value);
   };
   /* El dedo venía a desplazar la página y pasó por encima: el navegador se queda con el gesto y el rango
      vuelve a como estaba. */
-  const cancel = () => {
-    const now = drag.current;
-    drag.current = null;
+  const cancel = (e: PointerEvent<HTMLDivElement>) => {
+    const now = finish(e);
     if (now !== null) change(now.start, now.value);
   };
 
@@ -294,9 +302,11 @@ export const KapiRangeSlider = ({
         // Sin esto el clic le sacaría el foco al pulgar que se acaba de enfocar.
         onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => {
-          if (!editable || e.button !== 0) return;
+          if (!editable || e.button !== 0 || drag.current !== null) return;
+          // Un `<fieldset disabled>` apaga los rangos nativos sin pasar por la prop.
+          if (inputs.current[0]?.matches(":disabled")) return;
           e.currentTarget.setPointerCapture?.(e.pointerId);
-          drag.current = { thumb: null, value, start: value };
+          drag.current = { thumb: null, value, start: value, pointerId: e.pointerId };
           pointerTo(e);
         }}
         onPointerMove={pointerTo}

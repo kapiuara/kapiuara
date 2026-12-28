@@ -117,6 +117,31 @@ describe("KapiRangeSlider", () => {
     expect(values()).toEqual([20, 60]);
   });
 
+  it("does not move inside a disabled fieldset", () => {
+    measure();
+    renderKapi(
+      <fieldset disabled>
+        <KapiRangeSlider aria-label="Horas" defaultValue={[20, 60]} />
+      </fieldset>
+    );
+    fireEvent.pointerDown(track(), x(90));
+    expect(values()).toEqual([20, 60]);
+  });
+
+  it("a second finger does not take over the drag", () => {
+    measure();
+    const { onChangeEnd } = setup();
+    fireEvent.pointerDown(track(), x(80));
+    const second = { ...x(30), pointerId: 2 };
+    fireEvent.pointerDown(track(), second);
+    fireEvent.pointerMove(track(), second);
+    fireEvent.pointerUp(track(), second);
+    expect(values()).toEqual([20, 80]);
+    expect(onChangeEnd).not.toHaveBeenCalled();
+    fireEvent.pointerUp(track(), x(80));
+    expect(onChangeEnd).toHaveBeenCalledExactlyOnceWith([20, 80]);
+  });
+
   it("controlled, it only reports", () => {
     const { onChange } = setup({ value: [20, 60] });
     fireEvent.change(to(), { target: { value: "70" } });

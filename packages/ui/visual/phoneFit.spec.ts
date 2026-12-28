@@ -43,3 +43,24 @@ for (const route of readCatalogRoutes())
     expect(found.overflow, "px de más a lo ancho").toBeLessThanOrEqual(1);
     expect(found.small).toEqual([]);
   });
+
+/* The 44px areas are transparent, so no screenshot sees them: touch 20px above and below the center. */
+for (const [selector, group, section] of [
+  [".kapi-inputbox__clear", "inputs", "campos"],
+  [".kapi-rating__star", "inputs", "encuesta"],
+  [".kapi-file__name--btn", "display", "adjuntos-comentarios"],
+  [".kapi-panelgroup__head", "estructura", "panel-group"],
+  [".kapi-pivot__sort", "data", "tabla-dinamica"]
+] as const)
+  test(`360px · 44px touch area · ${selector}`, async ({ page }) => {
+    await openRoute(page, { group, section }, "light");
+    const target = page.locator(`main.kapi-content ${selector}`).first();
+    await target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const hits = await target.evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return [-20, 0, 20].map((dy) =>
+        el.contains(document.elementFromPoint(left + width / 2, top + height / 2 + dy))
+      );
+    });
+    expect(hits).toEqual([true, true, true]);
+  });
