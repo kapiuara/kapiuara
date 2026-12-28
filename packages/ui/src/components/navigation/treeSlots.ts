@@ -12,6 +12,8 @@ import { defineSlots } from "../slotsLogic";
  *
  * `search` envuelve al buscador (`searchable`) y `empty` es el aviso de que nada coincide: van fuera del `<ul>`.
  *
+ * `branch` es el encabezado de una rama abierta (`opensAsBranch`), con `back` y `title`; también va fuera del `<ul>`.
+ *
  * Las partes de edición (`retry`, `rename`, `actions`) sólo se dibujan cuando su prop está puesta; declararlas
  * igual es lo que deja a un consumidor ajustarlas sin esperar a que aparezcan.
  */
@@ -28,5 +30,8 @@ export const TREE_SLOTS = defineSlots("tree", {
   rename: "kapi-tree__rename",
   actions: "kapi-tree__dots",
   search: "kapi-tree__search",
-  empty: "kapi-tree__empty"
+  empty: "kapi-tree__empty",
+  branch: "kapi-tree__branch",
+  back: "kapi-tree__back",
+  title: "kapi-tree__title"
 } as const);

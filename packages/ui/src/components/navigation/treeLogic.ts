@@ -262,6 +262,63 @@ export const findAncestors = <N extends TreeLike<N>>(nodes: ReadonlyArray<N>, id
     ?.slice(0, -1)
     .map((node) => node.id) ?? null;
 
+/** Qué nodos se abren entrando en ellos; `level` cuenta desde la raíz del árbol entero (1). */
+export type KapiTreeOpensAsBranch<T = unknown, Id extends string = string> = (
+  node: KapiTreeNode<T, Id>,
+  level: number
+) => boolean;
+
+/** ¿Se entra en este nodo? Una hoja no: no tiene nada que mostrar adentro. */
+const isBranchNode = <T, Id extends string>(
+  node: KapiTreeNode<T, Id>,
+  level: number,
+  opens: KapiTreeOpensAsBranch<T, Id> | undefined
+): boolean => opens !== undefined && isExpandable(node) && opens(node, level);
+
+/**
+ * La rama abierta: su nodo, la rama a la que se vuelve (`null`: el árbol entero) y los nodos de por medio, que
+ * hay que desplegar para verla al volver. `null` si no hay rama o el nodo no existe.
+ */
+export const branchView = <T, Id extends string>(
+  nodes: ReadonlyArray<KapiTreeNode<T, Id>>,
+  branchId: Id | null,
+  opens: KapiTreeOpensAsBranch<T, Id> | undefined
+): { node: KapiTreeNode<T, Id>; parent: KapiTreeNode<T, Id> | null; between: Id[] } | null => {
+  const path = branchId === null ? null : findNodePath<KapiTreeNode<T, Id>>(nodes, branchId);
+  const node = path?.at(-1);
+  if (!path || !node) return null;
+  const above = path.slice(0, -1);
+  const at = above.findLastIndex((n, i) => isBranchNode(n, i + 1, opens));
+  return { node, parent: above[at] ?? null, between: above.slice(at + 1).map((n) => n.id) };
+};
+
+/** Ids de los nodos en los que se entra, a cualquier profundidad. */
+export const branchIdsOf = <T, Id extends string>(
+  nodes: ReadonlyArray<KapiTreeNode<T, Id>>,
+  opens: KapiTreeOpensAsBranch<T, Id> | undefined
+): ReadonlySet<string> => {
+  const ids = new Set<string>();
+  const walk = (list: ReadonlyArray<KapiTreeNode<T, Id>>, level: number) =>
+    list.forEach((node) => {
+      if (isBranchNode(node, level, opens)) ids.add(node.id);
+      if (node.children) walk(node.children, level + 1);
+    });
+  if (opens) walk(nodes, 1);
+  return ids;
+};
+
+/**
+ * La rama en la que se ve un nodo de `KapiTree opensAsBranch` (él mismo, si es una): el `branchId` de la página
+ * actual. `null` si está en el primer nivel o no existe.
+ */
+export const treeBranchOf = <T, Id extends string>(
+  nodes: ReadonlyArray<KapiTreeNode<T, Id>>,
+  id: NoInfer<Id>,
+  opensAsBranch: KapiTreeOpensAsBranch<T, Id>
+): Id | null =>
+  findNodePath<KapiTreeNode<T, Id>>(nodes, id)?.findLast((n, i) => isBranchNode(n, i + 1, opensAsBranch))
+    ?.id ?? null;
+
 /**
  * Nodo que lleva el `tabIndex=0` (roving): el enfocado si se ve; si quedó oculto, su ancestro visible más
  * cercano; sin foco previo, el primer seleccionado visible y si no, el primero.

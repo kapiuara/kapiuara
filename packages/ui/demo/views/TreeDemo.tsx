@@ -76,6 +76,45 @@ const DOCS: KapiTreeNode[] = [
 ];
 const DOCS_OPEN = ["normas", "comunicacion", "guias"];
 
+/* Seis niveles en 230 px: sin entrar por sección ni tope de sangría, el último quedaba en 60 px. */
+const MANUAL: KapiTreeNode[] = [
+  {
+    id: "gestion",
+    label: "Gestión",
+    children: [
+      { id: "pasos", label: "Primeros pasos" },
+      {
+        id: "cambios",
+        label: "Cambios",
+        children: [
+          {
+            id: "2026",
+            label: "2026",
+            children: [
+              {
+                id: "diciembre",
+                label: "12. Diciembre",
+                children: [
+                  {
+                    id: "lib",
+                    label: "Biblioteca de componentes",
+                    children: [
+                      { id: "v280", label: "v2.8.0 - 27/12/2026" },
+                      { id: "v270", label: "v2.7.0 - 12/12/2026" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  { id: "portal", label: "Portal", children: [{ id: "altas", label: "Altas y bajas" }] },
+  { id: "ayuda", label: "Ayuda" }
+];
+
 /** Simula pedir los institutos al servidor la primera vez que se expande el nodo. */
 /* Un pedido que tarda, y que para `centros` falla siempre: así el demo muestra las dos salidas, que
    es el punto de `loadChildren`. Con `onExpand` la segunda no se podía mostrar, porque no había
@@ -179,6 +218,21 @@ export const TreeDemo = () => {
             markSelected
           />
         </KapiGrid>
+      </DemoCard>
+
+      <DemoCard title="Panel angosto: cada sección se abre sola (opensAsBranch)">
+        <div style={{ maxWidth: 230 }}>
+          <KapiTree
+            aria-label="Páginas"
+            nodes={MANUAL}
+            opensAsBranch={(_, level) => level === 1}
+            defaultSelectedIds={["v280"]}
+            defaultExpandedIds={["cambios", "2026", "diciembre", "lib"]}
+            wrap
+            guides
+            markSelected
+          />
+        </div>
       </DemoCard>
 
       <DemoCard title="Unidades (selección simple)">

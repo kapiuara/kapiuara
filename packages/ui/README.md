@@ -2530,7 +2530,10 @@ su nombre accesible y la bajada y el estado su descripción.
 <KapiTree aria-label="Documentos" nodes={secciones} wrap guides strongRoots markSelected />
 ```
 
-- `wrap` parte las etiquetas largas en renglones en vez de cortarlas con «…»; el chevron queda con el primero.
+- `wrap` parte las etiquetas largas en renglones, siempre entre palabras; el chevron queda con el primero. Una fecha o una
+  versión que no entra ni sola termina en «…» en vez de partirse.
+- Un nombre cortado se lee entero al pasar el mouse o enfocar el nodo, con `wrap` o sin él.
+- `maxIndent` (3 por defecto) es cuántos niveles corren hacia adentro; de ahí en más quedan alineados.
 - `guides` dibuja una línea por grupo bajo el chevron del padre. No aplica con `virtual` (lista plana).
 - `strongRoots` pone el primer nivel en seminegrita y tinta plena; el nodo seleccionado conserva su estilo.
 - `markSelected` suma una barra primaria al inicio del resaltado del seleccionado.
@@ -2540,6 +2543,37 @@ su nombre accesible y la bajada y el estado su descripción.
 
 Son clases modificadoras de la raíz (`kapi-tree--wrap`, `--guides`, `--strong-roots`, `--mark-selected`): no hace falta
 pisar `.kapi-tree__*` desde la app.
+
+### Entrar de a una rama (`opensAsBranch`)
+
+En un panel angosto, un árbol de muchos niveles se vuelve ilegible. `opensAsBranch` dice en qué nodos se **entra**: el
+árbol muestra sólo esa rama, con su nombre de título y un botón «Volver a …» arriba.
+
+```tsx
+const enSeccion = (_: KapiTreeNode, nivel: number) => nivel === 1;
+
+<KapiTree
+  aria-label="Páginas"
+  nodes={nodes}
+  opensAsBranch={enSeccion}
+  branchId={rama}
+  onBranchIdChange={setRama}
+  selectedIds={[pagina]}
+  onSelectedIdsChange={(_, node) => navegar(node.id)}
+/>;
+```
+
+- Sin `branchId` maneja la rama solo y arranca en la del nodo seleccionado. Controlado, `treeBranchOf(nodes, pagina,
+enSeccion)` da la rama donde se ve una página, para seguirla cuando cambia la dirección.
+- Elegir una rama la selecciona (`onSelectedIdsChange`) y entra; tocar el título la vuelve a seleccionar. La flecha
+  derecha también entra. Escape, o la flecha izquierda en el primer nivel, vuelve.
+- Al entrar, el foco va al primer elemento; al volver, al nodo del que se salió. Un `branchId` que cambia la app no
+  mueve el foco.
+- Es optativo: sin `opensAsBranch` el árbol es el de siempre. Con `branchBelow={300}` se adapta solo: entra de a una
+  rama cuando su lugar mide menos de 300 px y, si se ensancha, vuelve al árbol completo con esa rama desplegada.
+- Los demás nodos se despliegan como siempre; una hoja nunca es una rama. El buscador busca dentro de la rama abierta.
+- Textos: `labels.back` («Volver a {label}»), `labels.backToStart` y `labels.opensBranch`. Partes: `branch`, `back` y
+  `title`.
 
 ## Migas de contexto (`KapiBreadcrumb muted`)
 
