@@ -150,6 +150,7 @@
   flex: none;
 }
 .kapi-offc__body {
+  position: relative;
   padding: var(--kapi-space-9) var(--kapi-space-11);
   overflow: auto;
   overscroll-behavior: contain;

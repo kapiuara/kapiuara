@@ -42,6 +42,7 @@
     cursor: default;
   }
   .kapi-checklist__list {
+    position: relative;
     max-height: var(--kapi-checklist-max-h, 280px);
     overflow-y: auto;
     border-radius: var(--kapi-radius-sm);

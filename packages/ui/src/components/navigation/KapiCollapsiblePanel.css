@@ -39,6 +39,7 @@
     flex: 1;
   }
   .kapi-cpanel__body {
+    position: relative;
     padding: var(--kapi-space-7) 17px;
     display: flex;
     flex-direction: column;

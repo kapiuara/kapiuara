@@ -55,6 +55,8 @@
   --skin-on-accent: #fff;
 }
 .kapi .skin-cn .skin-cn__card {
+  /* Contenedor de `skin-cn__actions`: sin esto el botón se ubica contra la página y sale de la tarjeta. */
+  position: relative;
   border-radius: var(--kapi-radius-xl);
   background: color-mix(in srgb, var(--skin-accent) 6%, var(--kapi-card));
   box-shadow: var(--kapi-shadow-lg);

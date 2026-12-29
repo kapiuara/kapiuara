@@ -139,6 +139,7 @@
     );
   }
   .kapi-splitx--sticky > .kapi-splitx > .kapi-splitx-side > * {
+    position: relative;
     min-height: 0;
     overflow-y: auto;
   }

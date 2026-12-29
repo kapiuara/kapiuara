@@ -99,6 +99,7 @@
       gap: var(--kapi-space-8);
     }
     .kapi-wz--v .kapi-wz__rail {
+      position: relative;
       flex-direction: row;
       min-width: 0;
       overflow-x: auto;

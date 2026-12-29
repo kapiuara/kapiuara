@@ -19,6 +19,7 @@
     text-align: center;
   }
   .kapi-diff__body {
+    position: relative;
     overflow-x: auto;
     font-family: var(--kapi-font-mono);
     font-size: var(--kapi-fs-caption);

@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 2.76.2 — 2026-12-29
+
+### Arreglado
+
+- **La página ya no se desplaza hacia un vacío debajo de una tabla:** con `KapiTable fill` dentro de `KapiAppFrame` y enlaces
+  externos en las filas, el texto para lectores de pantalla de las filas de más abajo se salía de la tabla y le daba scroll
+  a la página entera. Ahora la tabla lo recorta. Se corrigió igual en todos los contenedores con scroll de la librería
+  (modal, panel lateral, listas, árbol virtualizado, tabla dinámica, menús y demás), y una prueba lo exige para los nuevos.
+  Si una app posicionaba algo con `position: absolute` dentro de uno de ellos sin un contenedor propio, ahora se ubica
+  respecto del contenedor con scroll.
+
 ## 2.76.1 — 2026-12-29
 
 ### Arreglado

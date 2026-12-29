@@ -185,6 +185,7 @@
   }
 
   .kapi-linechart__tablewrap {
+    position: relative;
     overflow-x: auto;
   }
   .kapi-linechart__table {

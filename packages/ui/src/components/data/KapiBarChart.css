@@ -216,6 +216,7 @@
 
   /* Vista de tabla: los mismos datos, legibles sin depender del color. */
   .kapi-barchart__tablewrap {
+    position: relative;
     overflow-x: auto;
   }
   .kapi-barchart__table {

@@ -148,6 +148,7 @@
 }
 
 .kapi .kapi-prose pre {
+  position: relative;
   margin-block: 0 1.15em;
   overflow-x: auto;
 }
@@ -191,6 +192,7 @@
 }
 .kapi .kapi-prose .kapi-prose-table,
 .kapi .kapi-prose--scroll-tables > table {
+  position: relative;
   display: block;
   max-width: 100%;
   overflow-x: auto;
@@ -203,6 +205,7 @@
 /* En un teléfono, una tabla suelta hace lo mismo sin pedirlo: la página entera se corría de costado. */
 @media (max-width: 575px) {
   .kapi .kapi-prose > table {
+    position: relative;
     display: block;
     width: max-content;
     max-width: 100%;

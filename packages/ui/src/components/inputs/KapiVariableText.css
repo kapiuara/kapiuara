@@ -55,6 +55,7 @@
   /* El campo y su copia comparten la celda: la copia da el tamaño, así el campo nunca desplaza su
      contenido por dentro y las fichas no se corren. En un renglón, el que se desplaza es este cuadro. */
   .kapi-vartext__field {
+    position: relative;
     flex: 1 1 auto;
     align-self: stretch;
     display: grid;
@@ -170,6 +171,7 @@
     padding-bottom: var(--kapi-space-3);
   }
   .kapi-vartext__list {
+    position: relative;
     max-height: min(264px, 45dvh, calc(var(--kapi-float-max, 100dvh) - 72px));
     overflow-y: auto;
   }

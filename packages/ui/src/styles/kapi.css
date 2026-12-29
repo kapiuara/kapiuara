@@ -177,6 +177,7 @@
 
   /* ---------- Contenido ---------- */
   .kapi-content {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -534,6 +535,7 @@
   }
 
   .kapi-ctxpanel {
+    position: relative;
     width: 258px;
     flex: none;
     background: var(--kapi-card);
@@ -629,6 +631,7 @@
     flex: none;
   }
   .kapi-modal__body {
+    position: relative;
     padding: var(--kapi-space-9) var(--kapi-space-11);
     overflow: auto;
     display: flex;

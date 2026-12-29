@@ -48,6 +48,7 @@
     min-width: 0;
   }
   .kapi-mailpreview__stage--mail {
+    position: relative;
     display: flex;
     overflow-x: auto;
     padding: var(--kapi-space-6);
@@ -80,6 +81,7 @@
     filter: invert(1) hue-rotate(180deg);
   }
   .kapi-mailpreview__text {
+    position: relative;
     max-height: var(--kapi-height-viewer);
     overflow: auto;
     padding: var(--kapi-space-7);

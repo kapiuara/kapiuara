@@ -24,6 +24,7 @@
     white-space: nowrap;
   }
   .kapi-codeblock__pre {
+    position: relative;
     display: flex;
     margin: 0;
     padding: var(--kapi-space-3);

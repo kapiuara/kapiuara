@@ -200,8 +200,11 @@ const BASE_DIR = join(SRC, "styles");
  *
  * Subido a 52.400 el 2026-12-28: `touch.css` lleva a 12px los tres tokens de letra más chicos en el celular.
  * Vale para todos los componentes a la vez. Medido después: 52.397.
+ *
+ * Subido a 52.500 el 2026-12-29: los scrollers de la base (`.kapi-content`, `.kapi-ctxpanel`, `.kapi-modal__body`
+ * y `.kapi-ctxslot__inner`) llevan `position: relative` para recortar sus absolutos. Medido después: 52.497.
  */
-const BASE_MAX_BYTES = 52_400;
+const BASE_MAX_BYTES = 52_500;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

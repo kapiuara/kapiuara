@@ -43,10 +43,7 @@
     padding: var(--kapi-space-7) var(--kapi-space-4);
     /* La transición de width/padding la define el base .kapi-ctxpanel (anima en ambos sentidos). */
   }
-  /* Resizable KapiContextPanel: handle on the INNER edge (right for left panel, left for right). */
-  .kapi-ctxpanel[data-resizable] {
-    position: relative;
-  }
+  /* Resizable KapiContextPanel (the base rule positions the panel): handle on the INNER edge (right for left panel, left for right). */
   .kapi-ctxpanel__resize {
     position: absolute;
     top: 0;
@@ -143,6 +140,7 @@
     animation: none;
   }
   .kapi-ctxpanel__body {
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
     overflow-x: hidden;

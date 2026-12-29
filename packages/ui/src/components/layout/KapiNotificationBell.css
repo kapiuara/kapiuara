@@ -93,6 +93,7 @@
     outline-offset: -2px;
   }
   .kapi-bell__list {
+    position: relative;
     margin: 0;
     padding: var(--kapi-space-2);
     list-style: none;

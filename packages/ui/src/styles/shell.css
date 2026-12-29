@@ -121,6 +121,7 @@
         visibility 0s linear var(--kapi-dur-base);
     }
     .kapi-ctxslot__inner {
+      position: relative;
       width: 100%;
       overflow-y: auto;
     }
