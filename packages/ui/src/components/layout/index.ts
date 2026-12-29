@@ -102,6 +102,8 @@ export type {
   KapiNotificationSource,
   KapiNotificationTab
 } from "./KapiNotificationBell";
+export { KapiCardList, DEFAULT_CARD_LIST_LABELS } from "./KapiCardList";
+export type { KapiCardListClassNames, KapiCardListLabels, KapiCardListProps } from "./KapiCardList";
 export { KapiNotificationList, DEFAULT_NOTIFICATION_LIST_LABELS } from "./KapiNotificationList";
 export type {
   KapiNotificationListClassNames,

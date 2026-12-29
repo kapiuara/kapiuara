@@ -77,6 +77,7 @@ const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "Tab
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
 const RangeBarDemo = view(() => import("./views/RangeBarDemo"), "RangeBarDemo");
 const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
+const CardListDemo = view(() => import("./views/CardListDemo"), "CardListDemo");
 const ProductCardDemo = view(() => import("./views/ProductCardDemo"), "ProductCardDemo");
 const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
 const FilesCommentsDemo = view(() => import("./views/DisplayDemo"), "FilesCommentsDemo");
@@ -239,6 +240,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },
       { id: "tamanos", label: "Tamaños", render: () => <SizesDemo /> },
       { id: "densidad", label: "Densidad", render: () => <DensityDemo /> },
+      { id: "lista-tarjetas", label: "Lista de tarjetas", render: () => <CardListDemo /> },
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },

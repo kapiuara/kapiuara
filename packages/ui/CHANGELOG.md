@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.79.0 — 2026-12-29
+
+### Agregado
+
+- **`KapiCardList`:** lista de tarjetas que carga de a partes, con «Cargar más» o al llegar al final (`autoLoad`, con un
+  tope de páginas seguidas en `autoLoadLimit`). Anuncia cuántas llegaron, lleva el foco a la primera nueva, conserva las
+  tarjetas ante un error o una recarga (`stale`) y, con `positionKey`, al volver de una ficha queda donde estaba.
+  Textos: clave `cardList`. Partes: `root`, `item`, `more`, `count`.
+
 ## 2.78.0 — 2026-12-29
 
 ### Cambiado

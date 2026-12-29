@@ -613,6 +613,12 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     reasonLink: "kapi-bell__reasonlink",
     actions: "kapi-bell__actions"
   },
+  cardList: {
+    root: "kapi-cardlist",
+    item: "kapi-cardlist__item",
+    more: "kapi-cardlist__more",
+    count: "kapi-cardlist__count"
+  },
   notificationList: {
     root: "kapi-notiflist",
     selectAll: "kapi-notiflist__all",
