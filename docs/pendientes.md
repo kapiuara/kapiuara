@@ -4,7 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-29 (`@kapiuara/ui` 2.76.2).
+Verificado contra el código el 2026-12-29 (`@kapiuara/ui` 2.76.3).
 
 ## Esperan un caso de uso
 

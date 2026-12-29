@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 2.76.3 — 2026-12-29
+
+### Arreglado
+
+- **`KapiTabs overflow="scroll"` con la tipografía lenta:** si la fuente terminaba de bajar después de dibujar las pestañas,
+  la tira quedaba corrida unos píxeles porque la activa se había acomodado con otros anchos. Ahora se vuelve a acomodar al
+  cargar la fuente, salvo que la persona ya haya movido la tira o elegido otra pestaña.
+
 ## 2.76.2 — 2026-12-29
 
 ### Arreglado

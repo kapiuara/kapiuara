@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, fireEvent } from "@testing-library/react";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiTabs } from "./KapiTabs";
@@ -110,6 +110,56 @@ describe("KapiTabs con scroll (geometría simulada)", () => {
     });
     await user.click(getByRole("button", { name: "rerender" }));
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  describe("cuando termina de cargar la tipografía", () => {
+    const fonts = Object.assign(new EventTarget(), { ready: new Promise<void>(() => {}) });
+    beforeEach(() => Object.defineProperty(document, "fonts", { value: fonts, configurable: true }));
+    afterEach(() => {
+      delete (document as { fonts?: unknown }).fonts;
+    });
+    const loadFonts = () => act(async () => void fonts.dispatchEvent(new Event("loadingdone")));
+
+    it("vuelve a revelar la activa con los anchos nuevos, igual que si hubiera cargado antes", async () => {
+      const { getByRole } = renderKapi(<KapiTabs items={tabs} defaultValue="c" overflow="scroll" />);
+      const list = getByRole("tablist");
+      layoutTabs(list);
+      await loadFonts();
+      expect(list.scrollLeft).toBe(264);
+    });
+
+    it("también en modo estricto, que monta los efectos dos veces", async () => {
+      const { getByRole } = renderKapi(
+        <StrictMode>
+          <KapiTabs items={tabs} defaultValue="c" overflow="scroll" />
+        </StrictMode>
+      );
+      const list = getByRole("tablist");
+      layoutTabs(list);
+      await loadFonts();
+      expect(list.scrollLeft).toBe(264);
+    });
+
+    it("no mueve la tira si la persona ya la desplazó", async () => {
+      const { getByRole } = renderKapi(<KapiTabs items={tabs} defaultValue="c" overflow="scroll" />);
+      const list = getByRole("tablist");
+      layoutTabs(list);
+      list.scrollLeft = 100;
+      await loadFonts();
+      expect(list.scrollLeft).toBe(100);
+    });
+
+    it("no la mueve después de elegir otra pestaña", async () => {
+      const { getByRole, user } = renderKapi(<Harness />);
+      const list = getByRole("tablist");
+      layoutTabs(list);
+      const spy = vi.fn();
+      list.scrollTo = spy as unknown as HTMLElement["scrollTo"];
+      await user.click(getByRole("tab", { name: "C" }));
+      spy.mockClear();
+      await loadFonts();
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 });
 
