@@ -1,6 +1,16 @@
 # Changelog — @kapiuara/tokens
 
-## Sin publicar
+## 1.7.0 — 2026-12-29
+
+### Agregado
+
+- **`--kapi-pageheader-pad-y` (20px) y `--kapi-pageheader-title-fs` (`var(--kapi-fs-4xl)`)**: el
+  relleno vertical y el tamaño del título del encabezado de página. El relleno sigue a la densidad
+  (16px en `compact`, 24px en `comfortable`); el título no, porque es tipografía y no espacio.
+- **Fondo de la página desde el primer momento**: con `data-theme` en el `<html>` (`light`, `dark` o
+  `system`), la página toma el fondo y el `color-scheme` del tema antes de que monte la app, sin el
+  destello blanco. Sin ese atributo no toca nada, y la especificidad es cero: el fondo propio de la
+  app siempre gana.
 
 ### Arreglado
 
