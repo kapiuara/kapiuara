@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
-import { slidingIndicatorBox } from "./slidingIndicatorLogic";
+import { slidingIndicatorBox, unscaleRect } from "./slidingIndicatorLogic";
 import { computedStyleOf, docOf, winOf } from "./ownerDocument";
 import { onViewportChange } from "./rafThrottle";
+import { layoutSizeOf } from "./layoutSize";
 
 export type UseSlidingIndicatorOptions = {
   /** Clave del ítem activo; `null` oculta el indicador. */
@@ -80,9 +81,11 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       indicator.classList.remove("is-ready");
     }
     const cs = computedStyleOf(container);
+    const outer = container.getBoundingClientRect();
+    const size = layoutSizeOf(container);
     const box = slidingIndicatorBox(
-      el.getBoundingClientRect(),
-      container.getBoundingClientRect(),
+      unscaleRect(el.getBoundingClientRect(), outer, size),
+      { left: 0, top: 0, ...size },
       { left: container.scrollLeft, top: container.scrollTop },
       { left: parseFloat(cs.borderLeftWidth) || 0, top: parseFloat(cs.borderTopWidth) || 0 }
     );

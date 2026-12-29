@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EMPTY_ELEMENT_SIZE, sameSize, type KapiElementSize } from "./elementSizeLogic";
+import { layoutSizeOf } from "./layoutSize";
 
 /** Lo que devuelve `useElementSize`: la ref que hay que colgar y el tamaño medido. */
 export type UseElementSizeResult<T extends HTMLElement = HTMLElement> = KapiElementSize & {
@@ -32,7 +33,7 @@ export const useElementSize = <T extends HTMLElement = HTMLElement>(): UseElemen
   const observer = useRef<ResizeObserver | null>(null);
 
   const medir = useCallback((node: T) => {
-    const { width, height } = node.getBoundingClientRect();
+    const { width, height } = layoutSizeOf(node);
     setSize((previo) => (sameSize(previo, { width, height }) ? previo : { width, height }));
   }, []);
 

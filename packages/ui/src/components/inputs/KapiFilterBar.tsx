@@ -39,6 +39,7 @@ import { focusableWithin } from "../../hooks/focusLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { OverflowActions, flattenActions } from "../overlays/OverflowActions";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 export type KapiFilterBarLabels = {
   /** Accessible name of the group. */
@@ -151,7 +152,7 @@ const TOGGLE_ESTIMATE = 128;
 /** Mínimo de la búsqueda en la fila justa, en rem: el `flex-basis` de `.kapi-filterbar--tight` en el CSS. */
 const FILTER_BAR_TIGHT_SEARCH_REM = 8;
 
-const widthOf = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().width : 0);
+const widthOf = (el: Element | null | undefined) => (el ? layoutSizeOf(el).width : 0);
 /** Lo que desborda el texto cortado con «…» dentro de `el` (todas sus cajas cortadas): 0 si nada se corta. */
 const overflowOf = (el: Element): number => {
   const cut: Element[] = [];

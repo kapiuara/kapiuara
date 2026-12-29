@@ -37,6 +37,7 @@ import { joinClasses } from "../rootProps";
 import { TABS_SLOTS } from "./tabsSlots";
 import type { KapiClassNames } from "../slotCatalog";
 import type { KapiSize } from "../scaleLogic";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -166,7 +167,7 @@ const naturalWidth = (tab: HTMLElement | null | undefined): number => {
   if (!tab) return 0;
   const label = tab.querySelector<HTMLElement>(".kapi-tablabel");
   const cut = label ? Math.max(0, label.scrollWidth - label.clientWidth) : 0;
-  return tab.getBoundingClientRect().width + cut;
+  return layoutSizeOf(tab).width + cut;
 };
 
 /**
@@ -317,7 +318,8 @@ export function KapiTabs<Id extends string = string>({
       (parseFloat(style.borderRightWidth) || 0);
     const widths: Record<string, number> = {};
     for (const t of tabs) widths[t.id] = naturalWidth(refs.current[t.id]);
-    const measuredMore = barRef.current?.querySelector(".kapi-tabsmore")?.getBoundingClientRect().width || 0;
+    const moreButton = barRef.current?.querySelector(".kapi-tabsmore");
+    const measuredMore = moreButton ? layoutSizeOf(moreButton).width : 0;
     const gap = parseFloat(style.columnGap) || 0;
     const available = bar.width > 0 ? Math.max(1, bar.width - inset) : 0;
     setMetrics((prev) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slidingIndicatorBox } from "./slidingIndicatorLogic";
+import { slidingIndicatorBox, unscaleRect } from "./slidingIndicatorLogic";
 
 describe("slidingIndicatorBox", () => {
   const container = { left: 100, top: 50, width: 400, height: 40 };
@@ -53,5 +53,27 @@ describe("slidingIndicatorBox", () => {
     expect(box.x).toBe(939 - 1075 - 3 - 150);
     // El indicador cae en 1075 + 3 - (-150) + x = 939: el borde del ítem.
     expect(1075 + 3 + 150 + box.x).toBe(939);
+  });
+});
+
+describe("unscaleRect", () => {
+  it("returns the item inside its container without the running scale", () => {
+    const outer = { left: 108, top: 52, width: 384, height: 96 };
+    const item = { left: 204, top: 76, width: 96, height: 48 };
+    expect(unscaleRect(item, outer, { width: 400, height: 100 })).toEqual({
+      left: 100,
+      top: 25,
+      width: 100,
+      height: 50
+    });
+  });
+  it("leaves an unscaled or unmeasured item as it is", () => {
+    const item = { left: 30, top: 4, width: 80.4, height: 32.2 };
+    expect(
+      unscaleRect(item, { left: 0, top: 0, width: 400, height: 40 }, { width: 400, height: 40 })
+    ).toEqual(item);
+    expect(unscaleRect(item, { left: 0, top: 0, width: 0, height: 0 }, { width: 0, height: 0 })).toEqual(
+      item
+    );
   });
 });
