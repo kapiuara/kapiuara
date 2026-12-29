@@ -2129,7 +2129,7 @@ const groups: KapiNavGroup<Seccion>[] = [
   controlado con `openGroupIds` / `defaultOpenGroupIds` / `onOpenGroupIdsChange`. Sin `collapsible`
   los rótulos son títulos fijos y todo queda a la vista (lo que conviene dentro de una hoja o un modal).
 - `singleOpen` (2.76.0): un solo grupo abierto a la vez, para un menú largo. Abrir uno cierra el otro, el abierto se
-  puede cerrar, y cuando el activo pasa a otro grupo queda abierto sólo ése. La cabecera tocada no se mueve de su lugar
+  puede cerrar, y cada vez que cambia el activo queda abierto sólo su grupo (ninguno, si no está en uno). La cabecera tocada no se mueve de su lugar
   aunque se cierre un grupo de más arriba. Controlado, `onOpenGroupIdsChange` avisa con un solo id.
 - `searchable`: un buscador arriba filtra los enlaces de todos los grupos sin distinguir acentos ni
   mayúsculas (sobre el `label` si es texto, si no sobre el `id`), muestra abiertos los grupos que
