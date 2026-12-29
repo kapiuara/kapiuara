@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import { directionOf } from "../../hooks/directionLogic";
-import { layoutSizeOf } from "../../hooks/layoutSize";
 
 /** Lo que devuelve `useTableEdges`. */
 export type TableEdges = {
@@ -44,13 +43,13 @@ export const useTableEdges = (ref: RefObject<HTMLElement | null>, deps: unknown)
      * desvanecido no se apagaba nunca ni llegando al final, prometiendo contenido que no existe.
      * Que es justo la mentira que esto vino a sacar.
      *
-     * Y sin la escala de una animación (`layoutSizeOf`): en un modal que entra con `scale` la caja salía
+     * Y sin la escala de una animación (`offsetWidth`, entero como `scrollWidth`): en un modal que entra con `scale` la caja salía
      * 4% más angosta y el difuminado quedaba prendido para siempre.
      *
      * 1px de tolerancia: los anchos de columna son fraccionarios y `scrollWidth` redondea para
      * arriba, así que una tabla que entra justo puede declarar un píxel de desborde que no hay.
      */
-    const tope = el.scrollWidth - layoutSizeOf(el).width;
+    const tope = el.scrollWidth - el.offsetWidth;
     // Posición lógica: en RTL `scrollLeft` vale 0 al inicio y se vuelve negativo hacia el fin.
     const pos = directionOf(el) === "rtl" ? -el.scrollLeft : el.scrollLeft;
     setCortaDerecha(pos < tope - 1);
