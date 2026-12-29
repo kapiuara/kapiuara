@@ -1,8 +1,14 @@
-import { useState } from "react";
-import { Building2, Folder } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Building2, Folder, GraduationCap, Settings, Users } from "lucide-react";
 import { KapiGrid, KapiTree, type KapiTreeNode } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+
+const SECTION_ICONS: Record<string, ReactNode> = {
+  alumnos: <Users size={16} />,
+  mesas: <GraduationCap size={16} />,
+  ajustes: <Settings size={16} />
+};
 
 /* 10.000 nodos deterministas: 100 sedes con 99 oficinas cada una. */
 const BIG_TREE: KapiTreeNode[] = Array.from({ length: 100 }, (_, s) => ({
@@ -254,6 +260,21 @@ export const TreeDemo = () => {
             Seleccionado: {selected.join(", ") || "ninguno"}. Usa las flechas, Home/End, * y escribe para
             saltar.
           </p>
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Ícono, cantidad y separador en cada nodo">
+        <div style={{ maxWidth: 260 }}>
+          <KapiTree
+            aria-label="Secciones"
+            nodes={[
+              { id: "alumnos", label: "Alumnos", count: 1240 },
+              { id: "mesas", label: "Mesas de examen", count: 18 },
+              { id: "ajustes", label: "Ajustes", separatorBefore: true }
+            ]}
+            renderIcon={(node) => SECTION_ICONS[node.id]}
+            defaultSelectedIds={["mesas"]}
+          />
         </div>
       </DemoCard>
 

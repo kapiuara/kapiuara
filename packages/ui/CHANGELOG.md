@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## 2.77.0 — 2026-12-29
+
+### Agregado
+
+- **Esqueletos de cada pieza:** `KapiStat loading` (queda el rótulo), `KapiDescriptionList loading` (quedan las etiquetas),
+  `KapiPagination loading` y `KapiFormSkeleton`, que dibuja una etiqueta y un control por campo (`fields`, `cols`).
+  `KapiSkeleton inline` ocupa el lugar de un texto sin cambiar el alto del renglón.
+- **`KapiGrid stale`:** mientras llega una versión nueva, las tarjetas quedan, atenuadas, y la grilla se marca `aria-busy`.
+  Lo mismo que `stale` en `KapiTable`.
+- **`KapiTree`:** `renderIcon` pone un ícono antes del nombre, y cada nodo acepta `count` (se lee después del nombre) y
+  `separatorBefore`. Partes nuevas para `classNames`: `icon` y `count`.
+
+### Cambiado
+
+- **`KapiSelect multiple` con `variant="chip"`:** es un filtro de una sola línea. Con varios valores muestra el primero y
+  cuántos más («Medicina +2») en vez de una caja por valor, que hacía crecer la fila y cortaba los nombres. Se sacan desde
+  el menú. `renderValue` sigue ganando y el campo común no cambia. Parte nueva: `more`.
+
+### Arreglado
+
+- **Movimiento reducido:** los esqueletos quedan quietos; antes el brillo seguía, más lento.
+- **`KapiTable` cargando:** el pie ya no dice «0–0 de 0» antes de conocer el total, la última página dibuja sólo las filas
+  que le quedan, y las filas en gris miden lo mismo que las de verdad.
+
 ## 2.76.3 — 2026-12-29
 
 ### Arreglado

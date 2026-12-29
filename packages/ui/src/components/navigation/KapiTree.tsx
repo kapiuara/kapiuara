@@ -177,6 +177,11 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    */
   renderLabel?: ((node: KapiTreeNode<T, Id>) => ReactNode) | undefined;
   /**
+   * Ícono antes del nombre de cada nodo (o `null`). Decorativo: los lectores de pantalla no lo leen. Al
+   * renombrar queda en su lugar, cosa que uno puesto en `renderLabel` no hace.
+   */
+  renderIcon?: ((node: KapiTreeNode<T, Id>) => ReactNode) | undefined;
+  /**
    * Buscador arriba del árbol: deja los nodos cuyo `label` coincide, sin distinguir acentos ni mayúsculas, con
    * sus ancestros abiertos. Al borrarlo vuelve lo que estaba abierto: lo que se abre o se cierra buscando no
    * llama a `onExpandedIdsChange`. Busca entre los nodos ya cargados, y mientras tanto no se reordena.
@@ -277,6 +282,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   onSelectedIdsChange,
   multiple = false,
   renderLabel,
+  renderIcon,
   searchable = false,
   searchScope = "branch",
   revealSelected = false,
@@ -802,6 +808,8 @@ export function KapiTree<T = unknown, Id extends string = string>({
     const labelId = `${uid}-l-${info.index}`;
     const loadingId = `${uid}-w-${info.index}`;
     const errorId = `${uid}-e-${info.index}`;
+    const icon = renderIcon?.(node);
+    const countId = `${uid}-n-${info.index}`;
     const branchHintId = `${uid}-b-${info.index}`;
     return (
       /*
@@ -833,9 +841,10 @@ export function KapiTree<T = unknown, Id extends string = string>({
             "item",
             classNames,
             isSelected && "kapi-tree__item--selected",
-            isOpen && "kapi-tree__item--open"
+            isOpen && "kapi-tree__item--open",
+            node.separatorBefore && info.posInSet > 1 && "kapi-tree__item--separated"
           )}
-          aria-labelledby={labelId}
+          aria-labelledby={node.count === undefined ? labelId : `${labelId} ${countId}`}
           aria-describedby={loading ? loadingId : failed ? errorId : isBranch ? branchHintId : undefined}
           aria-level={info.level}
           aria-setsize={info.setSize}
@@ -867,6 +876,11 @@ export function KapiTree<T = unknown, Id extends string = string>({
                 {...slot(TREE_SLOTS, "toggle", classNames, "kapi-tree__toggle--leaf")}
                 aria-hidden="true"
               />
+            )}
+            {icon != null && (
+              <span {...slot(TREE_SLOTS, "icon", classNames)} aria-hidden="true">
+                {icon}
+              </span>
             )}
             {/* La etiqueta NO se desmonta al editar: `aria-labelledby` del treeitem apunta acá, y
                 sin ella el nodo se queda sin nombre accesible justo mientras se lo renombra. */}
@@ -916,6 +930,11 @@ export function KapiTree<T = unknown, Id extends string = string>({
                 // La fila entera selecciona al clickearla; editar el texto no es elegir el nodo.
                 onClick={(event: MouseEvent) => event.stopPropagation()}
               />
+            )}
+            {node.count !== undefined && (
+              <span id={countId} {...slot(TREE_SLOTS, "count", classNames)}>
+                {node.count}
+              </span>
             )}
             {isBranch && (
               <span id={branchHintId} className="kapi-tree__sr">

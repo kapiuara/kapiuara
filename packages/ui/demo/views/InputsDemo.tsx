@@ -698,6 +698,13 @@ export const InputsDemo = () => {
                 options={SELECT_SIZE_OPTIONS}
               />
               <KapiSelect variant="chip" chipLabel="Sede" options={SELECT_SIZE_OPTIONS} placeholder="Todas" />
+              <KapiSelect
+                multiple
+                variant="chip"
+                chipLabel="Varias"
+                options={SELECT_SIZE_OPTIONS}
+                defaultValue={SELECT_SIZE_OPTIONS.map((o) => o.value)}
+              />
             </div>
           </DemoCard>
           <FormPatternsDemo />

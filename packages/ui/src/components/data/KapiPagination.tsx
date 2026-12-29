@@ -47,6 +47,11 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   pageSize: number;
   /** Total de filas (de todas las páginas); define la cantidad de páginas. */
   total: number;
+  /**
+   * Se está pidiendo la página: con el `total` todavía en 0, el rango queda en gris en vez de decir «0–0 de 0».
+   * @default false
+   */
+  loading?: boolean | undefined;
   /** Se llama con la página nueva (desde 1) al navegar. */
   onPageChange: (page: number) => void;
   /** El selector de tamaño aparece sólo si vienen `pageSizeOptions` y `onPageSizeChange`. */
@@ -99,6 +104,7 @@ export function KapiPagination({
   page,
   pageSize,
   total,
+  loading = false,
   onPageChange,
   pageSizeOptions,
   onPageSizeChange,
@@ -124,8 +130,10 @@ export function KapiPagination({
   }, [total, info.page, page, onPageChange]);
   return (
     <KapiPaginationFooter
+      aria-busy={loading || undefined}
       {...rest}
       as="nav"
+      loading={loading}
       className={className}
       aria-label={ariaLabel ?? text.nav}
       info={info}

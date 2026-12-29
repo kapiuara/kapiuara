@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Copy, Pencil, Share2 } from "lucide-react";
-import { KapiButton, KapiModal } from "@kapiuara/ui";
+import { KapiButton, KapiDescriptionList, KapiGrid, KapiModal, KapiPagination, KapiStat } from "@kapiuara/ui";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
 // Imports directos hasta que el barrel de feedback exporte estos componentes.
 import { KapiAlert, type KapiAlertTone } from "../../src/components/feedback/KapiAlert";
 import { KapiFab, type KapiFabPlacement } from "../../src/components/feedback/KapiFab";
 import { KapiCountdown } from "../../src/components/feedback/KapiCountdown";
+import { KapiFormSkeleton } from "../../src/components/feedback/KapiFormSkeleton";
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
 import { KapiToastContainer } from "../../src/components/feedback/KapiToastContainer";
 import { KapiTour, useKapiTour } from "../../src/components/feedback/KapiTour";
@@ -235,6 +236,31 @@ export const SkeletonDemo = () => (
         Ajusta <code>width</code>, <code>height</code> y <code>radius</code> para calcar la pieza que
         reemplaza.
       </span>
+    </DemoCard>
+    <DemoCard title="Cifras y datos: loading">
+      <KapiGrid min="xs">
+        <KapiStat label="Inscriptos" value="1.240" note="+12 esta semana" />
+        <KapiStat label="Inscriptos" value={null} note="" loading />
+      </KapiGrid>
+      <KapiDescriptionList
+        columns={3}
+        loading
+        items={[
+          { label: "Carrera", value: null },
+          { label: "Plan", value: null },
+          { label: "Ingreso", value: null }
+        ]}
+      />
+      <KapiPagination page={1} pageSize={25} total={0} loading onPageChange={() => {}} />
+    </DemoCard>
+    <DemoCard title="Formulario: KapiFormSkeleton">
+      <KapiFormSkeleton fields={4} cols={2} />
+    </DemoCard>
+    <DemoCard title="KapiGrid stale: lo que hay queda, atenuado, mientras llega lo nuevo">
+      <KapiGrid min="xs" stale>
+        <KapiStat label="Mesas" value="18" />
+        <KapiStat label="Actas" value="7" />
+      </KapiGrid>
     </DemoCard>
   </DemoPage>
 );

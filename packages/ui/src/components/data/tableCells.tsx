@@ -304,7 +304,7 @@ export const skeletonBar = <T,>(c: KapiTableColumn<T>, i: number, row: number) =
         32,
         Math.min(SKELETON_WIDTHS[(i + row) % SKELETON_WIDTHS.length] ?? 72, (c.width ?? 120) - 36)
       );
-  return <KapiSkeleton width={width} height={14} radius={6} />;
+  return <KapiSkeleton inline width={width} height={12} radius={6} />;
 };
 
 /** Nivel de sangría de la celda (`indent` de la columna), acotado a un entero ≥ 0. */

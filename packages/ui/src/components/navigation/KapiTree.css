@@ -213,6 +213,38 @@
     /* No empuja al label: queda pegado al error y la fila sigue leyéndose de izquierda a derecha. */
     flex: 0 0 auto;
   }
+  .kapi-tree__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-muted);
+  }
+  .kapi-tree__item--selected > .kapi-tree__row > .kapi-tree__icon {
+    color: inherit;
+  }
+  /* Al final de la fila; con acciones, justo antes de su botón. */
+  .kapi-tree__count {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--kapi-space-3);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-tree__count ~ .kapi-tree__dots {
+    margin-inline-start: 0;
+  }
+  /* La línea ocupa lugar dentro del nodo, no como margen: el árbol virtual mide la caja de cada uno. */
+  .kapi-tree__item--separated::before {
+    content: "";
+    display: block;
+    border-block-start: 1px solid var(--kapi-line);
+  }
+  .kapi-tree__item--separated {
+    padding-block-start: var(--kapi-space-3);
+  }
+  .kapi-tree__item--separated > .kapi-tree__row {
+    margin-block-start: var(--kapi-space-3);
+  }
   /* El botón de acciones no agranda la fila ni empuja la etiqueta: se queda al final, del alto que
      deja el padding de la fila. */
   .kapi-tree__dots {

@@ -916,7 +916,8 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
           ui: (
             <KapiTree
               aria-label="Unidades"
-              nodes={[{ id: "fac", label: "Facultades" }]}
+              nodes={[{ id: "fac", label: "Facultades", count: 3 }]}
+              renderIcon={() => <svg />}
               nodeActions={() => [{ label: "Borrar" }]}
               classNames={m}
             />
@@ -1804,6 +1805,20 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
         after: async ({ user, container }) => {
           await user.click(container.querySelector<HTMLElement>('[data-slot="select-input"]')!);
         }
+      },
+      {
+        // El chip múltiple: el primer valor y cuántos más.
+        ui: (
+          <KapiSelect
+            multiple
+            variant="chip"
+            aria-label="Letras del filtro"
+            options={options}
+            value={["a", "b"]}
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
       },
       {
         // Cargando: el spinner del disparador.

@@ -20,9 +20,9 @@
    2. `data-motion="reduced"` en la raíz .kapi → toggle in-app (useKapiTheme).
    Cubre overlays portaleados porque se montan dentro de .kapi, y el
    `::backdrop` de los `<dialog>` nativos.
-   Excepción: los loops de "cargando" (spinners, skeleton, puntos de "escribiendo") NO se congelan en el
-   primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
-   se suma a las dos listas de excepción de abajo.
+   Excepción: los loops de "cargando" (spinners, puntos de "escribiendo") NO se congelan en el primer cuadro
+   (parecerían colgados); siguen vivos pero lentos. Un loop nuevo se suma a las dos listas de excepción de
+   abajo. El esqueleto sí se queda quieto: ocupa mucho más lugar, y un bloque gris ya dice «cargando».
    Además de las duraciones, acá se apagan los lifts y los micro-press: apagar la
    transición sola no alcanza, porque un `transform` de :hover/:active se aplicaría
    igual, de golpe. Queda el cambio de color/sombra. Un lift nuevo se suma a las dos
@@ -43,10 +43,6 @@
   .kapi .kapi-spinner,
   .kapi .kapi-table-spin {
     animation-duration: 2.4s !important;
-    animation-iteration-count: infinite !important;
-  }
-  .kapi .kapi-sk {
-    animation-duration: 2.8s !important;
     animation-iteration-count: infinite !important;
   }
   .kapi .kapi-typing__dot {
@@ -80,10 +76,6 @@
 .kapi[data-motion="reduced"] .kapi-spinner,
 .kapi[data-motion="reduced"] .kapi-table-spin {
   animation-duration: 2.4s !important;
-  animation-iteration-count: infinite !important;
-}
-.kapi[data-motion="reduced"] .kapi-sk {
-  animation-duration: 2.8s !important;
   animation-iteration-count: infinite !important;
 }
 .kapi[data-motion="reduced"] .kapi-typing__dot {
@@ -1176,6 +1168,11 @@
   }
   .kapi-content > .kapi-sk {
     flex-shrink: 0;
+  }
+  .kapi-sk--inline {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
   }
 
   /* ---------- Spinner / modal de carga ---------- */

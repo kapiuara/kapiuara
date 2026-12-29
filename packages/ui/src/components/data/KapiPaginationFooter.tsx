@@ -6,6 +6,7 @@ import type { KapiClassNames } from "../slotCatalog";
 import { PAGINATION_SLOTS } from "./paginationSlots";
 import { pageItems } from "./paginationPagesLogic";
 import type { KapiPaginationInfo } from "./tableLogic";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import "./KapiTable.css";
 
 /** Textos que dibuja el pie; `KapiPaginationLabels` y las labels de la tabla los traen todos. */
@@ -26,6 +27,8 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   info: KapiPaginationInfo;
   pageSize: number;
   total: number;
+  /** Cargando: mientras el total siga en 0 no se escribe «0–0 de 0», que parece un resultado vacío. */
+  loading?: boolean | undefined;
   onPageChange: (page: number) => void;
   pageSizeOptions?: readonly number[] | undefined;
   onPageSizeChange?: ((pageSize: number) => void) | undefined;
@@ -57,6 +60,7 @@ export function KapiPaginationFooter({
   info,
   pageSize,
   total,
+  loading = false,
   onPageChange,
   pageSizeOptions,
   onPageSizeChange,
@@ -70,6 +74,7 @@ export function KapiPaginationFooter({
   classNames,
   ...rest
 }: Props) {
+  const unknown = loading && total === 0;
   return (
     /* `{...rest}` va DESPUÉS de la raíz para que, embutido en un `KapiTable`, gane el `data-slot`
        del contenedor (`table-pagination`): la excepción deliberada que documenta la cabecera de
@@ -78,7 +83,13 @@ export function KapiPaginationFooter({
       <div {...slot(PAGINATION_SLOTS, "left", classNames)}>
         {showRange && (
           <span>
-            {info.from}–{info.to} {labels.of} {total}
+            {unknown ? (
+              <KapiSkeleton inline width={84} height={12} radius={6} />
+            ) : (
+              <>
+                {info.from}–{info.to} {labels.of} {total}
+              </>
+            )}
           </span>
         )}
         {pageSizeOptions && onPageSizeChange && (
@@ -124,7 +135,13 @@ export function KapiPaginationFooter({
         </button>
         {variant === "range" ? (
           <span {...slot(PAGINATION_SLOTS, "page", classNames)} aria-live="polite">
-            {info.page} / {info.totalPages}
+            {unknown ? (
+              <KapiSkeleton inline width={32} height={12} radius={6} />
+            ) : (
+              <>
+                {info.page} / {info.totalPages}
+              </>
+            )}
           </span>
         ) : (
           <span {...slot(PAGINATION_SLOTS, "pages", classNames)}>

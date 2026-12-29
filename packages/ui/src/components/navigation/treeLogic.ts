@@ -18,6 +18,10 @@ export type KapiTreeNode<T = unknown, Id extends string = string> = {
   loading?: boolean | undefined;
   /** Enfocable pero no se selecciona ni se expande. */
   disabled?: boolean | undefined;
+  /** Cuántos elementos tiene, al final de la fila. Se lee después del nombre («Alumnos 12»). */
+  count?: number | undefined;
+  /** Una línea antes de este nodo, para separar grupos. No se dibuja si es el primero de su nivel. */
+  separatorBefore?: boolean | undefined;
   /** Dato propio del nodo; el árbol no lo lee, sólo lo devuelve en los callbacks y en `renderLabel`. */
   data?: T | undefined;
 };
