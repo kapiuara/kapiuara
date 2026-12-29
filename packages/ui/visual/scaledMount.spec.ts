@@ -8,7 +8,9 @@ import { openRoute } from "./openRoute";
  */
 const SCALE = "main.kapi-content > * { transform: scale(0.96); }";
 
-const mount = async (page: Page, hash: string, selector: string, scaled: boolean) => {
+type Mount = { hash: string; selector: string; scaled: boolean; collapse?: boolean };
+
+const mount = async (page: Page, { hash, selector, scaled, collapse }: Mount) => {
   await openRoute(page, { group: "estructura", section: "divisor" }, "light");
   await page.evaluate(
     ([css, to]) => {
@@ -30,34 +32,47 @@ const mount = async (page: Page, hash: string, selector: string, scaled: boolean
     document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, -1);
   });
   await frames();
+  // The page header applies its measured compact height only once it collapses.
+  if (collapse) {
+    await page.locator("#demo-detalle-fijo").evaluate((el) => (el.scrollTop = 200));
+    await page.locator("#demo-detalle-fijo .kapi-pageheader--collapsed").waitFor();
+    await frames();
+  }
   return page.locator(`main.kapi-content ${selector}`).evaluateAll((els) =>
     els.map((el) => {
-      const { left, width } = el.getBoundingClientRect();
+      const { left, width, height } = el.getBoundingClientRect();
       const cls = el.getAttribute("class")!.replace(" is-ready", "");
-      return {
-        cls,
-        left: Math.round(left),
-        width: Math.round(width),
-        span: (el as HTMLElement).style.gridRowEnd
-      };
+      // A masonry item keeps its own height: what it stores is the span.
+      const span = (el as HTMLElement).style.gridRowEnd;
+      return { cls, span, left, width, height };
     })
   );
 };
 
-for (const [name, hash, selector] of [
-  ["table edges", "#/data/tabla-totales", ".kapi-tablewrap"],
-  ["tabs indicator", "#/estructura/tabs-breadcrumb", ".kapi-tabs__indicator"],
-  ["segmented indicator", "#/data/graficos", ".kapi-seg__indicator"],
-  ["masonry", "#/estructura/masonry", ".kapi-masonry__item"]
-] as const)
+const CASES: (Omit<Mount, "scaled"> & { name: string })[] = [
+  { name: "table edges", hash: "#/data/tabla-totales", selector: ".kapi-tablewrap" },
+  { name: "tabs indicator", hash: "#/estructura/tabs-breadcrumb", selector: ".kapi-tabs__indicator" },
+  { name: "segmented indicator", hash: "#/data/graficos", selector: ".kapi-seg__indicator" },
+  { name: "masonry", hash: "#/estructura/masonry", selector: ".kapi-masonry__item" },
+  {
+    name: "collapsed page header",
+    hash: "#/estructura/header-colapsable",
+    selector: "#demo-detalle-fijo .kapi-pageheader",
+    collapse: true
+  }
+];
+
+for (const { name, ...at } of CASES)
   test(`mounting inside a scaled box measures the same · ${name}`, async ({ page }) => {
-    const plain = await mount(page, hash, selector, false);
-    const scaled = await mount(page, hash, selector, true);
+    const plain = await mount(page, { ...at, scaled: false });
+    const scaled = await mount(page, { ...at, scaled: true });
     expect(plain.length).toBeGreaterThan(0);
     expect(scaled.map(({ cls, span }) => ({ cls, span }))).toEqual(
       plain.map(({ cls, span }) => ({ cls, span }))
     );
-    // Undoing the scale rounds to whole pixels: 1px apart is the same box.
-    const drift = scaled.flatMap((box, i) => [box.left - plain[i]!.left, box.width - plain[i]!.width]);
-    expect(Math.max(...drift.map(Math.abs)), "px off").toBeLessThanOrEqual(1);
+    // Undoing the scale rounds to whole pixels: about 1px apart is the same box.
+    const drift = scaled.flatMap((box, i) =>
+      (["left", "width", "height"] as const).map((key) => Math.abs(box[key] - plain[i]![key]))
+    );
+    expect(Math.max(...drift), "px off").toBeLessThan(1.5);
   });

@@ -43,7 +43,7 @@ Quotes come from the consumer session (`ucu-3d`), which read its current editor.
 
 - [x] B1 pure logic, no React: S2 (preservation), S3–S5 operations, S6 type change, S7–S9 rules, S11 history — delegated (parallel to G1 of `graficos-y-detalles`, disjoint surfaces)
 - [x] B2 components, demo: S1, S3–S14 — delegated, after B1 is reviewed
-- [ ] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; only the consumer feedback is pending
+- [x] B3 README, CHANGELOG, version, verification, consumer feedback, PR, release 0.7.0 — inline — PR 258, `forms-v0.7.0` on npm; the consumer feedback arrived as B4 (S15)
 - [x] B4 first real use: S15 a–h and j — delegated (parallel to N3 of `notificaciones`, separate worktree) — forms 0.8.0
 - [x] B5 S15 i in ui — inline, with ui 2.58.0 — PR 261
 - [x] B6 second visual review: S16 a, b, d, e — delegated (context backstop) — forms 0.9.0 — PR 263

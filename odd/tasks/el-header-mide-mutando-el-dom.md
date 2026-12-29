@@ -1,6 +1,9 @@
 # El header mide mutando el DOM, y el consumidor lo ve
 
-**Estado:** (1) arreglado; (2) analizado y documentado, no resuelto de raíz. 2026-12-18.
+**Estado:** cerrado el 2026-12-29. (1) arreglado; (2) se acepta: medir sigue escribiendo clases, pero sólo
+en un cambio real (montaje, ancho, contenido, fuentes, densidad) y sin lazo, medido abajo. Rediseñar el
+cálculo del alto colapsado arriesga la animación y el largo del documento sin que nadie vea una mejora. Se
+reabre si un consumidor reporta un síntoma.
 
 ## El defecto, probado en jsdom (sin navegador)
 

@@ -27,8 +27,8 @@ ni docs del paquete; lo de cada institución vive en su app. Rama `refactor/libr
 - [x] T1 (S2, S3) API: preset fuera, entrada de fuentes fuera, peers fuera. inline. `c445909`.
 - [x] T2 (S4) Neutralizar ejemplos, demo, tests y comentarios. inline. `c445909`.
 - [x] T3 (S5) Gate + regla en `CLAUDE.md`. inline. RED 238 apariciones → GREEN. `c445909`.
-- [ ] T4 Integración: CHANGELOG 0.44.0 (con la lista inline), `pnpm check`, visual, release.
-- [ ] T5 (S6) Portal nativo a 0.44 con su preset propio. delegado (otro repo).
+- [x] T4 Integración: CHANGELOG 0.44.0 (con la lista inline), `pnpm check`, visual, release (tag `ui-v0.44.0`).
+- [~] T5 (S6) Portal nativo a 0.44 con su preset propio: es de otro repo, no se sigue desde acá.
 - [x] T6 `docs/pendientes.md` al día.
 
 ## Log

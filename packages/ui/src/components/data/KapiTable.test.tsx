@@ -1007,6 +1007,27 @@ describe("KapiTable columnas fijas (DOM)", () => {
     expect(screen.getByRole("columnheader", { name: /Nombre/ })).toHaveClass("is-sticky", "is-sticky-last");
   });
 
+  it("en un modal que se abre con escala, la fija a la derecha deja el ancho entero de Acciones", () => {
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, 0, 96, 40));
+    const offset = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    try {
+      renderKapi(
+        <KapiTable
+          columns={cols}
+          rows={personas}
+          pinnedColumns={{ left: [], right: ["legajo"] }}
+          rowMenu={() => [{ label: "Ver" }]}
+        />
+      );
+      expect(screen.getByRole("columnheader", { name: /Legajo/ }).style.insetInlineEnd).toBe("100px");
+    } finally {
+      rect.mockRestore();
+      offset.mockRestore();
+    }
+  });
+
   it("pinnedColumns controlado manda sobre sticky", () => {
     renderKapi(<KapiTable columns={cols} rows={personas} pinnedColumns={{ left: ["legajo"], right: [] }} />);
     expect(headers()).toEqual(["Legajo", "Nombre", "Ciudad"]);
