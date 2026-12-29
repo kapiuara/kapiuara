@@ -43,6 +43,7 @@ import { KapiContextMenu } from "./overlays/KapiContextMenu";
 import { KapiDivider } from "./layout/KapiDivider";
 import { KapiMasonry } from "./layout/KapiMasonry";
 import { KapiNotificationBell } from "./layout/KapiNotificationBell";
+import { KapiCardList } from "./layout/KapiCardList";
 import { KapiNotificationList } from "./layout/KapiNotificationList";
 import { KapiScrollArea } from "./layout/KapiScrollArea";
 import { KapiRail } from "./layout/KapiRail";
@@ -1585,6 +1586,22 @@ const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
       // Origen, motivo y acciones (la fila) y las pestañas.
       { ui: <KapiNotificationBell defaultOpen tabs items={RICH_NOTIFICATIONS} classNames={m} /> },
       { ui: <KapiNotificationBell defaultOpen loading items={[]} now={BELL_NOW} classNames={m} /> }
+    ]
+  }),
+  cardList: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiCardList
+            items={["a"]}
+            getId={(id) => id}
+            renderItem={(id) => id}
+            total={3}
+            onLoadMore={() => {}}
+            classNames={m}
+          />
+        )
+      }
     ]
   }),
   notificationList: (m) => ({

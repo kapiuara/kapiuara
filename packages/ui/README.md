@@ -567,6 +567,7 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
+- **`KapiCardList`** — Lista de tarjetas que carga de a partes, con «Cargar más» o al llegar al final (`autoLoad`). Anuncia cuántas llegaron, lleva el foco a la primera nueva y vuelve a donde estaba (`positionKey`). Ver «Lista de tarjetas por partes».
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea. `fullScreen` ocupa la ventana entera, para una página suelta como el ingreso.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap). `as` dibuja otro contenedor (`"ul"`, `"nav"`, `"footer"`…). `minHeight` (px o largo CSS) le da piso a la fila y sus hijos quedan centrados en él. Con `justify="between"` y `wrap={false}` es un renglón título/detalle: el detalle mide su contenido hasta la mitad del renglón (corto, no se parte) y el título toma el resto.
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
@@ -2919,6 +2920,37 @@ Cada notificación puede decir de dónde viene, por qué llega y qué se puede h
 - `error` conserva los ítems que había. Si falló «Cargar más», el aviso sale al final y el mismo botón reintenta
   (`onRetry`, o `onLoadMore` si no está).
 - Sin `href` ni `onItemSelect`, el ítem es sólo texto. Textos: clave `notificationList`.
+
+## Lista de tarjetas por partes
+
+`KapiCardList` dibuja lo ya cargado en una grilla y pide la página siguiente. No pide datos: la app suma cada página
+al final de `items`.
+
+```tsx
+<KapiCardList
+  aria-label="Materias"
+  items={materias}
+  getId={(m) => m.id}
+  renderItem={(m) => <KapiCard title={m.nombre}>{m.carrera}</KapiCard>}
+  onLoadMore={pedirPagina}
+  hasMore={quedan}
+  loadingMore={pidiendo}
+  total={total}
+  autoLoad
+  positionKey="materias"
+/>
+```
+
+- **Con el botón** (por defecto): anuncia cuántas llegaron y el foco pasa a la primera nueva, salvo que ya se haya movido
+  a otro lado.
+- **Con `autoLoad`** pide sola al acercarse al final, sin mover el foco. Después de `autoLoadLimit` páginas seguidas (3)
+  espera el botón: así se llega a lo que está debajo y la pantalla no crece sin fin. No virtualiza: para miles de filas
+  va `KapiTable virtual`.
+- **`positionKey`:** al volver de una ficha la lista queda donde estaba. La app conserva lo cargado (su caché); si la
+  tarjeta que se veía ya no está, arranca del principio. Se recuerda mientras la app está abierta.
+- `loading` dibuja siluetas (`skeleton` y `skeletonCount` las ajustan a la tarjeta de verdad), `stale` atenúa las que
+  hay mientras llega otra versión y `error` las conserva; si falló la página siguiente, el mismo botón reintenta.
+- Textos: clave `cardList`.
 
 ## Matriz de preferencias
 

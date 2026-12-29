@@ -204,6 +204,7 @@ export const MENU: KapiNavNode[] = [
       ]),
       group("tarjetas", "Tarjetas", [
         page("estructura/card", "Tarjeta", "KapiCard"),
+        page("estructura/lista-tarjetas", "Lista de tarjetas", "KapiCardList cargar más"),
         page("estructura/producto", "Producto y barra inferior", "KapiProductCard KapiBottomNav")
       ]),
       group("celular", "Celular", [

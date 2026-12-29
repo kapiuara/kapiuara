@@ -128,10 +128,26 @@
     flex: 1 1 min(100%, var(--kapi-grid-min, 220px));
     min-width: 0;
   }
-  /* `stale`: se atenúan las tarjetas y no la grilla, que puede tener fondo propio. */
+  /* `stale`: las tarjetas pierden color, no opacidad: con `opacity` un texto gris o una etiqueta quedaban por
+     debajo del contraste mínimo, y se siguen leyendo. Arriba, la misma barra fina de `KapiTable`, que no
+     ocupa lugar. Con movimiento reducido queda quieta. */
+  .kapi-gridx--stale {
+    position: relative;
+  }
   .kapi-gridx--stale > * {
-    opacity: 0.8;
-    transition: opacity var(--kapi-dur-base) var(--kapi-ease);
+    filter: grayscale(0.7);
+    transition: filter var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-gridx--stale::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(-1 * var(--kapi-space-3));
+    inset-inline: 0;
+    block-size: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--kapi-primary), transparent) 50% 0 / 40% 100%
+      no-repeat;
+    animation: kapi-grid-busy 1.1s var(--kapi-ease) infinite;
   }
   /* `alignControls`: cada celda de la grilla es independiente, así que una etiqueta que corta en dos
      renglones baja su control y lo desalinea de los vecinos de la misma fila. Reservando la misma
@@ -280,5 +296,14 @@
   .kapi-clusterx--nowrap.kapi-clusterx--between > :not(:first-child) {
     flex-shrink: 0;
     max-width: 50%;
+  }
+}
+
+@keyframes kapi-grid-busy {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
   }
 }
