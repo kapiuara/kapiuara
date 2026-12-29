@@ -14,6 +14,8 @@ import { defineSlots } from "../slotsLogic";
  *
  * `branch` es el encabezado de una rama abierta (`opensAsBranch`), con `back` y `title`; también va fuera del `<ul>`.
  *
+ * `icon` es lo que devuelve `renderIcon` y `count`, el número del nodo.
+ *
  * Las partes de edición (`retry`, `rename`, `actions`) sólo se dibujan cuando su prop está puesta; declararlas
  * igual es lo que deja a un consumidor ajustarlas sin esperar a que aparezcan.
  */
@@ -25,6 +27,8 @@ export const TREE_SLOTS = defineSlots("tree", {
   toggle: "kapi-tree__toggle",
   chevron: "kapi-tree__chevron",
   label: "kapi-tree__label",
+  icon: "kapi-tree__icon",
+  count: "kapi-tree__count",
   spinner: "kapi-tree__spinner",
   retry: "kapi-tree__retry",
   rename: "kapi-tree__rename",

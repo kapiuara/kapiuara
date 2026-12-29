@@ -5,6 +5,7 @@ import { useToneLook } from "../../hooks/useToneFamilies";
 import { isFamilyTone, type KapiFamilyTone } from "../tone";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import "./KapiStat.css";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { STAT_SLOTS } from "./statSlots";
@@ -21,6 +22,11 @@ export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   value: ReactNode;
   /** Línea secundaria bajo el valor (variación, período…). */
   note?: ReactNode;
+  /**
+   * El dato está en camino: el rótulo queda y el valor (y la nota, si hay) se ven en gris, con el mismo alto.
+   * @default false
+   */
+  loading?: boolean | undefined;
   /** Color del valor/nota según el significado (success = bien, danger = alerta…). */
   tone?: KapiStatTone | KapiFamilyTone | undefined;
   /** Ícono (lucide) en un `KapiIconTile` a la izquierda del contenido. Decorativo. */
@@ -53,6 +59,7 @@ export function KapiStat({
   label,
   value,
   note,
+  loading = false,
   tone = "neutral",
   icon,
   iconTone,
@@ -80,8 +87,14 @@ export function KapiStat({
   const content = (
     <>
       <div {...slot(STAT_SLOTS, "label", classNames, "kapi-ct")}>{label}</div>
-      <div {...slot(STAT_SLOTS, "value", classNames)}>{value}</div>
-      {note != null && <div {...slot(STAT_SLOTS, "note", classNames, "kapi-muted")}>{note}</div>}
+      <div {...slot(STAT_SLOTS, "value", classNames)}>
+        {loading ? <KapiSkeleton inline width="4ch" height="0.8em" radius={6} /> : value}
+      </div>
+      {note != null && (
+        <div {...slot(STAT_SLOTS, "note", classNames, "kapi-muted")}>
+          {loading ? <KapiSkeleton inline width="60%" height="0.8em" radius={6} /> : note}
+        </div>
+      )}
     </>
   );
   const body = hasIcon ? (
@@ -95,6 +108,7 @@ export function KapiStat({
   const propias: SlotProps = {
     ...slot(STAT_SLOTS, "root", classNames, statClasses({ tone: family.tone, hasIcon, className })),
     // El `style` del consumidor va DESPUÉS: gana sobre el de la familia.
+    "aria-busy": loading || undefined,
     style: family.style ? { ...family.style, ...style } : style,
     ...rest
   };

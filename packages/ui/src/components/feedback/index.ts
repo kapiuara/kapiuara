@@ -32,6 +32,8 @@ export type {
   KapiBrandLoaderProps,
   KapiBrandLoaderSurface
 } from "./KapiBrandLoader";
+export { KapiFormSkeleton } from "./KapiFormSkeleton";
+export type { KapiFormSkeletonProps } from "./KapiFormSkeleton";
 export { KapiSkeleton } from "./KapiSkeleton";
 export type { KapiSkeletonProps } from "./KapiSkeleton";
 export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";

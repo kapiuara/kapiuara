@@ -8,6 +8,7 @@ export const SELECT_SLOTS = defineSlots("select", {
   label: "kapisel__chiplabel",
   values: "kapisel__values",
   single: "kapisel__single",
+  more: "kapisel__more",
   placeholder: "kapisel__placeholder",
   tag: "kapisel__chip",
   tagLabel: "kapisel__chip-label",

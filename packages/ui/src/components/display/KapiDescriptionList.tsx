@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import "./KapiDescriptionList.css";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import type { KapiClassNames } from "../slotCatalog";
 import { slot } from "../slotsLogic";
 import { DESCRIPTION_LIST_SLOTS } from "./descriptionListSlots";
@@ -26,9 +27,17 @@ export type KapiDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "c
    * columna se cambia con `--kapi-dl-label-w` (default `minmax(8rem, 30%)`).
    */
   inline?: boolean | undefined;
+  /**
+   * Los datos están en camino: las etiquetas quedan y cada valor se ve en gris, con el alto de un renglón.
+   * @default false
+   */
+  loading?: boolean | undefined;
   /** Clases por parte (`root`, `item`, `label`, `value`). Se suman a las propias. */
   classNames?: KapiDescriptionListClassNames | undefined;
 };
+
+/** Anchos de los valores mientras cargan: distintos, para que no parezcan una tabla vacía. */
+const VALUE_WIDTHS = ["9ch", "14ch", "11ch"];
 
 /** Clases de la lista. Pura y exportada. */
 export const descriptionListClasses = ({
@@ -42,6 +51,7 @@ export function KapiDescriptionList({
   items,
   columns = 1,
   inline = false,
+  loading = false,
   className,
   classNames,
   style,
@@ -50,6 +60,7 @@ export function KapiDescriptionList({
   const cols = Math.max(1, Math.floor(columns));
   return (
     <dl
+      aria-busy={loading || undefined}
       {...rest}
       {...slot(DESCRIPTION_LIST_SLOTS, "root", classNames, descriptionListClasses({ inline, className }))}
       style={{ ...style, "--kapi-dl-cols": cols } as CSSProperties}
@@ -57,7 +68,13 @@ export function KapiDescriptionList({
       {items.map((it, i) => (
         <div key={i} {...slot(DESCRIPTION_LIST_SLOTS, "item", classNames)}>
           <dt {...slot(DESCRIPTION_LIST_SLOTS, "label", classNames)}>{it.label}</dt>
-          <dd {...slot(DESCRIPTION_LIST_SLOTS, "value", classNames)}>{it.value}</dd>
+          <dd {...slot(DESCRIPTION_LIST_SLOTS, "value", classNames)}>
+            {loading ? (
+              <KapiSkeleton inline width={VALUE_WIDTHS[i % VALUE_WIDTHS.length]} height="0.8em" radius={6} />
+            ) : (
+              it.value
+            )}
+          </dd>
         </div>
       ))}
     </dl>

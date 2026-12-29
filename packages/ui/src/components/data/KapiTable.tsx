@@ -649,12 +649,17 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * El `pageSize` es exactamente lo que la página va a dibujar, así que con él el alto antes y
    * después es el mismo. Sin paginado no hay forma de saberlo y queda el default chico.
    *
+   * La última página trae menos: con el total conocido se dibujan sólo las que quedan.
+   *
    * `??` y no `||`: `loadingRows={0}` es una opción con sentido —muestra el mensaje de carga en vez
    * del esqueleto— y con `||` el paginado se la comería.
    */
-  const skeletonRowCount = loadingRows ?? paging?.pageSize ?? DEFAULT_LOADING_ROWS;
-
   const pageOffset = paging ? Math.max(0, paging.page - 1) * paging.pageSize : 0;
+  const rowsLeft = paging ? paging.total - pageOffset : 0;
+  const skeletonRowCount =
+    loadingRows ??
+    (paging && rowsLeft > 0 ? Math.min(paging.pageSize, rowsLeft) : paging?.pageSize) ??
+    DEFAULT_LOADING_ROWS;
 
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
   // Con desborde horizontal las celdas de datos parten líneas para entrar (ver `useFitColumns`).
@@ -1142,6 +1147,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           info={info}
           pageSize={paging.pageSize}
           total={paging.total}
+          loading={loading}
           onPageChange={paging.onPageChange}
           pageSizeOptions={paging.pageSizeOptions}
           onPageSizeChange={paging.onPageSizeChange}

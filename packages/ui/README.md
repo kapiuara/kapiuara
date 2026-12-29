@@ -649,7 +649,8 @@ En el celular (≤768px) la tarjeta lateral ocupa todo el ancho; `fullWidthBelow
 - **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
 - **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos. Su texto sale de `formatPercent(valor)` (también en `@kapiuara/ui/logic`): sin opciones, entero y pegado (`94%`), como siempre; con opciones (2.25.0) lo arma `Intl.NumberFormat` con `style: "percent"`: `formatPercent(93.94, { maximumFractionDigits: 1 })` da `93,9 %` (locale `"es"` por defecto, con espacio duro), y `locale` / `minimumFractionDigits` ajustan el resto. El espacio antes del signo lo decide el CLDR de cada locale.
 - **`KapiRangeBar`** — Rangos sobre una misma pista (jornada, reserva, turno): segmentos `soft`/`solid`/`open` con tono; **`KapiRangeLegend`** y **`KapiRangeAxis`** dibujan la leyenda y las marcas del eje para la cabecera de una columna.
-- **`KapiSkeleton`** — Placeholder con shimmer: `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`.
+- **`KapiFormSkeleton`** — El lugar de un formulario que está cargando: una etiqueta y un control por campo (`fields`, `cols`).
+- **`KapiSkeleton`** — Placeholder con shimmer (quieto con movimiento reducido): `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`. Con `inline` va en el lugar de un texto sin cambiar el alto del renglón. `KapiStat`, `KapiDescriptionList` y `KapiPagination` tienen su propio `loading`.
 - **`KapiSpinner`** — Indicador de carga en línea: el disco solo, con `role="status"` y nombre accesible, entre la clase suelta `.kapi-spinner` y el overlay `KapiLoading`.
 - **`KapiToastContainer`** — Montalo una vez en la app: apila los toasts (nunca se enciman) en `.kapi`.
 - **`KapiTour`** — Tour guiado genérico: spotlight + popover, recalcula en resize/scroll, Escape cierra.

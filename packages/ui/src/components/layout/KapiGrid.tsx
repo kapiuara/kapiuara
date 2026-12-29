@@ -100,6 +100,12 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * @default false
    */
   alignControls?: boolean | undefined;
+  /**
+   * Se está trayendo una versión nueva de lo que ya se ve (cambió un filtro, se recargó): las tarjetas quedan,
+   * atenuadas, en vez de desaparecer, y la grilla se marca `aria-busy`. Lo mismo que `stale` en `KapiTable`.
+   * @default false
+   */
+  stale?: boolean | undefined;
 };
 
 /**
@@ -120,6 +126,7 @@ export function KapiGrid({
   viewport = false,
   stackOnNarrow = true,
   alignControls = false,
+  stale = false,
   className,
   style,
   ref,
@@ -140,6 +147,7 @@ export function KapiGrid({
   if (tracks !== undefined) {
     return (
       <div
+        aria-busy={stale || undefined}
         {...rest}
         ref={refs}
         className={joinClasses(
@@ -148,6 +156,7 @@ export function KapiGrid({
           viewport && "kapi-gridx--viewport",
           stacksOnNarrow(tracks, stackOnNarrow) && "kapi-gridx--stack",
           alignControls && "kapi-gridx--align-controls",
+          stale && "kapi-gridx--stale",
           density && `kapi-gridx--${density}`,
           className
         )}
@@ -164,6 +173,7 @@ export function KapiGrid({
   const grid = (
     <div
       ref={refs}
+      aria-busy={stale || undefined}
       {...rest}
       {...gridProps({
         gap,
@@ -176,6 +186,7 @@ export function KapiGrid({
           fluid && "kapi-gridx--fill-last",
           stack && "kapi-gridx--stack",
           alignControls && "kapi-gridx--align-controls",
+          stale && "kapi-gridx--stale",
           density && `kapi-gridx--${density}`,
           className
         ),

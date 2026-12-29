@@ -189,6 +189,26 @@
     width: 0;
     min-width: 100%;
   }
+  .kapisel--chip .kapisel__values {
+    flex-wrap: nowrap;
+  }
+  /* «Medicina +2»: el primer valor y cuántos más hay (`multiple`). Se corta el nombre, nunca la cuenta. */
+  .kapisel__single--counted {
+    display: flex;
+    gap: var(--kapi-space-2);
+  }
+  .kapisel__single--counted > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kapisel__more {
+    flex: none;
+    color: var(--kapi-primary-ink);
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+  }
   /* El valor es contenido: tinta plena (la caja es `--kapi-ink-2`); apagado hereda el gris. */
   .kapisel--chip .kapisel__single {
     color: var(--kapi-ink);

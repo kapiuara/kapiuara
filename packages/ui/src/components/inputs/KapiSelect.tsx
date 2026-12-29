@@ -206,7 +206,7 @@ export interface KapiSelectBaseProps<T = unknown, V extends KapiSelectPrimitive 
   size?: KapiSelectSize | undefined;
   /**
    * `chip` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja
-   * que el modo chip de `KapiDatePicker`): ancho del contenido, con `icon` y `label` adentro y con
+   * que el modo chip de `KapiDatePicker`): una sola línea (con `multiple`, el primer valor y «+2»), ancho del contenido, con `icon` y `label` adentro y con
    * búsqueda como cualquier select (`searchable={false}` la saca). Reemplaza a `KapiDropdown`. @default "field"
    */
   variant?: KapiSelectVariant | undefined;
@@ -937,7 +937,11 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
   // valor sin resolver no se llama: recibiría el id como label.
   const customValue =
     renderValue && hasValue && !isAll && unresolved.size === 0 ? renderValue(selected) : null;
-  const singleSlot = slot(SELECT_SLOTS, "single", classNames);
+  // El chip es un filtro de una línea: con varios valores muestra el primero y cuántos más, nunca una caja por valor.
+  const inOneLine = !multiple || (chip && customValue === null);
+  const moreCount = multiple && inOneLine ? selected.length - 1 : 0;
+
+  const singleSlot = slot(SELECT_SLOTS, "single", classNames, moreCount > 0 && "kapisel__single--counted");
   const singleUnresolved =
     customValue === null && selected[0] !== undefined && unresolved.has(selected[0].value);
   const singleNode = (
@@ -947,7 +951,14 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
       aria-hidden="true"
       title={singleUnresolved ? undefined : textTitle(customValue ?? selected[0]?.label)}
     >
-      {customValue ?? (selected[0] ? shownLabel(selected[0]) : null)}
+      {moreCount > 0 && selected[0] ? (
+        <>
+          <span>{shownLabel(selected[0])}</span>
+          <span {...slot(SELECT_SLOTS, "more", classNames)}>+{moreCount}</span>
+        </>
+      ) : (
+        (customValue ?? (selected[0] ? shownLabel(selected[0]) : null))
+      )}
     </span>
   );
 
@@ -991,7 +1002,7 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
             {customValue}
           </span>
         )}
-        {multiple &&
+        {!inOneLine &&
           customValue === null &&
           selected.map((opt) => (
             <span key={selectValueKey(opt.value)} {...slot(SELECT_SLOTS, "tag", classNames)}>
@@ -1013,7 +1024,7 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
 
         {searchable ? (
           <div className="kapisel__inputwrap">
-            {!multiple && hasValue && !showQuery && singleNode}
+            {inOneLine && hasValue && !showQuery && singleNode}
             {placeholderNode}
             <input
               {...comboAria}
@@ -1039,7 +1050,7 @@ export const KapiSelect = (<T,>(props: KapiSelectInnerProps<T>) => {
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
           >
-            {!multiple && hasValue && singleNode}
+            {inOneLine && hasValue && singleNode}
             {placeholderNode}
           </div>
         )}

@@ -122,6 +122,11 @@
     flex: 1 1 min(100%, var(--kapi-grid-min, 220px));
     min-width: 0;
   }
+  /* `stale`: se atenúan las tarjetas y no la grilla, que puede tener fondo propio. */
+  .kapi-gridx--stale > * {
+    opacity: 0.8;
+    transition: opacity var(--kapi-dur-base) var(--kapi-ease);
+  }
   /* `alignControls`: cada celda de la grilla es independiente, así que una etiqueta que corta en dos
      renglones baja su control y lo desalinea de los vecinos de la misma fila. Reservando la misma
      altura de etiqueta para todos los campos de esta grilla, los controles vuelven a la línea.
