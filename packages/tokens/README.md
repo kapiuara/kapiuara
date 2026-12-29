@@ -3,8 +3,8 @@
 Fuente única de verdad de los design tokens del ecosistema: **212 tokens** `--kapi-*`, de los
 cuales **108** cambian con el tema y tienen su override oscuro.
 
-Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregás un token y no los
-actualizás, `pnpm check` te lo dice.
+Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregas un token y no los
+actualizas, `pnpm check` te lo dice.
 
 ## Qué es fuente y qué se genera
 
