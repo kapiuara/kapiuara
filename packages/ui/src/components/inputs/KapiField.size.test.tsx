@@ -73,9 +73,9 @@ describe("KapiField · anchos con nombre", () => {
       </>
     );
     const campos = container.querySelectorAll<HTMLElement>(".kapi-field");
-    expect(campos[0]?.style.width).toBe("min(160px, 100%)");
-    expect(campos[1]?.style.minWidth).toBe("min(240px, 100%)");
-    expect(campos[2]?.style.width).toBe("min(360px, 100%)");
+    expect(campos[0]?.style.width).toBe("min(160px, var(--kapi-field-avail, 100%))");
+    expect(campos[1]?.style.minWidth).toBe("min(240px, var(--kapi-field-avail, 100%))");
+    expect(campos[2]?.style.width).toBe("min(360px, var(--kapi-field-avail, 100%))");
     expect(campos[3]?.style.width).toBe("100%");
   });
 });

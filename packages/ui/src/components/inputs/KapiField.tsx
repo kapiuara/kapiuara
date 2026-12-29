@@ -123,11 +123,13 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
  */
 export type KapiFieldWidth = "xs" | "sm" | "md" | "lg" | "full";
 
+/* `100%` es del ancho del padre. Una fila que mide lo que su contenido (las acciones de `KapiPageHeader`)
+   no lo tiene: al medir no cuenta y al dibujar sí, y el campo se sale. Ahí la fila pisa la variable. */
 const FIELD_WIDTHS: Readonly<Record<KapiFieldWidth, string>> = {
-  xs: "min(120px, 100%)",
-  sm: "min(160px, 100%)",
-  md: "min(240px, 100%)",
-  lg: "min(360px, 100%)",
+  xs: "min(120px, var(--kapi-field-avail, 100%))",
+  sm: "min(160px, var(--kapi-field-avail, 100%))",
+  md: "min(240px, var(--kapi-field-avail, 100%))",
+  lg: "min(360px, var(--kapi-field-avail, 100%))",
   full: "100%"
 };
 

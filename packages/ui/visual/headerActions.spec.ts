@@ -48,3 +48,34 @@ for (const width of [1280, 768, 390]) {
     expect(long?.titleTop).toBe(short?.titleTop);
   });
 }
+
+/* `min(240px, 100%)` counted as nothing when the row was measured and as 240px when it was drawn. */
+test("a field with a named width inside the actions does not go past the edge", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await openRoute(page, { group: "overlays", section: "toasts-alertas" }, "light");
+  const over = await page.evaluate(() => {
+    const root = document.querySelector('.kapi[data-slot="shell"]')!;
+    return ["width", "min-width"].map((property) => {
+      const header = document.createElement("header");
+      header.className = "kapi-pageheader kapi-pageheader--cq";
+      header.style.cssText = "position:fixed;inset:0 0 auto";
+      header.innerHTML =
+        '<div class="kapi-pageheader__main"><h1 class="kapi-pageheader__title">Aula 12</h1></div>' +
+        '<div class="kapi-pageheader__actions"><div class="kapi-field"><input class="kapi-input" size="5"></div></div>';
+      const field = header.querySelector<HTMLElement>(".kapi-field")!;
+      field.style.setProperty(property, "min(240px, var(--kapi-field-avail, 100%))");
+      root.append(header);
+      const box = field.getBoundingClientRect();
+      const result = {
+        width: box.width,
+        over: Math.max(0, box.right - header.getBoundingClientRect().right)
+      };
+      header.remove();
+      return result;
+    });
+  });
+  expect(over).toEqual([
+    { width: 240, over: 0 },
+    { width: 240, over: 0 }
+  ]);
+});

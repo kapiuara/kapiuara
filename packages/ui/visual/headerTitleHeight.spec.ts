@@ -28,11 +28,14 @@ for (const { width, expected } of [
     await openRoute(page, { group: "overlays", section: "toasts-alertas" }, "light");
     const found = await page.evaluate((cases) => {
       const root = document.querySelector('.kapi[data-slot="shell"]')!;
-      return ["kapi-frame--inset", ""].flatMap((surface) =>
+      const looks = ["kapi-frame--inset", ""].flatMap((surface) =>
+        [22, 28].map((size) => ({ surface, size }))
+      );
+      return looks.flatMap(({ surface, size }) =>
         cases.map(({ name, html, sticky, title }) => {
           const frame = document.createElement("div");
           frame.className = `kapi-frame ${surface}`;
-          frame.style.cssText = "position:fixed;inset:0;--kapi-pageheader-title-fs:22px";
+          frame.style.cssText = `position:fixed;inset:0;--kapi-pageheader-title-fs:${size}px`;
           const [back, below, actions] = html;
           frame.innerHTML =
             '<div class="kapi-frame__body"><main class="kapi-frame__content"><div class="kapi-stackx">' +
@@ -43,14 +46,19 @@ for (const { width, expected } of [
           root.append(frame);
           const content = frame.querySelector("main")!;
           const range = document.createRange();
-          range.selectNodeContents(frame.querySelector("h1")!);
+          const h1 = frame.querySelector("h1")!;
+          range.selectNodeContents(h1);
           const line = range.getClientRects()[0]!;
           const button = frame.querySelector(".kapi-pageheader__back button")?.getBoundingClientRect();
           // Roboto: the capital starts 0.216em below the top of the text box.
-          const top = line.top + 22 * 0.216 - content.getBoundingClientRect().top - content.clientTop;
+          const top =
+            line.top +
+            parseFloat(getComputedStyle(h1).fontSize) * 0.216 -
+            content.getBoundingClientRect().top -
+            content.clientTop;
           const arrow = button ? button.top + button.height / 2 - (line.top + line.height / 2) : 0;
           frame.remove();
-          return { name: `${surface} ${name}`, top, arrow };
+          return { name: `${surface} ${size}px ${name}`, top, arrow };
         })
       );
     }, CASES);
