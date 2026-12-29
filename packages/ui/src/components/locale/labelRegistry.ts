@@ -83,6 +83,7 @@ import type { KapiCollapsiblePanelLabels } from "../navigation/KapiCollapsiblePa
 import type { KapiFilterBarLabels } from "../inputs/KapiFilterBar";
 import type { KapiTurnstileLabels } from "../inputs/KapiTurnstile";
 import type { KapiFilterChipsLabels } from "../navigation/KapiFilterChips";
+import type { KapiNavPanelLabels } from "../navigation/KapiNavPanel";
 import type { KapiTreeLabels } from "../navigation/KapiTree";
 import type { KapiCanvasFormLabels } from "../overlays/KapiCanvasForm";
 import type { KapiCommandPaletteLabels } from "../overlays/KapiCommandPalette";
@@ -202,6 +203,7 @@ export interface KapiLabelRegistry {
   select: KapiSelectLabels;
   tabs: KapiTabsLabels;
   nav: KapiNavLabels;
+  navPanel: KapiNavPanelLabels;
   actionList: KapiActionListLabels;
   toc: KapiTocLabels;
   shapeSheet: KapiShapeSheetLabels;

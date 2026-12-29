@@ -60,7 +60,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
       <KapiPanelDivider />
       <KapiContextSections sections={[recientes]} onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)} />
       <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
-      <KapiPanelHint>Elegí una persona reciente o usá “Ver” en la tabla para abrir su detalle.</KapiPanelHint>
+      <KapiPanelHint>Elige una persona reciente o usa “Ver” en la tabla para abrir su detalle.</KapiPanelHint>
     </KapiContextSlot>
   );
 };

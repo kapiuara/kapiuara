@@ -166,3 +166,10 @@
     background: var(--kapi-primary-soft);
   }
 }
+
+/* Lo que se toca con el dedo, en 44px de alto: el ítem, igual que el título de su grupo. */
+@media (pointer: coarse), (max-width: 768px) {
+  .kapi .kapi-ctxitem {
+    min-height: var(--kapi-tap);
+  }
+}

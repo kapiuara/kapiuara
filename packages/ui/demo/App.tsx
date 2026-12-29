@@ -9,6 +9,7 @@ import {
   KapiNavPanel,
   KapiNavRail,
   KapiPanelHint,
+  KapiPanelLabel,
   KapiRailAccount,
   KapiShell,
   kapiToast,
@@ -17,6 +18,7 @@ import {
   type KapiNavNode
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
+import { MENU } from "./menu";
 import { DEMO_TONE_FAMILIES } from "./toneFamilies";
 import "./viewStyles";
 import { ScreenPicker } from "./ScreenPicker";
@@ -92,40 +94,31 @@ export const App = () => {
     []
   );
 
-  const goGroup = (id: string) => {
-    const g = CATALOG.find((x) => x.id === id);
-    route.go(id, g?.sections[0]?.id ?? "");
-  };
-
-  // Un solo árbol de navegación: grupos en el rail, secciones en el panel. El id de una sección es
-  // `grupo/sección` (únicos en todo el árbol) y es la ruta del hash. Configuración va fija abajo
-  // (sobre Cuenta) y el aviso de Pantallas sale de los avisos de Trámites: ninguna vista muta la
-  // navegación; cambian el store y el árbol se recalcula. Pantallas no tiene hijos: su panel es propio.
+  // Un solo árbol: áreas en el rail, grupos y páginas en el panel (`menu.tsx`). El id de una página es su
+  // ruta (`grupo/sección`). El aviso de Pantallas sale de los avisos de Trámites: ninguna vista muta la
+  // navegación; cambian el store y el árbol se recalcula.
   const tree = useMemo<KapiNavNode[]>(
     () =>
-      CATALOG.map(({ id, label, shortLabel, icon, sections }) => ({
-        id,
-        label,
-        ...(shortLabel === undefined ? {} : { shortLabel }),
-        icon,
-        ...(id === "config" ? { pinned: "end" as const } : {}),
-        ...(id === SCREEN_GROUP
+      MENU.map((area) =>
+        area.id === SCREEN_GROUP
           ? {
+              ...area,
               badge: avisos.demorados,
-              badgeTone: "danger" as const,
+              badgeTone: "danger",
               badgeLabel: `${avisos.demorados} trámites demorados`
             }
-          : { children: sections.map((s) => ({ id: `${id}/${s.id}`, label: s.label })) })
-      })),
+          : area
+      ),
     [avisos.demorados]
   );
+  const activeScreen = route.section || "personas";
+  const inScreens = group.id === SCREEN_GROUP;
   const nav = useKapiNav({
     tree,
-    currentId: section && group.id !== SCREEN_GROUP ? `${group.id}/${section.id}` : group.id,
+    currentId: inScreens ? `${SCREEN_GROUP}/${activeScreen}` : `${group.id}/${section?.id ?? ""}`,
     onNavigate: (id) => {
-      const [g = "", s] = id.split("/");
-      if (s === undefined) goGroup(g);
-      else route.go(g, s);
+      const [g = "", s = ""] = id.split("/");
+      route.go(g, s);
     }
   });
 
@@ -156,7 +149,7 @@ export const App = () => {
     <KapiCheckbox
       checked={withRail}
       onChange={(e) => setWithRail(e.target.checked)}
-      label="Rail (desmarcá para ver el shell sin rail)"
+      label="Barra de áreas a la izquierda"
     />
   );
 
@@ -164,23 +157,19 @@ export const App = () => {
     <KapiCheckbox
       checked={withPanelRight}
       onChange={(e) => setWithPanelRight(e.target.checked)}
-      label="Panel derecho (monta un segundo panel del otro lado)"
+      label="Panel derecho"
     />
   );
 
   const insetToggle = (
-    <KapiCheckbox
-      checked={inset}
-      onChange={(e) => setInset(e.target.checked)}
-      label="Marco envolvente (contenido encastrado en el marco)"
-    />
+    <KapiCheckbox checked={inset} onChange={(e) => setInset(e.target.checked)} label="Marco envolvente" />
   );
 
-  const activeScreen = route.section || "personas";
   const demoChrome = railToggle;
+  // Los interruptores del marco están donde se usan: Configuración y la página del marco.
+  const showFrameToggles = group.id === "config" || nav.state.leafId === "estructura/shell";
 
   // Las pantallas de ejemplo traen su propio panel de contexto, contenido y overlays.
-  const inScreens = group.id === SCREEN_GROUP;
   const screens = useScreens(inScreens);
   const screen = !inScreens
     ? null
@@ -198,13 +187,15 @@ export const App = () => {
       {screen.panel}
     </div>
   ) : (
-    <KapiNavPanel {...nav.panel} aria-label="Secciones del catálogo" listLabel="Componentes" resizable>
-      {railToggle}
-      {panelRightToggle}
-      {insetToggle}
-      <KapiPanelHint>
-        Cada ítem muestra esa familia en vivo. Doble click derecho abre el menú del sistema.
-      </KapiPanelHint>
+    <KapiNavPanel {...nav.panel} aria-label="Menú del catálogo" searchable resizable>
+      {showFrameToggles && (
+        <>
+          <KapiPanelLabel>Marco del catálogo</KapiPanelLabel>
+          {railToggle}
+          {panelRightToggle}
+          {insetToggle}
+        </>
+      )}
     </KapiNavPanel>
   );
 
@@ -235,17 +226,17 @@ export const App = () => {
       {/* Sin rail, la navegación entre grupos pasa a una barra superior. */}
       {!withRail && (
         <div className="kapi-cluster">
-          <div className="kapi-topnav" role="tablist" aria-label="Grupos">
-            {CATALOG.map((g) => (
+          <div className="kapi-topnav" role="tablist" aria-label="Áreas">
+            {tree.map((area) => (
               <button
-                key={g.id}
+                key={area.id}
                 type="button"
                 role="tab"
-                aria-selected={g.id === group.id}
-                className={`kapi-topnav__btn${g.id === group.id ? " kapi-topnav__btn--on" : ""}`}
-                onClick={() => goGroup(g.id)}
+                aria-selected={area.id === nav.state.railId}
+                className={`kapi-topnav__btn${area.id === nav.state.railId ? " kapi-topnav__btn--on" : ""}`}
+                onClick={() => nav.rail.onSelect?.(area.id)}
               >
-                {g.label}
+                {area.label}
               </button>
             ))}
           </div>

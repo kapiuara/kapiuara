@@ -189,7 +189,7 @@ export const DisplayDemo = () => {
           </p>
         </KapiRoot>
       </DemoCard>
-      <DemoCard title="KapiHeadingAnchor · el # de un título (pasá el mouse)">
+      <DemoCard title="KapiHeadingAnchor · el # de un título (pasa el mouse)">
         <KapiTitle level={3} id="demo-ancla-alta">
           Alta de usuarios <KapiHeadingAnchor target="demo-ancla-alta" />
         </KapiTitle>
@@ -420,7 +420,7 @@ const INITIAL_THREAD: DemoComment[] = [
     date: hoursAgo(26),
     body: "Falta la firma del director en la nota de elevación.",
     replies: [
-      { id: 2, author: "Bruno Díaz", date: hoursAgo(3), body: "Ya la pedí, la subo hoy.", replies: [] }
+      { id: 2, author: "Bruno Díaz", date: hoursAgo(3), body: "Ya la pide, la subo hoy.", replies: [] }
     ]
   }
 ];

@@ -39,7 +39,7 @@ export const EmptyDemo = () => (
       <KapiEmpty
         icon={<SearchX size={26} strokeWidth={1.8} />}
         title="Sin resultados"
-        description="Probá con otro término o quitá algún filtro."
+        description="Prueba con otro término o quita algún filtro."
       />
     </div>
 

@@ -122,7 +122,7 @@ export const ToastsAlertsDemo = () => (
         <KapiButton tone="info" onClick={() => kapiToast.info("Dato útil")}>
           info
         </KapiButton>
-        <KapiButton tone="warning" onClick={() => kapiToast.warning("Revisá los datos", 4000)}>
+        <KapiButton tone="warning" onClick={() => kapiToast.warning("Revisa los datos", 4000)}>
           warning
         </KapiButton>
         <KapiButton
@@ -232,7 +232,7 @@ export const SkeletonDemo = () => (
         <KapiSkeleton width={48} height={48} radius={999} />
       </div>
       <span className="kapi-muted">
-        Ajustá <code>width</code>, <code>height</code> y <code>radius</code> para calcar la pieza que
+        Ajusta <code>width</code>, <code>height</code> y <code>radius</code> para calcar la pieza que
         reemplaza.
       </span>
     </DemoCard>
@@ -277,7 +277,7 @@ export const CountdownDemo = () => {
         </div>
         <span className="kapi-muted">
           Lejos (más de 24 h) usa tono info, cerca usa warning y vencido usa danger. Con <code>tones</code> y{" "}
-          <code>nearThresholdMs</code> se ajustan los colores y el umbral; pasá el mouse para ver el detalle.
+          <code>nearThresholdMs</code> se ajustan los colores y el umbral; pasa el mouse para ver el detalle.
         </span>
       </DemoCard>
     </DemoPage>
@@ -305,12 +305,12 @@ export const FabDemo = () => {
           </div>
           <span className="kapi-muted">
             El FAB aparece en la esquina elegida. <code>position</code> (br, bl, tr, tl) y{" "}
-            <code>draggable</code> son props simples. Con Draggable podés moverlo, siempre dentro de la
+            <code>draggable</code> son props simples. Con Draggable puedes moverlo, siempre dentro de la
             pantalla; en modo Fijo no se arrastra.
           </span>
           <span className="kapi-muted">
             Botón único: sin <code>actions</code>, ejecuta <code>onClick</code>. Speed-dial: al pasar{" "}
-            <code>actions</code>, tocá el + para desplegar las acciones (se cierra con Escape o al hacer click
+            <code>actions</code>, toca el + para desplegar las acciones (se cierra con Escape o al hacer click
             afuera).
           </span>
         </div>
@@ -346,7 +346,7 @@ export const TourDemo = () => {
   const steps = useMemo<TourStep[]>(
     () => [
       { element: "#tour-a", title: "Primer punto", description: "El tour resalta este bloque y lo explica." },
-      { element: "#tour-b", title: "Segundo punto", description: "Avanzá con el botón o las flechas." },
+      { element: "#tour-b", title: "Segundo punto", description: "Avanza con el botón o las flechas." },
       { element: "#tour-missing", title: "Este se saltea", description: "El selector no existe en el DOM." }
     ],
     []

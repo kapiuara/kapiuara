@@ -60,7 +60,7 @@ const MESSAGES: DemoMessage[] = [
     at: at(21, 8, 41),
     text: "Lo necesito antes del mediodía."
   },
-  { id: "m9", authorId: "lucia", name: "Lucía Fernández", at: at(21, 8, 55), text: "¿Seguís ahí?" }
+  { id: "m9", authorId: "lucia", name: "Lucía Fernández", at: at(21, 8, 55), text: "¿Sigues ahí?" }
 ];
 
 const NEW_MESSAGE: DemoMessage = {
@@ -124,7 +124,7 @@ export const ChatThreadDemo = () => {
       </DemoCard>
       <DemoCard title="Probar el seguimiento">
         <p className="kapi-muted">
-          Subí en el hilo y simulá un mensaje entrante: el hilo no se mueve y aparece la píldora. Si estás al
+          Sube en el hilo y simula un mensaje entrante: el hilo no se mueve y aparece la píldora. Si estás al
           fondo, baja solo. Un mensaje propio baja siempre.
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

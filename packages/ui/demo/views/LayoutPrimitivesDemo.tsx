@@ -65,7 +65,7 @@ export const LayoutPrimitivesDemo = () => (
         Arriba más aire que abajo, y 120px de alto reservado aunque el contenido sea corto.
       </KapiBox>
     </DemoCard>
-    <DemoCard title="KapiVisible print · en papel (probá imprimir la página)">
+    <DemoCard title="KapiVisible print · en papel (prueba imprimir la página)">
       <KapiCluster gap="sm">
         <KapiVisible print="hide">
           <KapiBadge tone="info">Sólo en pantalla</KapiBadge>
@@ -123,7 +123,7 @@ export const LayoutPrimitivesDemo = () => (
       </KapiGrid>
       <span className="kapi-muted">
         Con <code>min</code> arma columnas de ese ancho mínimo y re-fluye solo (auto-fit). Con{" "}
-        <code>cols</code> fijás la cantidad. <code>cols</code> gana sobre <code>min</code>.
+        <code>cols</code> fijas la cantidad. <code>cols</code> gana sobre <code>min</code>.
       </span>
     </DemoCard>
 
@@ -229,7 +229,7 @@ export const LayoutPrimitivesDemo = () => (
         <Box>Sección</Box>
       </KapiStack>
     </DemoCard>
-    <DemoCard title="2.0 · KapiSplit collapse hide (achicá la ventana)">
+    <DemoCard title="2.0 · KapiSplit collapse hide (achica la ventana)">
       <KapiSplit
         side={<Box>Filtros</Box>}
         sideWidth="narrow"
@@ -246,7 +246,7 @@ export const LayoutPrimitivesDemo = () => (
         <Box>C</Box>
       </KapiGrid>
     </DemoCard>
-    <DemoCard title="2.1 · KapiSplitFallback: el reemplazo del lado donde va (achicá la ventana)">
+    <DemoCard title="2.1 · KapiSplitFallback: el reemplazo del lado donde va (achica la ventana)">
       <KapiSplit side={<Box>Filtros</Box>} sideWidth="narrow" collapse="hide">
         <KapiCluster justify="between">
           <span>128 resultados</span>
@@ -262,7 +262,7 @@ export const LayoutPrimitivesDemo = () => (
         Portada: el título del sitio y su buscador, con aire de sección.
       </KapiBox>
     </DemoCard>
-    <DemoCard title="2.2 · KapiCard en un teléfono: 12/16px de relleno (achicá la ventana)">
+    <DemoCard title="2.2 · KapiCard en un teléfono: 12/16px de relleno (achica la ventana)">
       <KapiCard title="Ficha">
         <span>Lucía Fernández Etchebarne · Ingeniería en Informática</span>
       </KapiCard>

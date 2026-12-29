@@ -15,6 +15,9 @@ import { defineSlots } from "../slotsLogic";
  * `body`/`footer` sólo existen con la prop `footer`: el panel pasa a ser cabecera fija, cuerpo que
  * scrollea (con el fade de `.kapi-fade-y` en el borde que tiene más) y pie fijo.
  *
+ * `tools` sólo existe con la prop `tools`: la fila fija entre la cabecera y el cuerpo. También parte el
+ * panel, con o sin pie.
+ *
  * `panel`/`head`/`actions` son el panel que el slot dibuja adentro y su cabecera. Llevan clases del
  * bloque `kapi-ctxpanel`, que también dibuja `KapiContextPanel` con su propia tabla
  * (`contextPanel-head`, `contextPanel-actions`): misma clase, `data-slot` propio, porque el
@@ -31,6 +34,7 @@ export const CONTEXT_SLOT_SLOTS = defineSlots("contextSlot", {
   panel: "kapi-ctxpanel",
   head: "kapi-ctxpanel__head",
   actions: "kapi-ctxpanel__actions",
+  tools: "kapi-ctxpanel__tools",
   body: "kapi-ctxpanel__body",
   footer: "kapi-ctxpanel__footer"
 } as const);

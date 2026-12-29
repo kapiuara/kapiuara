@@ -76,11 +76,11 @@ export function FieldErrorDemo() {
         <KapiGrid min={240} gap={4}>
           <KapiInput label="Texto" error="Falta el nombre" />
           <KapiInput label="Contraseña" type="password" reveal error="Tiene que tener 8 caracteres" />
-          <KapiTextarea label="Motivo" error="Contá un poco más" />
-          <KapiSelect label="País" options={PAISES} error="Elegí un país" />
+          <KapiTextarea label="Motivo" error="Cuenta un poco más" />
+          <KapiSelect label="País" options={PAISES} error="Elige un país" />
           <KapiNumberStepper label="Cupo" error="Tiene que ser mayor que cero" />
           <KapiDatePicker variant="field" label="Desde" error="La fecha no puede ser pasada" />
-          <KapiChecklist label="Áreas" items={AREAS} error="Elegí al menos un área" />
+          <KapiChecklist label="Áreas" items={AREAS} error="Elige al menos un área" />
           <KapiField label="Cualquier control, por contexto" error="El campo lo marca desde afuera">
             <KapiSwitch label="Recibir avisos" />
           </KapiField>
@@ -108,7 +108,7 @@ export function FieldErrorDemo() {
       <DemoCard title="Con un motor de formularios">
         <KapiText size="sm" muted>
           La librería no valida: el motor lo elige la app. Lo único que pide es que le pase el mensaje, que es
-          lo que todos entregan. Probá «Guardar» con el campo vacío.
+          lo que todos entregan. Prueba «Guardar» con el campo vacío.
         </KapiText>
         <KapiStack gap={4}>
           <KapiInput

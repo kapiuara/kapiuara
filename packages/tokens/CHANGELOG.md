@@ -1,5 +1,11 @@
 # Changelog — @kapiuara/tokens
 
+## Sin publicar
+
+### Arreglado
+
+- `--kapi-danger` en oscuro pasa de `#f06a8a` a `#f1708f`: sobre `--kapi-surface` daba 4,39:1 y ahora 4,58:1.
+
 ## 1.6.0 — 2026-12-08
 
 ### Cambiado

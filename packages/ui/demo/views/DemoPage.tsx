@@ -11,7 +11,7 @@ export const DemoPage = ({
   children: ReactNode;
 }) => (
   <div className="kapi-stack">
-    <div className="kapi-pagehead">
+    <div className="kapi-pagehead demo-pagehead">
       <h1 className="kapi-title">{title}</h1>
       {subtitle && <p className="kapi-pagehead__sub">{subtitle}</p>}
     </div>

@@ -69,7 +69,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
       },
       {
         key: "queHacer",
-        label: "Qué tenés que hacer",
+        label: "Qué tienes que hacer",
         flex: true,
         width: 260,
         render: (t) => (
@@ -125,7 +125,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
     <div className="portal">
       <KapiPageHeader
         title="Buen día, Lucía"
-        subtitle={`Tenés ${toca} trámites que esperan una acción tuya`}
+        subtitle={`Tienes ${toca} trámites que esperan una acción tuya`}
         actions={<div className="portal__rail">{ctx.demoChrome}</div>}
         collapseOnScroll={false}
         sticky={false}

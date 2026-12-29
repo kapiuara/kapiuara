@@ -292,7 +292,7 @@ export const TableToolsDemo = () => {
   return (
     <DemoPage
       title="Columnas: mostrar/ocultar y redimensionar"
-      subtitle="Armá una tabla con mucha información y dejá que cada persona elija qué ver. Expediente y Nombre no se pueden ocultar. Lo que elegís se guarda y vuelve tras recargar."
+      subtitle="Arma una tabla con mucha información y deja que cada persona elija qué ver. Expediente y Nombre no se pueden ocultar. Lo que eliges se guarda y vuelve tras recargar."
     >
       <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
       {tab === "columnas" && (
@@ -484,7 +484,7 @@ export const TableToolsDemo = () => {
             <p style={{ margin: "0 0 10px" }}>
               La búsqueda conserva un ancho mínimo y crece; la acción queda al final de la primera fila; los
               filtros entran en orden y los que no caben pasan a «Más filtros» en vez de bajar a un segundo
-              renglón. Achicá la ventana para verlos pasar; en un celular todos van detrás de «Filtros».
+              renglón. Achica la ventana para verlos pasar; en un celular todos van detrás de «Filtros».
             </p>
             <KapiFilterBar
               search={<KapiSearchChip placeholder="Buscar docente (apellido, nombre, documento o legajo)…" />}

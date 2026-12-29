@@ -53,7 +53,7 @@ import { KapiPanelCollapseContext } from "./panelCollapse";
 
 /**
  * Partes de `KapiContextSlot` que acepta `classNames` (`root`, `resize`, `inner`, `reopen`, `bar`,
- * `backdrop`, `panel`, `head`, `actions`, `body`, `footer`).
+ * `backdrop`, `panel`, `head`, `actions`, `tools`, `body`, `footer`).
  */
 export type KapiContextSlotClassNames = KapiClassNames<"contextSlot">;
 
@@ -73,6 +73,11 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   actions?: ReactNode;
   /** Contenido del panel (usa KapiPanelItem, KapiPanelSection…). */
   children?: ReactNode;
+  /**
+   * Fila fija debajo de la cabecera (un `KapiPanelSearch`, un selector): no se va al scrollear la lista.
+   * Pasarla parte el panel como `footer`: sólo el cuerpo scrollea.
+   */
+  tools?: ReactNode;
   /**
    * Pie fijo del panel (la versión, una salida, «Cerrar sesión»). Pasarlo, aunque sea `null`, parte el
    * panel en cabecera fija, cuerpo y pie fijo: sólo el cuerpo (`children`) scrollea, y desvanece el
@@ -194,6 +199,7 @@ export const KapiContextSlot = ({
   title,
   actions,
   children,
+  tools,
   footer,
   wrapLabels = false,
   open,
@@ -383,9 +389,10 @@ export const KapiContextSlot = ({
     if (requested) setExpandedByHand(true);
     setOpen(true);
   }, [requested, setOpen]);
-  // Con `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
+  // Con `tools` o `footer` el cuerpo es el único que scrollea; el hook se llama siempre (reglas de hooks) y
   // sólo se engancha al nodo cuando existe.
-  const split = footer !== undefined;
+  const hasTools = tools !== undefined && tools !== null && tools !== false;
+  const split = footer !== undefined || hasTools;
   const { ref: bodyRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
   const miniState = useMemo<KapiPanelMiniState>(
     () => ({ mini, expand, tooltipSide: right ? "start" : "end" }),
@@ -445,6 +452,9 @@ export const KapiContextSlot = ({
               <PanelLabelWrapContext.Provider value={wrapLabels}>
                 {split ? (
                   <>
+                    {hasTools && !mini && (
+                      <div {...slot(CONTEXT_SLOT_SLOTS, "tools", classNames)}>{tools}</div>
+                    )}
                     <div
                       ref={bodyRef}
                       {...slot(CONTEXT_SLOT_SLOTS, "body", classNames, "kapi-fade-y")}
@@ -453,7 +463,7 @@ export const KapiContextSlot = ({
                     >
                       {children}
                     </div>
-                    {footer !== null && (
+                    {footer !== undefined && footer !== null && (
                       <div {...slot(CONTEXT_SLOT_SLOTS, "footer", classNames)}>{footer}</div>
                     )}
                   </>

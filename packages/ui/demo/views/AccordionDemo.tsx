@@ -7,7 +7,7 @@ const ITEMS: KapiAccordionItem[] = [
   {
     id: "inscripcion",
     title: "¿Cómo me inscribo a una materia?",
-    content: "Desde Trámites > Inscripciones, elegí la materia y confirmá el horario."
+    content: "Desde Trámites > Inscripciones, elige la materia y confirma el horario."
   },
   {
     id: "baja",
@@ -17,7 +17,7 @@ const ITEMS: KapiAccordionItem[] = [
   {
     id: "arancel",
     title: "Aranceles y vencimientos",
-    content: "Las cuotas vencen el día 10 de cada mes. Consultá el detalle en Cuenta corriente."
+    content: "Las cuotas vencen el día 10 de cada mes. Consulta el detalle en Cuenta corriente."
   },
   { id: "bloqueado", title: "Sección deshabilitada", content: "No se puede abrir.", disabled: true }
 ];
@@ -26,7 +26,7 @@ const ITEMS_MULTI: KapiAccordionItem[] = [
   {
     id: "beca",
     title: "¿Cómo pido una beca?",
-    content: "Desde Trámites > Becas, adjuntá la documentación y seguí el estado desde el mismo trámite."
+    content: "Desde Trámites > Becas, adjunta la documentación y sigue el estado desde el mismo trámite."
   },
   {
     id: "constancia",
@@ -37,7 +37,7 @@ const ITEMS_MULTI: KapiAccordionItem[] = [
   {
     id: "equivalencias",
     title: "Equivalencias de otra institución",
-    content: "Presentá el programa sellado de cada materia. La sección responde dentro del cuatrimestre."
+    content: "Presenta el programa sellado de cada materia. La sección responde dentro del cuatrimestre."
   }
 ];
 
@@ -45,17 +45,17 @@ const ITEMS_CONTROLLED: KapiAccordionItem[] = [
   {
     id: "clave",
     title: "Olvidé mi clave de acceso",
-    content: "Usá «Recuperar clave» con tu correo institucional; el enlace vence a las dos horas."
+    content: "Usa «Recuperar clave» con tu correo institucional; el enlace vence a las dos horas."
   },
   {
     id: "mail",
     title: "No me llegan los avisos por correo",
-    content: "Revisá la carpeta de no deseados y confirmá tu dirección en Configuración > Notificaciones."
+    content: "Revisa la carpeta de no deseados y confirma tu dirección en Configuración > Notificaciones."
   },
   {
     id: "soporte",
     title: "Contactar a soporte",
-    content: "Evaluación de ayuda responde de lunes a viernes de 9 a 18; dejá tu número de trámite."
+    content: "Evaluación de ayuda responde de lunes a viernes de 9 a 18; deja tu número de trámite."
   }
 ];
 

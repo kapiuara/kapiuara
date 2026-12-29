@@ -153,6 +153,9 @@
     flex-direction: column;
     gap: 13px;
   }
+  .kapi-ctxpanel__tools {
+    flex: none;
+  }
   .kapi-ctxpanel__footer {
     flex: none;
     display: flex;

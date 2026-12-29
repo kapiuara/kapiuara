@@ -33,7 +33,7 @@ export const EdgeTabDemo = () => {
       <SectionTitle>No se desplaza al apuntarlo</SectionTitle>
       <div className="kapi-card" style={{ padding: "18px 20px" }}>
         <p className="kapi-muted">
-          Pasá el puntero por encima: cambia la sombra y nada se mueve. Lo fija el invariante de movimiento de
+          Pasa el puntero por encima: cambia la sombra y nada se mueve. Lo fija el invariante de movimiento de
           la librería (ningún <code className="kapi-code">:hover</code> desplaza). Con Tab, el foco llega al
           mismo resultado y además trae el anillo del tema, que la sombra no reemplaza. El{" "}
           <code className="kapi-code">:hover</code> va dentro de{" "}

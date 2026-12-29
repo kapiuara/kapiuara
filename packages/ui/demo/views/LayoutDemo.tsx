@@ -11,10 +11,11 @@ export const LayoutDemo = () => (
         <code>{"<KapiShell>"}</code> con tu propia navegación dentro del contenido.
       </p>
       <p>
-        Usá el interruptor “Rail” del panel izquierdo para alternar acá mismo. Ver README.md para el detalle.
+        Usa el interruptor «Barra de áreas» del panel izquierdo para alternar acá mismo. Ver README.md para el
+        detalle.
       </p>
       <p>
-        <b>Panel derecho</b>: <code>{'<KapiShell panelRight={<KapiContextSlot side="right" …/>}>'}</code>. Usá
+        <b>Panel derecho</b>: <code>{'<KapiShell panelRight={<KapiContextSlot side="right" …/>}>'}</code>. Usa
         el interruptor “Panel derecho” del panel izquierdo para montarlo acá mismo.
       </p>
       <p>

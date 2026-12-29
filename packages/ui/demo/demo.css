@@ -271,3 +271,8 @@ body,
 .kapi .demo-tabs-narrow {
   max-width: 280px;
 }
+
+/* El título y su bajada van juntos: sin los márgenes de h1 y p quedan a la distancia de `.kapi-pagehead`. */
+.kapi .demo-pagehead > * {
+  margin: 0;
+}

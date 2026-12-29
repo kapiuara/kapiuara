@@ -104,14 +104,14 @@ export const HooksDemo = () => {
       <DemoCard title="useUnsavedGuard">
         <p className="demo-doc">
           Dos capas. <b>(1) Recarga o cierre de pestaña:</b> mientras haya cambios registra el diálogo nativo
-          del navegador (marcá cambios y apretá <b>F5</b> para probar).{" "}
-          <b>(2) Navegación interna y cierre de modales:</b> el hook trae la decisión lista — llamás{" "}
-          <code>await guard.confirmLeave()</code> en tu handler y renderizás{" "}
-          <code>&lt;KapiConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzás si resuelve{" "}
-          <code>true</code>. No necesitás tu propio confirm.
+          del navegador (marca cambios y aprieta <b>F5</b> para probar).{" "}
+          <b>(2) Navegación interna y cierre de modales:</b> el hook trae la decisión lista — llamas{" "}
+          <code>await guard.confirmLeave()</code> en tu handler y renderizas{" "}
+          <code>&lt;KapiConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzas si resuelve{" "}
+          <code>true</code>. No necesitas tu propio confirm.
         </p>
         <p className="demo-doc">
-          Probalo: marcá cambios y cambiá de sección en el rail de abajo —{" "}
+          Pruébalo: marca cambios y cambia de sección en el rail de abajo —{" "}
           <b>la nav interna la cablea la app</b>, por eso frena. El rail del playground (izquierda) es
           navegación global del demo y no pasa por el guard, así que ese no te detiene.
         </p>
@@ -143,7 +143,7 @@ export const HooksDemo = () => {
       <DemoCard title="useMediaQuery">
         <p className="demo-doc">
           Devuelve <code>true</code> mientras el viewport cumple la media query (reactivo). Con{" "}
-          <code>SHELL_MOBILE_QUERY</code> sabés si estás en el breakpoint móvil. Redimensioná para verlo.
+          <code>SHELL_MOBILE_QUERY</code> sabes si estás en el breakpoint móvil. Redimensiona para verlo.
         </p>
         <p className="demo-doc">
           ¿Mobile ({SHELL_MOBILE_QUERY})? <b>{isMobile ? "sí" : "no"}</b>
@@ -152,7 +152,7 @@ export const HooksDemo = () => {
 
       <DemoCard title="useDragScroll · arrastrar para scrollear">
         <p className="demo-doc">
-          Mantené un botón del mouse sobre un área que scrollea y arrastrá. <b>Qué botón</b> lo decide la app
+          Mantén un botón del mouse sobre un área que scrollea y arrastra. <b>Qué botón</b> lo decide la app
           una sola vez, en la raíz: <code>{'<KapiRoot dragScrollTrigger="primary">'}</code> (o{" "}
           <code>KapiShell</code>), y un área lo afina con <code>useDragScroll({"{ trigger }"})</code>. Elegilo
           acá para probarlo, sin tocar código; vale para <b>toda</b> la demo (también el contenido del marco y
@@ -194,13 +194,13 @@ export const HooksDemo = () => {
           costado; doble y triple click siguen seleccionando.
         </p>
         <p className="demo-doc">
-          Probá seleccionar este texto arrastrando en vertical dentro de la caja, y arrastrar la tira:
+          Prueba seleccionar este texto arrastrando en vertical dentro de la caja, y arrastrar la tira:
         </p>
         <div ref={boxRef} tabIndex={0} aria-label="Texto largo con scroll" style={BOX_STYLE}>
           {Array.from({ length: 12 }, (_, i) => (
             <p key={i} style={{ margin: "0 0 8px", width: 520 }}>
-              Párrafo {i + 1}: el capibara come pasto, se baña al mediodía y duerme en grupo. Seleccioná
-              palabras con doble click o arrastrá el contenido con el botón elegido.
+              Párrafo {i + 1}: el capibara come pasto, se baña al mediodía y duerme en grupo. Selecciona
+              palabras con doble click o arrastra el contenido con el botón elegido.
             </p>
           ))}
         </div>

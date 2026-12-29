@@ -144,7 +144,7 @@ const ICON = { size: 21, strokeWidth: 1.8 } as const;
 
 /**
  * CATÁLOGO del playground, agrupado por tema (misma agrupación que src/components).
- * Para sumar un componente: agregá una sección en su grupo con un `render` que
+ * Para sumar un componente: agrega una sección en su grupo con un `render` que
  * muestre sus variantes. Los grupos vacíos muestran un placeholder.
  */
 export const CATALOG: CatalogGroup[] = [

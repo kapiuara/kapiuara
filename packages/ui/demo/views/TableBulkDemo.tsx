@@ -59,7 +59,7 @@ export const TableBulkDemo = () => {
   return (
     <DemoPage
       title="Acciones masivas"
-      subtitle="Seleccioná filas: aparece una barra sticky con acciones sobre la selección"
+      subtitle="Selecciona filas: aparece una barra sticky con acciones sobre la selección"
     >
       <DemoCard title="Barra de acciones masivas">
         <KapiSegmented<Placement>

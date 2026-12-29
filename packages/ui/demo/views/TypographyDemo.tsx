@@ -43,7 +43,7 @@ export const TypographyDemo = () => (
     <SectionTitle>Código</SectionTitle>
     <div className="kapi-card" style={{ padding: 16, display: "grid", gap: 12 }}>
       <p style={{ ...sample, color: "var(--kapi-ink-2)" }}>
-        <code className="kapi-code">kapi-code</code> para código en línea: usá{" "}
+        <code className="kapi-code">kapi-code</code> para código en línea: usa{" "}
         <code className="kapi-code">KapiTable</code> con{" "}
         <code className="kapi-code">density=&quot;card&quot;</code> para filas suaves.
       </p>
