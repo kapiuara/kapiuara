@@ -157,7 +157,7 @@ describe("KapiPageHeader inside the content of a frame", () => {
 
   it("stuck without collapsing spreads the same total, so sticking does not change the height", () => {
     expect(value(HEADER, `.kapi .kapi-pageheader--stuck${inFrame}${atRest}`, "padding-block")).toBe(
-      "calc((var(--kapi-pageheader-pad-top, 0px) + var(--kapi-pageheader-pad-y) - var(--kapi-space-2)) / 2)"
+      "calc( (var(--kapi-pageheader-pad-top, 0px) + var(--kapi-pageheader-pad-y) - var(--kapi-space-2)) / 2 )"
     );
   });
 
