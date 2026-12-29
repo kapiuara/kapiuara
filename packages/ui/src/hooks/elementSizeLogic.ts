@@ -1,6 +1,6 @@
 /** Alto y ancho en píxeles de un elemento. */
 export type KapiElementSize = {
-  /** Ancho del borde exterior, en píxeles (lo que mide `getBoundingClientRect`). */
+  /** Ancho del borde exterior, en píxeles (sin la escala de una animación en curso). */
   width: number;
   /** Alto del borde exterior, en píxeles. */
   height: number;

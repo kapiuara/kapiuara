@@ -134,6 +134,7 @@ export type {
 } from "./tableTypes";
 export type { KapiTableRowAttributes } from "./rowClickLogic";
 import { rowLinkKey } from "./rowClickLogic";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 export type { KapiTableLabels } from "./tableLabels";
 export type {
   KapiTableSortDirection,
@@ -540,7 +541,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     const th = actHeadRef.current;
     if (!th || !hasRightPins) return undefined;
     const read = () => {
-      const w = th.getBoundingClientRect().width;
+      const w = layoutSizeOf(th).width;
       setActionsWidth((prev) => (prev === w ? prev : w));
     };
     read();

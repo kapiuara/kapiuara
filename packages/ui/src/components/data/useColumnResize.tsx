@@ -31,6 +31,7 @@ import {
 } from "./tableResizeLogic";
 import type { KapiTableColumn } from "./tableTypes";
 import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 /** Escapa una key de columna para usarla en un selector de atributo. */
 const cssEscape = (value: string): string =>
@@ -105,7 +106,7 @@ export const useColumnResize = <T,>({
        `td` y aportaría tiradores con `data-col` que chocan con los de esta. */
     for (const handle of table.querySelectorAll<HTMLElement>(":scope > thead .kapi-colresize[data-col]")) {
       const key = handle.dataset.col;
-      const width = handle.parentElement?.getBoundingClientRect().width;
+      const width = handle.parentElement ? layoutSizeOf(handle.parentElement).width : 0;
       if (key && width) next[key] = Math.round(width);
     }
     /* El efecto corre cada vez que cambian las columnas o los anchos y siempre arma un objeto
@@ -197,7 +198,7 @@ export const useColumnResize = <T,>({
     e.preventDefault();
     e.stopPropagation();
     const th = e.currentTarget.parentElement;
-    const startWidth = th ? th.getBoundingClientRect().width : (c.width ?? 120);
+    const startWidth = th ? layoutSizeOf(th).width : (c.width ?? 120);
     drag.current = startResizeDrag(
       c.key,
       e.clientX,
@@ -233,7 +234,7 @@ export const useColumnResize = <T,>({
     if (key !== "ArrowLeft" && key !== "ArrowRight") return;
     e.preventDefault();
     const th = e.currentTarget.parentElement;
-    const current = widths[c.key] ?? (th ? th.getBoundingClientRect().width : (c.width ?? 120));
+    const current = widths[c.key] ?? (th ? layoutSizeOf(th).width : (c.width ?? 120));
     const delta = key === "ArrowRight" ? RESIZE_KEY_STEP : -RESIZE_KEY_STEP;
     onCommit(resizeColumn(widths, c.key, current, delta, minOf(c)));
   };

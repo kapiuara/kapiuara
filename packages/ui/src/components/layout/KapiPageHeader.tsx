@@ -20,6 +20,7 @@ import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import { KapiButton } from "../inputs/KapiButton";
 import type { KapiRender } from "../renderSlot";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 /** Textos de `KapiPageHeader`. */
 export type KapiPageHeaderLabels = {
@@ -194,9 +195,9 @@ const measureHeights = (header: HTMLElement, isCollapsed: boolean): KapiPageHead
   header.classList.add(MEASURING_CLASS);
   header.style.height = "";
   header.classList.toggle(COLLAPSED_CLASS, false);
-  const expanded = header.getBoundingClientRect().height;
+  const expanded = layoutSizeOf(header).height;
   header.classList.toggle(COLLAPSED_CLASS, true);
-  const collapsed = header.getBoundingClientRect().height;
+  const collapsed = layoutSizeOf(header).height;
   header.classList.toggle(COLLAPSED_CLASS, isCollapsed);
   header.style.height = prevHeight;
   // Vacía el cambio de clase y de alto antes de devolver la transición: si no, al restaurarla
@@ -343,7 +344,7 @@ export function KapiPageHeader({
         alive = false;
       };
     }
-    let lastWidth = header.getBoundingClientRect().width;
+    let lastWidth = layoutSizeOf(header).width;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
       if (!entry) return;
@@ -457,7 +458,7 @@ export function KapiPageHeader({
       const shown = Array.from(box.children).filter((el) => !el.classList.contains("kapi-overflow"));
       const n = lastActionCount.current;
       shown.forEach((el, i) => {
-        actionWidths.current[n - shown.length + i] = el.getBoundingClientRect().width;
+        actionWidths.current[n - shown.length + i] = layoutSizeOf(el).width;
       });
       // Una acción que nunca se midió: se muestran todas una vez para medirla.
       if (actionWidths.current.filter((w) => w !== undefined).length < n) {
@@ -466,14 +467,16 @@ export function KapiPageHeader({
       }
       const style = computedStyleOf(header);
       const width =
-        header.getBoundingClientRect().width -
+        layoutSizeOf(header).width -
         (parseFloat(style.paddingLeft) || 0) -
         (parseFloat(style.paddingRight) || 0);
       const lead = [":scope > .kapi-pageheader__back", ":scope > .kapi-pageheader__leading"]
-        .map((sel) => header.querySelector(sel)?.getBoundingClientRect().width ?? 0)
+        .map((sel) => header.querySelector(sel))
+        .map((el) => (el ? layoutSizeOf(el).width : 0))
         .reduce((a, b) => a + b, 0);
       const gap = parseFloat(style.columnGap) || 0;
-      const more = box.querySelector(".kapi-overflow")?.getBoundingClientRect().width || MORE_ESTIMATE;
+      const overflow = box.querySelector(".kapi-overflow");
+      const more = (overflow && layoutSizeOf(overflow).width) || MORE_ESTIMATE;
       const narrow = responsive && width > 0 && width < NARROW_WIDTH;
       const next = pageHeaderActionsInView({
         widths: actionWidths.current.slice(0, n),

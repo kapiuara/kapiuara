@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { masonrySpan } from "./masonryLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 type Options = {
   /** Alto (px) de una fila de la grilla: el grano del empaque. */
@@ -55,7 +56,7 @@ export const useMasonrySpans = ({ rowUnit, watch }: Options): Result => {
     const spans: number[] = [];
     let measured = false;
     for (const [index, element] of entries) {
-      const height = element.getBoundingClientRect().height;
+      const { height } = layoutSizeOf(element);
       if (height > 0) measured = true;
       spans[index] = masonrySpan({ height, rowUnit, gap });
     }

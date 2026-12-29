@@ -69,6 +69,7 @@ import type {
 import { isRowActivationKey, mergeRowProps, rowLinkKey } from "./rowClickLogic";
 import "./KapiTable.css";
 import { TableCardSort } from "./tableCardSort";
+import { layoutSizeOf } from "../../hooks/layoutSize";
 
 /** Clases por parte de la tabla de datos (ver `slotCatalog.ts`). */
 export type KapiDataTableClassNames = KapiClassNames<"dataTable">;
@@ -265,7 +266,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
     const th = actHeadRef.current;
     if (!th || !hasRightPins) return undefined;
     const read = () => {
-      const w = th.getBoundingClientRect().width;
+      const w = layoutSizeOf(th).width;
       setActionsWidth((prev) => (prev === w ? prev : w));
     };
     read();

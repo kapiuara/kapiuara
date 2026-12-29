@@ -1,5 +1,14 @@
 # Changelog — @kapiuara/ui
 
+## 2.75.2 — 2026-12-28
+
+### Arreglado
+
+- **Lo que se abre con animación ya no queda mal medido:** un componente que se montaba adentro de un modal o un panel mientras
+  entraba se medía 4% más chico y quedaba así. Se veía en la tabla (borde derecho difuminado aunque no hubiera nada más a la
+  derecha), en el fondo de la opción activa de pestañas, segmentos y menús (corrido y angosto) y en `KapiMasonry` (tarjetas
+  encimadas). También miden sin la escala `useElementSize`, `KapiFilterBar`, `KapiPageHeader` y las columnas de la tabla.
+
 ## 2.75.1 — 2026-12-28
 
 ### Arreglado
