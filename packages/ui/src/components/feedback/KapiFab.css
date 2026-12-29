@@ -207,6 +207,7 @@
   color: var(--kapi-ink);
 }
 .kapi .kapi-fab-panel__body {
+  position: relative;
   padding: var(--kapi-space-6) var(--kapi-space-7);
   overflow-y: auto;
 }

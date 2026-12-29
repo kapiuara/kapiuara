@@ -104,6 +104,7 @@
   }
 
   .kapi-piechart__tablewrap {
+    position: relative;
     overflow-x: auto;
   }
   .kapi-piechart__table {

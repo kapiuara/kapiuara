@@ -427,6 +427,7 @@
     padding: 0;
   }
   .kapisel__list {
+    position: relative;
     min-height: 0;
     max-height: 264px;
     overflow-y: auto;

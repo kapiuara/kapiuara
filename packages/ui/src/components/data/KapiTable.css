@@ -2,7 +2,10 @@
    de virtualización). Los estados indeterminado y deshabilitado del checkbox, en inputs/checkControl.css. */
 .kapi {
   /* ---------- Tabla custom (columnas fijas + drag scroll) ---------- */
+  /* `position: relative`: a scroller only clips the absolutes it contains. Without it the
+     `.kapi-sr-only` of the rows below stretched the page (`styles/scrollContainers.test.ts`). */
   .kapi-tablewrap {
+    position: relative;
     overflow: auto;
     border-radius: var(--kapi-radius-lg);
   }

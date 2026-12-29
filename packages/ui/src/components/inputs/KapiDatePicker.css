@@ -132,6 +132,7 @@
     min-height: 0;
   }
   .kapi-dp__time-col {
+    position: relative;
     flex: 1;
     overflow-y: auto;
     max-height: 232px;

@@ -132,6 +132,7 @@
   }
 
   .kapi-scatterchart__tablewrap {
+    position: relative;
     overflow-x: auto;
   }
   .kapi-scatterchart__table {

@@ -22,6 +22,7 @@
     min-width: 0;
   }
   .kapi-pivot__fieldlist {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-5);
@@ -113,6 +114,7 @@
     font-weight: 600;
   }
   .kapi-pivot__scroll {
+    position: relative;
     overflow: auto;
     border: 1px solid var(--kapi-line);
     border-radius: var(--kapi-radius-md);
