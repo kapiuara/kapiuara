@@ -1534,12 +1534,13 @@
   flex-shrink: 0;
 }
 
-/* `stale`: las filas viejas se atenúan mientras llegan las nuevas, sin cambiar de alto. */
+/* `stale`: las filas viejas pierden color mientras llegan las nuevas, sin cambiar de alto. No `opacity`: un
+   texto gris quedaba por debajo del contraste mínimo, y las filas se siguen leyendo. */
 .kapi .kapi-table-shell .kapi-table2 > tbody {
-  transition: opacity var(--kapi-dur-base) var(--kapi-ease);
+  transition: filter var(--kapi-dur-base) var(--kapi-ease);
 }
 .kapi .kapi-table-shell--stale .kapi-table2 > tbody {
-  opacity: 0.8;
+  filter: grayscale(0.7);
 }
 /* Y, pasado un instante, una barra de progreso fina en el borde de arriba: no ocupa lugar (absoluta),
    así que no mueve nada. Con movimiento reducido queda quieta, a media barra. */
