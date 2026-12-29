@@ -15,7 +15,7 @@ export const OffcanvasResizeDemo = () => {
   return (
     <DemoPage
       title="Offcanvas redimensionable"
-      subtitle="Arrastrá el borde izquierdo del panel (o usá las flechas con el tirador enfocado)."
+      subtitle="Arrastra el borde izquierdo del panel (o usa las flechas con el tirador enfocado)."
     >
       <DemoCard title="Drawer derecho resizable">
         <div className="kapi-cluster">
@@ -28,7 +28,7 @@ export const OffcanvasResizeDemo = () => {
         open={open}
         onClose={() => setOpen(false)}
         title="Panel regulable"
-        subtitle="Cambiá el ancho arrastrando el borde"
+        subtitle="Cambia el ancho arrastrando el borde"
         width={DEFAULT_OFFCANVAS_WIDTH}
         resizable
         minWidth={MIN}

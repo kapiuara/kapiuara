@@ -80,7 +80,7 @@ export const ResponsiveDemo = () => {
   return (
     <DemoPage
       title="Responsive / Mobile"
-      subtitle="Elegí un ancho y mirá cómo se reacomoda el contenido del marco."
+      subtitle="Elige un ancho y mira cómo se reacomoda el contenido del marco."
     >
       <DemoCard title="Ancho de vista previa">
         <KapiStack gap={12}>
@@ -227,7 +227,7 @@ export const ResponsiveDemo = () => {
             <p className="rd-note">
               Con dedo los objetivos llegan a 44px (<code>--kapi-tap</code>): los controles crecen y los
               íconos chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su
-              tamaño visual. Probalo con la emulación táctil de DevTools.
+              tamaño visual. Pruébalo con la emulación táctil de DevTools.
             </p>
             <p>
               <code>{COARSE_POINTER_QUERY}</code>{" "}

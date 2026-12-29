@@ -170,6 +170,6 @@ describe("KapiTable stale: recarga en segundo plano", () => {
 
   it("el CSS atenúa el cuerpo, no la cabecera", () => {
     const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8");
-    expect(css).toMatch(/\.kapi-table-shell--stale \.kapi-table2 > tbody\s*\{\s*opacity:\s*0\.7/);
+    expect(css).toMatch(/\.kapi-table-shell--stale \.kapi-table2 > tbody\s*\{\s*opacity:\s*0\.8/);
   });
 });

@@ -30,7 +30,7 @@ Objetivo: los defectos de coherencia que el dueño vio recorriendo el demo el 20
 - [x] T4 (S5, S6) Demo: links con `KapiAnchor`, una sola página de grilla, barra inferior
       fuera de «producto» (sigue, va con T5), muestras del marco sin el botón suelto. inline. `8b3b7f8`.
 - [x] T5 (S7) Barra inferior: quedan las dos, cada una con su caso (`KapiRail` con rail, `KapiBottomNav` sin rail). Documentado en el README, 2.62.0.
-- [ ] T6 Integración, release y wiki/Portal al día.
+- [x] T6 Integración y release (tag `ui-v2.62.0`). Subir la versión en cada sistema es de su repo.
 
 ## Log
 

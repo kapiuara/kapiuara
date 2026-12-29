@@ -4,7 +4,7 @@ Qué falta en la librería, y nada más. Es el único archivo de pendientes: lo 
 y en `odd/tasks/`, y la versión larga de este documento (con lo cerrado y sus mediciones), en git antes
 del 2026-12-26. Al cerrar un punto se borra de acá.
 
-Verificado contra el código el 2026-12-28 (`@kapiuara/ui` 2.70.1).
+Verificado contra el código el 2026-12-29 (`@kapiuara/ui` 2.76.0).
 
 ## Esperan un caso de uso
 
@@ -21,14 +21,9 @@ Verificado contra el código el 2026-12-28 (`@kapiuara/ui` 2.70.1).
   `KapiToc` con un contenedor de scroll propio, `KapiStack`/`KapiCluster` con `render`, `KapiBadge` con sólo
   borde, `copyText` público y un interruptor de tema suelto.
 
-## Mejoras
-
-- **El header mide mutando el DOM** en los cambios reales (`odd/tasks/el-header-mide-mutando-el-dom.md`).
-  Pide rediseñar el cálculo del alto colapsado.
-
 ## Peso del CSS
 
-`kapi.css` mide 63.736 bytes comprimido y su techo es 65.650 (`scripts/check-package.mjs`). El techo es
+`kapi.css` mide unos 66.000 bytes comprimido y su techo es 68.030 (`scripts/check-package.mjs`). El techo es
 una alarma: cuando entra un componente que lo justifica se sube ~3% sobre lo medido. Recortar no rinde,
 medido el 2026-12-26: unificar los textos ocultos ahorra 173 bytes, y sacar todos los anillos de foco
 propios, 466.

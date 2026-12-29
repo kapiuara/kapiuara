@@ -301,8 +301,8 @@ const anchorsOf = (css: string): string[][] => {
   }
   return [...anchors.values()];
 };
-const renders = (source: string, cls: string) =>
-  new RegExp(`(?<![a-z0-9_-])${cls}(?![a-z0-9_-])`).test(source);
+/** Las palabras de cada módulo, partidas una sola vez: se consultan por cada componente que lo arrastra. */
+const words = new Map([...code].map(([file, source]) => [file, new Set(source.match(/[a-z0-9_-]+/g))]));
 
 describe("reglas del CSS co-locado", () => {
   it("se basta solo: sin @import ni url()", () => {
@@ -331,9 +331,9 @@ describe("reglas del CSS co-locado", () => {
         for (const { sheet, anchors } of sheets) {
           if (closure.has(sheet)) continue;
           for (const mod of closure) {
-            const src = code.get(mod);
-            if (!src || NOT_DRAWN[rel(mod)]?.includes(rel(sheet))) continue;
-            const drawn = anchors.filter((a) => a.every((c) => renders(src, c)));
+            const names = words.get(mod);
+            if (!names || NOT_DRAWN[rel(mod)]?.includes(rel(sheet))) continue;
+            const drawn = anchors.filter((a) => a.every((c) => names.has(c)));
             if (!drawn.length) continue;
             const key = `${rel(mod)} dibuja ${drawn.map((a) => a.join(".")).join(", ")} y no llega a ${rel(sheet)}`;
             missing.set(key, [...(missing.get(key) ?? []), rel(entry)]);

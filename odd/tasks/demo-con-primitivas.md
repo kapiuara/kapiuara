@@ -225,7 +225,7 @@ para no mezclar, pero conviene unificarlo.
       ve hoy) y se cerró con `src/components/layout/gapSource.test.ts`, visto en rojo a propósito.
       Queda anotado para vos: **si alguna de esas pantallas querés que vaya más apretada, decime el
       número** — el código no deja saber si el autor quería 4px o `--kapi-space-4` (8px).
-- [ ] **T2 · Convertir, archivo por archivo.** Ruta: **delegada** (trigger de escritor).
+- [x] **T2 · Convertir, archivo por archivo.** Ruta: **delegada** (trigger de escritor).
   - [x] **Lote 1 · trámites y digesto** (`TramiteTabs`, `NuevoTramiteModal`, `BuscadorView`,
         `NormaView`). 17 conversiones, 7 reglas CSS borradas enteras y 5 podadas a lo que la
         primitiva no da. **6 conversiones revertidas** (`trm-form`) y 2 `!important` sacados: ver

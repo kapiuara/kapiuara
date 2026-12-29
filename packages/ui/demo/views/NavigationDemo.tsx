@@ -22,13 +22,13 @@ const useSteps = (): KapiWizardStep[] => {
   return [
     {
       title: "Datos",
-      desc: "Quién sos",
+      desc: "Quién eres",
       validate: () => name.trim().length > 0,
       content: (
         <KapiInput
           label="Nombre"
           required
-          placeholder="Escribí tu nombre para avanzar"
+          placeholder="Escribe tu nombre para avanzar"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -193,7 +193,7 @@ export const NavigationDemo = () => {
 
           <DemoCard title="KapiContextPanel redimensionable (resizable)">
             <p>
-              Arrastrá el borde derecho del panel (o usá ←/→ con el foco en el separador). Entre 200 y 420 px;
+              Arrastra el borde derecho del panel (o usa ←/→ con el foco en el separador). Entre 200 y 420 px;
               sigue siendo plegable.
             </p>
             <div className="demo-split demo-split--ctx" data-testid="ctx-resizable-demo">

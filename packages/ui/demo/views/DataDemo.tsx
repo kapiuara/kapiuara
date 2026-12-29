@@ -386,7 +386,7 @@ export const DataDemo = () => {
         <input
           className="kapi-input"
           value={notes[r.id] ?? ""}
-          placeholder="Escribí una nota…"
+          placeholder="Escribe una nota…"
           aria-label={`Nota de ${r.nombre}`}
           onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
         />
@@ -526,7 +526,7 @@ export const DataDemo = () => {
       <>
         <p className="demo-doc">
           5.000 filas virtualizadas, ordenable. El estado se guarda sólo cuando cambia el rango visible y las
-          filas están memoizadas: scrolleá y medí cuántas celdas se renderizaron.
+          filas están memoizadas: desplaza y mide cuántas celdas se renderizaron.
         </p>
         <KapiCluster gap={10} align="center">
           <KapiButton size="sm" onClick={() => setRenderCount(cellRenders.count)}>

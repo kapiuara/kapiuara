@@ -108,7 +108,7 @@ export const ResponsableView = ({ ctx }: { ctx: ScreenCtx }) => {
         <KapiCard className="demo-responsable__aviso">
           <KapiCluster align="center" justify="between" wrap>
             <span>
-              Tenés <strong>{porVencer.length}</strong> designación por vencer:{" "}
+              Tienes <strong>{porVencer.length}</strong> designación por vencer:{" "}
               {porVencer.map((d) => d.materia).join(", ")}.
             </span>
             <KapiBadge tone="warning">Renovar antes de fin de año</KapiBadge>
@@ -168,7 +168,7 @@ export const ResponsableView = ({ ctx }: { ctx: ScreenCtx }) => {
             icon={<Monitor size={22} />}
             tone="success"
             title="Portal interno"
-            description="Entrá a la sala con tu sesión"
+            description="Entra a la sala con tu sesión"
             href="https://example.edu/campus"
             newTab
             external

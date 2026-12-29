@@ -61,7 +61,7 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
         onClose: () => setDesglose(false),
         children: (
           <>
-            <p className="demo-doc">Seleccioná uno o más débitos para ver el desglose.</p>
+            <p className="demo-doc">Selecciona uno o más débitos para ver el desglose.</p>
             {DEBITOS.map((d) => (
               <div key={d.id} className="kapi-cluster" style={{ justifyContent: "space-between" }}>
                 <span>

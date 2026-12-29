@@ -48,8 +48,8 @@ export const AutocompleteDemo = () => {
       <DemoCard title="Opciones locales (síncrono)">
         <KapiAutocomplete
           label="Especialidad"
-          placeholder="Escribí para buscar una especialidad…"
-          help="Usá las flechas para moverte, Enter para elegir y Esc para cerrar."
+          placeholder="Escribe para buscar una especialidad…"
+          help="Usa las flechas para moverte, Enter para elegir y Esc para cerrar."
           value={especialidad}
           onChange={(text) => {
             setEspecialidad(text);

@@ -573,7 +573,7 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-warning-bg": "#352810",
   "--kapi-warning-fg": "#1f1608",
   "--kapi-warning-border": "#6a4a1c",
-  "--kapi-danger": "#f06a8a",
+  "--kapi-danger": "#f1708f",
   "--kapi-danger-bg": "#351521",
   "--kapi-danger-fg": "#1f0b12",
   "--kapi-danger-border": "#6b2a3f",

@@ -14,8 +14,8 @@ export const AnnotationDemo = () => (
         <KapiAnnotation info="Documento que acredita la finalización de un trámite.">
           constancia
         </KapiAnnotation>{" "}
-        de participante regular, verificá que tu{" "}
-        <KapiAnnotation info="Cuota vencida: regularizá el pago." tone="warning">
+        de participante regular, verifica que tu{" "}
+        <KapiAnnotation info="Cuota vencida: regulariza el pago." tone="warning">
           cuota
         </KapiAnnotation>{" "}
         esté al día. El{" "}
@@ -29,7 +29,7 @@ export const AnnotationDemo = () => (
         >
           plan vigente
         </KapiAnnotation>{" "}
-        se consulta en el portal, o podés{" "}
+        se consulta en el portal, o puedes{" "}
         <KapiAnnotation
           info="Abre el detalle del trámite"
           onClick={() => kapiToast.info("Abriendo detalle del trámite")}
@@ -49,14 +49,14 @@ export const AnnotationDemo = () => (
         >
           CUIL
         </KapiAnnotation>
-        . Popover interactivo (podés entrar y copiar):{" "}
+        . Popover interactivo (puedes entrar y copiar):{" "}
         <KapiAnnotation
           interactive
           tone="info"
           info="Código de trámite"
           popover={{
             title: "Código de trámite",
-            body: "EXP-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
+            body: "EXP-2026-000123 — selecciona y copia este texto sin que el popover se cierre."
           }}
         >
           código de trámite

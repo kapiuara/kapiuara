@@ -117,8 +117,8 @@ export const CardDemo = () => (
       <p className="demo-doc">
         Con <code>interactive</code> la card toma cursor, hover-lift y anillo de foco. Es sólo presentación:
         el destino lo pone el consumidor, con un botón o enlace adentro (como el del pie) o con{" "}
-        <code>onClick</code> más <code>role</code> y <code>tabIndex</code> en la card. Si lo que necesitás es
-        una card de acceso ya accesible, usá <code>KapiAccessCard</code>. Sin movimiento, el lift se apaga y
+        <code>onClick</code> más <code>role</code> y <code>tabIndex</code> en la card. Si lo que necesitas es
+        una card de acceso ya accesible, usa <code>KapiAccessCard</code>. Sin movimiento, el lift se apaga y
         queda sólo el cambio de sombra.
       </p>
     </KapiCard>

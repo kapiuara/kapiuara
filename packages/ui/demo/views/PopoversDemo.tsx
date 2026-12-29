@@ -202,7 +202,7 @@ export const PopoversDemo = () => {
               <Filter size={16} />
             </KapiButton>
           </KapiTooltip>
-          <KapiTooltip label="Esperá medio segundo" openDelay={500} prefer="bottom">
+          <KapiTooltip label="Espera medio segundo" openDelay={500} prefer="bottom">
             <KapiButton iconOnly aria-label="Con espera">
               <Filter size={16} />
             </KapiButton>

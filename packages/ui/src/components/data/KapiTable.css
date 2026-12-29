@@ -1536,7 +1536,7 @@
   transition: opacity var(--kapi-dur-base) var(--kapi-ease);
 }
 .kapi .kapi-table-shell--stale .kapi-table2 > tbody {
-  opacity: 0.7;
+  opacity: 0.8;
 }
 /* Y, pasado un instante, una barra de progreso fina en el borde de arriba: no ocupa lugar (absoluta),
    así que no mueve nada. Con movimiento reducido queda quieta, a media barra. */

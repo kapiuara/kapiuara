@@ -279,7 +279,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           <KapiStack gap="var(--kapi-space-3)" align="center" className="scr__empty">
             <Search size={28} strokeWidth={1.6} color="var(--kapi-muted-2)" />
             <b>Sin resultados</b>
-            <span>Probá con otro texto o cambiá los filtros.</span>
+            <span>Prueba con otro texto o cambia los filtros.</span>
           </KapiStack>
         )}
 

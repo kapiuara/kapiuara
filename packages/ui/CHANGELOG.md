@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+## 2.76.0 — 2026-12-29
+
+### Agregado
+
+- **Buscador en el panel de navegación:** `<KapiNavPanel searchable>` pone un campo fijo arriba de la lista que busca en
+  **todo** el árbol, no sólo en el área abierta. Los resultados dicen dónde vive cada uno, primero los del área actual.
+  Enter va al primero y Escape vacía la búsqueda; en el celular, elegir uno cierra el cajón. `KapiNavNode.keywords` suma
+  otras palabras (siglas, sinónimos) y los textos van en la clave `navPanel` del idioma. Es opcional: sin `searchable` el
+  panel queda como estaba.
+- **`KapiNav singleOpen`:** en la forma agrupada con `collapsible`, un solo grupo abierto a la vez. Abrir uno cierra el otro
+  sin que la cabecera tocada se mueva de lugar, y cuando el activo pasa a otro grupo queda abierto sólo ése. Buscando se
+  ven todas las coincidencias. Sirve controlado y sin controlar.
+- **`KapiContextSlot tools`:** una fila fija entre la cabecera y la lista, para un buscador o un selector que no se tiene que
+  ir al scrollear.
+
+### Arreglado
+
+- **`KapiNavPanel` muestra el ítem actual:** al entrar por un enlace a una página del final del menú, la lista arrancaba
+  arriba y no se veía dónde estabas. Ahora el panel se corre hasta el ítem; la página no se mueve.
+- **Contraste:** en el tema oscuro el rojo de peligro es un punto más claro (`#f1708f`), porque sobre las filas alternadas de
+  una tabla no llegaba al mínimo legible; y las filas de una tabla con `stale` se atenúan menos (al 80%, antes 70%).
+- **En el celular los ítems del panel se tocan en 44px de alto**, igual que los títulos de sus grupos.
+
 ## 2.75.2 — 2026-12-28
 
 ### Arreglado

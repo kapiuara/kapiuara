@@ -95,7 +95,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     if (form.dni.replace(/\D/g, "").length < 7) e.dni = "Son 7 u 8 dígitos.";
     if (!form.nombre.trim()) e.nombre = "Obligatorio.";
     if (!form.apellido.trim()) e.apellido = "Obligatorio.";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) e.email = "Revisá el correo.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) e.email = "Revisa el correo.";
     if (Object.keys(e).length > 0) {
       setErrores(e);
       return false;
@@ -115,9 +115,9 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   const validarEspecialidad = (): boolean => {
     const e: Record<string, string> = {};
-    if (!form.especialidad) e.especialidad = "Elegí una especialidad.";
-    if (!form.sede) e.sede = "Elegí una sede.";
-    if (!form.turno) e.turno = "Elegí un turno.";
+    if (!form.especialidad) e.especialidad = "Elige una especialidad.";
+    if (!form.sede) e.sede = "Elige una sede.";
+    if (!form.turno) e.turno = "Elige un turno.";
     setErrores(e);
     return Object.keys(e).length === 0;
   };
@@ -142,13 +142,13 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             help={
               comprobando
                 ? "Comprobando contra el padrón…"
-                : "Probá con 30111222: el chequeo contra el servidor lo rechaza."
+                : "Prueba con 30111222: el chequeo contra el servidor lo rechaza."
             }
             {...(comprobando ? { status: "pending" as const } : campo("dni"))}
           >
             <KapiDniInput value={form.dni} onValueChange={(v) => set("dni", v)} />
           </KapiField>
-          <KapiField label="CUIT / CUIL" help="Opcional: si no lo tenés, lo completa la secretaría.">
+          <KapiField label="CUIT / CUIL" help="Opcional: si no lo tienes, lo completa la secretaría.">
             <KapiCuitInput value={form.cuit} onValueChange={(v) => set("cuit", v)} />
           </KapiField>
           <KapiField label="Nombre" {...campo("nombre")}>
@@ -192,12 +192,12 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
                   set("turno", "");
                 }}
                 options={ESPECIALIDADES.map((c) => ({ value: c.id, label: c.nombre }))}
-                placeholder="Elegí una especialidad…"
+                placeholder="Elige una especialidad…"
               />
             </KapiField>
             <KapiField
               label="Sede"
-              help={especialidad ? undefined : "Primero elegí la especialidad."}
+              help={especialidad ? undefined : "Primero elige la especialidad."}
               {...campo("sede")}
             >
               <KapiSelect
@@ -246,7 +246,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       content: (
         <div className="kapi-stack">
           <fieldset className="demo-insc__fieldset">
-            <legend className="kapi-strong">Documentación que ya tenés</legend>
+            <legend className="kapi-strong">Documentación que ya tienes</legend>
             <p className="kapi-muted demo-doc">Lo que falte se entrega en secretaría.</p>
             <div className="demo-insc__checks">
               {DOCUMENTACION.map((doc) => (
@@ -267,7 +267,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             </div>
           </fieldset>
 
-          <KapiField label="Otros estudios o certificaciones" help="Lista abierta: escribí y presioná Enter.">
+          <KapiField label="Otros estudios o certificaciones" help="Lista abierta: escribe y presiona Enter.">
             <KapiTagInput
               value={form.estudios}
               onChange={(v) => set("estudios", v)}
@@ -283,7 +283,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
 
           {form.beca && (
             <KapiField
-              label="Aporte mensual que podés afrontar"
+              label="Aporte mensual que puedes afrontar"
               help="Es una estimación; la evalúa Bienestar Estudiantil."
             >
               <KapiCurrencyInput value={form.aporte} onValueChange={(v) => set("aporte", v)} />
@@ -294,7 +294,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     },
     {
       title: "Confirmación",
-      desc: "Revisá antes de enviar",
+      desc: "Revisa antes de enviar",
       validate: validarCondiciones,
       content: (
         <div className="kapi-stack">

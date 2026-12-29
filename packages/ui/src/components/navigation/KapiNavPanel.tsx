@@ -1,10 +1,29 @@
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { KapiContextSlot, type KapiContextSlotProps } from "../layout/KapiContextSlot";
-import { KapiPanelItem, KapiPanelLabel, KapiPanelList } from "../layout/KapiPanelParts";
+import {
+  KapiPanelHint,
+  KapiPanelItem,
+  KapiPanelLabel,
+  KapiPanelList,
+  KapiPanelSearch
+} from "../layout/KapiPanelParts";
 import { useControllableState } from "../../hooks/useControllableState";
+import { revealInScroller } from "../../hooks/revealInScroller";
 import { useHydrated } from "../../hooks/useHydrated";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { PANEL_LIST_SLOTS } from "../layout/panelListSlots";
+import { scrollerOf } from "../layout/useStickyEdge";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { useLabels } from "../locale/KapiLocaleProvider";
 import { slot } from "../slotsLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import { KapiPanelGroup, type KapiPanelGroupItem } from "./KapiPanelGroup";
@@ -12,6 +31,20 @@ import { useKapiPanelMini } from "./panelMini";
 import type { KapiNavNode } from "./navModel";
 import { deriveNav, panelRuns } from "./navModelLogic";
 import { defaultPanelOpen } from "./navPanelOpen";
+import { searchNav } from "./navSearchLogic";
+
+/** Textos del buscador de `KapiNavPanel` (`searchable`). */
+export type KapiNavPanelLabels = {
+  /** Texto del campo; también es su nombre accesible. */
+  searchPlaceholder: string;
+  /** Sin coincidencias. */
+  noResults: string;
+};
+
+export const DEFAULT_NAV_PANEL_LABELS: KapiNavPanelLabels = {
+  searchPlaceholder: "Buscar en el menú…",
+  noResults: "Nada coincide con la búsqueda."
+};
 
 /** Props de `KapiNavPanel`: las de `KapiContextSlot` (con `title` opcional) más el árbol. */
 export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlotProps, "title"> & {
@@ -40,7 +73,15 @@ export type KapiNavPanelProps<Id extends string = string> = Omit<KapiContextSlot
    * `KapiPanelItem`). Sin esto, el texto recortado muestra el nombre completo al pasar el mouse.
    */
   wrapLabels?: boolean | undefined;
-  /** Contenido extra debajo de la lista (filtros, ayudas). */
+  /**
+   * Buscador fijo arriba de la lista. Busca en TODO el árbol, no sólo en el área abierta: por la etiqueta,
+   * las `keywords` del nodo y el nombre de su área o grupo. Enter va al primer resultado y Escape vacía la
+   * búsqueda. Ocupa el lugar de `tools`. @default false
+   */
+  searchable?: boolean | undefined;
+  /** Textos del buscador (clave `navPanel` del idioma). */
+  searchLabels?: KapiLabelsOverride<KapiNavPanelLabels> | undefined;
+  /** Contenido extra debajo de la lista (filtros, ayudas). No se ve mientras se busca. */
   children?: ReactNode;
 };
 
@@ -66,8 +107,10 @@ const toGroupItem = <Id extends string>(node: KapiNavNode<Id>): KapiPanelGroupIt
 const PanelTrack = ({
   active,
   onClick,
-  children
+  children,
+  ref
 }: {
+  ref: Ref<HTMLDivElement>;
   active: string | null;
   onClick: (event: MouseEvent<HTMLDivElement>) => void;
   children: ReactNode;
@@ -79,6 +122,7 @@ const PanelTrack = ({
     // Con `gap: inherit` heredaba los 13px del panel y un grupo quedaba ~12px más lejos que un ítem.
     <CtxSlidingList
       host
+      ref={ref}
       active={active}
       onClick={onClick}
       slots={{
@@ -105,6 +149,9 @@ export const KapiNavPanel = <Id extends string = string>({
   closeOnSelect = true,
   wrapLabels = false,
   resolveToLeaf = true,
+  searchable = false,
+  searchLabels,
+  tools,
   children,
   open,
   defaultOpen,
@@ -131,6 +178,28 @@ export const KapiNavPanel = <Id extends string = string>({
       setOpen(false);
   }, [nav.railId, nav.leafId, mobile, closeOnSelect, setOpen]);
 
+  const tx = useLabels("navPanel", DEFAULT_NAV_PANEL_LABELS, searchLabels);
+  const [query, setQuery] = useState("");
+  // Ir a otra página por fuera del panel (el rail, un enlace) también termina la búsqueda.
+  const [searchLeaf, setSearchLeaf] = useState(nav.leafId);
+  if (searchLeaf !== nav.leafId) {
+    setSearchLeaf(nav.leafId);
+    setQuery("");
+  }
+  const searching = searchable && query.trim() !== "";
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // El ítem actual queda a la vista: al entrar por un enlace a uno del final, la lista arrancaba arriba y
+  // no se veía dónde estabas. Mueve sólo el panel, nunca la página.
+  useEffect(() => {
+    if (searching || !isOpen) return;
+    const item = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('[aria-current="page"]') ?? []
+    ).find((el) => el.closest("[inert]") === null);
+    const scroller = item ? scrollerOf(item) : null;
+    if (item && scroller?.closest(".kapi-ctxslot")) revealInScroller(item, scroller, item.offsetHeight);
+  }, [nav.leafId, isOpen, searching]);
+
   if (!nav.panel) return null;
   const select = (id: Id) => {
     onSelect?.(id);
@@ -148,10 +217,83 @@ export const KapiNavPanel = <Id extends string = string>({
     if (hit && event.currentTarget.contains(hit)) setOpen(false);
   };
 
+  const renderItem = (node: KapiNavNode<Id>, active: boolean) => (
+    <KapiPanelItem
+      key={node.id}
+      active={active}
+      icon={node.icon}
+      badge={node.badge}
+      badgeTone={node.badgeTone}
+      badgeLabel={node.badgeLabel}
+      disabled={node.disabled}
+      wrap={wrapLabels}
+      {...(node.render !== undefined
+        ? { render: node.render }
+        : node.href !== undefined
+          ? { render: <a href={node.href} /> }
+          : { onClick: () => select(node.id) })}
+    >
+      {node.label}
+    </KapiPanelItem>
+  );
+
+  // Elegir un resultado, sea botón o enlace, termina la búsqueda. Con Ctrl o Cmd el enlace se abre en otra
+  // pestaña y la búsqueda sigue.
+  const onResultClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target instanceof Element ? event.target.closest(".kapi-ctxitem") : null;
+    if (!target || target.getAttribute("aria-disabled") === "true") return;
+    setQuery("");
+    if (mobile && closeOnSelect) setOpen(false);
+  };
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (query === "" || event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      // La primera vez vacía la búsqueda; recién con el campo vacío Escape cierra el cajón del celular.
+      event.preventDefault();
+      event.stopPropagation();
+      setQuery("");
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      listRef.current
+        ?.querySelector<HTMLElement>('.kapi-ctxitem:not(:disabled, [aria-disabled="true"])')
+        ?.click();
+    }
+  };
+  const searchField = searchable ? (
+    <KapiPanelSearch
+      value={query}
+      placeholder={tx.searchPlaceholder}
+      onChange={(event) => setQuery(event.target.value)}
+      onKeyDown={onSearchKeyDown}
+    />
+  ) : (
+    tools
+  );
+  const slotProps = { ...rest, tools: searchField, title: title ?? nav.panel.label, open: isOpen };
+
+  if (searching) {
+    const results = searchNav(tree, query, nav.railId);
+    return (
+      <KapiContextSlot {...slotProps} onOpenChange={setOpen}>
+        <KapiPanelList ref={listRef} onClick={onResultClick}>
+          {results.map((group) => (
+            <Fragment key={group.id}>
+              {group.label !== "" && <KapiPanelLabel>{group.label}</KapiPanelLabel>}
+              {group.items.map((node) => renderItem(node, node.id === nav.leafId))}
+            </Fragment>
+          ))}
+        </KapiPanelList>
+        {/* Siempre montado: un lector de pantalla sólo anuncia lo que cambia dentro de una región que ya estaba. */}
+        <div role="status">{results.length === 0 && <KapiPanelHint>{tx.noResults}</KapiPanelHint>}</div>
+      </KapiContextSlot>
+    );
+  }
+
   return (
-    <KapiContextSlot {...rest} title={title ?? nav.panel.label} open={isOpen} onOpenChange={setOpen}>
+    <KapiContextSlot {...slotProps} onOpenChange={setOpen}>
       {listLabel != null && <KapiPanelLabel>{listLabel}</KapiPanelLabel>}
-      <PanelTrack active={nav.leafId ?? null} onClick={closeOnActive}>
+      <PanelTrack ref={listRef} active={nav.leafId ?? null} onClick={closeOnActive}>
         {panelRuns(nav.panel.children ?? []).map((run) =>
           run.group ? (
             <KapiPanelGroup<Id>
@@ -169,25 +311,7 @@ export const KapiNavPanel = <Id extends string = string>({
           ) : (
             // Cada tramo de ítems sueltos es su propia lista; el indicador es el de `PanelTrack`.
             <KapiPanelList key={run.items[0]!.id}>
-              {run.items.map((node) => (
-                <KapiPanelItem
-                  key={node.id}
-                  active={node.id === firstLevel}
-                  icon={node.icon}
-                  badge={node.badge}
-                  badgeTone={node.badgeTone}
-                  badgeLabel={node.badgeLabel}
-                  disabled={node.disabled}
-                  wrap={wrapLabels}
-                  {...(node.render !== undefined
-                    ? { render: node.render }
-                    : node.href !== undefined
-                      ? { render: <a href={node.href} /> }
-                      : { onClick: () => select(node.id) })}
-                >
-                  {node.label}
-                </KapiPanelItem>
-              ))}
+              {run.items.map((node) => renderItem(node, node.id === firstLevel))}
             </KapiPanelList>
           )
         )}

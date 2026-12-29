@@ -57,10 +57,10 @@ export const CanvasFormDemo = () => {
         open={open}
         onClose={() => setOpen(false)}
         title="Nueva persona"
-        subtitle="Completá los datos y guardá"
+        subtitle="Completa los datos y guarda"
         width={460}
         onSubmit={save}
-        onError={() => kapiToast.danger("No se pudo guardar. Probá de nuevo.")}
+        onError={() => kapiToast.danger("No se pudo guardar. Prueba de nuevo.")}
       >
         <KapiInput
           label="Nombre"

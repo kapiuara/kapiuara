@@ -404,7 +404,7 @@ export const InputsDemo = () => {
                   setCuitOk(valid);
                 }}
                 status={cuitOk ? "ok" : undefined}
-                help={cuitOk ? "CUIT válido" : "Probá 20-12345678-6 (válido) o 20-12345678-9"}
+                help={cuitOk ? "CUIT válido" : "Prueba 20-12345678-6 (válido) o 20-12345678-9"}
               />
               <KapiCurrencyInput
                 label="Importe"
@@ -420,7 +420,7 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiTextarea
                 label="Observaciones"
-                placeholder="Escribí una nota…"
+                placeholder="Escribe una nota…"
                 value={nota}
                 onChange={(e) => setNota(e.target.value)}
                 help={`${nota.length}/200 caracteres`}
@@ -443,7 +443,7 @@ export const InputsDemo = () => {
               rows={2}
               maxRows={6}
               label="Comentario"
-              placeholder="Crece mientras escribís…"
+              placeholder="Crece mientras escribes…"
               value={auto}
               onChange={(e) => setAuto(e.target.value)}
               fieldClassName="kapi-field--wide"
@@ -568,8 +568,8 @@ export const InputsDemo = () => {
               </KapiField>
             </div>
             <div className="kapi-gal__sub">
-              Rango de fechas: las dos puntas son independientes. Click inicio y fin, o una sola punta (elegís
-              un día y confirmás cuál queda abierta en el pie; tipeando,{" "}
+              Rango de fechas: las dos puntas son independientes. Click inicio y fin, o una sola punta (eliges
+              un día y confirmas cuál queda abierta en el pie; tipeando,{" "}
               <code className="kapi-code">10/03/2026 –</code>)
             </div>
             <div className="kapi-gal__row kapi-gal__row--top">
@@ -593,7 +593,7 @@ export const InputsDemo = () => {
                 help={
                   abierto.from && abierto.to
                     ? `Desde ${abierto.from.toLocaleDateString("es-AR")} hasta ${abierto.to.toLocaleDateString("es-AR")}`
-                    : "Elegí las dos fechas"
+                    : "Elige las dos fechas"
                 }
               >
                 <KapiDateRangePicker value={abierto} onChange={setAbierto} />

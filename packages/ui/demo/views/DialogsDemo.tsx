@@ -160,8 +160,8 @@ const WidthDemo = () => {
         }
       >
         <p className="demo-doc">
-          Este panel usa <code>width={`{${JSON.stringify(width)}}`}</code>. Probá otro ancho y volvé a abrirlo
-          para comparar.
+          Este panel usa <code>width={`{${JSON.stringify(width)}}`}</code>. Prueba otro ancho y vuelve a
+          abrirlo para comparar.
         </p>
         <p className="demo-doc">{LOREM}</p>
       </KapiOffcanvas>
@@ -216,7 +216,7 @@ const SideDemo = () => {
         <p className="demo-doc">
           {vertical
             ? "Este panel ocupa todo el ancho y se desliza en vertical. Los paneles apilados en arriba o abajo no se empujan entre sí."
-            : "Este panel se desliza en horizontal. Si abrís otro encima, éste se empuja hacia atrás."}
+            : "Este panel se desliza en horizontal. Si abres otro encima, éste se empuja hacia atrás."}
         </p>
       </KapiOffcanvas>
     </>
@@ -338,7 +338,7 @@ const DesgloseDemo = () => {
           </KapiBadge>
         </div>
         <p className="demo-doc">
-          Tocá <strong>Desglose</strong> abajo y el panel compañero entra pegado al costado, los dos a la vez.
+          Toca <strong>Desglose</strong> abajo y el panel compañero entra pegado al costado, los dos a la vez.
         </p>
       </KapiOffcanvas>
     </>
@@ -481,7 +481,7 @@ const ModalesDemo = () => {
           }
         >
           <p className="demo-doc">
-            El modal crece desde la dirección del botón que lo disparó. Probá con cada uno de los tres.
+            El modal crece desde la dirección del botón que lo disparó. Prueba con cada uno de los tres.
           </p>
         </KapiModal>
       )}
@@ -779,7 +779,7 @@ export const DialogsDemo = () => {
       <KapiConfirm
         open={confirm !== null}
         tone={confirm ?? "danger"}
-        title="¿Confirmás la acción?"
+        title="¿Confirmas la acción?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => setConfirm(null)}
         onClose={() => setConfirm(null)}

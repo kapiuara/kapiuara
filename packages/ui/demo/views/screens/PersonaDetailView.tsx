@@ -149,7 +149,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
         <span className="kapi-muted">Período</span>
         <span className="scr-detail__periodval">2026 · 2º cuat.</span>
       </div>
-      <span className="kapi-muted">Para inscribir usá las acciones del panel de la especialidad →</span>
+      <span className="kapi-muted">Para inscribir usa las acciones del panel de la especialidad →</span>
     </KapiCluster>
 
     <PanelCard

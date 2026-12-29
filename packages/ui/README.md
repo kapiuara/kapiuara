@@ -2128,6 +2128,9 @@ const groups: KapiNavGroup<Seccion>[] = [
   controlar abre sólo el grupo del activo, y se abre solo el grupo al que entra un activo nuevo;
   controlado con `openGroupIds` / `defaultOpenGroupIds` / `onOpenGroupIdsChange`. Sin `collapsible`
   los rótulos son títulos fijos y todo queda a la vista (lo que conviene dentro de una hoja o un modal).
+- `singleOpen` (2.76.0): un solo grupo abierto a la vez, para un menú largo. Abrir uno cierra el otro, el abierto se
+  puede cerrar, y cuando el activo pasa a otro grupo queda abierto sólo ése. La cabecera tocada no se mueve de su lugar
+  aunque se cierre un grupo de más arriba. Controlado, `onOpenGroupIdsChange` avisa con un solo id.
 - `searchable`: un buscador arriba filtra los enlaces de todos los grupos sin distinguir acentos ni
   mayúsculas (sobre el `label` si es texto, si no sobre el `id`), muestra abiertos los grupos que
   coinciden y, si no queda ninguno, avisa `labels.noResults` (`role="status"`). Los textos van en la
@@ -4788,6 +4791,11 @@ const nav = useKapiNav({
   cierra (`openOnRailSelect` en `useKapiNav`, `closeOnSelect` en `KapiNavPanel`, los dos `true`).
 - **`KapiPanelGroup` se abre solo** cuando el activo entra a sus subítems, sin controlar `open`. Sólo
   en ese cambio: si el usuario lo cierra, moverse dentro del grupo no lo reabre.
+- **Buscador del menú (`searchable`, 2.76.0).** Un campo fijo arriba del panel que busca en todo el árbol, no sólo en
+  el área abierta: por la etiqueta, por `keywords` del nodo (siglas, sinónimos) y por el nombre de su área o grupo. Cada
+  resultado dice dónde vive. Enter va al primero, Escape vacía la búsqueda y elegir uno la termina. Conviene cuando el
+  menú tiene más ítems de los que se ven de un vistazo; con tres o cuatro sólo ocupa lugar.
+- **El ítem actual queda a la vista:** el panel se corre hasta él al montarse, al navegar y al abrirse.
 - `KapiNavRail` acepta todo lo de `KapiRail` (`brand`, `footer`, `variant`…) y `KapiNavPanel` todo lo
   de `KapiContextSlot` (`resizable`, `collapsedMode`…), más `listLabel` y contenido extra en `children`.
 

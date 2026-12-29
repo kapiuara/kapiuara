@@ -120,7 +120,10 @@ export const NavBadgeDemo = () => (
         componente prefiere no anunciar nada antes que anunciar un «1» que no existe.
       </p>
       <div className="nbd-list" role="presentation">
-        <Item icon={<Bell size={16} />} badge={<KapiNavBadge value="dot" label="Tenés novedades sin leer" />}>
+        <Item
+          icon={<Bell size={16} />}
+          badge={<KapiNavBadge value="dot" label="Tienes novedades sin leer" />}
+        >
           Novedades
         </Item>
         <Item

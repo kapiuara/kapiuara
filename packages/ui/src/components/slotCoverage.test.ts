@@ -520,6 +520,7 @@ const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
     panel: "kapi-ctxpanel",
     head: "kapi-ctxpanel__head",
     actions: "kapi-ctxpanel__actions",
+    tools: "kapi-ctxpanel__tools",
     body: "kapi-ctxpanel__body",
     footer: "kapi-ctxpanel__footer"
   },

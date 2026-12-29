@@ -2,7 +2,9 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
@@ -17,6 +19,7 @@ import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { useToneLook } from "../../hooks/useToneFamilies";
 import { filterGroups, foldSearchText, searchTextOf } from "../groupSearchLogic";
 import { KapiInput } from "../inputs/KapiInput";
+import { scrollerOf } from "../layout/useStickyEdge";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -193,6 +196,12 @@ type KapiNavGroupsProps<Id extends string> = {
    * Sin esto los rótulos son títulos fijos y todo queda a la vista.
    */
   collapsible?: boolean | undefined;
+  /**
+   * Un solo grupo abierto a la vez: abrir uno cierra el otro (el abierto también se puede cerrar) y, cuando
+   * el activo pasa a otro grupo, queda abierto sólo ése. Con `collapsible`; para un menú largo. Si
+   * `openGroupIds` o `defaultOpenGroupIds` traen varios, vale el primero. @default false
+   */
+  singleOpen?: boolean | undefined;
   /** Grupos abiertos (controlado). Con `collapsible`. */
   openGroupIds?: readonly string[] | undefined;
   /** Grupos abiertos al montar (sin controlar). Sin esto, el del activo. */
@@ -233,6 +242,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
     items,
     groups,
     collapsible = false,
+    singleOpen = false,
     openGroupIds,
     defaultOpenGroupIds,
     onOpenGroupIdsChange,
@@ -258,6 +268,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
       items?: readonly KapiNavEntry<Id>[] | undefined;
       groups?: readonly KapiNavGroup<Id>[] | undefined;
       collapsible?: boolean | undefined;
+      singleOpen?: boolean | undefined;
       openGroupIds?: readonly string[] | undefined;
       defaultOpenGroupIds?: readonly string[] | undefined;
       onOpenGroupIdsChange?: ((ids: string[]) => void) | undefined;
@@ -330,6 +341,7 @@ export function KapiNav<Id extends string = string>(props: KapiNavProps<Id>) {
             activeId={activeId}
             onSelect={onSelect}
             collapsible={collapsible}
+            singleOpen={singleOpen}
             openGroupIds={openGroupIds}
             defaultOpenGroupIds={defaultOpenGroupIds}
             onOpenGroupIdsChange={onOpenGroupIdsChange}
@@ -397,6 +409,7 @@ function NavGroups<Id extends string>({
   activeId,
   onSelect,
   collapsible,
+  singleOpen,
   openGroupIds,
   defaultOpenGroupIds,
   onOpenGroupIdsChange,
@@ -408,6 +421,7 @@ function NavGroups<Id extends string>({
   activeId: Id | null | undefined;
   onSelect: ((id: Id) => void) | undefined;
   collapsible: boolean;
+  singleOpen: boolean;
   openGroupIds: readonly string[] | undefined;
   defaultOpenGroupIds: readonly string[] | undefined;
   onOpenGroupIdsChange: ((ids: string[]) => void) | undefined;
@@ -420,20 +434,43 @@ function NavGroups<Id extends string>({
   const [query, setQuery] = useState("");
   const activeGroup =
     activeId == null ? undefined : groups.find((g) => g.items.some((i) => i.id === activeId))?.id;
-  const [open, setOpen, setOpenSilently] = useControllableState<readonly string[], string[]>(
+  const [openIds, setOpen, setOpenSilently] = useControllableState<readonly string[], string[]>(
     openGroupIds,
     () => defaultOpenGroupIds ?? (activeGroup === undefined ? [] : [activeGroup]),
     onOpenGroupIdsChange
   );
-  // Sin controlar, el grupo del activo se abre solo cuando el activo entra a él.
+  const open = singleOpen ? openIds.slice(0, 1) : openIds;
+  // Sin controlar, el grupo del activo se abre solo cuando el activo entra a él. Con `singleOpen` queda
+  // sólo ése, salvo al montar: ahí manda `defaultOpenGroupIds`.
+  const lastGroup = useRef(activeGroup);
   useEffect(() => {
+    const entered = lastGroup.current !== activeGroup;
+    lastGroup.current = activeGroup;
     if (activeGroup === undefined) return;
-    setOpenSilently((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
-  }, [activeGroup, setOpenSilently]);
+    if (singleOpen) {
+      if (entered) setOpenSilently([activeGroup]);
+    } else setOpenSilently((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
+  }, [activeGroup, singleOpen, setOpenSilently]);
+
+  // Al abrir un grupo se cierra el de más arriba y todo sube: se corre el scroll lo mismo, así la cabecera
+  // tocada no se escapa del dedo ni del puntero.
+  const held = useRef<{ head: HTMLElement; top: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!held.current) return;
+    const { head, top } = held.current;
+    held.current = null;
+    const moved = head.getBoundingClientRect().top - top;
+    const scroller = scrollerOf(head) ?? head.ownerDocument.scrollingElement;
+    if (scroller && moved !== 0) scroller.scrollTop += moved;
+  });
 
   const searching = foldSearchText(query) !== "";
   const shown = filterGroups(groups, query, (item) => searchTextOf(item.label, item.id));
-  const toggle = (id: string) => setOpen(open.includes(id) ? open.filter((g) => g !== id) : [...open, id]);
+  const toggle = (id: string, head: HTMLElement) => {
+    if (open.includes(id)) return setOpen(open.filter((g) => g !== id));
+    if (singleOpen) held.current = { head, top: head.getBoundingClientRect().top };
+    setOpen(singleOpen ? [id] : [...open, id]);
+  };
 
   return (
     <>
@@ -467,7 +504,7 @@ function NavGroups<Id extends string>({
                 {...slot(NAV_SLOTS, "groupHead", classNames)}
                 aria-expanded={expanded}
                 aria-controls={expanded ? listId : undefined}
-                onClick={() => toggle(group.id)}
+                onClick={(event) => toggle(group.id, event.currentTarget)}
               >
                 <span {...slot(NAV_SLOTS, "groupLabel", classNames)}>{group.label}</span>{" "}
                 <span {...slot(NAV_SLOTS, "groupCount", classNames)}>{group.items.length}</span>

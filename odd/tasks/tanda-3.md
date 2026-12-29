@@ -20,7 +20,7 @@ Branch `feat/tanda-3`, delivery `single-pr`, runner `pnpm exec vitest run <files
 - [x] H1 S1 wizard — delegated (parallel)
 - [x] H2 S2–S3 persistent state and unsaved guard — delegated (parallel)
 - [x] H3 S4–S5 charts — delegated (parallel)
-- [ ] H4 S6 radial link map — PAUSED, out of 2.52 (see L3)
+- [~] H4 S6 radial link map — dropped until a new request defines the shape (see L3)
 - [x] H5 S7–S9 remote select, repeater, own-field announce — delegated (parallel)
 - [x] H6 integration, demo, baselines, release 2.52.0 — inline
 

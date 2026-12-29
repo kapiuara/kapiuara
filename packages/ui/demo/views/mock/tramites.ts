@@ -784,7 +784,7 @@ const build = (): Tramite[] => {
                 id: `${id}-c2`,
                 fecha: new Date(creado.getTime() + DAY + 7_200_000),
                 autor: solicitante,
-                texto: "Ya subí la copia actualizada, gracias."
+                texto: "Ya sube la copia actualizada, gracias."
               }
             ]
           : [];

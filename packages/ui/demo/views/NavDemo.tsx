@@ -136,7 +136,8 @@ export const NavDemo = () => {
         </div>
         <p className="demo-doc">
           Con <code>role=&quot;tablist&quot;</code> cada enlace es una pestaña (<code>aria-selected</code>,
-          flechas entre pestañas). Si sólo querés pestañas con sus paneles, <code>KapiTabs</code> ya los trae.
+          flechas entre pestañas). Si sólo quieres pestañas con sus paneles, <code>KapiTabs</code> ya los
+          trae.
         </p>
       </DemoCard>
 

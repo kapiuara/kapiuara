@@ -109,6 +109,86 @@ describe("KapiNav groups", () => {
     expect(screen.getByRole("button", { name: "General 2" })).toHaveAttribute("aria-expanded", "true");
   });
 
+  describe("singleOpen", () => {
+    const lists = () => screen.queryAllByRole("list").map((l) => l.getAttribute("aria-labelledby"));
+    const head = (name: RegExp) => screen.getByRole("button", { name });
+    const expanded = () =>
+      screen
+        .getAllByRole("button")
+        .filter((b) => b.getAttribute("aria-expanded") === "true")
+        .map((b) => b.textContent);
+
+    it("opening a group closes the other, keeps focus on its header, and it can be closed", async () => {
+      const onChange = vi.fn();
+      const { user } = renderKapi(
+        <KapiNav groups={GROUPS} activeId="datos" collapsible singleOpen onOpenGroupIdsChange={onChange} />
+      );
+      expect(expanded()).toEqual(["General 2"]);
+      await user.click(head(/Cursada/));
+      expect(expanded()).toEqual(["Cursada 3"]);
+      expect(head(/Cursada/)).toHaveFocus();
+      expect(onChange).toHaveBeenLastCalledWith(["cursada"]);
+      await user.click(head(/Cursada/));
+      expect(lists()).toEqual([]);
+      expect(onChange).toHaveBeenLastCalledWith([]);
+    });
+
+    it("the group of a new active link is left as the only one open", () => {
+      const { rerender } = renderKapi(<KapiNav groups={GROUPS} activeId="datos" collapsible singleOpen />);
+      rerender(<KapiNav groups={GROUPS} activeId="historial" collapsible singleOpen />);
+      expect(expanded()).toEqual(["Resultados 1"]);
+    });
+
+    it("on mount defaultOpenGroupIds wins, and only its first id counts", () => {
+      renderKapi(
+        <KapiNav
+          groups={GROUPS}
+          activeId="datos"
+          collapsible
+          singleOpen
+          defaultOpenGroupIds={["cursada", "resultados"]}
+        />
+      );
+      expect(expanded()).toEqual(["Cursada 3"]);
+    });
+
+    it("controlled: reports one id and draws only what it is given", async () => {
+      const onChange = vi.fn();
+      const props = { groups: GROUPS, collapsible: true, singleOpen: true, onOpenGroupIdsChange: onChange };
+      const { user, rerender } = renderKapi(<KapiNav {...props} openGroupIds={["general"]} />);
+      await user.click(head(/Resultados/));
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(["resultados"]);
+      expect(expanded()).toEqual(["General 2"]);
+      rerender(<KapiNav {...props} openGroupIds={["resultados"]} />);
+      expect(expanded()).toEqual(["Resultados 1"]);
+    });
+
+    it("searching shows every match; clearing goes back to one group", async () => {
+      const { user } = renderKapi(
+        <KapiNav groups={GROUPS} activeId="datos" collapsible singleOpen searchable />
+      );
+      await user.type(screen.getByRole("searchbox"), "academico");
+      expect(expanded()).toHaveLength(2);
+      await user.clear(screen.getByRole("searchbox"));
+      expect(expanded()).toEqual(["General 2"]);
+    });
+
+    it("scrolls by what the header moved, so it stays under the pointer", async () => {
+      const { user } = renderKapi(<KapiNav groups={GROUPS} activeId="datos" collapsible singleOpen />);
+      const target = head(/Cursada/);
+      vi.spyOn(target, "getBoundingClientRect").mockImplementation(
+        () => new DOMRect(0, target.getAttribute("aria-expanded") === "true" ? 100 : 300, 200, 40)
+      );
+      const page = document.scrollingElement ?? document.documentElement;
+      page.scrollTop = 500;
+      Object.defineProperty(document, "scrollingElement", { value: page, configurable: true });
+      await user.click(target);
+      expect(page.scrollTop).toBe(300);
+      page.scrollTop = 0;
+      Reflect.deleteProperty(document, "scrollingElement");
+    });
+  });
+
   it("searchable: filters across groups ignoring accents and case and shows matching groups open", async () => {
     const { user } = renderKapi(
       <KapiNav aria-label="Secciones" groups={GROUPS} activeId="resumen" collapsible searchable />

@@ -71,11 +71,11 @@ export const ContextMenuDemo = () => {
   return (
     <DemoPage
       title="Menú contextual"
-      subtitle="Doble click derecho abre el menú; mantené el derecho y arrastrá para scrollear (useDragScroll / useGlobalRightClick)."
+      subtitle="Doble click derecho abre el menú; mantén el derecho y arrastra para scrollear (useDragScroll / useGlobalRightClick)."
     >
       <div ref={scrollRef} className="demo-dragarea">
         <div className="demo-dragarea__inner">
-          Área con useDragScroll: hacé doble click derecho o arrastrá con el derecho.
+          Área con useDragScroll: haz doble click derecho o arrastra con el derecho.
         </div>
       </div>
       <KapiButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</KapiButton>

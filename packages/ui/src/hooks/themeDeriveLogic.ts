@@ -197,7 +197,7 @@ const BASE_COLORS: Record<"light" | "dark", Resolved> = {
     success: "#4ec98a",
     info: "#6bb6ef",
     warning: "#e0a44e",
-    danger: "#f06a8a"
+    danger: "#f1708f"
   }
 };
 

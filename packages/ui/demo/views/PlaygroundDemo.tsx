@@ -148,7 +148,7 @@ export const PlaygroundDemo = () => {
   return (
     <DemoPage
       title="Playground"
-      subtitle="Elegí un componente, movelo con sus props reales y copiá el código que sale."
+      subtitle="Elige un componente, muévelo con sus props reales y copia el código que sale."
     >
       <KapiField label="Componente" className="demo-picker">
         <KapiSelect value={name} onChange={(v) => pick(v ?? DEFAULT_COMPONENT)} options={options} />
@@ -159,7 +159,7 @@ export const PlaygroundDemo = () => {
           <div className="demo-play__stage">
             {stopped.length > 0 ? (
               <KapiAlert tone="info" title="Este componente necesita props que no se escriben acá">
-                {stopped.map((p) => p.name).join(", ")}. Mirá su ejemplo en el catálogo.
+                {stopped.map((p) => p.name).join(", ")}. Mira su ejemplo en el catálogo.
               </KapiAlert>
             ) : Component ? (
               <RenderBoundary resetKey={`${doc.name}:${code}`}>

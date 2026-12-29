@@ -63,7 +63,7 @@ const Cabecera = () => (
 export const AppFrameDemo = () => (
   <DemoPage
     title="Marco de aplicación"
-    subtitle="Cabecera arriba, panel al costado y el contenido en el medio. El marco resuelve dónde va cada cosa; el panel lo ponés vos, así que sirve con un KapiContextSlot, un KapiRail o tu propia navegación."
+    subtitle="Cabecera arriba, panel al costado y el contenido en el medio. El marco resuelve dónde va cada cosa; el panel lo pones tú, así que sirve con un KapiContextSlot, un KapiRail o tu propia navegación."
   >
     <DemoCard title="Impresión: el marco fluye en papel">
       <KapiCluster gap="md">

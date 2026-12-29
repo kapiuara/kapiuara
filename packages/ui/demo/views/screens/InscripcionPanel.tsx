@@ -25,7 +25,7 @@ export const InscripcionPanel = ({ ctx }: { ctx: ScreenCtx }) => (
       <KapiPanelItem onClick={() => ctx.go(SCREEN_GROUP, "tramites")}>Listado de trámites</KapiPanelItem>
       <KapiPanelItem onClick={() => ctx.go(SCREEN_GROUP, "personas")}>Personas</KapiPanelItem>
     </KapiPanelList>
-    <KapiPanelHint>El formulario guarda borrador: podés dejarlo a medias y volver.</KapiPanelHint>
+    <KapiPanelHint>El formulario guarda borrador: puedes dejarlo a medias y volver.</KapiPanelHint>
     <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
   </KapiContextSlot>
 );

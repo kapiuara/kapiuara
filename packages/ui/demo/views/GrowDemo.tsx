@@ -78,7 +78,7 @@ export const GrowDemo = () => {
           ))}
         </div>
         <span className="kapi-muted">
-          Hacé scroll o cambiá el tamaño de la ventana y probá de nuevo: el origen se mide en cada click. Con
+          Haz scroll o cambia el tamaño de la ventana y prueba de nuevo: el origen se mide en cada click. Con
           &ldquo;prefiere menos movimiento&rdquo; activo no hay animación de escala.
         </span>
       </DemoCard>
@@ -110,7 +110,7 @@ export const GrowDemo = () => {
         </div>
         <span className="kapi-muted">
           {fabKind === "speed"
-            ? "Abrí el FAB: las acciones crecen desde el botón principal, según el rincón elegido."
+            ? "Abre el FAB: las acciones crecen desde el botón principal, según el rincón elegido."
             : `El botón abre un panel propio (un buscador para simular permisos). Se puede arrastrar y el panel se acomoda.${viewingAs ? ` Viendo como: ${viewingAs}.` : ""}`}
         </span>
       </DemoCard>

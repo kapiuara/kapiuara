@@ -293,7 +293,7 @@ export const FacetedSearchDemo = () => {
       <DemoCard title="Elegir cómo comparar (operators)">
         <p className="demo-doc">
           Una faceta con <code>operators</code> pregunta la comparación antes del valor y se la pasa a{" "}
-          <code>apply(value, operator)</code>; el chip la dice. Probá <strong>Participante</strong> (contiene
+          <code>apply(value, operator)</code>; el chip la dice. Prueba <strong>Participante</strong> (contiene
           o empieza con) y <strong>Fecha</strong> (mayor o menor que). Backspace con el campo vacío suelta
           primero la comparación y después la faceta. Sin <code>operators</code> nada cambia.
         </p>
@@ -332,7 +332,7 @@ export const FacetedSearchDemo = () => {
         <p className="demo-doc">
           Una faceta con cientos de valores no se manda entera al navegador: <code>loadOptions</code> los pide
           según lo tipeado, con espera tras la última tecla. El pedido anterior se aborta, y una respuesta que
-          llega tarde no pisa a la nueva. Elegí <strong>Especialidad</strong> y escribí;
+          llega tarde no pisa a la nueva. Elige <strong>Especialidad</strong> y escribe;
           <strong> Servicio caído</strong> muestra qué pasa cuando la carga falla.
         </p>
         <KapiFacetedSearch

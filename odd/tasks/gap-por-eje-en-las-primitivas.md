@@ -29,7 +29,7 @@ tests, el CHANGELOG, el README y el demo.
 - [x] T1 — `rowGap` y `columnGap` en `KapiGrid` y `KapiCluster` (Stack, Center, Split y Masonry quedan afuera: ver CHANGELOG 2.41.0). Ruta: inline directo.
 - [x] T2 — nombres en `LENGTH_PROPS`; verificado en rojo con `rowGap="4"` en `AuthLayoutDemo.tsx:186` (revertido).
 - [x] T3 — demo (2.3 en LayoutPrimitivesDemo), README, CHANGELOG, versión 2.41.0.
-- [ ] T4 — verificación en Chromium de los dos ejes.
+- [x] T4 — verificado en Chrome el 2026-12-29 (demo 2.3): `row-gap` 6px y `column-gap` 16px; las demás grillas, sin cambios.
 
 ## Criterios
 

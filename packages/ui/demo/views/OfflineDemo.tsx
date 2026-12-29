@@ -22,7 +22,7 @@ export const OfflineDemo = () => {
           />
           <span>Simular sin conexión (prop forceOffline)</span>
         </div>
-        <p className="kapi-muted">También responde a la red real: probá el modo offline de las DevTools.</p>
+        <p className="kapi-muted">También responde a la red real: prueba el modo offline de las DevTools.</p>
       </div>
 
       <SectionTitle>useOnlineStatus()</SectionTitle>

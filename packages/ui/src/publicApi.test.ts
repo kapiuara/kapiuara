@@ -293,7 +293,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (119)
+  // Textos y valores por defecto (120)
   "DEFAULT_DISCARD_GUARD_LABELS",
   "DEFAULT_REPEATER_LABELS",
   "DEFAULT_CHOICE_LIST_LABELS",
@@ -379,6 +379,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_SCROLL_AREA_LABELS",
   "DEFAULT_TABS_LABELS",
   "DEFAULT_NAV_LABELS",
+  "DEFAULT_NAV_PANEL_LABELS",
   "DEFAULT_ACTION_LIST_LABELS",
   "DEFAULT_APP_FOOTER_LABELS",
   "DEFAULT_BRAND_LOADER_LABELS",
@@ -632,7 +633,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (990)
+  // Tipos y componentes con prefijo Kapi (991)
   "KapiBarChartValueContext",
   "KapiDiscardGuardLabels",
   "KapiHeatmapRow",
@@ -1193,6 +1194,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDeriveNavOptions",
   "KapiNavCrumb",
   "KapiNavNode",
+  "KapiNavPanelLabels",
   "KapiNavPanelProps",
   "KapiNavRailProps",
   "KapiNavState",
