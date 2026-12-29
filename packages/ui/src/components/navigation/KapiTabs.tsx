@@ -230,23 +230,8 @@ export function KapiTabs<Id extends string = string>({
   const setBar = useMergedRefs(barRef, bar.ref);
   const [metrics, setMetrics] = useState<TabsMetrics | null>(null);
   // Una fuente que termina de cargar cambia el ancho de las pestañas sin cambiar el de la barra (el
-  // observer no se entera): se vuelve a medir.
+  // observer no se entera): se vuelve a medir (el efecto, más abajo).
   const [fontsTick, setFontsTick] = useState(0);
-  useEffect(() => {
-    if (!menuMode) return;
-    const fonts = docOf(barRef.current)?.fonts;
-    if (!fonts) return;
-    let live = true;
-    const onFonts = () => {
-      if (live) setFontsTick((n) => n + 1);
-    };
-    fonts.ready?.then(onFonts, () => {});
-    fonts.addEventListener?.("loadingdone", onFonts);
-    return () => {
-      live = false;
-      fonts.removeEventListener?.("loadingdone", onFonts);
-    };
-  }, [menuMode]);
   const split =
     menuMode && metrics
       ? splitTabsOverflow({
@@ -293,13 +278,46 @@ export function KapiTabs<Id extends string = string>({
 
   // La pestaña activa siempre queda a la vista (clic, flechas o `value` externo; sólo al cambiar `value`, para no arrastrar de vuelta un scroll manual en cada render). La primera vez es
   // instantáneo (sin animar al montar); después anima, salvo movimiento reducido.
-  const revealedOnce = useRef(false);
+  // `mounted` guarda la activa del montaje: el modo estricto repite el efecto y sigue siendo la primera vez.
+  const mounted = useRef<{ value: Id | undefined } | null>(null);
+  const settledAt = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (menuMode) return;
     const el = containerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (el) reveal(el, { instant: !revealedOnce.current, padding: TAB_REVEAL_PADDING });
-    revealedOnce.current = true;
+    const first = !mounted.current || (settledAt.current !== null && mounted.current.value === value);
+    if (el) reveal(el, { instant: first, padding: TAB_REVEAL_PADDING });
+    mounted.current ??= { value };
+    settledAt.current = first ? (containerRef.current?.scrollLeft ?? null) : null;
   }, [value, containerRef, reveal, menuMode]);
+  // Si la fuente termina de cargar después de montar, los anchos de antes ya no valen. Con el menú se mide
+  // otra vez; con scroll se repite lo revelado desde el inicio, para quedar igual que con la fuente lista.
+  // Eso último, sólo mientras la tira siga donde la dejó el montaje: si la persona la movió o eligió otra
+  // pestaña, no se toca.
+  useEffect(() => {
+    const fonts = docOf(menuMode ? barRef.current : containerRef.current)?.fonts;
+    if (!fonts) return;
+    let live = true;
+    const revealAgain = () => {
+      const list = containerRef.current;
+      const el = list?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      if (!list || !el || settledAt.current === null) return;
+      if (Math.abs(list.scrollLeft - settledAt.current) > 1) return;
+      list.scrollLeft = 0;
+      reveal(el, { instant: true, padding: TAB_REVEAL_PADDING });
+      settledAt.current = list.scrollLeft;
+    };
+    const onFonts = () => {
+      if (!live) return;
+      if (menuMode) setFontsTick((n) => n + 1);
+      else revealAgain();
+    };
+    fonts.ready?.then(onFonts, () => {});
+    fonts.addEventListener?.("loadingdone", onFonts);
+    return () => {
+      live = false;
+      fonts.removeEventListener?.("loadingdone", onFonts);
+    };
+  }, [containerRef, menuMode, reveal]);
 
   // Mide con `overflow="menu"`: el ancho de la barra lo actualiza `useElementSize` por
   // ResizeObserver (la barra ocupa el ancho del contenedor, no el de su contenido); pestañas, tamaño,
