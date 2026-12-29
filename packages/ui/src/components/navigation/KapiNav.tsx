@@ -197,8 +197,8 @@ type KapiNavGroupsProps<Id extends string> = {
    */
   collapsible?: boolean | undefined;
   /**
-   * Un solo grupo abierto a la vez: abrir uno cierra el otro (el abierto también se puede cerrar) y, cuando
-   * el activo pasa a otro grupo, queda abierto sólo ése. Con `collapsible`; para un menú largo. Si
+   * Un solo grupo abierto a la vez: abrir uno cierra el otro (el abierto también se puede cerrar) y, cada
+   * vez que cambia el activo, queda abierto sólo su grupo, o ninguno si no está en uno. Con `collapsible`; para un menú largo. Si
    * `openGroupIds` o `defaultOpenGroupIds` traen varios, vale el primero. @default false
    */
   singleOpen?: boolean | undefined;
@@ -440,17 +440,18 @@ function NavGroups<Id extends string>({
     onOpenGroupIdsChange
   );
   const open = singleOpen ? openIds.slice(0, 1) : openIds;
-  // Sin controlar, el grupo del activo se abre solo cuando el activo entra a él. Con `singleOpen` queda
-  // sólo ése, salvo al montar: ahí manda `defaultOpenGroupIds`.
-  const lastGroup = useRef(activeGroup);
+  // Sin controlar, el grupo del activo se abre solo cuando el activo entra a él. Con `singleOpen`, cada vez
+  // que cambia el activo queda abierto sólo su grupo (o ninguno, si no está en uno): abrir otro grupo cerró
+  // el suyo, y si no se reabriera el activo quedaría oculto. Al montar manda `defaultOpenGroupIds`.
+  const lastActive = useRef(activeId);
   useEffect(() => {
-    const entered = lastGroup.current !== activeGroup;
-    lastGroup.current = activeGroup;
-    if (activeGroup === undefined) return;
+    const changed = lastActive.current !== activeId;
+    lastActive.current = activeId;
     if (singleOpen) {
-      if (entered) setOpenSilently([activeGroup]);
-    } else setOpenSilently((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
-  }, [activeGroup, singleOpen, setOpenSilently]);
+      if (changed) setOpenSilently(activeGroup === undefined ? [] : [activeGroup]);
+    } else if (activeGroup !== undefined)
+      setOpenSilently((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
+  }, [activeId, activeGroup, singleOpen, setOpenSilently]);
 
   // Al abrir un grupo se cierra el de más arriba y todo sube: se corre el scroll lo mismo, así la cabecera
   // tocada no se escapa del dedo ni del puntero.

@@ -139,6 +139,25 @@ describe("KapiNav groups", () => {
       expect(expanded()).toEqual(["Resultados 1"]);
     });
 
+    it("reopens the group of the active link when it changes inside a group the user left closed", async () => {
+      const props = { groups: GROUPS, collapsible: true, singleOpen: true };
+      const { user, rerender } = renderKapi(<KapiNav {...props} activeId="datos" />);
+      await user.click(head(/Cursada/));
+      rerender(<KapiNav {...props} activeId="datos" />);
+      expect(expanded()).toEqual(["Cursada 3"]);
+      rerender(<KapiNav {...props} activeId="resumen" />);
+      expect(expanded()).toEqual(["General 2"]);
+    });
+
+    it("closes every group when the active link is no longer in one of them", () => {
+      const props = { groups: GROUPS, collapsible: true, singleOpen: true };
+      const { rerender } = renderKapi(<KapiNav {...props} activeId="datos" />);
+      rerender(<KapiNav {...props} activeId="fuera" />);
+      expect(expanded()).toEqual([]);
+      rerender(<KapiNav {...props} activeId="datos" />);
+      expect(expanded()).toEqual(["General 2"]);
+    });
+
     it("on mount defaultOpenGroupIds wins, and only its first id counts", () => {
       renderKapi(
         <KapiNav

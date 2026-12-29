@@ -1,5 +1,13 @@
 # Changelog — @kapiuara/ui
 
+## 2.76.1 — 2026-12-29
+
+### Arreglado
+
+- **`KapiNav singleOpen` ya no deja oculto el enlace actual:** si la persona abría otro grupo y después el activo cambiaba a
+  otro enlace del grupo cerrado (con el buscador o con «atrás» del navegador), ese grupo no se reabría. Ahora, cada vez que
+  cambia el activo queda abierto sólo su grupo; si el activo no está en ninguno, se cierran todos.
+
 ## 2.76.0 — 2026-12-29
 
 ### Agregado
