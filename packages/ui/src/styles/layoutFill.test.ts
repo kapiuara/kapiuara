@@ -142,30 +142,31 @@ describe("KapiAppBar when the row does not fit", () => {
   });
 });
 
-describe("KapiPageHeader inside an inset frame", () => {
+describe("KapiPageHeader inside the content of a frame", () => {
   const HEADER = "components/layout/KapiPageHeader.css";
-  const DESKTOP = "@media (min-width: 769px)";
-  const inFrame = ":is(.kapi-frame--inset *, .kapi-shell--inset *)";
+  const inFrame = ":is(.kapi-frame__content *, .kapi-content *)";
   const atRest = ":not( .kapi-pageheader--collapsed, .kapi-pageheader--hero, .kapi-pageheader--plain )";
+  const selector = `.kapi .kapi-pageheader${inFrame}${atRest}`;
 
-  it("the default at rest drops the band padding, on desktop only", () => {
-    const selector = `.kapi .kapi-pageheader${inFrame}${atRest}`;
-    expect(value(HEADER, selector, "padding-block", DESKTOP)).toBe("0 var(--kapi-space-8)");
-    expect(read(HEADER).filter((r) => r.selector === selector && r.context !== DESKTOP)).toEqual([]);
+  it("the default at rest adds no top padding, whatever the surface or the width", () => {
+    expect(value(HEADER, selector, "padding-block")).toBe(
+      "var(--kapi-pageheader-pad-top, 0px) calc(var(--kapi-pageheader-pad-y) - var(--kapi-space-2))"
+    );
+    expect(read(HEADER).filter((r) => /--inset/.test(r.selector))).toEqual([]);
   });
 
   it("stuck without collapsing spreads the same total, so sticking does not change the height", () => {
-    const selector = `.kapi .kapi-pageheader--stuck${inFrame}${atRest}`;
-    expect(value(HEADER, selector, "padding-block", DESKTOP)).toBe("var(--kapi-space-4)");
+    expect(value(HEADER, `.kapi .kapi-pageheader--stuck${inFrame}${atRest}`, "padding-block")).toBe(
+      "calc( (var(--kapi-pageheader-pad-top, 0px) + var(--kapi-pageheader-pad-y) - var(--kapi-space-2)) / 2 )"
+    );
   });
 
   it("it wins by specificity over the base and the stuck band, not by order", () => {
-    const rest = rule(HEADER, `.kapi .kapi-pageheader${inFrame}${atRest}`, DESKTOP);
-    expect(rest?.specificity).toEqual([0, 4, 0]);
+    expect(rule(HEADER, selector)?.specificity).toEqual([0, 4, 0]);
     expect(rule(HEADER, ".kapi .kapi-pageheader")?.specificity).toEqual([0, 2, 0]);
   });
 
-  it("outside an inset frame the default keeps its band padding", () => {
+  it("outside a frame the default keeps its band padding", () => {
     expect(value(HEADER, ".kapi .kapi-pageheader", "padding")).toBe(
       "var(--kapi-pageheader-pad-y) var(--kapi-pageheader-pad-x, 0px)"
     );

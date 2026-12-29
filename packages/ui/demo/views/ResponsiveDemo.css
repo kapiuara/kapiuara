@@ -137,8 +137,5 @@
 .rd-cq {
   display: grid;
   gap: var(--kapi-space-6);
-  padding-bottom: var(--kapi-space-8);
-}
-.rd-cq > .kapi-gridx-cq {
-  padding: 0 var(--kapi-space-8);
+  padding: var(--kapi-space-8);
 }

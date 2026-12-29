@@ -75,3 +75,15 @@
 .kapi > .kapi-content {
   --kapi-fill-end: var(--kapi-space-6);
 }
+
+/* Una marca de 1px (el centinela de `KapiPageHeader`) es un hijo más de la columna: devuelve también la
+   separación que `.kapi-content` pone después de ella (`styles/kapi.css`, y `styles/shell.css` en el
+   celular), así la cabecera arranca donde arranca cualquier otro contenido. */
+:where(.kapi .kapi-content > [data-kapi-marker]) {
+  --kapi-marker-gap: 13px;
+}
+@media (max-width: 768px) {
+  :where(.kapi .kapi-content > [data-kapi-marker]) {
+    --kapi-marker-gap: var(--kapi-space-6);
+  }
+}

@@ -88,7 +88,8 @@ describe("KapiPageHeader · banda sólo cuando está pegado", () => {
     const { container } = renderKapi(
       <KapiPageHeader title="Inscripciones" sticky collapseOnScroll={false} />
     );
-    expect(container.querySelector(".kapi-pageheader__sentinel")).not.toBeNull();
+    // The attribute is what gives back the gap of the stack (`layout-primitives.css`).
+    expect(container.querySelector(".kapi-pageheader__sentinel[data-kapi-marker]")).not.toBeNull();
     expect(observers()).toBeGreaterThan(0);
 
     setSentinelVisible(false);

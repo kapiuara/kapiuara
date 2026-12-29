@@ -48,13 +48,13 @@ describe("KapiNumberInput · align", () => {
 describe("KapiNumberInput · width", () => {
   it("a named width narrows the control, not its field: label and help keep the row", () => {
     const { container } = renderKapi(<KapiNumberInput label="Age" help="In years" width="xs" />);
-    expect(input().style.width).toBe("min(120px, 100%)");
+    expect(input().style.width).toBe("min(120px, var(--kapi-field-avail, 100%))");
     expect(container.querySelector<HTMLElement>(".kapi-field")!.getAttribute("style")).toBeNull();
   });
 
   it("with adornments the width goes to the box, which is what takes the room", () => {
     const { container } = renderKapi(<KapiNumberInput label="Age" suffix="years" width="sm" />);
-    expect(box(container).style.width).toBe("min(160px, 100%)");
+    expect(box(container).style.width).toBe("min(160px, var(--kapi-field-avail, 100%))");
     expect(input().style.width).toBe("");
   });
 

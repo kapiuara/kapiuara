@@ -42,7 +42,7 @@ describe("KapiQuestionnaireRunner · the number question", () => {
     const input = screen.getByRole<HTMLInputElement>("textbox", { name: "3. T number" });
     expect(input).toHaveValue("30");
     expect(input).toHaveClass("kapi-numberinput--start");
-    expect(input.style.width).toBe("min(160px, 100%)");
+    expect(input.style.width).toBe("min(160px, var(--kapi-field-avail, 100%))");
     // Only the box is narrow: the field keeps the row for the title and the help.
     expect(input.closest(".kapi-field")?.getAttribute("style")).toBeNull();
   });
