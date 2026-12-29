@@ -4376,6 +4376,8 @@ densidad se elige **una vez, en la raíz**, no control por control:
   en `compact` / `default` / `comfortable`. El tamaño de su título (`--kapi-pageheader-title-fs`, 28px) **no**: es
   jerarquía tipográfica y se pisa a mano, sin replicar el selector: `.kapi { --kapi-pageheader-title-fs: 24px }`.
   Aplica a la banda en reposo; colapsada, `hero` y `plain` traen su propio relleno.
+  Dentro del contenido de `KapiAppFrame` o `KapiShell` no suma relleno arriba (ya está el del marco): el título queda
+  a la misma altura en todas las pantallas, con o sin flecha, acciones o subtítulo. `--kapi-pageheader-pad-top` le da más aire.
 - El resto del espaciado (`--kapi-space-N`) y la tipografía no cambian con la densidad.
 
 ## Preferencias guardadas (namespace)

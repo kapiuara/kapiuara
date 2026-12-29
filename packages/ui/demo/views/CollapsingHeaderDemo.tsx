@@ -67,6 +67,7 @@ export function CollapsingHeaderDemo() {
         tabIndex={0}
         style={{
           height: 460,
+          padding: 16,
           overflow: "auto",
           border: "1px solid var(--kapi-border)",
           borderRadius: 12,
@@ -81,7 +82,7 @@ export function CollapsingHeaderDemo() {
           meta="Última actualización: 15/10/2026 · División de Tecnología"
           scrollRoot={frame}
         />
-        <div style={{ padding: "8px 24px 24px" }}>
+        <div>
           {FILLER.map((n) => (
             <p key={n} style={{ margin: "0 0 12px", color: "var(--kapi-ink-2)" }}>
               Fila {n}. Contenido de relleno para poder scrollear y observar cómo la cabecera se compacta y
@@ -102,6 +103,7 @@ export function CollapsingHeaderDemo() {
           tabIndex={0}
           style={{
             height: 360,
+            padding: 16,
             overflow: "auto",
             border: "1px solid var(--kapi-border)",
             borderRadius: 12,
@@ -125,7 +127,7 @@ export function CollapsingHeaderDemo() {
               </>
             }
           />
-          <div style={{ padding: "8px 24px 24px" }}>
+          <div>
             {FILLER.map((n) => (
               <p key={n} style={{ margin: "0 0 12px", color: "var(--kapi-ink-2)" }}>
                 Alumno {n}. Nota y condición del acta.

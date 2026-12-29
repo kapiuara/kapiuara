@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## 2.78.0 — 2026-12-29
+
+### Cambiado
+
+- **`KapiPageHeader`: el título siempre a la misma altura.** Con o sin `back`, `actions`, `subtitle`, `chip` o `sticky`,
+  dentro o fuera de un `KapiStack` y con cualquier `surface`, el primer renglón arranca en el mismo lugar: centrado en el
+  alto de un control en computadora y casi al ras en el celular. Antes iba de 22 a 109 px del borde según la pantalla.
+  - En el celular las acciones van **debajo** del título; antes iban arriba.
+  - Dentro de `KapiAppFrame` y `KapiShell` la cabecera ya no suma relleno arriba al del marco, tampoco sin
+    `surface="inset"` ni en el celular. Variable nueva para quien quiera más aire: `--kapi-pageheader-pad-top`. Si la
+    cabecera vive en una caja propia sin relleno, ponle relleno a la caja o usa esa variable.
+  - La flecha de volver queda centrada con el primer renglón del título; quedaba entre 4 y 11 px más abajo.
+  - Con `sticky`, la marca que detecta el desplazamiento ya no suma una separación arriba.
+
 ## 2.77.0 — 2026-12-29
 
 ### Agregado

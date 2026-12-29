@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { openRoute } from "./openRoute";
 
 /**
- * Las acciones de `KapiPageHeader` están en el mismo lugar con un título corto o uno largo: si dependen
- * del texto, el mismo botón salta entre pantallas. Va acá porque jsdom no aplica layout.
+ * El título de `KapiPageHeader` arranca en el mismo lugar con un texto corto o uno largo, y en ancho las
+ * acciones también: si dependen del texto, el mismo botón salta entre pantallas. Va acá porque jsdom no aplica layout.
  */
 const TITLES = [
   "Actas",
@@ -41,9 +41,10 @@ for (const width of [1280, 768, 390]) {
       );
     }
     const [short, long] = spots;
-    expect({ top: long?.top, end: long?.end }).toEqual({ top: short?.top, end: short?.end });
-    // En el teléfono, arriba del título; en ancho, a su lado.
-    if (width === 390) expect(long?.titleTop).toBeGreaterThanOrEqual(long?.actionsBottom ?? Infinity);
-    else expect(long?.titleTop).toBeLessThan(long?.actionsBottom ?? 0);
+    // En el teléfono van debajo del título: bajan con sus renglones, pero siguen al final de la fila.
+    expect(long?.end).toBe(short?.end);
+    if (width === 390) expect(short?.top).toBeGreaterThan(short?.titleTop ?? Infinity);
+    else expect(long?.top).toBe(short?.top);
+    expect(long?.titleTop).toBe(short?.titleTop);
   });
 }

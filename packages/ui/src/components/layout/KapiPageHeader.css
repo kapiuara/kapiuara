@@ -2,7 +2,8 @@
 .kapi {
   .kapi-pageheader__sentinel {
     height: 1px;
-    margin-bottom: -1px;
+    /* También la separación que pone después el contenedor con `gap`: la publica él. */
+    margin-bottom: calc(-1px - var(--kapi-marker-gap, 0px));
     pointer-events: none;
   }
   /* En reposo el header no pinta nada: toma el fondo de la superficie que lo contiene. Antes pintaba
@@ -99,15 +100,15 @@
   .kapi-pageheader--lead > .kapi-pageheader__main {
     flex: 1 1 0;
   }
-  /* La flecha se alinea con la línea del TÍTULO, no con el bloque: arriba, bajada lo que mide la
-     mitad de la diferencia entre la línea del título (`line-height: 1.2`) y el botón, más la fila de
-     migas si las hay. Sigue al tamaño del título en cada estado (colapsado, angosto). */
+  /* La flecha se centra con el primer renglón del TÍTULO, no con el bloque: baja lo que hay arriba de
+     ese renglón (`above`) más la mitad de lo que el renglón (`line-height: 1.2`) le lleva al botón. Sin
+     texto un botón mide `--kapi-ctl-h` también en `sm`. */
   .kapi-pageheader__back {
     --kapi-pageheader-back-title: var(--kapi-pageheader-title-fs);
     --kapi-pageheader-back-above: 0px;
     align-self: flex-start;
     margin-block-start: calc(
-      var(--kapi-pageheader-back-above) + (var(--kapi-pageheader-back-title) * 1.2 - var(--kapi-ctl-h-sm)) / 2
+      var(--kapi-pageheader-back-above) + (var(--kapi-pageheader-back-title) * 1.2 - var(--kapi-ctl-h)) / 2
     );
     transition: margin-block-start var(--kapi-dur-base) var(--kapi-ease);
   }
@@ -151,14 +152,16 @@
     gap: var(--kapi-space-4);
     min-height: var(--kapi-ctl-h);
   }
-  /* El primer renglón del título mide lo que un control: queda centrado con las acciones. Con migas no:
-     las acciones van a la altura de las migas. */
-  .kapi-pageheader:has(> .kapi-pageheader__actions):not(
-      .kapi-pageheader--collapsed,
-      :has(> .kapi-pageheader__main > .kapi-pageheader__breadcrumb)
-    ) {
-    .kapi-pageheader__titlerow {
-      min-height: var(--kapi-pageheader-line, var(--kapi-ctl-h));
+  /* El primer renglón del título va centrado en el alto de un control, haya o no acciones o flecha: el
+     nombre de la pantalla está siempre a la misma altura. Es margen y no `min-height` para que un título
+     de dos renglones arranque en el mismo lugar que uno de uno. Con migas no: van ellas primero. */
+  .kapi-pageheader:not(
+    .kapi-pageheader--collapsed,
+    .kapi-pageheader--hero,
+    :has(> .kapi-pageheader__main > .kapi-pageheader__breadcrumb)
+  ) {
+    .kapi-pageheader__title {
+      margin-block: max(0px, (var(--kapi-ctl-h) - var(--kapi-pageheader-title-fs) * 1.2) / 2);
     }
     .kapi-pageheader__back {
       --kapi-pageheader-back-above: max(
@@ -166,6 +169,10 @@
         (var(--kapi-ctl-h) - var(--kapi-pageheader-back-title) * 1.2) / 2
       );
     }
+  }
+  .kapi-pageheader--hero:not(.kapi-pageheader--collapsed):has(> .kapi-pageheader__actions)
+    .kapi-pageheader__titlerow {
+    min-height: var(--kapi-pageheader-line, var(--kapi-ctl-h));
   }
   /* El ⋯ con las acciones que no entran va primero: la principal queda al final de la fila. */
   .kapi-pageheader__overflow {
@@ -247,30 +254,29 @@
     .kapi-pageheader--lead.kapi-pageheader--cq > .kapi-pageheader__actions {
       flex-basis: 100%;
     }
-    /* Desplegada, las acciones van ARRIBA, al final del renglón de volver, y el título abajo a todo lo
-       ancho. Debajo del título, su lugar dependía de cuántos renglones ocupaba y el mismo botón saltaba
-       entre pantallas. La portada (`hero`) no: ahí van al pie de la banda. */
-    .kapi-pageheader--cq:not(.kapi-pageheader--collapsed, .kapi-pageheader--hero):has(
-        > .kapi-pageheader__actions
-      ) {
+    /* En el celular el título va PRIMERO, casi al ras (2px), y las acciones en la fila de abajo, al
+       final: arriba, el nombre de la pantalla quedaba a 83px del borde con acciones y a 23 sin ellas. */
+    .kapi-pageheader--cq:not(
+      .kapi-pageheader--collapsed,
+      .kapi-pageheader--hero,
+      :has(> .kapi-pageheader__main > .kapi-pageheader__breadcrumb)
+    ) {
+      .kapi-pageheader__title {
+        margin-block: var(--kapi-space-1);
+      }
+      .kapi-pageheader__back {
+        --kapi-pageheader-back-above: var(--kapi-space-1);
+      }
+    }
+    .kapi-pageheader--cq:not(.kapi-pageheader--collapsed, .kapi-pageheader--hero) {
       > .kapi-pageheader__actions {
-        order: -1;
         flex: 1 1 100%;
         justify-content: flex-end;
       }
-      > .kapi-pageheader__back {
-        order: -2;
-        margin-block-start: calc((var(--kapi-ctl-h) - var(--kapi-ctl-h-sm)) / 2);
-      }
-      /* Lo que deja la flecha, con un resto menor que cualquier `leading`: ése baja con el título. */
-      > .kapi-pageheader__back ~ .kapi-pageheader__actions {
-        flex-basis: calc(100% - var(--kapi-ctl-h-sm) - var(--kapi-space-8));
-      }
-      > .kapi-pageheader__back + .kapi-pageheader__main {
-        flex-basis: 100%;
-      }
-      > .kapi-pageheader__main {
-        --kapi-pageheader-line: 0px;
+      /* La flecha sube al renglón del título: esto le devuelve al alto lo que mide la barra fija, así
+         el contenido no salta al achicarse. */
+      > .kapi-pageheader__back:not(:has(~ .kapi-pageheader__actions)) {
+        margin-block-end: var(--kapi-space-4);
       }
     }
     /* Fija arriba (colapsada) es UNA barra: volver, el título cortado con «…» y las acciones en su
@@ -345,29 +351,25 @@
   .kapi-pageheader.kapi-pageheader--plain::before {
     content: none;
   }
-  /* Dentro de un marco engastado (`KapiAppFrame` / `KapiShell` con `surface="inset"`) el `default` en
-     reposo pierde el relleno de banda. Ahí el contenido es una hoja con borde y relleno propios, y
-     los 20px de arriba de la cabecera se sumaban a ese relleno: se leía como un hueco entre el borde
-     de la hoja y el título, y la salida era pasar `variant="plain"` (que además deja de pegarse y de
-     achicarse). Queda el relleno de `plain` y la cabecera sigue pegándose y colapsando.
-     Sólo en reposo: la barra colapsada conserva el suyo. Pegada sin colapsar reparte los MISMOS 16px
-     arriba y abajo, así el alto no cambia al pegarse y nada salta. Sólo en escritorio: en un
-     teléfono el marco no engasta. La regla vive acá y gana por especificidad, no por orden. */
-  @media (min-width: 769px) {
-    .kapi-pageheader:is(.kapi-frame--inset *, .kapi-shell--inset *):not(
-        .kapi-pageheader--collapsed,
-        .kapi-pageheader--hero,
-        .kapi-pageheader--plain
-      ) {
-      padding-block: 0 var(--kapi-space-8);
-    }
-    .kapi-pageheader--stuck:is(.kapi-frame--inset *, .kapi-shell--inset *):not(
-        .kapi-pageheader--collapsed,
-        .kapi-pageheader--hero,
-        .kapi-pageheader--plain
-      ) {
-      padding-block: var(--kapi-space-4);
-    }
+  /* Dentro del contenido de un marco (`KapiAppFrame` / `KapiShell`, con cualquier `surface` y ancho) el
+     `default` en reposo no suma relleno arriba: ya está el del marco, y sumados el título quedaba a otra
+     altura en cada pantalla. `--kapi-pageheader-pad-top` es la salida para quien quiera más aire.
+     Sólo en reposo: la barra colapsada conserva el suyo. Pegada sin colapsar reparte el MISMO total
+     arriba y abajo, así el alto no cambia al pegarse y nada salta. La regla vive acá y gana por
+     especificidad, no por orden. */
+  .kapi-pageheader:is(.kapi-frame__content *, .kapi-content *):not(
+      .kapi-pageheader--collapsed,
+      .kapi-pageheader--hero,
+      .kapi-pageheader--plain
+    ) {
+    padding-block: var(--kapi-pageheader-pad-top, 0px) var(--kapi-space-8);
+  }
+  .kapi-pageheader--stuck:is(.kapi-frame__content *, .kapi-content *):not(
+      .kapi-pageheader--collapsed,
+      .kapi-pageheader--hero,
+      .kapi-pageheader--plain
+    ) {
+    padding-block: calc((var(--kapi-pageheader-pad-top, 0px) + var(--kapi-space-8)) / 2);
   }
   /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
      primario hacia `--kapi-primary-ink`, que en claro es el primario oscurecido y en oscuro el

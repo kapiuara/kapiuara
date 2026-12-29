@@ -172,7 +172,7 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   scrollRoot?: Element | null | undefined;
   /**
    * Se adapta al ancho de su contenedor (container queries, `container: kapi-pageheader`): bajo
-   * 560px las acciones pasan arriba del título (al lado de `back`, si hay) y el título se achica. Default `true`.
+   * 560px las acciones pasan debajo del título y el título se achica. Default `true`.
    */
   responsive?: boolean | undefined;
 };
@@ -538,7 +538,7 @@ export function KapiPageHeader({
           y de ella sale el fondo opaco de la barra. `hero` y `plain` siguen sin centinela: arrancan
           sin `sticky` y sin colapso, así que la condición les da falso igual. */}
       {(collapseOnScroll || sticky) && (
-        <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
+        <div ref={sentinelRef} className="kapi-pageheader__sentinel" data-kapi-marker="" aria-hidden />
       )}
       <header
         {...rest}
