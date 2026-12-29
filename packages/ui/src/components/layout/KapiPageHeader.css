@@ -367,6 +367,7 @@
   /* Dentro del contenido de un marco (`KapiAppFrame` / `KapiShell`, con cualquier `surface` y ancho) el
      `default` en reposo no suma relleno arriba: ya está el del marco, y sumados el título quedaba a otra
      altura en cada pantalla. `--kapi-pageheader-pad-top` es la salida para quien quiera más aire.
+     Abajo quedan 16px, que siguen a la densidad.
      Sólo en reposo: la barra colapsada conserva el suyo. Pegada sin colapsar reparte el MISMO total
      arriba y abajo, así el alto no cambia al pegarse y nada salta. La regla vive acá y gana por
      especificidad, no por orden. */
@@ -375,14 +376,17 @@
       .kapi-pageheader--hero,
       .kapi-pageheader--plain
     ) {
-    padding-block: var(--kapi-pageheader-pad-top, 0px) var(--kapi-space-8);
+    padding-block: var(--kapi-pageheader-pad-top, 0px)
+      calc(var(--kapi-pageheader-pad-y) - var(--kapi-space-2));
   }
   .kapi-pageheader--stuck:is(.kapi-frame__content *, .kapi-content *):not(
       .kapi-pageheader--collapsed,
       .kapi-pageheader--hero,
       .kapi-pageheader--plain
     ) {
-    padding-block: calc((var(--kapi-pageheader-pad-top, 0px) + var(--kapi-space-8)) / 2);
+    padding-block: calc(
+      (var(--kapi-pageheader-pad-top, 0px) + var(--kapi-pageheader-pad-y) - var(--kapi-space-2)) / 2
+    );
   }
   /* `variant="hero"` · banda de marca a todo el ancho (portadas). El fondo es un degradé del
      primario hacia `--kapi-primary-ink`, que en claro es el primario oscurecido y en oscuro el
