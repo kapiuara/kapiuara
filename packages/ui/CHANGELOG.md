@@ -1,5 +1,17 @@
 # Changelog — @kapiuara/ui
 
+## 2.79.1 — 2026-12-29
+
+### Arreglado
+
+- **`KapiPageHeader` en una pila (`KapiStack fill`) con contenido largo:** la cabecera se comprimía a mitad del achique y
+  el contenido saltaba, hasta 53px en el celular con acciones. Su marca de 1px también se comprimía y subía el título.
+- **La altura del título no depende de la tipografía:** se mide desde la mayúscula de la letra en uso (`text-box`; en un
+  navegador sin esa propiedad queda como antes, con hasta 3px de diferencia entre letras).
+- **`responsive={false}` en el celular:** el título queda a la misma altura que en las demás cabeceras (bajaba 8px).
+- **`KapiAppFrame scrollKey` con `KapiCardList positionKey`:** si el marco sube mientras la lista sigue montada (una ruta
+  que carga aparte), la posición guardada se conserva.
+
 ## 2.79.0 — 2026-12-29
 
 ### Agregado

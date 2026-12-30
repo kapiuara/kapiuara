@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { winOf } from "../../hooks/ownerDocument";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { cardAtEdge, type CardListPosition } from "./cardListLogic";
+import { atFrameReset } from "./frameReset";
 import { scrollerOf } from "./useStickyEdge";
 
 /* En memoria, no en el navegador: vale mientras la app está abierta, que es ir a una ficha y volver. */
@@ -51,6 +52,9 @@ export const useKeptPosition = (
       const box = boxRef.current;
       // Mientras falta la tarjeta que se veía, un movimiento no pisa lo guardado.
       if (!box || pending.current) return;
+      const scroller = scrollerOf(box);
+      const win = winOf(box);
+      if (atFrameReset(scroller ?? win, scroller?.scrollTop ?? win?.scrollY ?? 0)) return;
       const cards = cardsIn(box).map((el) => {
         const { top, bottom } = el.getBoundingClientRect();
         return { id: el.dataset.kapiCard ?? "", top, bottom };
