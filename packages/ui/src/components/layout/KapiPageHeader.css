@@ -170,7 +170,13 @@
       var(--kapi-ctl-h) / 2 - var(--kapi-pageheader-title-fs) * 0.23 - var(--kapi-fs-3xl) * 0.37
     );
     .kapi-pageheader__title {
-      margin-block: var(--kapi-pageheader-first)
+      /* Lo que va del renglón a la mayúscula cambia con cada tipografía (hasta 3px entre dos): donde se
+         puede, el renglón se recorta a la mayúscula y esa distancia pasa a ser fija. */
+      @supports (text-box: trim-start cap alphabetic) {
+        text-box: trim-start cap alphabetic;
+        --kapi-pageheader-cap: 0.23em;
+      }
+      margin-block: calc(var(--kapi-pageheader-first) + var(--kapi-pageheader-cap, 0px))
         max(0px, (var(--kapi-ctl-h) - var(--kapi-pageheader-title-fs) * 1.2) / 2);
     }
     .kapi-pageheader__back {
@@ -178,6 +184,25 @@
     }
     .kapi-pageheader__actions {
       margin-block-start: max(0px, (var(--kapi-pageheader-title-fs) - var(--kapi-fs-3xl)) * 0.37);
+    }
+  }
+  /* Con `responsive={false}` la fila es una sola, pero en el celular el título va a la altura de los
+     demás: el alto táctil del control lo bajaba 8px. Flecha y acciones se centran con él. */
+  @media (max-width: 575px) {
+    .kapi-pageheader:not(.kapi-pageheader--cq):not(
+        .kapi-pageheader--collapsed,
+        .kapi-pageheader--hero,
+        :has(> .kapi-pageheader__main > .kapi-pageheader__breadcrumb)
+      ) {
+      /* La letra no se achica: descuenta lo que su mayúscula baja de más. */
+      --kapi-pageheader-first: calc(
+        var(--kapi-space-1) - max(0px, var(--kapi-pageheader-title-fs) - var(--kapi-fs-3xl)) * 0.23
+      );
+      .kapi-pageheader__actions {
+        margin-block-start: calc(
+          var(--kapi-pageheader-first) + (var(--kapi-pageheader-title-fs) * 1.2 - var(--kapi-ctl-h)) / 2
+        );
+      }
     }
   }
   .kapi-pageheader--hero:not(.kapi-pageheader--collapsed):has(> .kapi-pageheader__actions)
@@ -272,7 +297,8 @@
       :has(> .kapi-pageheader__main > .kapi-pageheader__breadcrumb)
     ) {
       .kapi-pageheader__title {
-        margin-block: var(--kapi-space-1);
+        --kapi-pageheader-first: var(--kapi-space-1);
+        margin-block-end: var(--kapi-space-1);
       }
       .kapi-pageheader__back {
         --kapi-pageheader-back-above: var(--kapi-space-1);
@@ -462,6 +488,13 @@
    ganando. Ver `styles/contentShrink.test.ts`. */
 :where(.kapi .kapi-content > .kapi-pageheader),
 :where(.kapi .kapi-content > .kapi-pageheader__sentinel) {
+  flex-shrink: 0;
+}
+
+/* Lo mismo en una pila: con `fill` y un contenido más largo que la pantalla, la cabecera se comprimía a
+   mitad del achique y el contenido saltaba, y el centinela perdía su 1px y subía el título. */
+:where(.kapi .kapi-stackx > .kapi-pageheader),
+:where(.kapi .kapi-stackx > .kapi-pageheader__sentinel) {
   flex-shrink: 0;
 }
 

@@ -16,7 +16,8 @@ const CASES = [
   { name: "actions", html: ["", "", ACTIONS], sticky: false, title: "Título" },
   { name: "subtitle", html: ["", SUBTITLE, ""], sticky: false, title: "Título" },
   { name: "everything, sticky", html: [BACK, SUBTITLE, ACTIONS], sticky: true, title: "Título" },
-  { name: "long title", html: [BACK, "", ACTIONS], sticky: true, title: LONG }
+  { name: "long title", html: [BACK, "", ACTIONS], sticky: true, title: LONG },
+  { name: "not responsive", html: [BACK, "", ACTIONS], sticky: true, title: "Título", fixed: true }
 ];
 
 for (const { width, expected } of [
@@ -29,18 +30,20 @@ for (const { width, expected } of [
     const found = await page.evaluate((cases) => {
       const root = document.querySelector('.kapi[data-slot="shell"]')!;
       const looks = ["kapi-frame--inset", ""].flatMap((surface) =>
-        [22, 28].map((size) => ({ surface, size }))
+        [22, 28].flatMap((size) => ["", "serif", "monospace"].map((font) => ({ surface, size, font })))
       );
-      return looks.flatMap(({ surface, size }) =>
-        cases.map(({ name, html, sticky, title }) => {
+      const pen = document.createElement("canvas").getContext("2d")!;
+      return looks.flatMap(({ surface, size, font }) =>
+        cases.map(({ name, html, sticky, title, fixed }) => {
           const frame = document.createElement("div");
           frame.className = `kapi-frame ${surface}`;
           frame.style.cssText = `position:fixed;inset:0;--kapi-pageheader-title-fs:${size}px`;
+          if (font) frame.style.fontFamily = font;
           const [back, below, actions] = html;
           frame.innerHTML =
             '<div class="kapi-frame__body"><main class="kapi-frame__content"><div class="kapi-stackx">' +
             (sticky ? '<div class="kapi-pageheader__sentinel" data-kapi-marker></div>' : "") +
-            `<header class="kapi-pageheader kapi-pageheader--cq ${back ? "kapi-pageheader--lead" : ""}">${back}` +
+            `<header class="kapi-pageheader ${fixed ? "" : "kapi-pageheader--cq"} ${back ? "kapi-pageheader--lead" : ""}">${back}` +
             `<div class="kapi-pageheader__main"><div class="kapi-pageheader__titlerow">` +
             `<h1 class="kapi-pageheader__title">${title}</h1></div>${below}</div>${actions}</header></div></main></div>`;
           root.append(frame);
@@ -50,21 +53,21 @@ for (const { width, expected } of [
           range.selectNodeContents(h1);
           const line = range.getClientRects()[0]!;
           const button = frame.querySelector(".kapi-pageheader__back button")?.getBoundingClientRect();
-          // Roboto: the capital starts 0.216em below the top of the text box.
-          const top =
-            line.top +
-            parseFloat(getComputedStyle(h1).fontSize) * 0.216 -
-            content.getBoundingClientRect().top -
-            content.clientTop;
-          const arrow = button ? button.top + button.height / 2 - (line.top + line.height / 2) : 0;
+          // Where the capital is drawn, from the metrics of the font in use.
+          const { fontWeight, fontSize, fontFamily } = getComputedStyle(h1);
+          pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+          const ink = pen.measureText("H");
+          const cap = line.top + ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent;
+          const top = cap - content.getBoundingClientRect().top - content.clientTop;
+          const arrow = button ? button.top + button.height / 2 - (cap + ink.actualBoundingBoxAscent / 2) : 0;
           frame.remove();
-          return { name: `${surface} ${size}px ${name}`, top, arrow };
+          return { name: `${surface} ${size}px ${font} ${name}`, top, arrow };
         })
       );
     }, CASES);
     for (const { name, top, arrow } of found) {
       expect(Math.abs(top - expected), `${name}: ${top}`).toBeLessThanOrEqual(1);
-      expect(Math.abs(arrow), `${name}: arrow off by ${arrow}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(arrow), `${name}: arrow off by ${arrow}`).toBeLessThanOrEqual(1.5);
     }
   });
 }

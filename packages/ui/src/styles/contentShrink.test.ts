@@ -117,3 +117,11 @@ describe("KapiCard dentro de una pila (`KapiStack`, también `fill`)", () => {
     expect(css).toMatch(/:where\(\.kapi \.kapi-stackx > \.kapi-panelcard\)\s*\{\s*flex-shrink:\s*0;?\s*\}/);
   });
 });
+
+describe("KapiPageHeader dentro de una pila", () => {
+  it("ni la cabecera ni su centinela se comprimen: el contenido saltaba al achicarse", () => {
+    const css = sheets.find((s) => s.file === "components/layout/KapiPageHeader.css")?.css ?? "";
+    for (const part of ["", "__sentinel"])
+      expect(css).toContain(`:where(.kapi .kapi-stackx > .kapi-pageheader${part})`);
+  });
+});

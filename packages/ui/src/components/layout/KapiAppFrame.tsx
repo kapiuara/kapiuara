@@ -6,6 +6,7 @@ import { FRAME_SLOTS } from "./frameSlots";
 import { resolveContentWidth, type KapiContentWidth } from "./frameLogic";
 import "./KapiAppFrame.css";
 import "./layout-primitives.css";
+import { noteFrameReset } from "./frameReset";
 import { KapiPanelCollapseProvider } from "./panelCollapse";
 import { winOf } from "../../hooks/ownerDocument";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -187,8 +188,15 @@ const useScrollReset = (
     if (scrollKey === undefined) return;
     const el = contentRef.current;
     // `scrollTop` y no `scrollTo`: es instantáneo y existe en todos los entornos.
-    if (el && el.scrollTop !== 0) el.scrollTop = 0;
-    if (documentScrolls) winOf(el)?.scrollTo({ top: 0, behavior: "instant" });
+    if (el && el.scrollTop !== 0) {
+      noteFrameReset(el);
+      el.scrollTop = 0;
+    }
+    if (documentScrolls) {
+      const win = winOf(el);
+      if (win && win.scrollY !== 0) noteFrameReset(win);
+      win?.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, [scrollKey, contentRef, documentScrolls]);
 };
 
