@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/ui
 
+## 2.79.2 — 2026-12-30
+
+### Arreglado
+
+- **`KapiPageHeader` con un botón o un avatar junto al título (`chip`) en el celular:** el título queda a la misma altura
+  que en las demás cabeceras. El alto táctil del botón lo bajaba hasta 7px.
+
 ## 2.79.1 — 2026-12-29
 
 ### Arreglado
