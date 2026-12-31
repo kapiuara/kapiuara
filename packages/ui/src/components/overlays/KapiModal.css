@@ -69,6 +69,13 @@
     box-shadow: var(--kapi-shadow-footer);
   }
 
+  /* Los botones que no entran bajan de renglón: alineados al final, se salían por el borde inicial. */
+  @media (max-width: 575px) {
+    .kapi-modal__foot {
+      flex-wrap: wrap;
+    }
+  }
+
   .kapi-modal-overlay {
     animation: kapi-fade var(--kapi-dur-fast) ease-out;
   }

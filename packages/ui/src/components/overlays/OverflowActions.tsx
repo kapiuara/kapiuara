@@ -44,6 +44,22 @@ export const overflowMenuItems = (props: KapiMenuButtonProps): KapiMenuItem[] =>
   return label === undefined ? items : [{ header: label }, ...items];
 };
 
+/** Lo que hace de una acción un campo: se usa ahí mismo, así que tocarlo no cierra el ⋯. */
+const FIELD =
+  'input, select, textarea, [role="combobox"], [role="switch"], [role="checkbox"], [role="radio"], ' +
+  '[role="slider"], [aria-haspopup="listbox"], [aria-haspopup="menu"]';
+
+/**
+ * ¿El clic usó una acción? Tiene que caer en un botón o un enlace de adentro del menú (React también
+ * hace llegar los de una lista portaleada, como la de un select) y no en uno que sea parte de un campo.
+ */
+const usedAction = (menu: Element, target: EventTarget | null): boolean => {
+  if (!(target instanceof Element) || !menu.contains(target)) return false;
+  if (!target.closest("button, a, [role='button'], [role='link']")) return false;
+  const item = Array.from(menu.children).find((child) => child.contains(target));
+  return !!item && !item.matches(FIELD) && !item.querySelector(FIELD);
+};
+
 type Props = {
   /** Las acciones del menú; sin ninguna no se dibuja nada. */
   items: ReactNode[];
@@ -71,7 +87,7 @@ export const OverflowActions = ({ items, label, slots }: Props) => {
   const closeOnAction = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('[role="menu"]')) return;
-    setOpen(false);
+    if (usedAction(event.currentTarget, target)) setOpen(false);
   };
   return (
     <>

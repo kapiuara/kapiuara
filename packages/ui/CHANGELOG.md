@@ -1,5 +1,15 @@
 # Changelog — @kapiuara/ui
 
+## 2.79.3 — 2026-12-31
+
+### Arreglado
+
+- **Un campo en el menú ⋯ de `KapiPageHeader` y `KapiFilterBar`:** tocar un select, un interruptor o un campo de texto
+  cerraba el menú, y no se podía elegir nada. Ahora sólo lo cierra usar una acción (un botón o un enlace), Escape o
+  tocar afuera.
+- **Pie de `KapiModal` y `KapiSplitModal` en el celular:** los botones que no entran bajan de renglón. Antes el primero
+  se salía por el borde de la pantalla.
+
 ## 2.79.2 — 2026-12-30
 
 ### Arreglado
